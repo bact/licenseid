@@ -156,10 +156,9 @@ _RE_WHOLE_ADDITION_REF = re.compile(
 )
 
 
-#: The prefixes of a reference in SPDX's case, by their case-folded form.
+#: The prefixes of a reference in SPDX's case, by their lower-case form.
 _REF_PREFIXES: Final = {
-    prefix.casefold(): prefix
-    for prefix in ("DocumentRef-", "LicenseRef-", "AdditionRef-")
+    prefix.lower(): prefix for prefix in ("DocumentRef-", "LicenseRef-", "AdditionRef-")
 }
 
 
@@ -178,7 +177,8 @@ def _canonical_prefix(part: str) -> str:
     """*part*, one ``Prefix-idstring`` of a reference, its prefix in SPDX's
     case; as given if the prefix is none of :data:`_REF_PREFIXES`."""
     cut = part.find("-") + 1
-    return _REF_PREFIXES.get(part[:cut].casefold(), part[:cut]) + part[cut:]
+    # lower(), not casefold(): that folds "\u017f" (long s) to "s".
+    return _REF_PREFIXES.get(part[:cut].lower(), part[:cut]) + part[cut:]
 
 
 def ref_end(text: str, start: int) -> int:

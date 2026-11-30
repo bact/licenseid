@@ -117,6 +117,10 @@ def test_marks_at_end_is_fast(text: str) -> None:
         ("DocumentRef-d:LICENSEREF-l", "DocumentRef-d:LicenseRef-l"),
         ("documentref-licenseref:licenseref-x", "DocumentRef-licenseref:LicenseRef-x"),
         ("licenseref-licenseref-x", "LicenseRef-licenseref-x"),
+        # A look-alike of a prefix is no prefix: kept as written.
+        ("Licen\u017feRef-x", "Licen\u017feRef-x"),
+        ("DocumentRef-d:licen\u017feref-x", "DocumentRef-d:licen\u017feref-x"),
+        ("\u212aicenseRef-x", "\u212aicenseRef-x"),
     ],
 )
 def test_canonical_ref(text: str, expected: str) -> None:
