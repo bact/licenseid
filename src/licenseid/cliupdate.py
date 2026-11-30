@@ -29,7 +29,7 @@ from licenseid.console import error
 from licenseid.database import LicenseDatabase
 from licenseid.datadir import make_default_dir
 from licenseid.dbcheck import delete_failed_error, named_file, reject_foreign_database
-from licenseid.errors import InvalidInputError, LicenseIdError, one_line
+from licenseid.errors import InvalidInputError, LicenseIdError, one_line, typed
 from licenseid.resolvertypes import SPDX_LIST
 from licenseid.types import UpdateSource
 
@@ -145,7 +145,7 @@ def update_command(  # pylint: disable=too-many-arguments,too-many-positional-ar
         except Exception as e:
             # Anything else (e.g. KeyError or RecursionError from malformed
             # release data) has no subject of its own; name the type.
-            detail = f"{type(e).__name__}: {e}" if str(e) else type(e).__name__
+            detail = typed(e) if str(e) else type(e).__name__
             error(f"database: update failed: {detail}")
             ctx.exit(1)
         # Outside the try: an output failure is not a failed update.

@@ -297,12 +297,24 @@ def test_cli_update_warnings_go_to_stderr(
     assert result.stdout == update_line("updated", "9.99", db_path)
 
 
+@pytest.mark.parametrize(
+    ("raised", "detail"),
+    [
+        (KeyError("name"), "KeyError: 'name'"),
+        # One line, its ";" no ACTION, and no ESC to the terminal (item 75).
+        (ValueError("a\nb;\x1b[2J"), "ValueError: a b,\\x1b[2J"),
+    ],
+    ids=["key", "controls"],
+)
 def test_cli_update_unexpected_error_keeps_message_grammar(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    raised: Exception,
+    detail: str,
 ) -> None:
-    """An exception that is not one of the worded RuntimeErrors (here a
-    KeyError from the record builder) still prints one grammar line, not the
-    bare exception text."""
+    """An exception that is not one of the worded RuntimeErrors (here from
+    the record builder) still prints one grammar line, not the bare
+    exception text."""
     root = "license-list-data-9.99"
     archive = tarball(
         {
@@ -313,14 +325,14 @@ def test_cli_update_unexpected_error_keeps_message_grammar(
     _serve(monkeypatch, archive)
 
     def broken(*_args: object) -> object:
-        raise KeyError("name")
+        raise raised
 
     monkeypatch.setattr("licenseid.database.build_records", broken)
     result = CliRunner().invoke(cli, ["--db", str(tmp_path / "x.db"), "update"])
     assert result.exit_code == 1
     assert result.stdout == ""
     errors = [line for line in result.stderr.splitlines() if line.startswith("ERROR")]
-    assert errors == ["ERROR: database: update failed: KeyError: 'name'"]
+    assert errors == [f"ERROR: database: update failed: {detail}"]
 
 
 def test_cli_update_recursion_error_is_not_passed_through_raw(

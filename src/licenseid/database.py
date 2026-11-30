@@ -45,7 +45,7 @@ from licenseid.dbverdict import (
     connection_refusal,
     rebuild_refusal,
 )
-from licenseid.errors import DatabaseNotReadyError, LicenseIdError, fold, typed
+from licenseid.errors import DatabaseNotReadyError, LicenseIdError, typed
 from licenseid.fingerprintstore import fingerprint_hits, store_fingerprints
 from licenseid.gramselect import ListFlags
 from licenseid.gramstore import write_postings
@@ -351,7 +351,7 @@ class LicenseDatabase(DatabaseHandle):
             self._update_db_records(data, popularity_map, release_date)
             status("\nUpdate complete.")
         except (OSError, sqlite3.Error) as e:
-            raise LicenseIdError(f"database: update failed: {fold(str(e))}") from e
+            raise LicenseIdError(f"database: update failed: {typed(e)}") from e
         finally:
             end_line()  # a failure mid "Preparing ...": leave stderr at column 0
 

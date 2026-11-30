@@ -6,7 +6,9 @@
 """A file name in a diagnostic stays on its one line: a line break, a tab
 or a control character in it is written as an escape, and a ";" as ",", as
 the database's path already was. A backslash stays as it is: a
-diagnostic is read by a person, and a Windows path reads as typed."""
+diagnostic is read by a person, and a Windows path reads as typed. A value
+or an exception in a diagnostic escapes a control character too, so an ESC
+in it cannot reach the terminal (tech-debt roadmap, item 75)."""
 # pylint: disable=missing-function-docstring
 
 from pathlib import Path
@@ -17,7 +19,7 @@ from conftest import DIAGNOSTIC_RE, make_ready_db_path, posix_only
 from db_asserts import safe_home  # noqa: F401  # pylint: disable=unused-import
 
 from licenseid.cli import cli
-from licenseid.errors import shown
+from licenseid.errors import fold, invalid_id_error, one_line, shown, typed
 
 
 @pytest.mark.parametrize(
@@ -35,6 +37,52 @@ from licenseid.errors import shown
 )
 def test_a_name_is_shown_on_one_line(value: str, written: str) -> None:
     assert shown(value) == written
+
+
+@pytest.mark.parametrize(
+    ("value", "written"),
+    [
+        ("MIT", "MIT"),
+        ("a\x1b[31mb", "a\\x1b[31mb"),
+        ("a\x07b\x7f", "a\\x07b\\x7f"),
+        ("a\u202eb", "a\\u202eb"),
+        ("a\n\tb;c", "a b,c"),
+        ("caf\u00e9", "caf\u00e9"),
+    ],
+    ids=["plain", "esc", "bell-del", "bidi", "folded", "unicode"],
+)
+def test_a_value_is_folded_and_its_controls_escaped(value: str, written: str) -> None:
+    assert fold(value) == written
+    assert one_line(value) == written
+    assert typed(ValueError(value)) == f"ValueError: {written}"
+
+
+def test_a_value_cut_after_its_escapes_stays_one_detail() -> None:
+    assert one_line("\x1b" * 30) == "\\x1b" * 15 + "..."
+
+
+@pytest.mark.parametrize(
+    ("value", "detail"),
+    [("\u200b", "U+200B"), ("\x1f", "U+001F"), ("a\x1bb", "a\\x1bb")],
+    ids=["zero-width", "unit-separator", "esc"],
+)
+def test_an_invisible_id_is_named_by_its_code_points(value: str, detail: str) -> None:
+    assert str(invalid_id_error("--id", value)) == (
+        f"option: invalid: --id: {detail}; pass one license ID"
+    )
+
+
+def test_an_escape_sequence_in_an_option_does_not_reach_the_terminal() -> None:
+    db_path, keep = make_ready_db_path("test_shown_path_esc")
+    try:
+        result = CliRunner().invoke(
+            cli, ["--db", db_path, "detect", "--variant", "\x1b[2Jx", "MIT"]
+        )
+    finally:
+        keep.close()
+    assert result.exit_code == 2
+    assert "\x1b" not in result.stderr
+    assert "--variant: \\x1b[2Jx" in result.stderr
 
 
 @posix_only  # Windows refuses a line break in a file name

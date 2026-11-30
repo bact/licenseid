@@ -185,7 +185,10 @@ def test_update_rebuilds_a_damaged_fts_table_or_says_why_not(
     before = path.read_bytes()
     with pytest.raises(
         LicenseIdError,
-        match="^database: update failed: vtable constructor failed: license_index$",
+        match=(
+            "^database: update failed: OperationalError: "
+            "vtable constructor failed: license_index$"
+        ),
     ):
         _update_quietly(path)
     assert path.read_bytes() == before
