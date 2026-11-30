@@ -1,6 +1,6 @@
 ---
 Created: 2026-11-28
-Last-Modified: 2026-11-28
+Last-Modified: 2026-11-30
 SPDX-FileContributor: Arthit Suriyawongkul
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
@@ -176,19 +176,6 @@ instructions (install, update from the network) are checked by hand before a
 tag.
 
 - Impact 2, Risk 3, Effort 3.
-
-## 62. 100,000 `License:` lines on the test database take 25 min — Priority 12
-
-Found by `--run-benchmark` before 0.9.2 (2026-11-24); it fails on v0.9.0 and
-v0.9.1 too. `test_100k_distinct_lines_detect_in_bounded_time` (bound 30 s)
-takes about 14 ms a line on its seeded in-memory database: 2,000 lines run
-about 60 SQL queries a line (119,000 in all), on v0.9.0 (22 s), v0.9.1 (28 s)
-and 0.9.2 (35 s; the notice-free head normalises the text again, 1.3x). On a
-database `update` built, 8,000 such lines take 1.4 s on 0.9.1 and 0.9.2
-alike. Trace the queries per line first (the shared-cache memory database,
-`dbcache` checks), then decide whether the test or the code is wrong.
-
-Impact 2, Risk 2, Effort 3.
 
 ## 65. Concurrent first calls each load the text corpus — Priority 8
 

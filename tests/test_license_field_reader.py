@@ -13,6 +13,7 @@ import time
 from collections.abc import Generator
 
 import pytest
+from db_asserts import traced_statements
 from matcher_db import Lic, seeded_db
 from timing import slack
 
@@ -255,6 +256,24 @@ def test_a_notice_past_the_bound_loses_its_last_licence(
     text = notice("MIT-0", *MANY[:47])
     assert "MIT" not in [lic for lic, _ in fields(markers, text)]
     assert answer(db_path, text) == "MIT-0"
+
+
+def test_distinct_lines_cost_no_query_a_line(
+    db_path: str, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Item 62 of the roadmap: 2,000 distinct ``License:`` lines ran about 60
+    SQL statements a line (0.9.x), so 100,000 took 25 minutes. Past the cap
+    of field values read none is looked up: ten times the lines cost about
+    as many statements."""
+    detector = LicenseDetector(db_path)
+    detector.detect(text="MIT")
+    statements = traced_statements(monkeypatch)
+    detector.detect(text=distinct(2_000))
+    fewer = len(statements)
+    statements.clear()
+    detector.detect(text=distinct(20_000))
+    assert len(statements) < 1000
+    assert len(statements) < 2 * fewer
 
 
 @pytest.mark.benchmark
