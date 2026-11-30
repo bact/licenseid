@@ -195,6 +195,19 @@ NOT_OF_THIS_BUILD: dict[str, tuple[str, str]] = {
         EMPTY,
     ),
     "no-license_urls": ("DROP TABLE license_urls", EMPTY),
+    # The original case of roadmap item 66: the table of the List's pages.
+    "license_urls-view": (
+        (
+            "DROP TABLE license_urls; CREATE VIEW license_urls AS"
+            " SELECT license_id AS owner_id, 0 AS is_exception, '' AS url"
+            " FROM licenses"
+        ),
+        EMPTY,
+    ),
+    "license_urls-other-columns": (
+        "DROP TABLE license_urls; CREATE TABLE license_urls (a TEXT, b TEXT)",
+        EMPTY,
+    ),
     "no-index": ("DROP INDEX idx_licenses_name", EMPTY),
     "no-column": ("ALTER TABLE licenses DROP COLUMN same_text", EMPTY),
 }

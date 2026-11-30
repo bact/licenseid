@@ -107,3 +107,17 @@ as by one thread alone; each thread reads only the ID index of `licenses`
 and the rowids of `license_texts` again, 0.2 ms each. Nothing to fix:
 `test_threads_that_start_at_once_load_the_head_once_and_no_entry_twice`
 (`tests/test_texts_per_candidate.py`) holds the loads.
+
+## Item 66: a misshaped optional table (2026-11-30)
+
+A `text_codes` or `license_urls` table licenseid did not make (other columns,
+or a view) failed `detect -v` and `--json` as `unreadable: no such column`,
+and `update` could not repair it (0.9.x). Since 0.10.0 every table of the
+build has one shape (`dbschema.has_shape`), and the notes showed it for
+`text_codes`. Shown now for the two cases the item left open, on the full
+database of List 3.29.0: `license_urls` as a view, and with other columns,
+reads as `database: empty` in `detect -v` and `resolve` of a licence URL
+(exit 2), and `update` builds it again, after which both answer. The two
+shapes are rows of `NOT_OF_THIS_BUILD` in `tests/test_older_database.py`,
+which every lookup, `update`, `clear-cache` and the threads test run.
+

@@ -177,31 +177,6 @@ tag.
 
 - Impact 2, Risk 3, Effort 3.
 
-## 66. A misshaped optional table breaks `-v` and `update` — Priority 8
-
-A `text_codes` (or `license_urls`) table that licenseid did not make, with
-other columns or as a view, fails the read of `detect -v` and `--json` as
-`database: unreadable: no such column` (terse `detect` and `is-*` still
-answer), and `update` cannot repair it (`table text_codes has no column
-named kind`). Found in review of PR #241; `license_urls` is the same on
-0.9.2. Only a hand-edited file gets here. Fix: in `update`, drop an optional
-table, or view, whose columns differ, before it is written again.
-
-Since item 67 (2026-11-25) terse `detect`, `is-*` and `is_*()` also read
-`text_codes` where a marker's floor binds above coverage 1.05 (the
-`markerfloor` check), and since item 59 (2026-11-26) wherever the top result
-is a text match of 40 tokens or more (`firsttext`), so a misshaped table fails
-them on such an input as it fails `-v`.
-
-Impact 1, Risk 1, Effort 2.
-
-After the engine of 0.10.0 (2026-11-28): `text_codes` is a required
-table of one shape. A misshaped table of the new ones, `text_codes`
-included, reads as missing: the file is not ready and `update` drops it
-and rebuilds (`dbschema.has_shape`; `../implementation/gram-postings.md`
-section 3). Open: `license_urls` and the original `detect -v` case are
-not shown in the notes of this work.
-
 ## 75. Database leftovers of the 0.10.0 review — Priority 10
 
 Found 2026-11-28 in the review of the 0.10.0 database. None changes an answer
