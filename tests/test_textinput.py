@@ -186,3 +186,26 @@ def test_no_other_character_is_a_lone_surrogate(text: str) -> None:
 def test_the_position_is_the_first_lone_surrogate() -> None:
     with pytest.raises(InvalidInputError, match="at character 4"):
         reject_lone_surrogate("MIT\U0001f600\udcff\ud800")
+
+
+@posix_only
+def test_a_path_the_os_cannot_stat_is_unreadable(tmp_path: Path) -> None:
+    (tmp_path / "loop").symlink_to("loop")  # ELOOP, which root gets too
+    with pytest.raises(InvalidInputError, match=r"^input: unreadable: .*loop: "):
+        read_text_file(str(tmp_path / "loop"))
+
+
+def test_a_file_that_fails_to_open_after_its_stat_is_unreadable(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    path = tmp_path / "LICENSE"
+    path.write_text("MIT")
+
+    def denied(*_: object) -> None:  # a change since the stat
+        raise PermissionError(13, "Permission denied")
+
+    monkeypatch.setattr("builtins.open", denied)
+    with pytest.raises(
+        InvalidInputError, match=r"^input: unreadable: .*LICENSE: Permission denied$"
+    ):
+        read_text_file(str(path))
