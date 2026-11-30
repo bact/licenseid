@@ -47,8 +47,8 @@ PLATFORM_FILES: Final[frozenset[str]] = frozenset(
         "test_db_ready_adversarial.py",
         "test_dbcheck_uri.py",
         "test_dbcheck_windows.py",
-        "test_diagnostic_edges.py",  # a closed standard error
         "test_default_db_path.py",
+        "test_diagnostic_edges.py",  # a closed standard error
         "test_detect_function.py",
         "test_detect_options_paths.py",
         "test_detection_lists.py",
