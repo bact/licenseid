@@ -7,6 +7,7 @@
 default path, in one call, with one detector kept while that file is the same."""
 
 import importlib
+import json
 import sqlite3
 from collections.abc import Callable, Generator
 from pathlib import Path
@@ -25,6 +26,7 @@ from licenseid import detector, keptdetector, warning
 from licenseid.datadir import get_default_db_path
 from licenseid.errors import DatabaseNotReadyError, InvalidInputError
 
+FIXTURES = Path(__file__).parent / "fixtures" / "license-text-long"
 ROWS = (
     Lic(
         "MIT",
@@ -317,3 +319,22 @@ def test_the_same_file_by_another_path_builds_a_new_detector(
     monkeypatch.setattr("licenseid.keptdetector.get_default_db_path", lambda: str(twin))
     licenseid.detect(license_id="MIT")
     assert len(built.made) == 2
+
+
+def test_texts_is_the_kept_detectors(
+    corpus_db: licenseid.LicenseDatabase, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """``licenseid.texts`` answers as ``LicenseDetector(...).texts`` does."""
+    assert licenseid.texts is keptdetector.texts and "texts" in licenseid.__all__
+    fake = mock.create_autospec(get_default_db_path, return_value=corpus_db.location)
+    monkeypatch.setattr("licenseid.keptdetector.get_default_db_path", fake)
+    text = (FIXTURES / "MIT.json").read_text("utf-8")
+    text = json.loads(text)["license_text"]
+    assert licenseid.texts(text) == ["MIT"]
+    assert licenseid.texts("MIT") is None  # too few words for a text
+
+
+def test_texts_checks_the_call_before_the_database() -> None:
+    """An unknown variant is refused with no database at the default path."""
+    with pytest.raises(InvalidInputError, match="variant"):
+        licenseid.texts("MIT", variant="sometimes")  # type: ignore[arg-type]
