@@ -28,7 +28,7 @@ from db_asserts import (  # noqa: F401  # pylint: disable=unused-import
 from db_asserts import (
     run_args as run,
 )
-from db_variants import make_ready_file_db
+from db_variants import IS_ROOT, make_ready_file_db
 
 from licenseid.database import LicenseDatabase
 from licenseid.datadir import get_default_db_path
@@ -255,6 +255,7 @@ def test_a_locked_database_is_not_ready_to_delete_beside(tmp_path: Path) -> None
 
 
 @posix_only
+@pytest.mark.skipif(IS_ROOT, reason="root ignores directory modes")
 def test_clear_cache_that_cannot_delete_says_so_in_one_line(tmp_path: Path) -> None:
     """A read-only directory: the OS refuses the delete, and the user gets a
     grammar line and exit 1 (a failed action, as for update), not a
