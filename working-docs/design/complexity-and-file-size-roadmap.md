@@ -40,17 +40,17 @@ Measured 2026-11-30 (after the refactors of
 | Metric | Target (pylint default) | Ceiling (config) | Measured worst |
 | --- | --- | --- | --- |
 | Args | ≤5 | 5 (at target) | 5 (many functions) |
-| Locals | ≤15 | 21 | 21 (`textentries.read_raw_entries`); next 20 (`clidetect.detect_command`) |
+| Locals | ≤15 | 19 | 19 (`clidetect.detect_command`, `shorttext`, `benchmarks/bench_single_run.py`, two in `tools/pypi_licence_sample`); next 18 |
 | Nesting | ≤5 | 5 (at target) | 4 (`nameindex`, `spdx_source`, `detector`, `variants`, tests and tools) |
 | Branches | ≤12 | 12 (at target) | 11 |
 | Returns | ≤6 | 6 (at target) | 6 |
 | Statements | ≤50 | 35 (config) | 35 (`tests/test_update_matrix.py::test_update_matrix`) |
 | McCabe | ≤10 | 10 (at target) | 10 (`tests/test_readers_case.py::_folded`, two `tools/` functions) |
-| Cognitive | ≤15 | 24 | 24 (`variants._replaced`); next 23 (`clidetect.detect_command`), 22 (`tests/test_harness_golden_cli.py`) |
+| Cognitive | ≤15 | 21 | 21 (`benchmarks/speedgate/sets_core.py`, `tools/cli_matrix/cells/detect.py`, `tools/cli_matrix/judge.py`); next 20 (`namehits`, `namerules`, `resolveleaf`) |
 | Module lines | soft 400-500 / hard 800 | 707 (config) | 707 (`detector.py`); next `database.py` 682 |
 
-Each ceiling is an exact ratchet again. Cognitive to 23 needs
-`variants._replaced`; Locals to 20 needs `textentries.read_raw_entries`;
+Each ceiling is an exact ratchet again. Cognitive to 20 needs three
+helpers of `benchmarks/` and `tools/`; Locals to 18 needs five functions;
 module lines to 682 needs `detector.py` under that.
 
 Files over 600 lines (`git ls-files`, `wc -l`; the four names of `AGENTS.md`
@@ -115,6 +115,6 @@ no test or linter checks Markdown length, so nothing stopped it.
 
 ## Out of scope for now
 
-- `clidetect.detect_command` (cognitive 23, 20 locals on 2026-11-30) is the
-  next holder of two ceilings once `variants._replaced` and
-  `textentries.read_raw_entries` are taken apart.
+- The holders left are developer tools and benchmarks (Cognitive), and
+  `clidetect.detect_command`, whose twelve arguments are click's options
+  (Locals): a split buys little until another function joins them.

@@ -518,35 +518,58 @@ def _replaced(
     if variant == "as-written":
         return list(results)
     by_id = {fold_case(r["license_id"]): r for r in results}
-    out = []
-    for r in results:
-        # A marker found the ID (the input holds it): a declared one, which
-        # the option decides alone, whatever a retrieved twin scored.
-        twin = _REPLACED_BY.get(fold_case(r["license_id"]))
-        kept = by_id.get(fold_case(twin)) if twin else None
-        if r["method"] in _TEXT_METHODS and times_written(r["license_id"], written):
-            kept = None
-        elif twin and kept is None and r["method"] in _TEXT_METHODS:
-            # Its replacement was dropped (``exclude``, or a name rule):
-            # the deprecated ID goes with it, never answered in its place.
-            continue
-        if kept is None and r["method"] in _TEXT_METHODS:
-            # No replacement beside it (a marker found the ID): the option
-            # decides it, as for a declared value.
-            decided_id = _decide(r["license_id"], variant)
-            if decided_id:
-                same = by_id.get(fold_case(decided_id))
-                if same is not None and same is not r:
-                    same["score"] = max(same["score"], r["score"])
-                    continue
-                r["license_id"] = decided_id
-                by_id[fold_case(decided_id)] = r
-        if kept is None or r["method"] not in _TEXT_METHODS:
-            out.append(r)
-        else:
-            kept["score"] = max(kept["score"], r["score"])
+    out = [r for r in results if _stays(r, by_id, variant, written)]
     out.sort(key=order)
     return out
+
+
+def _stays(
+    r: RawMatch | InternalMatch,
+    by_id: dict[str, RawMatch | InternalMatch],
+    variant: Variant,
+    written: str,
+) -> bool:
+    """Whether *r* stays a result of its own (:func:`_replaced`, in order).
+    One that goes gives its score to the result that replaces it, or goes
+    with its dropped replacement."""
+    if r["method"] not in _TEXT_METHODS:
+        return True
+    twin = _REPLACED_BY.get(fold_case(r["license_id"]))
+    kept = by_id.get(fold_case(twin)) if twin else None
+    if times_written(r["license_id"], written):
+        # A marker found the ID (the input holds it): a declared one, which
+        # the option decides alone, whatever a retrieved twin scored.
+        kept = None
+    elif twin and kept is None:
+        # Its replacement was dropped (``exclude``, or a name rule):
+        # the deprecated ID goes with it, never answered in its place.
+        return False
+    if kept is not None:
+        kept["score"] = max(kept["score"], r["score"])
+        return False
+    # No replacement beside it (a marker found the ID): the option
+    # decides it, as for a declared value.
+    return _decided_stays(r, by_id, variant)
+
+
+def _decided_stays(
+    r: RawMatch | InternalMatch,
+    by_id: dict[str, RawMatch | InternalMatch],
+    variant: Variant,
+) -> bool:
+    """Whether *r* stays once *variant* decides its ID: renamed to the form
+    decided, or merged into a result of that form, which takes the better
+    score."""
+    decided_id = _decide(r["license_id"], variant)
+    if not decided_id:
+        return True
+    same = by_id.get(fold_case(decided_id))
+    if same is not None and same is not r:
+        same["score"] = max(same["score"], r["score"])
+        return False
+    r["license_id"] = decided_id
+    by_id[fold_case(decided_id)] = r
+    return True
 
 
 def _collapsed(

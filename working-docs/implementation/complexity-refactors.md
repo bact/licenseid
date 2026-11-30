@@ -414,3 +414,10 @@ cell set is the same, cell for cell (`build_cells()`, `PYTHONHASHSEED=0`).
   in `_candidates_of`.
 - Test and tool helpers: `run_accuracy_test`, `test_slash_corpus.texts`,
   `licence_sample.tally`, `cli_matrix.runner._drain` and two cell builders.
+
+Then Cognitive 24→21 and Locals 21→19: `variants._replaced` decides each
+result in `_stays` and `_decided_stays`; `clidetect.detect_command` prints
+through `_echo_results` and `_show_top_diff`;
+`textentries.read_raw_entries` reads through `_texts_by_rowid` and
+`_entry_rows`; `test_harness_golden_cli` names the exit an answer calls
+for in `_answer_exit`.
