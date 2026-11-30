@@ -266,8 +266,9 @@ of a normal call; "old" means 0.9.4 does the same.
 - The postings blobs carry no content check: swapped blobs keep the answer
   but `TEXTS` becomes none and the runner-ups change (the limit stated in
   the gram postings note).
-- A refused `update` on a newer build's file still runs `leave_wal` first: a
-  newer file in WAL mode is switched out of it.
+- Fixed (2026-11-30): a refused `update` on a newer build's file ran
+  `leave_wal` first, so a newer file in WAL mode was switched out of it. The
+  verdict is read first, and a newer file without `--force` keeps its mode.
 - Fixed (2026-11-30): `errors.fold` (so `one_line` and `typed`) wrote other
   control characters as they were, so an ESC in a stamp or a value reached
   the terminal; it escapes them now, as `errors.shown` does.

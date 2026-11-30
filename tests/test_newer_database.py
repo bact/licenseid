@@ -14,6 +14,7 @@ versions sharing one data directory would build each other's file in turn.
 A stamp read from the file is shown on one line (``errors.one_line``)."""
 # pylint: disable=missing-function-docstring
 
+import contextlib
 import hashlib
 import shutil
 import sqlite3
@@ -219,6 +220,31 @@ def test_update_refuses_it_at_another_release(
     assert err.endswith(f"\nERROR: {refusal}\n")
     assert "Updating license database" not in err
     assert _digest(path) == before
+
+
+@pytest.mark.parametrize("release", ["9.99", "3.0"], ids=["unchanged", "refused"])
+@pytest.mark.parametrize("stamp", sorted(STAMPS))
+def test_update_leaves_a_newer_file_in_wal_mode_as_it_is(
+    fresh: Path,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    stamp: str,
+    release: str,
+) -> None:
+    """Taking a file out of WAL mode writes it: a newer licenseid's file
+    keeps its journal mode too, whether ``update`` leaves it or refuses it
+    (tech-debt roadmap, item 75). Its bytes are compared: a read of a file
+    in WAL mode leaves ``-wal`` and ``-shm`` beside it, as every lookup does."""
+    path, _ = _newer(fresh, tmp_path / "licenses.db", f"{stamp}/readable")
+    with writer(path) as conn:
+        conn.execute(_stamped("license_list_version", release))
+    with contextlib.closing(sqlite3.connect(path)) as conn:
+        assert conn.execute("PRAGMA journal_mode = WAL").fetchone() == ("wal",)
+    before = path.read_bytes()
+    assert _update(monkeypatch, path)[0] == (0 if release == "9.99" else 1)
+    assert path.read_bytes() == before
+    with contextlib.closing(sqlite3.connect(path)) as conn:
+        assert conn.execute("PRAGMA journal_mode").fetchone() == ("wal",)
 
 
 @pytest.mark.parametrize("case", sorted(UPDATE_CASES))

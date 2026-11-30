@@ -261,9 +261,13 @@ class LicenseDatabase(DatabaseHandle):
         request = UpdateRequest(version, use_cache, source, force)
         try:
             self._judge_before_update()
-            if not self._schema_pending:  # else there is no file to convert
-                self._connections.leave_wal()  # an earlier version used WAL
-            return self._update_from_remote(request)
+            # No file yet: nothing to read, convert or skip.
+            refusal = None if self._schema_pending else self._refusal()
+            # An earlier version used WAL. Leaving it writes the file, which
+            # a newer licenseid's is not but with --force.
+            if not self._schema_pending and not _kept_newer(refusal, request):
+                self._connections.leave_wal()
+            return self._update_from_remote(request, refusal)
         except DatabaseNotReadyError as e:
             # A read of this database failed: update words it as its own.
             if e.__cause__ is None:
@@ -294,8 +298,11 @@ class LicenseDatabase(DatabaseHandle):
                 "unable to open database file"
             )
 
-    def _update_from_remote(self, request: "UpdateRequest") -> bool:
-        """``update_from_remote`` without the wording of a failed read."""
+    def _update_from_remote(
+        self, request: "UpdateRequest", refusal: Refusal | None
+    ) -> bool:
+        """``update_from_remote`` without the wording of a failed read, given
+        the verdict on the file (:meth:`_refusal`; None for no file)."""
         from licenseid import releasesource  # see update_from_remote
 
         pending = self._schema_pending  # no file yet: nothing to read or skip
@@ -307,8 +314,7 @@ class LicenseDatabase(DatabaseHandle):
         # built again. One a newer licenseid built (``newer``, readable or
         # not) is never written but with --force: left as it is at its
         # release, else refused.
-        refusal = None if pending else self._refusal()
-        if refusal is not None and refusal[0] == NEWER and not request.force:
+        if refusal is not None and _kept_newer(refusal, request):
             if current == target_version:
                 return _skip(target_version)
             raise refusal[1]
@@ -581,6 +587,12 @@ def judged_database(db_path: str | os.PathLike[str]) -> LicenseDatabase:
     :func:`licenseid.dbcheck.check_database_ready` passed it: the verdict is
     made once (``LicenseDatabase(db_path, create=False)`` makes it again)."""
     return _JudgedDatabase(db_path, create=False)
+
+
+def _kept_newer(refusal: Refusal | None, request: "UpdateRequest") -> bool:
+    """Whether *refusal* is a newer licenseid's file that *request* leaves
+    as it is: ``update`` never writes one but with ``--force``."""
+    return refusal is not None and refusal[0] == NEWER and not request.force
 
 
 def _skip(version: str) -> bool:
