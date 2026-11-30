@@ -107,4 +107,3 @@ as by one thread alone; each thread reads only the ID index of `licenses`
 and the rowids of `license_texts` again, 0.2 ms each. Nothing to fix:
 `test_threads_that_start_at_once_load_the_head_once_and_no_entry_twice`
 (`tests/test_texts_per_candidate.py`) holds the loads.
-
