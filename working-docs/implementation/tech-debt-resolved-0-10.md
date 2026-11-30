@@ -94,3 +94,17 @@ once a generation (`dbcache`), so the test was right and the code is fixed.
 `test_distinct_lines_cost_no_query_a_line` now holds the count in the normal
 run: 20,000 lines under 1,000 statements, and under twice the count of
 2,000 lines (a mutant that lifts the cap fails it).
+
+## Item 65: concurrent first calls and the text corpus (2026-11-30)
+
+Threads that made their first `detect()` call together each loaded the text
+corpus (0.9.x). Since the engine of 0.10.0 the store of entries loads under
+a lock and a call reads its candidates' entries only
+(`../implementation/texts-per-candidate.md`). The count the item left open,
+taken on the full database of List 3.29.0 with 8 threads that start one MIT
+text at once behind a barrier: the head and the 33 entries are read once,
+as by one thread alone; each thread reads only the ID index of `licenses`
+and the rowids of `license_texts` again, 0.2 ms each. Nothing to fix:
+`test_threads_that_start_at_once_load_the_head_once_and_no_entry_twice`
+(`tests/test_texts_per_candidate.py`) holds the loads.
+

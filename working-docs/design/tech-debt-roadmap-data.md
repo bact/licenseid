@@ -177,24 +177,6 @@ tag.
 
 - Impact 2, Risk 3, Effort 3.
 
-## 65. Concurrent first calls each load the text corpus — Priority 8
-
-The text corpus is built or read once per database generation in
-`dbcache.TableCache`, with no lock: threads that make their first `detect()`
-call together each load it (0.016 s from `text_codes`, about 0.05 s since
-build 7 stores the regions of item 64; 0.16 s coded). Wasted
-work only; the result is the same and the corpus is immutable. Fix with a
-lock around the first load if a measurement shows a cost.
-
-Impact 1, Risk 1, Effort 2.
-
-After the engine of 0.10.0 (2026-11-28): the store of loaded entries is
-filled under a lock, a call reads its texts one by one (2 to 4 ms, not
-the whole corpus), and the corpus a search reads stays immutable
-(`../implementation/texts-per-candidate.md`). The final Threads gate: 4
-threads, 150 items, 0 differing, errors 0. Open: no count of duplicate
-loads under concurrent first calls was taken.
-
 ## 66. A misshaped optional table breaks `-v` and `update` — Priority 8
 
 A `text_codes` (or `license_urls`) table that licenseid did not make, with
