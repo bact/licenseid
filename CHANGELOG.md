@@ -26,15 +26,17 @@ and this project adheres to
 
 - A diagnostic writes a character that does not print as its escape
   (`\x1b`), so an ESC in an option value, a database stamp or an error text
-  no longer reaches the terminal
+  no longer reaches the terminal ([#262])
 - `database: update failed:` names the error type
   (`OperationalError: database is locked`), as the message grammar asks
+  ([#262])
 - A database whose flag or fingerprint weight was edited into text (`'false'`)
   is `database: empty` (exit 2), and `update` rebuilds it: `is-osi` no longer
-  reads `'false'` as true
+  reads `'false'` as true ([#262])
 
 [#256]: https://github.com/bact/licenseid/pull/256
 [#257]: https://github.com/bact/licenseid/pull/257
+[#262]: https://github.com/bact/licenseid/pull/262
 
 ## [0.10.0] - 2026-11-28
 
