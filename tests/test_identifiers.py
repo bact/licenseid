@@ -15,17 +15,19 @@ from seed_sql import fill_norm_columns
 from timing import slack
 
 # pylint: disable=redefined-outer-name
-from licenseid import identifiers
+from licenseid import idnormalize
 from licenseid.database import LicenseDatabase
+from licenseid.exprparse import normalize_operator_casing
 from licenseid.identifiers import (
+    disambiguate_deprecated_id,
+    leading_expression,
+    lookup_case_insensitive,
+)
+from licenseid.idnormalize import (
     _MAX_CANONICALIZE_OPERATORS,
     _canonicalize_expression,
     _is_expression,
-    _lookup_case_insensitive,
-    disambiguate_deprecated_id,
-    leading_expression,
     normalize_identifier,
-    normalize_operator_casing,
 )
 
 
@@ -396,13 +398,13 @@ def test_normalize_single_id_case_insensitive_db_mapping(db: LicenseDatabase) ->
     assert normalize_identifier("old-license-1.0", db) == "New-License-1.0"
 
 
-def test_lookup_case_insensitive() -> None:
+def testlookup_case_insensitive() -> None:
     """Direct coverage of the shared exact-then-case-insensitive helper."""
     mapping = {"GPL-2.0": "GPL-2.0-only"}
-    assert _lookup_case_insensitive(mapping, "GPL-2.0") == "GPL-2.0-only"
-    assert _lookup_case_insensitive(mapping, "gpl-2.0") == "GPL-2.0-only"
-    assert _lookup_case_insensitive(mapping, "MIT") is None
-    assert _lookup_case_insensitive({}, "GPL-2.0") is None
+    assert lookup_case_insensitive(mapping, "GPL-2.0") == "GPL-2.0-only"
+    assert lookup_case_insensitive(mapping, "gpl-2.0") == "GPL-2.0-only"
+    assert lookup_case_insensitive(mapping, "MIT") is None
+    assert lookup_case_insensitive({}, "GPL-2.0") is None
 
 
 def test_canonicalize_keeps_the_expression_when_sorting_fails(
@@ -412,7 +414,7 @@ def test_canonicalize_keeps_the_expression_when_sorting_fails(
 
     unsortable = mock.Mock(spec=["sort"])
     unsortable.sort.side_effect = ValueError("cannot sort")
-    monkeypatch.setattr(identifiers, "parse_expression", lambda _expr: unsortable)
+    monkeypatch.setattr(idnormalize, "parse_expression", lambda _expr: unsortable)
 
     assert _canonicalize_expression("MIT OR Apache-2.0") == "MIT OR Apache-2.0"
 

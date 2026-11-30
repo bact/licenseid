@@ -17,7 +17,6 @@ from licenseid.candidates import (
     first_per_license,
     found_by,
 )
-from licenseid.classify import OR_LATER_PHRASE
 from licenseid.database import LicenseDatabase
 from licenseid.dropguard import without_name_tail
 from licenseid.errors import one_line
@@ -28,15 +27,16 @@ from licenseid.exprflags import (
     with_judged_flags,
 )
 from licenseid.exprtokens import cut_inside_word
+from licenseid.gplheaders import HeaderGrant, has_font_exception, header_grants
 from licenseid.grantchain import chain_read
 from licenseid.hiddenchars import space_out_hidden, strip_hidden
 from licenseid.identifiers import (
     leading_expression,
     names_only_listed,
-    normalize_identifier,
     qualify_trailing_grant,
     read_leading,
 )
+from licenseid.idnormalize import normalize_identifier
 from licenseid.looseid import drops_words, mark_guessed, read_inexactly
 from licenseid.manifest import extension, license_value_groups
 from licenseid.resolveslash import slash_expression
@@ -103,32 +103,6 @@ class MarkerDetector:
     )
     _RE_LINE_HEADING = re.compile(
         r"^\s*(?a:Licens(?:e|ing))(?:\s+\w+)*\s*$", re.MULTILINE | re.IGNORECASE
-    )
-
-    # Font-exception-2.0: "As a special exception...embed this font..."
-    _RE_FONT_EXCEPTION = re.compile(
-        r"(?a:as)\s+a\s+(?a:special)\s+(?a:exception).{0,400}embed\s+(?a:this)\s+font",
-        re.IGNORECASE | re.DOTALL,
-    )
-
-    # GPL/LGPL/AGPL copyright notice header detection.
-    # Matches "GNU [Lesser|Library|Affero] General Public License".
-    _RE_GPL_FAMILY = re.compile(
-        r"GNU\s+((?a:Lesser|Library|Affero)\s+)?General\s+(?a:Public)\s+(?a:License)",
-        re.IGNORECASE,
-    )
-    # Version number appearing in or near the license grant.
-    # "either version 2" / "version 2.1" / "v3" etc.
-    _RE_GPL_VERSION = re.compile(
-        r"(?:(?a:either)\s+)?v(?a:ersion)?\s*(\d+(?:\.\d+)?)",
-        re.IGNORECASE,
-    )
-    # "or later" signals within the license grant window: the phrases every
-    # other reader uses (classify.OR_LATER_PHRASE), so a header reads the same
-    # here as in the tie-breaker. "either version" alone implies "or any later
-    # version" in GPL boilerplate.
-    _RE_GPL_OR_LATER = re.compile(
-        OR_LATER_PHRASE.pattern + r"|\b(?a:either)\s+(?a:version)\b", re.IGNORECASE
     )
 
     # License mention patterns: "licensed under the MIT License",
@@ -258,15 +232,7 @@ class MarkerDetector:
         elif refused or not leading:  # what follows a grant (grantchain)
             read = partial(self.resolve_license_value, score=score, resolved=True)
             return [] if whole else chain_read(self.db, leading, granted, val, read)
-        details = judged_details(self.db, lic_id) if lic_id else None
-        if details:
-            found = [self._candidate_without_text(details, score)]
-        elif lic_id and names_only_listed(lic_id, self.db):
-            # A word that is no listed ID (a typo, "later", the "Apache" of
-            # "Apache 2.0") is no operand: it builds no candidate.
-            found = self._synthetic_candidate(lic_id, score)
-        else:
-            found = []
+        found = self._candidates_of(lic_id, score)
         inexact = read_inexactly(self.db, expression, found, guessed)
         if inexact:  # a decided variant or an ambiguous "+": not exact
             if inexact == "decided":
@@ -278,6 +244,18 @@ class MarkerDetector:
             found[0]["decided"] = True
         # Only words the readers took are stated, as for the argument
         return read_from(found, val if named or expression != leading else leading)
+
+    def _candidates_of(self, lic_id: str, score: float) -> list[CandidateMatch]:
+        """The candidate of the ID or expression *lic_id*: a row's, else one
+        built for an expression of listed IDs, else none."""
+        details = judged_details(self.db, lic_id) if lic_id else None
+        if details:
+            return [self._candidate_without_text(details, score)]
+        if lic_id and names_only_listed(lic_id, self.db):
+            # A word that is no listed ID (a typo, "later", the "Apache" of
+            # "Apache 2.0") is no operand: it builds no candidate.
+            return self._synthetic_candidate(lic_id, score)
+        return []
 
     def license_flags(self, lic_id: str) -> LicenseFlags:
         """The SPDX, OSI and FSF flags of a license ID or expression: a
@@ -388,71 +366,19 @@ class MarkerDetector:
 
         return candidates
 
-    def _resolve_gpl_or_later(
-        self,
-        text: str,
-        window_end: int,
-        appendix_start: int,
-        terms_explanation: int,
-        match_start: int,
-    ) -> bool:
-        """Detect the raw "or later" signal within the grant's lookahead
-        window, then suppress it if the match falls in the GPL appendix's
-        sample notice or near the license's own explanation of the "or
-        later" wording (Section 9/14) — both mention the phrase without
-        being an actual grant."""
-        window = text[match_start:window_end]
-        or_later = bool(self._RE_GPL_OR_LATER.search(window))
-        if not or_later:
-            return False
-
-        # 1. Check Appendix
-        # The canonical GPL appendix places a "<one line to give the
-        # program's name...>" placeholder, then a "Copyright (C) <year>
-        # <name of author>" line, then the grant sentence — in that
-        # order, ~220 chars apart in the actual upstream text (measured
-        # directly against the real GPL-2.0 appendix). Require BOTH
-        # anchors, in that order, within a tight backward-only window:
-        # the placeholder alone is too generic to trust on its own — a
-        # document can legitimately quote it elsewhere (e.g. contributor
-        # guidance on how to license new code) while stating its own,
-        # separate, real or-later grant nearby, and a placeholder-only
-        # check would wrongly suppress that real grant.
-        if appendix_start != -1 and match_start > appendix_start:
-            lookback_start = max(appendix_start, match_start - 300)
-            preceding = text[lookback_start:match_start].lower()
-            placeholder_pos = preceding.find("one line to give the program's name")
-            if placeholder_pos != -1 and "copyright (c" in preceding[placeholder_pos:]:
-                return False
-
-        # 2. Check Terms Explanation (Section 9/14)
-        # If the match is within a reasonable distance of the terms
-        # explanation (e.g. within the same paragraph), it's likely
-        # just the terms.
-        return not (
-            terms_explanation != -1 and abs(match_start - terms_explanation) < 500
-        )
-
-    def _classify_gpl_family(self, modifier: str) -> str:
-        """Classify the GPL family from the regex's captured modifier group."""
-        if "lesser" in modifier or "library" in modifier:
-            return "LGPL"
-        if "affero" in modifier:
-            return "AGPL"
-        return "GPL"
-
     def _build_font_exception_candidate(
-        self, license_id: str, family: str, or_later: bool, text: str
+        self, grant: HeaderGrant, text: str
     ) -> CandidateMatch | None:
-        """Build a '... WITH Font-exception-2.0' candidate when *family* is
-        GPL and the text matches the font-exception pattern ("As a special
-        exception...embed this font"), DB-backed if available, otherwise a
-        synthetic candidate. Returns None when the exception doesn't apply."""
-        if family != "GPL" or not self._RE_FONT_EXCEPTION.search(text):
+        """Build a '... WITH Font-exception-2.0' candidate when the *grant*
+        is of the GPL and *text* holds the font exception, DB-backed if
+        available, otherwise a synthetic candidate. Returns None when the
+        exception doesn't apply."""
+        if grant.family != "GPL" or not has_font_exception(text):
             return None
 
+        license_id = grant.license_id
         font_id = f"{license_id} WITH Font-exception-2.0"
-        score = 0.92 if or_later else 0.88
+        score = 0.92 if grant.or_later else 0.88
         font_details = self.db.get_license_details(font_id)
         if font_details:
             return self.to_candidate(font_details, score)
@@ -476,71 +402,25 @@ class MarkerDetector:
         return candidate
 
     def _detect_gpl_headers(self, text: str) -> list[CandidateMatch]:
-        """Detect GPL/LGPL/AGPL standard copyright notice headers."""
+        """Detect GPL/LGPL/AGPL standard copyright notice headers
+        (:func:`licenseid.gplheaders.header_grants`), one candidate a
+        licence."""
         candidates: list[CandidateMatch] = []
         seen: set[str] = set()
-
-        # Find the start of the appendix if it exists
-        appendix_start = text.find("How to Apply These Terms to Your New Programs")
-        # Find Section 9 (GPL-2.0) or Section 14 (GPL-3.0) which explains "or later"
-        # without being a grant itself.
-        terms_explanation = text.find(
-            "specifies a version number of this License which applies to it "
-            'and "any later version"'
-        )
-        if terms_explanation == -1:
-            # GPL-3.0 phrasing
-            terms_explanation = text.find(
-                "specifies that a certain numbered version of the GNU "
-                "General Public License"
-            )
-
-        matches = list(self._RE_GPL_FAMILY.finditer(text))
-        for i, m in enumerate(matches):
-            modifier = (m.group(1) or "").strip().lower()
-
-            # Search for the version number and or-later signal within a window
-            # following the license name (1000 chars covers the typical notice).
-            # Capped at the next GPL-family match (if any) so a second, nearby
-            # grant's own or-later wording can't leak into this one's window.
-            next_start = matches[i + 1].start() if i + 1 < len(matches) else len(text)
-            window_end = min(len(text), m.end() + 1000, next_start)
-            window = text[m.start() : window_end]
-
-            ver_match = self._RE_GPL_VERSION.search(window)
-            if not ver_match:
+        for grant in header_grants(text):
+            if grant.license_id in seen:
                 continue
-
-            version_str = ver_match.group(1)  # "2", "2.1", "3", etc.
-            if "." not in version_str:
-                version_str += ".0"
-
-            or_later = self._resolve_gpl_or_later(
-                text, window_end, appendix_start, terms_explanation, m.start()
-            )
-            family = self._classify_gpl_family(modifier)
-
-            suffix = "-or-later" if or_later else "-only"
-            license_id = f"{family}-{version_str}{suffix}"
-
-            if license_id in seen:
-                continue
-
-            font_candidate = self._build_font_exception_candidate(
-                license_id, family, or_later, text
-            )
+            font_candidate = self._build_font_exception_candidate(grant, text)
             if font_candidate is not None:
                 candidates.append(font_candidate)
                 seen.add(font_candidate["license_id"])
-                seen.add(license_id)
+                seen.add(grant.license_id)
                 continue
-
-            details = self.db.get_license_details(license_id)
+            details = self.db.get_license_details(grant.license_id)
             if details:
-                score = 0.92 if or_later else 0.88
+                score = 0.92 if grant.or_later else 0.88
                 candidates.append(self.to_candidate(details, score))
-                seen.add(license_id)
-
+                seen.add(grant.license_id)
         return candidates
 
     def _detect_bsd_headers(self, text: str) -> list[CandidateMatch]:

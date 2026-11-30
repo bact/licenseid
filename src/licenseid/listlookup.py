@@ -6,7 +6,7 @@
 """The reads the resolver makes of an SPDX License List.
 
 The resolver chain (``resolver``, ``looseid``, ``versionkey`` and
-``identifiers.normalize_identifier``) types its list as ``ListLookup``, not as
+``idnormalize.normalize_identifier``) types its list as ``ListLookup``, not as
 ``licenseid.database.LicenseDatabase``. The database satisfies the protocol
 unchanged, and so does the in-memory ``licenseid.listindex.ListIndex``, so
 the resolver needs no database file.

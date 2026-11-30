@@ -24,7 +24,14 @@ from typing import Any
 import pytest
 from db_asserts import safe_home  # noqa: F401  # pylint: disable=unused-import
 
-from licenseid import LicenseDatabase, bsdclauses, classify, looseid, resolve
+from licenseid import (
+    LicenseDatabase,
+    bsdclauses,
+    classify,
+    gplheaders,
+    looseid,
+    resolve,
+)
 from licenseid.detector import LicenseDetector
 from licenseid.markers import MarkerDetector
 from licenseid.plusoperator import PLUS_OPERATOR, strip_plus_operator
@@ -50,9 +57,12 @@ READERS = [
     "licenseid.bsdclauses",
     "licenseid.classify",
     "licenseid.identifiers",
+    "licenseid.idnormalize",
+    "licenseid.exprparse",
     "licenseid.looseid",
     "licenseid.manifest",
     "licenseid.markers",
+    "licenseid.gplheaders",
     "licenseid.plusoperator",
     "licenseid.exprcanon",
     "licenseid.exprtokens",
@@ -198,14 +208,14 @@ def test_the_words_after_a_grant_take_no_look_alike() -> None:
         (MarkerDetector._RE_MD_HEADING, "## Licensing", "i"),
         (MarkerDetector._RE_LINE_HEADING, "LICENSE", "I"),
         (MarkerDetector._RE_VERSION_WORD, ", Version ", "s"),
-        (MarkerDetector._RE_GPL_FAMILY, "GNU Lesser General Public License", "s"),
-        (MarkerDetector._RE_GPL_VERSION, "either version 2", "i"),
+        (gplheaders.RE_GPL_FAMILY, "GNU Lesser General Public License", "s"),
+        (gplheaders.RE_GPL_VERSION, "either version 2", "i"),
         (MarkerDetector._RE_LICENSE_MENTION, "licensed under the MIT", "s"),
         (MarkerDetector._RE_LICENSE_TAIL, "MIT License", "s"),
         (MarkerDetector._RE_PROJECT_WORD, "project's ", "s"),
         (MarkerDetector._RE_GPL_NAME, "GPL License version 3", "i"),
         (
-            MarkerDetector._RE_FONT_EXCEPTION,
+            gplheaders._RE_FONT_EXCEPTION,
             "As a special exception, embed this font",
             "s",
         ),

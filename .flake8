@@ -16,8 +16,7 @@ per-file-ignores =
 # that still passes) — see working-docs/design/complexity-and-file-size-roadmap.md
 # for the backlog. Never raise either value; re-measure across src/, tests/,
 # scripts/, benchmarks/ and tools/ before lowering one.
-# target: 10 (currently 12, identifiers.read_leading)
-max-complexity = 12
-# target: 15 (currently 29: identifiers.read_leading,
-# tests/test_accuracy.py::run_accuracy_test, tools/licence_sample/__main__.py)
-max-cognitive-complexity = 29
+# target: 10 (at target)
+max-complexity = 10
+# target: 15 (currently 24, variants._replaced)
+max-cognitive-complexity = 24

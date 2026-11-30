@@ -494,9 +494,9 @@ def test_gpl_headers_terms_explanation_unrelated_grant_nearby(
     generic instructional phrase — and the real, official GPL-2.0/3.0
     license text's own Section 9/14 wording doesn't actually trigger
     this path in the first place: GPL-2.0 section 9 says "the General
-    Public License" (no "GNU" prefix, so _RE_GPL_FAMILY never matches
+    Public License" (no "GNU" prefix, so gplheaders.RE_GPL_FAMILY never matches
     it), and GPL-3.0 section 14's "GNU General Public License" mention
-    has no digit immediately after "version" nearby (so _RE_GPL_VERSION
+    has no digit immediately after "version" nearby (so gplheaders.RE_GPL_VERSION
     never matches it, and the match is skipped via `continue` before
     reaching this suppression at all). Pinned here so a future change
     can't silently make this worse, and so the residual risk is

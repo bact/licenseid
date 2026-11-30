@@ -106,10 +106,12 @@ in another module.
   `regionalign` (its characters aligned there, walls at the cut ends),
   `coretext` (a template without its optional parts), `fingerprint` (maths) and
   `fingerprintstore` (its table), `ranking` (sort order, `-only`/`-or-later`
-  tie-breaker), `markers` and `candidates` (its helpers), `markerfloor` (when a
-  marker's floor speaks for a whole input), `classify` (prose "or
-  later"), `grantsubject` (whose grant), `identifiers`, `normalize`, `result`
-  (public result, JSON and text lines), `types`.
+  tie-breaker), `markers` and `candidates` (its helpers), `gplheaders` (GNU
+  notice headers), `markerfloor` (when a marker's floor speaks for a whole
+  input), `classify` (prose "or later"), `grantsubject` (whose grant),
+  `identifiers` (where a tag's expression ends), `idnormalize` (a tag's
+  expression in canonical form), `exprparse` (the parser, its guard),
+  `normalize`, `result` (public result, JSON and text lines), `types`.
 - Reading an ID: `looseid` ("Apache2", "GPLv3"; `disambiguate_whole`),
   `bsdclauses` (BSD-N-Clause by its conditions), `deprecatedids`,
   `plusoperator`, `versionkey` (a bare major the List has another minor of names
@@ -353,7 +355,7 @@ and `--json`) against these rules and checks the default output against the
   set where a result is made (`variants.read_from`, `settle_text`), never a
   flag. A reader that decides a form (`looseid.read_inexactly`, `mark_guessed`)
   marks it in `evidence.decided`: a decided form is never stated, whatever
-  another operand says (`identifiers` merges equal operands, so no count can).
+  another operand says (`idnormalize` merges equal operands, so no count can).
   The one reader `variants.stated_of` gives the record field `VARIANT_STATED`,
   fail closed (no evidence, no word: false); `result.public_result` applies the
   one rule that a variant licenseid chose (`guessed_of`) is not exact. `is-*`
@@ -371,7 +373,7 @@ and `--json`) against these rules and checks the default output against the
   space, `.`, `,` or `+`, cuts it: no expression (`dropguard.cut_by_joiners`).
 - "Or later" grant: `classify.OR_LATER_PHRASE` is the one phrase reader
   (imported by `grantsubject`, `identifiers.disambiguate_deprecated_id`,
-  `markers`, `looseid`); `classify.grant_end` finds a grant and its end;
+  `gplheaders`, `looseid`); `classify.grant_end` finds a grant and its end;
   `classify.grant_head` is the one rule for the gap between ID and grant (a dash
   between words, or ONE dash or `_` glued to the ID, is a separator; a glued run
   of two or more is dropped characters), followed by `before_grant` and the
