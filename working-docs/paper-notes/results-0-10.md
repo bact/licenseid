@@ -1,6 +1,6 @@
 ---
 Created: 2026-11-28
-Last-Modified: 2026-11-28
+Last-Modified: 2026-11-30
 SPDX-FileContributor: Arthit Suriyawongkul
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
@@ -196,3 +196,33 @@ speed gate sets and the 1,099 texts of the golden.
 - **Negative result: the wider rule.** Dropping every row that `TEXTS` does
   not name moves no first row either, but removes the row of the labelled
   licence in three more real files (a licence the file names in prose).
+
+## After 0.10.0: how often a declared value repeats (item 76)
+
+Measured 2026-11-30 on `main` at `008c4c4` (0.10.0 and two PRs), List
+3.29.0, a database `update` built, Python 3.10, best of 30 calls (10 for a
+text) with the detector kept loaded. Source of the counts:
+`tests/fixtures/pypi_values_2026-10.tsv` (the top 10,000 PyPI projects of
+October 2026; 9,353 state a value, 462 distinct values, with the projects
+of each).
+
+| Measure | Value |
+| --- | --- |
+| Calls that repeat a value seen before, in one pass over the 9,353 | 8,892 (95.1 %) |
+| Share of the projects the top 1, 3, 10, 50 values cover | 33.8 %, 61.5 %, 81.9 %, 91.7 % |
+| Top values | `MIT` 3,164; `Apache-2.0` 1,543; `MIT License` 1,047; `BSD-3-Clause` 409 |
+| `resolve("MIT")`, `resolve("Apache Software License")` | 0.23 ms, 0.28 ms |
+| `detect(license_id="MIT")`, `detect(text="MIT")` | 0.59 ms, 0.56 ms |
+| `detect()` on the Apache-2.0 text, on the GPL-3.0 text | 35 ms, 133 ms |
+
+A declared value repeats almost always, but a repeated call costs under
+0.6 ms: a cache of answers would save at most about 5 s over 10,000
+packages, against the four conditions item 76 sets for it (warnings again,
+a copy of the result, a key with every option and the database stamp, a
+bound under threads). A licence text costs 60 to 230 times more; how often
+the same file repeats among real packages was not measured: the repository
+holds no sample of licence files by package, so that share is the one open
+number. Method: the repeat share counts, in the fixture's `projects`
+column, every call after the first of each value; the times are
+`time.perf_counter()` around one call, after a first call that loads the
+detector and the texts.

@@ -1,6 +1,6 @@
 ---
 Created: 2026-11-28
-Last-Modified: 2026-11-28
+Last-Modified: 2026-11-30
 SPDX-FileContributor: Arthit Suriyawongkul
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
@@ -319,5 +319,13 @@ starts with nothing kept: this item is for the library.
 Done when: the share of repeated inputs is in
 `working-docs/paper-notes/`, and a cache is built with those four points
 tested, or the item is closed with the numbers that say it does not pay.
+
+Measured 2026-11-30 (`../paper-notes/results-0-10.md`, "how often a
+declared value repeats"): 95 % of declared values in the PyPI sample repeat
+one seen before, but a repeated `resolve()` or `detect(license_id=...)`
+costs 0.2 to 0.6 ms, so a cache of declared values does not pay. Open: the
+share of licence files that repeat byte for byte (a text costs 35 to 133
+ms), which needs a sample of licence files by package; then a decision by
+the maintainer on a cache of texts alone.
 
 Impact 3, Risk 2, Effort 3.
