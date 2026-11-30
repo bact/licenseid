@@ -21,7 +21,7 @@ by :func:`text_field`. Every other command's result is one record
 import copy
 import re
 from collections.abc import Mapping, Sequence
-from typing import Any, Final
+from typing import Any, Final, Literal, get_args
 
 from licenseid.resolvertypes import ListInfo, Resolution, Step
 from licenseid.resolvesemicolon import REASON as NO_OPERATOR
@@ -119,12 +119,9 @@ def json_line(result: Detection | Resolution | Mapping[str, object]) -> str:
     return rfc8785.dumps(fields).decode("utf-8")
 
 
-NO_ANSWER_REASONS: Final = (
-    "below threshold",
-    "not exact",
-    "no match",
-    "several texts",
-)
+#: The REASON of a no-answer record of ``detect``.
+NoAnswerReason = Literal["below threshold", "not exact", "no match", "several texts"]
+NO_ANSWER_REASONS: Final = get_args(NoAnswerReason)
 
 
 def detect_json(result: Detection) -> str:
