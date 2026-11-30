@@ -20,6 +20,7 @@ from licenseid.resolvefirst import MIN_TEXT_WORDS
 from licenseid.resolver import MAX_EXPRESSION_CHARS
 from licenseid.resolveslash import MAX_JOINED, MAX_OPERANDS
 from licenseid.retrieval import MAX_HINTS_WITH_TEXT
+from licenseid.shorttext import SHORT_TEXT_WORDS
 from licenseid.textlocate import (
     MAX_GAP_CHARS,
     MIN_SIMILARITY,
@@ -51,6 +52,10 @@ NUMBERS = [
     ("how-it-works.md", "(character fit {} or more)", NEAR_SIMILARITY),
     ("how-it-works.md", "at a fit of {} or more", SURE_SIMILARITY),
     ("how-it-works.md", "(coverage up to {})", MAX_WHOLE_COVERAGE),
+    ("how-it-works.md", "in an input of {} words or more", SHORT_TEXT_WORDS),
+    ("how-it-works.md", "An input under {} words, its tags", SHORT_TEXT_WORDS),
+    ("how-it-works.md", "A fast path for inputs under {} words", SHORT_TEXT_WORDS),
+    ("python-api.md", "A text under {} words that is no", SHORT_TEXT_WORDS),
     ("how-it-works.md", "the first {} of them", candidates_module.FIELD_VALUES_READ),
     (
         "how-it-works.md",
