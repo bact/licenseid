@@ -421,3 +421,9 @@ through `_echo_results` and `_show_top_diff`;
 `textentries.read_raw_entries` reads through `_texts_by_rowid` and
 `_entry_rows`; `test_harness_golden_cli` names the exit an answer calls
 for in `_answer_exit`.
+
+Then Cognitive 21→20: `benchmarks/speedgate/sets_core.fixture_cases` reads
+each fixture in `_long_cases` and `_short_cases` (the seeded sample, its 568
+cases, is the same: one SHA-256 of their JSON before and after),
+`cli_matrix.cells.detect._add_sources` loops over `itertools.product` and
+`cli_matrix.judge` counts results in `_result_count`.
