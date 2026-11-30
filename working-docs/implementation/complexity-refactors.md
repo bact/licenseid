@@ -1,6 +1,6 @@
 ---
 Created: 2026-11-18
-Last-Modified: 2026-11-18
+Last-Modified: 2026-11-30
 SPDX-FileContributor: Arthit Suriyawongkul
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
@@ -94,6 +94,16 @@ module-lines ceiling dropped from 773 to 739 to match. The CLI split
 clause reading out of `markers.py` (739→723, PR #148); the readers (PR #149)
 brought it back to 738, level with `detector.py`, and the module-lines
 ceiling went 739→738. `markers.py` still holds it.
+
+### Re-measured 2026-11-30
+
+Across `src/`, `tests/`, `scripts/`, `benchmarks/` and `tools/`, the trees
+CI lints (the commands above with those five trees). The tables before
+measured `src/` and `tests/`, so `tools/licence_sample/__main__.py::tally`
+(cognitive 29) held the Cognitive ceiling unlisted. The refactors below
+moved the ceilings: McCabe 12→10 and Branches 13→12, both at target;
+Cognitive 29→24; Locals 22→21; module lines 734→707. Statements stays at
+35, now held by `tests/test_update_matrix.py` alone.
 
 ## Refactors done
 
@@ -384,3 +394,23 @@ duplicate IDs in one list, which `match()` never produces). A before/after
 run over 4,741 fixture and synthetic results is identical. The tie-breaker
 now has 11 branches, so `identifiers._normalize_expression` (13) alone
 holds the Branches ceiling; no ceiling number changed.
+
+### Done: the holders of five ceilings (2026-11-30)
+
+Pure refactors; every golden part is as before, and the `tools.cli_matrix`
+cell set is the same, cell for cell (`build_cells()`, `PYTHONHASHSEED=0`).
+
+- `identifiers.read_leading` (McCabe 12, cognitive 29): its loop body is
+  the class `_Leading` (`read`, `_advance`, `result`). With `__slots__` it
+  times as `main` within noise (a 20,000-operand chain, 5,000 brackets).
+- `identifiers.py` (706 lines) split: the parser and its guard to
+  `exprparse.py`, a tag's expression in canonical form
+  (`normalize_identifier` and its helpers) to `idnormalize.py`, where
+  `_normalize_expression` (13 branches) is three steps.
+- `markers._detect_gpl_headers` (22 locals, 35 statements): the reading of a
+  GNU notice moved to `gplheaders.py`, a pure reader (`header_grants`) the
+  detector looks up; `markers.py` 734→614 lines.
+  `MarkerDetector.resolve_license_value` (McCabe 11) builds its candidate
+  in `_candidates_of`.
+- Test and tool helpers: `run_accuracy_test`, `test_slash_corpus.texts`,
+  `licence_sample.tally`, `cli_matrix.runner._drain` and two cell builders.
