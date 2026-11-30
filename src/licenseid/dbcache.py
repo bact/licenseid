@@ -37,12 +37,9 @@ _V = TypeVar("_V", str, int)
 
 
 def flag(value: object, label: str) -> bool:
-    """A flag column as stored, made bool. A text or a blob, which no build
-    writes (a BOOLEAN column stores ``'0'`` and ``'1'`` as integers), is a
-    file edited by hand: ``bool('false')`` would read it as true, so the
-    database at *label* is ``empty`` and ``update`` rebuilds it
-    (``dbverdict.rebuild_refusal``). NULL, a REAL and 2 read as SQL reads
-    them."""
+    """A flag as bool. Text or a blob (no build writes one; ``'false'`` is
+    truthy) makes the database at *label* ``empty``; NULL, a REAL or 2 read
+    as SQL reads them."""
     if isinstance(value, (str, bytes)):
         raise empty_refusal(label)[1]
     return bool(value)

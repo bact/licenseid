@@ -109,12 +109,9 @@ def _foreign_schema(conn: sqlite3.Connection, tables: dict[str, str]) -> bool:
     return TEXT_TABLE in tables and not _has_columns(conn, TEXT_TABLE, _TEXT_COLUMNS)
 
 
-# A row whose normalised id or name, which ``update`` always writes and a
-# lookup reads as stored, is not text (NULL in a row a script inserted), or
-# whose flag or fingerprint weight is a text or a blob, which no build
-# writes: the lookups find one where they read it (``dbcache``,
-# ``fingerprintstore``); ``update`` rebuilds a file that holds one
-# (:func:`rebuild_refusal`).
+# Values no build writes: a norm column not text, a flag or fingerprint
+# weight that is text or a blob. Lookups refuse one where they read it
+# (``dbcache``, ``fingerprintstore``); ``update`` rebuilds the file.
 _NOT_AS_BUILT = (
     """
     SELECT 1 FROM licenses NOT INDEXED

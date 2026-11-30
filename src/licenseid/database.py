@@ -261,10 +261,8 @@ class LicenseDatabase(DatabaseHandle):
         request = UpdateRequest(version, use_cache, source, force)
         try:
             self._judge_before_update()
-            # No file yet: nothing to read, convert or skip.
             refusal = None if self._schema_pending else self._refusal()
-            # An earlier version used WAL. Leaving it writes the file, which
-            # a newer licenseid's is not but with --force.
+            # Leaving an old WAL mode writes the file: not a newer build's.
             if not self._schema_pending and not _kept_newer(refusal, request):
                 self._connections.leave_wal()
             return self._update_from_remote(request, refusal)
