@@ -16,6 +16,7 @@ from typing import Final
 PLATFORM_FILES: Final[frozenset[str]] = frozenset(
     {
         "test_answer_paths.py",
+        "test_diagnostic_edges.py",  # a closed standard error
         "test_older_database.py",
         "test_build_bundle.py",
         "test_bundle_source.py",
