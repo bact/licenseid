@@ -57,13 +57,15 @@ def data_of(texts: dict[str, str], templates: dict[str, str] | None = None) -> S
 
 
 def row(data: SpdxData, license_id: str) -> LicenseInsertRecord:
-    (found,) = [r for r in build_records(data, {}).licenses if r[0] == license_id]
+    (found,) = [
+        r for r in build_records(data, {}).licenses if r.license_id == license_id
+    ]
     return found
 
 
 def core_of(data: SpdxData, license_id: str) -> tuple[str | None, int | None]:
     record = row(data, license_id)
-    return record[13], record[14]
+    return record.core_text, record.core_word_count
 
 
 def with_optional(kept: int, optional: int) -> SpdxData:
