@@ -120,4 +120,3 @@ reads as `database: empty` in `detect -v` and `resolve` of a licence URL
 (exit 2), and `update` builds it again, after which both answer. The two
 shapes are rows of `NOT_OF_THIS_BUILD` in `tests/test_older_database.py`,
 which every lookup, `update`, `clear-cache` and the threads test run.
-
