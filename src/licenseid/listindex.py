@@ -50,6 +50,7 @@ from licenseid.listlookup import (
 )
 from licenseid.listrules import (
     active_exceptions_by_name,
+    active_ids_by_name,
     exception_successor,
     is_deprecated,
     kept_licenses,
@@ -102,9 +103,8 @@ class ListIndex:
             self._licenses.setdefault(fold_case(license_id), row)
             self._rows.append({"license_id": license_id, "is_deprecated": deprecated})
             self._urls.extend((license_id, False, url) for url in listed_urls(lic))
-            if not deprecated:
-                by_name = self._active_by_name.setdefault(lic["name"].casefold(), [])
-                by_name.append(license_id)
+        # Of the kept licences only, as the database's rows (kept_licenses).
+        self._active_by_name = active_ids_by_name(lic for lic, _ in kept)
 
     def _add_exceptions(self, data: SpdxData) -> None:
         """Every exception; a deprecated one points to the exception in use
