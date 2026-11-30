@@ -98,10 +98,12 @@ source = ["src/licenseid", "**/site-packages/licenseid"]
 [tool.coverage.report]
 exclude_lines = [
     "pragma: no cover",
-    "if TYPE_CHECKING:",
+    "if (typing\\.)?TYPE_CHECKING:",
     "def __repr__",
     "raise NotImplementedError",
 ]
+# Never false at run time: only a type checker skips the block.
+partial_branches = ["pragma: no branch", "if not typing\\.TYPE_CHECKING:"]
 show_missing = true
 
 [tool.coverage.run]
