@@ -16,7 +16,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING, cast
 
 from licenseid.console import end_line, status
-from licenseid.dbcache import TableCache, cast_license_details
+from licenseid.dbcache import TableCache, cast_license_details, flag
 from licenseid.dbcheck import (
     absolute_path,
     is_absent,
@@ -472,7 +472,7 @@ class LicenseDatabase(DatabaseHandle):
             row = conn.execute(
                 "SELECT * FROM licenses WHERE license_id = ?", (license_id,)
             ).fetchone()
-            return cast_license_details(row) if row else None
+            return cast_license_details(row, self._connections.label) if row else None
 
     def get_license_by_name(self, name: str) -> LicenseDetails | None:
         """Get full metadata for a license by its full name (case-insensitive)."""
@@ -487,7 +487,7 @@ class LicenseDatabase(DatabaseHandle):
             ).fetchone()
             if not row:
                 return None
-            return cast_license_details(row)
+            return cast_license_details(row, self._connections.label)
 
     def get_exception_details(self, exception_id: str) -> ExceptionDetails | None:
         """Get full metadata for an exception (case-insensitive lookup)."""
@@ -506,7 +506,7 @@ class LicenseDatabase(DatabaseHandle):
         """An ``exceptions`` row as ExceptionDetails, its flag made bool."""
         d = dict(row)
         if "is_deprecated" in d:
-            d["is_deprecated"] = bool(d["is_deprecated"])
+            d["is_deprecated"] = flag(d["is_deprecated"], self._connections.label)
         return cast(ExceptionDetails, d)
 
     def get_search_text(self, license_id: str) -> str:
@@ -641,6 +641,15 @@ _CANDIDATE_ROWS = """
 """
 
 
+_CANDIDATE_FLAGS = (
+    "is_spdx",
+    "is_high_usage",
+    "is_osi_approved",
+    "is_fsf_libre",
+    "is_deprecated",
+)
+
+
 def candidate_rows(db: LicenseDatabase, ids: Sequence[str]) -> list[CandidateMatch]:
     """The candidates of Tier 2 for the licences *ids* (exact case), in that
     order, each with its text: one query, by the rowid of each text (the
@@ -657,6 +666,10 @@ def candidate_rows(db: LicenseDatabase, ids: Sequence[str]) -> list[CandidateMat
         rows = conn.execute(
             _CANDIDATE_ROWS.format(", ".join("?" * len(rowids))), rowids
         ).fetchall()
+    label = db._connections.label  # pylint: disable=protected-access
+    for row in rows:  # refused as the other readers refuse it (dbcache.flag)
+        for key in _CANDIDATE_FLAGS:
+            flag(row[key], label)
     found = {row["license_id"]: cast(CandidateMatch, dict(row)) for row in rows}
     return [found[i] for i in dict.fromkeys(ids) if i in found]
 

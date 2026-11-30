@@ -110,14 +110,31 @@ def _foreign_schema(conn: sqlite3.Connection, tables: dict[str, str]) -> bool:
 
 
 # A row whose normalised id or name, which ``update`` always writes and a
-# lookup reads as stored, is not text (NULL in a row a script inserted): the
-# lookups find one where they read the names (``dbcache``); ``update``
-# rebuilds a file that holds one (:func:`rebuild_refusal`).
-_NORM_NOT_TEXT = """
+# lookup reads as stored, is not text (NULL in a row a script inserted), or
+# whose flag or fingerprint weight is a text or a blob, which no build
+# writes: the lookups find one where they read it (``dbcache``,
+# ``fingerprintstore``); ``update`` rebuilds a file that holds one
+# (:func:`rebuild_refusal`).
+_NOT_AS_BUILT = (
+    """
     SELECT 1 FROM licenses NOT INDEXED
     WHERE typeof(norm_license_id) != 'text' OR typeof(norm_name) != 'text'
+    OR typeof(is_spdx) IN ('text', 'blob')
+    OR typeof(is_osi_approved) IN ('text', 'blob')
+    OR typeof(is_fsf_libre) IN ('text', 'blob')
+    OR typeof(is_high_usage) IN ('text', 'blob')
+    OR typeof(is_deprecated) IN ('text', 'blob')
     LIMIT 1
-"""
+    """,
+    """
+    SELECT 1 FROM exceptions NOT INDEXED
+    WHERE typeof(is_deprecated) IN ('text', 'blob') LIMIT 1
+    """,
+    """
+    SELECT 1 FROM license_fingerprints NOT INDEXED
+    WHERE typeof(idf_norm) IN ('text', 'blob') LIMIT 1
+    """,
+)
 
 
 def _has_content(conn: sqlite3.Connection) -> bool:
@@ -228,8 +245,9 @@ def rebuild_refusal(conn: sqlite3.Connection, db_path: str) -> Refusal | None:
     """:func:`connection_refusal`, for ``update``. A file it can read whose
     stamp is newer is ``newer`` too: ``update`` never writes a newer
     licenseid's file but with ``--force``, and judges nothing more in it.
-    Else ``empty`` for a row whose normalised id or name is not text, which
-    the lookups refuse only where they read the names, or for a table of an
+    Else ``empty`` for a row whose normalised id or name is not text, or
+    whose flag or fingerprint weight is a text or a blob (``_NOT_AS_BUILT``),
+    which the lookups refuse only where they read them, or for a table of an
     older build left beside this one's, which they never read: what
     ``update`` builds again although it holds the release asked for. Reads
     only."""
@@ -240,7 +258,7 @@ def rebuild_refusal(conn: sqlite3.Connection, db_path: str) -> Refusal | None:
     if newer is not None:
         return newer
     if (
-        conn.execute(_NORM_NOT_TEXT).fetchone()
+        any(conn.execute(query).fetchone() for query in _NOT_AS_BUILT)
         or conn.execute(_RETIRED_OBJECT).fetchone()
     ):
         return empty_refusal(db_path)

@@ -32,16 +32,28 @@ from licenseid.textentries import StoredTexts, TextStore, read_text_parts
 from licenseid.textgrams import GramTable
 from licenseid.types import LicenseDetails, LicenseNameId, TextParts
 
-__all__ = ["TableCache", "cast_license_details"]
+__all__ = ["TableCache", "cast_license_details", "flag"]
 _V = TypeVar("_V", str, int)
 
 
-def cast_license_details(row: sqlite3.Row) -> LicenseDetails:
-    """A ``licenses`` row as LicenseDetails, its flags made bool."""
+def flag(value: object, label: str) -> bool:
+    """A flag column as stored, made bool. A text or a blob, which no build
+    writes (a BOOLEAN column stores ``'0'`` and ``'1'`` as integers), is a
+    file edited by hand: ``bool('false')`` would read it as true, so the
+    database at *label* is ``empty`` and ``update`` rebuilds it
+    (``dbverdict.rebuild_refusal``). NULL, a REAL and 2 read as SQL reads
+    them."""
+    if isinstance(value, (str, bytes)):
+        raise empty_refusal(label)[1]
+    return bool(value)
+
+
+def cast_license_details(row: sqlite3.Row, label: str) -> LicenseDetails:
+    """A ``licenses`` row as LicenseDetails, its flags made bool (:func:`flag`)."""
     details = dict(row)
     for key in LICENSE_FLAGS:
         if key in details:
-            details[key] = bool(details[key])
+            details[key] = flag(details[key], label)
     return cast(LicenseDetails, details)
 
 
@@ -153,9 +165,11 @@ class TableCache:
                     ).fetchall()
                 )
             found = {}
+            label = self._connections.label
             for license_id, *flags in rows:
                 if license_id is not None:
-                    found.setdefault(license_id, ListFlags(*map(bool, flags)))
+                    read = (flag(value, label) for value in flags)
+                    found.setdefault(license_id, ListFlags(*read))
             if generation == self._generation:
                 holder.flags = found
         return found
@@ -238,7 +252,11 @@ class TableCache:
                 ).fetchall()
             # The same columns as LicenseNameId, with its flags made bool.
             names = [
-                cast(LicenseNameId, dict(cast_license_details(row))) for row in rows
+                cast(
+                    LicenseNameId,
+                    dict(cast_license_details(row, self._connections.label)),
+                )
+                for row in rows
             ]
             self._check_norm_columns(names)
             if generation == self._generation:

@@ -1,6 +1,6 @@
 ---
 Created: 2026-11-28
-Last-Modified: 2026-11-28
+Last-Modified: 2026-11-30
 SPDX-FileContributor: Arthit Suriyawongkul
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
@@ -243,12 +243,13 @@ of a normal call; "old" means 0.9.4 does the same.
   `empty; run 'licenseid update'`. An interrupted update leaves the file so
   until the next update (old layout of transactions). A kept detector is not
   affected.
-- `database: update failed: database is locked` lacks the `<Type>:` the
-  grammar asks for (two updates at once, a read-only file). Old wording.
-- A non-numeric `idf_norm` in `license_fingerprints` gives a traceback on
-  `detect`. Old.
-- A flag stored as the text `'false'` reads as true (`bool('false')`):
-  `is-osi` answers true. Old.
+- Fixed (2026-11-30): `database: update failed: database is locked` lacked
+  the `<Type>:` the grammar asks for; it is `typed` now.
+- Fixed (2026-11-30): a non-numeric `idf_norm` in `license_fingerprints`
+  gave a traceback on `detect`; a text flag (`'false'`) read as true. A
+  text or blob in a flag or `idf_norm` is now `empty` where it is read
+  (`dbcache.flag`), and `update` rebuilds the file
+  (`dbverdict._NOT_AS_BUILT`). NULL, a REAL and 2 read as SQL reads them.
 - "One transaction a call" covers Tier 1 and the loading of entries only: the
   fingerprint hits and the `lists` metadata are read after the snapshot ends,
   so a rebuild to another release in that gap could mix them into one call
@@ -267,18 +268,17 @@ of a normal call; "old" means 0.9.4 does the same.
   the gram postings note).
 - A refused `update` on a newer build's file still runs `leave_wal` first: a
   newer file in WAL mode is switched out of it.
-- `errors.one_line` folds white space but leaves other control characters as
-  they are: an ESC in a stamp or a value reaches the terminal
-  (`errors.shown` escapes them).
+- Fixed (2026-11-30): `errors.fold` (so `one_line` and `typed`) wrote other
+  control characters as they were, so an ESC in a stamp or a value reached
+  the terminal; it escapes them now, as `errors.shown` does.
 - `tools/cli_matrix/baseline.txt` was recorded without a packaged bundle:
   against a wheel, cells D4-001, D4-002 and D8-003 flag (`update` falls back
   to `packaged` and exits 0); 0.9.4 flags the same.
 - Environments that share the default database (Pitloom, 2026-11-28):
   the first one moved to 0.10.0 builds the file as build 10, which
   0.9.x can neither read nor remove, so the others break. The changelog
-  and `docs/installation.md` say so; the README's quick start does not.
-  Add a sentence there (move every environment at once, or give each
-  its own file with `--db`).
+  and `docs/installation.md` say so, and so does the README's quick start
+  (done before 2026-11-30).
 
 Done when: each is fixed or decided not to be, with a test.
 
