@@ -247,7 +247,8 @@ of a normal call; "old" means 0.9.4 does the same.
   the `<Type>:` the grammar asks for; it is `typed` now.
 - Fixed (2026-11-30): a non-numeric `idf_norm` in `license_fingerprints`
   gave a traceback on `detect`; a text flag (`'false'`) read as true. A
-  text or blob in a flag or `idf_norm` is now `empty` where it is read
+  text or blob in a flag (`license_urls.is_exception` too) or `idf_norm` is
+  now `empty` where it is read
   (`dbcache.flag`), and `update` rebuilds the file
   (`dbverdict._NOT_AS_BUILT`). NULL, a REAL and 2 read as SQL reads them.
 - "One transaction a call" covers Tier 1 and the loading of entries only: the

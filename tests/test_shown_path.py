@@ -57,8 +57,15 @@ def test_a_value_is_folded_and_its_controls_escaped(value: str, written: str) ->
     assert typed(ValueError(value)) == f"ValueError: {written}"
 
 
-def test_a_value_cut_after_its_escapes_stays_one_detail() -> None:
-    assert one_line("\x1b" * 30) == "\\x1b" * 15 + "..."
+@pytest.mark.parametrize(
+    ("value", "detail"),
+    [
+        ("x" * 59 + "\x1b", "x" * 59 + "\\x1b"),  # 60 characters: no cut
+        ("x" * 59 + "\x1b" * 2, "x" * 59 + "\\x1b..."),  # cut, then escaped
+    ],
+)
+def test_a_value_is_cut_before_its_escapes(value: str, detail: str) -> None:
+    assert one_line(value) == detail
 
 
 @pytest.mark.parametrize(

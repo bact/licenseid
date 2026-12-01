@@ -30,9 +30,9 @@ and this project adheres to
 - `database: update failed:` names the error type
   (`OperationalError: database is locked`), as the message grammar asks
   ([#262])
-- A database whose flag or fingerprint weight was edited into text (`'false'`)
-  is `database: empty` (exit 2), and `update` rebuilds it: `is-osi` no longer
-  reads `'false'` as true ([#262])
+- A database whose flag, licence-page flag or fingerprint weight was edited
+  into text (`'false'`) is `database: empty` (exit 2), and `update` rebuilds
+  it: `is-osi` no longer reads `'false'` as true ([#262])
 - `update` without `--force` no longer takes a newer licenseid's database out
   of WAL mode: it writes nothing to that file ([#262])
 

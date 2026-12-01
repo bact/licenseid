@@ -38,8 +38,8 @@ _V = TypeVar("_V", str, int)
 
 def flag(value: object, label: str) -> bool:
     """A flag as bool. Text or a blob (no build writes one; ``'false'`` is
-    truthy) makes the database at *label* ``empty``; NULL, a REAL or 2 read
-    as SQL reads them."""
+    truthy) makes the database at *label* ``empty``; a number or NULL is
+    read by ``bool``."""
     if isinstance(value, (str, bytes)):
         raise empty_refusal(label)[1]
     return bool(value)
@@ -350,6 +350,8 @@ class TableCache:
             rows: list[UrlRow] = conn.execute(
                 "SELECT owner_id, is_exception, url FROM license_urls ORDER BY rowid"
             ).fetchall()
+        for _, is_exception, _ in rows:
+            flag(is_exception, self._connections.label)
         return rows
 
     def active_ids_by_name(self) -> dict[str, list[str]]:

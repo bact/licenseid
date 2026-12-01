@@ -43,6 +43,8 @@ _ISC_TEXT = (
     " copyright notice and this permission notice appear in all copies."
 )
 
+URL = "https://opensource.org/license/mit"
+
 
 def _osi(entry: SpdxLicenseEntry) -> SpdxLicenseEntry:
     entry["isOsiApproved"] = True
@@ -51,7 +53,7 @@ def _osi(entry: SpdxLicenseEntry) -> SpdxLicenseEntry:
 
 RAW = synthetic_bundle(
     (
-        _osi(lic_entry("MIT", "MIT License")),
+        _osi(lic_entry("MIT", "MIT License", see_also=[URL])),
         lic_entry("ISC", "ISC License"),
     ),
     {"MIT": _MIT_TEXT, "ISC": _ISC_TEXT},
@@ -104,6 +106,7 @@ def test_the_fresh_file_answers(fresh: Path, tmp_path: Path) -> None:
     assert _cli(path, "is-osi", "--id", "ISC")[0] == 1
     assert _cli(path, "detect", "--text", _MIT_TEXT)[0] == 0
     assert _cli(path, "resolve", "MIT WITH LLVM-exception")[0] == 0
+    assert _cli(path, "resolve", URL)[0] == 0
     with sqlite3.connect(path) as conn:
         assert rebuild_refusal(conn, str(path)) is None
 
@@ -177,6 +180,15 @@ def test_an_exception_flag_written_as_text_is_an_empty_database(
     assert _cli(path, "resolve", "MIT WITH LLVM-exception") == (2, _empty(path))
 
 
+def test_a_url_flag_written_as_text_is_an_empty_database(
+    fresh: Path, tmp_path: Path
+) -> None:
+    """``'false'`` read as true said a licence's page names an exception."""
+    statement = "UPDATE license_urls SET is_exception = 'false'"
+    path = _edited(fresh, tmp_path / "licenses.db", statement)
+    assert _cli(path, "resolve", URL) == (2, _empty(path))
+
+
 def test_a_fingerprint_weight_written_as_text_is_an_empty_database(
     fresh: Path, tmp_path: Path
 ) -> None:
@@ -209,18 +221,22 @@ def test_a_flag_sql_reads_is_read_as_sql_reads_it(
         assert rebuild_refusal(conn, str(path)) is None
 
 
-@pytest.mark.parametrize(
-    "statement",
-    [
-        "UPDATE licenses SET is_osi_approved = 'false' WHERE license_id = 'ISC'",
-        "UPDATE exceptions SET is_deprecated = x'01'",
-        "UPDATE license_fingerprints SET idf_norm = 'x'",
-    ],
-    ids=["licence", "exception", "fingerprint"],
-)
+#: Each column the rebuild scan reads, as ``table.column``.
+SCANNED = [
+    *(f"licenses.{flag}" for flag in FLAGS),
+    "exceptions.is_deprecated",
+    "license_fingerprints.idf_norm",
+    "license_urls.is_exception",
+]
+
+
+@pytest.mark.parametrize("value", ["'false'", "x'01'"], ids=["text", "blob"])
+@pytest.mark.parametrize("column", SCANNED)
 def test_update_rebuilds_a_file_with_a_text_flag(
-    fresh: Path, tmp_path: Path, statement: str
+    fresh: Path, tmp_path: Path, column: str, value: str
 ) -> None:
+    table, name = column.split(".")
+    statement = f"UPDATE {table} SET {name} = {value}"
     path = _edited(fresh, tmp_path / "licenses.db", statement)
     with sqlite3.connect(path) as conn:
         refusal = rebuild_refusal(conn, str(path))

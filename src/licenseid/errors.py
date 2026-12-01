@@ -60,7 +60,12 @@ def fold(value: str) -> str:
     otherwise read as the start of the ACTION, and any other character that
     does not print (an ESC, a bidi control) written as an escape, so it
     cannot reach the terminal."""
-    return _escaped(_spaced(value).replace(";", ","))
+    return _escaped(_folded(value))
+
+
+def _folded(value: str) -> str:
+    """:func:`fold` before its escapes."""
+    return _spaced(value).replace(";", ",")
 
 
 def _escaped(value: str) -> str:
@@ -99,8 +104,9 @@ def typed(exc: BaseException) -> str:
 
 def one_line(value: str) -> str:
     """*value* as one DETAIL of a diagnostic: folded (``fold``), and cut to
-    60 characters, as one error must not fill the terminal."""
-    return _cut(fold(value))
+    60 characters, as one error must not fill the terminal; cut before the
+    escapes, so none is cut in two."""
+    return _escaped(_cut(_folded(value)))
 
 
 def reason_detail(value: str) -> str:

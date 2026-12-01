@@ -258,8 +258,8 @@ and `--json`) against these rules and checks the default output against the
   - `DETAIL`: one line. A path through `errors.shown` (control characters
     escaped, `;` as `,`), a value through `errors.one_line` (folded, cut to
     60; so is a stamp read from the database file), an exception through
-    `errors.typed`. Not result escaping: a
-    backslash stays, so a Windows path reads as typed.
+    `errors.typed`. Each escapes a character that does not print (`\x1b`).
+    Not result escaping: a backslash stays, so a Windows path reads as typed.
   - `ACTION`: the fallback taken (`using stale cache`, `using stale <file>`,
     `downloading`, `downloading <file>`, `using cached <file>`,
     `using packaged data v<ver>`, `counted as 0`, `using A, B`,
@@ -481,8 +481,9 @@ and `--json`) against these rules and checks the default output against the
   `build vN outdated`; a missing table, index or column, or no text row, is
   `empty` (`dbverdict.connection_refusal`, the one verdict, made once per
   handle: `check_database_ready`, then `database.judged_database` skips it).
-  A row whose norm columns are not text is `empty` where the names are first
-  read (`dbcache`), and `update` rebuilds it (`dbverdict.rebuild_refusal`).
+  A row whose norm columns are not text, or a flag or `idf_norm` that is
+  text or a blob (`dbcache.flag`), is `empty` where it is read, and `update`
+  rebuilds it (`dbverdict.rebuild_refusal`).
   Every caller treats both as it treats `empty`: no caller gets a rule of its
   own. Never write a reader of an older shape: a new table or column joins
   `dbschema.TABLES` and bumps `BUILD_VERSION`. A view, a table without the

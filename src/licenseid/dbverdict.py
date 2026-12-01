@@ -131,6 +131,10 @@ _NOT_AS_BUILT = (
     SELECT 1 FROM license_fingerprints NOT INDEXED
     WHERE typeof(idf_norm) IN ('text', 'blob') LIMIT 1
     """,
+    """
+    SELECT 1 FROM license_urls NOT INDEXED
+    WHERE typeof(is_exception) IN ('text', 'blob') LIMIT 1
+    """,
 )
 
 

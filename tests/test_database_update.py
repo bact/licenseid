@@ -303,8 +303,9 @@ def test_cli_update_warnings_go_to_stderr(
         (KeyError("name"), "KeyError: 'name'"),
         # One line, its ";" no ACTION, and no ESC to the terminal (item 75).
         (ValueError("a\nb;\x1b[2J"), "ValueError: a b,\\x1b[2J"),
+        (ValueError("\n"), "ValueError"),  # nothing left to show
     ],
-    ids=["key", "controls"],
+    ids=["key", "controls", "blank"],
 )
 def test_cli_update_unexpected_error_keeps_message_grammar(
     tmp_path: Path,
