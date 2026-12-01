@@ -23,8 +23,8 @@ from licenseid.exprtokens import (
     expression_tokens,
     is_license_ref,
 )
-from licenseid.identifiers import disambiguate_deprecated_id, lookup_case_insensitive
-from licenseid.listlookup import ListLookup
+from licenseid.identifiers import disambiguate_deprecated_id
+from licenseid.listlookup import ListLookup, lookup_case_insensitive
 from licenseid.versionkey import named_row
 
 # Defensive cap on the number of AND/OR/WITH operators an expression may

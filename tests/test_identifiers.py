@@ -18,17 +18,14 @@ from timing import slack
 from licenseid import idnormalize
 from licenseid.database import LicenseDatabase
 from licenseid.exprparse import normalize_operator_casing
-from licenseid.identifiers import (
-    disambiguate_deprecated_id,
-    leading_expression,
-    lookup_case_insensitive,
-)
+from licenseid.identifiers import disambiguate_deprecated_id, leading_expression
 from licenseid.idnormalize import (
     _MAX_CANONICALIZE_OPERATORS,
     _canonicalize_expression,
     _is_expression,
     normalize_identifier,
 )
+from licenseid.listlookup import lookup_case_insensitive
 
 
 @pytest.fixture
@@ -398,7 +395,7 @@ def test_normalize_single_id_case_insensitive_db_mapping(db: LicenseDatabase) ->
     assert normalize_identifier("old-license-1.0", db) == "New-License-1.0"
 
 
-def testlookup_case_insensitive() -> None:
+def test_lookup_case_insensitive() -> None:
     """Direct coverage of the shared exact-then-case-insensitive helper."""
     mapping = {"GPL-2.0": "GPL-2.0-only"}
     assert lookup_case_insensitive(mapping, "GPL-2.0") == "GPL-2.0-only"
