@@ -348,7 +348,9 @@ def test_or_is_a_word(
         ("\u200b\ufeff\u200b", "U+200B U+FEFF"),
         ("\u00a0\u200b", "U+00A0 U+200B"),
         ("\u200b \u200b", "U+200B U+0020"),  # a space shows nothing either
-        ("a\u200b", "a\u200b"),  # a visible character: the value as written
+        # A visible character: the value, its invisible ones as escapes
+        # (item 75: a character that does not print never reaches a terminal).
+        ("a\u200b", "a\\u200b"),
     ],
     ids=["zwsp", "bom", "several", "nbsp", "space", "visible"],
 )
