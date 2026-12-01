@@ -57,15 +57,22 @@ def test_a_value_is_folded_and_its_controls_escaped(value: str, written: str) ->
     assert typed(ValueError(value)) == f"ValueError: {written}"
 
 
+def test_an_exception_whose_text_folds_to_nothing_is_its_type() -> None:
+    assert typed(ValueError("\n ")) == "ValueError"
+
+
 @pytest.mark.parametrize(
     ("value", "detail"),
     [
-        ("x" * 59 + "\x1b", "x" * 59 + "\\x1b"),  # 60 characters: no cut
-        ("x" * 59 + "\x1b" * 2, "x" * 59 + "\\x1b..."),  # cut, then escaped
+        ("x" * 56 + "\x1b", "x" * 56 + "\\x1b"),  # 60 shown: no cut
+        ("x" * 57 + "\x1b", "x" * 57 + "..."),  # the escape would pass 60
+        ("\U000e0001" * 80, "\\U000e0001" * 6 + "..."),  # escapes counted
     ],
+    ids=["fits", "escape-past-60", "long-escapes"],
 )
-def test_a_value_is_cut_before_its_escapes(value: str, detail: str) -> None:
+def test_a_value_is_cut_at_60_shown_characters(value: str, detail: str) -> None:
     assert one_line(value) == detail
+    assert len(detail) <= 63
 
 
 @pytest.mark.parametrize(

@@ -186,7 +186,8 @@ def test_update_rebuilds_a_damaged_fts_table_or_says_why_not(
     with pytest.raises(
         LicenseIdError,
         match=(
-            "^database: update failed: OperationalError: "
+            # The type differs by SQLite version and shadow table.
+            "^database: update failed: (Operational|Database)Error: "
             "vtable constructor failed: license_index$"
         ),
     ):

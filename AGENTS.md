@@ -481,8 +481,8 @@ and `--json`) against these rules and checks the default output against the
   `build vN outdated`; a missing table, index or column, or no text row, is
   `empty` (`dbverdict.connection_refusal`, the one verdict, made once per
   handle: `check_database_ready`, then `database.judged_database` skips it).
-  A row whose norm columns are not text, or a flag or `idf_norm` that is
-  text or a blob (`dbcache.flag`), is `empty` where it is read, and `update`
+  A row whose norm columns are not text, or a flag (`dbcache.flag`) or
+  `idf_norm` that is text or a blob, is `empty` where it is read, and `update`
   rebuilds it (`dbverdict.rebuild_refusal`).
   Every caller treats both as it treats `empty`: no caller gets a rule of its
   own. Never write a reader of an older shape: a new table or column joins

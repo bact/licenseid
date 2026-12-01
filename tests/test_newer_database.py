@@ -257,10 +257,11 @@ def test_update_leaves_a_newer_file_in_wal_mode_as_it_is(
     assert _journal(path) == "wal"
 
 
+@pytest.mark.parametrize("case", sorted(UPDATE_CASES))
 def test_update_force_takes_a_newer_file_out_of_wal_mode(
-    fresh: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    fresh: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, case: str
 ) -> None:
-    path = _in_wal(fresh, tmp_path / "licenses.db", "build/readable", "9.99")
+    path = _in_wal(fresh, tmp_path / "licenses.db", case, "9.99")
     assert _update(monkeypatch, path, "--force")[0] == 0
     assert _journal(path) == "delete"
 
