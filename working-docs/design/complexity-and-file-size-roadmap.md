@@ -46,12 +46,13 @@ Measured 2026-11-30 (after the refactors of
 | Returns | ≤6 | 6 (at target) | 6 |
 | Statements | ≤50 | 35 (config) | 35 (`tests/test_update_matrix.py::test_update_matrix`) |
 | McCabe | ≤10 | 10 (at target) | 10 (`tests/test_readers_case.py::_folded`, `tools/cli_matrix/judge.py::_stream_flags`, `scripts/generate_fixtures.py::_run_types`) |
-| Cognitive | ≤15 | 21 | 21 (`benchmarks/speedgate/sets_core.py`, `tools/cli_matrix/cells/detect.py`, `tools/cli_matrix/judge.py`); next 20 (`namehits`, `namerules`, `resolveleaf`) |
+| Cognitive | ≤15 | 20 | 20 (two in `namehits`, `namerules`, `resolveleaf`, `tools/cli_matrix/cells/detect.py`) |
 | Module lines | soft 400-500 / hard 800 | 707 (config) | 707 (`detector.py`); next `database.py` 682 |
 
-Each ceiling is an exact ratchet again. Cognitive to 20 needs three
-helpers of `benchmarks/` and `tools/`; Locals to 18 needs five functions;
-module lines to 682 needs `detector.py` under that.
+Each ceiling is an exact ratchet again. Cognitive to 19 needs four
+functions of the name rules and the resolver, heuristic code that gets an
+independent review of its diff; Locals to 18 needs five functions; module
+lines to 682 needs `detector.py` under that.
 
 Files over 600 lines (`git ls-files`, `wc -l`; the four names of `AGENTS.md`
 are one file; generated outputs left out), 2026-11-30:
