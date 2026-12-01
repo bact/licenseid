@@ -41,6 +41,20 @@ def fold_case(value: str) -> str:
     return value.translate(_ASCII_LOWER)
 
 
+def lookup_case_insensitive(mapping: dict[str, str], key: str) -> str | None:
+    """Look up *key* in *mapping*; if the exact-case lookup misses, retry
+    with a case-insensitive scan (SPDX IDs are ASCII, so upper-casing
+    both sides is safe). A plain mapping: no lookup of a list."""
+    value = mapping.get(key)
+    if value is not None:
+        return value
+    key_upper = key.upper()
+    for candidate, mapped in mapping.items():
+        if candidate.upper() == key_upper:
+            return mapped
+    return None
+
+
 class ListedLicense(TypedDict, total=False):
     """The fields of a licence row that the resolver chain reads. The
     database's ``LicenseDetails`` satisfies it; so can an index that has no

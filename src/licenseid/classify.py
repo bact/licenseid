@@ -26,7 +26,7 @@ from licenseid.normalize import DASHES, strip_comment_prefixes
 
 # The phrases that grant "or any later version", the one detector for prose:
 # the -only / -or-later tie-breaker (ranking), the bare-ID disambiguation
-# (identifiers) and the GPL header marker (markers) all use it, so a header
+# (identifiers) and the GPL header reader (gplheaders) all use it, so a header
 # reads the same on every path.
 #   - "or [(at your option)] a|any later": the words stand alone ("ora
 #     later" is none, "or\b"). Comment

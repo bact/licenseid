@@ -42,10 +42,10 @@ Measured 2026-11-30 (after the refactors of
 | Args | ≤5 | 5 (at target) | 5 (many functions) |
 | Locals | ≤15 | 21 | 21 (`textentries.read_raw_entries`); next 20 (`clidetect.detect_command`) |
 | Nesting | ≤5 | 5 (at target) | 4 (`nameindex`, `spdx_source`, `detector`, `variants`, tests and tools) |
-| Branches | ≤12 | 12 (at target) | 11 |
+| Branches | ≤12 | 9 (config) | 9 (`clidetect.detect_command`, `variants._replaced`, `ranking`, a test, a script, a tool) |
 | Returns | ≤6 | 6 (at target) | 6 |
 | Statements | ≤50 | 35 (config) | 35 (`tests/test_update_matrix.py::test_update_matrix`) |
-| McCabe | ≤10 | 10 (at target) | 10 (`tests/test_readers_case.py::_folded`, two `tools/` functions) |
+| McCabe | ≤10 | 10 (at target) | 10 (`tests/test_readers_case.py::_folded`, `tools/cli_matrix/judge.py::_stream_flags`, `scripts/generate_fixtures.py::_run_types`) |
 | Cognitive | ≤15 | 24 | 24 (`variants._replaced`); next 23 (`clidetect.detect_command`), 22 (`tests/test_harness_golden_cli.py`) |
 | Module lines | soft 400-500 / hard 800 | 707 (config) | 707 (`detector.py`); next `database.py` 682 |
 
@@ -59,7 +59,7 @@ are one file; generated outputs left out), 2026-11-30:
 | Lines | File |
 | --- | --- |
 | 1,268 | `CHANGELOG.md` (one file by design) |
-| 906 | `AGENTS.md` (also `CLAUDE.md`, `GEMINI.md`, `.github/copilot-instructions.md`) |
+| 908 | `AGENTS.md` (also `CLAUDE.md`, `GEMINI.md`, `.github/copilot-instructions.md`) |
 | 797 | `working-docs/implementation/tech-debt-resolved-0-9.md` |
 | 775 | `working-docs/implementation/whole-texts.md` |
 | 707 | `src/licenseid/detector.py` |
@@ -79,7 +79,7 @@ are one file; generated outputs left out), 2026-11-30:
 | 616 | `tests/test_markers_structured.py` |
 | 612 | `tests/harness_changes_grams.py` |
 
-`AGENTS.md` (906) is over the hard limit, and nothing checks it: item 2
+`AGENTS.md` (908) is over the hard limit, and nothing checks it: item 2
 below. Within 100 lines of the limit: `tech-debt-resolved-0-9.md` (797),
 `whole-texts.md` (775), `detector.py` (707; its own rule keeps it under 800).
 
@@ -102,7 +102,7 @@ a complexity offender; a file-size problem only.
 
 ### 2. `AGENTS.md` is over the hard limit (Priority 12)
 
-906 lines on 2026-11-30, 747 on 2026-11-18: it grows by a rule a week, and
+908 lines on 2026-11-30, 747 on 2026-11-18: it grows by a rule a week, and
 every agent session reads all of it. The file-size rule covers all files;
 no test or linter checks Markdown length, so nothing stopped it.
 

@@ -40,34 +40,13 @@ from licenseid.exprtokens import (
     token_end,
     token_kind,
 )
-from licenseid.listlookup import ListLookup
+from licenseid.listlookup import ListLookup, lookup_case_insensitive
 from licenseid.plusoperator import (
     LICENSE_REF_PREFIX,
     plus_after_qualifier,
     plus_apart,
     states_qualifier,
 )
-
-# Prose disambiguation of bare deprecated IDs: the or-later phrases are read
-# by classify.OR_LATER_PHRASE, shared with the -only / -or-later
-# tie-breaker. "only" (variants.ONLY_WORD) is a common English word; it is
-# checked in a narrow 50-char window AFTER the ID to avoid false positives
-# from unrelated uses. The "only" of an ID ("GPL-2.0-only") is that ID's,
-# not a word about the one before it.
-
-
-def lookup_case_insensitive(mapping: dict[str, str], key: str) -> str | None:
-    """Look up *key* in *mapping*; if the exact-case lookup misses, retry
-    with a case-insensitive scan (SPDX IDs are ASCII, so upper-casing
-    both sides is safe)."""
-    value = mapping.get(key)
-    if value is not None:
-        return value
-    key_upper = key.upper()
-    for candidate, mapped in mapping.items():
-        if candidate.upper() == key_upper:
-            return mapped
-    return None
 
 
 def is_qualified_plus(value: str) -> bool:
@@ -183,10 +162,7 @@ def read_leading(value: str) -> tuple[str, int]:
     """:func:`leading_expression` of *value*, and where its last token ends."""
     reader = _Leading(value)
     for token in RE_TOKEN.finditer(value):
-        step = reader.read(token)
-        if isinstance(step, tuple):
-            return step
-        if not step:
+        if not reader.read(token):
             break
     return reader.result()
 
@@ -195,6 +171,7 @@ class _Leading:
     """The state of :func:`read_leading` as it reads the tokens of a value."""
 
     __slots__ = (
+        "answer",
         "before",
         "complete",
         "depth",
@@ -213,15 +190,16 @@ class _Leading:
         self.grants = grant_spans(value)
         self.depth = 0
         self.expect_operand = True
-        self.complete: int | None = None  # end of the longest complete,
-        # bracket-balanced prefix
+        # The end of the longest complete, bracket-balanced prefix.
+        self.complete: int | None = None
+        self.answer: tuple[str, int] | None = None  # decided before the end
         self.end = 0
         self.licence = ""  # the last licence (no exception)
         self.before = ""  # the last token
 
-    def read(self, token: re.Match[str]) -> tuple[str, int] | bool:
-        """Take *token*: True to read on, False where the expression ended
-        before it, or the answer of :func:`read_leading` it decides."""
+    def read(self, token: re.Match[str]) -> bool:
+        """Take *token*: True to read on; False where the expression ended
+        before it, or where it decides the answer (``answer``)."""
         value = self.value
         kind = token_kind(token.group(0))
         if self.expect_operand != (kind in OPERAND_START):
@@ -240,10 +218,12 @@ class _Leading:
             # A "+" touches the ID it follows (plusoperator.PLUS_OPERATOR);
             # after a space or a bracket it is none, and may say "and": no
             # expression, as resolve() refuses it, rather than one without it.
-            return "", 0
+            self.answer = ("", 0)
+            return False
         if grant_end is not None and not continues_word(value, grant_end):
             ends = (self.end, grant_end)
-            return _ended_by_grant(value, ends, self.depth, self.licence), 0
+            self.answer = (_ended_by_grant(value, ends, self.depth, self.licence), 0)
+            return False
         self.licence = licence_after(self.licence, self.before, token)
         self.before = token[0]
         self.end = token_end(value, token, kind)
@@ -265,7 +245,10 @@ class _Leading:
         return True
 
     def result(self) -> tuple[str, int]:
-        """The answer of :func:`read_leading` once every token is read."""
+        """The answer of :func:`read_leading`: the one a token decided, else
+        the one the tokens read so far give."""
+        if self.answer is not None:
+            return self.answer
         complete = self.complete
         if (
             self.expect_operand
@@ -328,6 +311,14 @@ def is_simple_expression(value: str) -> bool:
     if pairs and shape[len(shape) - pairs :] == (")",) * pairs:
         shape = shape[pairs : len(shape) - pairs]
     return shape in _SIMPLE_SHAPES
+
+
+# Prose disambiguation of bare deprecated IDs: the or-later phrases are read
+# by classify.OR_LATER_PHRASE, shared with the -only / -or-later
+# tie-breaker. "only" (variants.ONLY_WORD) is a common English word; it is
+# checked in a narrow 50-char window AFTER the ID to avoid false positives
+# from unrelated uses. The "only" of an ID ("GPL-2.0-only") is that ID's,
+# not a word about the one before it.
 
 
 def disambiguate_deprecated_id(text: str) -> str | None:

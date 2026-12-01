@@ -26,13 +26,13 @@ _RE_FONT_EXCEPTION = re.compile(
 
 # GPL/LGPL/AGPL copyright notice header detection.
 # Matches "GNU [Lesser|Library|Affero] General Public License".
-RE_GPL_FAMILY = re.compile(
+_RE_GPL_FAMILY = re.compile(
     r"GNU\s+((?a:Lesser|Library|Affero)\s+)?General\s+(?a:Public)\s+(?a:License)",
     re.IGNORECASE,
 )
 # Version number appearing in or near the license grant.
 # "either version 2" / "version 2.1" / "v3" etc.
-RE_GPL_VERSION = re.compile(
+_RE_GPL_VERSION = re.compile(
     r"(?:(?a:either)\s+)?v(?a:ersion)?\s*(\d+(?:\.\d+)?)",
     re.IGNORECASE,
 )
@@ -80,13 +80,13 @@ def header_grants(text: str) -> Iterator[HeaderGrant]:
     with a version after it, read "or later" where the window after the name
     grants it. Repeats are left to the caller."""
     anchors = _anchors(text)
-    matches = list(RE_GPL_FAMILY.finditer(text))
+    matches = list(_RE_GPL_FAMILY.finditer(text))
     for i, m in enumerate(matches):
         # The window is capped at the next GPL-family match (if any) so a
         # second, nearby grant's own or-later wording can't leak into it.
         next_start = matches[i + 1].start() if i + 1 < len(matches) else len(text)
         window_end = min(len(text), m.end() + _WINDOW, next_start)
-        version = RE_GPL_VERSION.search(text[m.start() : window_end])
+        version = _RE_GPL_VERSION.search(text[m.start() : window_end])
         if not version:
             continue
         or_later = _or_later(text, window_end, anchors, m.start())
