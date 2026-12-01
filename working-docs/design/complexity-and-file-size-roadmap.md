@@ -1,6 +1,6 @@
 ---
 Created: 2026-08-19
-Last-Modified: 2026-11-29
+Last-Modified: 2026-11-30
 SPDX-FileContributor: Arthit Suriyawongkul
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
@@ -30,63 +30,58 @@ of pylint's real defaults, which is how an earlier pass of this doc ended
 up quoting pitloom's Branches≤20/Statements≤80 as if they were standard;
 pylint's actual defaults are 12 and 50.
 
-Measured 2026-11-18 on the 0.9.0 candidate, across `src/` and `tests/`, with
-the commands of
-[`../implementation/complexity-refactors.md`](../implementation/complexity-refactors.md)
-("Re-measured 2026-10-29"), each at ceiling 1 so that every function is
-listed. How the ceilings moved before, and the refactors done, are in that
-file.
+Measured 2026-11-30 (after the refactors of
+[`../implementation/complexity-refactors.md`](../implementation/complexity-refactors.md),
+"Re-measured 2026-11-30") across `src/`, `tests/`, `scripts/`,
+`benchmarks/` and `tools/`, the trees CI lints. The earlier tables measured
+`src/` and `tests/` only, and missed a holder of the Cognitive ceiling in
+`tools/`.
 
 | Metric | Target (pylint default) | Ceiling (config) | Measured worst |
 | --- | --- | --- | --- |
-| Args | ≤5 | 5 (at target) | 5 (17 functions in `src/`, e.g. `similarity.py`, `variantstated.py`; many tests) |
-| Locals | ≤15 | 22 | 22 (`markers._detect_gpl_headers`); next 21 (`detector._rank_candidates`), 19 (`clidetect`) |
-| Nesting | ≤5 | 5 (at target) | 4 (re-measured 2026-11-27: `variants.py`, `nameindex.py`, `spdx_source.py`, `detector.py` and tests; no function reaches 5, so the ceiling has no holder) |
-| Branches | ≤12 | 13 | 13 (`identifiers._normalize_expression`, alone); next 12 (`tests/test_accuracy.py::run_accuracy_test`), 11 in `src/` |
-| Returns | ≤6 | 6 (at target) | 6 (16 functions in `src/`) |
-| Statements | ≤50 | 35 (config) | 35 (`markers._detect_gpl_headers`, `tests/test_update_matrix.py::test_update_matrix`) |
-| McCabe | ≤10 | 12 | 12 (`identifiers.read_leading`, alone); next 11 (four holders) |
-| Cognitive | ≤15 | 29 | 29 (`identifiers.read_leading` and `tests/test_accuracy.py::run_accuracy_test`); next 24 (`variants._replaced`), 23 (`clidetect.detect_command`) |
-| Module lines | soft 400-500 / hard 800 | 734 (config) | 734 (`markers.py`; re-measured 2026-11-23); next `identifiers.py` 703, `dbcheck.py` 689 |
+| Args | ≤5 | 5 (at target) | 5 (many functions) |
+| Locals | ≤15 | 21 | 21 (`textentries.read_raw_entries`); next 20 (`clidetect.detect_command`) |
+| Nesting | ≤5 | 5 (at target) | 4 (`nameindex`, `spdx_source`, `detector`, `variants`, tests and tools) |
+| Branches | ≤12 | 9 (config) | 9 (`clidetect.detect_command`, `variants._replaced`, `ranking`, a test, a script, a tool) |
+| Returns | ≤6 | 6 (at target) | 6 |
+| Statements | ≤50 | 35 (config) | 35 (`tests/test_update_matrix.py::test_update_matrix`) |
+| McCabe | ≤10 | 10 (at target) | 10 (`tests/test_readers_case.py::_folded`, `tools/cli_matrix/judge.py::_stream_flags`, `scripts/generate_fixtures.py::_run_types`) |
+| Cognitive | ≤15 | 24 | 24 (`variants._replaced`); next 23 (`clidetect.detect_command`), 22 (`tests/test_harness_golden_cli.py`) |
+| Module lines | soft 400-500 / hard 800 | 707 (config) | 707 (`detector.py`); next `database.py` 682 |
 
-The module-lines ceiling in `pyproject.toml` is an exact ratchet again (734,
-after the split of `tests/test_option_matrix.py`, 2026-11-23); the Statements
-ceiling is 35, also exact. Nothing else can drop without a refactor:
-Branches to 12 needs `identifiers._normalize_expression` (13); McCabe to 11
-needs `identifiers.read_leading`; Cognitive to 28 needs two functions
-(`read_leading`, `run_accuracy_test`; then 24); Locals to 21 needs
-`markers._detect_gpl_headers`. `identifiers.read_leading` holds McCabe and
-(with a test helper) Cognitive: refactoring it moves one ceiling and halves
-the other.
+Each ceiling is an exact ratchet again. Cognitive to 23 needs
+`variants._replaced`; Locals to 20 needs `textentries.read_raw_entries`;
+module lines to 682 needs `detector.py` under that.
 
 Files over 600 lines (`git ls-files`, `wc -l`; the four names of `AGENTS.md`
-are one file; generated outputs left out):
+are one file; generated outputs left out), 2026-11-30:
 
 | Lines | File |
 | --- | --- |
-| 747 | `AGENTS.md` (also `CLAUDE.md`, `GEMINI.md`, `.github/copilot-instructions.md`) |
-| 734 | `src/licenseid/markers.py` |
-| 703 | `src/licenseid/identifiers.py` |
-| 689 | `src/licenseid/dbcheck.py` |
-| 684 | `working-docs/implementation/declared-value-resolver-0-7.md` |
-| 679 | `tests/test_variant.py` |
+| 1,268 | `CHANGELOG.md` (one file by design) |
+| 908 | `AGENTS.md` (also `CLAUDE.md`, `GEMINI.md`, `.github/copilot-instructions.md`) |
+| 797 | `working-docs/implementation/tech-debt-resolved-0-9.md` |
+| 775 | `working-docs/implementation/whole-texts.md` |
+| 707 | `src/licenseid/detector.py` |
+| 700 | `working-docs/implementation/declared-value-resolver-0-7.md` |
+| 682 | `src/licenseid/database.py` |
+| 681 | `tests/test_variant.py` |
+| 680 | `working-docs/paper-notes/results-and-findings.md` |
 | 678 | `working-docs/paper-notes/ai-sessions-recent.md` |
-| 676 | `working-docs/paper-notes/results-and-findings.md` |
-| 656 | `src/licenseid/database.py` |
-| 640 | `tests/test_cli_matrix_judge.py` |
-| 638 | `src/licenseid/resolveleaf.py` |
-| 637 | `working-docs/implementation/tech-debt-resolved-0-9.md` |
-| 631 | `tests/test_clear_cache.py` |
+| 674 | `tests/test_cli_matrix_judge.py` |
+| 657 | `tests/test_clear_cache.py` |
+| 649 | `src/licenseid/resolveleaf.py` |
+| 645 | `tests/test_namehits.py` |
+| 633 | `tests/conftest.py` |
+| 630 | `src/licenseid/variants.py` |
+| 626 | `working-docs/design/tech-debt-roadmap-reading.md` |
 | 624 | `tests/test_cli_matrix.py` |
-| 618 | `tests/test_namehits.py` |
+| 616 | `tests/test_markers_structured.py` |
+| 612 | `tests/harness_changes_grams.py` |
 
-`CHANGELOG.md` (1,071 lines) is over the hard limit: it is one file by
-design. No other file is over 800. Within 100 lines of the hard limit:
-`AGENTS.md`, `markers.py`, `identifiers.py` (`docs/resolve.md`, 741 lines
-then and 800 later, was split on 2026-11-29 into itself, 398 lines, and
-`docs/resolve-values.md`, 422). The next
-change to `markers.py` or `identifiers.py` should split first (the `AGENTS.md`
-rule).
+`AGENTS.md` (908) is over the hard limit, and nothing checks it: item 2
+below. Within 100 lines of the limit: `tech-debt-resolved-0-9.md` (797),
+`whole-texts.md` (775), `detector.py` (707; its own rule keeps it under 800).
 
 ## Backlog, priority order
 
@@ -96,7 +91,7 @@ tech-debt roadmap. Refactors already done are in
 
 ### 1. `database.py` — split by responsibility (Priority 9)
 
-656 lines (re-measured 2026-11-18), over the 500-line soft limit. Record
+682 lines (re-measured 2026-11-30), over the 500-line soft limit. Record
 building moved to `records.py` and the SPDX release reader to `spdxdata.py`
 in PR #85. Left in the file: update orchestration and the query methods. Not
 a complexity offender; a file-size problem only.
@@ -105,12 +100,21 @@ a complexity offender; a file-size problem only.
   re-exported from `database.py`, if the file grows past the hard limit.
 - Impact 1, Risk 1, Effort 2.
 
+### 2. `AGENTS.md` is over the hard limit (Priority 12)
+
+908 lines on 2026-11-30, 747 on 2026-11-18: it grows by a rule a week, and
+every agent session reads all of it. The file-size rule covers all files;
+no test or linter checks Markdown length, so nothing stopped it.
+
+- **Fix**: a decision by the maintainer. Options: move the module map
+  (about 110 lines, the part that changes with every split) to
+  `working-docs/implementation/README.md` or a `docs/development.md`
+  section and keep a pointer; or move rationale sentences that the rule does
+  not need into `working-docs/`.
+- Impact 2, Risk 2, Effort 3.
+
 ## Out of scope for now
 
-- `clidetect.detect_command` (McCabe 9, cognitive 22, 10 branches on
-  2026-11-18) is at target except for cognitive complexity.
-- `tests/test_accuracy.py::run_accuracy_test` (cognitive 29) shares the
-  repo's Cognitive ceiling with `identifiers.read_leading`: a
-  benchmark-table-printing test helper, not production code. Not a
-  priority-ranked backlog item, but a blocker once `read_leading` is
-  refactored.
+- `clidetect.detect_command` (cognitive 23, 20 locals on 2026-11-30) is the
+  next holder of two ceilings once `variants._replaced` and
+  `textentries.read_raw_entries` are taken apart.

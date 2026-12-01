@@ -159,26 +159,24 @@ def _joined(*words: str) -> str:
 
 def _add_top_threshold_output(cells: CellSet) -> None:
     """A2: ``--top`` x ``--threshold`` x plain or JSON output."""
-    for top in TOPS:
-        for thr in THRS:
-            for mode in ("", "--json"):
-                args = _joined(
-                    f"--text {shlex.quote(FRAG)}",
-                    f"--top {top}" if top else "",
-                    f"--threshold {thr}" if thr else "",
-                    mode,
-                )
-                bad = top in BAD_TOPS or thr in BAD_THRS
-                cells.add(
-                    "A2",
-                    f"detect FRAG top={top or 'default'} "
-                    f"threshold={thr or 'default'} {mode or 'plain'}",
-                    licenseid(f"detect {args}"),
-                    kind="detect",
-                    outflags=frozenset({"json"} if mode else ()),
-                    exp_exit=2 if bad else None,
-                    top=_top_bound(top),
-                )
+    for top, thr, mode in itertools.product(TOPS, THRS, ("", "--json")):
+        args = _joined(
+            f"--text {shlex.quote(FRAG)}",
+            f"--top {top}" if top else "",
+            f"--threshold {thr}" if thr else "",
+            mode,
+        )
+        bad = top in BAD_TOPS or thr in BAD_THRS
+        cells.add(
+            "A2",
+            f"detect FRAG top={top or 'default'} "
+            f"threshold={thr or 'default'} {mode or 'plain'}",
+            licenseid(f"detect {args}"),
+            kind="detect",
+            outflags=frozenset({"json"} if mode else ()),
+            exp_exit=2 if bad else None,
+            top=_top_bound(top),
+        )
 
 
 def _add_top_threshold_popularity(cells: CellSet) -> None:

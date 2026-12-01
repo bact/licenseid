@@ -27,7 +27,7 @@ from licenseid.urlkey import url_key
 
 NUGET = "https://licenses.nuget.org/"
 CONTROL = NUGET + "MIT%20OR%20ISC"
-DEPTH = 151  # one over identifiers.MAX_PARSE_DEPTH and MAX_PARSE_OPERATORS
+DEPTH = 151  # one over exprparse.MAX_PARSE_DEPTH and MAX_PARSE_OPERATORS
 
 
 def _reads(db: LicenseDatabase) -> None:
