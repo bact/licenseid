@@ -54,6 +54,11 @@ def _cut_by_non_ascii(value: str) -> bool:
     return not expression and not value.isascii() and cut_inside_word(value, end)
 
 
+def _header_score(grant: HeaderGrant) -> float:
+    """The score of a GNU header's candidate: an "or later" grant is surer."""
+    return 0.92 if grant.or_later else 0.88
+
+
 class MarkerDetector:
     """
     Detector for license markers like SPDX-License-Identifier,
@@ -378,7 +383,7 @@ class MarkerDetector:
 
         license_id = grant.license_id
         font_id = f"{license_id} WITH Font-exception-2.0"
-        score = 0.92 if grant.or_later else 0.88
+        score = _header_score(grant)
         font_details = self.db.get_license_details(font_id)
         if font_details:
             return self.to_candidate(font_details, score)
@@ -418,7 +423,7 @@ class MarkerDetector:
                 continue
             details = self.db.get_license_details(grant.license_id)
             if details:
-                score = 0.92 if grant.or_later else 0.88
+                score = _header_score(grant)
                 candidates.append(self.to_candidate(details, score))
                 seen.add(grant.license_id)
         return candidates

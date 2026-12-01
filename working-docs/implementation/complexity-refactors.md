@@ -101,7 +101,7 @@ Across `src/`, `tests/`, `scripts/`, `benchmarks/` and `tools/`, the trees
 CI lints (the commands above with those five trees). The tables before
 measured `src/` and `tests/`, so `tools/licence_sample/__main__.py::tally`
 (cognitive 29) held the Cognitive ceiling unlisted. The refactors below
-moved the ceilings: McCabe 12→10 and Branches 13→12, both at target;
+moved the ceilings: McCabe 12→10 (at target) and Branches 13→9 (under it);
 Cognitive 29→24; Locals 22→21; module lines 734→707. Statements stays at
 35, now held by `tests/test_update_matrix.py` alone.
 
