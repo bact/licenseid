@@ -14,6 +14,7 @@
 
 from __future__ import annotations
 
+import itertools
 import shlex
 
 from tools.cli_matrix.model import (
@@ -104,24 +105,34 @@ def _add_json(cells: CellSet) -> None:
 
 def _add_sources(cells: CellSet) -> None:
     """B1: every predicate against every input source."""
-    for cmd in PREDS:
-        for found in (True, False):
-            for name in SRC:
-                pre, args, tag = source(name, found)
-                kind_of_source = (
-                    "text" if name in ("arg_file", "text", "stdin") else name
-                )
-                cell = cells.add(
-                    "B1",
-                    f"{cmd} src={name} {'found' if found else 'not-found'}",
-                    f"{pre}{licenseid(f'{cmd} {args}')}",
-                    kind="predicate",
-                    exp_exit=2 if name == "none" else (0 if found else 1),
-                    group=(
-                        None if name == "none" else f"B1-{cmd}-{found}-{kind_of_source}"
-                    ),
-                )
-                cell.tags.add(f"src:{tag}")
+    for cmd, found, name in itertools.product(PREDS, (True, False), SRC):
+        pre, args, tag = source(name, found)
+        cell = cells.add(
+            "B1",
+            f"{cmd} src={name} {'found' if found else 'not-found'}",
+            f"{pre}{licenseid(f'{cmd} {args}')}",
+            kind="predicate",
+            exp_exit=_source_exit(name, found),
+            group=_source_group(cmd, found, name),
+        )
+        cell.tags.add(f"src:{tag}")
+
+
+def _source_exit(name: str, found: bool) -> int:
+    """The exit of a predicate given the source *name*: 2 for none, else 0
+    when the licence is *found* and 1 when not."""
+    if name == "none":
+        return 2
+    return 0 if found else 1
+
+
+def _source_group(cmd: str, found: bool, name: str) -> str | None:
+    """The group of cells that must answer alike: the text sources (a file
+    argument, ``--text``, standard input) are one; no source is in none."""
+    if name == "none":
+        return None
+    kind_of_source = "text" if name in ("arg_file", "text", "stdin") else name
+    return f"B1-{cmd}-{found}-{kind_of_source}"
 
 
 def _add_precedence(cells: CellSet) -> None:

@@ -22,12 +22,9 @@ from resolver_helpers import GPL2, GPL2_PLUS
 from licenseid import resolve
 from licenseid.cli import cli
 from licenseid.detector import LicenseDetector
-from licenseid.identifiers import (
-    is_simple_expression,
-    normalize_identifier,
-    parse_declared,
-    parse_expression,
-)
+from licenseid.exprparse import parse_declared, parse_expression
+from licenseid.identifiers import is_simple_expression
+from licenseid.idnormalize import normalize_identifier
 from licenseid.plusoperator import plus_after_qualifier, strip_plus_operator
 from licenseid.versionkey import version_key
 

@@ -8,7 +8,7 @@
 ``LicenseRef-a-`` is a reference of its own (an idstring takes ``.`` and ``-``
 at its end), and ``resolve()`` keeps it. A tag or a ``license`` field
 holding ``MIT OR LicenseRef-a-`` answered ``MIT OR LicenseRef-a``, another
-reference, because ``identifiers._normalize_expression`` cut every ID at
+reference, because ``idnormalize._normalize_expression`` cut every ID at
 its last letter or digit. It reads each ID as ``exprtokens.expression_tokens``
 does now. A reference cut inside a word (``LicenseRef-a-ä``) and an underscore
 (``LicenseRef-a_``) are refused as before, and so is a tag whose last

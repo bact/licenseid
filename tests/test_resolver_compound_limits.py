@@ -18,7 +18,7 @@ from resolver_corpus import LICENSE_LIST, list_rows
 from timing import slack
 
 from licenseid import LicenseDatabase, resolve
-from licenseid.identifiers import MAX_PARSE_DEPTH, MAX_PARSE_OPERATORS
+from licenseid.exprparse import MAX_PARSE_DEPTH, MAX_PARSE_OPERATORS
 
 #: ``(value, (expression, category, reason))``
 ANSWERS: list[tuple[str, tuple[str | None, str, str | None]]] = [
