@@ -299,7 +299,9 @@ def test_a_failed_insert_rolls_back_and_names_the_database(
 
     monkeypatch.setattr("licenseid.database.replace_schema", replace_then_fail)
     before = path.read_bytes()
-    with pytest.raises(LicenseIdError, match=r"^database: update failed: boom"):
+    with pytest.raises(
+        LicenseIdError, match=r"^database: update failed: IntegrityError: boom"
+    ):
         _update(
             tmp_path,
             monkeypatch,

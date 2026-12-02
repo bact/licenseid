@@ -354,7 +354,9 @@ def test_a_failed_rebuild_leaves_the_file_as_it_was(
 
     monkeypatch.setattr("licenseid.database.replace_schema", replace_then_fail)
     before = _digest(path)
-    with pytest.raises(LicenseIdError, match="^database: update failed: boom"):
+    with pytest.raises(
+        LicenseIdError, match="^database: update failed: OperationalError: boom"
+    ):
         _update(path)
     assert _digest(path) == before
     assert _api(lambda: LicenseDetector(str(path))) == (2, "", f"ERROR: {refusal}\n")

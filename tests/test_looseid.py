@@ -23,7 +23,7 @@ from timing import slack
 from licenseid.database import LicenseDatabase
 from licenseid.deprecatedids import DEPRECATED_WITH_IDS
 from licenseid.detector import LicenseDetector
-from licenseid.identifiers import normalize_identifier
+from licenseid.idnormalize import normalize_identifier
 from licenseid.looseid import decide_ids, decided_forms, loose_id, loose_with
 from licenseid.shorttext import match_name_tier
 from licenseid.versionkey import MAX_KEY_INPUT, version_key
