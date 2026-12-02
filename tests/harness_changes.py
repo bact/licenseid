@@ -19,6 +19,7 @@ from harness_changes_cutversion import CUTVERSION_CHANGES
 from harness_changes_exact import EXACT_CHANGES
 from harness_changes_fields import FIELDS_CHANGES
 from harness_changes_firsttext import FIRSTTEXT_CHANGES, FIRSTTEXT_CLI_CHANGES
+from harness_changes_floor import FLOOR_CHANGES
 from harness_changes_grams import GRAM_CHANGES
 from harness_changes_nametier import NAME_TIER_CHANGES
 from harness_changes_nametier2 import NAME_TIER2_CHANGES
@@ -50,6 +51,7 @@ DETECT_CHANGES: dict[str, tuple[str, str]] = {
     **FIRSTTEXT_CHANGES,  # several texts, the answer's not first
     **GRAM_CHANGES,  # Tier 1 from word grams moves rows of the above
     **REGION_CHANGES,  # last: Tier 2 on the word region moves rows of GRAM's
+    **FLOOR_CHANGES,  # last: the floor of a first text moves a row of GRAM's
 }
 CLI_CHANGES: dict[str, tuple[str, str]] = {
     "detect-name#text": ("bea927311e33", _FIRST),

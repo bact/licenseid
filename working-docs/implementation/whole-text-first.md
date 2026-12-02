@@ -1,6 +1,6 @@
 ---
 Created: 2026-11-27
-Last-Modified: 2026-11-28
+Last-Modified: 2026-12-02
 SPDX-FileContributor: Arthit Suriyawongkul
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
@@ -288,3 +288,144 @@ Built 2026-11-28 on release 0.10.0; plan and the prototype's measures in
   a declared and a hinted runner-up, the CLI),
   `tests/test_whole_text_rules.py` (`under_found`). Mutants: 14, all
   killed.
+
+### 11. A floor for the first text (after 0.10.0, item 82)
+
+Built 2026-12-02 on `main` at `c263849`; plan and the first counts in
+`working-docs/design/first-text-answer-plan.md` (its section 5.3). Chosen
+by the maintainer on 2026-12-02, against the plan's recommendation of
+documentation only.
+
+- **The rule.** `firsttext.with_floor`, called once in
+  `LicenseDetector._match_text` after Tiers 1 and 2 and `under_found`,
+  before the tie-breaker and `variants`. Where the top is a text match,
+  not exact, and its text is the first text the search finds
+  (`markerfloor.found_in`), every ranked licence of that text scores at
+  least `Found.fit`, and the rows are sorted again by
+  `ranking.ranking_key`. `Found.fit` is the fit of the first kept span,
+  `1 - distance / total` of `textlocate.Fit` (0.95 to 1, the variable parts
+  left out): the number the search already has. Similarity and coverage
+  stay as measured on the whole input: no field changes its meaning.
+- **Scope.** The first text of several too (sympy: `BSD-3-Clause`, then
+  `MIT`), as the first-text rule already lets such a top stand. A top that
+  is not the first text gets nothing, and `settle_texts` refuses it as
+  before: no answer comes from the search alone (the plan's kind (c):
+  3 of 26 real files wrong).
+- **The guard, not in the plan.** No floor where `gramselect.guarded`
+  holds for the first text's group: another text shares more than 1.1
+  times its word 3-grams with the input. It is the guard of the narrowing,
+  read on the same unfiltered table; no new rule or number. It keeps the
+  floor from a text found after texts the search could not confirm: of the
+  13 made-up `many` files that answered a text that is not the file's first
+  in the prototype, 11 keep their low score.
+- **No other licence named, from the review.** No floor where a marker
+  candidate of the input (a GNU notice, a `License:` line, a heading, a
+  mention) is a licence that is not of the first text
+  (`firsttext._names_another`): `License: BSD-3-Clause`, then the MIT
+  text and a second grant, answered `MIT` at 1.0 without it. A licence
+  the text itself names is exempt, read by the markers on the stored
+  text and only where such a candidate exists: 31 List texts name another
+  licence (the GNU GPL 3.0 the Affero GPL, the LGPL the GPL, MPL-2.0
+  three), and their files would else never get the floor. Known hole: a
+  GPL-2.0 notice before an LGPL-2.1 text is exempt too. Prose with no
+  marker candidate ("licensed under either of the MIT license or the
+  Apache License", then the MIT text and more) still answers `MIT`.
+- **A span that names nothing first, from the review.** `Found.fit` is 0
+  where the earliest kept span is a doubted one (`textdoubt`: two
+  look-alikes fit it, it names neither): the text found is then not known
+  to be the first. On the whole List the `AFL-2.1` text, then the
+  `Apache-2.0` text, answered `Apache-2.0` at 1.0; now 0.7739.
+- **No position rule, known.** The text found need not start the input:
+  thirty paragraphs, the MIT text, thirty more answers `MIT` at 1.0 with
+  a similarity of 0.02 (pinned,
+  `test_a_text_in_the_middle_of_a_long_file_answers`). A first text of
+  similar size with one word in forty changed is not found by the search,
+  and the next text found then answers (16 of 519 made-up files in the
+  review). A rule by position or share needs a number, and the guard
+  already cuts the longer-text case.
+- **Decided 2026-12-02: left as it is, for now.** The maintainer keeps
+  "the first text found" without a position rule. Open, not settled: an
+  answer may come to mean something else, "the file's own licence is the
+  text at its start" and not "the file holds this one text whole and
+  names no other licence". Before any change to that meaning, measure:
+  count, on real files with labels, the answers each candidate rule
+  (position, share of the input) would take away and which of them are
+  right, base against branch.
+- **Before the variant is settled.** The floor is set before
+  `settle_free_text`, so `variant not stated` is given for a lifted GPL
+  text as for any text answer (`variants.ANSWER_SCORE` reads the final
+  score). The search it asks for is the one `settle_texts` asks again and
+  `TextCandidates` keeps.
+- **Measured**, base (`c263849`) against the branch, each in its own
+  process on one database (`update --source packaged`, List 3.29.0): the
+  372 real licence files of this machine on that day and 1,368 speed gate
+  inputs (`core` without its real files, `prose`, `many`, `cjk`,
+  `roadmap`). No answer at 0.85 lost, none changed, `TEXTS` equal on every
+  input. Counted again after the two conditions of the review. Answers
+  gained:
+
+  | Set | Gained | Of them |
+  | --- | ---: | --- |
+  | Real (372) | 8 | 5 the label holds, 3 unlabelled and right by hand |
+  | `roadmap` (120) | 7 | the 4 files of item 68, sympy, 2 of numpy |
+  | `prose` (473) | 25 | 5 READMEs, 15 source headers, 5 of two texts |
+  | `many` (183) | 5 | 3 the file's first text, 2 not |
+  | `cjk` (24) | 3 | re-wrapped `CC-BY-SA-2.1-JP`, right |
+  | `core` fixtures (568) | 0 | |
+
+  The eight real files are `b87bd47e` (mdurl), `e57d6584` and `0d190d38`
+  (tqdm), `e5347d3a` (ruff), `a4bb1d83` (sympy), `2e9aec16`, `aaf1f9bb`,
+  `50faca55`. The two `many` files that answer a later text: `ODbL-1.0`
+  after an `APSL-1.2` text with 2 % of its words changed, and `OFL-1.1`
+  for a file that starts with the `OFL-1.1-no-RFN` core. Rows that already
+  answered and score higher now, same place: 51 real, 28 `roadmap`, 5
+  `prose`, 8 `many`, 4 `core`, 3 `cjk`. The condition on a licence named
+  took the floor from 12 inputs that had it, each a file of several
+  licences whose later parts a heading or a mention names: 9 answered
+  before the floor and still do, 3 are answers not gained (two `many`
+  files and a numpy file, `Apache-2.0` first, 0.7784). One new warning
+  (`variant not stated` on a gained LGPL answer); the top three change
+  order on one
+  input (the twin of a lifted `LGPL-3.0-only` moves above a look-alike).
+- **Time.** The same number of searches (`core` with its real files: 855
+  and 855; `prose` 268 and 268; `many` 367 and 368); CPU of two warm
+  passes, best: `core` 19.10 s to 19.19 s, `many` 71.98 s to 72.35 s,
+  `prose` 5.73 s to 5.76 s. The floor itself takes 6 ms of 19 s on `core`.
+  Timed before the review's conditions; they add one marker reading of a
+  stored text where the input names a licence that is not the text's, and
+  were not timed alone.
+- **Golden.** One row moves, `short/Abstyles/tail_1500`, to a wrong answer
+  on that database only (`tests/harness_changes_floor.py`): the slice is
+  the whole `Abstyles` text, which holds
+  `Linux-man-pages-copyleft-2-para` whole, and the long-text database has
+  no `Abstyles` row for the guard to see. On the whole List the input is
+  `Abstyles`, exact. A text that is not on the List and holds a List text
+  whole answers that List text: roadmap item 77 is the same family.
+- **Pins moved.** `tests/test_several_texts.py` (prose three times the MIT
+  text, then the text, answers `MIT`; the record below the threshold is
+  shown on a guarded input), `tests/test_marker_floor.py` (two BSD texts:
+  the first answers where it ranked first), `tests/test_whole_text_first.py`
+  (`MIT` 0.9594 reads 1.0), `tests/test_template_texts.py` (a corpus built
+  in memory has no variable parts, does not find a filled-in first text,
+  and gives it no floor: no answer there, `BSD-3-Clause` with the stored
+  codes).
+- **Rejected.** Similarity measured on the span (two fields change their
+  meaning); a floor only under 0.85 (a caller's threshold inside the
+  library); a guard by position (a number fitted to the count); the floor
+  inside `_rank_candidates` (`under_found` would then keep a named
+  runner-up that scored above the text found).
+- **Left open.** No count on files from outside this machine (the plan's
+  condition for building); `tools.cli_matrix`, the speed gate with an A/A
+  twin and Windows not run. One independent adversarial review of the
+  diff was made (the three points above; its other findings were loose
+  wording in the docs and missing tests, both mended). The
+  damaged-database fallback gives fewer answers than the stored codes
+  (above).
+- **Tests.** `tests/test_first_text_floor.py`: the rule on a made-up
+  search, the fit the search gives, and through `detect()` and the CLI
+  (the mdurl, sympy and pytype kinds, a notice, the guard, a GPL text
+  with its warning, a line naming another licence, a text in the middle
+  of a file, `exclude` and `only_common`, the terse, JSON and `is-spdx`
+  outputs). Mutants: 21, 20 killed; the one left (`guarded` asked with
+  the first text alone, not its same-text group) changes nothing while
+  the texts of a group share one row of grams.

@@ -346,7 +346,8 @@ BSD_TEXTS = ["BSD-2-Clause", "BSD-3-Clause", "BSD-4-Clause"]
 
 
 #: The top of each pair once the first-text rule has run: the first text
-#: where it ranks first (below 0.85), else no result at all.
+#: where it ranks first (an answer, by its floor: ``firsttext.with_floor``),
+#: else no result at all.
 _PAIR_TOPS = {
     ("BSD-2-Clause", "BSD-3-Clause"): None,
     ("BSD-2-Clause", "BSD-4-Clause"): None,
@@ -365,14 +366,15 @@ _PAIR_TOPS = {
 def test_no_look_alike_answers_for_two_texts(pair: tuple[str, str]) -> None:
     """With the BSD clauses' floor gone, Sleepycat (a look-alike neither text
     is) scored 0.91 to 0.93 and answered; now only the two texts are
-    listed, below 0.85, or none where the first-text rule refuses the top."""
+    listed, the first one as the answer and the other below 0.85, or none
+    where the first-text rule refuses the top."""
     text = "\n\n".join(_text(license_id) for license_id in pair)
     detector = long_text_detector()
     results = detector.detect(text=text)
     top = _PAIR_TOPS[pair]
     assert (results[0]["expression"] if results else None) == top
     assert {r["expression"] for r in results} <= set(pair)
-    assert not results or results[0]["score"] < 0.85
+    assert [r["score"] >= 0.85 for r in results] == [True, False][: len(results)]
     assert detector.texts(text) == list(pair)  # in file order
 
 

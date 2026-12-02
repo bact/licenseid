@@ -21,6 +21,11 @@ and this project adheres to
 - **Behaviour change:** `coverage` (`COVERAGE`) of a `detect` result is capped
   at 1, as `score` is. Migration: drop a clamp of your own; to learn that a
   file holds more than one text, read `texts` ([#257])
+- **Behaviour change:** a file that holds more than its first licence text
+  (the MIT text, then a second grant) answers that text, unless it names
+  another licence: its `score` is at least the fit of the part that holds
+  it; `similarity` stays as measured on the whole file. Migration: none; a
+  rule that read `texts` beside a low score still holds
 
 ### Fixed
 

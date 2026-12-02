@@ -1,6 +1,6 @@
 ---
 Created: 2026-08-19
-Last-Modified: 2026-11-30
+Last-Modified: 2026-12-02
 SPDX-FileContributor: Arthit Suriyawongkul
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
@@ -519,6 +519,19 @@ For information, from the same sweep (223 licence files of one Python
 3.10 environment; files not read by Pitloom, not run here): three files
 answer at 0.85 or more a text that `TEXTS` does not name (`HDF5` 0.9196,
 `BSD-3-Clause-HP` 1, and a `README.rst` as `Apache-2.0` 0.9025).
+
+Counted and planned 2026-11-28 (`first-text-answer-plan.md`). Built
+2026-12-02, not merged: a floor on the score of the first text found
+(`firsttext.with_floor`; `../implementation/whole-text-first.md`, section
+11). D1 answers (mdurl, tqdm, ruff, sympy: `score` 1.0, `similarity` as
+before). D2 stays without an answer: 3 of 26 first texts were wrong and
+the file does not tell which. Left: a count on files from outside this
+machine and the word to Pitloom. An independent review of the diff added
+two conditions (no floor beside another licence named, nor after a span
+that names nothing) and left three known holes, in section 11. Decided
+2026-12-02: no position rule for now (a text in the middle of a long file
+answers); the answer may be given another meaning later, to be measured
+on labelled real files before any change.
 
 Done when: the count is made, the maintainer chooses, and Pitloom is told
 which field to read and in which release.

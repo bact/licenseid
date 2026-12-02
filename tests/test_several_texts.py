@@ -20,6 +20,7 @@ from db_asserts import safe_home  # noqa: F401  # pylint: disable=unused-import
 from long_text_db import DB_PATH, long_text_detector
 from matcher_db import PROSE
 from several_texts import Expected, several_text, several_text_cases
+from template_texts import long_text
 
 from licenseid.cli import cli
 from licenseid.result import read_text_field
@@ -143,18 +144,41 @@ def test_mypy_extensions_shape_answers_its_text() -> None:
 
 
 def test_a_record_below_the_threshold_names_the_text_it_holds() -> None:
-    """Prose three times as long as the MIT text, then the text: the top is
-    MIT at about 0.72, so no answer; the record still names the MIT text the
-    file holds (0.9.3 left it empty)."""
-    text = PROSE * 4 + "\n\n" + several_text("one-text")
+    """Two longer texts with every twelfth word replaced, then a short
+    verbatim one: the top is that text at about 0.24, with no floor (the
+    changed texts share more of the input, ``firsttext.with_floor``), so no
+    answer; the record still names the text the file holds (0.9.3 left it
+    empty)."""
+
+    def changed(license_id: str) -> str:
+        words = long_text(license_id).split()
+        return " ".join("zzz" if i % 12 == 11 else w for i, w in enumerate(words))
+
+    last = "X11-no-permit-persons"
+    text = "\n\n".join([changed("YPL-1.0"), changed("ZPL-1.1"), long_text(last)])
     code, fields = _record("-v", text=text)
     assert code == 1
     assert (fields["EXPRESSION"], fields["REASON"], fields["TEXTS"]) == (
         "",
         "below threshold",
-        "MIT",
+        last,
     )
     as_json = CliRunner().invoke(
         cli, ["--db", DB_PATH, "detect", "--json", "-"], input=text
     )
-    assert json.loads(as_json.stdout)["texts"] == ["MIT"]
+    assert json.loads(as_json.stdout)["texts"] == [last]
+
+
+def test_prose_then_the_text_answers_the_text() -> None:
+    """Prose three times as long as the MIT text, then the text (a README
+    with its licence at the end): MIT scored about 0.72, so no answer, before
+    the first text found got a floor (roadmap item 82)."""
+    text = PROSE * 4 + "\n\n" + several_text("one-text")
+    code, fields = _record("-v", text=text)
+    assert code == 0
+    assert (fields["EXPRESSION"], fields["SCORE"], fields["TEXTS"]) == (
+        "MIT",
+        "1.0000",
+        "MIT",
+    )
+    assert float(fields["SIMILARITY"]) < 0.75
