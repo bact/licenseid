@@ -25,6 +25,7 @@ from conftest import GivenWarnings, posix_only
 from db_asserts import (  # noqa: F401  # pylint: disable=unused-import
     HOLD_PROBE,
     SCAN_PROBE,
+    UPDATE_ACTION,
     run_after_cut,
     safe_home,
 )
@@ -66,7 +67,7 @@ def test_lookup_after_failure_is_database_not_ready(
     assert message.startswith(f"database: unreadable: {path}: "), message
     # update rebuilds a missing or empty database, not a file that is not one
     repairable = break_db is not corrupt_db
-    assert message.endswith("; run 'licenseid update'") is repairable, message
+    assert message.endswith(UPDATE_ACTION) is repairable, message
     assert "\n" not in message
     assert isinstance(info.value.__cause__, sqlite3.Error)
 
@@ -118,7 +119,7 @@ def test_rows_without_norm_columns_are_not_ready_and_not_written(
     LicenseDatabase(str(path), create=False)  # opening reads no names
     with pytest.raises(DatabaseNotReadyError) as raised:
         NORM_READS[read](str(path))
-    assert str(raised.value) == f"database: empty: {path}; run 'licenseid update'"
+    assert str(raised.value) == f"database: empty: {path}{UPDATE_ACTION}"
     assert _fingerprint(path) == before, "the lookup wrote to the database"
 
 
@@ -218,7 +219,7 @@ def test_a_direct_database_read_raises_database_not_ready(tmp_path: Path) -> Non
 )
 def test_action_only_for_an_unreadable_file(message: str, action: bool) -> None:
     error = lookup_error("x.db", sqlite3.OperationalError(message))
-    assert str(error).endswith("; run 'licenseid update'") is action, str(error)
+    assert str(error).endswith(UPDATE_ACTION) is action, str(error)
 
 
 @pytest.mark.parametrize("method", ["is_spdx", "is_osi", "is_fsf"])

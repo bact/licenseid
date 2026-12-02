@@ -18,7 +18,10 @@ from pathlib import Path
 import pytest
 import requests
 from click.testing import CliRunner
-from db_asserts import safe_home  # noqa: F401  # pylint: disable=unused-import
+from db_asserts import (  # noqa: F401  # pylint: disable=unused-import
+    UPDATE_ACTION,
+    safe_home,
+)
 from db_variants import writer
 from list_entries import exc_entry, lic_entry
 from packaged_list import database_of, synthetic_bundle
@@ -82,7 +85,7 @@ def _cli(path: Path, *args: str) -> tuple[int, str]:
 
 
 def _empty(path: Path) -> str:
-    return f"ERROR: database: empty: {path}; run 'licenseid update'\n"
+    return f"ERROR: database: empty: {path}{UPDATE_ACTION}\n"
 
 
 def _update(path: Path) -> bool:

@@ -26,6 +26,7 @@ from unittest import mock
 import pytest
 from conftest import GivenWarnings, make_ready_db_path, posix_only
 from db_asserts import (  # noqa: F401  # pylint: disable=unused-import
+    UPDATE_ACTION,
     refuse_unlink,
     safe_home,  # an autouse fixture: imported to apply it here
 )
@@ -189,7 +190,7 @@ def test_resolve_on_a_handle_on_a_missing_file_says_not_found_as_a_path_does(
         resolve("MIT", str(path))
     assert by_handle.value.condition == by_path.value.condition == "not found"
     assert str(by_handle.value).startswith("database: not found: ")
-    assert str(by_handle.value).endswith("; run 'licenseid update'")
+    assert str(by_handle.value).endswith(UPDATE_ACTION)
     assert not path.exists()
 
 

@@ -25,7 +25,10 @@ from unittest import mock
 
 import pytest
 from click.testing import CliRunner
-from db_asserts import safe_home  # noqa: F401  # pylint: disable=unused-import
+from db_asserts import (  # noqa: F401  # pylint: disable=unused-import
+    UPDATE_ACTION,
+    safe_home,
+)
 from db_variants import writer
 from list_entries import lic_entry
 from older_shapes import BUILD_7, SHADOWS, TO_FTS, rename_shadow
@@ -43,7 +46,7 @@ RAW = synthetic_bundle(
     (lic_entry("MIT", "MIT License"), lic_entry("ISC", "ISC License")),
     {"MIT": "Text of the MIT licence here.", "ISC": "Text of the ISC licence."},
 )
-OUTDATED_7 = "ERROR: database: build v7 outdated: current v10; run 'licenseid update'\n"
+OUTDATED_7 = f"ERROR: database: build v7 outdated: current v10{UPDATE_ACTION}\n"
 
 
 @pytest.fixture(name="fresh", scope="module")
@@ -290,7 +293,7 @@ def test_a_judged_handle_still_finds_a_file_gone_since(tmp_path: Path) -> None:
     path = tmp_path / "gone.db"
     with pytest.raises(DatabaseNotReadyError) as raised:
         database.judged_database(str(path))
-    assert str(raised.value) == f"database: not found: {path}; run 'licenseid update'"
+    assert str(raised.value) == f"database: not found: {path}{UPDATE_ACTION}"
 
 
 def test_a_judged_handle_warns_a_newer_build(fresh: Path, tmp_path: Path) -> None:

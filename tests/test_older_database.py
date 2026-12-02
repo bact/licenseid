@@ -27,7 +27,10 @@ from unittest import mock
 import pytest
 import requests
 from click.testing import CliRunner
-from db_asserts import safe_home  # noqa: F401  # pylint: disable=unused-import
+from db_asserts import (  # noqa: F401  # pylint: disable=unused-import
+    UPDATE_ACTION,
+    safe_home,
+)
 from db_variants import writer
 from list_entries import exc_entry, lic_entry
 from older_shapes import BUILD_7, TO_FTS
@@ -54,7 +57,7 @@ RAW = synthetic_bundle(
     {"MIT": "Text of the MIT licence.", "Apache-2.0": "Text of Apache-2.0."},
     (exc_entry("LLVM-exception", "LLVM Exception"),),
 )
-ACTION = "; run 'licenseid update'"
+ACTION = UPDATE_ACTION
 # The table of the texts made again with its key column as *key*, *more*
 # after the columns and *after* the table's brackets.
 _TEXTS_AS = (

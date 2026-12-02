@@ -352,6 +352,45 @@ the database's SPDX License List, its `version`, `source` `"database"`. For
 ]
 ```
 
+## Reading the database
+
+Three reads of a `LicenseDatabase` are stable: a release that changes one
+says so in the changelog as a breaking change. They let a caller record the
+List it detected against, without a query of its own.
+
+| Call | Gives | Stable keys |
+| - | - | - |
+| `get_metadata()` | the List of the database | `license_list_version`, `release_date` |
+| `get_all_names_and_ids()` | a list, one entry for each licence | `license_id`, `name`, `is_deprecated` |
+| `get_license_details(license_id)` | one licence, or `None` | `license_id`, `name`, `is_deprecated`, `superseded_by`, `is_spdx`, `is_osi_approved`, `is_fsf_libre` |
+
+<!-- docs-example: skip: needs a database holding the List -->
+
+```python
+import licenseid
+
+db = licenseid.LicenseDatabase(licenseid.get_default_db_path(), create=False)
+db.get_metadata()["license_list_version"]
+# "3.29.0"
+{row["license_id"]: row["name"] for row in db.get_all_names_and_ids()}
+# {"0BSD": "BSD Zero Clause License", ...}
+db.get_license_details("gfdl-1.3")
+# {"license_id": "GFDL-1.3", "name": "GNU Free Documentation License v1.3",
+#  "is_deprecated": True, "superseded_by": None, ...}
+```
+
+Each result is a `dict` that holds more keys than these; only the keys of
+the table are stable. `release_date` is as the List writes it.
+`get_all_names_and_ids()` lists the licences the database keeps, deprecated
+IDs too, and no exception. `get_license_details()` takes the ID in any ASCII
+case, with white space round it left off; `superseded_by` is the ID that
+replaced a deprecated one, or `None` where the List names none or several.
+Open the handle with `create=False` to read: it then raises
+`DatabaseNotReadyError` for a database that is not ready, and writes nothing.
+
+Every other method and attribute of `LicenseDatabase` serves `detect()` and
+`resolve()` and may change in any release, as may the tables of the file.
+
 ## Warnings
 
 licenseid warns through Python's `warnings` module, never by writing to

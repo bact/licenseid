@@ -370,11 +370,15 @@ For example:
 <!-- docs-example: skip: failures, pinned by tests/test_cli_errors.py,
 tests/test_cli_usage.py and tests/test_spdx_source.py -->
 
+<!-- markdownlint-disable MD013 -->
+
 ```text
-ERROR: database: not found: /tmp/x.db; run 'licenseid update'
+ERROR: database: not found: /tmp/x.db; run 'licenseid update', or offline 'licenseid update --source packaged'
 ERROR: option: not found: --jsn; did you mean --json
 WARNING: popularity.csv: download failed: ConnectionError: x; using stale cache
 ```
+
+<!-- markdownlint-enable MD013 -->
 
 `LEVEL` is `ERROR` (the command fails) or `WARNING` (it continues).
 `SUBJECT` is the thing affected, such as `database`, `directory`, `input` or a cache

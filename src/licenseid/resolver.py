@@ -65,13 +65,13 @@ from licenseid.resolverinfo import (
 from licenseid.resolvertypes import (
     SCHEMA,
     TROVE_LIST,
-    TRUST,
     ListInfo,
     ListSource,
     Operand,
     Resolution,
     Source,
     step,
+    weakest_trust,
 )
 from licenseid.resolvesemicolon import read_semicolon_list, semicolon_parts
 from licenseid.resolveslash import read_slash_list
@@ -440,7 +440,7 @@ def _resolution(
         "input": _encodable(value),
         "expression": found.expression,
         "category": category,
-        "trust": TRUST[category],
+        "trust": weakest_trust(category, (op["trust"] for op in operands)),
         "steps": found.steps,
         "expansions": found.expansions,
         "candidates": found.candidates,

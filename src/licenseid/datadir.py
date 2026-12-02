@@ -16,6 +16,9 @@ from licenseid.errors import LicenseIdError, fold, shown
 def get_default_db_path() -> str:
     """Return the default path for the licence database.
 
+    A refusal names ``db_path`` of :class:`licenseid.LicenseDetector`, the
+    parameter that takes another path (``licenseid.detect()`` has none).
+
     Public: ``from licenseid import get_default_db_path``. The file need not
     exist yet.
 
@@ -26,15 +29,25 @@ def get_default_db_path() -> str:
     ``Path.home()`` relative (the current directory), or on Python 3.10 the
     root directory ``/`` (an empty ``HOME``): that is no home either.
     """
-    if _home_variable_is_blank():
-        raise refused("not found", "no home directory", "; pass --db")
-    try:
-        home = Path.home()
-    except RuntimeError:
-        home = Path()
-    if not home.is_absolute():
-        raise refused("not found", "no home directory", "; pass --db")
+    return default_db_path("db_path to LicenseDetector")
+
+
+def default_db_path(option: str) -> str:
+    """:func:`get_default_db_path` for a caller whose own way to name
+    another path is *option*, which the refusal names after ``pass``:
+    ``--db`` for the CLI, ``db`` for ``resolve()``."""
+    home = None if _home_variable_is_blank() else _home()
+    if home is None or not home.is_absolute():
+        raise refused("not found", "no home directory", f"; pass {option}")
     return str(home / ".local" / "share" / "licenseid" / "licenses.db")
+
+
+def _home() -> Path:
+    """The home directory, relative when the account has none."""
+    try:
+        return Path.home()
+    except RuntimeError:
+        return Path()
 
 
 def _home_variable_is_blank() -> bool:

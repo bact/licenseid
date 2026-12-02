@@ -26,6 +26,7 @@ from typing import Any
 import pytest
 from conftest import NO_DETECTION, predicate_line
 from db_asserts import (
+    UPDATE_ACTION,
     assert_no_traceback,
     assert_one_diagnostic_line,
     assert_refused,
@@ -253,7 +254,10 @@ def test_api_constructor_raises(variant: Variant) -> None:
     error = excinfo.value
     said = f"database: {error.condition}: {error.detail}"
     assert error.condition and error.detail
-    assert message in (said, f"{said}; run 'licenseid update'")
+    assert message in (
+        said,
+        f"{said}{UPDATE_ACTION}",
+    )
     if variant.kind != REFUSED:
         assert error.condition == variant.kind
     if variant.kind in (NOT_FOUND, EMPTY, INVALID):
@@ -288,9 +292,7 @@ def test_api_default_path_refused(
     monkeypatch.setattr("licenseid.detector.get_default_db_path", lambda: str(default))
     with pytest.raises(DatabaseNotReadyError) as excinfo:
         LicenseDetector(enable_popularity=enable_popularity)
-    assert str(excinfo.value) == (
-        f"database: not found: {default}; run 'licenseid update'"
-    )
+    assert str(excinfo.value) == (f"database: not found: {default}{UPDATE_ACTION}")
     assert not default.exists()
 
 
@@ -379,7 +381,7 @@ def test_match_after_database_deleted(tmp_path: Path) -> None:
     assert not db_path.exists()
     assert raised.value.condition == "unreadable"
     assert str(raised.value) == (
-        f"database: unreadable: {raised.value.detail}; run 'licenseid update'"
+        f"database: unreadable: {raised.value.detail}{UPDATE_ACTION}"
     )
 
 

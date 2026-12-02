@@ -23,7 +23,10 @@ from unittest import mock
 import pytest
 from click.testing import CliRunner, Result
 from conftest import line_fields, posix_only
-from db_asserts import safe_home  # noqa: F401  # pylint: disable=unused-import
+from db_asserts import (  # noqa: F401  # pylint: disable=unused-import
+    UPDATE_ACTION,
+    safe_home,
+)
 from db_variants import create_database
 from packaged_list import fixture_bundle
 from release_fakes import ship
@@ -419,7 +422,7 @@ def test_no_list_to_read_is_exit_2(monkeypatch: pytest.MonkeyPatch) -> None:
     result = run("MIT")
     assert (result.exit_code, result.stdout) == (2, "")
     assert result.stderr.startswith("ERROR: database: not found: ")
-    assert result.stderr.endswith("; run 'licenseid update'\n")
+    assert result.stderr.endswith(UPDATE_ACTION + "\n")
 
 
 @pytest.mark.parametrize("state", ["missing", "empty", "invalid", "no-rows"])

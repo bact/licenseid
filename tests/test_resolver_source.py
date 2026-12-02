@@ -15,7 +15,10 @@ from unittest import mock
 
 import pytest
 from conftest import GivenWarnings
-from db_asserts import safe_home  # noqa: F401  # pylint: disable=unused-import
+from db_asserts import (  # noqa: F401  # pylint: disable=unused-import
+    UPDATE_ACTION,
+    safe_home,
+)
 from db_variants import create_database, make_ready_file_db, writer
 from release_fakes import release_bundle, ship
 
@@ -228,7 +231,7 @@ def test_a_database_with_no_rows_is_refused_by_source_database() -> None:
     path = Path(get_default_db_path())
     path.parent.mkdir(parents=True)
     create_database(path)
-    message = f"database: empty: {path}; run 'licenseid update'"
+    message = f"database: empty: {path}{UPDATE_ACTION}"
     with pytest.raises(DatabaseNotReadyError, match=f"^{re.escape(message)}$"):
         resolve("MIT", source="database")
 
@@ -240,7 +243,7 @@ def test_a_database_given_is_checked_ready() -> None:
     path = Path(get_default_db_path())
     path.parent.mkdir(parents=True)
     create_database(path)
-    message = f"database: empty: {path}; run 'licenseid update'"
+    message = f"database: empty: {path}{UPDATE_ACTION}"
     with pytest.raises(DatabaseNotReadyError, match=f"^{re.escape(message)}$"):
         resolve("MIT", LicenseDatabase(str(path)), source="database")
 

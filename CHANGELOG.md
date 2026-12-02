@@ -11,6 +11,12 @@ and this project adheres to
 
 ## [Unreleased]
 
+### Added
+
+- `docs/python-api.md` names three reads of `LicenseDatabase` as stable
+  (`get_metadata()`, `get_all_names_and_ids()`, `get_license_details()`) with
+  their stable keys; the rest of the class may change
+
 ### Changed
 
 - **Behaviour change:** beside a licence text that the input holds whole,
@@ -21,6 +27,15 @@ and this project adheres to
 - **Behaviour change:** `coverage` (`COVERAGE`) of a `detect` result is capped
   at 1, as `score` is. Migration: drop a clamp of your own; to learn that a
   file holds more than one text, read `texts` ([#257])
+- **Behaviour change:** the `trust` of a compound in `resolve()` is the weakest
+  of its operands', not its category's: `Apache2 AND
+  GPL-2.0-with-classpath-exception` is `resolver_rule`, was `list_data`. Only
+  a compound with a deprecated ID kept as written moves. Migration: none
+- **Behaviour change:** the line of a database that is not ready ends `run
+  'licenseid update', or offline 'licenseid update --source packaged'`, in the
+  CLI and the API; with no home directory the API says `pass db_path to
+  LicenseDetector` (`resolve()`: `pass db`), not `pass --db`. Migration:
+  match the new text, or read `DatabaseNotReadyError.condition`
 
 ### Fixed
 

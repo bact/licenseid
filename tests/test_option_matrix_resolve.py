@@ -18,7 +18,10 @@ from pathlib import Path
 import pytest
 from click.testing import CliRunner
 from conftest import GivenWarnings
-from db_asserts import safe_home  # noqa: F401  # pylint: disable=unused-import
+from db_asserts import (  # noqa: F401  # pylint: disable=unused-import
+    UPDATE_ACTION,
+    safe_home,
+)
 from db_variants import make_ready_file_db
 from packaged_list import fixture_bundle
 from release_fakes import release_bundle, ship
@@ -237,7 +240,7 @@ def test_cli_resolve_matrix(
         refused = (
             "option: invalid: --source: packaged with --db; pass --db or --source"
             if given
-            else f"database: not found: {get_default_db_path()}; run 'licenseid update'"
+            else f"database: not found: {get_default_db_path()}{UPDATE_ACTION}"
         )
         assert (result.exit_code, result.stdout, result.stderr) == (
             2,

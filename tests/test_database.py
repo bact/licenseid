@@ -18,6 +18,7 @@ from unittest import mock
 import pytest
 from click.testing import CliRunner
 from conftest import GivenWarnings, assert_cached_tarball_removed, is_closed
+from db_asserts import UPDATE_ACTION
 from db_variants import create_database, make_ready_file_db, writer
 
 from licenseid.cli import cli
@@ -130,10 +131,7 @@ def newer(rules: str, stamp: str, current: str) -> str:
 
 
 def outdated(rules: str, stamp: str, current: str) -> str:
-    return (
-        f"database: {rules} v{stamp} outdated: current v{current}"
-        "; run 'licenseid update'"
-    )
+    return f"database: {rules} v{stamp} outdated: current v{current}{UPDATE_ACTION}"
 
 
 NEXT = str(int(BUILD_VERSION) + 1)  # the build after this one

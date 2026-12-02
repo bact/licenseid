@@ -20,6 +20,7 @@ from conftest import (
     make_memory_db_path,
     make_ready_db_path,
 )
+from db_asserts import UPDATE_ACTION
 
 from licenseid.cli import cli
 from licenseid.database import LicenseDatabase
@@ -49,9 +50,7 @@ def test_missing_database(tmp_path: Path, command: str) -> None:
     result = CliRunner().invoke(cli, ["--db", str(db_path), command, "MIT"])
     assert result.exit_code == 2
     assert result.stdout == ""
-    assert result.stderr == (
-        f"ERROR: database: not found: {db_path}; run 'licenseid update'\n"
-    )
+    assert result.stderr == (f"ERROR: database: not found: {db_path}{UPDATE_ACTION}\n")
 
 
 @pytest.mark.parametrize("command", ["detect", "is-osi"])
@@ -61,9 +60,7 @@ def test_empty_database(empty_db: str, command: str) -> None:
     result = CliRunner().invoke(cli, ["--db", empty_db, command, "MIT"])
     assert result.exit_code == 2
     assert result.stdout == ""
-    assert result.stderr == (
-        f"ERROR: database: empty: {empty_db}; run 'licenseid update'\n"
-    )
+    assert result.stderr == (f"ERROR: database: empty: {empty_db}{UPDATE_ACTION}\n")
 
 
 @pytest.mark.parametrize("command", ["detect", "is-osi"])

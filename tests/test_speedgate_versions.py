@@ -11,6 +11,7 @@ from pathlib import Path
 from typing import Any
 
 import pytest
+from db_asserts import UPDATE_ACTION
 from speedgate_helpers import case, result
 
 from benchmarks.speedgate import gates, storage, versions
@@ -18,7 +19,7 @@ from benchmarks.speedgate.runner import Side
 
 # pylint: disable=missing-function-docstring
 
-OUTDATED = "ERROR: database: build v7 outdated: current v10; run 'licenseid update'\n"
+OUTDATED = f"ERROR: database: build v7 outdated: current v10{UPDATE_ACTION}\n"
 STATE = {"sha256": "a", "mtime_ns": 1, "beside": ["licenses.db"]}
 
 

@@ -40,7 +40,7 @@ from licenseid.clicommon import (
 )
 from licenseid.cliinput import STDIN_ARGUMENT
 from licenseid.dbcheck import check_database_ready
-from licenseid.errors import one_line
+from licenseid.errors import DatabaseNotReadyError, one_line
 from licenseid.output import echo, echo_json
 from licenseid.resolver import MAX_EXPRESSION_CHARS, read_length, resolve
 from licenseid.resolvertypes import Resolution, Source
@@ -162,7 +162,14 @@ def resolve_command(  # pylint: disable=too-many-arguments,too-many-positional-a
     line: read them with cut -f or awk -F'\\t'.
     """
     declared = declared_value(ctx, value, text)
-    resolution = resolve(declared, given_database(ctx, source), source=source)
+    try:
+        resolution = resolve(declared, given_database(ctx, source), source=source)
+    except DatabaseNotReadyError as exc:
+        # No home directory: resolve() names its parameter, the CLI its option.
+        cause = getattr(ctx.obj, "cause", None)
+        if cause is None or exc.detail != cause.detail:
+            raise
+        raise cause from exc
     reject_a_path(ctx, declared, resolution)
     if json_output:
         echo_json(json_line(resolution))

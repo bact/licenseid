@@ -263,8 +263,12 @@ and `--json`) against these rules and checks the default output against the
   - `ACTION`: the fallback taken (`using stale cache`, `using stale <file>`,
     `downloading`, `downloading <file>`, `using cached <file>`,
     `using packaged data v<ver>`, `counted as 0`, `using A, B`,
-    `using <answer>`) or the command to run (`run 'licenseid update'`), on
-    the same line as its cause.
+    `using <answer>`) or the command to run (`run 'licenseid update'` for an
+    old database; for one not ready `run 'licenseid update', or offline
+    'licenseid update --source packaged'`, `dbverdict.ACTION`, the same line
+    in the CLI and the API; `pass --db`, to an API caller the parameter:
+    `pass db_path to LicenseDetector`, `pass db`,
+    `datadir.default_db_path`), on the same line as its cause.
 - Raise a failure as `licenseid.errors.LicenseIdError` (`SUBJECT: CONDITION…`,
   no prefix): the CLI prints it after `ERROR:` and exits 1, or 2 for
   `InvalidInputError`. `DatabaseNotReadyError` (missing, empty, invalid,
