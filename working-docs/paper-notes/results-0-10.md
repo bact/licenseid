@@ -1,6 +1,6 @@
 ---
 Created: 2026-11-28
-Last-Modified: 2026-11-30
+Last-Modified: 2026-12-02
 SPDX-FileContributor: Arthit Suriyawongkul
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
@@ -197,6 +197,41 @@ speed gate sets and the 1,099 texts of the golden.
   not name moves no first row either, but removes the row of the labelled
   licence in three more real files (a licence the file names in prose).
 
+- **What still stands beside the answer.** A licence the input names is
+  kept, look-alike or not: on 32 of the 1,704 gate inputs such a row
+  scores 0.85 or more beside a text found whole (`AGPL-3.0-only` 0.986
+  beside the `GPL-3.0` text, which names it in its section 13), and on two
+  inputs it prints the answer's public score of 1.0. The rule clears the
+  doubt a look-alike makes, not the doubt the file itself states.
+- **What the two harnesses could not see.** The review's main sweep (826
+  List texts, 12 shapes, 8 to 15 option sets; 127,665 runs) also found no
+  first result changed. Every defect needed a licence declared by ID above
+  another licence's text: 11 hits in 640 runs of one such shape, 21 lost
+  warnings in 4,608 runs of another, 71 changed lower rows. Neither the
+  real files nor the fixtures hold that shape. After the fix, 10,080 runs
+  of those shapes over 125 List texts differ from 0.10.0 only in rows
+  removed (the sweep was stopped at 125 of 276 texts).
+- **Inert tests, counted.** Of the tests written for the first build,
+  three pass on the code of 0.10.0 too (a guard, a case with no narrowing,
+  one assertion of two); the review named them. 14 mutants of the built
+  rule are killed.
+- **Measured, not built.** Naming the three look-alikes without scoring
+  them gave the same rows as the first build on all 2,803 inputs and took
+  the core set from 19.7 s to 17.7 s of CPU (one process, a busy machine).
+  It was not measured again on the rule as built.
+- **Reproducers age.** Of the two real files the roadmap item named, both
+  answered right on 0.10.0 before any change (`MIT` 0.9197 and 0.9641);
+  one still had a look-alike 0.0004 under the answer. Of the item's 25
+  files, 17 answered the text found, 4 named it under 0.85, 2 answered a
+  licence a marker names and 2 had no result. The item was written
+  against 0.9.3; the work it asked for was mostly done by the engine of
+  0.10.0, and the count is what showed it.
+- **Effect on the consumer.** Pitloom lets a stated licence win a tie
+  within 0.01 of the top. With the look-alike gone, a stated `JSON` over a
+  verbatim MIT text is no tie any more: the text answers. That is the
+  decision's intent, and a change of behaviour in the consumer that no
+  test of this project sees.
+
 ## After 0.10.0: how often a declared value repeats (item 76)
 
 Measured 2026-11-30 on `main` at `008c4c4` (0.10.0 and two PRs), List
@@ -226,3 +261,79 @@ number. Method: the repeat share counts, in the fixture's `projects`
 column, every call after the first of each value; the times are
 `time.perf_counter()` around one call, after a first call that loads the
 detector and the texts.
+
+## After 0.10.0: a whole text found and no answer (item 82)
+
+Source: `working-docs/design/first-text-answer-plan.md` (sections 1, 3 and
+6), measured 2026-11-28 on `main` at `998de9d` (0.10.0 with PR #256 and
+PR #257) by a side session with a prototype; counts not rerun by the lead.
+500 licence files of Python packages on one machine (the 300 of the speed
+gate among them), labels weak (the package's declared licence, twelve by
+hand), and 1,368 gate inputs.
+
+- **How often.** Of 500 files, 441 answer at 0.85. In 38 a List text is
+  found whole and there is no answer: 12 score under the threshold
+  (similarity is taken over the whole file, and the text found is 6 % to
+  57 % of its characters) and 26 hold several texts. In 21 no text is
+  found.
+- **The first text is almost always the package's licence.** Under the
+  threshold: the first ID of `TEXTS` is the first row's licence in 12 of
+  12 and the package's in 11; the other is the licence file of a project
+  vendored in a subfolder, right for the file and wrong for the package.
+  Several texts: the package's in 23 of 26.
+- **Negative result: the three misses cannot be told from the file.** A
+  vendored `MIT` text placed before the project's own `Apache-2.0`, a
+  `NOTICE` file, and a file named `LICENSES.third-party`. Two are told by
+  the file's name and one by the licence the package states; the library
+  sees neither, the caller both. In the 26 files the stated licence names
+  exactly one ID of `TEXTS` in 24.
+- **A rule that is safe only where it is not needed.** "Answer the first
+  text found", applied where there is no answer today, changes none of the
+  441 answers nor any of 1,368 gate inputs; applied to every file it turns
+  one right answer wrong (a marker's `LGPL-2.1-or-later` against a first
+  text of another licence).
+- **Outcome.** The plan recommends documentation only for 0.10.1: a
+  consumer reads `texts` in file order beside the stated licence and the
+  file's name. An answer by a floor on the score waits for a count on
+  files from outside this machine. Decision open on 2026-11-29.
+- **Threat.** The 500 files are those the rules of 0.10.0 were tuned on,
+  plus files of the consumer that reported the cases.
+
+## After 0.10.0: a length ratio that read as a measure (PR #257)
+
+Sources: `working-docs/design/texts-ranking-evidence-plan.md` (section 7
+and question 8; counts by a side session's prototype on release 0.10.0,
+not rerun), PR #257, and
+`working-docs/implementation/tech-debt-resolved-0-10.md` (item 80, finding
+3; the probes of 2026-11-28 on the long-text fixture database).
+
+- **What the value was.** `coverage` is the words of the input over the
+  words of the licence text compared. It had no upper limit, and the
+  documentation said that "well above 1" the input holds more than the
+  text. Of 264 real licence files that answer, 184 had a coverage above 1
+  and 52 above 1.05 (highest 3.68); on the gate sets 541 of 1,226 first
+  rows (highest 263.8, a README).
+- **It grew with prose, not with licence text.** A file twice the MIT
+  text read 2.1059; Apache's header after 300 sentences of made-up prose
+  read 2.311, with no licence text in the file. The consumer that
+  reported it clamped the value and still read "above 1" as "more than
+  one text".
+- **Decision.** The public value is capped at 1, as the score is; the
+  ranking keeps the raw value (a bonus up to 1.05, the limit of a
+  marker's floor above 1.05). No answer, score, rank or reason moved on
+  the golden (1,099 texts and 118 CLI records).
+- **Negative result: the cap makes two cases read alike.** A whole text
+  that the search of whole texts could not confirm, and a notice in a
+  longer file, both read 1 with an empty `TEXTS`; before, 2.311 was
+  plainly not "about 1". An independent review found it by a probe, not
+  the tests: both rows the author wrote (two whole texts, a notice alone)
+  passed. The answer was documentation: a coverage of 1 alone is no whole
+  text, `TEXTS` and `EXACT` say what a file holds.
+- **A number is cheap to print and costly to withdraw.** The ratio was
+  one of the nine keys of every result since PR #68 (2026-10-02), with no
+  stated range, and one consumer built a rule on its range.
+  **[observation]** A value that a reader can mistake for a measure of fit
+  needs its range stated when it is first printed.
+- **Threat.** The 264 files and the gate sets are those of section "After
+  0.10.0: look-alikes beside a text found whole"; the counts come from a
+  prototype outside the repository.
