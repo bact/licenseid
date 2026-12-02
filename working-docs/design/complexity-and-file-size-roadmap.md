@@ -55,27 +55,28 @@ independent review of its diff; Locals to 18 needs five functions; module
 lines to 682 needs `detector.py` under that.
 
 Files over 600 lines (`git ls-files`, `wc -l`; the four names of `AGENTS.md`
-are one file; generated outputs left out), 2026-11-30:
+are one file; generated outputs left out), 2026-11-30 (`AGENTS.md`,
+`resolveleaf.py` and the reading roadmap on 2026-12-02):
 
 | Lines | File |
 | --- | --- |
 | 1,268 | `CHANGELOG.md` (one file by design) |
-| 912 | `AGENTS.md` (also `CLAUDE.md`, `GEMINI.md`, `.github/copilot-instructions.md`) |
+| 941 | `AGENTS.md` (also `CLAUDE.md`, `GEMINI.md`, `.github/copilot-instructions.md`) |
 | 797 | `working-docs/implementation/tech-debt-resolved-0-9.md` |
 | 775 | `working-docs/implementation/whole-texts.md` |
+| 799 | `working-docs/design/tech-debt-roadmap-reading.md` |
 | 707 | `src/licenseid/detector.py` |
 | 700 | `working-docs/implementation/declared-value-resolver-0-7.md` |
+| 698 | `src/licenseid/resolveleaf.py` |
 | 682 | `src/licenseid/database.py` |
 | 681 | `tests/test_variant.py` |
 | 680 | `working-docs/paper-notes/results-and-findings.md` |
 | 678 | `working-docs/paper-notes/ai-sessions-recent.md` |
 | 674 | `tests/test_cli_matrix_judge.py` |
 | 657 | `tests/test_clear_cache.py` |
-| 649 | `src/licenseid/resolveleaf.py` |
 | 645 | `tests/test_namehits.py` |
 | 633 | `tests/conftest.py` |
 | 630 | `src/licenseid/variants.py` |
-| 626 | `working-docs/design/tech-debt-roadmap-reading.md` |
 | 624 | `tests/test_cli_matrix.py` |
 | 616 | `tests/test_markers_structured.py` |
 | 612 | `tests/harness_changes_grams.py` |
@@ -103,7 +104,8 @@ a complexity offender; a file-size problem only.
 
 ### 2. `AGENTS.md` is over the hard limit (Priority 12)
 
-912 lines on 2026-12-02, 747 on 2026-11-18: it grows by a rule a week, and
+941 lines on 2026-12-02 (912 that morning), 747 on 2026-11-18: it grows
+by a rule a week, and
 every agent session reads all of it. The file-size rule covers all files;
 no test or linter checks Markdown length, so nothing stopped it.
 
@@ -113,6 +115,26 @@ no test or linter checks Markdown length, so nothing stopped it.
   section and keep a pointer; or move rationale sentences that the rule does
   not need into `working-docs/`.
 - Impact 2, Risk 2, Effort 3.
+
+### 3. `resolveleaf.py` nears the hard limit (Priority 8)
+
+698 lines on 2026-12-02 (649 on 2026-11-30): PRs #286 and #287 each added
+a reader of the form of a grant. It holds a Cognitive 20 function too.
+
+- **Fix**: move the grant readers (`_grant_form`, `_grant_to_licence`,
+  `_before_grant_words`, the grant branch of `_single`) to a module of
+  their own, `resolvegrant`, behind characterization tests
+  (`tests/test_grant_spaces.py`, `tests/test_resolver_or_later_marks.py`).
+- Impact 1, Risk 1, Effort 2.
+
+### 4. The reading roadmap nears the hard limit (Priority 8)
+
+`tech-debt-roadmap-reading.md` is 799 lines on 2026-12-02, about 170 of
+them item 80, which is done.
+
+- **Fix**: move the built findings of item 80 to
+  `working-docs/implementation/` and leave a pointer, as resolved items go.
+- Impact 1, Risk 1, Effort 2.
 
 ## Out of scope for now
 

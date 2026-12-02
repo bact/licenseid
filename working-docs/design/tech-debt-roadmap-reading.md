@@ -541,6 +541,9 @@ Impact 4, Risk 3, Effort 4.
 
 ## 80. Pitloom's findings 2 to 10 on the contract — Priority 15
 
+All ten findings are built or documented (PRs #257, #284, #286, #287);
+what they left open is items 83, 84 and 85.
+
 From Pitloom (2026-11-28; its file `upstream-issues.md` under
 `working-docs/implementation/licenseid/`, "Index of findings" and "Issue
 text", each with a reproducer; last checked on 0.8.4, findings 1 and 11
@@ -775,3 +778,22 @@ take it (through `resolve_with` on the whole list in place of
 manifests hold such a value; none is known.
 
 Impact 1, Risk 2, Effort 2.
+
+## 85. What item 80 left open — Priority 10
+
+Left by PRs #284 and #287 (2026-12-02), each named where item 80 tells it:
+
+- **Trust of a kept deprecated ID** (finding 7): one licence that a rule
+  read into a kept deprecated ID is `list_data` (`Net-SNMP License`, step
+  `prose_form`); the weakest of its steps' trusts says `resolver_rule`. A
+  decision for the maintainer.
+- **Prose form with a no-break space** (finding 10): `Apache License,
+  Version 2.0` written with U+00A0 is `not found`, where the same words
+  with spaces are read. One reader: fold `White_Space` before the prose
+  readers, and measure base against branch.
+- **Line breaks on real values** (finding 2): what the refusal loses is
+  not measured: `tools/pypi_licence_sample` drops a value with `\n`.
+- **The bundle's `invalid` warning** (finding 5): given once, at the load,
+  also to a filter that says `always`.
+
+Impact 2, Risk 1, Effort 3.
