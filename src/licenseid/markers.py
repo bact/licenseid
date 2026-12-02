@@ -109,15 +109,6 @@ class MarkerDetector:
     _RE_MD_HEADING = re.compile(
         r"^#+\s*(?a:Licens(?:e|ing))(?:\s+\w+)*\s*$", re.MULTILINE | re.IGNORECASE
     )
-    _RE_UNDERLINE_HEADING = re.compile(
-        r"^\s*(?a:Licens(?:e|ing))(?:\s+\w+)*\s*\n\s*[=\-*#]{3,}\s*$",
-        re.MULTILINE | re.IGNORECASE,
-    )
-    _RE_BOX_HEADING = re.compile(
-        r"^\s*[=\-*#]{3,}\s*\n\s*(?a:Licens(?:e|ing))(?:\s+\w+)*\s*\n"
-        r"\s*[=\-*#]{3,}\s*$",
-        re.MULTILINE | re.IGNORECASE,
-    )
     _RE_LINE_HEADING = re.compile(
         r"^\s*(?a:Licens(?:e|ing))(?:\s+\w+)*\s*$", re.MULTILINE | re.IGNORECASE
     )
@@ -478,7 +469,7 @@ class MarkerDetector:
         candidates: list[CandidateMatch] = []
         lines = text.splitlines()
         for i, line in enumerate(lines):
-            if self._is_heading(line, i, lines):
+            if self._is_heading(line):
                 search_lines = lines[i + 1 : min(i + 6, len(lines))]
                 details = self._extract_license_from_lines(search_lines)
                 if details:
@@ -597,19 +588,10 @@ class MarkerDetector:
                 seen.add(details["license_id"])
         return candidates
 
-    def _is_heading(self, line: str, i: int, lines: list[str]) -> bool:
-        """Helper to identify if a line is part of a license heading."""
-        if self._RE_MD_HEADING.match(line) or self._RE_LINE_HEADING.match(line):
-            return True
-        if i + 1 < len(lines) and self._RE_UNDERLINE_HEADING.match(
-            line + "\n" + lines[i + 1]
-        ):
-            return True
+    def _is_heading(self, line: str) -> bool:
+        """Whether *line* is a licence heading."""
         return bool(
-            0 < i < len(lines) - 1
-            and self._RE_BOX_HEADING.match(
-                lines[i - 1] + "\n" + line + "\n" + lines[i + 1]
-            )
+            self._RE_MD_HEADING.match(line) or self._RE_LINE_HEADING.match(line)
         )
 
     def _detect_first_line(self, text: str) -> list[CandidateMatch]:

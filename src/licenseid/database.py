@@ -414,13 +414,13 @@ class LicenseDatabase(DatabaseHandle):
                 conn.executemany(
                     """
                     INSERT INTO licenses (
-                        license_id, name, xml_template, is_spdx,
+                        license_id, name, is_spdx,
                         is_osi_approved, is_fsf_libre, is_high_usage,
                         is_deprecated, superseded_by,
                         pop_score, word_count,
                         norm_license_id, norm_name,
                         core_text, core_word_count, same_text
-                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """,
                     records.licenses,
                 )

@@ -49,8 +49,8 @@ ACTION = UPDATE_ACTION
 STAMPS = {
     "build": (
         "build_version",
-        "11",
-        f"database: build v11 newer: current v{BUILD_VERSION}",
+        "12",
+        f"database: build v12 newer: current v{BUILD_VERSION}",
     ),
     "normalization": (
         "normalization_version",

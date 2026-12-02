@@ -1,6 +1,6 @@
 ---
 Created: 2026-09-18
-Last-Modified: 2026-11-24
+Last-Modified: 2026-12-02
 SPDX-FileContributor: Arthit Suriyawongkul
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
@@ -112,7 +112,8 @@ under `Data sources:` (the data line reads `compact (remote)`, `compact
   index entry (pinned by `tests/test_update_characterization.py`, with a
   `# BUG:` note for the silent drop).
 - The XML (`license-list-XML/`) is no longer read or stored: nothing used
-  it. `xml_template` stays in the schema, always NULL. `update` runs `VACUUM`
+  it. Its column, `xml_template`, always NULL, is gone since build 11, with
+  the two other columns nothing filled. `update` runs `VACUUM`
   at the end, so an existing database shrinks (24.6 MB to 17.3 MB for 3.29.0);
   a failure is a `database: compact failed` warning.
 - `from_tarball` reads the archive in one forward pass (`_scan_tarball`). A

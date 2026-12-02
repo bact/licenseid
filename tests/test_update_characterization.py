@@ -125,15 +125,15 @@ def test_deprecated_license_without_text_keeps_a_metadata_row(
     )
     rows = _rows(
         conn,
-        "SELECT license_id, name, xml_template, is_spdx, is_osi_approved, "
+        "SELECT license_id, name, is_spdx, is_osi_approved, "
         "is_fsf_libre, is_high_usage, is_deprecated, superseded_by, pop_score, "
         "word_count, norm_license_id, norm_name FROM licenses "
         "WHERE is_deprecated ORDER BY license_id",
     )
     assert rows == [
-        ("GPL-2.0+", "GPL-2.0+ name", None, 1, 0, 0, 0, 1, "GPL-2.0-or-later",
+        ("GPL-2.0+", "GPL-2.0+ name", 1, 0, 0, 0, 1, "GPL-2.0-or-later",
          1, 0, "gpl 2 0", "gpl 2 0 name"),
-        ("Old-1", "Old-1 name", None, 1, 0, 0, 0, 1, None,
+        ("Old-1", "Old-1 name", 1, 0, 0, 0, 1, None,
          1, 0, "old 1", "old 1 name"),
     ]  # fmt: skip
     assert _rows(conn, "SELECT license_id FROM license_texts") == [
@@ -170,11 +170,11 @@ def test_release_date_falls_back_to_the_version_lookup(
     assert meta["release_date"] == "2030-01-01"
 
 
-def test_xml_template_is_null_even_when_the_xml_file_is_present(
+def test_the_xml_of_a_release_is_not_stored(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    # Deliberate change: nothing reads the license-list-XML, so it is no
-    # longer stored (it was 6.6 MB of a 24.6 MB database).
+    # Nothing reads the license-list-XML (it was 6.6 MB of a 24.6 MB
+    # database); build 11 has no column for it.
     conn = _update(
         tmp_path,
         monkeypatch,
@@ -185,10 +185,13 @@ def test_xml_template_is_null_even_when_the_xml_file_is_present(
             "license-list-XML/A-1.xml": _XML.encode(),
         },
     )
-    assert _rows(conn, "SELECT license_id, xml_template FROM licenses ORDER BY 1") == [
-        ("A-1", None),
-        ("B-1", None),
+    assert _rows(conn, "SELECT license_id FROM licenses ORDER BY 1") == [
+        ("A-1",),
+        ("B-1",),
     ]
+    columns = {row[1] for row in _rows(conn, "PRAGMA table_info(licenses)")}
+    assert columns == set(dbschema.TABLES["licenses"])
+    assert not columns & {"xml_template", "legacy_template", "ignorable_metadata"}
 
 
 def test_a_tarball_without_licenselistversion_is_unusable(
@@ -206,7 +209,7 @@ def test_a_tarball_without_licenselistversion_is_unusable(
         LicenseDatabase(str(path)).update_from_remote()
 
 
-def test_update_vacuums_the_xml_of_an_older_database_away(
+def test_update_vacuums_the_space_of_old_rows_away(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     path = tmp_path / "licenses.db"
@@ -215,8 +218,7 @@ def test_update_vacuums_the_xml_of_an_older_database_away(
     big = "x" * 2_000_000
     with db._connection(write=True) as conn:  # pylint: disable=protected-access
         conn.execute(
-            "INSERT INTO licenses (license_id, name, xml_template, is_spdx) "
-            "VALUES ('Old-1', 'Old', ?, 1)",
+            "INSERT INTO licenses (license_id, name, is_spdx) VALUES ('Old-1', ?, 1)",
             (big,),
         )
     before = path.stat().st_size
@@ -236,9 +238,7 @@ def test_update_vacuums_the_xml_of_an_older_database_away(
     assert db.update_from_remote()
     assert path.stat().st_size < before // 10
     with sqlite3.connect(path) as conn:
-        assert _rows(conn, "SELECT license_id, xml_template FROM licenses") == [
-            ("A-1", None)
-        ]
+        assert _rows(conn, "SELECT license_id FROM licenses") == [("A-1",)]
         assert _rows(conn, "PRAGMA freelist_count") == [(0,)]
 
 

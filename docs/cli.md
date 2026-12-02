@@ -35,7 +35,7 @@ LIST=spdx-license-list	VERSION=3.29.0	STATUS=updated	PATH=/home/me/.local/share/
 `unchanged` when the database already had that release. A database an
 older licenseid built is built again from nothing, even at the release it
 holds; one a newer licenseid built is left as it is: `unchanged` at the
-release it holds, else `ERROR: database: build v11 newer: current v10`
+release it holds, else `ERROR: database: build v12 newer: current v11`
 (exit 1). `--force` builds it again.
 
 Advanced update options:
@@ -397,7 +397,7 @@ and finds no match.
 A database is not ready when it is missing, empty (no licences, or a table
 of this version's database missing), invalid (another program's file),
 unreadable (a symlink loop included), or built by an older licenseid
-(`database: build v7 outdated: current v10`, or `normalization vN
+(`database: build v7 outdated: current v11`, or `normalization vN
 outdated`). Where `update` can put it right, the line ends in the action
 `run 'licenseid update', or offline 'licenseid update --source packaged'`:
 the second command needs no network. The API raises the same line. `detect`

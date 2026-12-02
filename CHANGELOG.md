@@ -60,6 +60,8 @@ and this project adheres to
   `resolve()` give a database warning (`build vN newer`, the fallback to the
   packaged list) at every call, not once per process; other filters are
   unchanged. Migration: none, or use the `default` filter ([#287])
+- **Behaviour change:** database build 11 drops three `licenses` columns that
+  nothing filled. Migration: run `licenseid update` once ([#296])
 
 ### Fixed
 
@@ -102,6 +104,7 @@ and this project adheres to
 [#287]: https://github.com/bact/licenseid/pull/287
 [#290]: https://github.com/bact/licenseid/pull/290
 [#294]: https://github.com/bact/licenseid/pull/294
+[#296]: https://github.com/bact/licenseid/pull/296
 
 ## [0.10.0] - 2026-11-28
 

@@ -4,7 +4,7 @@
 # SPDX-License-Identifier: Apache-2.0
 
 """Edges of the marker readers on the whole List: a GPL name written with a
-version, a mention wrapped over two lines, a blank first line."""
+version, a mention wrapped over two lines, a heading, a blank first line."""
 # pylint: disable=missing-function-docstring,protected-access
 
 import pytest
@@ -47,6 +47,26 @@ def test_a_mention_wrapped_under_a_heading_is_read_whole(
 ) -> None:
     text = "## License\nThis project is licensed\nunder the MIT License.\n"
     assert _ids(markers._detect_headings(text)) == ["MIT"]
+
+
+@pytest.mark.parametrize(
+    ("text", "found"),
+    [
+        ("# License\nMIT License\n", ["MIT"]),
+        ("Licensing\nMIT License\n", ["MIT"]),
+        ("License\n=======\nMIT License\n", ["MIT"]),
+        ("License\r\n=======\r\nMIT License\r\n", ["MIT"]),
+        ("=======\n  License terms\n=======\nMIT License\n", ["MIT"]),
+        ("=======\nThe License\n=======\nMIT License\n", []),
+        ("License:\n=======\nMIT License\n", []),
+    ],
+    ids=["markdown", "line", "underline", "crlf", "box", "words-before", "colon"],
+)
+def test_a_heading_is_a_line_of_license_and_words(
+    markers: MarkerDetector, text: str, found: list[str]
+) -> None:
+    """An underline or a box around it changes nothing."""
+    assert _ids(markers._detect_headings(text)) == found
 
 
 def test_a_text_of_blank_lines_has_no_first_line(markers: MarkerDetector) -> None:
