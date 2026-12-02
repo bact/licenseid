@@ -125,7 +125,10 @@ Steps 4 to 6 are the matching engine. It reads no licence text until that
 text is a candidate, and it has no full-text index: the index of word runs,
 one code per word of each text, the texts themselves and a fingerprint of
 each are plain tables of the database. A lookup never writes to them; an
-index that does not fit its texts is built again in memory.
+index that does not fit its texts is built again in memory. An index built
+so lacks the parts of a text that a licence lets vary (the holder's name),
+so a text that fills them in may score a little lower, or get no answer;
+`licenseid update` stores the index anew.
 
 ### A whole value first
 

@@ -18,14 +18,15 @@ the size limit; that file explains the priority score and the item numbers
 Items 79 to 81 are what Pitloom, which reads licences through licenseid,
 reported on 2026-11-28 (its notes are in the repository `bact/pitloom`,
 under `working-docs/`). They run beside items 82, 69 and 70 of that file;
-Pitloom's own order was 79, item 13 there (resolved, PR #256), 80, 81; item
-81 is answered (2026-11-28). Rules for all
-of them: run each reproducer again on the current release first and drop
-what no longer shows, saying which release Pitloom last checked; ask the
-maintainer before a public name or a return shape changes (an addition is
-free); never edit Pitloom's files; end with a report for Pitloom (what
-changed and in which release, new signatures, which of its workarounds and
-ledger entries can go, what could not be reproduced). Pitloom 0.25.0 pins
+Pitloom's own order was 79, item 13 there (resolved, PR #256), 80, 81; items
+80 and 81 are resolved (see
+[`tech-debt-resolved-0-10.md`](../implementation/tech-debt-resolved-0-10.md)).
+Rules for all of them: run each reproducer again on the current release first
+and drop what no longer shows, saying which release Pitloom last checked; ask
+the maintainer before a public name or a return shape changes (an addition is
+free); never edit Pitloom's files; end with a report for Pitloom (what changed
+and in which release, new signatures, which of its workarounds and ledger
+entries can go, what could not be reproduced). Pitloom 0.25.0 pins
 `licenseid>=0.9.4,<0.10`; 0.25.1 is to pin `>=0.10.0,<0.11`.
 
 ## 26. Relax the parser guard once the parser is linear — Priority 10
@@ -65,14 +66,9 @@ upstream (`JPEWdev/py-spdx-license`; the user is fixing it there). Found on
 ## 46. Leftovers of the 0.7.0 whole-release review — Priority 12
 
 Found in the review of 2026-11-02 to 11-03. The resolver, readers, BSD and
-short-text leftovers are in `match-resolve-0-8.md`, section 7. Done: the
-typed options, the lock-wait test, one long-text database and the `ruff
-format` check (PR #210), and the free-text rules of `exclude` and `hint`
-(PR #211); see `tech-debt-resolved-0-5.md`. Also done: `hint` against the
-filters and the API names (`ToolInfo`, `DetectOptions`, `Variant`; PR #224),
-the condition words for empty input (right already) and the dev METADATA
-version (a line in `release-process.md`, 2026-11-18); see
-`tech-debt-resolved-0-9.md`. Open:
+short-text leftovers are in `match-resolve-0-8.md`, section 7. Done: see
+`tech-debt-resolved-0-5.md`, `tech-debt-resolved-0-9.md` and
+`tech-debt-resolved-0-10.md`. Open:
 
 - **Readers see `database: empty` during `update`** (1,074 errors over a
   13 s update with four reader threads; 0.6.0 does the same): the plan is a
@@ -94,13 +90,6 @@ version (a line in `release-process.md`, 2026-11-18); see
   the matching-rules redesign.
 - `is-*` on a file with several tags judges the top one only; a garbage
   `--db` is `unreadable` or `invalid` depending on the path.
-- `test_db_ready.py` (`wal_copy_without_wal`, 6 cases: `unreadable` against
-  `empty`) and `test_db_ready_adversarial.py` (`damaged_fts_shadow_table`, 2
-  cases: `table license_index_data may not be dropped`) fail on `main` on
-  the local `licenseid310` (Python 3.10.18, SQLite 3.51.0), and the first
-  also under uv's Python 3.14 (SQLite 3.43.2) on macOS; CI passes. They
-  depend on the SQLite version, so every full local run shows these 8.
-  Open (2026-11-18).
 - **A repeated-paragraph input ranks wrong** (not investigated): on the
   real database, two copies of a prose paragraph, the full MIT text and
   two more copies give TekHVC first (0.61) and MIT outside the top 4. Check
@@ -217,13 +206,8 @@ Left over from the fix of item 48 (2026-11-09, resolved: Tier 0 asks
 and the parity corpus: the whole input moved 6 times, a quoted INI field
 190 times (all but 7 gained an answer).
 
-Closed, so not listed below: the no-section `license = "MIT OR ISC"`
-(PR #219: no answer, `too few words for text`), `looseid.disambiguate_whole`
-(decided 2026-11-17: it stays, PR #221 restricted it), the partial
-harness database (2026-11-18; PR #223), and a List name wrapped in
-marks answering exact (PR #226); see
+Closed ones are in
 [`tech-debt-resolved-0-9.md`](../implementation/tech-debt-resolved-0-9.md).
-
 Open:
 
 - **`markers.resolve_license_value` and `_first_resolved`** still hold a
@@ -539,201 +523,10 @@ tests, `docs/python-api.md` describes them, and Pitloom can drop its table.
 
 Impact 4, Risk 3, Effort 4.
 
-## 80. Pitloom's findings 2 to 10 on the contract — Priority 15
-
-All ten findings are built or documented (PRs #257, #284, #286, #287);
-what they left open is items 83, 84 and 85.
-
-From Pitloom (2026-11-28; its file `upstream-issues.md` under
-`working-docs/implementation/licenseid/`, "Index of findings" and "Issue
-text", each with a reproducer; last checked on 0.8.4, findings 1 and 11
-fixed in 0.7.2 and 0.7.3). For each: fix it, document the behaviour as
-intended, or say why not, and list the workaround Pitloom could then drop.
-
-- 2: which characters are white space (`\x0b`, a lone `\r`, U+2028,
-  `\x1f` between operands). **Decided and built 2026-12-02**: white space
-  is Unicode's `White_Space` (25 characters, `exprtokens.WHITE_SPACE`;
-  U+001C to U+001F stay control characters), and a declared value is one
-  line: a line break inside it (`exprtokens.LINE_BREAKS`, the seven hard
-  breaks) is refused, `line break: U+XXXX` (`resolver._line_break`,
-  `tests/test_line_breaks.py`). Breaks at the ends are trimmed as before;
-  the one exception is the text title on two lines (`resolvetitle`). The
-  CLI already refused such a value. Not measured on real values: the PyPI
-  sample drops a value with `\n`. `detect()` is unchanged: an input's lines
-  are its layout, so its reader (`resolve_with`, no `one_line`) reads a
-  break as a space. The rule in every reader moved 1,783 of 3,582 `detect()`
-  answers on fixture values with a break (1,372 lost, 405 `EXACT` to true,
-  6 doubtful ones gained); in `resolve()` alone, none.
-- 3: `coverage` above 1 (up to 1.18 on real texts; Pitloom clamps it).
-  Still so on 0.10.0: 1.0179 for a verbatim Apache-2.0 file.
-- 4: messages of the API name `--db` and a command that needs the network
-  (Pitloom prints its own line naming `--source packaged`).
-- 5: when a database warning is given once is not documented. **Built
-  2026-12-02**: the caller's warnings filter is the switch. Under `always`
-  every call gives the warning of the database it reads, a kept one too
-  (`warning.kept` notes the warnings of a choice, `warning.again` gives
-  them at a cache hit: `listsource._kept`, `_paths`, `keptdetector._kept`);
-  under any other filter once per process, and a warning a filter ignored
-  is given by the next call that does not, which a cache hit used to lose.
-  Documented in `docs/python-api.md`, "Warnings". `reset_once()` stays
-  private. Left: the packaged bundle's `invalid` warning comes once, at
-  the load.
-- 6: the List names of deprecated IDs resolve to nothing (`GNU Free
-  Documentation License v1.3`; Pitloom keeps 14 names of its own).
-- 7: an answer of `trust: none` is hard to use (`GPL-3.0`, `GPLv3`;
-  Pitloom special-cases the category).
-- 8: `components` is empty for most answers.
-- 9: the database is a black box: `LicenseDatabase` is public with 15
-  methods and no word on which are stable.
-- 10: a non-ASCII space before "or later" is read with no step. **Fixed
-  2026-12-02** (`resolveleaf._single`, `tests/test_grant_spaces.py`): a
-  value with a grant that holds a white space character other than U+0020
-  gets a `whitespace` step, from the value to the value with a space in
-  its place. Only the grant reader lacked one: a name, a loose ID and
-  `WITH` record the value in a step of their own. Measured on 3,915 values
-  (the 627 of the fixtures and each with its spaces swapped for U+00A0, a
-  tab, a line feed and U+2003): 120 gain the step, all with a grant; no
-  expression, category, trust, `EXACT`, candidate or reason moves, and no
-  value as the fixtures write it changes. (Finding 2 then refused the line
-  feed variants.) Left: a prose form with such a
-  character is refused where the same words with spaces are read
-  (`Apache License, Version 2.0` written with U+00A0: `not found`).
-
-Finding 3 was run again on 2026-11-28, findings 4, 6 and 7 on 2026-12-02,
-on 0.10.0: each reproduces. The rest wait for the work itself.
-
-Decided by the maintainer, 2026-11-28, each to be checked against the
-reproducer on the current release first:
-
-- 3: the public result caps `coverage` at 1, as it caps the score; ranking
-  keeps the raw value. No key changes. **Built 2026-11-28**
-  (`result.public_result`, `tests/test_public_coverage.py`): Pitloom can
-  drop its clamp, and reads `texts`, not a coverage above 1, for a file of
-  several texts (item 82).
-- 4: one message for the CLI and the API, and its action names the offline
-  form too (`--source packaged`); a hint raised to an API caller names
-  `db_path`, not `--db`. **Built 2026-12-02** (`dbverdict.ACTION`,
-  `datadir.default_db_path`, `tests/test_default_db_path.py`): every refusal
-  `update` can put right ends `run 'licenseid update', or offline 'licenseid
-  update --source packaged'`, the same line in the CLI and the API; with no
-  home directory `LicenseDetector`, `detect()`, `texts()` and
-  `get_default_db_path()` say `pass db_path to LicenseDetector`, `resolve()`
-  `pass db`, the CLI `pass --db` (`resolve` too). The warning
-  `N days old` keeps `run 'licenseid update'`: the packaged List is no
-  newer. Pitloom can drop its own line that names `--source packaged`.
-- 6: a deprecated ID's List name is read as that ID is read: same category
-  and candidates. **Built 2026-12-02** (`listlookup.ids_named`: the names
-  in use first, then `get_ids_by_name(deprecated=True)`, which replaces
-  `get_active_ids_by_name`; `tests/test_deprecated_names.py`).
-  Counted on the packaged List 3.29.0: 32 deprecated licence IDs; 13 share
-  their name with an ID in use, which wins (`GNU General Public License v2.0
-  only` is `GPL-2.0-only`); 5 were read by the prose rule and are now
-  `listed_name` (`Net-SNMP License`, `Nunit License`, `BSD 2-Clause FreeBSD
-  License`, `BSD 2-Clause NetBSD License`, `eCos license version 2.0`); 14
-  were refused and are read, Pitloom's 14 (`UNREAD_LISTED_NAMES`, which it
-  can drop). A first trial stopped on three things:
-  - `detect()` reads a whole input through `resolve()` first, so `detect("GNU
-    Affero General Public License v3.0")` answered the deprecated `AGPL-3.0`
-    (method `name`, exact), where it answers `AGPL-3.0-only` with `variant
-    not stated`. That breaks the rule that a name match never answers a
-    deprecated ID under `auto`.
-  - The head of a name in use became a deprecated name: `GNU Affero General
-    Public License v3.0 or later` read as `AGPL-3.0+`. Two reader rules
-    (`resolveleaf`): a whole List name is read before a head and its grant
-    (`_before_grant_words`, asked only of a value with a grant, so an ID
-    alone reads no name), and `_grant` gives the `-or-later` ID where the
-    List has it.
-  - 12 tests pinned the refusal or the prose reading on purpose
-    (`test_resolver_packaged`, `test_resolver_shapes`, `test_resolver_prose`):
-    flipped, each with its reason.
-
-  Decided by the maintainer, 2026-12-02: `detect()` keeps its guess
-  (`AGPL-3.0-only`, `variant not stated`); only `resolve()` reads the names
-  as their IDs. The two differ for these names, on purpose, and
-  `docs/resolve.md` ("How `detect()` uses `resolve()`") says so. Built as
-  one reader, not as the test on a resolution first planned: every detect
-  path (the detector, a tag's operator chain, the EXACT of a field) resolves
-  through `ruleread.detect_read`, on `listlookup.NamesInUse`, the list
-  without those names, so each input is read as on 0.10.0. A test on the
-  resolution missed two things: a refusal whose reason moved (`operand of
-  several words`, in a warning) and the 5 names, which would have lost
-  their prose reading. Not taken: a context variable set inside
-  `resolve()`, which would hide the difference.
-  Measured base against branch: of 688 distinct values (the PyPI sample,
-  the parity corpus, the generated compounds, the changes files) no
-  `resolve()` answer and no `detect()` result moves. An independent review
-  compared 267,683 `detect()` calls on the real List (the 32 names and IDs
-  in 60 forms through 35 channels, every name in use in 17 forms): no
-  difference; of 227,961 `resolve()` values only those holding a deprecated
-  name move (802 newly read, 518 refused with another reason, 128 with
-  `listed_name` for `prose_form`).
-  Merged as PR #286 (2026-12-02). Two things it left open are items 83 and
-  84.
-- 7: no new key. A short table in `docs/resolve.md` says what to do with
-  each `trust` value (record, record with a note, do not record).
-  **Documented 2026-11-28 and 2026-12-02** (`docs/resolve.md`, after the
-  category table): what a caller may rely on for each value, and the action
-  per value, decided by the maintainer on 2026-12-02: record the expression
-  for `identity`, `list_data` and `author_words`; record it with a note of
-  the steps for `resolver_rule`; for `none`, record the ID as written with a
-  note that its form is unstated when there is an expression
-  (`assumed_only`), else nothing. A result's trust is its category's, so a
-  compound's may be stronger than an operand's (`Apache2 AND
-  GPL-2.0-with-classpath-exception`: `list_data`, its operand `Apache2`
-  `resolver_rule`; `deprecated_ambiguous` comes after the rules in the
-  category order); the page says to read `operands[*].trust`. Open, a code
-  change for the maintainer: whether a compound's trust should be its
-  weakest operand's. **Decided "yes, in 0.10.1" and built 2026-12-02**
-  (`resolvertypes.weakest_trust`, `tests/test_resolver_trust.py`). Measured
-  base against branch on 637 distinct values (the 462 of the PyPI sample,
-  the parity corpus, the generated compounds and the changes files; 171
-  compounds with an answer): no `trust` moves, and no expression, category
-  or `EXACT`. Only a compound whose weakest category is
-  `deprecated_ambiguous` can move, to `resolver_rule` or `author_words`.
-  Left as it is, for a decision: one licence that a rule read into a kept
-  deprecated ID is `list_data`, its category's, alone and as an operand
-  (`Net-SNMP License`: step `prose_form`, category `deprecated_ambiguous`).
-  The weakest of the steps' trusts would say `resolver_rule`.
-- 8: document the rule: a component is named only when it took part in the
-  reading. No value moves. **Documented 2026-11-28** (`docs/resolve.md`,
-  "Operands and components"): the parser is named when it parsed the value
-  or a part of it (a value with `AND` or `OR`, read or refused); none for
-  one ID, a `WITH` expression, a `;` value of single IDs, or a value refused
-  before the parse (`Apache 2.0 OR MIT`).
-- 9: document a small read API of the database as stable (the List's
-  version, its IDs and names, one licence's details) and say the rest may
-  change. No rename. **Documented 2026-12-02** (`docs/python-api.md`,
-  "Reading the database"; `tests/test_database_read_api.py` holds the page
-  and the database to one table): `get_metadata()`,
-  `get_all_names_and_ids()`, `get_license_details()`, each with its stable
-  keys.
-
-Impact 3, Risk 2, Effort 3.
-
-## 81. A licence file that is one `SPDX-License-Identifier` line — Priority 15
-
-A question from Pitloom (2026-11-28; the open entry "An
-SPDX-License-Identifier line in a licence file is read as text" of its
-`working-docs/design/known-bugs/licences-and-licenseid.md`): should
-`read_license_text`, or a helper, see that a licence file holds only that
-line and return its expression? Pitloom records such a file as custom text.
-Answer first whether this belongs in licenseid or in Pitloom; no code
-unless the maintainer agrees.
-
-Answered 2026-11-28: in Pitloom. `detect()` already reads such a file: one
-line `SPDX-License-Identifier: MIT OR Apache-2.0` answers `Apache-2.0 OR
-MIT`, method `tag`, exact (0.10.0); `read_license_text` is Pitloom's own
-function. Pitloom can take an answer whose method is `tag` as the stated
-expression. **Answered 2026-11-28**: the example is in `docs/python-api.md`,
-run by `tests/test_docs_examples.py`: a file of the one line
-`SPDX-License-Identifier: MIT OR Apache-2.0` gives one result, `Apache-2.0 OR
-MIT`, method `tag`, `exact` true. Nothing left for licenseid.
-
-Impact 2, Risk 1, Effort 1.
-
 ## 83. `EXACT` of a field that is a List name with an end mark — Priority 16
 
-Found while item 80's finding 6 was built (PR #286, 2026-12-02), on 0.10.0
+Found while finding 6 of item 80 (resolved, see
+`tech-debt-resolved-0-10.md`) was built (PR #286, 2026-12-02), on 0.10.0
 as on `main`. The rule says a `license` field is not exact when `resolve()`
 cut its value (`MIT.`, an end mark left off). For a field that is a List
 name with an end mark, `detect()` does not hold to one rule (the List
@@ -751,7 +544,9 @@ yet), then decide the one rule with the maintainer; the rule as written
 says none of the four is exact. A tag is judged by its leading expression
 and is not part of this. Measure base against branch on the manifests and
 the golden before a change: an `exact` that turns false is visible to a
-caller.
+caller. Of the same kind (review of 2026-12-02): `bzip2-1.0.5 License`
+answers exact, though a `prose_form` step read it into a kept deprecated
+ID.
 
 Impact 2, Risk 2, Effort 2.
 
@@ -779,14 +574,16 @@ manifests hold such a value; none is known.
 
 Impact 1, Risk 2, Effort 2.
 
-## 85. What item 80 left open — Priority 10
+## 85. What Pitloom's findings 2 to 10 left open — Priority 10
 
-Left by PRs #284 and #287 (2026-12-02), each named where item 80 tells it:
+Left by PRs #284 and #287 (2026-12-02), from item 80 (resolved, see
+`tech-debt-resolved-0-10.md`):
 
 - **Trust of a kept deprecated ID** (finding 7): one licence that a rule
-  read into a kept deprecated ID is `list_data` (`Net-SNMP License`, step
-  `prose_form`); the weakest of its steps' trusts says `resolver_rule`. A
-  decision for the maintainer.
+  read into a kept deprecated ID is `list_data` (`eCos2`, steps `separator`
+  and `version_spelling`, run 2026-12-02; `Net-SNMP License` now reads by
+  `listed_name`); the weakest of its steps' trusts says `resolver_rule`, as
+  a compound already does (PR #284). A decision for the maintainer.
 - **Prose form with a no-break space** (finding 10): `Apache License,
   Version 2.0` written with U+00A0 is `not found`, where the same words
   with spaces are read. One reader: fold `White_Space` before the prose
@@ -795,5 +592,10 @@ Left by PRs #284 and #287 (2026-12-02), each named where item 80 tells it:
   not measured: `tools/pypi_licence_sample` drops a value with `\n`.
 - **The bundle's `invalid` warning** (finding 5): given once, at the load,
   also to a filter that says `always`.
+- **A field with a line break** (review of 2026-12-02): `{"license":
+  "MIT\nOR ISC"}` in a manifest still answers `ISC OR MIT`, exact, as the
+  rule is `resolve()`'s alone (PR #287). A JSON or TOML string is one
+  declared value: pass `one_line` for a tag and a field, measured on the
+  manifests first.
 
 Impact 2, Risk 1, Effort 3.

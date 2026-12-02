@@ -246,7 +246,9 @@ A caller that declares one licence for a file can use this rule: declare
   whole file: read `TEXTS`, not `SIMILARITY`, for whether the text is whole.
   Without one (`REASON=several texts`), the first ID is still the text the
   file gives first, but not always the project's: a file may start with a
-  vendored licence, or with terms that are no List text.
+  vendored licence, or with terms that are no List text. Prefer the licence
+  the package states (its metadata) when `TEXTS` holds it, and do not take
+  the first ID of a file named `NOTICE` or of a list of third-party licences.
 
 Record `TEXTS` as the licences found in the file, each on its own (SPDX 2.3
 "License information in file", section 8.6; in SPDX 3 one

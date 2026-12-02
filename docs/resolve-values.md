@@ -95,8 +95,8 @@ page](lists.md):
   (`MIT\nOR ISC`, `GPL-2.0\nor later`), with no steps and no operands. Unfold
   a folded value before the call (replace the break with a space). Line
   breaks at the ends are left off as any white space is, and the title of a
-  licence text on its two lines (`GNU GENERAL PUBLIC LICENSE`, then
-  `Version 3, 29 June 2007`) is read. U+001C to U+001F are control
+  licence text written over several lines (`GNU GENERAL PUBLIC LICENSE`,
+  then `Version 3, 29 June 2007`) is read. U+001C to U+001F are control
   characters, not white space. `detect()` reads an input, a file's text,
   whose lines are its layout: there a line break still reads as a space;
 - a zero-width character at either end of the value is white space: U+200B

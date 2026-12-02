@@ -152,3 +152,62 @@ twins (`variants`). Nothing in `src/`, `tools/`, `scripts/` or
   coverage of 1 alone is no whole text.
 - Left as it is: a negative value is not raised to 0 and NaN stays NaN; no
   path makes either.
+
+## Item 80: Pitloom's findings 2 to 10 on the contract (2026-12-02)
+
+From Pitloom (2026-11-28; its `upstream-issues.md`, each finding with a
+reproducer, last checked on 0.8.4). All findings are built or documented,
+in PRs #257, #284, #286 and #287; what they left open is items 83, 84 and
+85 of the roadmap.
+
+- 2, white space: it is Unicode's `White_Space` (`exprtokens.WHITE_SPACE`),
+  and a declared value is one line: a line break inside it is refused,
+  `line break: U+XXXX` (`resolver._line_break`, `tests/test_line_breaks.py`;
+  PR #284). `detect()` keeps reading a break as a space: an input's lines are
+  its layout. On fixture values with a break, the rule in every reader moved
+  1,783 of 3,582 `detect()` answers; in `resolve()` alone, none.
+- 3, `coverage` above 1: capped at 1 in the public result; see "Item 80,
+  finding 3" above (PR #257).
+- 4, messages naming `--db`: one line for the CLI and the API
+  (`dbverdict.ACTION`, `datadir.default_db_path`,
+  `tests/test_default_db_path.py`), which names `--source packaged` too; an
+  API caller is told `pass db_path to LicenseDetector` or `pass db`.
+- 5, when a database warning is given: the caller's warnings filter is the
+  switch (`warning.kept`, `warning.again`); documented in
+  `docs/python-api.md`, "Warnings".
+- 6, List names of deprecated IDs: `resolve()` reads them as the ID
+  (`listlookup.ids_named`, `tests/test_deprecated_names.py`; PR #286). On List
+  3.29.0, 14 names that were refused are read and 5 moved from the prose rule
+  to `listed_name`. Decided by the maintainer: `detect()` keeps its guess
+  (`AGPL-3.0-only`, `variant not stated`) through `ruleread.detect_read` on
+  `listlookup.NamesInUse`. Base against branch on 688 distinct values and
+  267,683 `detect()` calls: no `detect()` result moves. Left: items 83, 84.
+- 7, `trust: none`: `docs/resolve.md` says what to do with each value; a
+  compound's trust is its weakest operand's (`resolvertypes.weakest_trust`,
+  `tests/test_resolver_trust.py`; no `trust` moved on 637 distinct values).
+  Left: item 85.
+- 8, `components` empty: documented, a component is named only when it took
+  part in the reading (`docs/resolve.md`, "Operands and components").
+- 9, the database as a black box: `get_metadata()`,
+  `get_all_names_and_ids()` and `get_license_details()` are documented as
+  the stable read API (`docs/python-api.md`, "Reading the database";
+  `tests/test_database_read_api.py`).
+- 10, a non-ASCII space before "or later": the `whitespace` step is given
+  (`resolveleaf._single`, `tests/test_grant_spaces.py`; PR #287); 120 of
+  3,915 values gain it, nothing else moves. Left: item 85.
+
+## Item 81: a licence file that is one `SPDX-License-Identifier` line (2026-11-28)
+
+Pitloom asked whether `read_license_text`, or a helper, should return the
+expression of a licence file that holds only that line. Answered: in
+Pitloom. `detect()` already reads it: the one line `SPDX-License-Identifier:
+MIT OR Apache-2.0` gives `Apache-2.0 OR MIT`, method `tag`, `exact` true, and
+Pitloom can take a `tag` answer as the stated expression. The example is in
+`docs/python-api.md`, run by `tests/test_docs_examples.py`. Nothing left for
+licenseid.
+
+## Item 46: closed leftovers (2026-12-02)
+
+The two `test_db_ready` failures that depended on the SQLite version
+(`wal_copy_without_wal`, 6 cases; `damaged_fts_shadow_table`, 2 cases) pass
+since PR #294 (merged 2026-12-02).

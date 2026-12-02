@@ -561,20 +561,23 @@ documentation only.
   benchmark tests (`--run-benchmark -m benchmark`): 52 passed. One
   independent adversarial review of the diff was made (the points above;
   its other findings were loose wording and missing tests, both mended).
-- **Left open.** The speed gate's damage check differs on one case: the
-  ISC text with another holder line scores 0.9977 on the stored codes and
-  0.9633 where a damaged database makes the corpus in memory, in each of
-  the 9 kinds that do so (0.9503 on both before the floor). The answer is
-  the same; the fit is not, as a corpus built in memory has no variable
-  parts to leave out. The same cause gives the fallback fewer answers
-  (above). Accepted by the maintainer on 2026-12-02 for 0.10.1, to be
-  checked again after 0.10.1: a damaged database may score a floor lower,
-  the answer the same. Giving the fallback the variable parts would close
-  it. Until then the `Damage` gate of `benchmarks.speedgate` fails on
-  this one difference (`damage:ISC` in each kind that builds the corpus
-  in memory) and on no other; the harness has no list of accepted
-  differences and was left as it is, so read the gate's list by hand. No
-  page of `docs/` says the fallback scores as the stored codes do.
+- **A lower floor on a corpus built in memory: accepted.** The speed
+  gate's damage check differed on one case: the ISC text with another
+  holder line scores 0.9977 on the stored codes and 0.9633 where a damaged
+  database makes the corpus in memory, in each of the 9 kinds that do so
+  (0.9503 on both before the floor). The answer is the same; the fit is
+  not, as a corpus built in memory has no variable parts to leave out. The
+  same cause gives the fallback fewer answers (above). Measured again on
+  2026-12-02 on `229e032` (the same text with prose after it, and with the
+  holder in its body: 0.9650 to 0.9882 against 0.9977, the answer, the
+  similarity and `TEXTS` the same) and accepted by the maintainer for
+  good: the state is rare, fails towards no answer, and `licenseid update`
+  ends it. Giving the fallback the variable parts needs them in the rows:
+  a column and a new build, worth it only beside another change of the
+  shape. The `Damage` gate now passes such a case and counts it
+  (`gates.scored_lower`: the same rows, a lower score only on a row that
+  is not exact, the top still an answer), and `docs/how-it-works.md` says
+  it.
 - **Tests.** `tests/test_first_text_floor.py`: the rule on a made-up
   search, the fit the search gives, and through `detect()` and the CLI
   (the mdurl, sympy and pytype kinds, a notice, the guard, a GPL text

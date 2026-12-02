@@ -63,7 +63,7 @@ homepage = "https://pypi.org/project/licenseid/"
 source = "https://github.com/bact/licenseid.git"
 download = "https://github.com/bact/licenseid/releases"
 releasenotes = "https://github.com/bact/licenseid/releases"
-documentation = "https://github.com/bact/licenseid#readme"
+documentation = "https://bact.github.io/licenseid/"
 issues = "https://github.com/bact/licenseid/issues"
 
 [dependency-groups]

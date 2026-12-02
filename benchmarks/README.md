@@ -155,7 +155,10 @@ installed packages that hold "licens".
 The Damage gate also damages the stored word-gram postings (a stale or missing
 stamp, another gram size or width, a short or out-of-range blob, an emptied
 table), and requires `gram_scores` of fixed inputs, the answers of the damage
-inputs and the bytes of the damaged file to equal the intact build's; a side
+inputs and the bytes of the damaged file to equal the intact build's (a score
+that is only lower, on a row that is not exact and with the answer standing,
+is no difference: a corpus built in memory has no variable parts,
+`gates.scored_lower`); a side
 without the postings tables (before build 8) records these kinds as not
 applicable. The texts table is damaged too (missing, misshaped: not ready;
 rows removed: as a rebuild without them); a side of build 9 or older damages

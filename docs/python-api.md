@@ -430,7 +430,8 @@ warnings filter is the switch. Under the action `always`
 that reads that database gives the warning, also a call that opens nothing
 because the database was kept; so a call with no warning had none to give.
 Under any other filter a warning is given once, by the first call that is
-not told to ignore it. A warning about one input (`variant not stated`,
+not told to ignore it (a filter that turns it into an error raises at each
+call). A warning about one input (`variant not stated`,
 Latin-1) comes with each call. The shipped list's own
 `spdx-bundle.json.gz: invalid` comes once, when the list is loaded.
 
