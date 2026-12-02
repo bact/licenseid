@@ -31,7 +31,8 @@ resolved for 0.10.1 (PR #256, 2026-11-28: no look-alike that nothing names
 beside a text found whole), and finding 3 of item 80 is built (PR #257:
 `coverage` capped at 1). Next: item 82, then items 69 and 70 (Pitloom's
 order, from its second handoff of 2026-11-28, on 0.10.0); beside them items
-79 and 80 in the reading file (item 81 is answered). Items 71 to
+79 and 80 in the reading file (item 81 is answered; finding 6 of item 80
+is built, PR #286, and left items 83 and 84). Items 71 to
 75 were found while that engine was built; 72 waits on 71. Items 76 to 78
 (2026-11-28) are for after 0.10.0. The open items
 that need a rule or a decision before a fix are grouped in
@@ -40,7 +41,7 @@ is that revision.
 
 The open items on reading a declared value or a name (`resolve()`, the
 name tier, `--variant`, `EXACT`, the lists page: items 26, 46, 47, 49, 50,
-52, 54, 55, 58, 63, 79, 80, 81) are in
+52, 54, 55, 58, 63, 79, 80, 81, 83, 84) are in
 [`tech-debt-roadmap-reading.md`](tech-debt-roadmap-reading.md), split
 2026-11-24 at the size limit.
 

@@ -631,12 +631,8 @@ reproducer on the current release first:
   difference; of 227,961 `resolve()` values only those holding a deprecated
   name move (802 newly read, 518 refused with another reason, 128 with
   `listed_name` for `prose_form`).
-  Open, for a decision: the EXACT of a `license` field that is a List name
-  with an end mark is not one rule, on 0.10.0 as here (`"wxWindows Library
-  License."` and `"MIT License."` exact, `"Nunit License."` and `"GNU
-  General Public License v2.0 only."` not); and a field or tag with a grant
-  beside such a name (`GNU Free Documentation License v1.3+`) has no
-  answer, where the ID form has one.
+  Merged as PR #286 (2026-12-02). Two things it left open are items 83 and
+  84.
 - 7: no new key. A short table in `docs/resolve.md` says what to do with
   each `trust` value (record, record with a note, do not record).
   **Documented 2026-11-28 and 2026-12-02** (`docs/resolve.md`, after the
@@ -700,3 +696,51 @@ run by `tests/test_docs_examples.py`: a file of the one line
 MIT`, method `tag`, `exact` true. Nothing left for licenseid.
 
 Impact 2, Risk 1, Effort 1.
+
+## 83. `EXACT` of a field that is a List name with an end mark — Priority 16
+
+Found while item 80's finding 6 was built (PR #286, 2026-12-02), on 0.10.0
+as on `main`. The rule says a `license` field is not exact when `resolve()`
+cut its value (`MIT.`, an end mark left off). For a field that is a List
+name with an end mark, `detect()` does not hold to one rule (the List
+3.29.0 of the fixtures, `tests/test_deprecated_names.py` pins the first):
+
+| Field value | Answer | `exact` |
+| --- | --- | --- |
+| `wxWindows Library License.` | `wxWindows` | true |
+| `MIT License.` | `MIT` | true |
+| `Nunit License.` | `Nunit` | false |
+| `GNU General Public License v2.0 only.` | `GPL-2.0-only` | false |
+
+To do: find which reader answers each row first (the cause is not known
+yet), then decide the one rule with the maintainer; the rule as written
+says none of the four is exact. A tag is judged by its leading expression
+and is not part of this. Measure base against branch on the manifests and
+the golden before a change: an `exact` that turns false is visible to a
+caller.
+
+Impact 2, Risk 2, Effort 2.
+
+## 84. A grant beside a deprecated name in a field or a tag — Priority 12
+
+Left open by PR #286 (2026-12-02). A `license` field or a tag that is the
+List name of a deprecated ID alone declares that ID (`GNU Free
+Documentation License v1.3` is `GFDL-1.3`). With a grant, a "+" or brackets
+beside the name there is no answer, where the ID in the same form has one
+and `resolve()` reads the name form:
+
+| Field value | `detect()` | `resolve()` |
+| --- | --- | --- |
+| `GFDL-1.3+` | `GFDL-1.3-or-later` | `GFDL-1.3-or-later` |
+| `GNU Free Documentation License v1.3+` | none | `GFDL-1.3-or-later` |
+| `(GNU Free Documentation License v1.3)` | none | `GFDL-1.3` |
+| `wxWindows Library License or later` | none | `wxWindows+` |
+
+No answer is the careful side, and the maintainer decided on 2026-12-02
+that `detect()` does not take the deprecated-name reading for a whole
+input. A decision for the maintainer: whether a field, which declares, may
+take it (through `resolve_with` on the whole list in place of
+`ruleread.detect_read`, for a field only). First count how many real
+manifests hold such a value; none is known.
+
+Impact 1, Risk 2, Effort 2.
