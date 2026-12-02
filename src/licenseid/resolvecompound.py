@@ -74,7 +74,10 @@ from licenseid.resolvertypes import (
     TRUST,
     Operand,
     Step,
+    Trust,
     step,
+    step_categories,
+    weakest_trust,
 )
 from licenseid.urlkey import is_url
 
@@ -106,6 +109,17 @@ class _Leaf(NamedTuple):
     shaped: bool
 
 
+def trust_of(found: Found) -> Trust:
+    """The trust of a reading: the weakest of its category's and of each
+    category its steps, expansions and floor count as (decided by the
+    maintainer on 2026-12-02). The category is the last of them in
+    ``CATEGORY_ORDER``, not the weakest in trust: rules read ``eCos2`` into
+    the kept deprecated ``eCos-2.0``, category ``deprecated_ambiguous``
+    (``list_data``), so its trust is that of the rules, ``resolver_rule``."""
+    taken = step_categories(found.steps, found.expansions, found.floor)
+    return weakest_trust(category_of(found), (TRUST[c] for c in taken))
+
+
 def operand_of(text: str, start: int, found: Found) -> Operand:
     """The public form of the leaf *text*, which starts at code point
     *start* of the raw input, read into *found*. A leaf that resolved to
@@ -117,7 +131,7 @@ def operand_of(text: str, start: int, found: Found) -> Operand:
         "span": [start, start + len(text)],
         "expression": found.expression,
         "category": category,
-        "trust": TRUST[category],
+        "trust": trust_of(found),
         "steps": list(found.steps) if kept else [],
         "expansions": list(found.expansions) if kept else [],
         "candidates": list(found.candidates),

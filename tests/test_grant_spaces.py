@@ -6,7 +6,8 @@
 """A white space character that is no U+0020, in a value with an "or later"
 grant, is named by a ``whitespace`` step (Pitloom's finding 10, roadmap item
 80): the grant is read as an expansion, so no step said the character was
-changed, where ``MIT\\u00a0OR ISC`` had one."""
+changed, where ``MIT\\u00a0OR ISC`` had one. Since roadmap item 85 the
+value carries one such step, whichever reader read it."""
 
 # pylint: disable=missing-function-docstring
 
@@ -100,67 +101,47 @@ def test_a_refused_grant_gets_no_step(value: str) -> None:
     assert "whitespace" not in [s["kind"] for s in result["steps"]]
 
 
-def test_each_operand_with_a_grant_has_its_step() -> None:
-    """The compound's own ``whitespace`` step (around the operator) follows
-    the operands' steps."""
-    result = resolve("GPL-2.0\u00a0or later\u00a0OR MIT", source="packaged")
+def test_a_compound_has_one_step_for_the_value() -> None:
+    """One ``whitespace`` step for the whole value, whichever reader read
+    each character (roadmap item 85); an operand carries none."""
+    value = "GPL-2.0\u00a0or later\u00a0OR MIT"
+    result = resolve(value, source="packaged")
     assert result["expression"] == "GPL-2.0-or-later OR MIT"
-    assert [(s["kind"], s["from"]) for s in result["steps"]] == [
-        ("whitespace", "GPL-2.0\u00a0or later"),
-        ("whitespace", "GPL-2.0-or-later\u00a0OR MIT"),
+    assert [(s["kind"], s["from"], s["to"]) for s in result["steps"]] == [
+        ("whitespace", value, "GPL-2.0 or later OR MIT"),
     ]
-    assert [s["kind"] for s in result["operands"][0]["steps"]] == ["whitespace"]
-    assert result["operands"][1]["steps"] == []
+    assert [op["steps"] for op in result["operands"]] == [[], []]
+    assert [op["text"] for op in result["operands"]] == ["GPL-2.0\u00a0or later", "MIT"]
 
 
 @pytest.mark.parametrize(
     "value", ["MIT\u00a0License", "Apache\u00a02.0", "GPL-2.0\u00a0only"]
 )
-def test_a_reader_with_a_step_of_its_own_gets_no_second_one(value: str) -> None:
-    """Its step holds the value as written (``from``), the character too."""
+def test_every_reader_gets_the_one_step(value: str) -> None:
+    """A reader with a step of its own (``listed_name``, ``separator``) gets
+    the step too, first, and its own starts from the spaced value."""
     steps = _steps(value)
-    assert "whitespace" not in [kind for kind, _, _ in steps]
-    assert steps[0][1] == value
+    plain = value.replace("\u00a0", " ")
+    assert steps[0] == ("whitespace", value, plain)
+    assert [kind for kind, _, _ in steps].count("whitespace") == 1
+    assert steps[1][1] == plain
 
 
 @pytest.mark.parametrize(
-    ("value", "steps"),
+    ("value", "spaced"),
     [
-        # The grant after the exception is the licence's: its step too.
-        (
-            "GPL-2.0 WITH Classpath-exception-2.0\u00a0or later",
-            [("whitespace", "GPL-2.0\u00a0or later", "GPL-2.0 or later")],
-        ),
-        (
-            "GPL-2.0 WITH Classpath-exception-2.0 or\u00a0later",
-            [("whitespace", "GPL-2.0 or\u00a0later", "GPL-2.0 or later")],
-        ),
-        (
-            "GPL-2.0\u00a0or later WITH Classpath-exception-2.0",
-            [("whitespace", "GPL-2.0\u00a0or later", "GPL-2.0 or later")],
-        ),
+        # The grant after the exception is the licence's.
+        ("GPL-2.0 WITH Classpath-exception-2.0\u00a0or later", True),
+        ("GPL-2.0 WITH Classpath-exception-2.0 or\u00a0later", True),
+        ("GPL-2.0\u00a0or later WITH Classpath-exception-2.0", True),
+        ("GPL-2.0\u00a0or later\u00a0WITH Classpath-exception-2.0", True),
         # As written with spaces: no step, and the reading of before.
-        ("GPL-2.0 WITH Classpath-exception-2.0 or later", []),
-        ("GPL-2.0 WITH Classpath-exception-2.0  or later", []),
+        ("GPL-2.0 WITH Classpath-exception-2.0 or later", False),
+        ("GPL-2.0 WITH Classpath-exception-2.0  or later", False),
     ],
 )
-def test_a_grant_beside_an_exception_has_its_step(
-    value: str, steps: list[tuple[str, str, str]]
-) -> None:
+def test_a_grant_beside_an_exception_has_one_step(value: str, spaced: bool) -> None:
     result = resolve(value, source="packaged")
     assert result["expression"] == "GPL-2.0-or-later WITH Classpath-exception-2.0"
-    assert _steps(value) == steps
-
-
-def test_the_step_of_with_and_the_step_of_the_grant_are_two() -> None:
-    """Each reader says what it changed: ``WITH`` its own spacing (the whole
-    value), the grant the licence it reads."""
-    value = "GPL-2.0\u00a0or later\u00a0WITH Classpath-exception-2.0"
-    assert _steps(value) == [
-        (
-            "whitespace",
-            value,
-            "GPL-2.0\u00a0or later WITH Classpath-exception-2.0",
-        ),
-        ("whitespace", "GPL-2.0\u00a0or later", "GPL-2.0 or later"),
-    ]
+    plain = value.replace("\u00a0", " ")
+    assert _steps(value) == ([("whitespace", value, plain)] if spaced else [])

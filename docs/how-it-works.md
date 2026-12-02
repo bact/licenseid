@@ -89,6 +89,12 @@ Expressions are parsed with [`py-spdx-license`][py-spdx-license].
   `pyproject.toml` (`license = "..."` or `license = {text = "..."}`, and
   Poetry's; a TOML basic string is read with its escapes undone,
   `"\"MIT\""`, a literal one as written), `Cargo.toml` and `setup.cfg`.
+  A field holds one declared value, so it is one line, as for `resolve()`:
+  a line break inside it (`"MIT\nOR ISC"`, a `setup.cfg` value continued on
+  the next line) names no licence, whatever its length, and a manifest with
+  such a field gives no field answer at all; breaks at its ends are left off
+  and a licence text's title on two lines is read. A licence text in the
+  field is still matched as text.
 - In other text, a `License:` line is read too: each distinct value once,
   the first 256 of them, and the first 48 licences that resolve.
 

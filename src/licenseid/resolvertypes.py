@@ -132,6 +132,7 @@ TRUST: Final[dict[Category, Trust]] = {
     "unresolved": "none",
 }
 
+
 # Strongest first: the order of the values of ``Trust``.
 TRUST_ORDER: Final[tuple[Trust, ...]] = (
     "identity",
@@ -142,14 +143,14 @@ TRUST_ORDER: Final[tuple[Trust, ...]] = (
 )
 
 
-def weakest_trust(category: Category, operands: Iterable[Trust]) -> Trust:
-    """The trust of a result of *category* whose operands have the trusts
-    *operands* (none for one licence): the weakest of them all. The category
-    alone would not say it: ``deprecated_ambiguous`` is ``list_data`` and
-    comes after the rules in ``CATEGORY_ORDER``, so ``Apache2 AND
+def weakest_trust(category: Category, others: Iterable[Trust]) -> Trust:
+    """The trust of a result of *category* beside the trusts *others* (its
+    steps', its operands'): the weakest of them all. The category alone
+    would not say it: ``deprecated_ambiguous`` is ``list_data`` and comes
+    after the rules in ``CATEGORY_ORDER``, so ``Apache2 AND
     GPL-2.0-with-classpath-exception`` has that category and an operand a
     rule read (``resolver_rule``)."""
-    return max((TRUST[category], *operands), key=TRUST_ORDER.index)
+    return max((TRUST[category], *others), key=TRUST_ORDER.index)
 
 
 Step = TypedDict(
@@ -163,6 +164,19 @@ Step = TypedDict(
         "detail": str | None,
     },
 )
+
+
+def step_categories(
+    steps: Iterable[Step], expansions: Iterable[Step], floor: Category | None
+) -> list[Category]:
+    """The categories that *steps*, *expansions* and *floor* count as, in
+    ``CATEGORY_ORDER``: a step of a lexical kind as ``lexical``, a kind that is
+    no category (``drop``) as none."""
+    kinds = {"lexical" if s["kind"] in LEXICAL_KINDS else s["kind"] for s in steps}
+    kinds |= {s["kind"] for s in expansions}
+    if floor is not None:
+        kinds.add(floor)
+    return [c for c in CATEGORY_ORDER if c in kinds]
 
 
 class ToolInfo(TypedDict):

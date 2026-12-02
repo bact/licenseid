@@ -8,7 +8,9 @@ decided 2026-12-02): white space is Unicode's ``White_Space``, a line break
 at an end is left off, and one inside is refused, whatever the lines would
 read as with a space. The one value of several lines is the title a licence
 text gives itself. ``detect()`` reads an input, whose lines are its layout:
-its reader (``resolve_with``) keeps reading a line break as a space."""
+its reader (``resolve_with``) keeps reading a line break as a space; a
+manifest's field is one declared value, refused as ``resolve()`` refuses it
+(``tests/test_manifest_field_one_line.py``)."""
 
 # pylint: disable=missing-function-docstring
 

@@ -397,8 +397,6 @@ def test_no_ext_manifest_resolves(detector: MarkerDetector, text: str) -> None:
         ("[a]\nlicense = see LICENSE file\n[b]\nlicense = MIT\n", ".ini", "MIT"),
         ("[a]\nlicense = 100% free\n[b]\nlicense = MIT\n", ".ini", "MIT"),
         ("[a]\nlicense  =  MIT  OR\tApache-2.0  \n", ".cfg", "Apache-2.0 OR MIT"),
-        # A deeper indent continues the value; collapsing it would not.
-        ("[a]\n  license = MIT\n    OR Apache-2.0\n", ".cfg", "Apache-2.0 OR MIT"),
     ],
     ids=[
         "cfg",
@@ -410,7 +408,6 @@ def test_no_ext_manifest_resolves(detector: MarkerDetector, text: str) -> None:
         "unresolved-then-next",
         "bad-interpolation-then-next",
         "space-runs",
-        "indented-continuation",
     ],
 )
 def test_ini_license_resolves(
@@ -431,6 +428,9 @@ def test_ini_license_resolves(
         ("[a]\nlicense = MIT\nlicense = Apache-2.0\n", ".ini"),  # duplicate
         ("[a]\nlicense = 100% free\n", ".ini"),  # bad interpolation
         ('license = {text = "MIT"}', ".cfg"),  # TOML is not read from .cfg
+        # A deeper indent continues the value (collapsing the indent would
+        # not): a value of two lines, which names no licence (item 85).
+        ("[a]\n  license = MIT\n    OR Apache-2.0\n", ".cfg"),
     ],
     ids=[
         "no-license",
@@ -440,6 +440,7 @@ def test_ini_license_resolves(
         "duplicate-option",
         "bad-interpolation",
         "toml-under-cfg",
+        "indented-continuation",
     ],
 )
 def test_ini_without_a_license_returns_nothing(
