@@ -201,7 +201,9 @@ def test_an_unusable_bundle_leaves_the_database_error(
     ) as raised:
         resolve("MIT", source="packaged")
     assert (raised.value.condition, raised.value.detail) == ("invalid", detail)
-    assert given.lines() == (f"WARNING: spdx-bundle.json.gz: invalid: {detail}\n")
+    # Each call that reads the shipped list gives its warning (filter always).
+    line = f"WARNING: spdx-bundle.json.gz: invalid: {detail}\n"
+    assert given.lines() == line * 2
 
 
 def test_no_bundle_says_not_found() -> None:

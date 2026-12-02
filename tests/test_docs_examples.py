@@ -13,7 +13,9 @@ A block that shows a result and cannot run here carries
 ``<!-- docs-example: skip: <reason> -->`` (a template, a licence text the
 fixtures lack). Marker parts, ``;`` between them: ``run: <command>`` (the
 command of an output block), ``head`` (the block shows the first lines),
-``shape: <expression>`` (the block is the shape of a Python value).
+``shape: <expression>`` (the block is the shape of a Python value),
+``file: <ID>`` (a console block run with that ``license-text-docs`` text as
+``LICENSE``).
 
 Commands run in process on the long-text fixtures, copied to the default
 database path (List 3.29.0, as the docs say); ``resolve`` reads the database of
@@ -47,7 +49,7 @@ from docs_blocks import (
     table,
     unticked,
 )
-from long_text_db import DB_PATH, LONG_TEXTS, long_text_detector
+from long_text_db import DOCS_DB_PATH, DOCS_TEXTS, LONG_TEXTS, docs_text_detector
 from packaged_list import fixture_bundle
 from release_fakes import ship
 
@@ -93,12 +95,13 @@ def _of(kind: str) -> list[Block]:
 
 @pytest.fixture(name="long_text_file", scope="session")
 def _long_text_file(tmp_path_factory: pytest.TempPathFactory) -> Path:
-    """The long-text database as a file, its List version as the docs show it
-    (a copy: the shared original serves other tests)."""
-    long_text_detector()
+    """The docs database (the long-text one and MPL-2.0) as a file, its List
+    version as the docs show it (a copy: the shared original serves other
+    tests)."""
+    docs_text_detector()
     path = tmp_path_factory.mktemp("docs_db") / "licenses.db"
     with (
-        closing(sqlite3.connect(DB_PATH, uri=True)) as source,
+        closing(sqlite3.connect(DOCS_DB_PATH, uri=True)) as source,
         closing(sqlite3.connect(path)) as copy,
     ):
         source.backup(copy)
@@ -167,6 +170,11 @@ def expected_exit(lines: list[str]) -> int:
 def test_a_console_block_prints_what_it_shows(
     block: Block, env: dict[str, str]
 ) -> None:
+    parts = directives(block.marker) if block.marker else {}
+    if "file" in parts:  # LICENSE holds another fixture's text
+        path = DOCS_TEXTS / f"{parts['file']}.json"
+        text = json.loads(path.read_text(encoding="utf-8"))["license_text"]
+        Path("LICENSE").write_bytes(text.encode("utf-8"))
     for command, want in commands(block.body):
         code, out, err = run(command, env)
         assert out == want, f"{block.label}: $ {command}\n{err}"
@@ -298,11 +306,11 @@ COUNTS = {
     "docs/index.md": {"ignored": 1},
     "docs/installation.md": {"ignored": 3},
     "docs/output.md": {
-        "console": 2,
+        "console": 3,
         "ignored": 2,
         "lines": 1,
         "output": 3,
-        "skipped": 3,
+        "skipped": 2,
     },
     "docs/python-api.md": {"python": 4, "skipped": 3, "shape": 1},
     "docs/resolve-flow.md": {"ignored": 2, "skipped": 1},
