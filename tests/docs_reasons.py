@@ -7,7 +7,7 @@
 fixtures do not reach (roadmap item 57). ``test_docs_vocabulary`` resolves
 them with the corpus and holds every listed condition to the result."""
 
-from licenseid.identifiers import MAX_PARSE_DEPTH, MAX_PARSE_OPERATORS
+from licenseid.exprparse import MAX_PARSE_DEPTH, MAX_PARSE_OPERATORS
 from licenseid.resolver import MAX_EXPRESSION_CHARS
 
 #: ``condition: value``; the condition is the reason up to its first colon.

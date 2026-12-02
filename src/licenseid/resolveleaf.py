@@ -36,7 +36,7 @@ from licenseid.dropguard import (
 )
 from licenseid.errors import reason_detail
 from licenseid.exprtokens import canonical_ref, is_addition_ref, is_license_ref
-from licenseid.identifiers import without_outer_brackets
+from licenseid.idnormalize import without_outer_brackets
 from licenseid.listlookup import ListLookup, ids_named
 from licenseid.looseid import (
     WITH_OPERATOR,
