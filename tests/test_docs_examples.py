@@ -295,6 +295,7 @@ COUNTS = {
     "docs/cli.md": {"console": 4, "ignored": 4, "output": 1},
     "docs/development.md": {"ignored": 4},
     "docs/expression-canonicalisation.md": {"python": 1},
+    "docs/index.md": {"ignored": 1},
     "docs/installation.md": {"ignored": 3},
     "docs/output.md": {
         "console": 2,

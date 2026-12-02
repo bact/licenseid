@@ -1,0 +1,85 @@
+# SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
+# SPDX-FileType: SOURCE
+# SPDX-License-Identifier: CC0-1.0
+
+site_name: LicenseID
+site_description: A portable SPDX licence identification tool
+site_url: https://bact.github.io/licenseid/
+repo_url: https://github.com/bact/licenseid
+repo_name: bact/licenseid
+edit_uri: edit/main/docs/
+
+copyright: Copyright &copy; 2026-present Arthit Suriyawongkul
+
+docs_dir: docs
+watch:
+  - src/licenseid
+
+# A link from a page to a file outside docs/ (../src/..., ../README.md)
+# becomes a link to the file on GitHub.
+hooks:
+  - scripts/mkdocs_repo_links.py
+
+nav:
+  - Home: index.md
+  - Getting started:
+      - Installation: installation.md
+      - Command line: cli.md
+      - Output: output.md
+      - Python API: python-api.md
+  - Resolving declared values:
+      - What resolve() reads: resolve-values.md
+      - The result of resolve(): resolve.md
+      - The reading flow: resolve-flow.md
+      - Expression canonicalisation: expression-canonicalisation.md
+      - Lists: lists.md
+  - How it works: how-it-works.md
+  - Development: development.md
+
+theme:
+  name: material
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: indigo
+      accent: indigo
+      toggle:
+        icon: material/brightness-7
+        name: Switch to dark mode
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: indigo
+      accent: indigo
+      toggle:
+        icon: material/brightness-4
+        name: Switch to light mode
+  features:
+    - navigation.instant
+    - navigation.tracking
+    - navigation.sections
+    - navigation.top
+    - navigation.footer
+    - toc.follow
+    - search.suggest
+    - search.highlight
+    - content.code.copy
+    - content.action.edit
+
+markdown_extensions:
+  - admonition
+  - tables
+  - toc:
+      permalink: true
+  - pymdownx.superfences
+  - pymdownx.highlight
+  - pymdownx.inlinehilite
+
+plugins:
+  - search
+
+extra:
+  social:
+    - icon: fontawesome/brands/github
+      link: https://github.com/bact/licenseid
+    - icon: fontawesome/brands/python
+      link: https://pypi.org/project/licenseid/
