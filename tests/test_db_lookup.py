@@ -136,7 +136,7 @@ def _rebuild(db: LicenseDatabase, stamp: str | None) -> None:
 def test_a_rebuild_clears_what_was_read(db: LicenseDatabase) -> None:
     assert db.get_license_details("MIT")
     assert db.get_all_names_and_ids()
-    assert db.get_active_ids_by_name()
+    assert db.get_ids_by_name()
     db._write_db_records(
         Records(
             [
@@ -155,7 +155,7 @@ def test_a_rebuild_clears_what_was_read(db: LicenseDatabase) -> None:
     assert zlib and zlib["license_id"] == "Zlib"
     assert db.get_search_text("Zlib") == "the origin of this software"
     assert [r["license_id"] for r in db.get_all_names_and_ids()] == ["Zlib"]
-    assert db.get_active_ids_by_name() == {"zlib license": ["Zlib"]}
+    assert db.get_ids_by_name() == {"zlib license": ["Zlib"]}
 
 
 @pytest.mark.parametrize("in_block", [True, False], ids=["next-match", "api-call"])
@@ -199,7 +199,7 @@ def test_a_row_with_no_id_is_skipped() -> None:
         index = db.get_names_by_key(str.lower)
         assert all(isinstance(r["license_id"], str) for v in index.values() for r in v)
         assert [r["license_id"] for r in index["mit"]] == ["MIT"]
-        by_name = db.get_active_ids_by_name()
+        by_name = db.get_ids_by_name()
         assert "x" not in by_name
         assert all(isinstance(i, str) for ids in by_name.values() for i in ids)
 
@@ -214,7 +214,8 @@ def test_a_row_with_no_id_is_skipped() -> None:
         (lambda t: t.names_by_key(str.lower), lambda t: t._keyed.names),
         (lambda t: t.ids_by_url(str.lower), lambda t: t._keyed.url_rows),
         (lambda t: t.ids_by_url(str.lower), lambda t: t._keyed.urls),
-        (lambda t: t.active_ids_by_name(), lambda t: t._active_by_name),
+        (lambda t: t.ids_by_name(), lambda t: t._by_name),
+        (lambda t: t.ids_by_name(deprecated=True), lambda t: t._by_name),
         (lambda t: t.name_index(), lambda t: t._keyed.name_index),
     ],
     ids=[
@@ -226,6 +227,7 @@ def test_a_row_with_no_id_is_skipped() -> None:
         "url-rows",
         "urls",
         "by-name",
+        "by-deprecated-name",
         "name-index",
     ],
 )

@@ -79,18 +79,14 @@ def test_no_rule_reads_an_expression_resolve_gave(name: str) -> None:
 
 @contextmanager
 def _counted() -> Iterator[Callable[[], int]]:
-    """Count the calls of ``resolve_with`` made through the two modules that
-    read a value for ``detect()``: ``detector`` and ``ruleread``."""
+    """Count the calls of ``resolve_with`` made through the module that
+    reads a value for ``detect()``: ``ruleread`` (``detect_read``, which the
+    detector calls too)."""
     real = resolver.resolve_with
-    with (
-        mock.patch(
-            "licenseid.detector.resolve_with", autospec=True, side_effect=real
-        ) as in_detector,
-        mock.patch(
-            "licenseid.ruleread.resolve_with", autospec=True, side_effect=real
-        ) as in_ruleread,
-    ):
-        yield lambda: in_detector.call_count + in_ruleread.call_count
+    with mock.patch(
+        "licenseid.ruleread.resolve_with", autospec=True, side_effect=real
+    ) as in_ruleread:
+        yield lambda: in_ruleread.call_count
 
 
 def _detect(

@@ -457,7 +457,7 @@ def _malformed_if_named(db: ListLookup, text: str, found: Found, reason: str) ->
 def _single(db: ListLookup, text: str, found: Found) -> bool:
     """A value that names one licence: a stated qualifier ("GPLv2 or later"),
     or an ID, a name or a loose ID, then its deprecation."""
-    named = granted_id_text(text) or declared_grant_id_text(text)
+    named = _before_grant_words(db, text)
     if named is not None:
         head = before_grant(named)  # "GPL-3.0 (or later)": the "(" is the grant's
         starts = len(found.steps)
@@ -509,6 +509,20 @@ def _grant_form(text: str) -> list[Step]:
     return steps
 
 
+def _before_grant_words(db: ListLookup, text: str) -> str | None:
+    """*text* up to the "or later" grant it states, or None: it states none,
+    or *text* whole is a name of the List. ``GNU Free Documentation License
+    v1.3 or later`` is the name of ``GFDL-1.3-or-later``: not the name of the
+    deprecated ``GFDL-1.3`` with a grant after it, which its first words
+    are."""
+    named = granted_id_text(text) or declared_grant_id_text(text)
+    # Asked only of a value with a grant: an ID alone reads no name
+    # (dbcache: a lookup by ID never reads every row).
+    if named is not None and len(ids_named(db, text)) == 1:
+        return None
+    return named
+
+
 def _reference_before_mark(text: str) -> tuple[str, list[Step]] | None:
     """*text*, a ``LicenseRef-*`` and one end mark (``LicenseRef-a,`` before
     "or any later version"), as :func:`_base` reads the reference, or None:
@@ -557,11 +571,16 @@ def _grant(
         found.category, found.reason = "malformed", stated_twice(text)
         return True
     found.steps.extend(steps)
-    if granted is None:
+    or_later = f"{license_id}-or-later"
+    if granted is not None:
+        expression = granted[1]
+    elif _in_use(db, or_later):
+        # The ID came by its name, which no loose ID reads: the grant is
+        # applied as it is to the ID (``GFDL-1.3 or later``).
+        expression = _canonical(db, or_later)
+    else:
         _deprecation(db, license_id, found)
         expression = f"{found.expression}+"
-    else:
-        expression = granted[1]
     found.expansions.append(
         step("stated_qualifier", True, text, expression, "or later stated")
     )

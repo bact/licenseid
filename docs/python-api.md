@@ -211,10 +211,10 @@ from licenseid import LicenseDetector
 
 detector = LicenseDetector()
 detector.detect(file_path="LICENSE")  # the MIT License text
-# [{'expression': 'MIT', 'score': 1.0, 'exact': True, ...}, JSON, ...]
+# [{'expression': 'MIT', 'score': 1.0, 'exact': True, ...}]
 detector.detect(file_path="LICENSE", exclude=["MIT"])  # []
 detector.detect(file_path="LICENSE", exclude=["JSON"])
-# [{'expression': 'MIT', 'score': 1.0, 'exact': True, ...}, Xnet]
+# [{'expression': 'MIT', 'score': 1.0, 'exact': True, ...}]
 ```
 
 `exclude` also drops the candidates a heading, title or version reading adds;

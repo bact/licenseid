@@ -295,10 +295,13 @@ def test_a_wrapped_name_beside_a_semicolon_is_not_listed(
 def test_a_name_of_two_ids_is_not_refused() -> None:
     # The List has no name of two active IDs today: a stub holds one.
     lookup = create_autospec(ListLookup, instance=True)
-    lookup.get_active_ids_by_name.return_value = {
+    in_use = {
         "one name": ["One-1.0"],
         "shared name": ["Shared-1.0", "Shared-2.0"],
     }
+    lookup.get_ids_by_name.side_effect = lambda *, deprecated=False: (
+        {} if deprecated else in_use
+    )
     _refuse_wrapped_name(lookup, "*shared name*")
     _refuse_wrapped_name(lookup, "*unlisted name*")
     with pytest.raises(_Dropped) as refused:

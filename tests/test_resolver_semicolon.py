@@ -322,7 +322,7 @@ def test_a_nested_list_does_not_recurse(corpus_db: LicenseDatabase) -> None:
 
 def _samples(db: LicenseDatabase) -> list[str]:
     """Some listed IDs and some listed names, spread over the List."""
-    by_name = sorted(db.get_active_ids_by_name().items())
+    by_name = sorted(db.get_ids_by_name().items())
     names = [name for name, _ in by_name[:: max(1, len(by_name) // 25)]]
     ids = sorted({i for _, found in by_name for i in found})
     return ids[:: max(1, len(ids) // 25)] + names

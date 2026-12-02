@@ -1,6 +1,6 @@
 ---
 Created: 2026-10-27
-Last-Modified: 2026-11-08
+Last-Modified: 2026-12-02
 SPDX-FileContributor: Arthit Suriyawongkul
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
@@ -71,8 +71,13 @@ seven more. What was decided:
   value (`is_simple_expression` is exact on purpose). A tag already took a
   trailing one; a leading one, and a trailing one on a compound `license` field,
   still give no answer (`markers.py`).
-- **Names** come from `TableCache.active_ids_by_name`, built once per
-  database generation, not from a scan of every row on each call. The
+- **Names** come from `TableCache.ids_by_name`, built once per
+  database generation, not from a scan of every row on each call. Since
+  0.10.1 `listlookup.ids_named` asks the names of the deprecated IDs too
+  (`ids_by_name(deprecated=True)`), after the names in use: `resolve()` reads such
+  a name as its ID, and `detect()` does not (it resolves through
+  `ruleread.detect_read`, on `listlookup.NamesInUse`; roadmap item
+  80, finding 6). The
   comparison is still the exact case-folded name, the List's own name.
   `detect` compares normalised names: a value that only normalises to a
   name is `detect`'s to guess, not a `listed_name` step.

@@ -124,11 +124,11 @@ class DictList:
         del key
         return {}
 
-    def get_active_ids_by_name(self) -> dict[str, list[str]]:
-        """The IDs in use by case-folded name."""
+    def get_ids_by_name(self, *, deprecated: bool = False) -> dict[str, list[str]]:
+        """The IDs in use, or the *deprecated* ones, by case-folded name."""
         found: dict[str, list[str]] = {}
         for row in self._rows.values():
-            if not row.is_deprecated:
+            if row.is_deprecated is deprecated:
                 found.setdefault(row.name.casefold(), []).append(row.license_id)
         return found
 

@@ -49,6 +49,7 @@ PLATFORM_FILES: Final[frozenset[str]] = frozenset(
         "test_dbcheck_uri.py",
         "test_dbcheck_windows.py",
         "test_default_db_path.py",
+        "test_deprecated_names.py",
         "test_detect_function.py",
         "test_detect_options_paths.py",
         "test_detection_lists.py",

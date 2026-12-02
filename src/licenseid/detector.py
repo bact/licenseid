@@ -38,7 +38,6 @@ from licenseid.namehits import refusal_answer
 from licenseid.normalize import normalize_text
 from licenseid.ranking import apply_version_suffix_tiebreaker, ranking_key, under_found
 from licenseid.resolvefirst import as_resolved, match_of, too_short, unread_url
-from licenseid.resolver import resolve_with
 from licenseid.resolvereason import is_plus_refusal, no_text_answer, refuses_text_match
 from licenseid.resolverinfo import list_info
 from licenseid.resolvertypes import Resolution
@@ -49,6 +48,7 @@ from licenseid.retrieval import (
     get_candidates,
     text_candidates,
 )
+from licenseid.ruleread import detect_read
 from licenseid.shorttext import (
     EXACT_MATCH_SCORE,
     SHORT_TEXT_WORDS,
@@ -246,7 +246,7 @@ class LicenseDetector:
             return None
         # What resolve() reads is the answer, whatever wraps it ("GPL-2.0+,",
         # a quoted field, a license written loosely WITH an exception).
-        resolution = resolve_with(self.db, ctx.target_text) if read is None else read
+        resolution = detect_read(self.db, ctx.target_text) if read is None else read
         if resolution["expression"] is not None:
             return self._answer_of(resolution)
         return self._short_text_refused(ctx, resolution["reason"])
@@ -459,7 +459,7 @@ class LicenseDetector:
             return []
         # The whole input as one declared value first, so detect() and
         # resolve() answer it alike (resolvefirst).
-        whole = resolve_with(self.db, target_text)
+        whole = detect_read(self.db, target_text)
         if whole["expression"] is not None:
             return self._answer_of(whole)
         if unread_url(whole, target_text):  # a page is no text to match
@@ -470,7 +470,7 @@ class LicenseDetector:
 
     def _as_resolve_reads(self, value: str) -> list[RawMatch]:
         """*value* as resolve() reads it, or nothing if it refuses it."""
-        resolution = resolve_with(self.db, value)
+        resolution = detect_read(self.db, value)
         if resolution["expression"] is None:
             return []
         return self._answer_of(resolution)

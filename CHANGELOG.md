@@ -42,7 +42,10 @@ and this project adheres to
   CLI and the API; with no home directory the API says `pass db_path to
   LicenseDetector` (`resolve()`: `pass db`), not `pass --db`. Migration:
   match the new text, or read `DatabaseNotReadyError.condition` ([#284])
-
+- **Behaviour change:** `resolve` reads the SPDX License List name of a
+  deprecated ID as it reads the ID (`GNU Free Documentation License v1.3` is
+  `GFDL-1.3`, `assumed_only`; was refused). `detect` answers as before.
+  Migration: drop a table of such names of your own ([#286])
 - **Behaviour change:** `resolve()` refuses a line break inside a value
   (`MIT\nOR ISC`, `GPL-2.0\nor later`; reason `line break: U+000A`): a
   declared value is one line. A break at an end, and a text title on two
@@ -78,6 +81,7 @@ and this project adheres to
 [#262]: https://github.com/bact/licenseid/pull/262
 [#282]: https://github.com/bact/licenseid/pull/282
 [#284]: https://github.com/bact/licenseid/pull/284
+[#286]: https://github.com/bact/licenseid/pull/286
 [#287]: https://github.com/bact/licenseid/pull/287
 
 ## [0.10.0] - 2026-11-28

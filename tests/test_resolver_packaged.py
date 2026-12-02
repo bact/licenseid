@@ -112,11 +112,12 @@ def test_an_id_with_no_text_is_not_kept_without_a_database(
     assert not differences, differences
 
 
-def test_the_rename_is_followed_but_its_name_is_not_read(
+def test_the_rename_is_followed_and_its_name_is_read_as_the_id(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    """What the database answers, pinned: the deprecated ID points to its
-    successor, but the name names no licence kept in use."""
+    """The deprecated ID points to its successor, and its name, which names
+    no licence kept in use, is read as that ID is (was refused, 0.10.0:
+    roadmap item 80, finding 6)."""
     ship(monkeypatch, synthetic_bundle(_RENAMED, _RENAMED_TEXTS))
     renamed = resolve("Old-1.0", source="packaged")
     assert (renamed["expression"], renamed["category"]) == (
@@ -124,7 +125,16 @@ def test_the_rename_is_followed_but_its_name_is_not_read(
         "deprecated_equal_successor",
     )
     named = resolve("Foo License 1.0", source="packaged")
-    assert (named["expression"], named["category"]) == (None, "unresolved")
+    assert (named["expression"], named["category"]) == (
+        "Foo-1.0",
+        "deprecated_equal_successor",
+    )
+    assert named["steps"][0]["kind"] == "listed_name"
+    assert named["steps"][1:] == renamed["steps"]
+    assert (named["trust"], named["candidates"]) == (
+        renamed["trust"],
+        renamed["candidates"],
+    )
 
 
 def test_a_database_path_with_a_nul_is_not_found_not_a_value_error(

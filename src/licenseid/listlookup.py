@@ -147,7 +147,7 @@ class ListLookup(Protocol):
     - The return types hold the fields the resolver chain reads, no more, so
       an index need not invent a popularity or a word count. A caller that
       needs the flags (``exprflags.declared_flags``) takes a ``LicenseDatabase``.
-    - ``get_active_ids_by_name`` is keyed by ``str.casefold()`` of the name.
+    - ``get_ids_by_name`` is keyed by ``str.casefold()`` of the name.
     - ``get_ids_by_url`` holds the ``seeAlso`` pages of the kept licences,
       then of every exception, in List order, grouped by *key* of each URL
       as :func:`index_urls` groups them: the raw URLs are kept, so a change
@@ -174,8 +174,9 @@ class ListLookup(Protocol):
         """The licences, then the exceptions, that list a page, by *key* of
         its URL (:func:`index_urls`)."""
 
-    def get_active_ids_by_name(self) -> dict[str, list[str]]:
-        """The licence IDs in use by case-folded name."""
+    def get_ids_by_name(self, *, deprecated: bool = False) -> dict[str, list[str]]:
+        """The licence IDs in use, or the *deprecated* ones, by case-folded
+        name."""
 
     def get_deprecated_mappings(self) -> dict[str, str]:
         """Each deprecated ID that has a successor, with it: the licences in
@@ -185,13 +186,65 @@ class ListLookup(Protocol):
         """The list's metadata (``license_list_version``)."""
 
 
+class NamesInUse:
+    """*lookup* without the names of its deprecated licence IDs: the list as
+    ``detect()`` reads a declared value, which never answers a deprecated ID
+    for a name (:func:`licenseid.ruleread.detect_read`). Every
+    other lookup is *lookup*'s own."""
+
+    def __init__(self, lookup: ListLookup) -> None:
+        self._lookup = lookup
+
+    def reading(self) -> contextlib.AbstractContextManager[None]:
+        """One block of queries (one resolution)."""
+        return self._lookup.reading()
+
+    def get_license_details(self, license_id: str) -> ListedLicense | None:
+        """The row of a licence (ASCII case-insensitive lookup)."""
+        return self._lookup.get_license_details(license_id)
+
+    def get_exception_details(self, exception_id: str) -> ListedException | None:
+        """The row of an exception (case-insensitive lookup)."""
+        return self._lookup.get_exception_details(exception_id)
+
+    def get_names_by_key(
+        self, key: Callable[[str], str]
+    ) -> Mapping[str, Sequence[ListedName]]:
+        """The licence rows grouped by *key* of each ID."""
+        return self._lookup.get_names_by_key(key)
+
+    def get_ids_by_url(
+        self, key: Callable[[str], str | None]
+    ) -> Mapping[str, Sequence[ListedUrl]]:
+        """The licences, then the exceptions, that list a page."""
+        return self._lookup.get_ids_by_url(key)
+
+    def get_ids_by_name(self, *, deprecated: bool = False) -> dict[str, list[str]]:
+        """The licence IDs in use by case-folded name; no *deprecated* one."""
+        return {} if deprecated else self._lookup.get_ids_by_name()
+
+    def get_deprecated_mappings(self) -> dict[str, str]:
+        """Each deprecated ID that has a successor, with it."""
+        return self._lookup.get_deprecated_mappings()
+
+    def get_metadata(self) -> ListedMetadata:
+        """The list's metadata (``license_list_version``)."""
+        return self._lookup.get_metadata()
+
+
 def ids_named(lookup: ListLookup, name: str) -> list[str]:
-    """The IDs in use that *lookup* names *name* (``str.casefold()``). A run of
-    white space in *name* reads as one space, as the SPDX matching guidelines
-    read white space (``MIT  License``); a name the List itself writes with a
-    run (``Creative    Commons ...``) still reads as written."""
-    by_name = lookup.get_active_ids_by_name()
-    found = by_name.get(name.casefold())
-    if found is not None:
-        return found
-    return by_name.get(_RE_WHITE_RUN.sub(" ", name).casefold(), [])
+    """The IDs that *lookup* names *name* (``str.casefold()``): the IDs in
+    use, or where no ID in use has the name, the deprecated ones (``GNU Free
+    Documentation License v1.3`` is ``GFDL-1.3``, read on as that ID is). A
+    name of both is the ID in use's (``GNU General Public License v2.0 only``
+    is ``GPL-2.0-only``, never the deprecated ``GPL-2.0``). A run of white
+    space in *name* reads as one space, as the SPDX matching guidelines read
+    white space (``MIT  License``); a name the List itself writes with a run
+    (``Creative    Commons ...``) still reads as written."""
+    one_space = _RE_WHITE_RUN.sub(" ", name).casefold()
+    for deprecated in (False, True):
+        by_name = lookup.get_ids_by_name(deprecated=deprecated)
+        found = by_name.get(name.casefold()) or by_name.get(one_space)
+        if found:
+            return found
+    return []

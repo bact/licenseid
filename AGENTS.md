@@ -132,7 +132,11 @@ in another module.
   or field), `resolvereason` (refusal no reader explained), `resolverinfo`
   (resolver, parser and list blocks; a detection's `lists`), `exprcanon`,
   `exprtokens`, `exprflags` (OSI, FSF, List flags; `judged_id`).
-- Lists: `listlookup` (a Protocol; `fold_case`), `listindex` (the shipped
+- Lists: `listlookup` (a Protocol; `fold_case`; `ids_named`: the names in
+  use, then those of the deprecated IDs, which `resolve()` reads as the ID;
+  `NamesInUse`, the list without them, through which `detect()` resolves:
+  `ruleread.detect_read`, never `resolve_with` in a detect path),
+  `listindex` (the shipped
   bundle in memory), `listsource` (database or packaged), `listrules`
   (entries kept, deprecated targets).
 - Data: `database`, `dbconnection`, `dbhandle` (the type `resolve(db=...)`
@@ -777,9 +781,10 @@ A `working-docs/` file carries these tags in its YAML front matter, with
   review of the finished diff: green tests pin the author's reading. A change
   to a signal several readers share (`ranking`, `grantsubject`): grep every
   caller, rerun the full golden.
-- Six tests fail on a clean `main` on the developer's machine (SQLite
-  3.51.0): the `wal_copy_without_wal` cases of `test_db_ready.py`. Compare
-  with `main` before blaming a change.
+- Fourteen tests fail on a clean `main` on the developer's machine (SQLite
+  3.51.0): the six `wal_copy_without_wal` cases of `test_db_ready.py` and
+  the eight of `test_update_leaves_a_newer_file_in_wal_mode_as_it_is` in
+  `test_newer_database.py`. Compare with `main` before blaming a change.
 - Give a huge parameter a short `id` (Windows caps an environment variable,
   and `PYTEST_CURRENT_TEST` holds the ID; `conftest.MAX_TEST_ID` is 300).
   Keep long single words short: Tier 1 cost grows with length.

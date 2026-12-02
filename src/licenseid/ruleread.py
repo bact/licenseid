@@ -3,20 +3,32 @@
 # SPDX-FileType: SOURCE
 # SPDX-License-Identifier: Apache-2.0
 
-"""Whether ``resolve()`` read a value by a rewrite rule, for the ``EXACT`` of a
-tag or a field (roadmap item 52)."""
+"""What ``resolve()`` reads of a value for ``detect()``
+(:func:`detect_read`), and whether it read it by a rewrite rule, for
+the ``EXACT`` of a tag or a field (roadmap item 52)."""
 
 from licenseid.hiddenchars import cuts_hidden
-from licenseid.listlookup import ListLookup
+from licenseid.listlookup import ListLookup, NamesInUse
 from licenseid.resolvefirst import is_exact, was_cut
 from licenseid.resolver import resolve_with
+from licenseid.resolvertypes import Resolution
 from licenseid.types import CandidateMatch
+
+
+def detect_read(db: ListLookup, value: str) -> Resolution:
+    """*value* as ``resolve()`` reads it, but for the List name of a
+    deprecated ID (``GNU Affero General Public License v3.0``), which is no
+    declared value to ``detect()``: a name never answers a deprecated ID
+    there (``AGPL-3.0-only`` with ``variant not stated``), so the value is
+    read on the list without those names
+    (:class:`licenseid.listlookup.NamesInUse`), as 0.10.0 read it."""
+    return resolve_with(NamesInUse(db), value)
 
 
 def rule_read(db: ListLookup, value: str) -> bool:
     """Whether ``resolve()`` reads *value* by a rewrite rule, so that a tag or
     a field of it is not exact, as the argument is not (``resolvefirst``)."""
-    resolution = resolve_with(db, value)
+    resolution = detect_read(db, value)
     return resolution["expression"] is not None and not is_exact(resolution)
 
 
@@ -45,9 +57,7 @@ def tag_inexact(
         return True
     if resolved:
         return False
-    return rule_read(db, granted) or (
-        raw is not None and was_cut(resolve_with(db, raw))
-    )
+    return rule_read(db, granted) or (raw is not None and was_cut(detect_read(db, raw)))
 
 
 def hidden_cut(value: str, found: list[CandidateMatch]) -> list[CandidateMatch]:

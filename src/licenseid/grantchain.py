@@ -23,7 +23,7 @@ from licenseid.identifiers import leading_expression, qualify_trailing_grant
 from licenseid.listlookup import ListLookup
 from licenseid.looseid import drops_words, grant_stop, operator_at
 from licenseid.resolvefirst import is_exact
-from licenseid.resolver import resolve_with
+from licenseid.ruleread import detect_read
 from licenseid.types import CandidateMatch
 from licenseid.variants import ONLY_WORD, qualify_trailing_only, read_from
 
@@ -44,7 +44,7 @@ def chain_read(
     expression ``resolve()`` gave), not exact for a rewrite rule and written
     as ``resolve()`` writes it (``resolvefirst.as_resolved``); else none."""
     head = operator_chain(db, leading, expression, value)
-    resolution = resolve_with(db, head) if head else None
+    resolution = detect_read(db, head) if head else None
     if resolution is None or resolution["expression"] is None:
         return []
     found = read(resolution["expression"])

@@ -17,9 +17,10 @@ from the rows ``licenseid.records`` builds of the same release:
 - an ID is stripped and folded with :func:`licenseid.listlookup.fold_case`,
   as SQLite's NOCASE folds it, and the first entry in list order wins, as
   the first row does;
-- ``get_active_ids_by_name`` is built from the kept licences only, as the
+- ``get_ids_by_name`` is built from the kept licences only, as the
   database's is from its rows: an ID in use with no text is not kept, even
   where it is the successor of a rename (``listrules.kept_licenses``);
+  with ``deprecated`` it holds every deprecated licence (all are kept);
 - ``get_ids_by_url`` holds the pages (``seeAlso``) of the kept licences,
   then of every exception, as ``license_urls`` does
   (:func:`licenseid.listrules.listed_urls`), keyed the same way
@@ -51,6 +52,7 @@ from licenseid.listlookup import (
 from licenseid.listrules import (
     active_exceptions_by_name,
     active_ids_by_name,
+    deprecated_ids_by_name,
     exception_successor,
     is_deprecated,
     kept_licenses,
@@ -71,7 +73,8 @@ class ListIndex:
         self.version = data.version
         self._licenses: dict[str, ListedLicense] = {}  # by folded ID
         self._rows: list[ListedName] = []  # the kept licences, in list order
-        self._active_by_name: dict[str, list[str]] = {}
+        # The IDs in use, then the deprecated ones, by case-folded name.
+        self._by_name: tuple[dict[str, list[str]], dict[str, list[str]]] = ({}, {})
         self._deprecated: dict[str, str] = {}
         self._keyed: tuple[Callable[[str], str], dict[str, list[ListedName]]] | None
         self._keyed = None
@@ -104,7 +107,10 @@ class ListIndex:
             self._rows.append({"license_id": license_id, "is_deprecated": deprecated})
             self._urls.extend((license_id, False, url) for url in listed_urls(lic))
         # Of the kept licences only, as the database's rows (kept_licenses).
-        self._active_by_name = active_ids_by_name(lic for lic, _ in kept)
+        self._by_name = (
+            active_ids_by_name(lic for lic, _ in kept),
+            deprecated_ids_by_name(lic for lic, _ in kept),
+        )
 
     def _add_exceptions(self, data: SpdxData) -> None:
         """Every exception; a deprecated one points to the exception in use
@@ -162,9 +168,10 @@ class ListIndex:
             keyed = self._url_keyed = (key, index_urls(self._urls, key))
         return keyed[1]
 
-    def get_active_ids_by_name(self) -> dict[str, list[str]]:
-        """The kept licence IDs in use by case-folded name."""
-        return self._active_by_name
+    def get_ids_by_name(self, *, deprecated: bool = False) -> dict[str, list[str]]:
+        """The kept licence IDs in use, or the *deprecated* ones, by
+        case-folded name."""
+        return self._by_name[deprecated]
 
     def get_deprecated_mappings(self) -> dict[str, str]:
         """Each deprecated ID that has a successor, with it: the licences in
