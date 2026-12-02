@@ -61,7 +61,7 @@ SEMICOLON_REASONS: dict[str, Answer] = {
     # An end mark after brackets is an ending.
     "(MIT);": ("MIT", "separator", ["separator", "brackets"], None),
     # Still one line: white space folded.
-    "Foo;\nBar baz": (None, "unresolved", [], "not found: Foo; Bar baz"),
+    "Foo;\nBar baz": (None, "unresolved", [], "line break: U+000A"),
 }
 
 #: Item 3: the end mark of a prose form is a ``separator`` step, as for a

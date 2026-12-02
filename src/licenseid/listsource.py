@@ -32,7 +32,10 @@ as ``source="database"``, as the caller built it.
 The choice is kept per process, for the default path, the file's stamp
 (``os.stat``: modification, change and size, inode, device) and the packaged
 index: a repeat on an unchanged file costs one ``stat`` and opens no
-connection, and the database it returns keeps its warm table cache. A
+connection, and the database it returns keeps its warm table cache. It
+keeps the warnings of the choice too, and gives them again at a repeat
+(``licenseid.warning.again``): once per process, or at every call to a
+caller whose warnings filter says ``always``. A
 changed stamp, a file that appeared or vanished, another path (the home
 directory changed) or another packaged index chooses again, and so does a
 ``stat`` that fails for any reason but "not found". A choice that raised
@@ -67,7 +70,7 @@ from licenseid.errors import DatabaseNotReadyError, InvalidInputError, one_line
 from licenseid.listlookup import ListLookup
 from licenseid.resolvertypes import ListSource, Source
 from licenseid.spdxdata import PACKAGED_NAME, is_older
-from licenseid.warning import once, parts, warn
+from licenseid.warning import Said, again, kept, once, parts, warn
 
 if TYPE_CHECKING:
     # Imported where used: the module loads RapidFuzz and the rest of the
@@ -85,6 +88,7 @@ class _Kept(NamedTuple):
     packaged: listindex.ListIndex | None
     lookup: ListLookup
     source: ListSource
+    said: tuple[Said, ...]  # the warnings of the choice, for a later call
 
 
 # The last choice of each mode ("auto", "database"), under its own lock, held
@@ -102,7 +106,8 @@ _checked: "weakref.WeakKeyDictionary[LicenseDatabase, tuple[int, ...] | None]" =
     weakref.WeakKeyDictionary()
 )
 _KEPT_PATHS = 8
-_paths: "dict[str, tuple[tuple[int, ...] | None, LicenseDatabase]]" = {}
+_Opened = tuple["tuple[int, ...] | None", "LicenseDatabase", "tuple[Said, ...]"]
+_paths: dict[str, _Opened] = {}
 
 
 #: What ``resolve(db=...)`` takes: a database, or the path of one.
@@ -170,17 +175,18 @@ def _opened(path: str) -> "LicenseDatabase":
     its stamp (the last few paths only)."""
     stamp = file_stamp(path)
     with _CHOICE_LOCK:
-        kept = _paths.get(path)
-    if kept is not None and kept[0] == stamp:
-        return kept[1]
+        known = _paths.get(path)
+    if known is not None and known[0] == stamp:
+        again(known[2])
+        return known[1]
     check_database_ready(path)
     from licenseid.database import judged_database  # start-up
 
-    with once():
+    with kept() as said, once():
         database = judged_database(path)
     if not isinstance(stamp, Exception):
         with _CHOICE_LOCK:
-            _paths[path] = (stamp, database)
+            _paths[path] = (stamp, database, tuple(said))
             while len(_paths) > _KEPT_PATHS:
                 del _paths[next(iter(_paths))]
     return database
@@ -227,18 +233,20 @@ def _kept_choice(mode: Source) -> tuple[ListLookup, ListSource]:
     if isinstance(stamp, Exception):
         return _choose(mode, path)[:2]
     with _CHOICE_LOCK:
-        kept = _kept.get(mode)
+        known = _kept.get(mode)
     if (
-        kept is not None
-        and (kept.path, kept.stamp) == (path, stamp)
-        and kept.packaged is _packaged_for(mode)
+        known is not None
+        and (known.path, known.stamp) == (path, stamp)
+        and known.packaged is _packaged_for(mode)
     ):
-        return kept.lookup, kept.source
-    lookup, source, keep = _choose(mode, path)  # a raise keeps nothing
+        again(known.said)
+        return known.lookup, known.source
+    with kept() as said:
+        lookup, source, keep = _choose(mode, path)  # a raise keeps nothing
     if keep:
         # Read after the choice, so a warning about the bundle comes after the
         # ones of the database.
-        entry = _Kept(path, stamp, _packaged_for(mode), lookup, source)
+        entry = _Kept(path, stamp, _packaged_for(mode), lookup, source, tuple(said))
         with _CHOICE_LOCK:
             _kept[mode] = entry
     return lookup, source

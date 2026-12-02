@@ -35,7 +35,12 @@ from typing import Final
 
 from licenseid.dropguard import marks_at_end, trim_end_mark
 from licenseid.exprcanon import unbracketed
-from licenseid.exprtokens import RE_OPERATOR, WHITE_SPACE, is_white_space
+from licenseid.exprtokens import (
+    LINE_BREAKS,
+    RE_OPERATOR,
+    WHITE_SPACE,
+    is_white_space,
+)
 from licenseid.hiddenchars import (
     left_off,
     only_zero_width,
@@ -75,6 +80,7 @@ from licenseid.resolvertypes import (
 )
 from licenseid.resolvesemicolon import read_semicolon_list, semicolon_parts
 from licenseid.resolveslash import read_slash_list
+from licenseid.resolvetitle import read_title
 from licenseid.textinput import has_lone_surrogate
 
 #: The longest value read, once trimmed and unquoted; one licence is
@@ -117,19 +123,28 @@ def resolve(
     """
     _require_text(value)
     lookup, where = choose_list(db, source)
-    return resolve_with(lookup, value, where)
+    return resolve_with(lookup, value, where, one_line=True)
 
 
 def resolve_with(
-    lookup: ListLookup, value: str, where: ListSource = "database"
+    lookup: ListLookup,
+    value: str,
+    where: ListSource = "database",
+    *,
+    one_line: bool = False,
 ) -> Resolution:
     """:func:`resolve` on a list the caller holds: any
     :class:`licenseid.listlookup.ListLookup`, read as it is; *where* is what
     ``lists[0].source`` says. Raises :class:`TypeError` for a *value* that is
-    no :class:`str`, as :func:`resolve` does."""
+    no :class:`str`, as :func:`resolve` does.
+
+    With *one_line*, as :func:`resolve` reads a declared value, a line break
+    inside the value is refused (:func:`_line_break`). Without it a line
+    break reads as a space: ``detect()`` reads an input, a file's text or a
+    part of it, whose lines are its layout."""
     _require_text(value)
     with lookup.reading():
-        found, operands, parsed = _read(lookup, value)
+        found, operands, parsed = _read(lookup, value, one_line=one_line)
         _explain(lookup, value, found, operands)
         lists = [list_info(lookup, where)]
     resolution = _resolution(value, (found, operands, parsed), lists)
@@ -214,11 +229,12 @@ def read_length(value: str) -> int:
 
 
 def _read(
-    db: ListLookup, value: str, *, lists: bool = True
+    db: ListLookup, value: str, *, lists: bool = True, one_line: bool = False
 ) -> tuple[Found, list[Operand], bool]:
     """Read one declared *value*: what was found for the whole, its operands,
     and whether the expression parser ran. With *lists* false a ``;`` between
-    licences is not split: a part is not read as a list again."""
+    licences is not split: a part is not read as a list again. With
+    *one_line* a line break inside the value is refused."""
     found = Found()
     shown, lead = strip_hidden(value)
     if shown is not value:
@@ -234,7 +250,8 @@ def _read(
         found.category, found.steps = "unresolved", []  # nothing was read
         found.reason = too_long(len(text)) if text else EMPTY
         return found, [], False
-    found.reason = _refusal(judged)  # before any reader drops a character
+    # Before any reader drops a character, or reads a line break as a space.
+    found.reason = _refusal(judged) or (_line_break(db, text) if one_line else None)
     if found.reason is not None:
         found.category, found.steps = "unresolved", []  # no step was taken
         return found, [], False
@@ -420,6 +437,23 @@ def _refusal(text: str) -> str | None:
         if unicodedata.category(char) in ("Cc", "Cf") and not is_white_space(char):
             return f"control or format character: U+{ord(char):04X}"
     return None
+
+
+def _line_break(db: ListLookup, text: str) -> str | None:
+    """Why *text*, a value without the white space at its ends, is no licence
+    value of one line, or None: a line break inside it. Two lines are a
+    folded value or two statements, and only the caller knows which (its
+    format's folding rule): read as a space, ``MIT`` and ``OR ISC`` on the
+    next line would be one expression whatever the file meant (decided by the
+    maintainer on 2026-12-02; Pitloom's finding 2). Other white space (a tab,
+    a no-break space) reads as a space. The one value of several lines is
+    the title a licence's text gives itself, which the text writes on two
+    (``GNU GENERAL PUBLIC LICENSE`` and ``Version 3, 29 June 2007``): lines
+    of a text, not a folded expression."""
+    broken = next((char for char in text if char in LINE_BREAKS), None)
+    if broken is None or read_title(db, text, Found()):
+        return None
+    return f"line break: U+{ord(broken):04X}"
 
 
 def _encodable(text: str) -> str:

@@ -60,7 +60,8 @@ def _give() -> None:
 
 
 def _give_once_twice() -> int:
-    """How many times ``once()`` gives one text, given twice from two lines."""
+    """How many times ``once()`` gives one text, given twice, to a caller
+    whose filter does not ask for every warning (``always`` would get 2)."""
     with warnings.catch_warnings(record=True) as given, once():
         _give()
         _give()
@@ -106,11 +107,11 @@ def test_a_str_module_filter_matches_by_equality(
     applies to the warning given here (not counted as given), unless its
     category is another."""
     with warnings.catch_warnings():
-        warnings.simplefilter("always")
+        warnings.simplefilter("default")
         _insert("ignore", None, category, __name__)
         assert _give_once_twice() == (0 if ignored else 1)
     with warnings.catch_warnings():
-        warnings.simplefilter("always")
+        warnings.simplefilter("default")
         # Not given, so given at the next call; given, so not again.
         assert _give_once_twice() == (1 if ignored else 0)
 
@@ -128,7 +129,7 @@ def test_a_str_module_filter_for_another_module_does_not_apply(name: str) -> Non
     """A str is compared whole, not as a pattern from the start: the
     warning is shown, so once() gives it once and not again."""
     with warnings.catch_warnings():
-        warnings.simplefilter("always")
+        warnings.simplefilter("default")
         _insert("ignore", None, LicenseIdWarning, name)
         assert _give_once_twice() == 1
         assert _give_once_twice() == 0
@@ -137,12 +138,12 @@ def test_a_str_module_filter_for_another_module_does_not_apply(name: str) -> Non
 def test_a_str_message_field_matches_by_equality() -> None:
     """CPython reads a str message field the same way as a str module."""
     with warnings.catch_warnings():
-        warnings.simplefilter("always")
+        warnings.simplefilter("default")
         text = "database: build v2 outdated: current v3"
         _insert("ignore", text, LicenseIdWarning, None)
         assert _give_once_twice() == 0
     with warnings.catch_warnings():
-        warnings.simplefilter("always")
+        warnings.simplefilter("default")
         _insert("ignore", text[:-1], LicenseIdWarning, None)
         assert _give_once_twice() == 1
 

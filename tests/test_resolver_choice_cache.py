@@ -16,7 +16,7 @@ from typing import Any
 from unittest import mock
 
 import pytest
-from conftest import GivenWarnings, posix_only
+from conftest import GivenWarnings, posix_only, said_by_default
 from db_asserts import safe_home  # noqa: F401  # pylint: disable=unused-import
 from db_variants import IS_ROOT, make_ready_file_db, writer
 from release_fakes import release_bundle, ship
@@ -177,17 +177,19 @@ def test_a_file_deleted_with_no_bundle_raises_not_found(
         resolve("MIT", source="database")
 
 
-def test_a_database_that_breaks_is_seen_and_said_once(
+def test_a_database_that_breaks_is_seen_and_said(
     monkeypatch: pytest.MonkeyPatch, given: GivenWarnings
 ) -> None:
+    """Said by each call, the one that chose and the one that read the kept
+    choice: the fixture's filter asks for every warning (``always``)."""
     ship(monkeypatch, release_bundle("3.29"))
     path = _default_db()
     assert _source() == "database"
     path.write_bytes(b"")
     assert [_source(), _source()] == ["packaged", "packaged"]
-    assert given.lines() == (
-        f"WARNING: database: empty: {path}; using packaged data v3.29\n"
-    )
+    line = f"WARNING: database: empty: {path}; using packaged data v3.29\n"
+    assert given.lines() == line * 2
+    assert said_by_default(_source) == []  # once per process by default
 
 
 # --- nothing stale is kept ---

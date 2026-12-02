@@ -50,12 +50,14 @@ def test_a_leaf_of_several_words_that_resolves_alone(
     ],
     ids=["LF", "U+2028", "U+2029", "CR", "CRLF", "NEL", "mixed"],
 )
-def test_a_line_break_in_a_leaf_reaches_the_reason(
+def test_a_line_break_in_a_leaf_is_the_reason(
     corpus_db: LicenseDatabase, value: str
 ) -> None:
+    """Refused before a reader folds it into a reason of its own (it was
+    ``operand not resolved: Foo Bar``): the reason names the first one."""
     reason = resolve(value, corpus_db)["reason"]
-    assert reason is not None
-    assert reason == "operand not resolved: Foo Bar"
+    first = next(char for char in value if not char.isalpha())
+    assert reason == f"line break: U+{ord(first):04X}"
 
 
 def test_a_long_leaf_is_cut_in_the_reason(corpus_db: LicenseDatabase) -> None:
