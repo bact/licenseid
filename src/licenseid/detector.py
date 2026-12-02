@@ -531,11 +531,7 @@ class LicenseDetector:
         pop = ctx.request.get("enable_popularity", self.enable_popularity)
         if short_text_result is not None:
             return settle_free_text(
-                short_text_result,
-                ctx.target_text,
-                ctx.is_pure,
-                ctx.request,
-                popular=pop,
+                short_text_result, ctx.target_text, ctx.is_pure, ctx.request
             )
 
         # Tier 1: Broad Recall, then Tier 2: Precision Ranking; not for a
