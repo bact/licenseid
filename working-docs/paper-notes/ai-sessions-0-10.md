@@ -239,3 +239,50 @@ section 10. Its measures are in [results-0-10.md](results-0-10.md).
   the labelled pull request); the confirming sweep stopped at 125 of 276
   texts; the fix had no review of its own, only the reviewer's recipes run
   again by the author.
+
+## A docs and roadmap side session (28 November, 2 December)
+
+One side session, started by the lead, closed roadmap items 13 and 68,
+answered item 81, wrote the trust and components rules of item 80
+(findings 7 and 8) into `docs/resolve.md`, and added a README sentence on
+rebuilding a shared database. Two branches, `docs-roadmap-0-10-1` and
+`trust-record-actions`; no file under `src/` changed. Sources: the session
+transcript, PR #258 (the first branch), PR #280 (the second, commit
+`1a1393d`, merged 2026-12-02).
+
+- **Running each claim found two the docs had wrong.** The page said the
+  expression parser is named in `components` "whenever it parsed the value:
+  a compound, read or refused". Run on 12 values, `Apache 2.0 OR MIT` (a
+  compound refused before the parse) names none, and `MIT; GPL-2.0 OR
+  Apache-2.0` names it for its one compound part. The second was found
+  while probing for the trust table: a compound's `trust` is its weakest
+  category's, not its weakest trust (`Apache2 AND
+  GPL-2.0-with-classpath-exception`: `list_data`, its operand `Apache2`
+  `resolver_rule`), because `deprecated_ambiguous` sorts after the rewrite
+  rules in the category order. A caller reading only the top-level `trust`
+  would miss a rule. Neither shows in any test; both showed only when
+  values were run, not when the code was read. The second is a contract
+  finding, left open as a code question.
+- **A decision the item did not record, asked once.** The roadmap said the
+  table would say "record, record with a note, do not record" per trust
+  value, but not which. Four values mapped without doubt; `none` did not:
+  `assumed_only` gives an expression (`GPL-3.0`) that `detect()` answers as
+  exact, so "do not record" would drop what the consumer asked to keep. The
+  session wrote what a caller may rely on, stopped at that cell, and asked
+  one question with two answers; the maintainer chose "record with a
+  note". Cost: one round trip, no rework.
+- **A size limit as a design input.** `docs/resolve.md` stood at 794 of
+  about 800 lines; the two additions made 811. The session reflowed six
+  paragraphs (no wording changed, a noisy diff) to land on exactly 800. The
+  page was then split (PR #259), and the follow-up edit met a 398-line
+  page. Reflowing to fit a limit was the cheaper fix at the time and the
+  wrong place to stop: the split was already due.
+- **A test that counts blocks counted the new one.** Adding one Python
+  block to `docs/python-api.md` failed two guards, the `COUNTS` table and
+  the total of stated values (7 to 11 with the block's four values): the
+  guard worked as designed, and a mutation of the example (`"tag"` to
+  `"text"`) failed the block, so the example is run, not only counted.
+- **State moved under the session.** On the first follow-up the worktree
+  was gone: the branch had merged and the worktree been removed, and the
+  page had been split since. The session found the trust table on `main`,
+  made a new worktree from `origin/main` and applied the decision there.
