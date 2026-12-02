@@ -36,7 +36,7 @@ and this project adheres to
   With `coverage` capped, only `similarity` and `texts` tell a text inside
   a long file from a verbatim one. Migration: a rule that takes `score`
   for closeness reads `similarity` or `exact` instead; one that read
-  `texts` beside a low score still holds ([#282])
+  `texts` beside a low score still holds ([#282], [#290])
 - **Behaviour change:** the `trust` of a compound in `resolve()` is the weakest
   of its operands', not its category's: `Apache2 AND
   GPL-2.0-with-classpath-exception` is `resolver_rule`, was `list_data`. Only
@@ -72,6 +72,7 @@ and this project adheres to
 [#282]: https://github.com/bact/licenseid/pull/282
 [#284]: https://github.com/bact/licenseid/pull/284
 [#286]: https://github.com/bact/licenseid/pull/286
+[#290]: https://github.com/bact/licenseid/pull/290
 
 ## [0.10.0] - 2026-11-28
 
