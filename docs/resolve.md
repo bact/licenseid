@@ -253,13 +253,13 @@ its category, so a compound's may be stronger than an operand's, as
 GPL-2.0-with-classpath-exception` is `list_data`, its operand `Apache2`
 `resolver_rule` (read `operands[*].trust`). What each level says:
 
-| Trust | A caller may rely on |
-| --- | --- |
-| `identity` | the expression is the value's own IDs; only their form changed |
-| `list_data` | the List's data read it: a name, a successor, `X+`, or a deprecated ID kept |
-| `author_words` | the value states the `-only` or `-or-later` form in words |
-| `resolver_rule` | a rule of licenseid read the value; `steps` name the rule |
-| `none` | no reading: no expression, or a bare ID the List split, kept (`GPL-3.0`, `assumed_only`) with its form unstated |
+| Trust | A caller may rely on | To record |
+| --- | --- | --- |
+| `identity` | the expression is the value's own IDs; only their form changed | the expression |
+| `list_data` | the List's data read it: a name, a successor, `X+`, or a deprecated ID kept | the expression |
+| `author_words` | the value states the `-only` or `-or-later` form in words | the expression |
+| `resolver_rule` | a rule of licenseid read the value; `steps` name the rule | the expression, with a note of the steps |
+| `none` | no reading: no expression, or a bare ID the List split, kept (`GPL-3.0`, `assumed_only`) with its form unstated | with an expression (`assumed_only`), the ID as written, with a note that its form is unstated; without one, nothing |
 
 The category `exact` is not the `exact` of `detect()`. Here it says the
 value was the listed ID as written, with no step; `detect()`'s `exact` says
