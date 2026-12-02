@@ -154,7 +154,7 @@ def test_the_licences_with_one_text_are_a_group() -> None:
             "F-1.0": "   ",
         }
     )
-    got = {r[0]: r[15] for r in build_records(data, {}).licenses}
+    got = {r.license_id: r.same_text for r in build_records(data, {}).licenses}
     assert got == {
         "A-1.0": "A-1.0 B-1.0",
         "B-1.0": "A-1.0 B-1.0",
@@ -167,7 +167,7 @@ def test_the_licences_with_one_text_are_a_group() -> None:
 
 def test_a_group_may_hold_many_and_a_licence_is_in_one() -> None:
     data = data_of({f"X-{n}": words(20) for n in (3, 1, 2)} | {"Y": words(21)})
-    got = {r[0]: r[15] for r in build_records(data, {}).licenses}
+    got = {r.license_id: r.same_text for r in build_records(data, {}).licenses}
     assert got == {
         "X-1": "X-1 X-2 X-3",
         "X-2": "X-1 X-2 X-3",
@@ -184,7 +184,7 @@ def test_a_deprecated_licence_with_text_is_in_a_group_too() -> None:
         (),
         MappingProxyType({"New-1.0": words(20), "Old-1.0": words(20)}),
     )
-    got = {r[0]: r[15] for r in build_records(data, {}).licenses}
+    got = {r.license_id: r.same_text for r in build_records(data, {}).licenses}
     assert got["New-1.0"] == got["Old-1.0"] == "New-1.0 Old-1.0"
 
 
@@ -220,7 +220,7 @@ def test_a_group_with_uneven_cores_keeps_none(other: str | None) -> None:
     data = _twins(other)
     assert [core_of(data, i) for i in "ABC"] == [(None, None)] * 3
     assert core_of(data, "D") == (words(10), 10)  # not of the group
-    assert row(data, "A")[15] == "A B C"
+    assert row(data, "A").same_text == "A B C"
 
 
 @pytest.mark.parametrize(
