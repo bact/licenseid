@@ -51,6 +51,7 @@ from licenseid.retrieval import (
 )
 from licenseid.shorttext import (
     EXACT_MATCH_SCORE,
+    SHORT_TEXT_WORDS,
     exact_id_match,
     match_name_tier,
     match_version_key,
@@ -200,14 +201,13 @@ class LicenseDetector:
         text. SPDX-License-Identifier is an unambiguous machine tag, so
         it's returned as a final answer (the third tuple element). All
         other markers (name fields, headings, first-line) go into the
-        candidate pool and influence ranking via a confidence bonus.
-        A very short input (< 30 words) is read only for what it declares, a
+        candidate pool and influence ranking via a confidence bonus. A short
+        input (SHORT_TEXT_WORDS) is read only for what it declares, a
         manifest's license field or an SPDX-License-Identifier tag, which is
         certain: the other markers add overhead without benefit there, and
         Tier 0 handles the rest. A small package.json or a header line would
-        otherwise be matched by name, and wrongly.
-        """
-        if ctx.word_count >= 30:
+        otherwise be matched by name, and wrongly."""
+        if ctx.word_count >= SHORT_TEXT_WORDS:
             marker_candidates = self.markers.detect(
                 ctx.target_text, file_path=ctx.file_path, manifest=ctx.manifest
             )
@@ -232,9 +232,9 @@ class LicenseDetector:
     ) -> list[RawMatch] | None:
         """Tier 0: Short-Text Shortcut (Names/IDs).
 
-        Inputs under 30 words (~200 chars) are likely bare IDs or short names:
-        exact/fuzzy name matching answers them without Tiers 1 and 2. A
-        low threshold keeps ~50-word licence preambles (head_300 inputs)
+        Inputs under SHORT_TEXT_WORDS words (~200 chars) are likely bare IDs
+        or short names: exact/fuzzy name matching answers them without Tiers
+        1 and 2. A low threshold keeps ~50-word licence preambles (head_300 inputs)
         away from the name matcher, which returns the generic parent of
         variant licences (MIT-STK, MIT-enna). A lone SPDX expression
         answers as license_id would. None (fall through to Tier 1) for
@@ -242,7 +242,7 @@ class LicenseDetector:
         *read* is what resolve() made of ``ctx.target_text`` in this call, if
         the caller has it: the value is not resolved a second time.
         """
-        if ctx.word_count >= 30:  # a long text is matched whatever its "+" (C++)
+        if ctx.word_count >= SHORT_TEXT_WORDS:  # matched whatever its "+" (C++)
             return None
         # What resolve() reads is the answer, whatever wraps it ("GPL-2.0+,",
         # a quoted field, a license written loosely WITH an exception).
@@ -285,7 +285,7 @@ class LicenseDetector:
         read them, so one left named no license, and is neither a name nor
         text to match: "SPDX-License-Identifier: LicenseRef-MIT+" is not MIT.
         A long input keeps them: its tags are a small part of its text."""
-        if ctx.word_count >= 30:
+        if ctx.word_count >= SHORT_TEXT_WORDS:
             return ctx
         text = self.markers.without_spdx_tags(ctx.target_text)
         if text == ctx.target_text:
@@ -340,7 +340,7 @@ class LicenseDetector:
                         match.update({"method": "field", "similarity": None})
                         read_from([match], value)  # a declared value
                 return result
-        return [] if ctx.word_count < 30 else None
+        return [] if ctx.word_count < SHORT_TEXT_WORDS else None
 
     def _run_tier1_and_tier2(
         self,

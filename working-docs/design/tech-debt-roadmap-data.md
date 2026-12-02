@@ -169,8 +169,9 @@ on the docs first):
   table of `resolve.md` had no example for four details.
 - The review habits are in `release-process.md` ("Checks before the tag").
 
-Leftovers: numbers written inline and not in `NUMBERS` (Tier 1's 200 words,
-Tier 0's 30) are not checked; the MPL-2.0 `SAME_TEXT` example of `output.md`
+Leftovers: Tier 0's 30 words is `shorttext.SHORT_TEXT_WORDS` and its four
+mentions are in `NUMBERS` (2026-11-30); the docs no longer give Tier 1's 200
+words; the MPL-2.0 `SAME_TEXT` example of `output.md`
 is skipped until a long-text fixture holds the MPL-2.0 text; the `bash`
 instructions (install, update from the network) are checked by hand before a
 tag.
