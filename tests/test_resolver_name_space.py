@@ -168,7 +168,7 @@ def test_a_name_the_list_spaces_so_still_reads() -> None:
         ("GNU  General Public License v2.0 or later", "GPL-2.0-or-later", None),
         ("The  MIT  License", "MIT", "prose_form"),
         ("MIT  License WITH Classpath-exception-2.0", None, "listed_name"),
-        ("MIT \n License", "MIT", "listed_name"),
+        ("MIT \t License", "MIT", "listed_name"),
         ("Eclipse  Public License, Version 2.0", "EPL-2.0", "prose_form"),
     ],
 )

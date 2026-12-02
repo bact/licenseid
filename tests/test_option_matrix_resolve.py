@@ -17,7 +17,7 @@ from pathlib import Path
 
 import pytest
 from click.testing import CliRunner
-from conftest import GivenWarnings
+from conftest import GivenWarnings, said_by_default
 from db_asserts import (  # noqa: F401  # pylint: disable=unused-import
     UPDATE_ACTION,
     safe_home,
@@ -91,6 +91,14 @@ def _auto_with_a_bundle(
     return "packaged", "", f"WARNING: {refused[0]}{fallback}"
 
 
+def _again(source: Source) -> Callable[[], None]:
+    def call() -> None:
+        with contextlib.suppress(DatabaseNotReadyError):
+            resolve("MIT", source=source)
+
+    return call
+
+
 @pytest.mark.parametrize("bundle", BUNDLES)
 @pytest.mark.parametrize("state", STATES)
 @pytest.mark.parametrize("source", RESOLVE_SOURCES)
@@ -119,10 +127,13 @@ def test_resolve_matrix(
     err = given.lines()
     assert re.fullmatch(said, err), err
     # Every warning, an opened database's and the bundle's included, is given
-    # once per process (and never printed: test_library_warnings).
-    with contextlib.suppress(DatabaseNotReadyError):
-        resolve("MIT", source=source)
-    assert given.lines() == ""
+    # once per process (and never printed: test_library_warnings); at every
+    # call to a filter that says "always", as the fixture's does. The bundle
+    # is loaded once per process, and its own warning comes with the load.
+    assert said_by_default(_again(source)) == []
+    _again(source)()
+    kept = [line for line in err.splitlines(True) if "spdx-bundle" not in line[:20]]
+    assert given.lines() == "".join(kept)
 
 
 #: How a database is given to resolve(db=...).

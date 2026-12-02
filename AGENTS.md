@@ -301,10 +301,21 @@ and `--json`) against these rules and checks the default output against the
   `always`); other warnings are left to Python. Only the CLI's own warnings
   (`N days old`) call `console.warn` directly. Exception: the progress of
   `update` and `clear-cache` (`console.status`) comes from the library.
+- `warning.once()` is once per process only to a caller whose warnings
+  filter does not ask for every warning: under the action `always` (`all`
+  from Python 3.14) each call gives it. So a result kept between calls (a
+  database opened, a list chosen, a detector) keeps the warnings of its
+  making (`with warning.kept() as said, warning.once():`) and gives them at
+  each later call (`warning.again(said)`), as `listsource` and
+  `keptdetector` do: a cache that opens nothing must not lose a warning. A
+  warning a filter raised or ignored was not given.
 - Tests: a library call's warning is asserted with the `given` fixture or
   `pytest.warns`; a step of `update` called alone uses the `printed`
-  fixture. An unrecorded `LicenseIdWarning` is a test error
-  (`filterwarnings` in `pyproject.toml`).
+  fixture. Both record under `always`, so they see a `once()` warning at
+  every call: a test of "once per process" asks
+  `conftest.said_by_default(call)`, one call a block (in one block Python's
+  own registry hides a repeat from the same line). An unrecorded
+  `LicenseIdWarning` is a test error (`filterwarnings` in `pyproject.toml`).
 
 ## Reading input
 
@@ -324,6 +335,14 @@ and `--json`) against these rules and checks the default output against the
   `_synthetic_candidate`: a candidate only for a valid expression or
   `LicenseRef-*` with at least one recognised ID. `is_*()` and `is-*` answer
   from `LicenseDetector._resolve_record`; never look a record up on the side.
+- A declared value is one line: `resolve()` refuses a line break inside
+  it (`resolver._line_break`, `exprtokens.LINE_BREAKS`; reason `line break:
+  U+000A`; breaks at the ends are trimmed, the two-line title of a licence
+  text is read). White space is Unicode's `White_Space`
+  (`exprtokens.WHITE_SPACE`). The rule is `resolve()`'s alone
+  (`resolve_with(one_line=True)`): an input of `detect()` is a text whose
+  lines are its layout. A rule added to a reader of `resolve()` is measured
+  on `detect()` too, base against branch, before it is kept.
 - A whole input (argument, `--text`, stdin, file, `detect(text=...)`) is
   read by `resolve()` first (`resolvefirst.as_resolved`): its expression,
   compound too, is the answer. The rest goes through the tiers. One under

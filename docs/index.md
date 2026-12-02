@@ -1,0 +1,33 @@
+---
+SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
+SPDX-FileType: DOCUMENTATION
+SPDX-License-Identifier: Apache-2.0
+---
+
+# LicenseID
+
+A portable SPDX licence identification tool with a command line interface
+and a Python API. No database daemon or server needed.
+
+It finds the licence in a file, a licence text or a source file's
+`SPDX-License-Identifier` tag, and reads a declared value (a `license` field,
+a trove classifier) as an SPDX expression, or refuses: it never guesses.
+
+```bash
+pipx install licenseid
+licenseid update
+licenseid resolve "GPLv2 or later"
+```
+
+## Where to go
+
+- [Installation](installation.md) and the [command line](cli.md).
+- [Output](output.md): the text record, JSON and error lines.
+- [Python API](python-api.md).
+- [What `resolve()` reads](resolve-values.md) and
+  [its result](resolve.md).
+- [How it works](how-it-works.md).
+- [Development](development.md).
+
+The source is on [GitHub](https://github.com/bact/licenseid) and the package
+on [PyPI](https://pypi.org/project/licenseid/).

@@ -332,8 +332,8 @@ def test_detect_answers_no_near_neighbour(
 
 @pytest.mark.parametrize(
     "value",
-    ["New  BSD", "New\tBSD", "New\nBSD", "New\u00a0BSD"],
-    ids=["two-spaces", "tab", "line-break", "no-break"],
+    ["New  BSD", "New\tBSD", "New\u00a0BSD"],
+    ids=["two-spaces", "tab", "no-break"],
 )
 def test_a_run_of_white_space_in_an_alias_is_one_space(
     corpus_db: LicenseDatabase, value: str

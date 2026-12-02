@@ -378,19 +378,19 @@ PINS: dict[str, dict[str, Any]] = {
         "steps": [],
         "operands": [("MIT\xa0/\xa0ISC", (0, 9), None, "not an SPDX operator: /")],
     },
-    "MIT\n/\nISC": {
+    "MIT\n/\nISC": {  # 0.10.1: a line break inside is refused first
         "expression": None,
         "category": "unresolved",
-        "reason": "not an SPDX operator: /",
+        "reason": "line break: U+000A",
         "steps": [],
-        "operands": [("MIT\n/\nISC", (0, 9), None, "not an SPDX operator: /")],
+        "operands": [],
     },
-    "MIT /\nISC": {
+    "MIT /\nISC": {  # 0.10.1: a line break inside is refused first
         "expression": None,
         "category": "unresolved",
-        "reason": "not an SPDX operator: /",
+        "reason": "line break: U+000A",
         "steps": [],
-        "operands": [("MIT /\nISC", (0, 9), None, "not an SPDX operator: /")],
+        "operands": [],
     },
     "MIT/ ISC/": {
         "expression": None,

@@ -81,6 +81,10 @@ test = [
     "pytest-xdist>=3.8.0",
     "trove-classifiers>=2026.9.21.13",
 ]
+docs = [
+    "mkdocs>=1.6.1",
+    "mkdocs-material>=9.7.7",
+]
 typecheck = [
     "hatchling>=1.33.0",
     "mypy>=2.3.1",
@@ -90,6 +94,7 @@ dev = [
     { include-group = "lint" },
     { include-group = "test" },
     { include-group = "typecheck" },
+    { include-group = "docs" },
 ]
 
 [tool.coverage.paths]

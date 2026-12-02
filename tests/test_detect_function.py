@@ -15,7 +15,7 @@ from typing import Any
 from unittest import mock
 
 import pytest
-from conftest import GivenWarnings, posix_only
+from conftest import GivenWarnings, posix_only, said_by_default
 from db_asserts import safe_home  # noqa: F401  # pylint: disable=unused-import
 from db_variants import make_ready_file_db, writer
 from matcher_db import Lic, seeded_db
@@ -260,24 +260,42 @@ def test_a_failed_build_is_never_kept(
     assert len(built.made) == 1
 
 
+def _detect_mit() -> None:
+    licenseid.detect(license_id="MIT")
+
+
 def test_a_newer_database_warns_once(
-    built: _Built,
-    file_db: Callable[[str], Path],
-    given: GivenWarnings,
+    built: _Built, file_db: Callable[[str], Path]
 ) -> None:
     """``build vN newer`` is said once per process, as ``resolve()`` says it,
     also when the file changes and a detector is built again."""
     path = file_db("a.db")
     with writer(path) as conn:
         conn.execute("UPDATE db_metadata SET value = '99' WHERE key = 'build_version'")
-    given.take()
-    licenseid.detect(license_id="MIT")
-    licenseid.detect(license_id="MIT")
+    said = [said_by_default(_detect_mit), said_by_default(_detect_mit)]
     with writer(path) as conn:
         conn.execute("INSERT OR REPLACE INTO db_metadata VALUES ('k', 'v')")
-    licenseid.detect(license_id="MIT")
+    said.append(said_by_default(_detect_mit))
     assert len(built.made) == 2
-    assert given.lines() == NEWER_BUILD_WARNING
+    assert [f"WARNING: {text}\n" for text in said[0]] == [NEWER_BUILD_WARNING]
+    assert said[1:] == [[], []]
+
+
+def test_a_newer_database_warns_at_every_call_under_always(
+    built: _Built,
+    file_db: Callable[[str], Path],
+    given: GivenWarnings,
+) -> None:
+    """A caller whose filter asks for every warning gets it from the kept
+    detector too, which opens nothing."""
+    path = file_db("a.db")
+    with writer(path) as conn:
+        conn.execute("UPDATE db_metadata SET value = '99' WHERE key = 'build_version'")
+    given.take()
+    for _ in range(3):
+        _detect_mit()
+    assert len(built.made) == 1
+    assert given.lines() == NEWER_BUILD_WARNING * 3
 
 
 @pytest.mark.parametrize(

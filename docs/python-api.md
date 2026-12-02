@@ -422,4 +422,16 @@ with warnings.catch_warnings(record=True) as given:
 warnings.simplefilter("ignore", LicenseIdWarning)  # or "error" to raise
 ```
 
+What `detect()` and `resolve()` say about the database they open (`build vN
+newer`) and `resolve()`'s fallback to the shipped list are given once per
+process, not once per call: a loop over many values warns once. Your
+warnings filter is the switch. Under the action `always`
+(`warnings.simplefilter("always", LicenseIdWarning)`, as above) every call
+that reads that database gives the warning, also a call that opens nothing
+because the database was kept; so a call with no warning had none to give.
+Under any other filter a warning is given once, by the first call that is
+not told to ignore it. A warning about one input (`variant not stated`,
+Latin-1) comes with each call. The shipped list's own
+`spdx-bundle.json.gz: invalid` comes once, when the list is loaded.
+
 The command line prints each one as a `WARNING:` line on standard error.

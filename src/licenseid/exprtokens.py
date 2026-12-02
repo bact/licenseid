@@ -53,6 +53,13 @@ WHITE_SPACE: Final = (
 )
 
 
+#: The line breaks among them (the hard breaks of Unicode's line breaking,
+#: UAX #14: LF, VT, FF, CR, NEL, LINE SEPARATOR, PARAGRAPH SEPARATOR). A
+#: declared value is one line: ``resolve()`` leaves one off at an end, as
+#: any white space, and refuses one inside (``resolver._refusal``).
+LINE_BREAKS: Final = "\n\x0b\x0c\r\x85\u2028\u2029"
+
+
 def is_white_space(char: str) -> bool:
     """Whether *char* is white space (:data:`WHITE_SPACE`)."""
     return char in WHITE_SPACE

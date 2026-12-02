@@ -13,6 +13,7 @@ import inspect
 import json
 import os
 import re
+import sys
 import time
 import warnings
 from collections.abc import Callable, Generator
@@ -22,7 +23,7 @@ from unittest import mock
 import pytest
 import requests
 from click.testing import CliRunner
-from conftest import fake_requests_get, invoke_match
+from conftest import GivenWarnings, fake_requests_get, invoke_match, said_by_default
 from db_asserts import safe_home  # noqa: F401  # pylint: disable=unused-import
 from db_variants import make_ready_file_db, writer
 from matcher_db import seeded_db
@@ -300,10 +301,10 @@ def test_the_packaged_list_fallback_is_a_warning_once(
             f"using packaged data v{VERSION}",
         )
     ]
-    with warnings.catch_warnings(record=True) as again:
-        warnings.simplefilter("always")
+    assert said_by_default(lambda: licenseid.resolve("MIT")) == []  # once
+    with pytest.warns(LicenseIdWarning) as again:  # a filter that says always
         licenseid.resolve("MIT")
-    assert parts_of(again) == []  # once per process, as before
+    assert parts_of(again.list) == parts_of(given.list)
     assert capsys.readouterr() == ("", "")
 
 
@@ -342,16 +343,33 @@ def _give_twice() -> None:
         warning.warn("input", "variant not stated", "GPL-2.0", "using GPL-2.0-only")
 
 
-def test_once_gives_a_text_once_per_process() -> None:
-    with warnings.catch_warnings(record=True) as given:
-        warnings.simplefilter("always")
+def _give_twice_once() -> None:
+    with once():
         _give_twice()
-        with once():
-            _give_twice()  # given before, but not within once()
-            _give_twice()
-        with once():
-            _give_twice()
-    assert len(parts_of(given)) == 3
+
+
+def test_once_gives_a_text_once_per_process() -> None:
+    text = "input: variant not stated: GPL-2.0; using GPL-2.0-only"
+    assert said_by_default(_give_twice) == [text]  # Python's rule: per place
+    # Given before, but not within once().
+    assert said_by_default(_give_twice_once) == [text]
+    assert said_by_default(_give_twice_once) == []
+    assert said_by_default(_give_twice) == [text]  # outside once(): as ever
+
+
+@pytest.mark.parametrize("action", ["always", "all"])
+def test_once_gives_every_warning_to_a_filter_that_asks_for_all(action: str) -> None:
+    """The caller's filter is the switch: ``always`` (``all`` from Python
+    3.14) gets the warning at every call, given before or not."""
+    if action == "all" and sys.version_info < (3, 14):
+        pytest.skip("the action 'all' is of Python 3.14")
+    assert len(said_by_default(_give_twice_once)) == 1
+    with warnings.catch_warnings(record=True) as given:
+        warnings.simplefilter(action, LicenseIdWarning)  # type: ignore[arg-type]
+        _give_twice_once()
+        _give_twice_once()
+    assert len(parts_of(given)) == 4
+    assert said_by_default(_give_twice_once) == []
 
 
 def _newer_at_default_path() -> Path:
@@ -384,15 +402,22 @@ def _reopen() -> None:
     listsource.reset_choice()
 
 
+def _keep() -> None:
+    """Leave what was kept: the next call opens nothing."""
+
+
+@pytest.mark.parametrize("between", [_reopen, _keep])
 @pytest.mark.parametrize("path", [_by_path, _by_detect, _by_fallback])
 def test_a_raised_or_ignored_warning_is_not_counted_as_given(
     newer_db: Path,
     monkeypatch: pytest.MonkeyPatch,
     path: Callable[[Path, pytest.MonkeyPatch], Callable[[], object]],
+    between: Callable[[], None],
 ) -> None:
     """Within once(), only a warning given counts. One a filter raised
     raises again at the next call; one a filter ignored is given at the next
-    call that is not ignored, and then no more."""
+    call that is not ignored, and then no more: also by a call that opens
+    nothing, as what it reads was kept with its warnings."""
     call = path(newer_db, monkeypatch)
     with warnings.catch_warnings():
         warnings.simplefilter("error", LicenseIdWarning)
@@ -402,24 +427,42 @@ def test_a_raised_or_ignored_warning_is_not_counted_as_given(
     with warnings.catch_warnings():
         warnings.simplefilter("ignore", LicenseIdWarning)
         call()
-    with warnings.catch_warnings(record=True) as given:
-        warnings.simplefilter("always", LicenseIdWarning)
-        for _ in range(3):
-            _reopen()
-            call()
-    assert len(parts_of(given)) == 1
+    counts = []
+    for _ in range(3):
+        between()
+        counts.append(len(said_by_default(call)))
+    assert counts == [1, 0, 0]
+
+
+@pytest.mark.parametrize("path", [_by_path, _by_detect, _by_fallback])
+def test_a_filter_that_says_always_gets_the_warning_at_every_call(
+    newer_db: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    given: GivenWarnings,
+    path: Callable[[Path, pytest.MonkeyPatch], Callable[[], object]],
+) -> None:
+    """The database is opened, or the list chosen, once; the calls after it
+    read what was kept and still say what the first one said."""
+    call = path(newer_db, monkeypatch)
+    call()
+    first = given.lines()
+    assert first.count("WARNING: database: ") == 1
+    call()
+    call()
+    assert given.lines() == first * 2
+    assert said_by_default(call) == []  # given before: no more by default
 
 
 def test_an_ignore_filter_for_something_else_still_counts_as_given() -> None:
     """A filter for another line, or another category, does not apply: the
     warning is shown, so once() gives it once."""
     with warnings.catch_warnings(record=True) as given:
-        warnings.simplefilter("always")
+        warnings.simplefilter("default")
         warnings.filterwarnings("ignore", category=LicenseIdWarning, lineno=1)
         warnings.filterwarnings("ignore", category=DeprecationWarning)
-        with once():
-            _give_twice()
+        _give_twice_once()
     assert len(parts_of(given)) == 1
+    assert said_by_default(_give_twice_once) == []
 
 
 def test_resolve_with_a_path_warns_once_when_it_opens_again(newer_db: Path) -> None:
@@ -431,12 +474,10 @@ def test_resolve_with_a_path_warns_once_when_it_opens_again(newer_db: Path) -> N
     opened = listsource._paths[str(newer_db)][1]
     with writer(newer_db) as conn:
         conn.execute("INSERT OR REPLACE INTO db_metadata VALUES ('k', 'v')")
-    with warnings.catch_warnings(record=True) as again:
-        warnings.simplefilter("always")
-        assert licenseid.resolve("MIT", db=str(newer_db))["expression"] == "MIT"
+    again = said_by_default(lambda: licenseid.resolve("MIT", db=str(newer_db)))
     # pylint: disable-next=protected-access
     assert listsource._paths[str(newer_db)][1] is not opened  # opened again
-    assert (parts_of(first.list), parts_of(again)) == ([NEWER], [])
+    assert (parts_of(first.list), again) == ([NEWER], [])
 
 
 def test_a_warning_behind_a_cached_property_names_the_caller(

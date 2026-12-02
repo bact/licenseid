@@ -9,7 +9,7 @@ list choice, before it is kept per file stamp)."""
 # pylint: disable=missing-function-docstring
 
 import pytest
-from conftest import GivenWarnings
+from conftest import GivenWarnings, said_by_default
 from db_asserts import safe_home  # noqa: F401  # pylint: disable=unused-import
 from release_fakes import release_bundle, ship
 from resolve_states import (
@@ -62,6 +62,7 @@ def test_auto_reads_and_says(
     given: GivenWarnings,
     case: tuple[str, str, str, str],
 ) -> None:
+    # Each of the three calls says it: the fixture's filter is "always".
     state, bundle, source, warning = case
     ship(monkeypatch, release_bundle(bundle))
     build(state, monkeypatch)
@@ -73,19 +74,23 @@ def test_auto_reads_and_says(
     if state == NO_HOME:
         assert err == ""
     else:
-        assert _warnings(err, str(get_default_db_path())) == warning
+        assert _warnings(err, str(get_default_db_path())) == warning * 3
+    assert said_by_default(lambda: resolve("MIT")) == []  # by default: once
 
 
-def test_auto_reads_a_directory_and_says_once(
+def test_auto_reads_a_directory_and_says(
     monkeypatch: pytest.MonkeyPatch, given: GivenWarnings
 ) -> None:
+    """A choice that is not kept (``unreadable``) is made, and said, by each
+    call to a filter that says ``always``; by default once per process."""
     ship(monkeypatch, release_bundle(NEWER))
     build(UNREADABLE, monkeypatch)
     for _ in range(3):
         assert resolve("MIT")["lists"][0]["source"] == "packaged"
     err = given.lines()
-    assert err.count("WARNING: database: unreadable: ") == 1
+    assert err.count("WARNING: database: unreadable: ") == 3
     assert err.endswith(f"; using packaged data v{NEWER}\n")
+    assert said_by_default(lambda: resolve("MIT")) == []
 
 
 @pytest.mark.parametrize(
@@ -119,7 +124,9 @@ def test_source_database_reads_a_usable_one(
     build(state, monkeypatch)
     for _ in range(3):
         assert resolve("MIT", source="database")["lists"][0]["source"] == "database"
-    assert given.lines() == (NEWER_BUILD_WARNING if state == NEWER_BUILD else "")
+    said = NEWER_BUILD_WARNING * 3  # each call: the filter is "always"
+    assert given.lines() == (said if state == NEWER_BUILD else "")
+    assert said_by_default(lambda: resolve("MIT", source="database")) == []
 
 
 @pytest.mark.parametrize(
