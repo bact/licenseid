@@ -29,9 +29,14 @@ and this project adheres to
   file holds more than one text, read `texts` ([#257])
 - **Behaviour change:** a file that holds more than its first licence text
   (the MIT text, then a second grant) answers that text, unless it names
-  another licence: its `score` is at least the fit of the part that holds
-  it; `similarity` stays as measured on the whole file. Migration: none; a
-  rule that read `texts` beside a low score still holds ([#282])
+  another licence (a notice, or a licence field such as `License: Apache
+  2.0`): its `score` is at least the fit of the part that holds it, so a
+  `score` of 1.0 can stand beside a low `similarity`, which stays as
+  measured on the whole file, and `detect` on such a file exits 0, not 1.
+  With `coverage` capped, only `similarity` and `texts` tell a text inside
+  a long file from a verbatim one. Migration: a rule that takes `score`
+  for closeness reads `similarity` or `exact` instead; one that read
+  `texts` beside a low score still holds ([#282])
 - **Behaviour change:** the `trust` of a compound in `resolve()` is the weakest
   of its operands', not its category's: `Apache2 AND
   GPL-2.0-with-classpath-exception` is `resolver_rule`, was `list_data`. Only

@@ -69,8 +69,11 @@ A file of the texts of several licences whose first text is not the top
 result's returns `[]` ([output.md](output.md), `TEXTS`). A file that holds
 more than its first text (a project's text, then a second grant or bundled
 texts) answers that text, where it is the top result and the file names no
-other licence, with a `score` of 0.95 or more and a low `similarity`, which
-is measured on the whole file: `texts` says the text is whole.
+other licence (in a notice or a licence field such as `License: Apache
+2.0`), with a `score` of 0.95 or more and a low `similarity`, which
+is measured on the whole file: `texts` says the text is whole. A `score`
+of 1 with a `coverage` of 1 is then no verbatim file: read `similarity`
+or `exact`.
 
 A licence file that holds only an SPDX tag is read as the tag: one result,
 its `method` `"tag"`, the expression as declared. Take such a result as the
