@@ -52,7 +52,6 @@ class LicenseInsertRecord(NamedTuple):
 
     license_id: str
     name: str
-    xml_template: str | None  # always None; the column stays in the schema
     is_spdx: bool
     is_osi_approved: bool
     is_fsf_libre: bool
@@ -193,7 +192,6 @@ def _metadata_only_record(
     return LicenseInsertRecord(
         license_id=lic["licenseId"],
         name=dep_name,
-        xml_template=None,
         is_spdx=True,
         is_osi_approved=lic.get("isOsiApproved", False),
         is_fsf_libre=lic.get("isFsfLibre", False),
@@ -259,7 +257,6 @@ def _prepare_license_record(
     license_record = LicenseInsertRecord(
         license_id=license_id,
         name=name,
-        xml_template=None,
         is_spdx=True,
         is_osi_approved=is_osi,
         is_fsf_libre=is_fsf,

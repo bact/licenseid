@@ -54,7 +54,9 @@ NORMALIZATION_VERSION = "2"
 # gram counts of the cores and no check of the whole corpus.
 # Version 10: the texts are in a plain table, ``license_texts``; the FTS5
 # table ``license_index``, whose trigram index nothing read, is gone.
-BUILD_VERSION = "10"
+# Version 11: ``licenses`` loses ``xml_template``, ``legacy_template`` and
+# ``ignorable_metadata``, which no build filled and nothing read.
+BUILD_VERSION = "11"
 
 # The flags of a licence: BOOLEAN columns, which SQLite stores as integers.
 LICENSE_FLAGS = (
@@ -71,9 +73,6 @@ TABLES: Mapping[str, tuple[str, ...]] = {
     "licenses": (
         "license_id",
         "name",
-        "xml_template",
-        "legacy_template",
-        "ignorable_metadata",
         *LICENSE_FLAGS,
         "superseded_by",
         "pop_score",
@@ -251,9 +250,6 @@ def _create_objects(conn: sqlite3.Connection) -> None:
         CREATE TABLE IF NOT EXISTS licenses (
             license_id TEXT PRIMARY KEY,
             name TEXT,
-            xml_template TEXT,
-            legacy_template TEXT,
-            ignorable_metadata TEXT,
             is_spdx BOOLEAN,
             is_osi_approved BOOLEAN,
             is_fsf_libre BOOLEAN,

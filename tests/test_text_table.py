@@ -46,7 +46,7 @@ RAW = synthetic_bundle(
     (lic_entry("MIT", "MIT License"), lic_entry("ISC", "ISC License")),
     {"MIT": "Text of the MIT licence here.", "ISC": "Text of the ISC licence."},
 )
-OUTDATED_7 = f"ERROR: database: build v7 outdated: current v10{UPDATE_ACTION}\n"
+OUTDATED_7 = f"ERROR: database: build v7 outdated: current v11{UPDATE_ACTION}\n"
 
 
 @pytest.fixture(name="fresh", scope="module")

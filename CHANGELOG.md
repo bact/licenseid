@@ -60,6 +60,10 @@ and this project adheres to
   `resolve()` give a database warning (`build vN newer`, the fallback to the
   packaged list) at every call, not once per process; other filters are
   unchanged. Migration: none, or use the `default` filter ([#287])
+- **Behaviour change:** database build 11 drops three columns of `licenses`
+  that no build filled (`xml_template`, `legacy_template`, `ignorable_metadata`)
+  and `get_license_details()` no longer names them. Migration: run `licenseid
+  update` once; an older database is `build v10 outdated` until then
 
 ### Fixed
 

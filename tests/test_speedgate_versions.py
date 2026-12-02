@@ -19,7 +19,7 @@ from benchmarks.speedgate.runner import Side
 
 # pylint: disable=missing-function-docstring
 
-OUTDATED = f"ERROR: database: build v7 outdated: current v10{UPDATE_ACTION}\n"
+OUTDATED = f"ERROR: database: build v7 outdated: current v11{UPDATE_ACTION}\n"
 STATE = {"sha256": "a", "mtime_ns": 1, "beside": ["licenses.db"]}
 
 
