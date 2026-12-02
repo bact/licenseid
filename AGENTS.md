@@ -132,7 +132,11 @@ in another module.
   or field), `resolvereason` (refusal no reader explained), `resolverinfo`
   (resolver, parser and list blocks; a detection's `lists`), `exprcanon`,
   `exprtokens`, `exprflags` (OSI, FSF, List flags; `judged_id`).
-- Lists: `listlookup` (a Protocol; `fold_case`), `listindex` (the shipped
+- Lists: `listlookup` (a Protocol; `fold_case`; `ids_named`: the names in
+  use, then those of the deprecated IDs, which `resolve()` reads as the ID;
+  `NamesInUse`, the list without them, through which `detect()` resolves:
+  `ruleread.detect_read`, never `resolve_with` in a detect path),
+  `listindex` (the shipped
   bundle in memory), `listsource` (database or packaged), `listrules`
   (entries kept, deprecated targets).
 - Data: `database`, `dbconnection`, `dbhandle` (the type `resolve(db=...)`

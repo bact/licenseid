@@ -211,18 +211,20 @@ WEAKER = [
     ],
     ids=lambda v: v[:20],
 )
-def test_a_deprecated_id_is_reached_as_a_separator_spelling_is(
+def test_the_list_name_of_a_deprecated_id_is_read_before_the_prose_rule(
     corpus_db: LicenseDatabase, value: str, expression: str
 ) -> None:
-    """The loose key names the right licence; the deprecation policy
-    keeps it as written, with no successor (`deprecated_ambiguous`)."""
+    """Each is the List name of its deprecated ID, read as a listed name
+    (was the prose rule's loose key, 0.10.0: roadmap item 80, finding 6);
+    the deprecation policy keeps the ID as written, with no successor
+    (`deprecated_ambiguous`)."""
     got = resolve(value, corpus_db)
     assert (got["expression"], got["category"], got["trust"]) == (
         expression,
         "deprecated_ambiguous",
         "list_data",
     )
-    assert kinds(got)[0] == "prose_form"
+    assert kinds(got) == ["listed_name"]
 
 
 def test_two_readings_of_a_version_form_must_agree() -> None:

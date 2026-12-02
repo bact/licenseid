@@ -548,10 +548,10 @@ class LicenseDatabase(DatabaseHandle):
         its URL (see dbcache.TableCache.ids_by_url)."""
         return self._tables.ids_by_url(key)
 
-    def get_active_ids_by_name(self) -> dict[str, list[str]]:
-        """The licence IDs in use by case-folded name (see
-        dbcache.TableCache.active_ids_by_name)."""
-        return self._tables.active_ids_by_name()
+    def get_ids_by_name(self, *, deprecated: bool = False) -> dict[str, list[str]]:
+        """The licence IDs in use, or the *deprecated* ones, by case-folded
+        name (see dbcache.TableCache.ids_by_name)."""
+        return self._tables.ids_by_name(deprecated)
 
     def get_deprecated_mappings(self) -> dict[str, str]:
         """The deprecated IDs that have a successor, each with it: the licences

@@ -199,7 +199,7 @@ def test_the_whole_tables_are_the_databases(index: ListIndex, db: ListLookup) ->
         "Clash-1.0": "Clash-exception",
         "Old-exception": "Classpath-exception-2.0",
     }
-    assert index.get_active_ids_by_name() == db.get_active_ids_by_name()
+    assert index.get_ids_by_name() == db.get_ids_by_name()
     keyed = {
         key: [(row["license_id"], row["is_deprecated"]) for row in rows]
         for key, rows in db.get_names_by_key(version_key).items()
@@ -215,7 +215,7 @@ def test_an_id_with_no_text_is_not_kept(index: ListIndex) -> None:
     """Not kept, unless deprecated (listrules.kept); not in the names in use
     either."""
     assert index.get_license_details("NoText-1.0") is None
-    assert "no text license" not in index.get_active_ids_by_name()
+    assert "no text license" not in index.get_ids_by_name()
     assert index.get_license_details("Gone-1.0") == {
         "license_id": "Gone-1.0",
         "is_deprecated": True,

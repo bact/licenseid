@@ -301,7 +301,7 @@ def test_a_negation_takes_back_the_phrase_after_it(before: str, negated: bool) -
 def test_a_name_is_looked_up_without_a_pass_over_every_row(
     db: LicenseDatabase,
 ) -> None:
-    db.get_active_ids_by_name()  # built once
+    db.get_ids_by_name()  # built once
     with mock.patch.object(
         LicenseDatabase, "get_all_names_and_ids", autospec=True
     ) as scan:
@@ -310,17 +310,25 @@ def test_a_name_is_looked_up_without_a_pass_over_every_row(
     scan.assert_not_called()
 
 
-def test_a_name_held_by_a_deprecated_row_only_is_no_listed_name() -> None:
+def test_a_name_held_by_a_deprecated_row_only_is_read_as_its_id() -> None:
+    """Was refused (0.10.0): the List name of a deprecated ID is read as the
+    ID is (roadmap item 80, finding 6). The names in use hold no such row."""
     rows = (
         Lic("SMLNJ", "Standard ML of New Jersey License"),
         Lic("Old-1.0", "Old License", is_deprecated=True),
     )
     for path in seeded_db("test_resolver_shapes_names", rows):
         db = LicenseDatabase(path, create=False)
-        assert db.get_active_ids_by_name() == {
-            "standard ml of new jersey license": ["SMLNJ"]
-        }
-        assert resolve("Old License", db)["category"] == "unresolved"
+        assert db.get_ids_by_name() == {"standard ml of new jersey license": ["SMLNJ"]}
+        assert db.get_ids_by_name(deprecated=True) == {"old license": ["Old-1.0"]}
+        named, written = resolve("Old License", db), resolve("Old-1.0", db)
+        assert [s["kind"] for s in named["steps"]] == ["listed_name"]
+        assert (named["expression"], named["category"]) == (
+            "Old-1.0",
+            "deprecated_ambiguous",
+        )
+        for key in ("expression", "category", "trust", "candidates"):
+            assert named[key] == written[key], key
 
 
 def test_the_docs_list_every_category_in_order_with_its_trust_and_exact() -> None:

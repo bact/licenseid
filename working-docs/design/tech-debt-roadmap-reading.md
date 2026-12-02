@@ -586,43 +586,57 @@ reproducer on the current release first:
   `N days old` keeps `run 'licenseid update'`: the packaged List is no
   newer. Pitloom can drop its own line that names `--source packaged`.
 - 6: a deprecated ID's List name is read as that ID is read: same category
-  and candidates. **Not built, 2026-12-02: it needs a decision first.**
+  and candidates. **Built 2026-12-02** (`listlookup.ids_named`: the names
+  in use first, then `get_ids_by_name(deprecated=True)`, which replaces
+  `get_active_ids_by_name`; `tests/test_deprecated_names.py`).
   Counted on the packaged List 3.29.0: 32 deprecated licence IDs; 13 share
-  their name with an ID in use, which wins already (`GNU General Public
-  License v2.0 only` is `GPL-2.0-only`); 5 are read already, by the prose
-  rule or as a loose ID (`Net-SNMP License`, `Nunit License`, `BSD 2-Clause
-  FreeBSD License`, `BSD 2-Clause NetBSD License`, `eCos license version
-  2.0`); 14 are refused, Pitloom's 14. A trial read them in
-  `listlookup.ids_named` (the IDs in use first, then the deprecated ones;
-  a new lookup `get_deprecated_ids_by_name`), and all 14 got their ID's
-  category and candidates. What stopped it:
+  their name with an ID in use, which wins (`GNU General Public License v2.0
+  only` is `GPL-2.0-only`); 5 were read by the prose rule and are now
+  `listed_name` (`Net-SNMP License`, `Nunit License`, `BSD 2-Clause FreeBSD
+  License`, `BSD 2-Clause NetBSD License`, `eCos license version 2.0`); 14
+  were refused and are read, Pitloom's 14 (`UNREAD_LISTED_NAMES`, which it
+  can drop). A first trial stopped on three things:
   - `detect()` reads a whole input through `resolve()` first, so `detect("GNU
     Affero General Public License v3.0")` answered the deprecated `AGPL-3.0`
     (method `name`, exact), where it answers `AGPL-3.0-only` with `variant
-    not stated` today. That breaks the rule that a name match never answers
-    a deprecated ID under `auto` (`tests/test_shorttext_evidence.py`,
-    `test_variant.py`, `test_variant_names.py`, `test_public_result.py` pin
-    it; 4 golden rows move). To keep `detect()` as it is, the guard belongs
-    in `detector.py`, which another branch holds (PR 282).
+    not stated`. That breaks the rule that a name match never answers a
+    deprecated ID under `auto`.
   - The head of a name in use became a deprecated name: `GNU Affero General
-    Public License v3.0 or later` read as `AGPL-3.0+`. The trial fixed it in
-    `resolveleaf._single` (a whole List name is read before a head and its
-    grant) and in `_grant` (the `-or-later` ID where the List has it); two
-    more reader rules.
-  - 12 tests pin the refusal or the prose reading on purpose
-    (`test_resolver_packaged`, `test_resolver_shapes`, `test_resolver_prose`).
+    Public License v3.0 or later` read as `AGPL-3.0+`. Two reader rules
+    (`resolveleaf`): a whole List name is read before a head and its grant
+    (`_before_grant_words`, asked only of a value with a grant, so an ID
+    alone reads no name), and `_grant` gives the `-or-later` ID where the
+    List has it.
+  - 12 tests pinned the refusal or the prose reading on purpose
+    (`test_resolver_packaged`, `test_resolver_shapes`, `test_resolver_prose`):
+    flipped, each with its reason.
 
   Decided by the maintainer, 2026-12-02: `detect()` keeps its guess
-  (`AGPL-3.0-only`, `variant not stated`); only `resolve()` reads the 14
-  names as their IDs. So the two differ for these names, on purpose, and
-  `docs/resolve.md` ("How `detect()` uses `resolve()`") must say so. To be
-  built after PR 282, as a PR of its own: a guard where `detector.py`
-  answers from `resolve()` (a resolution reached by a deprecated name is no
-  answer; the input goes on to the tiers). Not taken: reading the names
-  only inside `resolve()` through a context variable, which would spare
-  `detector.py` and hide the difference.
-  The trial patch is kept outside the repository (hand-over notes of the
-  session, `item-80-finding-6.patch`). Pitloom keeps its 14 names.
+  (`AGPL-3.0-only`, `variant not stated`); only `resolve()` reads the names
+  as their IDs. The two differ for these names, on purpose, and
+  `docs/resolve.md` ("How `detect()` uses `resolve()`") says so. Built as
+  one reader, not as the test on a resolution first planned: every detect
+  path (the detector, a tag's operator chain, the EXACT of a field) resolves
+  through `ruleread.detect_read`, on `listlookup.NamesInUse`, the list
+  without those names, so each input is read as on 0.10.0. A test on the
+  resolution missed two things: a refusal whose reason moved (`operand of
+  several words`, in a warning) and the 5 names, which would have lost
+  their prose reading. Not taken: a context variable set inside
+  `resolve()`, which would hide the difference.
+  Measured base against branch: of 688 distinct values (the PyPI sample,
+  the parity corpus, the generated compounds, the changes files) no
+  `resolve()` answer and no `detect()` result moves. An independent review
+  compared 267,683 `detect()` calls on the real List (the 32 names and IDs
+  in 60 forms through 35 channels, every name in use in 17 forms): no
+  difference; of 227,961 `resolve()` values only those holding a deprecated
+  name move (802 newly read, 518 refused with another reason, 128 with
+  `listed_name` for `prose_form`).
+  Open, for a decision: the EXACT of a `license` field that is a List name
+  with an end mark is not one rule, on 0.10.0 as here (`"wxWindows Library
+  License."` and `"MIT License."` exact, `"Nunit License."` and `"GNU
+  General Public License v2.0 only."` not); and a field or tag with a grant
+  beside such a name (`GNU Free Documentation License v1.3+`) has no
+  answer, where the ID form has one.
 - 7: no new key. A short table in `docs/resolve.md` says what to do with
   each `trust` value (record, record with a note, do not record).
   **Documented 2026-11-28 and 2026-12-02** (`docs/resolve.md`, after the

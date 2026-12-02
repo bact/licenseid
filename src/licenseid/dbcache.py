@@ -106,7 +106,8 @@ class TableCache:
         self._license_ids: dict[str, str] | None = None
         self._index_rows: dict[str, int] | None = None
         self._names_and_ids: list[LicenseNameId] | None = None
-        self._active_by_name: dict[str, list[str]] | None = None
+        # The IDs in use, then the deprecated ones, by case-folded name.
+        self._by_name: tuple[dict[str, list[str]], dict[str, list[str]]] | None = None
         self._deprecated: dict[str, str] | None = None
         self._keyed = _Keyed()  # replaced, never emptied, by clear()
 
@@ -114,7 +115,7 @@ class TableCache:
         """Forget every read, after the tables were rewritten."""
         self._generation += 1
         self._license_ids = self._index_rows = None
-        self._names_and_ids = self._active_by_name = None
+        self._names_and_ids = self._by_name = None
         self._deprecated = None
         self._keyed = _Keyed()
 
@@ -354,25 +355,22 @@ class TableCache:
             flag(is_exception, self._connections.label)
         return rows
 
-    def active_ids_by_name(self) -> dict[str, list[str]]:
-        """The IDs in use by case-folded name, built once: a lookup by name
-        costs no pass over every row."""
+    def ids_by_name(self, deprecated: bool = False) -> dict[str, list[str]]:
+        """The IDs in use, or the *deprecated* ones, by case-folded name,
+        both built once: a lookup by name costs no pass over every row."""
         self._check_stamp()
-        generation, found = self._generation, self._active_by_name
+        generation, found = self._generation, self._by_name
         if found is None:
-            found = {}
+            found = ({}, {})
             # A hand-filled table can hold a NULL, whatever the type says.
             for record in self.names_and_ids():
                 license_id, name = record["license_id"], record["name"]
-                if (
-                    isinstance(license_id, str)
-                    and isinstance(name, str)
-                    and not record["is_deprecated"]
-                ):
-                    found.setdefault(name.casefold(), []).append(license_id)
+                if isinstance(license_id, str) and isinstance(name, str):
+                    which = found[bool(record["is_deprecated"])]
+                    which.setdefault(name.casefold(), []).append(license_id)
             if generation == self._generation:
-                self._active_by_name = found
-        return found
+                self._by_name = found
+        return found[deprecated]
 
     def deprecated(self) -> dict[str, str]:
         """Each deprecated licence and exception ID to its successor."""

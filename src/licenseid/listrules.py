@@ -45,9 +45,25 @@ def active_ids_by_name(
     licenses: Iterable[SpdxLicenseEntry],
 ) -> dict[str, list[str]]:
     """The IDs in use, by case-folded name."""
+    return _ids_by_name(licenses, deprecated=False)
+
+
+def deprecated_ids_by_name(
+    licenses: Iterable[SpdxLicenseEntry],
+) -> dict[str, list[str]]:
+    """The deprecated IDs, by case-folded name. A name here may be the name
+    of an ID in use too (``GNU General Public License v2.0 only``): the
+    reader asks for that one first (:func:`licenseid.listlookup.ids_named`)."""
+    return _ids_by_name(licenses, deprecated=True)
+
+
+def _ids_by_name(
+    licenses: Iterable[SpdxLicenseEntry], *, deprecated: bool
+) -> dict[str, list[str]]:
+    """The IDs that are *deprecated* or not, by case-folded name."""
     by_name: dict[str, list[str]] = {}
     for lic in licenses:
-        if not is_deprecated(lic):
+        if is_deprecated(lic) is deprecated:
             by_name.setdefault(lic["name"].casefold(), []).append(lic["licenseId"])
     return by_name
 
@@ -105,7 +121,7 @@ def kept_licenses(
 
     - the successors here come from :func:`active_ids` and
       :func:`active_ids_by_name` over ALL entries, kept or not;
-    - the database's ``get_active_ids_by_name`` (``dbcache``) sees only the
+    - the database's ``get_ids_by_name`` (``dbcache``) sees only the
       kept rows, so an index that answers it must build its map from the
       kept licences only. The two differ when an ID in use has no text: it
       is not kept, yet it is the successor of a deprecated rename.

@@ -246,7 +246,7 @@ def test_kept_licenses_in_list_order_with_successors() -> None:
 
 def test_the_kept_only_by_name_map_differs_from_the_successor_map() -> None:
     """O points to N although N is not kept: an index answering
-    `get_active_ids_by_name` must build its map from the kept licences."""
+    `get_ids_by_name` must build its map from the kept licences."""
     entries = [lic_entry("O", "Nm", True), lic_entry("N", "Nm")]
     got = listrules.kept_licenses(entries, lambda _: False)
     assert [(lic["licenseId"], s) for lic, s in got] == [("O", "N")]
