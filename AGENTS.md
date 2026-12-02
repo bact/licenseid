@@ -777,9 +777,10 @@ A `working-docs/` file carries these tags in its YAML front matter, with
   review of the finished diff: green tests pin the author's reading. A change
   to a signal several readers share (`ranking`, `grantsubject`): grep every
   caller, rerun the full golden.
-- Six tests fail on a clean `main` on the developer's machine (SQLite
-  3.51.0): the `wal_copy_without_wal` cases of `test_db_ready.py`. Compare
-  with `main` before blaming a change.
+- Fourteen tests fail on a clean `main` on the developer's machine (SQLite
+  3.51.0): the six `wal_copy_without_wal` cases of `test_db_ready.py` and
+  the eight of `test_update_leaves_a_newer_file_in_wal_mode_as_it_is` in
+  `test_newer_database.py`. Compare with `main` before blaming a change.
 - Give a huge parameter a short `id` (Windows caps an environment variable,
   and `PYTEST_CURRENT_TEST` holds the ID; `conftest.MAX_TEST_ID` is 300).
   Keep long single words short: Tier 1 cost grows with length.
