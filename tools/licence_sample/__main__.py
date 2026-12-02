@@ -68,6 +68,8 @@ RETRIES: Final = 3
 MAX_VALUE_LENGTH: Final = 200
 
 Package = dict[str, Any]
+#: Counters by what they count, each by the key counted.
+Counts = collections.defaultdict[str, collections.Counter[str]]
 
 
 def get(url: str) -> bytes | None:
@@ -154,11 +156,7 @@ def tally(
 ) -> dict[str, Any]:
     """The counts :func:`analyze` prints for one channel's *packages*, each
     value resolved on *db* (``resolve()``'s default list when None)."""
-    from licenseid import resolve  # pylint: disable=import-outside-toplevel
-
-    counts: dict[str, collections.Counter[str]] = collections.defaultdict(
-        collections.Counter
-    )
+    counts: Counts = collections.defaultdict(collections.Counter)
     for package in packages:
         values = [v for v in package.get("values", []) if short(v["value"])]
         if failed_reply(package):
@@ -168,26 +166,37 @@ def tally(
         if any(is_url(v["value"]) for v in values):
             counts["packages stating a URL"]["with a URL"] += 1
         for item in values:
-            value = item["value"]
             counts["fields"][item["field"]] += 1
-            if not is_url(value):
-                category = resolve(value, db)["category"]
-                counts["categories"][category] += 1
-                if category == "unresolved":
-                    counts["unresolved values"][value] += 1
-                continue
-            key = url_key(value) or ""
-            listed = table.get(key, set())
-            kind = (
-                "one licence" if len(listed) == 1 else "several" if listed else "none"
-            )
-            counts["urls"][kind] += 1
-            if not listed:
-                counts["unlisted hosts"][host_of(value)] += 1
-                counts["unlisted urls"][key] += 1
-            elif len(listed) > 1:
-                counts["shared urls"][key + " " + ",".join(sorted(listed))] += 1
+            if is_url(item["value"]):
+                _count_url(counts, item["value"], table)
+            else:
+                _count_declared(counts, item["value"], db)
     return counts
+
+
+def _count_declared(counts: Counts, value: str, db: "GivenDatabase | None") -> None:
+    """Count the category ``resolve()`` gives *value*, and *value* itself
+    when it is unresolved."""
+    from licenseid import resolve  # pylint: disable=import-outside-toplevel
+
+    category = resolve(value, db)["category"]
+    counts["categories"][category] += 1
+    if category == "unresolved":
+        counts["unresolved values"][value] += 1
+
+
+def _count_url(counts: Counts, value: str, table: dict[str, set[str]]) -> None:
+    """Count how many licences the List's pages name for the URL *value*,
+    and its key and host when they name none or several."""
+    key = url_key(value) or ""
+    listed = table.get(key, set())
+    kind = "one licence" if len(listed) == 1 else "several" if listed else "none"
+    counts["urls"][kind] += 1
+    if not listed:
+        counts["unlisted hosts"][host_of(value)] += 1
+        counts["unlisted urls"][key] += 1
+    elif len(listed) > 1:
+        counts["shared urls"][key + " " + ",".join(sorted(listed))] += 1
 
 
 def analyze(
