@@ -59,6 +59,7 @@ PLATFORM_FILES: Final[frozenset[str]] = frozenset(
         "test_gramstore_db.py",  # database files, threads
         "test_harness_golden_cli.py",
         "test_hatch_build.py",
+        "test_helper_edges.py",  # a database file written and read back
         "test_housekeeping_home.py",
         "test_library_warnings.py",
         "test_license_urls_db.py",
