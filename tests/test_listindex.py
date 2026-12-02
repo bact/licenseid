@@ -468,6 +468,35 @@ def test_threads_load_the_bundle_once(monkeypatch: pytest.MonkeyPatch) -> None:
     assert all(index is got[0] for index in got)
 
 
+def test_threads_get_the_bundle_warning_at_each_call(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """An unusable bundle: one load, and every call of every thread gives
+    its warning under ``always``."""
+    started = threading.Barrier(8)
+    fake = mock.create_autospec(_REAL_BUNDLE, return_value=b"not gzip")
+    monkeypatch.setattr(spdxdata, "packaged_bundle", fake)
+    listindex.reset_packaged_index()
+    got: list[ListIndex | None] = []
+
+    def load() -> None:
+        started.wait()
+        got.append(packaged_index())
+        got.append(packaged_index())
+
+    threads = [threading.Thread(target=load) for _ in range(8)]
+    with warnings.catch_warnings(record=True) as record:
+        warnings.simplefilter("always", LicenseIdWarning)
+        for thread in threads:
+            thread.start()
+        for thread in threads:
+            thread.join()
+    assert fake.call_count == 1
+    assert got == [None] * 16
+    assert len(record) == 16
+    assert {str(w.message).split(": ")[1] for w in record} == {"invalid"}
+
+
 _WORDS = [
     "permission",
     "is",

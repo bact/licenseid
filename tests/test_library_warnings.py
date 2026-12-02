@@ -321,7 +321,12 @@ def test_an_unusable_packaged_list_is_given_with_a_kept_choice(
         assert [(w.subject, w.condition) for w in taken] == [
             ("spdx-bundle.json.gz", "invalid")
         ]
-    assert said_by_default(lambda: licenseid.resolve("MIT")) == []  # once
+    warning.reset_once()  # as a fresh process: once, and no more
+    first = said_by_default(lambda: licenseid.resolve("MIT"))
+    assert [text.split(": ")[:2] for text in first] == [
+        ["spdx-bundle.json.gz", "invalid"]
+    ]
+    assert said_by_default(lambda: licenseid.resolve("MIT")) == []
 
 
 def test_an_unusable_packaged_list_is_a_warning(
