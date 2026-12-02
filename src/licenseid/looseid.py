@@ -35,10 +35,9 @@ from licenseid.identifiers import (
     bare_deprecated,
     disambiguate_deprecated_id,
     names_only_listed,
-    normalize_identifier,
     qualify_trailing_grant,
-    without_outer_brackets,
 )
+from licenseid.idnormalize import normalize_identifier, without_outer_brackets
 from licenseid.listlookup import ListedName, ListLookup
 from licenseid.normalize import DASHES
 from licenseid.plusoperator import PLUS_OPERATOR

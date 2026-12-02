@@ -407,16 +407,20 @@ def _expectation_flags(cell: Cell, result: Result) -> list[str]:
     if cell.exp_err is not None and not re.search(cell.exp_err, err):
         flags.append(f"stderr lacks {cell.exp_err!r}")
     if cell.top and rc == 0 and not cell.tty:
-        count = (
-            json_count(out)
-            if "json" in cell.outflags
-            else len(
-                PLAIN.findall(out) if "verbose" in cell.outflags else out.splitlines()
-            )
-        )
+        count = _result_count(cell, out)
         if count is not None and count > cell.top:
             flags.append(f"--top {cell.top} returned {count}")
     return flags
+
+
+def _result_count(cell: Cell, out: str) -> int | None:
+    """How many results *out* holds: JSON objects, verbose records or terse
+    lines, as the cell's output flags print them (None: unreadable JSON)."""
+    if "json" in cell.outflags:
+        return json_count(out)
+    if "verbose" in cell.outflags:
+        return len(PLAIN.findall(out))
+    return len(out.splitlines())
 
 
 def _leftover_flags(cell: Cell, result: Result) -> list[str]:

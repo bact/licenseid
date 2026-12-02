@@ -34,7 +34,7 @@ from licenseid.cli import cli
 from licenseid.database import LicenseDatabase
 from licenseid.detector import LicenseDetector
 from licenseid.errors import DatabaseNotReadyError, InvalidInputError
-from licenseid.identifiers import normalize_identifier
+from licenseid.idnormalize import normalize_identifier
 from licenseid.versionkey import version_key
 from licenseid.warning import LicenseIdWarning
 
