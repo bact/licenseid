@@ -39,6 +39,7 @@ from licenseid.detector import LicenseDetector
 from licenseid.errors import one_line
 from licenseid.output import echo, echo_json
 from licenseid.result import (
+    NoAnswerReason,
     detect_json,
     no_detection_json,
     no_detection_line,
@@ -51,7 +52,7 @@ from licenseid.variants import VARIANTS, output_bar
 
 def _no_answer_reason(
     candidates: list[Detection], threshold: float, texts: list[str] | None
-) -> str:
+) -> NoAnswerReason:
     """Why *candidates* gave no answer: none, where the input holds *texts*
     of several licences (``licenseid.firsttext``, or every candidate held back,
     ``licenseid.markerfloor``); none at all; none at *threshold*; or (so

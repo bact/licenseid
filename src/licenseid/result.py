@@ -21,7 +21,7 @@ by :func:`text_field`. Every other command's result is one record
 import copy
 import re
 from collections.abc import Mapping, Sequence
-from typing import Any, Final
+from typing import Any, Final, Literal, TypeAlias, get_args
 
 from licenseid.resolvertypes import ListInfo, Resolution, Step
 from licenseid.resolvesemicolon import REASON as NO_OPERATOR
@@ -119,12 +119,11 @@ def json_line(result: Detection | Resolution | Mapping[str, object]) -> str:
     return rfc8785.dumps(fields).decode("utf-8")
 
 
-NO_ANSWER_REASONS: Final = (
-    "below threshold",
-    "not exact",
-    "no match",
-    "several texts",
-)
+#: The REASON of a no-answer record of ``detect``.
+NoAnswerReason: TypeAlias = Literal[
+    "below threshold", "not exact", "no match", "several texts"
+]
+NO_ANSWER_REASONS: Final[tuple[NoAnswerReason, ...]] = get_args(NoAnswerReason)
 
 
 def detect_json(result: Detection) -> str:
@@ -155,7 +154,9 @@ def text_line(result: Detection) -> str:
     )
 
 
-def no_detection_line(reason: str, texts: Sequence[str] | None = None) -> str:
+def no_detection_line(
+    reason: NoAnswerReason, texts: Sequence[str] | None = None
+) -> str:
     """The line ``detect`` prints when nothing matches (exit 1): every field
     of :func:`text_line` empty but ``REASON``, one of
     :data:`NO_ANSWER_REASONS`, and ``TEXTS``, the List texts the input holds
@@ -174,7 +175,9 @@ def no_detection_line(reason: str, texts: Sequence[str] | None = None) -> str:
     )
 
 
-def no_detection_json(reason: str, texts: Sequence[str] | None = None) -> str:
+def no_detection_json(
+    reason: NoAnswerReason, texts: Sequence[str] | None = None
+) -> str:
     """The object ``detect --json`` prints when nothing matches: every key of
     a :class:`licenseid.types.Detection`, each ``null``, ``lists`` too (no
     answer rests on a list), but ``texts`` (the List texts the input holds,

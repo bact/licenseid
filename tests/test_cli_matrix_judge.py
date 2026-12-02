@@ -22,7 +22,7 @@ import pytest
 from cli_matrix_env import make_cell, make_result
 from conftest import public_match
 
-from licenseid.result import json_line, text_line
+from licenseid.result import NO_ANSWER_REASONS, json_line, text_line
 from tools.cli_matrix import judge as judge_mod
 from tools.cli_matrix.model import Cell
 
@@ -672,3 +672,8 @@ def test_a_record_of_no_answer_may_name_texts(
     record of no answer; every other field stays empty."""
     cell = make_cell(outflags=frozenset({flag}))
     assert judge_mod.is_no_answer(cell, out) is expected
+
+
+def test_the_judge_knows_each_reason_detect_gives() -> None:
+    """The judge keeps its own copy (it imports no licenseid): the same set."""
+    assert set(judge_mod.NO_ANSWER_REASONS) == set(NO_ANSWER_REASONS)
