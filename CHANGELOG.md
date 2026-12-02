@@ -25,7 +25,7 @@ and this project adheres to
   (the MIT text, then a second grant) answers that text, unless it names
   another licence: its `score` is at least the fit of the part that holds
   it; `similarity` stays as measured on the whole file. Migration: none; a
-  rule that read `texts` beside a low score still holds
+  rule that read `texts` beside a low score still holds ([#282])
 
 ### Fixed
 
@@ -44,6 +44,7 @@ and this project adheres to
 [#256]: https://github.com/bact/licenseid/pull/256
 [#257]: https://github.com/bact/licenseid/pull/257
 [#262]: https://github.com/bact/licenseid/pull/262
+[#282]: https://github.com/bact/licenseid/pull/282
 
 ## [0.10.0] - 2026-11-28
 
