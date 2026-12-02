@@ -589,8 +589,7 @@ class MarkerDetector:
         return candidates
 
     def _is_heading(self, line: str) -> bool:
-        """Whether *line* is a licence heading. An underline or a box around
-        it adds nothing: the line alone matches, so neither is read."""
+        """Whether *line* is a licence heading."""
         return bool(
             self._RE_MD_HEADING.match(line) or self._RE_LINE_HEADING.match(line)
         )

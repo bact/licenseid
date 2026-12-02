@@ -55,17 +55,17 @@ def test_a_mention_wrapped_under_a_heading_is_read_whole(
         ("# License\nMIT License\n", ["MIT"]),
         ("Licensing\nMIT License\n", ["MIT"]),
         ("License\n=======\nMIT License\n", ["MIT"]),
+        ("License\r\n=======\r\nMIT License\r\n", ["MIT"]),
         ("=======\n  License terms\n=======\nMIT License\n", ["MIT"]),
         ("=======\nThe License\n=======\nMIT License\n", []),
         ("License:\n=======\nMIT License\n", []),
     ],
-    ids=["markdown", "line", "underline", "box", "words-before", "colon"],
+    ids=["markdown", "line", "underline", "crlf", "box", "words-before", "colon"],
 )
-def test_a_heading_is_a_line_that_starts_with_license(
+def test_a_heading_is_a_line_of_license_and_words(
     markers: MarkerDetector, text: str, found: list[str]
 ) -> None:
-    """An underline or a box around the heading adds nothing: the line alone
-    decides."""
+    """An underline or a box around it changes nothing."""
     assert _ids(markers._detect_headings(text)) == found
 
 
