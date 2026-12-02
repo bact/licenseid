@@ -139,7 +139,8 @@ def test_a_licence_without_a_text_has_no_core() -> None:
         MappingProxyType({}),
         MappingProxyType({"B": f"x {BEGIN}{words(60)}{END}"}),
     )
-    assert row(data, "B")[13:] == (None, None, None)
+    b = row(data, "B")
+    assert (b.core_text, b.core_word_count, b.same_text) == (None, None, None)
 
 
 def test_the_licences_with_one_text_are_a_group() -> None:
