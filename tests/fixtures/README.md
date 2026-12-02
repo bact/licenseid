@@ -435,6 +435,18 @@ OUT.write_text(text, encoding="utf-8")
   and `MIT`.
 - **Characteristics:** plain text, as the package ships it.
 
+### 23. `license-text-docs`
+
+- **Data Source:** `MPL-2.0.json` is a copy of the
+  `license-text-long/MPL-2.0-no-copyleft-exception.json` text under the ID
+  `MPL-2.0` (the two share one normalised text), written by hand, without
+  distorted counterparts.
+- **Description:** texts only the database of the docs examples holds
+  (`long_text_db.docs_text_detector`: the long-text fixtures and these). The
+  `SAME_TEXT` example of `docs/output.md` runs on it. In the shared long-text
+  database the text would move 79 golden answers and three tests.
+- **Characteristics:** the JSON shape of `license-text-long`.
+
 ### Notes
 
 `generation-plan.md` is the plan `scripts/generate_fixtures.py` followed for

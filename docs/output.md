@@ -209,7 +209,7 @@ EXPRESSION=	METHOD=	EXACT=	SCORE=	SIMILARITY=	COVERAGE=	VARIANT_STATED=	SAME_TEX
 
 <!-- markdownlint-enable MD013 -->
 
-<!-- docs-example: skip: the long-text fixtures hold no MPL-2.0 text -->
+<!-- docs-example: file: MPL-2.0 -->
 
 <!-- markdownlint-disable MD013 -->
 
