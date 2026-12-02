@@ -11,7 +11,8 @@ without a table or column of this shape, is not ready (``dbcheck``), and
 ``update`` builds it again from nothing (:func:`replace_schema`).
 
 Standard library and ``errors`` only, so ``dbcheck`` can judge a file
-without importing a connection or the builder.
+without importing a connection or the builder. It also makes the ``?`` list
+of an SQL ``IN`` (:func:`placeholders`), which every reader of a file uses.
 """
 
 import re
