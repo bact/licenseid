@@ -73,85 +73,15 @@ to this file: edit `AGENTS.md`.
 Keep `detector.py` under 800 lines: logic that needs no detector state goes
 in another module.
 
-- Detection: `detector` (the pipeline), `keptdetector` (`licenseid.detect()`,
-  one detector per default database), `detectrequest` (checks of a call needing
-  no database), `resolvefirst` (input `resolve()` reads whole; the cut of a
-  short refused one), `shorttext` (Tier 0) and `nameindex` (what it reads from
-  the names, once per database: `TableCache.name_index`), `namehits` (which
-  name hits of Tier 0 stand: tied names) and `namerules` (what beside one name
-  doubts it),
-  `retrieval` (Tier 1: one gram lookup a call, filters, markers and hints)
-  with `gramselect` (which texts Tier 2 scores: filters first, none under
-  0.1, the first 3 and those within 0.05, at most 20; the bound on grams
-  read; whole text first: the texts searched, the guard, one text found
-  narrows to its group and three runner-ups, `ranking.under_found` leaves
-  out one that scores as high), `textcandidates` (one candidate set an input
-  for every reader of `wholetexts.found_texts`, unfiltered; a search an
-  answer group; the texts it searches and scores), `textcorpus` (word codes),
-  `textstore` (the stored form and its checks: pure) and `textentries` (the
-  entries read per candidate: `TextStore`, one per `TableCache` generation),
-  `textgrams` (the tokens, the word 3-grams and their hashes, the critical
-  words, the gram score) and
-  `gramstore` (their postings: stored, checked, or built in memory),
-  `textlocate` (5-gram votes, windows, count limits), `wholetexts` (key,
-  overlap), `textdoubt` (look-alike doubt), `textmask` and `templatevars` (fit
-  without template vars), `firsttext` (1st text: its floor, the refusal),
-  `textnames`, `idoptions`
-  (`exclude`, `hint`: API only, free text only, case-folded, a bare deprecated
-  ID stands for both twins, kept under `as-written`), `variants` and
-  `variantstated` (the `variant` option: what a bare ID and a text answer,
-  `variant_stated`, a trailing "only"), `similarity`
-  (Tier 2 scores of the candidates, the fingerprint bonus; a long input against
-  a licence's core too, the higher kept, coverage over the text that won) with
-  `wordregion` (where a fragment sits in a text, by its words) and
-  `regionalign` (its characters aligned there, walls at the cut ends),
-  `coretext` (a template without its optional parts), `fingerprint` (maths) and
-  `fingerprintstore` (its table), `ranking` (sort order, `-only`/`-or-later`
-  tie-breaker), `markers` and `candidates` (its helpers), `gplheaders` (GNU
-  notice headers), `markerfloor` (when a marker's floor speaks for a whole
-  input), `classify` (prose "or later"), `grantsubject` (whose grant),
-  `identifiers` (where a tag's expression ends), `idnormalize` (a tag's
-  expression in canonical form), `exprparse` (the parser, its guard),
-  `normalize`, `result` (public result, JSON and text lines), `types`.
-- Reading an ID: `looseid` ("Apache2", "GPLv3"; `disambiguate_whole`),
-  `bsdclauses` (BSD-N-Clause by its conditions), `deprecatedids`,
-  `plusoperator`, `versionkey` (a bare major the List has another minor of names
-  no row, `ambiguous_ids`; an "or later" grant exempts it), `quotes` (quote
-  marks around a whole value, `「」` too), `dropguard` (what a loose reading must
-  not drop), `hiddenchars` (control and format characters off the ends and
-  beside white space, inside quotes too), `grantchain` (a tag whose grant an
-  operator follows, read by `resolve()`).
-- Resolver: `resolver` (value to expression and steps; types in
-  `resolvertypes`), `resolveleaf` (one licence), `resolvecompound`,
-  `resolvesemicolon` (`;`: listed, no operator), `resolveslash`,
-  `resolvetrove` with `trovenames` (data), `resolveprose` (`BSD 3-Clause
-  License`), `resolvetitle` and `resolvealias` (data, read through
-  `resolvetable`), `resolveurl` with `nugetpath` and `urlkey` (standard
-  library and `listlookup.fold_case` only),
-  `ruleread` (whether a rewrite rule read a value, for the `EXACT` of a tag
-  or field), `resolvereason` (refusal no reader explained), `resolverinfo`
-  (resolver, parser and list blocks; a detection's `lists`), `exprcanon`,
-  `exprtokens`, `exprflags` (OSI, FSF, List flags; `judged_id`).
-- Lists: `listlookup` (a Protocol; `fold_case`; `ids_named`: the names in
-  use, then those of the deprecated IDs, which `resolve()` reads as the ID;
-  `NamesInUse`, the list without them, through which `detect()` resolves:
-  `ruleread.detect_read`, never `resolve_with` in a detect path),
-  `listindex` (the shipped
-  bundle in memory), `listsource` (database or packaged), `listrules`
-  (entries kept, deprecated targets).
-- Data: `database`, `dbconnection`, `dbhandle` (the type `resolve(db=...)`
-  names, base of `LicenseDatabase`; no database import), `dbcache`,
-  `dbschema` (the one shape, its stamps, the retired tables), `dbverdict`
-  (whether a file is ready: the `Refusal` of a connection), `dbcheck`
-  (paths, files, both policies), `dbclear` (`clear-cache`), `datadir`,
-  `records` (rows), `spdxdata` (a release as data; no `requests`, `click` or
-  `rapidfuzz`), `releasesource`, `spdx_source`, `textinput` (bytes to text),
-  `manifest` (the `license` field of package.json, pyproject.toml, Cargo.toml,
-  setup.cfg; a TOML basic string decoded, a literal one not).
-- CLI: `cli` (group, `main`), `clicommands` (the command table, loaded at use),
-  `cliinput` (one of file, value, `--text`, `--id`,
-  `-`), `clidetect` (`detect`, `is-*`), `cliupdate` (`update`, `clear-cache`),
-  `cliresolve`, `clicommon`, `output`, `console`, `usage`, `errors`, `warning`.
+What each module holds: `working-docs/implementation/module-map.md`;
+update it when a module is split, moved or given a new job. Bounds that
+bind:
+
+- `detect()` resolves through `listlookup.NamesInUse`
+  (`ruleread.detect_read`), never `resolve_with` in a detect path.
+- Imports: `spdxdata` no `requests`, `click` or `rapidfuzz`; `resolveurl`,
+  `nugetpath` and `urlkey` the standard library and `listlookup.fold_case`
+  only; `dbhandle` no database import; `textstore` and `gplheaders` pure.
 
 ## SPDX matching
 
