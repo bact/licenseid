@@ -107,6 +107,8 @@ declares, as an SBOM tool does.
 
 ## Documentation
 
+Read it as a [website][doc-site] ([home page source][doc-index]), or page by page:
+
 - [Installation][doc-installation]: install, and the non-UTF-8 locale note.
 - [Command line][doc-cli]: every command, option, input kind, exit code and
   the `is-*` predicates.
@@ -128,6 +130,8 @@ declares, as an SBOM tool does.
   a text is matched.
 - [Development][doc-development]: running the tests.
 
+[doc-site]: https://bact.github.io/licenseid/
+[doc-index]: https://github.com/bact/licenseid/blob/main/docs/index.md
 [doc-installation]: https://github.com/bact/licenseid/blob/main/docs/installation.md
 [doc-cli]: https://github.com/bact/licenseid/blob/main/docs/cli.md
 [doc-output]: https://github.com/bact/licenseid/blob/main/docs/output.md
