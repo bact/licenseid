@@ -91,7 +91,7 @@ _KEPT: contextvars.ContextVar["list[Said] | None"] = contextvars.ContextVar(
 )
 _LOCK = threading.Lock()
 _given: set[str] = set()
-# The filter actions that ask for every warning ("all": Python 3.12).
+# The filter actions that ask for every warning ("all": Python 3.14).
 _EVERY = ("always", "all")
 
 # A frame of licenseid's own code, by the name of its module: a file name

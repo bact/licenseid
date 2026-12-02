@@ -360,9 +360,9 @@ def test_once_gives_a_text_once_per_process() -> None:
 @pytest.mark.parametrize("action", ["always", "all"])
 def test_once_gives_every_warning_to_a_filter_that_asks_for_all(action: str) -> None:
     """The caller's filter is the switch: ``always`` (``all`` from Python
-    3.12) gets the warning at every call, given before or not."""
-    if action == "all" and sys.version_info < (3, 12):
-        pytest.skip("the action 'all' is of Python 3.12")
+    3.14) gets the warning at every call, given before or not."""
+    if action == "all" and sys.version_info < (3, 14):
+        pytest.skip("the action 'all' is of Python 3.14")
     assert len(said_by_default(_give_twice_once)) == 1
     with warnings.catch_warnings(record=True) as given:
         warnings.simplefilter(action, LicenseIdWarning)  # type: ignore[arg-type]
