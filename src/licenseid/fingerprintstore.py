@@ -23,7 +23,9 @@ def store_fingerprints(connections: Connections) -> None:
 
     See ``fingerprint.compute_idf_fingerprints`` for the scoring method.
     Must be called after ``license_texts`` has been fully populated.
-    Replaces any previously stored fingerprints.
+    Replaces any previously stored fingerprints, all or nothing: an error
+    leaves the old ones, as the write connection rolls back
+    (``dbconnection.Connections._open``).
     """
     status("Computing discriminative fingerprints...", end="")
 
@@ -39,8 +41,6 @@ def store_fingerprints(connections: Connections) -> None:
     fp_records = compute_idf_fingerprints(rows)
 
     with connections.connection(write=True) as conn:
-        # One transaction, rolled back on an error by the connection's own
-        # context (``dbconnection.Connections._open``).
         conn.execute("DELETE FROM license_fingerprints")
         conn.executemany(
             "INSERT INTO license_fingerprints (license_id, ngram, idf_norm)"
