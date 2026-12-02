@@ -232,9 +232,9 @@ class LicenseDetector:
     ) -> list[RawMatch] | None:
         """Tier 0: Short-Text Shortcut (Names/IDs).
 
-        Inputs under SHORT_TEXT_WORDS (~200 chars) are likely bare IDs or
-        short names: exact/fuzzy name matching answers them without Tiers 1 and 2. A
-        low threshold keeps ~50-word licence preambles (head_300 inputs)
+        Inputs under SHORT_TEXT_WORDS words (~200 chars) are likely bare IDs
+        or short names: exact/fuzzy name matching answers them without Tiers
+        1 and 2. A low threshold keeps ~50-word licence preambles (head_300 inputs)
         away from the name matcher, which returns the generic parent of
         variant licences (MIT-STK, MIT-enna). A lone SPDX expression
         answers as license_id would. None (fall through to Tier 1) for
