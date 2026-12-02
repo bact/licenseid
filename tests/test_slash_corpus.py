@@ -24,17 +24,20 @@ def texts() -> Iterator[tuple[str, str]]:
     for folder in ("license-text-long", "license-text-short"):
         for path in sorted((FIXTURES / folder).glob("*.json")):
             data = json.loads(path.read_text(encoding="utf-8"))
-            for key, value in data.items():
-                if isinstance(value, str):
-                    yield f"{path.name}:{key}", value
+            yield from _strings(path.name, data)
     for name in ("license-id/license_ids.json", "license-name/license_names.json"):
         for index, row in enumerate(json.loads((FIXTURES / name).read_text("utf-8"))):
-            for key, value in row.items():
-                if isinstance(value, str):
-                    yield f"{name}:{index}:{key}", value
+            yield from _strings(f"{name}:{index}", row)
     for path in sorted((FIXTURES / "mixed-content").rglob("*")):
         if path.is_file():
             yield str(path.name), path.read_text(encoding="utf-8", errors="replace")
+
+
+def _strings(where: str, data: dict[str, object]) -> Iterator[tuple[str, str]]:
+    """Each string value of *data*, named ``where:key``."""
+    for key, value in data.items():
+        if isinstance(value, str):
+            yield f"{where}:{key}", value
 
 
 def test_no_fixture_text_is_a_list_of_ids(corpus_db: LicenseDatabase) -> None:

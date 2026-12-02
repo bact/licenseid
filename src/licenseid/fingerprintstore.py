@@ -11,6 +11,7 @@ SQL side.
 
 from licenseid.console import status
 from licenseid.dbconnection import Connections
+from licenseid.dbverdict import empty_refusal
 from licenseid.fingerprint import compute_idf_fingerprints, extract_ngrams
 
 _CHUNK = 500  # n-grams per query, well under SQLite's limit of 32,766 parameters
@@ -78,5 +79,8 @@ def fingerprint_hits(connections: Connections, norm_input: str) -> dict[str, flo
         )
         with connections.connection() as conn:
             for license_id, best in conn.execute(sql, chunk).fetchall():
+                if isinstance(best, (str, bytes)):
+                    # No build writes one: a file edited by hand (dbcache.flag).
+                    raise empty_refusal(connections.label)[1]
                 hits[license_id] = max(best, hits.get(license_id, 0.0))
     return hits
