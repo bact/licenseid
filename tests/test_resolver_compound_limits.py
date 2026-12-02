@@ -25,7 +25,8 @@ ANSWERS: list[tuple[str, tuple[str | None, str, str | None]]] = [
     # operator case and spacing
     ("MIT Or ISC", ("ISC OR MIT", "lexical", None)),
     ("MIT  OR   ISC", ("ISC OR MIT", "lexical", None)),
-    ("MIT\tAND\nISC", ("ISC AND MIT", "lexical", None)),
+    ("MIT\tAND\tISC", ("ISC AND MIT", "lexical", None)),
+    ("MIT\tAND\nISC", (None, "unresolved", "line break: U+000A")),
     ("(MIT)OR(ISC)", ("ISC OR MIT", "lexical", None)),
     (
         'MIT"OR"ISC',

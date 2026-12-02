@@ -69,8 +69,11 @@ A file of the texts of several licences whose first text is not the top
 result's returns `[]` ([output.md](output.md), `TEXTS`). A file that holds
 more than its first text (a project's text, then a second grant or bundled
 texts) answers that text, where it is the top result and the file names no
-other licence, with a `score` of 0.95 or more and a low `similarity`, which
-is measured on the whole file: `texts` says the text is whole.
+other licence (in a notice or a licence field such as `License: Apache
+2.0`), with a `score` of 0.95 or more and a low `similarity`, which
+is measured on the whole file: `texts` says the text is whole. A `score`
+of 1 with a `coverage` of 1 is then no verbatim file: read `similarity`
+or `exact`.
 
 A licence file that holds only an SPDX tag is read as the tag: one result,
 its `method` `"tag"`, the expression as declared. Take such a result as the
@@ -418,5 +421,17 @@ with warnings.catch_warnings(record=True) as given:
 
 warnings.simplefilter("ignore", LicenseIdWarning)  # or "error" to raise
 ```
+
+What `detect()` and `resolve()` say about the database they open (`build vN
+newer`) and `resolve()`'s fallback to the shipped list are given once per
+process, not once per call: a loop over many values warns once. Your
+warnings filter is the switch. Under the action `always`
+(`warnings.simplefilter("always", LicenseIdWarning)`, as above) every call
+that reads that database gives the warning, also a call that opens nothing
+because the database was kept; so a call with no warning had none to give.
+Under any other filter a warning is given once, by the first call that is
+not told to ignore it. A warning about one input (`variant not stated`,
+Latin-1) comes with each call. The shipped list's own
+`spdx-bundle.json.gz: invalid` comes once, when the list is loaded.
 
 The command line prints each one as a `WARNING:` line on standard error.

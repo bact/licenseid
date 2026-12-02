@@ -32,6 +32,7 @@ from itertools import chain
 from types import MappingProxyType
 from typing import Final, NamedTuple, Protocol, TypeGuard
 
+from licenseid.dbschema import placeholders
 from licenseid.textgrams import (
     GRAM_SIZE,
     HASH_NAME,
@@ -158,8 +159,7 @@ class StoredPostings(NamedTuple):
         blobs: list[bytes] = []
         for start in range(0, len(grams), CHUNK):
             part = grams[start : start + CHUNK]
-            marks = ", ".join("?" * len(part))
-            query = f"SELECT ids FROM text_postings WHERE h IN ({marks})"
+            query = f"SELECT ids FROM text_postings WHERE h IN ({placeholders(part)})"
             blobs.extend(
                 checked_blob(row[0], self.width) for row in conn.execute(query, part)
             )

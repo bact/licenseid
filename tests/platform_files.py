@@ -117,6 +117,7 @@ PLATFORM_FILES: Final[frozenset[str]] = frozenset(
         "test_update_matrix.py",
         "test_update_sources.py",
         "test_warning_filters.py",
+        "test_first_text_declared.py",  # as test_first_text_floor.py
         "test_first_text_floor.py",  # a database built by update in a home of its own
         "test_whole_text_alone.py",  # a database built by update in a home of its own
         "test_whole_text_first.py",  # a database built by update in a home of its own

@@ -29,9 +29,14 @@ and this project adheres to
   file holds more than one text, read `texts` ([#257])
 - **Behaviour change:** a file that holds more than its first licence text
   (the MIT text, then a second grant) answers that text, unless it names
-  another licence: its `score` is at least the fit of the part that holds
-  it; `similarity` stays as measured on the whole file. Migration: none; a
-  rule that read `texts` beside a low score still holds ([#282])
+  another licence (a notice, or a licence field such as `License: Apache
+  2.0`): its `score` is at least the fit of the part that holds it, so a
+  `score` of 1.0 can stand beside a low `similarity`, which stays as
+  measured on the whole file, and `detect` on such a file exits 0, not 1.
+  With `coverage` capped, only `similarity` and `texts` tell a text inside
+  a long file from a verbatim one. Migration: a rule that takes `score`
+  for closeness reads `similarity` or `exact` instead; one that read
+  `texts` beside a low score still holds ([#282], [#290])
 - **Behaviour change:** the `trust` of a compound in `resolve()` is the weakest
   of its operands', not its category's: `Apache2 AND
   GPL-2.0-with-classpath-exception` is `resolver_rule`, was `list_data`. Only
@@ -46,6 +51,15 @@ and this project adheres to
   deprecated ID as it reads the ID (`GNU Free Documentation License v1.3` is
   `GFDL-1.3`, `assumed_only`; was refused). `detect` answers as before.
   Migration: drop a table of such names of your own ([#286])
+- **Behaviour change:** `resolve()` refuses a line break inside a value
+  (`MIT\nOR ISC`, `GPL-2.0\nor later`; reason `line break: U+000A`): a
+  declared value is one line. A break at an end, and a text title on two
+  lines, are read as before, and so is every input of `detect()`.
+  Migration: replace the break with a space ([#287])
+- **Behaviour change:** under the warnings filter `always`, `detect()` and
+  `resolve()` give a database warning (`build vN newer`, the fallback to the
+  packaged list) at every call, not once per process; other filters are
+  unchanged. Migration: none, or use the `default` filter ([#287])
 
 ### Fixed
 
@@ -60,6 +74,12 @@ and this project adheres to
   it: `is-osi` no longer reads `'false'` as true ([#262])
 - `update` without `--force` no longer takes a newer licenseid's database out
   of WAL mode: it writes nothing to that file ([#262])
+- A database warning ignored by a filter at the first call is given at the
+  next call that does not ignore it, also when that call opens nothing ([#287])
+- `resolve()` names a white space character that is no U+0020 in a value
+  with an "or later" grant (`GPL-2.0\u00a0or later`, a tab) by
+  a `whitespace` step, as `MIT\u00a0OR ISC` has one; the answer is unchanged
+  ([#287])
 - `update` and `clear-cache` refuse another program's database left in WAL
   mode without its `-wal` (macOS's SQLite), as `database: invalid`: they
   wrote licenseid's tables into it, or deleted it
@@ -79,6 +99,8 @@ and this project adheres to
 [#282]: https://github.com/bact/licenseid/pull/282
 [#284]: https://github.com/bact/licenseid/pull/284
 [#286]: https://github.com/bact/licenseid/pull/286
+[#287]: https://github.com/bact/licenseid/pull/287
+[#290]: https://github.com/bact/licenseid/pull/290
 
 ## [0.10.0] - 2026-11-28
 

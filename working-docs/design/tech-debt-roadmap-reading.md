@@ -541,6 +541,9 @@ Impact 4, Risk 3, Effort 4.
 
 ## 80. Pitloom's findings 2 to 10 on the contract — Priority 15
 
+All ten findings are built or documented (PRs #257, #284, #286, #287);
+what they left open is items 83, 84 and 85.
+
 From Pitloom (2026-11-28; its file `upstream-issues.md` under
 `working-docs/implementation/licenseid/`, "Index of findings" and "Issue
 text", each with a reproducer; last checked on 0.8.4, findings 1 and 11
@@ -548,12 +551,33 @@ fixed in 0.7.2 and 0.7.3). For each: fix it, document the behaviour as
 intended, or say why not, and list the workaround Pitloom could then drop.
 
 - 2: which characters are white space (`\x0b`, a lone `\r`, U+2028,
-  `\x1f` between operands).
+  `\x1f` between operands). **Decided and built 2026-12-02**: white space
+  is Unicode's `White_Space` (25 characters, `exprtokens.WHITE_SPACE`;
+  U+001C to U+001F stay control characters), and a declared value is one
+  line: a line break inside it (`exprtokens.LINE_BREAKS`, the seven hard
+  breaks) is refused, `line break: U+XXXX` (`resolver._line_break`,
+  `tests/test_line_breaks.py`). Breaks at the ends are trimmed as before;
+  the one exception is the text title on two lines (`resolvetitle`). The
+  CLI already refused such a value. Not measured on real values: the PyPI
+  sample drops a value with `\n`. `detect()` is unchanged: an input's lines
+  are its layout, so its reader (`resolve_with`, no `one_line`) reads a
+  break as a space. The rule in every reader moved 1,783 of 3,582 `detect()`
+  answers on fixture values with a break (1,372 lost, 405 `EXACT` to true,
+  6 doubtful ones gained); in `resolve()` alone, none.
 - 3: `coverage` above 1 (up to 1.18 on real texts; Pitloom clamps it).
   Still so on 0.10.0: 1.0179 for a verbatim Apache-2.0 file.
 - 4: messages of the API name `--db` and a command that needs the network
   (Pitloom prints its own line naming `--source packaged`).
-- 5: when a database warning is given once is not documented.
+- 5: when a database warning is given once is not documented. **Built
+  2026-12-02**: the caller's warnings filter is the switch. Under `always`
+  every call gives the warning of the database it reads, a kept one too
+  (`warning.kept` notes the warnings of a choice, `warning.again` gives
+  them at a cache hit: `listsource._kept`, `_paths`, `keptdetector._kept`);
+  under any other filter once per process, and a warning a filter ignored
+  is given by the next call that does not, which a cache hit used to lose.
+  Documented in `docs/python-api.md`, "Warnings". `reset_once()` stays
+  private. Left: the packaged bundle's `invalid` warning comes once, at
+  the load.
 - 6: the List names of deprecated IDs resolve to nothing (`GNU Free
   Documentation License v1.3`; Pitloom keeps 14 names of its own).
 - 7: an answer of `trust: none` is hard to use (`GPL-3.0`, `GPLv3`;
@@ -561,7 +585,19 @@ intended, or say why not, and list the workaround Pitloom could then drop.
 - 8: `components` is empty for most answers.
 - 9: the database is a black box: `LicenseDatabase` is public with 15
   methods and no word on which are stable.
-- 10: a non-ASCII space before "or later" is read with no step.
+- 10: a non-ASCII space before "or later" is read with no step. **Fixed
+  2026-12-02** (`resolveleaf._single`, `tests/test_grant_spaces.py`): a
+  value with a grant that holds a white space character other than U+0020
+  gets a `whitespace` step, from the value to the value with a space in
+  its place. Only the grant reader lacked one: a name, a loose ID and
+  `WITH` record the value in a step of their own. Measured on 3,915 values
+  (the 627 of the fixtures and each with its spaces swapped for U+00A0, a
+  tab, a line feed and U+2003): 120 gain the step, all with a grant; no
+  expression, category, trust, `EXACT`, candidate or reason moves, and no
+  value as the fixtures write it changes. (Finding 2 then refused the line
+  feed variants.) Left: a prose form with such a
+  character is refused where the same words with spaces are read
+  (`Apache License, Version 2.0` written with U+00A0: `not found`).
 
 Finding 3 was run again on 2026-11-28, findings 4, 6 and 7 on 2026-12-02,
 on 0.10.0: each reproduces. The rest wait for the work itself.
@@ -631,12 +667,8 @@ reproducer on the current release first:
   difference; of 227,961 `resolve()` values only those holding a deprecated
   name move (802 newly read, 518 refused with another reason, 128 with
   `listed_name` for `prose_form`).
-  Open, for a decision: the EXACT of a `license` field that is a List name
-  with an end mark is not one rule, on 0.10.0 as here (`"wxWindows Library
-  License."` and `"MIT License."` exact, `"Nunit License."` and `"GNU
-  General Public License v2.0 only."` not); and a field or tag with a grant
-  beside such a name (`GNU Free Documentation License v1.3+`) has no
-  answer, where the ID form has one.
+  Merged as PR #286 (2026-12-02). Two things it left open are items 83 and
+  84.
 - 7: no new key. A short table in `docs/resolve.md` says what to do with
   each `trust` value (record, record with a note, do not record).
   **Documented 2026-11-28 and 2026-12-02** (`docs/resolve.md`, after the
@@ -676,8 +708,6 @@ reproducer on the current release first:
   `get_all_names_and_ids()`, `get_license_details()`, each with its stable
   keys.
 
-Findings 2, 5 and 10 have no decision yet.
-
 Impact 3, Risk 2, Effort 3.
 
 ## 81. A licence file that is one `SPDX-License-Identifier` line — Priority 15
@@ -700,3 +730,70 @@ run by `tests/test_docs_examples.py`: a file of the one line
 MIT`, method `tag`, `exact` true. Nothing left for licenseid.
 
 Impact 2, Risk 1, Effort 1.
+
+## 83. `EXACT` of a field that is a List name with an end mark — Priority 16
+
+Found while item 80's finding 6 was built (PR #286, 2026-12-02), on 0.10.0
+as on `main`. The rule says a `license` field is not exact when `resolve()`
+cut its value (`MIT.`, an end mark left off). For a field that is a List
+name with an end mark, `detect()` does not hold to one rule (the List
+3.29.0 of the fixtures, `tests/test_deprecated_names.py` pins the first):
+
+| Field value | Answer | `exact` |
+| --- | --- | --- |
+| `wxWindows Library License.` | `wxWindows` | true |
+| `MIT License.` | `MIT` | true |
+| `Nunit License.` | `Nunit` | false |
+| `GNU General Public License v2.0 only.` | `GPL-2.0-only` | false |
+
+To do: find which reader answers each row first (the cause is not known
+yet), then decide the one rule with the maintainer; the rule as written
+says none of the four is exact. A tag is judged by its leading expression
+and is not part of this. Measure base against branch on the manifests and
+the golden before a change: an `exact` that turns false is visible to a
+caller.
+
+Impact 2, Risk 2, Effort 2.
+
+## 84. A grant beside a deprecated name in a field or a tag — Priority 12
+
+Left open by PR #286 (2026-12-02). A `license` field or a tag that is the
+List name of a deprecated ID alone declares that ID (`GNU Free
+Documentation License v1.3` is `GFDL-1.3`). With a grant, a "+" or brackets
+beside the name there is no answer, where the ID in the same form has one
+and `resolve()` reads the name form:
+
+| Field value | `detect()` | `resolve()` |
+| --- | --- | --- |
+| `GFDL-1.3+` | `GFDL-1.3-or-later` | `GFDL-1.3-or-later` |
+| `GNU Free Documentation License v1.3+` | none | `GFDL-1.3-or-later` |
+| `(GNU Free Documentation License v1.3)` | none | `GFDL-1.3` |
+| `wxWindows Library License or later` | none | `wxWindows+` |
+
+No answer is the careful side, and the maintainer decided on 2026-12-02
+that `detect()` does not take the deprecated-name reading for a whole
+input. A decision for the maintainer: whether a field, which declares, may
+take it (through `resolve_with` on the whole list in place of
+`ruleread.detect_read`, for a field only). First count how many real
+manifests hold such a value; none is known.
+
+Impact 1, Risk 2, Effort 2.
+
+## 85. What item 80 left open — Priority 10
+
+Left by PRs #284 and #287 (2026-12-02), each named where item 80 tells it:
+
+- **Trust of a kept deprecated ID** (finding 7): one licence that a rule
+  read into a kept deprecated ID is `list_data` (`Net-SNMP License`, step
+  `prose_form`); the weakest of its steps' trusts says `resolver_rule`. A
+  decision for the maintainer.
+- **Prose form with a no-break space** (finding 10): `Apache License,
+  Version 2.0` written with U+00A0 is `not found`, where the same words
+  with spaces are read. One reader: fold `White_Space` before the prose
+  readers, and measure base against branch.
+- **Line breaks on real values** (finding 2): what the refusal loses is
+  not measured: `tools/pypi_licence_sample` drops a value with `\n`.
+- **The bundle's `invalid` warning** (finding 5): given once, at the load,
+  also to a filter that says `always`.
+
+Impact 2, Risk 1, Effort 3.

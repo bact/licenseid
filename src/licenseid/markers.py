@@ -6,6 +6,7 @@
 """Logic for detecting explicit license markers and headings in text."""
 
 import re
+from collections.abc import Iterator
 from functools import partial
 from typing import cast
 
@@ -89,6 +90,17 @@ class MarkerDetector:
     # Use [ \t]* (not \s*) to prevent matching across line breaks.
     _RE_LICENSE_FIELD = re.compile(
         r"license[ \t]*[:=][ \t]*['\"]?([a-zA-Z0-9.+, \t-]+)['\"]?",
+        re.IGNORECASE | re.ASCII,
+    )
+
+    # The key of a licence field in any spelling, for a reader that makes no
+    # candidate (:meth:`field_values`): "Licence:", the "License-Expression:"
+    # of a package's metadata, a quoted key of JSON, the key a word of its own
+    # (no "sublicense:"). A run of "=" is a rule under a heading, no
+    # separator. _RE_LICENSE_FIELD, whose values become
+    # candidates, stays as narrow as it was.
+    _RE_FIELD_KEY = re.compile(
+        r"\blicen[sc]e(?:-expression)?['\"]?[ \t]*(?::|=(?!=))[ \t]*",
         re.IGNORECASE | re.ASCII,
     )
 
@@ -370,6 +382,27 @@ class MarkerDetector:
             # and a candidate of it would be a phantom ID at a high score.
 
         return candidates
+
+    def field_values(self, text: str) -> Iterator[tuple[str, str]]:
+        """Each licence field of *text* (``License: MIT``, ``Licence = ...``,
+        ``"license": "..."``): the field, from its key to the end of its
+        value, and the value alone. A value is the rest of its line, up to
+        the next field on it (as a tag's, :meth:`_spdx_tags`), not yet read:
+        ``resolve()`` is its reader. The first ``FIELD_VALUES_READ`` distinct
+        values, as for the fields that become candidates."""
+        seen: set[str] = set()
+        keys = self._RE_FIELD_KEY.finditer(text)
+        key = next(keys, None)
+        while key is not None and len(seen) < FIELD_VALUES_READ:
+            following = next(keys, None)
+            end = len(text) if following is None else following.start()
+            line_break = self._RE_LINE_BREAK.search(text, key.end(), end)
+            end = line_break.start() if line_break else end
+            value = text[key.end() : end].strip()
+            if value not in seen:
+                seen.add(value)
+                yield text[key.start() : end], value
+            key = following
 
     def _build_font_exception_candidate(
         self, grant: HeaderGrant, text: str

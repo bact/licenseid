@@ -39,6 +39,13 @@ TIE_WINDOW: float = 0.01
 TIE_NUDGE: float = 0.005
 
 
+def tied(score: float, other: float) -> bool:
+    """Whether two scores are a tie: closer than TIE_WINDOW. Rounded, so a
+    gap of exactly TIE_WINDOW is not decided by the last bit of a float
+    (0.91 - 0.90 is not 0.01; 0.35 - 0.34 is)."""
+    return round(abs(score - other), 9) < TIE_WINDOW
+
+
 def ranking_key(
     enable_popularity: bool,
 ) -> Callable[[InternalMatch], tuple[float, bool, float, str]]:
@@ -155,9 +162,7 @@ def apply_version_suffix_tiebreaker(
         if peer not in id_to_score:
             continue
 
-        # Rounded so a gap of exactly TIE_WINDOW is not decided by the
-        # last bit of a float (0.91 - 0.90 is not 0.01; 0.35 - 0.34 is).
-        if round(abs(match["score"] - id_to_score[peer]), 9) >= TIE_WINDOW:
+        if not tied(match["score"], id_to_score[peer]):
             continue  # not a genuine tie — trust the similarity score
 
         delta = TIE_NUDGE

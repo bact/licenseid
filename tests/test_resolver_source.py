@@ -14,7 +14,7 @@ from pathlib import Path
 from unittest import mock
 
 import pytest
-from conftest import GivenWarnings
+from conftest import GivenWarnings, said_by_default
 from db_asserts import (  # noqa: F401  # pylint: disable=unused-import
     UPDATE_ACTION,
     safe_home,
@@ -154,24 +154,38 @@ def test_a_directory_at_the_default_path_warns(
     assert err.endswith("; using packaged data v9.99\n")
 
 
-def test_each_fallback_is_said_once(
+def test_each_fallback_is_said_once(monkeypatch: pytest.MonkeyPatch) -> None:
+    """A second condition is a second warning; a repeat is none."""
+    ship(monkeypatch, release_bundle("9.99"))
+    path = Path(get_default_db_path())
+    path.parent.mkdir(parents=True)
+    path.write_bytes(b"")
+    said = [said_by_default(_read), said_by_default(_read)]
+    with writer(path) as conn:
+        conn.execute("CREATE TABLE notes (body TEXT)")
+    said += [said_by_default(_read), said_by_default(_read)]
+    assert said == [
+        [f"database: empty: {path}; using packaged data v9.99"],
+        [],
+        [f"database: invalid: {path}; using packaged data v9.99"],
+        [],
+    ]
+
+
+def test_a_fallback_is_said_at_every_call_to_a_filter_that_says_always(
     monkeypatch: pytest.MonkeyPatch, given: GivenWarnings
 ) -> None:
-    """A second condition is a second warning; a repeat is none."""
+    """The choice is kept, and its warning with it: a caller whose filter
+    asks for every warning gets it for every value."""
     ship(monkeypatch, release_bundle("9.99"))
     path = Path(get_default_db_path())
     path.parent.mkdir(parents=True)
     path.write_bytes(b"")
     _read()
     _read()
-    with writer(path) as conn:
-        conn.execute("CREATE TABLE notes (body TEXT)")
     _read()
-    _read()
-    assert given.lines() == (
-        f"WARNING: database: empty: {path}; using packaged data v9.99\n"
-        f"WARNING: database: invalid: {path}; using packaged data v9.99\n"
-    )
+    line = f"WARNING: database: empty: {path}; using packaged data v9.99\n"
+    assert given.lines() == line * 3
 
 
 def test_an_unusable_bundle_leaves_the_database_error(

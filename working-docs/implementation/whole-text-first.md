@@ -330,6 +330,67 @@ documentation only.
   GPL-2.0 notice before an LGPL-2.1 text is exempt too. Prose with no
   marker candidate ("licensed under either of the MIT license or the
   Apache License", then the MIT text and more) still answers `MIT`.
+- **One lift, from the review of the release (2026-12-02).** The first
+  build set every licence of the text under the fit to the fit. The lead
+  a marker gave the declared member of a same-text group was then gone,
+  and the tie sorted by ID: `License: GPL-3.0-or-later`, the GPL-3.0
+  text and 2,500 more words answered `GPL-3.0-only` at 1.0 with `variant
+  not stated` (0.10.0: `GPL-3.0-or-later` 0.9419, stated); also
+  `OFL-1.1-RFN` to `OFL-1.1`, `GFDL-1.3-or-later` to
+  `GFDL-1.3-invariants-only`, and a bare `GPL-2.0`, which 0.10.0 kept as
+  written, to `GPL-2.0-only`. Now the licences of the text rise by what
+  the top gains (`fit - (top - score)`, none above the fit), so the
+  floor never changes their order, and what the tie-breaker and
+  `variants` decide after it is what they decided in 0.10.0 on the same
+  gaps. Two pins moved on the twin's score only (0.995 reads 0.9736).
+- **Licence fields, from the same review.** A `License:` line gives a
+  marker candidate only for one List ID or name, so `License: Apache
+  2.0`, `License: MIT AND GPL-3.0-only`, a licence URL, `Licence:`,
+  `License-Expression:`, a quoted `"license":`, `LicenseRef-Proprietary`
+  or `Commercial`, then the MIT text and 400 words, answered `MIT` at
+  1.0 (0.10.0: no answer). Now `firsttext._declares_another` reads each
+  licence field of the input (`MarkerDetector.field_values`: the key
+  `licen[sc]e`, also `-expression` and a closing quote, then `:` or one
+  `=`; the value is the rest of the line up to the next field, the first
+  256 distinct) with `resolve()`, the one reader of a declared value. No
+  floor unless each operand it reads is the top result itself; a value
+  it cannot read gives no floor (precision over recall: nothing says it
+  is this licence). Not read: a value with no letter or digit, one of
+  30 words or more (`SHORT_TEXT_WORDS`: text, as for Tier 0), and a
+  field whose normalised words a text found holds (28 List texts have
+  such a line, the EUPL's `Licence: this Licence.`; a later text's line
+  too, or a file of fifteen List texts lost its right answer). Where
+  another licence of the text is within `ranking.TIE_WINDOW` of the top
+  (`ranking.tied`, shared with the tie-breaker) no field passes: the
+  tie-breaker settles such a pair after the floor, and `Licence:
+  LGPL-2.1-or-later`, which no marker reads, answered `LGPL-2.1-only`.
+  The key is wider than `_RE_LICENSE_FIELD`, whose values become
+  candidates and which was left as it is: reading `Licence:` there
+  would make answers, a change of its own.
+- **Holes left after it, known.** Nothing here reads prose: "Dual-licensed
+  under MIT and GPL-3.0-or-later.", a `@license` tag, the MPL-2.0 Exhibit A
+  and the EPL-2.0 notices, "Released under the BSD 3-Clause License",
+  then another text and more, still answer that text (tqdm's file, a
+  right gain, is its own terms and the MPL notice before the MIT text:
+  a reader of that notice would take it). A mention or a first line
+  that names the `-or-later` of a GNU text ("licensed under
+  GPL-2.0-or-later.", then the GPL-2.0 text and more) answers `-only` at
+  1.0: 0.10.0 gives the same answer for the same file without the words
+  after it; the floor only carries it to the longer file. A trove
+  classifier line is refused as a value that does not read, also where it
+  names the text's licence. From the adversarial review of this change:
+  a value on the line after its key (`License:`, then `Apache-2.0`; a
+  YAML list) is a field with no value, and a heading `License:` above
+  the text has the same shape; a value of 30 words or more that starts
+  with an ID is text; keys in other spellings (`Licenses:`,
+  `license_expression:`, `**License**:`, a full-width colon) are not
+  keys. Each gives the floor as `main` did, where 0.10.0 gave no
+  answer. The other way, a field that names the right licence in a form
+  `resolve()` does not read (`License: Expat`, `License: MIT, Copyright
+  (c) 2020`, a TOML table) gets no floor, and under the tie rule a field
+  the markers do not read gets none for `LGPL-2.1-only` (twins 0.009
+  apart) but one for `GPL-2.0-only` (0.026 apart): 0.10.0 gave no answer
+  for either.
 - **A span that names nothing first, from the review.** `Found.fit` is 0
   where the earliest kept span is a doubted one (`textdoubt`: two
   look-alikes fit it, it names neither): the text found is then not known
@@ -392,6 +453,34 @@ documentation only.
   takes are READMEs that end with the MIT text. Every value that removes
   a wrong made-up answer takes at least 2 real right ones.
   Recommendation: no rule.
+- **Measured for the two mends (2026-12-02)**, three sides in their own
+  processes on one database of List 3.29.0: 0.10.0, `origin/main` at
+  `8be2d77`, and the branch on it. The 499 licence files of this
+  machine's Python environments, read in place (it has more than on the
+  day of the first count): 11 answers gained on 0.10.0, the 8 of the
+  first count among them, none lost or changed; against `main` no answer
+  gained, lost or changed, and three files of pymdown-extensions score
+  0.9342, not 1.0 (`License: [BSD](...)` lines for bundled parts: no
+  floor, the marker's score as in 0.10.0). The speed gate sets against
+  `main`: no answer and no row moved in `prose`, `many`, `cjk` and
+  `roadmap`; the gains on 0.10.0 stand (25, 5, 3, 7, and 6 in `core`
+  with its real files). The reviewer's probe sets against `main`: of
+  1,440 inputs of the 14 same-text groups, the 242 that answered
+  another member than the one declared answer the declared one, and 96
+  with a `Licence:` field get no floor (0.10.0 answered none of them;
+  in 62 `main` answered another member than the field's); of 52
+  declaration lines beside the MIT text, 33 of the 39 gains are gone
+  and 6 stay (a `@license` tag and two prose lines, each before and
+  after); a `License:` URL beside six other texts no longer answers
+  (16); a field `WITH` an exception no longer answers the plain licence
+  (24). Three more sets (1,440, 3,525 and 1,740 inputs: tags and
+  variants, every List text under filters, ordered pairs of texts):
+  every row equal to `main`. Against 0.10.0 over all of them: no answer
+  lost, none changed. Of the 192 gains of the group set, 24 are not the
+  member named, each a mention or a first line, as recorded above.
+  Time, `core` alone, best of six passes a side: 19.48 s and 19.44 s; no
+  input over 1.1 times. The fields are read only where a floor would be
+  given.
 - **Before the variant is settled.** The floor is set before
   `settle_free_text`, so `variant not stated` is given for a lifted GPL
   text as for any text answer (`variants.ANSWER_SCORE` reads the final
@@ -494,3 +583,15 @@ documentation only.
   outputs). Mutants: 21, 20 killed; the one left (`guarded` asked with
   the first text alone, not its same-text group) changes nothing while
   the texts of a group share one row of grams.
+  `tests/test_first_text_declared.py` for the two mends: the lift on a
+  made-up search (a declared member, a bare deprecated ID, equal scores,
+  a row above the top, the tie window at 0.01), the fields a text has,
+  the reviewer's lines before and after the MIT text, a text's own field,
+  the bound of 30 words and of 256 values, the CLI's exit 1. Mutants:
+  32, all killed. One independent adversarial review of the diff; its
+  findings are the holes above and the wording of the docs.
+  Gates for the two mends, 2026-12-02, on `origin/main` at `8be2d77`:
+  the full suite alone (the 14 failures of this machine, the same on
+  `main`, no other), `tools.golden` (as the golden: no row moved),
+  `tools.cli_matrix --check` (1,467 runs, no new flag; a scratch
+  environment made by hand, since `uv sync` needs the network).
