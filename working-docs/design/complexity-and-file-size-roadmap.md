@@ -1,6 +1,6 @@
 ---
 Created: 2026-08-19
-Last-Modified: 2026-11-30
+Last-Modified: 2026-12-02
 SPDX-FileContributor: Arthit Suriyawongkul
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
@@ -60,7 +60,7 @@ are one file; generated outputs left out), 2026-11-30:
 | Lines | File |
 | --- | --- |
 | 1,268 | `CHANGELOG.md` (one file by design) |
-| 908 | `AGENTS.md` (also `CLAUDE.md`, `GEMINI.md`, `.github/copilot-instructions.md`) |
+| 912 | `AGENTS.md` (also `CLAUDE.md`, `GEMINI.md`, `.github/copilot-instructions.md`) |
 | 797 | `working-docs/implementation/tech-debt-resolved-0-9.md` |
 | 775 | `working-docs/implementation/whole-texts.md` |
 | 707 | `src/licenseid/detector.py` |
@@ -80,7 +80,7 @@ are one file; generated outputs left out), 2026-11-30:
 | 616 | `tests/test_markers_structured.py` |
 | 612 | `tests/harness_changes_grams.py` |
 
-`AGENTS.md` (908) is over the hard limit, and nothing checks it: item 2
+`AGENTS.md` (912) is over the hard limit, and nothing checks it: item 2
 below. Within 100 lines of the limit: `tech-debt-resolved-0-9.md` (797),
 `whole-texts.md` (775), `detector.py` (707; its own rule keeps it under 800).
 
@@ -103,7 +103,7 @@ a complexity offender; a file-size problem only.
 
 ### 2. `AGENTS.md` is over the hard limit (Priority 12)
 
-908 lines on 2026-11-30, 747 on 2026-11-18: it grows by a rule a week, and
+912 lines on 2026-12-02, 747 on 2026-11-18: it grows by a rule a week, and
 every agent session reads all of it. The file-size rule covers all files;
 no test or linter checks Markdown length, so nothing stopped it.
 
