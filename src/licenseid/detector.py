@@ -19,7 +19,7 @@ from licenseid.datadir import get_default_db_path
 from licenseid.dbcheck import check_database_ready, reject_blank_path, require_path
 from licenseid.detectrequest import PathInput, check_request, target_text_of
 from licenseid.errors import invalid_id_error
-from licenseid.firsttext import settle_texts
+from licenseid.firsttext import settle_texts, with_floor
 from licenseid.identifiers import (
     is_qualified_plus,
     is_simple_expression,
@@ -543,7 +543,7 @@ class LicenseDetector:
         if too_short(whole, ctx.norm_input, whole=ctx.target_text == target_text):
             return []
         ranked, texts = self._run_tier1_and_tier2(ctx, marker_candidates, marker_boosts)
-
+        ranked = with_floor(ranked, texts, self.markers, pop, marker_candidates)
         # Tiebreaker: -only vs -or-later when scores are identical
         ranked = apply_version_suffix_tiebreaker(
             ranked, ctx.target_text, ctx.is_pure, enable_pop=pop

@@ -129,7 +129,10 @@ def test_the_mit_text_found_whole_answers_mit_not_json(
 ) -> None:
     results = mit_detector.detect(MIT_FILE)
     assert results[0]["expression"] == "MIT"
-    assert results[0]["score"] == pytest.approx(0.9594)
+    # Tier 2 gives MIT 0.9594; the first text found scores at least as its
+    # span fits (``firsttext.with_floor``).
+    assert results[0]["score"] == 1.0
+    assert results[0]["similarity"] == pytest.approx(0.9406)
     assert results[0]["texts"] == ["MIT"]
     # JSON scores 0.9605, above the text found: left out, not ranked under it
     # with a score of its own above the answer.

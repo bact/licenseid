@@ -192,7 +192,7 @@ def test_the_texts_are_in_file_order(text: str, rows: list[str]) -> None:
     """``Found.rows`` follows the input, not the IDs; ``first`` is its head
     (``found_rows`` stays sorted)."""
     found = found_texts(text, CORPUS, "A")
-    assert found == Found(rows, rows[0])
+    assert found == Found(rows, rows[0], 1.0)  # a verbatim copy fits at 1
     assert found_rows(text, CORPUS, "A") == sorted(rows)
 
 

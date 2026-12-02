@@ -112,7 +112,9 @@ the input declares and answer at once; the others match it as text.
    candidates.
 5. **Whole texts.** The input is searched for candidates that it holds
    whole (`TEXTS`). A text found whole comes first, and a look-alike of
-   it that nothing names is no result.
+   it that nothing names is no result. Where the top candidate is the
+   first text found, it scores at least as the part of the input that
+   holds it fits it ([first text](#first-text) has the conditions).
 6. **Scores.** RapidFuzz compares the input with each candidate left, a
    fragment where its words place it in the text, and the results are
    ranked.
@@ -275,11 +277,40 @@ licences or more (licences of one text count as one), the results stand
 only when the first text found is the answer's; otherwise there is no
 answer (`REASON=several texts`). In a file of several texts the longest
 tends to rank first, though a licence file gives, by habit, the
-project's own text first and the bundled ones after it. The rule only
+project's own text first and the bundled ones after it. This rule only
 takes an answer away, never gives one, and only on texts found: a file
 that holds one text whole besides an own text not found keeps its
 answer; with two or more found, the first decides. It has no coverage
 gate: a short text before a long one (MIT, then the GPL-3.0) gives the
 long one a coverage of about 1.03 before the cap.
+
+The same search gives the first text a floor. Similarity is measured on
+the whole input, so a file that holds more than its first text (the MIT
+text, then a second grant; a project's text, then the bundled ones)
+scores that text low, though the file holds it whole. Where the top
+result is the first text found, its score, and that of each licence with
+the same text, is at least the fit of the part of the input that holds
+the text: 0.95 to 1, the measure the search itself uses, the text's
+variable parts left out. `SIMILARITY` and `COVERAGE` stay as measured on
+the whole input. A single text with a few words changed can rise by the
+same rule (the ISC text with another holder line: 0.95 to 0.998).
+
+There is no floor in three cases. Another licence text shares more than
+1.1 times the runs of three words that the text found shares with the
+input: the text found is then inside a fragment of a longer text, or
+after texts the search could not confirm. The input names another
+licence in a notice, a `License:` line or a heading (one the text names
+itself, as the GNU GPL 3.0 names the GNU Affero GPL, does not count): a
+text beside a statement of another licence does not answer for the file.
+A part that fits two look-alike texts, so that it names neither, comes
+before the text found.
+
+The floor comes before the `-only` or `-or-later` form is settled, so a
+guess is warned of as for any text answer. A text that is not the first
+found gets none: a vendored text first still gives no answer. The text
+found need not start the input: a document that quotes one List text
+whole, wherever it stands, answers that text. A first text with so many
+words changed that the search does not find it is not seen: the next
+text found is then the first.
 
 [py-spdx-license]: https://github.com/JPEWdev/py-spdx-license

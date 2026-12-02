@@ -1,6 +1,6 @@
 ---
 Created: 2026-08-19
-Last-Modified: 2026-11-30
+Last-Modified: 2026-12-02
 SPDX-FileContributor: Arthit Suriyawongkul
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
@@ -519,6 +519,27 @@ For information, from the same sweep (223 licence files of one Python
 3.10 environment; files not read by Pitloom, not run here): three files
 answer at 0.85 or more a text that `TEXTS` does not name (`HDF5` 0.9196,
 `BSD-3-Clause-HP` 1, and a `README.rst` as `Apache-2.0` 0.9025).
+
+Counted and planned 2026-11-28 (`first-text-answer-plan.md`). Built
+2026-12-02, not merged: a floor on the score of the first text found
+(`firsttext.with_floor`; `../implementation/whole-text-first.md`, section
+11). D1 answers (mdurl, tqdm, ruff, sympy: `score` 1.0, `similarity` as
+before). D2 stays without an answer: 3 of 26 first texts were wrong and
+the file does not tell which. Left: the word to Pitloom. Counted
+2026-12-02 on 430 licence files of the 150 top npm packages and the 150
+top crates: 3 answers gained, all in the manifest's label, none lost or
+changed. An independent review of the diff added
+two conditions (no floor beside another licence named, nor after a span
+that names nothing) and left three known holes, in section 11. Decided
+2026-12-02: no position rule for now (a text in the middle of a long file
+answers); the answer may be given another meaning later, to be measured
+on labelled real files before any change. Measured the same day: every
+position or share rule that removes a wrong made-up answer takes at least
+2 of the 11 real right ones; no real answer is wrong. Accepted for
+0.10.1: the score of a floor is lower on a corpus built in memory (a
+damaged database), the answer the same. Recheck after 0.10.1: give the
+fallback corpus its variable parts, or let the speed gate's damage check
+name this one difference; it fails on `damage:ISC` until then.
 
 Done when: the count is made, the maintainer chooses, and Pitloom is told
 which field to read and in which release.
