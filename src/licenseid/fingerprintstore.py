@@ -39,18 +39,14 @@ def store_fingerprints(connections: Connections) -> None:
     fp_records = compute_idf_fingerprints(rows)
 
     with connections.connection(write=True) as conn:
-        conn.execute("BEGIN TRANSACTION")
-        try:
-            conn.execute("DELETE FROM license_fingerprints")
-            conn.executemany(
-                "INSERT INTO license_fingerprints (license_id, ngram, idf_norm)"
-                " VALUES (?, ?, ?)",
-                fp_records,
-            )
-            conn.execute("COMMIT")
-        except Exception:
-            conn.execute("ROLLBACK")
-            raise
+        # One transaction, rolled back on an error by the connection's own
+        # context (``dbconnection.Connections._open``).
+        conn.execute("DELETE FROM license_fingerprints")
+        conn.executemany(
+            "INSERT INTO license_fingerprints (license_id, ngram, idf_norm)"
+            " VALUES (?, ?, ?)",
+            fp_records,
+        )
 
     status(f" {len(fp_records)} fingerprints for {len(rows)} licenses.")
 
