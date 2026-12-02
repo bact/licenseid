@@ -11,6 +11,7 @@ SQL side.
 
 from licenseid.console import status
 from licenseid.dbconnection import Connections
+from licenseid.dbschema import placeholders
 from licenseid.dbverdict import empty_refusal
 from licenseid.fingerprint import compute_idf_fingerprints, extract_ngrams
 
@@ -70,11 +71,10 @@ def fingerprint_hits(connections: Connections, norm_input: str) -> dict[str, flo
     hits: dict[str, float] = {}
     for start in range(0, len(query_ngrams), _CHUNK):
         chunk = query_ngrams[start : start + _CHUNK]
-        marks = ", ".join(["?"] * len(chunk))
         sql = (
             f"SELECT license_id, MAX(idf_norm) AS max_idf"
             f" FROM license_fingerprints"
-            f" WHERE ngram IN ({marks})"
+            f" WHERE ngram IN ({placeholders(chunk)})"
             f" GROUP BY license_id"
         )
         with connections.connection() as conn:

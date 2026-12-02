@@ -37,6 +37,7 @@ from contextlib import AbstractContextManager
 from types import MappingProxyType
 from typing import Final, NamedTuple, Protocol
 
+from licenseid.dbschema import placeholders
 from licenseid.textcorpus import CorpusEntry, TextCorpus, TextRow, group_names, own_core
 from licenseid.textstore import (
     ENTRY_KINDS,
@@ -146,10 +147,6 @@ def read_rows(
     ]
 
 
-def _marks(values: Sequence[object]) -> str:
-    return ", ".join("?" * len(values))
-
-
 def read_raw_entries(
     conn: sqlite3.Connection, names: Sequence[str], groups: Groups
 ) -> list[RawEntry]:
@@ -177,7 +174,7 @@ def _texts_by_rowid(conn: sqlite3.Connection, rowids: list[int]) -> dict[int, ob
         texts.update(
             conn.execute(
                 "SELECT rowid, search_text FROM license_texts"
-                f" WHERE rowid IN ({_marks(chunk)})",
+                f" WHERE rowid IN ({placeholders(chunk)})",
                 chunk,
             ).fetchall()
         )
@@ -195,14 +192,15 @@ def _entry_rows(
         part = names[start : start + CHUNK]
         query = (
             "SELECT kind, owner_id, body FROM text_codes"
-            f" WHERE kind IN ({_marks(ENTRY_KINDS)}) AND owner_id IN ({_marks(part)})"
+            f" WHERE kind IN ({placeholders(ENTRY_KINDS)})"
+            f" AND owner_id IN ({placeholders(part)})"
         )
         for kind, owner, body in conn.execute(query, (*ENTRY_KINDS, *part)):
             bodies[owner][kind] = body
         checks.update(
             conn.execute(
                 "SELECT owner_id, digest FROM text_code_checks"
-                f" WHERE owner_id IN ({_marks(part)})",
+                f" WHERE owner_id IN ({placeholders(part)})",
                 part,
             ).fetchall()
         )
@@ -214,7 +212,7 @@ def _head_rows(conn: sqlite3.Connection) -> tuple[dict[str, object], object]:
     bodies = dict(
         conn.execute(
             "SELECT kind, body FROM text_codes"
-            f" WHERE kind IN ({_marks(HEAD_KINDS)}) AND owner_id = ?",
+            f" WHERE kind IN ({placeholders(HEAD_KINDS)}) AND owner_id = ?",
             (*HEAD_KINDS, HEAD),
         ).fetchall()
     )

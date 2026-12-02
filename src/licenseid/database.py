@@ -35,6 +35,7 @@ from licenseid.dbschema import (
     NORMALIZATION_VERSION,
     create_schema,
     has_shape,
+    placeholders,
     replace_schema,
     stamp,
     stamped_rules,
@@ -673,7 +674,7 @@ def candidate_rows(db: LicenseDatabase, ids: Sequence[str]) -> list[CandidateMat
     with db._connection() as conn:  # pylint: disable=protected-access
         conn.row_factory = sqlite3.Row
         rows = conn.execute(
-            _CANDIDATE_ROWS.format(", ".join("?" * len(rowids))), rowids
+            _CANDIDATE_ROWS.format(placeholders(rowids)), rowids
         ).fetchall()
     label = db._connections.label  # pylint: disable=protected-access
     for row in rows:  # refused as the other readers refuse it (dbcache.flag)

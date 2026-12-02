@@ -24,6 +24,7 @@ from licenseid.dbschema import (
     SCHEMA_OBJECTS,
     TEXT_TABLE,
     has_shape,
+    placeholders,
     stamped_rules,
 )
 from licenseid.errors import DatabaseNotReadyError, shown
@@ -174,7 +175,7 @@ def _not_ready(conn: sqlite3.Connection) -> str | None:
         name: str(sql)
         for name, sql in conn.execute(
             "SELECT name, sql FROM sqlite_master WHERE type = 'table'"
-            f" AND name IN ({', '.join('?' * len(names))})",
+            f" AND name IN ({placeholders(names)})",
             names,
         )
     }
