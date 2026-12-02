@@ -1,6 +1,6 @@
 ---
 Created: 2026-09-20
-Last-Modified: 2026-11-28
+Last-Modified: 2026-12-02
 SPDX-FileContributor: Arthit Suriyawongkul
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
@@ -256,6 +256,249 @@ of its own build, and keeps no code that reads or migrates an older one.
 - **Left.** `Connections.recover` still opens for writing to roll back a hot
   journal (a journal, not a shape), and `leave_wal` stays for a file an
   earlier version left in WAL mode.
+
+## A file the read-only connection cannot read (2026-12-02)
+
+The gate left two verdicts open, and the write policy took an open verdict
+for licenseid's own file: `update` wrote licenseid's tables into another
+program's database, and `clear-cache` deleted it. Not a regression: 0.10.0
+does the same.
+
+### What SQLite does (measured, on copies)
+
+Probed with `sqlite3` alone, each open on a fresh copy of a database with
+one table, in WAL mode (header bytes 18 and 19 are `2 2`; `1 1` in rollback
+mode), the main file alone as `cp` leaves it.
+
+| Open | macOS's SQLite 3.51.0 | SQLite 3.50.4 (uv's Python) |
+| --- | --- | --- |
+| `mode=ro` | `unable to open database file` | reads; leaves `-shm`, `-wal` |
+| `mode=ro`, empty `-wal` beside it | reads; leaves `-shm`, `-wal` | same |
+| `mode=rw` | reads; leaves `-shm`, `-wal` | reads; leaves nothing |
+| `immutable=1` | reads; leaves nothing | reads; leaves nothing |
+| `mode=ro`, directory read-only | `unable to open database file` | `attempt to write a readonly database` |
+
+- The difference is the build, not the version: the `licenseid310`
+  interpreter links `/usr/lib/libsqlite3.dylib`, Apple's, which keeps
+  `-wal` (0 bytes) and `-shm` after the last connection closes and opens no
+  WAL file read-only without its `-wal`. So "a WAL file without side files"
+  is the state after `PRAGMA journal_mode = WAL` alone there, and after any
+  clean close on other builds.
+- No open changed a byte of the main file. The header tells WAL mode, not
+  whose file it is, and not whether a `-wal` is missing for good: it decides
+  nothing.
+- A hot journal (any build): `mode=ro` fails with `attempt to write a
+  readonly database`, which the gate gives no verdict (`_NEEDS_WRITING`).
+  This was the same hole on every SQLite: `update` and `clear-cache` took
+  another program's database with a leftover `-journal` for their own.
+- `LicenseDatabase._init_schema` read a failed read as "no tables" and ran
+  `create_schema`: on a newer licenseid's WAL file it made the index or
+  table that file lacks, against "`update` writes nothing to that file".
+
+### What was built
+
+- **One second look, as stored** (`dbcheck._stored_condition`): where the
+  read-only connection fails, `_open_condition` reads the file through
+  `immutable=1`: no lock, no journal, no log, no side file, nothing
+  written. Three results, each with its reason:
+  - `invalid` always stands, for a read and a write alike. Another
+    program's tables are in the file whatever a journal or a log holds, and
+    licenseid's own file never stores one. The converse is false: a file
+    with none may get them back from its journal (the review below).
+  - Any other refusal (`empty`, `outdated`, `newer`) stands only in place
+    of `unreadable`. What `_open_failure` left open for a connection that
+    can write (a hot journal, a `-shm` to make) stays open: the journal may
+    hold the rows the file lacks.
+  - A lock stays `unknown`, unread: somebody is writing the file.
+- **Both policies, unchanged in code.** Read: refuses the stored refusal
+  where it refused `unreadable`, and `invalid` where it had no verdict.
+  Write and delete (`reject_foreign_database`): still refuse `invalid` and
+  `unknown` only; the stored look is what now finds `invalid`. A file that
+  cannot be read either way, with SQLite's header (malformed), is still
+  accepted: `clear-cache` deletes it, `update` fails on it, as before.
+- **A failed read is not "no tables"** (`dbconnection.table_shape`, for
+  `LicenseDatabase._init_schema`): the file is opened once for writing
+  (`Connections.recover`) and read again; only a file that still cannot be
+  read gets `create_schema`.
+- **`Connections.recover` judges first** (`reject_foreign_database`): it
+  opens for writing, and rolling back a journal writes the file. So a
+  lookup (`_check_ready`) no longer rolls back another program's journal.
+
+| State | Command | Before | After |
+| --- | --- | --- | --- |
+| Other's WAL file alone (macOS) | `update`, `--force` | tables written | `invalid`, exit 2 |
+| Other's WAL file alone (macOS) | `clear-cache` | deleted | `invalid`, exit 2 |
+| Other's WAL file alone (macOS) | lookup | `unreadable` | `invalid` |
+| Other's file with tables, hot journal | `update`, `--force` | tables written | `invalid`, exit 2 |
+| Other's file with tables, hot journal | `clear-cache` | deleted | `invalid`, exit 2 |
+| Other's file with tables, hot journal | lookup | journal rolled back, `invalid` | `invalid`, journal kept |
+| Own WAL file alone, no rows (macOS) | lookup | `unreadable` | `empty` |
+| Own newer WAL file alone (macOS) | lookup | `unreadable` | `build vN newer` |
+| Own newer WAL file alone (macOS) | `update` | index or table made | not written |
+| Own WAL file alone, ready (macOS) | lookup | `unreadable` | `unreadable` |
+| Own WAL file alone, any (macOS) | `update` | rebuilt | rebuilt |
+| Own WAL file alone, any (macOS) | `clear-cache` | deleted | deleted |
+| Own file, hot journal | all | healed, read | healed, read |
+| Malformed, SQLite header | `clear-cache` | deleted | deleted |
+
+### Paths rejected
+
+- **Judge again through `mode=rw`.** It reads the lone WAL file, but leaves
+  `-shm` and `-wal` beside another program's database on macOS, and rolls
+  back a hot journal: a write to a file in order to judge it.
+- **Refuse `unreadable` for an existing file that is not empty.** It also
+  refuses licenseid's own lone WAL file and every malformed database, which
+  `update` and `clear-cache` exist to fix, and it does not close the hot
+  journal hole, which is no verdict at all, not `unreadable`.
+- **Read the header.** Bytes 18 and 19 say WAL; they do not say whose.
+- **`immutable=1` as the first look** (dropped once before, see above): it
+  ignores locks, journals and logs. As a second look it answers only when
+  the first could not, and decides only what the main file alone can prove.
+- **A list of SQLite's error texts**, or a check of its version: Apple's
+  3.51.0 and upstream's differ under one number.
+
+### Left open
+
+- A copy's own verdict (`outdated`, `empty`, `newer`) stands only in place
+  of `unreadable`: where the read-only open left the file open
+  (`failure is None`), licenseid's outdated file with a hot journal is
+  still judged by the handle after its rollback, as before this change
+  (second review, 2026-12-02; no wrong write follows from it).
+- A ready licenseid database in WAL mode without its `-wal` (built before
+  0.4.2, copied) is `unreadable` to a lookup on macOS's SQLite, with no
+  action named; `update` rebuilds it and takes it out of WAL mode.
+  `LicenseDatabase(path, create=False)`, which does not pass the gate,
+  says `unreadable` for every lone WAL file there.
+- A file neither look can read, with SQLite's header, is still licenseid's
+  to delete: it may be another program's malformed database. With a
+  journal or a log beside it, it is now refused (the review below).
+
+## A file that needs recovery is judged on a recovered copy (2026-12-02)
+
+An independent review of the fix above found the hole still open on both
+SQLite builds, as before it: another program's database whose main file as
+stored has no tables, while its hot journal would restore them. Built for
+real: `PRAGMA synchronous = OFF`, `BEGIN IMMEDIATE`, `DROP TABLE notes`, the
+`-journal` copied aside, `COMMIT`, the copy written back. The read-only open
+fails (`attempt to write a readonly database`, no verdict), the stored read
+finds no table (`empty`, not `invalid`), so `reject_foreign_database`
+passed: `clear_cache` deleted the file, `LicenseDatabase(p, create=False)`,
+`detect` and `update` rolled the journal back into it (a write) before they
+said `invalid`. It also found a caller's `file:` URI with `immutable=0`
+read through its journal and log: SQLite takes the first `immutable` of a
+URI, and `&immutable=1` was appended after it.
+
+### The rule
+
+A file the read-only connection cannot read is judged as it is after
+recovery, without touching it (`dbcheck._stored_condition`):
+
+1. Its bytes as stored (`immutable=1`, now through
+   `open_uri(..., immutable=True)`, which drops the caller's `immutable`).
+   `invalid` there stands: the case of a program whose first table is not
+   yet committed, where the journal would empty the file, stays refused.
+2. With a `-journal` or `-wal` beside it that SQLite would replay
+   (`_replayed`: a journal that starts with the journal magic, a log that
+   is not empty; the second review found that an empty `-wal`, which
+   macOS's SQLite leaves at each close, or an ended journal put licenseid's
+   own malformed file in doubt, so `clear-cache` refused it), the file and
+   those two are copied
+   into a `tempfile.mkdtemp` directory, removed in a `finally`, and the copy
+   is opened read-write: SQLite recovers the copy, and the one verdict
+   (`dbverdict.connection_refusal`) is taken of it
+   (`_recovered_condition`). `invalid` stands for the real file: nothing is
+   rolled back, written or deleted.
+3. A copy that cannot be made or read is `unknown` (fail-closed for a write
+   and a delete, fail-open for the gate of a read, which then reaches
+   `Connections.recover`, whose own gate refuses before any rollback): more
+   than `COPY_LIMIT` bytes to copy, a journal that names a super-journal, a
+   copy SQLite cannot read after recovery, or an `OSError` (disk full),
+   worded `needs recovery: copy failed: <reason>`: the fault is not the
+   file's.
+4. A copy that is licenseid's (ready, `empty`, `outdated`, `newer`) changes
+   nothing: recovery and repair go on as before, so `update` still repairs
+   licenseid's own file after a crashed write and `clear-cache` deletes it.
+
+A ready database never fails its read-only open, so nothing is copied on
+the normal path (`test_a_ready_file_is_never_copied`).
+
+### What SQLite does (measured)
+
+On macOS's SQLite 3.51.0 and upstream 3.50.4 (uv's Python 3.10), alike:
+
+- A journal copied with the file under another name, in another
+  directory, is rolled back into the copy: the journal header stores no
+  path. The copy of the `DROP` case reads `notes`; the real file and
+  journal are byte for byte as they were.
+- A journal taken before `COMMIT` of an `INSERT` alone holds page 2 only:
+  SQLite journals page 1 at commit, for its change counter. With page 1
+  then torn, no recovery restores it; the copy is `malformed`, so the file
+  is `unknown` and refused as `database: unreadable: ...: database disk
+  image is malformed`. A transaction that changed page 1 itself (`CREATE
+  INDEX`) journals it first: the torn copy is restored and refused as
+  `invalid`.
+- A WAL file whose tables are only in its `-wal`, `-shm` missing: the
+  read-only open reads the `-wal` on both builds (making `-shm`), so it was
+  `invalid` before this change; no hole. Where that open fails (a test
+  that blocks it), the same rule copies the `-wal` and finds `invalid`.
+- A super-journal record (a transaction over several files) ends a
+  journal with the journal's magic number. Not measured with a real
+  transaction (licenseid never attaches a second file, so its own journal
+  never has one); by SQLite's `pager.c`, rolling back a copy would read the
+  super-journal at its absolute path and may delete it. Refused unread
+  (`unknown`); the test appends a made-up record.
+- A real licenseid database weighs 17,879,040 bytes (the developer's, 0.10).
+  `COPY_LIMIT` is 128 MiB (134,217,728 bytes): room for the file, a journal
+  as large, and growth. Over it: `unknown`, with `needs recovery: N bytes to
+  copy, over 134217728`.
+
+| State (another program's) | Command | First fix | Now |
+| --- | --- | --- | --- |
+| Tables only in the journal (`DROP`) | `clear-cache`, `clear_cache` | deleted | `invalid`, kept |
+| Tables only in the journal (`DROP`) | `update`, `--force`, lookup | rolled back, then `invalid` | `invalid`, journal kept |
+| Page 1 torn, not in the journal | all | deleted or rolled back | `unreadable`, kept |
+| Page 1 torn, in the journal | all | deleted or rolled back | `invalid`, kept |
+| Tables only in `-wal`, open blocked | `clear-cache`, `update` | deleted, written | `invalid`, kept |
+| First table not committed | all | `invalid` | `invalid` |
+| Lone WAL, URI with `immutable=0` (macOS) | `clear_cache` | deleted | `invalid`, kept |
+
+| State (licenseid's) | Command | Now |
+| --- | --- | --- |
+| Hot journal of a crashed write | `update` | repaired |
+| Hot journal of a crashed write | `clear-cache` | deleted |
+| Hot journal of a crashed write | lookup | rolled back, read |
+| Hot journal, over `COPY_LIMIT` | all | `unreadable`, nothing rolled back |
+| Hot journal, copy fails (disk full) | all | `unreadable`, nothing rolled back |
+| Malformed, empty `-wal` or ended journal | `clear-cache` | deleted |
+| Malformed, empty `-wal` or ended journal | `update` | `update failed` (as before) |
+
+### Paths rejected
+
+- **`unknown` for every hot journal.** licenseid's own file after a crashed
+  first `update` could not be repaired by `update` nor deleted by
+  `clear-cache`: the user would delete files by hand.
+- **The recovered copy alone, without the stored look.** A program whose
+  first table is not yet committed would have its file rolled back to
+  empty and filled with licenseid's tables.
+- **Parse the journal** (its page records, which page it restores): a
+  second reader of SQLite's format, where SQLite itself can be asked.
+- **A list of states or a check of SQLite's version.** One rule: what
+  recovery would make of the file.
+
+### Left open
+
+- The copy is not atomic: a writer that changes the file or its journal
+  while they are copied can make the copy judge a state that never was.
+  The same race was open for the stored read; a writer at work holds a
+  lock, and the read-only open then says `unknown`.
+- A lookup of a file that needs recovery copies it twice (the gate, then
+  `Connections.recover`'s gate): only on a recovery, about 36 MB at most
+  for a real database.
+- `LicenseDatabase(path, create=False)` of another program's lone WAL file
+  blocked from reading is refused as `unreadable`, not judged: it does not
+  pass the gate first.
+- A malformed file with SQLite's header and no journal is still licenseid's
+  to delete, as before.
 
 ## Input never builds a SQL pattern
 

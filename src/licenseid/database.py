@@ -28,13 +28,12 @@ from licenseid.dbcheck import (
     reject_foreign_database,
 )
 from licenseid.dbclear import clear_database
-from licenseid.dbconnection import Connections, QueryConnection
+from licenseid.dbconnection import Connections, QueryConnection, table_shape
 from licenseid.dbhandle import DatabaseHandle
 from licenseid.dbschema import (
     BUILD_VERSION,
     NORMALIZATION_VERSION,
     create_schema,
-    has_shape,
     placeholders,
     replace_schema,
     stamp,
@@ -187,16 +186,13 @@ class LicenseDatabase(DatabaseHandle):
         them now; one with some of them, of an older build or not, is left as
         it is: ``update`` replaces them whole (``dbschema.replace_schema``)."""
         try:
-            with self._connection() as conn:
-                shaped = has_shape(conn)
-                bare = not conn.execute(
-                    "SELECT 1 FROM sqlite_master WHERE name = 'licenses'"
-                ).fetchone()
+            shaped, bare = table_shape(self._connections)
         except DatabaseNotReadyError:
             if self._is_missing():
                 self._schema_pending = True  # made by the first write
                 return
-            shaped, bare = False, True  # no tables that can be read: made below
+            # A failed read is not "no tables": healed, and read again.
+            shaped, bare = table_shape(self._connections, recover=True)
         if shaped:
             return  # nothing to judge or write
         reject_foreign_database(self._source)  # never write to another's file

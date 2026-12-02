@@ -20,8 +20,11 @@ from licenseid.dbcheck import (
     os_reason,
     pin_relative_uri,
     reject_blocking_file,
+    reject_foreign_database,
     unreadable_error,
 )
+from licenseid.dbschema import has_shape
+from licenseid.errors import DatabaseNotReadyError
 
 QueryConnection = contextlib.AbstractContextManager[sqlite3.Connection]
 
@@ -166,7 +169,12 @@ class Connections:
         """Open for writing and read once: SQLite then rolls back a hot
         journal a crashed writer left, or creates the ``-shm`` of a WAL
         database, which no read-only open can do. Never creates the file
-        unless the database was made to *create* it."""
+        unless the database was made to *create* it, and never opens one
+        that ``dbcheck.reject_foreign_database`` refuses (another program's,
+        judged as it would be after recovery, or one in doubt): rolling back
+        a journal writes the file, so it is judged first."""
+        if self._uris is not None:
+            reject_foreign_database(self.path)
         with self.connection(write=True) as conn:
             conn.execute("SELECT count(*) FROM sqlite_master").fetchone()
 
@@ -193,3 +201,26 @@ class Connections:
         outside one."""
         state = self._state
         return state.block if state.blocks else 0
+
+
+def table_shape(connections: Connections, recover: bool = False) -> tuple[bool, bool]:
+    """Whether the file has this build's shape (``dbschema.has_shape``), and
+    whether it has no ``licenses`` table at all, in one read.
+
+    With *recover*, for a file that is there and whose read failed: a failed
+    read is not "no tables". The file is opened once for writing
+    (:meth:`Connections.recover`, which refuses another program's) and read
+    again; only one that still cannot be read, or that is refused, has no
+    table to keep: the caller judges the file before it makes any."""
+    try:
+        if recover:
+            connections.recover()
+        with connections.connection() as conn:
+            bare = not conn.execute(
+                "SELECT 1 FROM sqlite_master WHERE name = 'licenses'"
+            ).fetchone()
+            return has_shape(conn), bare
+    except DatabaseNotReadyError:
+        if not recover:
+            raise
+        return False, True
