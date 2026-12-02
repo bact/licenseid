@@ -1,6 +1,6 @@
 ---
 Created: 2026-11-28
-Last-Modified: 2026-11-30
+Last-Modified: 2026-12-02
 SPDX-FileContributor: Arthit Suriyawongkul
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
@@ -226,3 +226,40 @@ number. Method: the repeat share counts, in the fixture's `projects`
 column, every call after the first of each value; the times are
 `time.perf_counter()` around one call, after a first call that loads the
 detector and the texts.
+
+## After 0.10.0: a whole text found and no answer (item 82)
+
+Source: `working-docs/design/first-text-answer-plan.md` (sections 1, 3 and
+6), measured 2026-11-28 on `main` at `998de9d` (0.10.0 with PR #256 and
+PR #257) by a side session with a prototype; counts not rerun by the lead.
+500 licence files of Python packages on one machine (the 300 of the speed
+gate among them), labels weak (the package's declared licence, twelve by
+hand), and 1,368 gate inputs.
+
+- **How often.** Of 500 files, 441 answer at 0.85. In 38 a List text is
+  found whole and there is no answer: 12 score under the threshold
+  (similarity is taken over the whole file, and the text found is 6 % to
+  57 % of its characters) and 26 hold several texts. In 21 no text is
+  found.
+- **The first text is almost always the package's licence.** Under the
+  threshold: the first ID of `TEXTS` is the first row's licence in 12 of
+  12 and the package's in 11; the other is the licence file of a project
+  vendored in a subfolder, right for the file and wrong for the package.
+  Several texts: the package's in 23 of 26.
+- **Negative result: the three misses cannot be told from the file.** A
+  vendored `MIT` text placed before the project's own `Apache-2.0`, a
+  `NOTICE` file, and a file named `LICENSES.third-party`. Two are told by
+  the file's name and one by the licence the package states; the library
+  sees neither, the caller both. In the 26 files the stated licence names
+  exactly one ID of `TEXTS` in 24.
+- **A rule that is safe only where it is not needed.** "Answer the first
+  text found", applied where there is no answer today, changes none of the
+  441 answers nor any of 1,368 gate inputs; applied to every file it turns
+  one right answer wrong (a marker's `LGPL-2.1-or-later` against a first
+  text of another licence).
+- **Outcome.** The plan recommends documentation only for 0.10.1: a
+  consumer reads `texts` in file order beside the stated licence and the
+  file's name. An answer by a floor on the score waits for a count on
+  files from outside this machine. Decision open on 2026-11-29.
+- **Threat.** The 500 files are those the rules of 0.10.0 were tuned on,
+  plus files of the consumer that reported the cases.
