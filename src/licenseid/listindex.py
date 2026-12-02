@@ -59,9 +59,15 @@ from licenseid.listrules import (
     listed_urls,
 )
 from licenseid.spdxdata import SpdxData
-from licenseid.warning import warn
+from licenseid.warning import Said, again
 
-__all__ = ["ListIndex", "packaged_index", "packaged_problem", "reset_packaged_index"]
+__all__ = [
+    "ListIndex",
+    "packaged_index",
+    "packaged_loaded",
+    "packaged_problem",
+    "reset_packaged_index",
+]
 
 
 class ListIndex:
@@ -184,24 +190,38 @@ class ListIndex:
 
 
 # The packaged index of this process, or why there is none ("not found",
-# "invalid: <detail>"), once loaded; the lock makes it one load.
+# "invalid: <detail>"), once loaded, with the warnings of its load (for
+# ``licenseid.warning.again``); the lock makes it one load.
 _LOCK = threading.Lock()
-_loaded: list[ListIndex | str] = []
+_loaded: list[tuple[ListIndex | str, tuple[Said, ...]]] = []
 
 
 def packaged_index() -> ListIndex | None:
     """The index of the bundle shipped in the wheel, loaded at the first call
     of the process; None when there is none (an editable install, a wheel
     built with ``LICENSEID_BUNDLE=skip``) or it is unusable. An unusable one
-    warns once: ``spdx-bundle.json.gz: invalid: <detail>``."""
-    found = _packaged()
+    warns, as the database's warnings are given (``licenseid.warning.once``):
+    ``spdx-bundle.json.gz: invalid: <detail>``, once per process, or at
+    every call to a caller whose warnings filter says ``always``. A caller
+    that keeps its result between calls keeps that warning with it
+    (``licenseid.warning.kept``) and reads the index with
+    :func:`packaged_loaded`."""
+    found, said = _packaged()
+    again(said)
+    return found if isinstance(found, ListIndex) else None
+
+
+def packaged_loaded() -> ListIndex | None:
+    """:func:`packaged_index`, without its warning: for a caller that
+    compares it with an index it kept, whose warning it gives itself."""
+    found = _packaged()[0]
     return found if isinstance(found, ListIndex) else None
 
 
 def packaged_problem() -> str:
     """Why there is no packaged index (``not found``, ``invalid: <detail>``);
     ``""`` when there is one."""
-    found = _packaged()
+    found = _packaged()[0]
     return "" if isinstance(found, ListIndex) else found
 
 
@@ -211,25 +231,25 @@ def reset_packaged_index() -> None:
         _loaded.clear()
 
 
-def _packaged() -> ListIndex | str:
-    """The packaged index or why there is none, loaded once."""
+def _packaged() -> tuple[ListIndex | str, tuple[Said, ...]]:
+    """The packaged index or why there is none, loaded once, with the
+    warnings of the load."""
     with _LOCK:
         if not _loaded:
             _loaded.append(_load_packaged())
         return _loaded[0]
 
 
-def _load_packaged() -> ListIndex | str:
+def _load_packaged() -> tuple[ListIndex | str, tuple[Said, ...]]:
     """Read the shipped bundle: through the module, so a test can patch
-    ``spdxdata.packaged_bundle``."""
+    ``spdxdata.packaged_bundle``. The warning is data, given by the caller."""
     raw = spdxdata.packaged_bundle()
     if raw is None:
-        return "not found"
+        return "not found", ()
     try:
         # The list reads no templates: only a database build needs them.
         data = SpdxData.from_bundle(raw, None, require_templates=False)
     except spdxdata.BundleError as exc:
-        problem = f"invalid: {exc}"
-        warn(spdxdata.PACKAGED_NAME, "invalid", str(exc))
-        return problem
-    return ListIndex(data)
+        said: Said = (spdxdata.PACKAGED_NAME, "invalid", str(exc), None)
+        return f"invalid: {exc}", (said,)
+    return ListIndex(data), ()

@@ -12,22 +12,26 @@ import dataclasses
 import gzip
 import threading
 import time
+import warnings
 from pathlib import Path
 from unittest import mock
 
 import pytest
-from conftest import GivenWarnings
+from conftest import GivenWarnings, said_by_default
 from db_asserts import safe_home  # noqa: F401  # pylint: disable=unused-import
 from list_entries import exc_entry, lic_entry
 from packaged_list import database_of, fixture_data, synthetic_bundle
 from release_fakes import ship
 from timing import slack
 
+import licenseid
 from licenseid import listindex, spdxdata
+from licenseid.errors import DatabaseNotReadyError
 from licenseid.listindex import ListIndex, packaged_index, packaged_problem
 from licenseid.listlookup import ListedUrl, ListLookup
 from licenseid.spdxdata import SpdxData, to_bundle
 from licenseid.versionkey import version_key
+from licenseid.warning import LicenseIdWarning
 
 # Two IDs that fold to one (the first wins), a deprecated rename with its
 # successor, a split ID, one in use with no text (not kept), and a
@@ -365,17 +369,76 @@ def test_a_reset_reads_the_bundle_again(monkeypatch: pytest.MonkeyPatch) -> None
     ],
     ids=["not_gzip", "not_object", "format"],
 )
-def test_an_unusable_bundle_warns_once_and_is_no_index(
+def test_an_unusable_bundle_warns_and_is_no_index(
     monkeypatch: pytest.MonkeyPatch,
     given: GivenWarnings,
     raw: bytes,
     detail: str,
 ) -> None:
+    """Under ``always`` (the ``given`` fixture) each call gives the warning;
+    ``packaged_problem`` and ``packaged_loaded`` give none."""
     ship(monkeypatch, raw)
+    line = f"WARNING: spdx-bundle.json.gz: invalid: {detail}\n"
     assert packaged_index() is None
+    assert given.lines() == line
     assert packaged_index() is None
+    assert given.lines() == line
     assert packaged_problem() == f"invalid: {detail}"
-    assert given.lines() == (f"WARNING: spdx-bundle.json.gz: invalid: {detail}\n")
+    assert listindex.packaged_loaded() is None
+    assert given.lines() == ""
+
+
+def _resolve_packaged() -> object:
+    return licenseid.resolve("MIT", source="packaged")
+
+
+def test_the_bundle_warning_is_given_once_by_default(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    ship(monkeypatch, b"not gzip")
+    first = said_by_default(packaged_index)
+    assert len(first) == 1 and first[0].startswith("spdx-bundle.json.gz: invalid")
+    assert said_by_default(packaged_index) == []
+
+
+def test_the_bundle_warning_is_given_at_each_call_under_always(
+    monkeypatch: pytest.MonkeyPatch, given: GivenWarnings
+) -> None:
+    """Both ways to read the shipped list: ``auto`` with no database, which
+    falls through to nothing, and ``packaged``; each raises, and each call
+    gives the warning."""
+    ship(monkeypatch, b"not gzip")
+    for call in (_resolve_packaged, _resolve_packaged, _resolve_auto):
+        with pytest.raises(DatabaseNotReadyError):
+            call()
+        assert given.conditions() == {"invalid"}
+
+
+def _resolve_auto() -> object:
+    return licenseid.resolve("MIT")
+
+
+def test_the_bundle_warning_raises_at_each_call_under_error(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    ship(monkeypatch, b"not gzip")
+    with warnings.catch_warnings():
+        warnings.simplefilter("error", LicenseIdWarning)
+        for _ in range(2):
+            with pytest.raises(LicenseIdWarning, match="^spdx-bundle.json.gz: invalid"):
+                packaged_index()
+
+
+def test_the_bundle_warning_ignored_is_given_to_a_later_default(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    ship(monkeypatch, b"not gzip")
+    with warnings.catch_warnings(record=True) as record:
+        warnings.simplefilter("ignore", LicenseIdWarning)
+        assert packaged_index() is None
+    assert record == []
+    assert len(said_by_default(packaged_index)) == 1
+    assert said_by_default(packaged_index) == []
 
 
 def test_threads_load_the_bundle_once(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -403,6 +466,35 @@ def test_threads_load_the_bundle_once(monkeypatch: pytest.MonkeyPatch) -> None:
     assert fake.call_count == 1
     assert len(got) == 8 and got[0] is not None
     assert all(index is got[0] for index in got)
+
+
+def test_threads_get_the_bundle_warning_at_each_call(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """An unusable bundle: one load, and every call of every thread gives
+    its warning under ``always``."""
+    started = threading.Barrier(8)
+    fake = mock.create_autospec(_REAL_BUNDLE, return_value=b"not gzip")
+    monkeypatch.setattr(spdxdata, "packaged_bundle", fake)
+    listindex.reset_packaged_index()
+    got: list[ListIndex | None] = []
+
+    def load() -> None:
+        started.wait()
+        got.append(packaged_index())
+        got.append(packaged_index())
+
+    threads = [threading.Thread(target=load) for _ in range(8)]
+    with warnings.catch_warnings(record=True) as record:
+        warnings.simplefilter("always", LicenseIdWarning)
+        for thread in threads:
+            thread.start()
+        for thread in threads:
+            thread.join()
+    assert fake.call_count == 1
+    assert got == [None] * 16
+    assert len(record) == 16
+    assert {str(w.message).split(": ")[1] for w in record} == {"invalid"}
 
 
 _WORDS = [

@@ -255,7 +255,7 @@ def _kept_choice(mode: Source) -> tuple[ListLookup, ListSource]:
 def _packaged_for(mode: Source) -> listindex.ListIndex | None:
     """The packaged index a choice of *mode* depends on (``database`` reads
     none)."""
-    return listindex.packaged_index() if mode == "auto" else None
+    return listindex.packaged_loaded() if mode == "auto" else None
 
 
 def _choose(mode: Source, path: str | None) -> tuple[ListLookup, ListSource, bool]:
