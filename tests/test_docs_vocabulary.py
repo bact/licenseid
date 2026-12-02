@@ -284,7 +284,9 @@ def test_each_key_of_a_result_is_documented(kind: type, page: Path) -> None:
 
 
 def test_each_field_of_the_detect_record_is_documented() -> None:
-    keys = [field.partition("=")[0] for field in no_detection_line("x").split("\t")]
+    keys = [
+        field.partition("=")[0] for field in no_detection_line("no match").split("\t")
+    ]
     spans = set(code_spans(section(DOCS / "output.md", "## Default and verbose text")))
     missing = [k for k in keys if k not in spans]
     assert not missing, f"docs/output.md: record fields {missing} missing"
