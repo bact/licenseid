@@ -46,32 +46,30 @@ _Regions = tuple[tuple[VarRegion, ...], tuple[VarRegion, ...]]
 # are the same text. Tier 2 scores a core only for an input of about its
 # length (``similarity.CORE_MIN_SHARE``), so the cost does not grow with it.
 
-# (license_id, name, xml_template, is_spdx, is_osi, is_fsf,
-#  is_high_usage, is_deprecated, superseded_by, pop_score, word_count,
-#  norm_license_id, norm_name, core_text, core_word_count, same_text)
-# xml_template is always None. The column stays in the schema.
-# core_text and core_word_count: None unless the core is kept (see
-# ``core_of``). same_text: the IDs of the licences with the same normalised
-# text, sorted and joined by one space, the licence itself included; None
-# when it is alone.
-LicenseInsertRecord = tuple[
-    str,
-    str,
-    str | None,
-    bool,
-    bool,
-    bool,
-    bool,
-    bool,
-    str | None,
-    int,
-    int,
-    str,
-    str,
-    str | None,
-    int | None,
-    str | None,
-]
+
+class LicenseInsertRecord(NamedTuple):
+    """A ``licenses`` row, in the column order of its ``INSERT``."""
+
+    license_id: str
+    name: str
+    xml_template: str | None  # always None; the column stays in the schema
+    is_spdx: bool
+    is_osi_approved: bool
+    is_fsf_libre: bool
+    is_high_usage: bool
+    is_deprecated: bool
+    superseded_by: str | None
+    pop_score: int
+    word_count: int
+    norm_license_id: str
+    norm_name: str
+    core_text: str | None  # None unless the core is kept (``core_of``)
+    core_word_count: int | None
+    # The IDs of the licences of the same normalised text, sorted, one space
+    # apart, itself included; None when it is alone.
+    same_text: str | None
+
+
 IndexInsertRecord = tuple[str, str]
 # (exception_id, name, is_deprecated, superseded_by)
 ExceptionInsertRecord = tuple[str, str, bool, str | None]
@@ -124,13 +122,13 @@ def text_rows(
     with the regions of the variable parts that the *templates* of each
     same-text group share (``templatevars.row_regions``). A member without a
     template is left out of the sharing: it has no regions to vote with."""
-    parts = {record[0]: record for record in licenses}
+    parts = {record.license_id: record for record in licenses}
     rows = []
     regions: dict[tuple[tuple[str, ...], str, str | None], _Regions] = {}
     for license_id, text in index:
         record = parts[license_id]
-        same = record[15]
-        core = record[13] if record[14] else None
+        same = record.same_text
+        core = record.core_text if record.core_word_count else None
         group = tuple(same.split()) if same else (license_id,)
         key = (group, text, core)
         if key not in regions:
@@ -192,23 +190,23 @@ def _metadata_only_record(
     List gives them, as for a row with a text, with no text to count or
     rank by."""
     dep_name = lic.get("name", lic["licenseId"])
-    return (
-        lic["licenseId"],
-        dep_name,
-        None,  # xml_template
-        True,  # is_spdx
-        lic.get("isOsiApproved", False),
-        lic.get("isFsfLibre", False),
-        False,  # is_high_usage
-        True,  # is_deprecated
-        superseded_by,
-        1,  # pop_score
-        0,  # word_count
-        normalize_text(lic["licenseId"]),
-        normalize_text(dep_name),
-        None,  # core_text
-        None,  # core_word_count
-        None,  # same_text
+    return LicenseInsertRecord(
+        license_id=lic["licenseId"],
+        name=dep_name,
+        xml_template=None,
+        is_spdx=True,
+        is_osi_approved=lic.get("isOsiApproved", False),
+        is_fsf_libre=lic.get("isFsfLibre", False),
+        is_high_usage=False,
+        is_deprecated=True,
+        superseded_by=superseded_by,
+        pop_score=1,
+        word_count=0,
+        norm_license_id=normalize_text(lic["licenseId"]),
+        norm_name=normalize_text(dep_name),
+        core_text=None,
+        core_word_count=None,
+        same_text=None,
     )
 
 
@@ -258,23 +256,23 @@ def _prepare_license_record(
     is_high_usage = is_osi or is_fsf or pop_score > 500
 
     name = lic.get("name", "")
-    license_record: LicenseInsertRecord = (
-        license_id,
-        name,
-        None,  # xml_template
-        True,  # is_spdx
-        is_osi,
-        is_fsf,
-        is_high_usage,
-        is_deprecated(lic),
-        superseded_by,
-        pop_score,
-        word_count,
-        normalize_text(license_id),
-        normalize_text(name),
-        core,
-        core_words,
-        None,  # same_text
+    license_record = LicenseInsertRecord(
+        license_id=license_id,
+        name=name,
+        xml_template=None,
+        is_spdx=True,
+        is_osi_approved=is_osi,
+        is_fsf_libre=is_fsf,
+        is_high_usage=is_high_usage,
+        is_deprecated=is_deprecated(lic),
+        superseded_by=superseded_by,
+        pop_score=pop_score,
+        word_count=word_count,
+        norm_license_id=normalize_text(license_id),
+        norm_name=normalize_text(name),
+        core_text=core,
+        core_word_count=core_words,
+        same_text=None,
     )
     return license_record, (license_id, fingerprint)
 
@@ -303,13 +301,15 @@ def _with_same_text(
     """*licenses* with ``same_text`` set (:func:`same_text_of`) and the cores
     of a group that :func:`uneven_cores` names dropped."""
     of_id = same_text_of(index)
-    dropped = uneven_cores(of_id, {record[0]: record[13] for record in licenses})
+    cores = {record.license_id: record.core_text for record in licenses}
+    dropped = uneven_cores(of_id, cores)
     return [
-        (
-            *record[:13],
-            None if record[0] in dropped else record[13],
-            None if record[0] in dropped else record[14],
-            of_id.get(record[0]),
+        record._replace(
+            core_text=None if record.license_id in dropped else record.core_text,
+            core_word_count=(
+                None if record.license_id in dropped else record.core_word_count
+            ),
+            same_text=of_id.get(record.license_id),
         )
         for record in licenses
     ]

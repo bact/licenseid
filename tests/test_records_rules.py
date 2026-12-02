@@ -68,7 +68,10 @@ def test_successors_beside_texts() -> None:
         (),
         {"StandardML-NJ": "t", "GPL-2.0+": "t"},
     )
-    rows = {r[0]: (r[8], r[10]) for r in build_records(data, {}).licenses}
+    rows = {
+        r.license_id: (r.superseded_by, r.word_count)
+        for r in build_records(data, {}).licenses
+    }
     assert rows == {
         "GPL-2.0+": ("GPL-2.0-or-later", 1),
         "StandardML-NJ": ("SMLNJ", 1),
@@ -124,7 +127,7 @@ def test_licences_fold_with_casefold_and_exceptions_with_lower() -> None:
         {},
     )
     recs = build_records(data, {})
-    assert recs.licenses[0][8] == "New"
+    assert recs.licenses[0].superseded_by == "New"
     assert recs.exceptions[0][3] is None
 
 
@@ -138,7 +141,7 @@ def test_the_same_sharp_s_name_matches_in_both_rules() -> None:
         {},
     )
     recs = build_records(data, {})
-    assert recs.licenses[0][8] == "New"
+    assert recs.licenses[0].superseded_by == "New"
     assert recs.exceptions[0][3] == "New-exc"
 
 
@@ -161,12 +164,12 @@ def test_a_metadata_row_keeps_the_flags_of_its_entry(osi: bool, fsf: bool) -> No
     entry["isFsfLibre"] = fsf
     data = SpdxData("3.99", None, (entry,), (), {})
     (row,) = build_records(data, {}).licenses
-    assert (row[4], row[5]) == (osi, fsf)
-    assert (row[6], row[9], row[10]) == (False, 1, 0)  # no text: no rank
+    assert (row.is_osi_approved, row.is_fsf_libre) == (osi, fsf)
+    assert (row.is_high_usage, row.pop_score, row.word_count) == (False, 1, 0)
 
 
 def test_a_metadata_row_without_flags_is_not_approved() -> None:
     """An entry that leaves the flags out is neither, as with a text."""
     data = SpdxData("3.99", None, (lic_entry("Old-1.0", "Old", True),), (), {})
     (row,) = build_records(data, {}).licenses
-    assert (row[4], row[5]) == (False, False)
+    assert (row.is_osi_approved, row.is_fsf_libre) == (False, False)
