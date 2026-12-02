@@ -20,7 +20,7 @@ from licenseid.cli import cli
 from licenseid.database import LicenseDatabase
 from licenseid.detector import LicenseDetector
 from licenseid.exprflags import declared_flags, expression_flags, judged_flags
-from licenseid.identifiers import parse_declared
+from licenseid.exprparse import parse_declared
 
 ROWS = (
     Lic("MIT", "MIT License", True, True, True),
