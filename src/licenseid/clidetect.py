@@ -285,22 +285,33 @@ def detect_command(  # pylint: disable=too-many-arguments,too-many-positional-ar
             verbose,
             json_output,
         )
-    elif json_output:
-        # JSON Lines: one canonical (RFC 8785) object per result.
-        for r in results:
-            echo_json(detect_json(r))
     else:
-        # Standard output: the expression of each result, or with --verbose
-        # the line-delimited KEY=VALUE record.
-        for r in results:
-            echo(text_line(r) if verbose else r["expression"])
-    # A word diff for the top match, if it is a close text match: on
-    # standard error, so beside the terse output too (--json refuses it).
-    if diff and results and results[0]["method"] == "text" and not results[0]["exact"]:
-        # pylint: disable-next=protected-access
-        show_diff(*detector._diff_pair(license_text, results[0]["expression"]))
+        _echo_results(results, verbose, json_output)
+    if diff:
+        _show_top_diff(detector, results, license_text)
 
     ctx.exit(0 if results else 1)
+
+
+def _echo_results(results: list[Detection], verbose: bool, json_output: bool) -> None:
+    """Print *results*: with *json_output* JSON Lines, one canonical (RFC
+    8785) object per result; else the expression of each, or with *verbose*
+    its line-delimited KEY=VALUE record."""
+    for r in results:
+        if json_output:
+            echo_json(detect_json(r))
+        else:
+            echo(text_line(r) if verbose else r["expression"])
+
+
+def _show_top_diff(
+    detector: LicenseDetector, results: list[Detection], license_text: str
+) -> None:
+    """A word diff for the top match, if it is a close text match: on
+    standard error, so beside the terse output too (--json refuses it)."""
+    if results and results[0]["method"] == "text" and not results[0]["exact"]:
+        # pylint: disable-next=protected-access
+        show_diff(*detector._diff_pair(license_text, results[0]["expression"]))
 
 
 def _predicate_command(
