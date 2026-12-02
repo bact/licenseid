@@ -16,7 +16,7 @@ from matcher_db import GPL2_ROWS, Lic, seeded_db
 from timing import slack
 
 from licenseid.detector import LicenseDetector
-from licenseid.identifiers import parse_expression
+from licenseid.exprparse import parse_expression
 
 TAG = "SPDX-License-Identifier:"
 # Takes a short input past 30 words, where markers were always read.

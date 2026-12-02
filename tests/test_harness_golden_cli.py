@@ -94,19 +94,23 @@ def test_the_exit_status_agrees_with_the_answer(
     for key, record in records.items():
         if record.exit == 2:
             assert record.stdout == "", key
-        elif key.endswith("#json"):
-            assert record.exit == records[key.replace("#json", "#text")].exit, key
-        elif key.startswith(("update", "clear-cache")):
-            assert record.exit == 0, key
-        elif "terse" in key:  # the expression alone: an empty line for none
-            assert record.exit == (0 if record.stdout != "\n" else 1), key
         else:
-            head = _head(record)
-            flag = next((v for k, v in head.items() if k.startswith("IS_")), None)
-            if flag is not None:  # is-*: 0 yes, 1 no or no answer
-                assert record.exit == (0 if flag == "true" else 1), key
-            else:
-                assert record.exit == (0 if head["EXPRESSION"] else 1), key
+            assert record.exit == _answer_exit(key, record, records), key
+
+
+def _answer_exit(key: str, record: hcli.Record, records: dict[str, hcli.Record]) -> int:
+    """The exit status the answer of *record* (not a usage error) calls for."""
+    if key.endswith("#json"):
+        return records[key.replace("#json", "#text")].exit
+    if key.startswith(("update", "clear-cache")):
+        return 0
+    if "terse" in key:  # the expression alone: an empty line for none
+        return 0 if record.stdout != "\n" else 1
+    head = _head(record)
+    flag = next((v for k, v in head.items() if k.startswith("IS_")), None)
+    if flag is not None:  # is-*: 0 yes, 1 no or no answer
+        return 0 if flag == "true" else 1
+    return 0 if head["EXPRESSION"] else 1
 
 
 def test_every_text_line_reads_back_to_its_json(

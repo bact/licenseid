@@ -35,8 +35,8 @@ from collections.abc import Iterable, Sequence
 from typing import TYPE_CHECKING, Final, NamedTuple
 
 from licenseid.errors import reason_detail
+from licenseid.exprparse import MAX_PARSE_DEPTH, MAX_PARSE_OPERATORS, parse_expression
 from licenseid.exprtokens import OPERATOR
-from licenseid.identifiers import MAX_PARSE_DEPTH, MAX_PARSE_OPERATORS, parse_expression
 from licenseid.looseid import RE_GRANT_WORDS, grant_end
 from licenseid.resolvertypes import Step, step
 
@@ -73,7 +73,7 @@ Node = int | Group
 def unbracketed(text: str) -> str:
     """*text* without the brackets around the whole of it, of any kind
     (``(MIT)``, ``[MIT]``, ``{[MIT]}``), as
-    ``identifiers.without_outer_brackets`` takes round ones: one pass, the
+    ``idnormalize.without_outer_brackets`` takes round ones: one pass, the
     shallowest depth between the leading and trailing runs is how many pairs
     go (``[A] OR [B]``: none). A pair of two kinds (``[MIT)``) stays, for the
     compound reader to refuse."""
@@ -207,7 +207,7 @@ def leaves(tokens: list[Token]) -> list[Token]:
 
 def oversize(tokens: list[Token]) -> str | None:
     """Why the parser is not given *tokens* (``too many operators``, ``too
-    deeply nested``, as ``identifiers.parse_expression`` would refuse them),
+    deeply nested``, as ``exprparse.parse_expression`` would refuse them),
     ``mismatched brackets`` for a pair of two kinds (``[MIT)``), or None."""
     operators = sum(token.kind in ("AND", "OR") for token in tokens)
     if operators > MAX_PARSE_OPERATORS:
