@@ -19,6 +19,7 @@ from __future__ import annotations
 
 import json
 import re
+from dataclasses import replace
 from typing import Any
 
 from tools.cli_matrix.model import Cell
@@ -394,10 +395,28 @@ def _update_flags(cell: Cell, result: Result) -> list[str]:
     return []
 
 
+def _expected_here(cell: Cell, result: Result) -> Cell:
+    """*cell* with the expectation of the interpreter that ran it.
+
+    Under an interpreter with a packaged bundle, the fields of
+    ``cell.with_bundle`` that are set replace the cell's own.
+    """
+    packaged = cell.with_bundle
+    if packaged is None or not result.get("bundled"):
+        return cell
+    return replace(
+        cell,
+        exp_exit=packaged.exp_exit if packaged.exp_exit is not None else cell.exp_exit,
+        exp_out=packaged.exp_out if packaged.exp_out is not None else cell.exp_out,
+        exp_err=packaged.exp_err if packaged.exp_err is not None else cell.exp_err,
+    )
+
+
 def _expectation_flags(cell: Cell, result: Result) -> list[str]:
     """What this particular cell was documented to do."""
     flags: list[str] = []
     rc, out, err = result["rc"], result["out"], result["err"]
+    cell = _expected_here(cell, result)
     if cell.exp_exit is not None and not cell.tty:
         expected = cell.exp_exit
         ok = rc in expected if isinstance(expected, frozenset) else rc == expected

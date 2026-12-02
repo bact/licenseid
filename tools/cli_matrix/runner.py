@@ -107,6 +107,7 @@ def run_cell(
         "id": cell.id,
         "shell": shell,
         "py": interpreter.label,
+        "bundled": interpreter.bundled,
         "rc": rc,
         "out": out.replace("\r\n", "\n"),
         "err": err.replace("\r\n", "\n"),

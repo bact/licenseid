@@ -20,7 +20,7 @@ from __future__ import annotations
 
 import itertools
 
-from tools.cli_matrix.model import RESET_SIGINT, CellSet, licenseid
+from tools.cli_matrix.model import RESET_SIGINT, CellSet, WithBundle, licenseid
 from tools.cli_matrix.pairwise import pairwise
 
 #: ``FAKE_NET`` modes the launcher understands; see ``launcher``.
@@ -66,6 +66,10 @@ CACHES = ["", "--cache", "--no-cache"]
 
 _DEAD_PROXY = "HTTPS_PROXY=http://127.0.0.1:9 HTTP_PROXY=http://127.0.0.1:9"
 
+#: A failed download under a licenseid that ships the packaged bundle (a
+#: wheel): ``update`` falls back to it, warns ``using packaged data``, exits 0.
+_PACKAGED_ERR = r"WARNING: .*; using packaged data v"
+
 
 def add_cells(cells: CellSet) -> None:
     """Add families D1 to D7 to *cells*."""
@@ -103,6 +107,16 @@ def _add_json(cells: CellSet) -> None:
         ("unchanged", "same_version", "ok", 0, '"status":"unchanged"'),
         ("failed", "fresh", "down", 1, None),
     ):
+        packaged = (
+            WithBundle(
+                exp_exit=0,
+                exp_out=r'\{"list":"spdx-license-list","path":"[^"]+",'
+                r'"status":"updated","version":"[0-9.]+"\}\n',
+                exp_err=_PACKAGED_ERR,
+            )
+            if out is None
+            else None
+        )
         cells.add(
             "D8",
             f"update --json {desc}",
@@ -118,6 +132,7 @@ def _add_json(cells: CellSet) -> None:
                 + out
                 + r',"version":"9\.99"\}\n'
             ),
+            with_bundle=packaged,
         )
 
 
@@ -176,6 +191,12 @@ def _add_real_stack(cells: CellSet) -> None:
             kind="update",
             progress=True,
             exp_exit=1,
+            with_bundle=WithBundle(
+                exp_exit=0,
+                exp_out=r"LIST=spdx-license-list\tVERSION=[0-9.]+\tSTATUS=updated"
+                r"\tPATH=[^\t\n]+\n",
+                exp_err=_PACKAGED_ERR,
+            ),
         )
 
 
