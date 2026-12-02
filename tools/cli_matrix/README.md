@@ -157,6 +157,23 @@ lines for baseline entries that no longer flag, and exits 1 if there is
 anything new. Only cells that actually ran can be called fixed, so a
 filtered run never claims the rest of the matrix is clean.
 
+The baseline is the same for a wheel and for an editable install. They differ
+in one thing: a wheel ships the packaged SPDX bundle, so an `update` whose
+download fails falls back to `packaged` and exits 0, where an editable install
+(no bundle) exits 1. The tool asks each interpreter whether its licenseid ships
+the bundle (`Interpreter.bundled`), and a cell may give the expectation for
+that case (`with_bundle=WithBundle(exp_exit=0, ...)`, which replaces the
+cell's own `exp_*` fields, and only those). `D4-001`, `D4-002` and `D8-003` do:
+a wheel must exit 0, print the updated record and warn `using packaged data`;
+without a bundle they must exit 1. Neither side is ignored, so a wheel whose
+fallback stops working still flags. Give `with_bundle` to a new cell only when
+its answer depends on the bundle; never to hide a flag.
+
+In a git worktree the tool scrubs `PYTHONPATH`, so the default interpreter runs
+the main checkout through the editable install. Pass
+`--python NAME=<venv>/bin/python` for a venv whose `.pth` points at the tree
+under test, and check that `results.json` shows that tree's paths.
+
 After fixing a defect, remove its line by hand, or regenerate:
 
 ```shell

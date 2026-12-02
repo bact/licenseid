@@ -86,6 +86,20 @@ _SUBCOMMAND_RE = re.compile(
 _FLAG_RE = re.compile(r"(?<![\w-])(--[a-z][a-z-]*)")
 
 
+@dataclass(frozen=True)
+class WithBundle:
+    """What a cell expects instead when the interpreter has a packaged bundle.
+
+    A wheel ships the SPDX bundle, so an ``update`` whose download fails falls
+    back to ``packaged`` and succeeds; an editable install has none and fails.
+    Only the fields given here replace the cell's own ``exp_*``.
+    """
+
+    exp_exit: int | frozenset[int] | None = None
+    exp_out: str | None = None
+    exp_err: str | None = None
+
+
 # A cell is a flat record: one field per property the judge reads, so the
 # attribute count is the data, not a design smell.
 @dataclass
@@ -114,6 +128,9 @@ class Cell:  # pylint: disable=too-many-instance-attributes
     exp_out: str | None = None
     #: Regex that must be found in stderr, when a diagnostic is required.
     exp_err: str | None = None
+    #: The expectation that replaces ``exp_*`` under an interpreter whose
+    #: licenseid has a packaged bundle (``Interpreter.bundled``).
+    with_bundle: WithBundle | None = None
     #: Shells to run in; ``EVERY_SHELL`` (None) means all configured ones.
     shells: tuple[str, ...] | None = (DEFAULT_SHELL,)
     #: Cells sharing a group must agree on (exit status, stdout).
