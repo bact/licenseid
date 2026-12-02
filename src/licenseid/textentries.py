@@ -156,18 +156,41 @@ def read_raw_entries(
     """The rows of the groups *names*, as read: the text of each group's
     first licence, its core, its stored codes and regions and its check."""
     first = [groups.first[name] for name in names]
+    texts = _texts_by_rowid(conn, [rowid for _, rowid in first])
+    bodies, checks = _entry_rows(conn, names)
+    raws = []
+    for name, (license_id, rowid) in zip(names, first):
+        text = texts.get(rowid)
+        parts = groups.parts.get(license_id)
+        core = None if parts is None else parts.core
+        raws.append(
+            RawEntry(name, text, own_core(text, core), bodies[name], checks.get(name))
+        )
+    return raws
+
+
+def _texts_by_rowid(conn: sqlite3.Connection, rowids: list[int]) -> dict[int, object]:
+    """The ``search_text`` of each ``license_texts`` row of *rowids*, as read."""
     texts: dict[int, object] = {}
-    bodies: dict[str, dict[str, object]] = {name: {} for name in names}
-    checks: dict[str, object] = {}
-    for start in range(0, len(first), CHUNK):
-        rowids = [rowid for _, rowid in first[start : start + CHUNK]]
+    for start in range(0, len(rowids), CHUNK):
+        chunk = rowids[start : start + CHUNK]
         texts.update(
             conn.execute(
                 "SELECT rowid, search_text FROM license_texts"
-                f" WHERE rowid IN ({_marks(rowids)})",
-                rowids,
+                f" WHERE rowid IN ({_marks(chunk)})",
+                chunk,
             ).fetchall()
         )
+    return texts
+
+
+def _entry_rows(
+    conn: sqlite3.Connection, names: Sequence[str]
+) -> tuple[dict[str, dict[str, object]], dict[str, object]]:
+    """The stored bodies of the entries *names*, by name and kind, and the
+    stored check of each, as read."""
+    bodies: dict[str, dict[str, object]] = {name: {} for name in names}
+    checks: dict[str, object] = {}
     for start in range(0, len(names), CHUNK):
         part = names[start : start + CHUNK]
         query = (
@@ -183,15 +206,7 @@ def read_raw_entries(
                 part,
             ).fetchall()
         )
-    raws = []
-    for name, (license_id, rowid) in zip(names, first):
-        text = texts.get(rowid)
-        parts = groups.parts.get(license_id)
-        core = None if parts is None else parts.core
-        raws.append(
-            RawEntry(name, text, own_core(text, core), bodies[name], checks.get(name))
-        )
-    return raws
+    return bodies, checks
 
 
 def _head_rows(conn: sqlite3.Connection) -> tuple[dict[str, object], object]:

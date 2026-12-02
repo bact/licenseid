@@ -240,13 +240,7 @@ def _drain(controller: int, proc: subprocess.Popen[bytes]) -> tuple[str, bool]:
             break
         ready, _, _ = select.select([controller], [], [], min(remaining, 1.0))
         if ready:
-            try:
-                data = os.read(controller, 65536)
-            except OSError as exc:
-                # EIO is how a pty reports that the last writer has gone.
-                if exc.errno != errno.EIO:
-                    raise
-                break
+            data = _read_terminal(controller)
             if not data:
                 break
             chunks.append(data)
@@ -257,6 +251,18 @@ def _drain(controller: int, proc: subprocess.Popen[bytes]) -> tuple[str, bool]:
     except subprocess.TimeoutExpired:
         _kill_group(proc)
     return b"".join(chunks).decode("utf-8", "replace"), timed_out
+
+
+def _read_terminal(controller: int) -> bytes:
+    """The next chunk the terminal holds; empty once the last writer has
+    gone."""
+    try:
+        return os.read(controller, 65536)
+    except OSError as exc:
+        # EIO is how a pty reports that the last writer has gone.
+        if exc.errno != errno.EIO:
+            raise
+        return b""
 
 
 def _reset_dir(work: os.PathLike[str]) -> None:

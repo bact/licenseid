@@ -13,8 +13,8 @@ from docs_blocks import DOCS, folded, text_of
 from licenseid import candidates as candidates_module
 from licenseid import spdx_source
 from licenseid.cli import cli
+from licenseid.exprparse import MAX_PARSE_DEPTH, MAX_PARSE_OPERATORS
 from licenseid.gramselect import GRAM_LIMIT, MARGIN, MOST, NONE_BAR, TOP
-from licenseid.identifiers import MAX_PARSE_DEPTH, MAX_PARSE_OPERATORS
 from licenseid.markerfloor import MAX_WHOLE_COVERAGE
 from licenseid.resolvefirst import MIN_TEXT_WORDS
 from licenseid.resolver import MAX_EXPRESSION_CHARS
