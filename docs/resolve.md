@@ -262,6 +262,13 @@ its operand `Apache2` is. What each level says:
 | `resolver_rule` | a rule of licenseid read the value; `steps` name the rule | the expression, with a note of the steps |
 | `none` | no reading: no expression, or a bare ID the List split, kept (`GPL-3.0`, `assumed_only`) with its form unstated | with an expression (`assumed_only`), the ID as written, with a note that its form is unstated; without one, nothing |
 
+The List name of a deprecated ID is read as that ID is: a `listed_name`
+step to the ID, then the ID's own category, trust and candidates (`GNU Free
+Documentation License v1.3` is `GFDL-1.3`, `assumed_only`, with the candidates
+`GFDL-1.3-only` and `GFDL-1.3-or-later`; `wxWindows Library License` is
+`wxWindows`, `deprecated_ambiguous`). A name that an ID in use has too is
+that ID's (`GNU General Public License v2.0 only` is `GPL-2.0-only`).
+
 The category `exact` is not the `exact` of `detect()`. Here it says the
 value was the listed ID as written, with no step; `detect()`'s `exact` says
 of one result that it was found exactly (declared, a name in full, or the
@@ -292,7 +299,16 @@ read a name, else `id`; exact as [the `EXACT` column](#steps-and-categories)
 says). A bare deprecated ID stays as written, as here; only `variant="only"`
 or `"or-later"` narrows it, a choice that is not exact, in the detector's
 order, as for a tag (`MirOS OR MIT OR GPL-2.0` is `GPL-2.0-only OR MIT OR
-MirOS`). A value `resolve()` refuses goes on as follows:
+MirOS`). One reading of `resolve()` is not `detect()`'s: an input that is
+the List name of a deprecated ID is no declared value to `detect()`, which
+goes on with it as it does with a value `resolve()` refuses, so the two
+differ on purpose. `detect("GNU Affero General Public License v3.0")` is
+`AGPL-3.0-only`, found by name and not exact, with the warning `input:
+variant not stated: AGPL-3.0; using AGPL-3.0-only`, where `resolve()` gives
+`AGPL-3.0`; `detect("wxWindows Library License")` has no answer. In a tag or
+a `license` field such a name alone declares the deprecated ID; with a
+grant or a mark beside it (`GNU Free Documentation License v1.3+`) there is
+no answer. A value `resolve()` refuses goes on as follows:
 
 - a value that is an expression but for a "+" after `-only` or `-or-later`
   (`GPL-2.0-only+`) or "+" signs at its end that are no operator (`MIT +`,

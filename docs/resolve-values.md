@@ -31,7 +31,12 @@ page](lists.md):
   `LGPLv2+` and `LGPLv2 or later`, as a grant covers every later minor; the
   trove classifier `(LGPLv2)` stays `LGPL-2.0`, from its table); the
   List's own licence names, where a run of white space reads as one space
-  (`MIT  License` is `MIT`, `listed_name`); "or later"
+  (`MIT  License` is `MIT`, `listed_name`), and the List name of a
+  deprecated ID is read as that ID is, unless an ID in use has the name too
+  (`GNU Free Documentation License v1.3` is `GFDL-1.3`; `detect()` does not
+  take this reading for a whole input, see
+  [how `detect()` uses `resolve()`](resolve.md#how-detect-uses-resolve));
+  "or later"
   on an ID with no `-or-later` form is the `+` operator (`MIT or later` is
   `MIT+`, `Apache 2.0 or later` is `Apache-2.0+`). "or" in a grant is a word
   of its own (`MIT ora later` is not found). Between an ID and its grant
