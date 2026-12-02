@@ -51,6 +51,7 @@ PLATFORM_FILES: Final[frozenset[str]] = frozenset(
         "test_detect_function.py",
         "test_detect_options_paths.py",
         "test_detection_lists.py",
+        "test_diagnostic_edges.py",  # a closed standard error
         "test_docs_examples.py",
         "test_fingerprint.py",
         "test_gram_candidates.py",  # a child process per hash seed
