@@ -95,7 +95,8 @@ in another module.
   `gramstore` (their postings: stored, checked, or built in memory),
   `textlocate` (5-gram votes, windows, count limits), `wholetexts` (key,
   overlap), `textdoubt` (look-alike doubt), `textmask` and `templatevars` (fit
-  without template vars), `firsttext` (1st text), `textnames`, `idoptions`
+  without template vars), `firsttext` (1st text: its floor, the refusal),
+  `textnames`, `idoptions`
   (`exclude`, `hint`: API only, free text only, case-folded, a bare deprecated
   ID stands for both twins, kept under `as-written`), `variants` and
   `variantstated` (the `variant` option: what a bare ID and a text answer,

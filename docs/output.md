@@ -80,8 +80,16 @@ EXPRESSION=Apache-2.0	METHOD=text	EXACT=true	SCORE=1.0000	SIMILARITY=1.0000	COVE
   holds whole licence texts other than it: a notice in a file of several
   licence texts
   does not answer for the file, and a licence whose text is not among those
-  found gets no result. Several results can score 1: the order tells them
-  apart, and `EXACT` tells an exact one from a close one.
+  found gets no result. A text that `TEXTS` names first has a floor too: where
+  the top result is that text, its score is at least the fit of the part of
+  the input that holds it (0.95 to 1), so a licence file that holds more than
+  its own text (the MIT text, then a second grant) answers that text with a
+  `SIMILARITY` well below 1. The text need not start the input. There is no
+  floor where another licence text shares more than 1.1 times as many runs
+  of three words with the input as the text found, or where the input names
+  another licence (a notice, a `License:` line):
+  [how it works](how-it-works.md#first-text). Several results can score 1: the
+  order tells them apart, and `EXACT` tells an exact one from a close one.
 - `SIMILARITY` is 0 to 1: how alike the input and the text it was compared with
   are, by RapidFuzz. That text is the whole licence text, or its core (the text
   without its optional parts, such as an appendix) when the core is the closer
@@ -228,9 +236,11 @@ A caller that declares one licence for a file can use this rule: declare
 - one ID other than `EXPRESSION`: the answer is in doubt;
 - several IDs: the file holds several texts. With an answer, its text is the
   first ID, the text the file gives first, by habit the project's own; the
-  others are bundled. Without one (`REASON=several texts`), the first ID is
-  still the text the file gives first, but not always the project's: a file
-  may start with a vendored licence, or with terms that are no List text.
+  others are bundled. Its `SIMILARITY` is then low, as it is measured on the
+  whole file: read `TEXTS`, not `SIMILARITY`, for whether the text is whole.
+  Without one (`REASON=several texts`), the first ID is still the text the
+  file gives first, but not always the project's: a file may start with a
+  vendored licence, or with terms that are no List text.
 
 Record `TEXTS` as the licences found in the file, each on its own (SPDX 2.3
 "License information in file", section 8.6; in SPDX 3 one

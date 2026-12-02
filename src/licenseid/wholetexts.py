@@ -391,19 +391,31 @@ class _Search:
         )
 
 
+def _similarity(fit: Fit | None) -> float:
+    """The similarity of *fit*, ``1 - distance / total``; 0 for none."""
+    if fit is None or not fit.total:
+        return 0.0
+    return 1 - fit.distance / fit.total
+
+
 class Found(NamedTuple):
     """The whole texts an input holds: *rows*, the representative row IDs,
-    deduped, in the order of the first kept span of each in the input, and
-    *first*, that of the named span that starts first (``rows[0]``)."""
+    deduped, in the order of the first kept span of each in the input,
+    *first*, that of the named span that starts first (``rows[0]``), and
+    *fit*, how alike that span and its text are (``Fit``: 0.95 to 1, the
+    text's variable parts left out), the floor ``licenseid.firsttext`` gives
+    the score of that text; 0 where no fit is known, or a span that names
+    nothing (a look-alike doubts it) comes before it."""
 
     rows: list[str]
     first: str
+    fit: float = 0.0
 
 
-def _kept(heap: list[_Item], search: _Search) -> list[tuple[int, str]]:
-    """``(start, row ID)`` of the hits kept, greedy by key, one per copy; a
-    doubted hit claims its span and names nothing."""
-    kept: list[tuple[int, str]] = []
+def _kept(heap: list[_Item], search: _Search) -> list[tuple[int, str | None, float]]:
+    """``(start, row ID, fit)`` of the hits kept, greedy by key, one per
+    copy; a doubted hit claims its span and names nothing (no row ID)."""
+    kept: list[tuple[int, str | None, float]] = []
     while heap:
         item = heapq.heappop(heap)
         if not item.scored:
@@ -412,8 +424,8 @@ def _kept(heap: list[_Item], search: _Search) -> list[tuple[int, str]]:
                 heapq.heappush(heap, scored)
         elif not search.taken.overlaps(item.start, item.end):
             search.taken.add(item.start, item.end)
-            if not doubted(search, item):
-                kept.append((item.start, item.row_id))
+            row = None if doubted(search, item) else item.row_id
+            kept.append((item.start, row, _similarity(item.fit)))
     return kept
 
 
@@ -433,10 +445,13 @@ def found_texts(norm_input: str, corpus: TextCorpus, answer_id: str) -> Found | 
         kept = _kept(heap, _Search(source, heap, budget))
     except LimitReached:
         return None
-    if not kept:
+    kept.sort(key=lambda hit: hit[0])
+    rows = list(dict.fromkeys(row for _, row, _ in kept if row is not None))
+    if not rows:
         return None
-    rows = list(dict.fromkeys(row for _, row in sorted(kept)))
-    return Found(rows, rows[0])
+    # A doubted span before the first named one: a text the search cannot
+    # name comes first, so the named one has no fit to give as a floor.
+    return Found(rows, rows[0], kept[0][2] if kept[0][1] is not None else 0.0)
 
 
 def found_rows(norm_input: str, corpus: TextCorpus, answer_id: str) -> list[str] | None:

@@ -30,18 +30,99 @@ The search runs whatever ``licenseid.textnames.skipped`` says, so terse
 ``detect``, ``is-*`` and ``is_*()`` give the answer ``-v`` gives; its result
 is handed on to ``licenseid.textnames.held_texts``, so ``TEXTS`` costs no
 second search. Measured in ``working-docs/implementation/whole-texts.md``.
+
+The same search gives the first text a floor (:func:`with_floor`, roadmap
+item 82). Similarity is measured on the whole input, so a file that holds
+more than its first text (mdurl's ``LICENSE``: the MIT text, then a second
+grant) scored that text under any threshold, though the search found it
+whole. Where the top result is the first text found, its score is at least
+the fit of the span found. Not where another text shares more word 3-grams
+with the input than that one (``licenseid.gramselect.guarded``, the guard
+of the narrowing): a fragment of a text that holds another one whole. Nor
+where the input names another licence, or a span that names nothing comes
+before the text.
+Measured in ``working-docs/implementation/whole-text-first.md``.
 """
 
-from collections.abc import Mapping, Sequence
+from collections.abc import Iterable, Mapping, Sequence
+from typing import TYPE_CHECKING
 
 from licenseid.database import LicenseDatabase
+from licenseid.gramselect import guarded
 from licenseid.markerfloor import found_in
+from licenseid.ranking import ranking_key
 from licenseid.textcandidates import TextCandidates
 from licenseid.textnames import search_id, text_groups
-from licenseid.types import InternalMatch, RawMatch
+from licenseid.types import CandidateMatch, InternalMatch, RawMatch
 from licenseid.wholetexts import Found
 
-__all__ = ["first_stands", "settle_texts"]
+if TYPE_CHECKING:
+    from licenseid.markers import MarkerDetector
+
+__all__ = ["first_stands", "settle_texts", "with_floor"]
+
+
+def with_floor(
+    ranked: list[InternalMatch],
+    texts: TextCandidates,
+    markers: "MarkerDetector",
+    popular: bool,
+    named: Iterable[CandidateMatch] = (),
+) -> list[InternalMatch]:
+    """*ranked* (best first, changed in place), each licence of the first
+    whole text of the input scoring at least the fit of the span found
+    (``Found.fit``), sorted again by ``ranking.ranking_key(popular)``.
+
+    Only where the top is a text match, not exact, of the first text the
+    search of *texts* finds, no other text shares more than 1.1 times its
+    grams with the input (``gramselect.guarded``), and the input names no
+    other licence (*named*, the candidates *markers* read from it: a notice,
+    a ``License:`` line): a text beside a statement of another licence does
+    not answer for the file, as a notice does not beside another text
+    (``licenseid.markerfloor``). A licence the text itself names (the GNU
+    Affero GPL in the GNU GPL 3.0) is no other one. A score that changed
+    keeps its similarity and coverage: they are measured on the whole
+    input."""
+    top = ranked[0] if ranked else None
+    if top is None or top["method"] != "text" or top["exact"]:
+        return ranked
+    found = texts.found(search_id(top["license_id"]))
+    if found is None or found.fit <= top["score"]:
+        return ranked
+    first = [found.first]
+    groups = text_groups(markers.db, first)
+    if not found_in(first, top["license_id"], groups):
+        return ranked
+    if guarded(texts.table.rows, groups.get(found.first) or first):
+        return ranked
+    if _names_another(named, found.first, groups, markers):
+        return ranked
+    for match in ranked:
+        if match["score"] < found.fit and found_in(first, match["license_id"], groups):
+            match["score"] = found.fit
+    ranked.sort(key=ranking_key(popular))
+    return ranked
+
+
+def _names_another(
+    named: Iterable[CandidateMatch],
+    first: str,
+    groups: Mapping[str, Sequence[str]],
+    markers: "MarkerDetector",
+) -> bool:
+    """Whether *named*, the licences the markers read from an input, has
+    one that is neither a licence of the text *first* (*groups*) nor one
+    that text names itself: the markers of its stored text, read only where
+    there is such a licence."""
+    others = {
+        mark["license_id"]
+        for mark in named
+        if not found_in([first], mark["license_id"], groups)
+    }
+    if not others:
+        return False
+    own = markers.detect(markers.db.get_search_text(first))
+    return not others <= {mark["license_id"] for mark in own}
 
 
 def first_stands(

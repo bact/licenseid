@@ -1,11 +1,11 @@
 ---
 Created: 2026-11-28
-Last-Modified: 2026-11-28
+Last-Modified: 2026-12-02
 SPDX-FileContributor: Arthit Suriyawongkul
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
 SPDX-License-Identifier: Apache-2.0
-status: plan, nothing built; for the maintainer to decide
+status: the floor of section 5.3 built 2026-12-02 (section 12), not merged
 ---
 
 # Plan: the first whole text of a file gives no answer
@@ -442,3 +442,39 @@ gate with an A/A twin, `--pop`, the options set.
 9. Close item 68's four files and item 82 with the documentation, or keep
    82 open for the floor? Recommended: keep 82 open, cut down to the floor
    and its hold-out count.
+
+## 12. As built (2026-12-02)
+
+The maintainer chose to build the floor of section 5.3 (question 2), with
+the recommended answers to questions 3 and 4: the first of several texts
+too, and a row that already answers may rise. Record:
+`working-docs/implementation/whole-text-first.md`, section 11.
+
+Not as planned:
+
+- **A guard.** No floor where another text shares more than 1.1 times the
+  word 3-grams of the text found (`gramselect.guarded`, the guard of the
+  narrowing). Of the 13 made-up `many` files that answered a later text
+  in the prototype, 2 are left.
+- **Question 5** (the `Abstyles` tail) is not cured: the golden row is
+  listed as a finding. It is wrong on the long-text database only, which
+  lacks the `Abstyles` row; on the whole List the input is exact.
+- **The condition of question 2** (a count on real files from outside this
+  machine) is not met; the count of section 3 was made again on the 372
+  files this machine had on the day (8 answers gained, none wrong).
+
+- **Two conditions from the review of the diff.** No floor where the
+  input names another licence by a marker (one the text names itself is
+  exempt), nor where a span that names nothing comes before the text
+  found. Counted again: 8 real answers gained, none lost or changed.
+- **Known and left.** The text found need not start the input; a first
+  text with one word in forty changed is not seen, so the next one
+  answers; prose with no marker ("either of the MIT license or the Apache
+  License") does not stop the floor. Section 11 of the record has each.
+- **Decided 2026-12-02.** No position rule for now. The answer may later
+  be given another meaning (the text at the start of the file, not any
+  one text held whole): measure on labelled real files before a change.
+
+Still open: questions 8 and 9, and what to tell Pitloom. With the floor,
+D1 needs no rule of the caller's: the four files answer (`score` 1.0, a
+low `similarity`). D2 stands as section 9 says.

@@ -295,9 +295,41 @@ hand), and 1,368 gate inputs.
 - **Outcome.** The plan recommends documentation only for 0.10.1: a
   consumer reads `texts` in file order beside the stated licence and the
   file's name. An answer by a floor on the score waits for a count on
-  files from outside this machine. Decision open on 2026-11-29.
+  files from outside this machine. Decision open on 2026-11-29; taken on
+  2026-12-02 (next point).
+- **Built after all, as a floor (PR #282, 2026-12-02).** Source:
+  `working-docs/implementation/whole-text-first.md`, section 11. Where
+  the top result is the first whole text found, its score is at least the
+  fit of the part that holds it; similarity and coverage keep their
+  meaning. On 372 licence files of the same machine, base against branch:
+  8 answers gained, all right (5 by label, 3 by hand), none lost or
+  changed.
+- **Counted on files from outside the machine.** The root licence files
+  of the 150 most downloaded npm packages (`npm-high-impact` 1.13.0) and
+  the 150 most downloaded crates (crates.io), 430 files of 298 packages,
+  labelled by the manifest's licence field read by `resolve()`. Answers
+  at 0.85: 422 to 425; the label holds the three gained; none lost or
+  changed. Top packages carry plain licence files: the floor moves 0.7 %
+  of them, against 2.2 % (8 of 372) of the files installed on the
+  developer's machine.
+- **An independent review found what the counts did not.** No real file
+  gave a wrong answer; an adversarial review of the diff built two that
+  did (a `License:` line of another licence before the text; a part that
+  fits two look-alike texts before it). Both became conditions of the
+  floor.
+- **Negative result: no position or share rule pays.** For the 11 real
+  gains and the made-up sets (31 right, 2 wrong), every rule value that
+  removes a wrong made-up answer takes at least 2 of the 11 real right
+  ones: a real first text starts as late as 46 % into its file and is as
+  small as 6 % of it. No rule was built.
+- **A property lost, and accepted.** With the index of a damaged database
+  built again in memory, the floor scores one text lower (0.9633 against
+  0.9977, the same answer): that corpus has no variable parts to leave
+  out. To be checked again after 0.10.1.
 - **Threat.** The 500 files are those the rules of 0.10.0 were tuned on,
-  plus files of the consumer that reported the cases.
+  plus files of the consumer that reported the cases. The outside files
+  are the most downloaded packages of two registries: well kept, and
+  mostly `MIT` or `Apache-2.0 OR MIT`.
 
 ## After 0.10.0: a length ratio that read as a measure (PR #257)
 
