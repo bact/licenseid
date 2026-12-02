@@ -541,7 +541,14 @@ position or share rule that removes a wrong made-up answer takes at least
 0.10.1: the score of a floor is lower on a corpus built in memory (a
 damaged database), the answer the same. Recheck after 0.10.1: give the
 fallback corpus its variable parts, or let the speed gate's damage check
-name this one difference; it fails on `damage:ISC` until then.
+name this one difference; it fails on `damage:ISC` until then. The
+review of the release (2026-12-02) found two defects, mended before
+0.10.1: the floor replaced the declared member of a same-text group by
+its twin, and a `License:` line that the markers do not read (a name, a
+URL, an expression) did not count as another licence named. Now one lift
+keeps the order of a text's licences, and each licence field is read by
+`resolve()`. Left open: prose and notices that no marker reads (section
+11, "Holes left after it").
 
 Done when: the count is made, the maintainer chooses, and Pitloom is told
 which field to read and in which release.

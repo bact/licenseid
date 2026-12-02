@@ -39,18 +39,25 @@ whole. Where the top result is the first text found, its score is at least
 the fit of the span found. Not where another text shares more word 3-grams
 with the input than that one (``licenseid.gramselect.guarded``, the guard
 of the narrowing): a fragment of a text that holds another one whole. Nor
-where the input names another licence, or a span that names nothing comes
-before the text.
+where the input names another licence (a candidate of the markers, or the
+value of a licence field as ``resolve()`` reads it), or a span that names
+nothing comes before the text. The floor lifts the licences of the text by
+one amount, so it never changes their order: the member of a same-text group
+that the input declares (``License: GPL-3.0-or-later``) stays the answer.
 Measured in ``working-docs/implementation/whole-text-first.md``.
 """
 
 from collections.abc import Iterable, Mapping, Sequence
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Final, NamedTuple
 
 from licenseid.database import LicenseDatabase
 from licenseid.gramselect import guarded
+from licenseid.listlookup import fold_case
 from licenseid.markerfloor import found_in
-from licenseid.ranking import ranking_key
+from licenseid.normalize import normalize_text
+from licenseid.ranking import ranking_key, tied
+from licenseid.resolver import resolve_with
+from licenseid.shorttext import SHORT_TEXT_WORDS
 from licenseid.textcandidates import TextCandidates
 from licenseid.textnames import search_id, text_groups
 from licenseid.types import CandidateMatch, InternalMatch, RawMatch
@@ -59,7 +66,20 @@ from licenseid.wholetexts import Found
 if TYPE_CHECKING:
     from licenseid.markers import MarkerDetector
 
-__all__ = ["first_stands", "settle_texts", "with_floor"]
+__all__ = ["Stated", "first_stands", "settle_texts", "with_floor"]
+
+
+class Stated(NamedTuple):
+    """What an input says of its licence beside its texts: *marks*, the
+    candidates the markers read from it (a notice, a ``License:`` line, a
+    heading, a mention), and *text*, the input as written, whose licence
+    fields are read only where a floor would be given."""
+
+    marks: Sequence[CandidateMatch] = ()
+    text: str = ""
+
+
+_NOTHING: Final = Stated()
 
 
 def with_floor(
@@ -67,22 +87,25 @@ def with_floor(
     texts: TextCandidates,
     markers: "MarkerDetector",
     popular: bool,
-    named: Iterable[CandidateMatch] = (),
+    stated: Stated = _NOTHING,
 ) -> list[InternalMatch]:
-    """*ranked* (best first, changed in place), each licence of the first
-    whole text of the input scoring at least the fit of the span found
-    (``Found.fit``), sorted again by ``ranking.ranking_key(popular)``.
+    """*ranked* (best first, changed in place), the licences of the first
+    whole text of the input lifted so that the top scores the fit of the
+    span found (``Found.fit``), sorted again by
+    ``ranking.ranking_key(popular)``. One lift for all of them, none above
+    the fit: the order among the licences of one text stays as the tiers
+    gave it, so a member the input declares is not replaced by its twin.
 
     Only where the top is a text match, not exact, of the first text the
     search of *texts* finds, no other text shares more than 1.1 times its
     grams with the input (``gramselect.guarded``), and the input names no
-    other licence (*named*, the candidates *markers* read from it: a notice,
-    a ``License:`` line): a text beside a statement of another licence does
-    not answer for the file, as a notice does not beside another text
-    (``licenseid.markerfloor``). A licence the text itself names (the GNU
-    Affero GPL in the GNU GPL 3.0) is no other one. A score that changed
-    keeps its similarity and coverage: they are measured on the whole
-    input."""
+    other licence (*stated*: the candidates *markers* read from it, a notice
+    or a ``License:`` line, and the values of its licence fields): a text
+    beside a statement of another licence does not answer for the file, as a
+    notice does not beside another text (``licenseid.markerfloor``). A
+    licence the text itself names (the GNU Affero GPL in the GNU GPL 3.0) is
+    no other one. A score that changed keeps its similarity and coverage:
+    they are measured on the whole input."""
     top = ranked[0] if ranked else None
     if top is None or top["method"] != "text" or top["exact"]:
         return ranked
@@ -95,11 +118,22 @@ def with_floor(
         return ranked
     if guarded(texts.table.rows, groups.get(found.first) or first):
         return ranked
-    if _names_another(named, found.first, groups, markers):
+    of_text = [m for m in ranked if found_in(first, m["license_id"], groups)]
+    # Licences of the text that tie with the top are settled after this
+    # (the tie-breaker, the variant): none of them is known to answer yet.
+    first_alone = not any(tied(top["score"], m["score"]) for m in of_text[1:])
+    answer = top["license_id"] if first_alone else None
+    if _names_another(stated.marks, found.first, groups, markers) or _declares_another(
+        stated.text, found, answer, markers
+    ):
         return ranked
-    for match in ranked:
-        if match["score"] < found.fit and found_in(first, match["license_id"], groups):
-            match["score"] = found.fit
+    # One lift for the text's licences, so the order among them stays: the
+    # member a marker put first (a declared ``-or-later``) is still first.
+    top_score = top["score"]
+    for match in of_text:
+        if match["score"] < found.fit:
+            under_top = top_score - match["score"]
+            match["score"] = min(found.fit, found.fit - under_top)
     ranked.sort(key=ranking_key(popular))
     return ranked
 
@@ -123,6 +157,55 @@ def _names_another(
         return False
     own = markers.detect(markers.db.get_search_text(first))
     return not others <= {mark["license_id"] for mark in own}
+
+
+def _declares_another(
+    text: str, found: Found, answer: str | None, markers: "MarkerDetector"
+) -> bool:
+    """Whether a licence field of *text* (``MarkerDetector.field_values``:
+    ``License: Apache 2.0``, ``Licence = ...``) declares something else than
+    *answer*, the top result, which the floor would make the answer (None:
+    licences of the text tie for it, so any licence a field names may be
+    another than the one that answers). The
+    markers make a candidate of a field only where its value is one List ID
+    or name; here ``resolve()``, the reader of a declared value, reads each:
+    a name, a URL, an expression. A value it cannot read counts as another
+    licence, since nothing says it is this one (``License: Commercial``). A
+    field a text *found* holds itself (the ``Licence: this Licence.`` of the
+    EUPL) is that text's, not the input's declaration: its words,
+    normalised, are in the stored text."""
+    own: list[str] | None = None
+    for field, value in markers.field_values(text):
+        if _declares(value, answer, markers.db):
+            continue
+        if own is None:
+            own = [markers.db.get_search_text(row) for row in found.rows]
+        words = normalize_text(field)
+        if not any(words in held for held in own):
+            return True
+    return False
+
+
+def _declares(value: str, answer: str | None, db: LicenseDatabase) -> bool:
+    """Whether the field value *value* declares nothing, or the licence
+    *answer* and no other. Nothing: no letter or digit (a rule under a
+    heading), or ``SHORT_TEXT_WORDS`` words or more, which is text and no
+    declared value (as for Tier 0). Else each operand of the expression
+    ``resolve()`` reads must be *answer* itself: another member of its
+    same-text group (the ``-or-later`` of an ``-only`` top), or the licence
+    ``WITH`` an exception, is another licence, which no floor may replace."""
+    if not any(char.isalnum() for char in value):
+        return True
+    if len(value.split()) >= SHORT_TEXT_WORDS:
+        return True
+    read = resolve_with(db, value)
+    if read["expression"] is None:
+        return False
+    named = [operand["expression"] for operand in read["operands"]]
+    return answer is not None and all(
+        licence is not None and fold_case(licence) == fold_case(answer)
+        for licence in named or [None]
+    )
 
 
 def first_stands(

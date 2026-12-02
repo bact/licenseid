@@ -87,8 +87,10 @@ EXPRESSION=Apache-2.0	METHOD=text	EXACT=true	SCORE=1.0000	SIMILARITY=1.0000	COVE
   `SIMILARITY` well below 1. The text need not start the input. There is no
   floor where another licence text shares more than 1.1 times as many runs
   of three words with the input as the text found, or where the input names
-  another licence (a notice, a `License:` line):
-  [how it works](how-it-works.md#first-text). Several results can score 1: the
+  another licence (a notice, or a licence field such as `License: Apache
+  2.0`, also one whose value cannot be read):
+  [how it works](how-it-works.md#first-text). The licences of one text
+  keep their order under that floor. Several results can score 1: the
   order tells them apart, and `EXACT` tells an exact one from a close one.
 - `SIMILARITY` is 0 to 1: how alike the input and the text it was compared with
   are, by RapidFuzz. That text is the whole licence text, or its core (the text
@@ -106,7 +108,11 @@ EXPRESSION=Apache-2.0	METHOD=text	EXACT=true	SCORE=1.0000	SIMILARITY=1.0000	COVE
   than the text reads 1, however long it is and whatever it holds (a
   second licence text, or a notice in a long README). So a `COVERAGE` of 1
   alone is no whole text: `TEXTS` names the licence texts a file holds, and
-  `EXACT` says that the input is one text and nothing more. The ranking
+  `EXACT` says that the input is one text and nothing more. A licence text
+  inside a long file can read `SCORE=1.0000` and `COVERAGE=1.0000`, as a
+  verbatim file with its holder line does: of the numbers only
+  `SIMILARITY`, low for the first and near 1 for the second, tells them
+  apart. The ranking
   reads the value before the cap: the bonus and the limit of a marker's
   floor, both up to 1.05, are counted there.
 - `SIMILARITY` and `COVERAGE` are empty (JSON `null`) where nothing was

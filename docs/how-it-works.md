@@ -288,10 +288,13 @@ The same search gives the first text a floor. Similarity is measured on
 the whole input, so a file that holds more than its first text (the MIT
 text, then a second grant; a project's text, then the bundled ones)
 scores that text low, though the file holds it whole. Where the top
-result is the first text found, its score, and that of each licence with
-the same text, is at least the fit of the part of the input that holds
-the text: 0.95 to 1, the measure the search itself uses, the text's
-variable parts left out. `SIMILARITY` and `COVERAGE` stay as measured on
+result is the first text found, its score is at least the fit of the
+part of the input that holds the text: 0.95 to 1, the measure the search
+itself uses, the text's variable parts left out. Each licence with the
+same text rises by as much, and none above the fit, so their order
+stays: where the input declares one of them (`License:
+GPL-3.0-or-later`, then the GPL text and more), that one is still the
+answer. `SIMILARITY` and `COVERAGE` stay as measured on
 the whole input. A single text with a few words changed can rise by the
 same rule (the ISC text with another holder line: 0.95 to 0.998).
 
@@ -304,6 +307,29 @@ itself, as the GNU GPL 3.0 names the GNU Affero GPL, does not count): a
 text beside a statement of another licence does not answer for the file.
 A part that fits two look-alike texts, so that it names neither, comes
 before the text found.
+
+A licence field counts as such a statement wherever it stands in the
+input: the word `License`, `Licence` or `License-Expression` (any case,
+a closing quote allowed), then `:` or one `=`, then a value on the same
+line. The value is read as [`resolve`](resolve.md) reads a declared
+value, so a name (`License: Apache 2.0`), a URL and an expression count.
+It must name the licence that would answer and no other: there is no
+floor for `License: MIT OR Apache-2.0` above the MIT text, for that
+licence `WITH` an exception, or for another licence of the same text
+(`Licence: GPL-3.0-or-later` where `GPL-3.0-only` ranks first). Where
+two licences of the text score within 0.01 of each other, which of them
+answers is settled after the floor, so a field that names either gets
+no floor. Nor does a value that cannot be read (`License: Commercial`,
+`License: see the file COPYING`): nothing says it is the licence of the
+text. Not read: a field with no value on its line, a value of 30 words
+or more (text after a colon), a field after the first 256 distinct
+values, and a line that a text found holds itself (the `Licence: this
+Licence.` of the EUPL).
+
+What no field and no marker states is not seen, and the text then
+answers: prose (`Dual-licensed under MIT and GPL-3.0-or-later.`), a
+`@license` tag, a value on the line after its key, a key in another
+spelling (`Licenses:`, `license_expression:`, a key in Markdown bold).
 
 The floor comes before the `-only` or `-or-later` form is settled, so a
 guess is warned of as for any text answer. A text that is not the first

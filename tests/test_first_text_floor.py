@@ -80,7 +80,8 @@ def _floor(
     with detector.db.reading():
         texts = text_candidates(detector.db, norm_input, norm_input)
         marks: Any = [{"license_id": license_id} for license_id in named]
-        out = firsttext.with_floor(ranked, texts, detector.markers, False, marks)
+        stated = firsttext.Stated(marks)
+        out = firsttext.with_floor(ranked, texts, detector.markers, False, stated)
     return [(m["license_id"], m["score"]) for m in out], asked
 
 
@@ -174,8 +175,9 @@ def test_a_search_with_no_fit_gives_no_floor(
 def test_every_licence_of_the_text_gets_the_floor(
     monkeypatch: pytest.MonkeyPatch, db_path: str
 ) -> None:
-    """The twins share the text: both are lifted, and rank above a row that
-    stood between them; a deprecated ID is its replacement's text."""
+    """The twins share the text: all are lifted by what the top gains
+    (0.36), so they keep their order and rank above a row that stood
+    between them; a deprecated ID is its replacement's text."""
     ranked = [
         _row("GPL-3.0-only", 0.6),
         _row("A-1.0", 0.595),
@@ -184,10 +186,10 @@ def test_every_licence_of_the_text_gets_the_floor(
     ]
     found = Found(["GPL-3.0-only"], "GPL-3.0-only", 0.96)
     rows, asked = _floor(monkeypatch, db_path, ranked, found, GPL_AND_MORE)
-    assert rows == [
+    assert [(license_id, round(score, 4)) for license_id, score in rows] == [
         ("GPL-3.0-only", 0.96),
-        ("GPL-3.0-or-later", 0.96),
-        ("GPL-3.0", 0.96),  # under its twins by the penalty of a deprecated ID
+        ("GPL-3.0-or-later", 0.95),
+        ("GPL-3.0", 0.94),
         ("A-1.0", 0.595),
     ]
     assert asked == ["GPL-3.0-only"]
@@ -423,7 +425,7 @@ def test_a_gpl_text_and_more_answers_with_the_warning_of_a_guess(
     results = long_text_detector().detect(text)
     assert [(r["expression"], r["score"]) for r in results[:2]] == [
         ("GPL-3.0-only", 1.0),
-        ("GPL-3.0-or-later", 0.995),
+        ("GPL-3.0-or-later", 0.9736),  # under its twin as before the floor
     ]
     assert results[0]["similarity"] is not None and results[0]["similarity"] < 0.85
     assert [str(w) for w in given.take()] == [
