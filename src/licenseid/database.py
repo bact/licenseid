@@ -113,7 +113,6 @@ class LicenseDatabase(DatabaseHandle):
         :class:`licenseid.InvalidInputError`, as for ``LicenseDetector``."""
         db_path = os.fspath(db_path)
         reject_blank_path(db_path, "db_path", optional=False)
-        self._create = create
         self._schema_pending = False  # a file to make by the first write
         named = named_file(db_path)  # a URI: the file it names
         self.db_path = Path(absolute_path(named) if named else db_path)
