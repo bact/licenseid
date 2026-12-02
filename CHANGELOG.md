@@ -63,7 +63,7 @@ and this project adheres to
 - **Behaviour change:** database build 11 drops three columns of `licenses`
   that no build filled (`xml_template`, `legacy_template`, `ignorable_metadata`)
   and `get_license_details()` no longer names them. Migration: run `licenseid
-  update` once; an older database is `build v10 outdated` until then
+  update` once; an older database is `build v10 outdated` until then ([#296])
 
 ### Fixed
 
@@ -93,6 +93,7 @@ and this project adheres to
 [#286]: https://github.com/bact/licenseid/pull/286
 [#287]: https://github.com/bact/licenseid/pull/287
 [#290]: https://github.com/bact/licenseid/pull/290
+[#296]: https://github.com/bact/licenseid/pull/296
 
 ## [0.10.0] - 2026-11-28
 
