@@ -1,6 +1,6 @@
 ---
 Created: 2026-11-24
-Last-Modified: 2026-11-28
+Last-Modified: 2026-12-02
 SPDX-FileContributor: Arthit Suriyawongkul
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
@@ -580,16 +580,19 @@ reproducer on the current release first:
   and candidates.
 - 7: no new key. A short table in `docs/resolve.md` says what to do with
   each `trust` value (record, record with a note, do not record).
-  **Documented in part 2026-11-28** (`docs/resolve.md`, after the category
-  table): what a caller may rely on for each value, and that a result's
-  trust is its category's, so a compound's may be stronger than an
-  operand's (`Apache2 AND GPL-2.0-with-classpath-exception`: `list_data`,
-  its operand `Apache2` `resolver_rule`; `deprecated_ambiguous` comes after
-  the rules in the category order). Left for the maintainer: the action of
-  `none`, since `assumed_only` gives an expression (`GPL-3.0`, which
-  `detect()` answers as exact) and "do not record" would drop it; and
-  whether a compound's trust should be its weakest operand's (a code
-  change).
+  **Documented 2026-11-28 and 2026-12-02** (`docs/resolve.md`, after the
+  category table): what a caller may rely on for each value, and the action
+  per value, decided by the maintainer on 2026-12-02: record the expression
+  for `identity`, `list_data` and `author_words`; record it with a note of
+  the steps for `resolver_rule`; for `none`, record the ID as written with a
+  note that its form is unstated when there is an expression
+  (`assumed_only`), else nothing. A result's trust is its category's, so a
+  compound's may be stronger than an operand's (`Apache2 AND
+  GPL-2.0-with-classpath-exception`: `list_data`, its operand `Apache2`
+  `resolver_rule`; `deprecated_ambiguous` comes after the rules in the
+  category order); the page says to read `operands[*].trust`. Open, a code
+  change for the maintainer: whether a compound's trust should be its
+  weakest operand's.
 - 8: document the rule: a component is named only when it took part in the
   reading. No value moves. **Documented 2026-11-28** (`docs/resolve.md`,
   "Operands and components"): the parser is named when it parsed the value

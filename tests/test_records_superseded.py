@@ -23,7 +23,9 @@ def _successors(*entries: SpdxLicenseEntry) -> dict[str, str | None]:
     """The superseded_by of each deprecated ID (no texts: each keeps a
     metadata row)."""
     data = SpdxData("3.99", None, entries, (), {})
-    return {row[0]: row[8] for row in build_records(data, {}).licenses}
+    return {
+        row.license_id: row.superseded_by for row in build_records(data, {}).licenses
+    }
 
 
 @pytest.mark.parametrize(

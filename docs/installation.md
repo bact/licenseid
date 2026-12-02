@@ -23,13 +23,27 @@ uv tool install licenseid
 Then build the licence database with `licenseid update`, and build it again
 after each upgrade of licenseid: a lookup reads only a database its own
 version built, and refuses an older one with `database: build vN outdated`
-(exit 2) until then. An older licenseid refuses a database a newer one
-built in a shape it cannot read, as `database: build vN newer` (exit 2), or
-may call it `database: invalid`: to go back, run `licenseid clear-cache`
-with the newer version (it also deletes the downloaded data, so the older
-version's `licenseid update` needs the network), or delete the file, then
-run `licenseid update` with the older one. See [the command line
-reference](cli.md).
+(exit 2) until then. See [the command line reference](cli.md).
+
+## Two versions on one machine
+
+Every install of licenseid for one user (a `pipx` tool, a project's virtual
+environment, a tool that depends on it) reads the same default database.
+The version that ran `licenseid update` last decides its shape:
+
+- a newer licenseid rebuilds an older database with `licenseid update`;
+- an older licenseid refuses a database a newer one built in a shape it
+  cannot read, as `database: build vN newer` (exit 2), or may call it
+  `database: invalid`. Where it says `invalid`, its own `licenseid
+  update`, `licenseid update --force` and `licenseid clear-cache` refuse
+  the file too: they never write or delete a file they take for another
+  program's.
+
+Upgrade the older install (`pipx upgrade licenseid`), or give each version
+its own file with `--db`. To go back to the older version, run `licenseid
+clear-cache` with the newer one (it also deletes the downloaded data, so
+the older version's `licenseid update` needs the network), or delete the
+database file, then run `licenseid update` with the older one.
 
 ## Non-UTF-8 locales
 

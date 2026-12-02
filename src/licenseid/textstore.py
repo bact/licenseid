@@ -56,9 +56,6 @@ CODING_VERSION: Final = 2
 #: row of regions when it has some (``TEXT_VARS``, ``CORE_VARS``: a JSON list
 #: of ``[start, end, pattern number]``).
 StoredRow = tuple[str, str, str]
-#: One row of ``text_code_checks``: ``(owner_id, digest)``; the head's owner
-#: is ``HEAD``.
-CheckRow = tuple[str, str]
 WORDS: Final = "words"
 PATTERNS: Final = "patterns"
 CORE_GRAMS: Final = "coregrams"

@@ -22,7 +22,7 @@ from seed_sql import fill_norm_columns
 from licenseid.database import LicenseDatabase, exception_words
 from licenseid.dbcache import TableCache
 from licenseid.dbconnection import Connections
-from licenseid.records import Records
+from licenseid.records import LicenseInsertRecord, Records
 
 ROWS = (
     Lic("MIT", "MIT License", True, True, True, search_text="permission is hereby"),
@@ -139,8 +139,11 @@ def test_a_rebuild_clears_what_was_read(db: LicenseDatabase) -> None:
     assert db.get_active_ids_by_name()
     db._write_db_records(
         Records(
-            [("Zlib", "zlib License", None, True, True, True, True, False, None, 1,
-              3, "zlib", "zlib license", None, None, None)],
+            [
+                LicenseInsertRecord("Zlib", "zlib License", None, True, True,
+                                    True, True, False, None, 1, 3, "zlib",
+                                    "zlib license", None, None, None)
+            ],
             [("Zlib", "the origin of this software")],
             [],
             [],

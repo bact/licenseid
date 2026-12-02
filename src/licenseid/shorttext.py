@@ -6,6 +6,8 @@
 """Tier 0 for inputs of a few words: exact and fuzzy matching of a bare
 license ID or name."""
 
+from typing import Final
+
 from rapidfuzz import fuzz, process
 
 from licenseid.database import LicenseDatabase, exception_words, name_index
@@ -22,6 +24,10 @@ from licenseid.versionkey import version_key
 
 # The score of an exact ID or name match; a fuzzy one scores less.
 EXACT_MATCH_SCORE = 1.02
+#: An input under this many words (about 200 characters) is short: Tier 0
+#: reads it as an ID or a name, and of the markers only a declaration
+#: (an SPDX tag, a manifest's field) is read in it (``detector``).
+SHORT_TEXT_WORDS: Final = 30
 
 # The native scorers of :func:`_rows_at_threshold`, kept as they are:
 # ``process.extract`` runs only a RapidFuzz scorer in C.
