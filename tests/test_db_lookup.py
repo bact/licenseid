@@ -140,7 +140,7 @@ def test_a_rebuild_clears_what_was_read(db: LicenseDatabase) -> None:
     db._write_db_records(
         Records(
             [
-                LicenseInsertRecord("Zlib", "zlib License", None, True, True,
+                LicenseInsertRecord("Zlib", "zlib License", True, True,
                                     True, True, False, None, 1, 3, "zlib",
                                     "zlib license", None, None, None)
             ],

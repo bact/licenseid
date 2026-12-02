@@ -303,9 +303,9 @@ licenseid built it. With no database file it reads the shipped list; with a
 database that is there but unusable, the shipped list after one warning,
 `database: <condition>: <detail>; using packaged data v<version>`. A database an
 older licenseid built is unusable, whatever List it holds (`database: build v7
-outdated: current v10; using packaged data v3.29.0`), as an empty one is, until
+outdated: current v11; using packaged data v3.29.0`), as an empty one is, until
 `licenseid update` builds it again. So is one a newer licenseid built in a shape
-this version cannot read (`database: build v11 newer: current v10; using
+this version cannot read (`database: build v12 newer: current v11; using
 packaged data v3.29.0`). `source="database"` reads only the database (and raises
 for one that cannot answer, as `auto` would call it unusable) and
 `source="packaged"` only the shipped list. The answer is the same from either,
@@ -322,7 +322,7 @@ one tick.
 A warning is a `licenseid.LicenseIdWarning` given through Python's `warnings`
 (see [the Python API](python-api.md#warnings)), never a line written to standard
 error: the fallback above, a database built by a newer licenseid (`database:
-build v11 newer: current v10`) and an unusable shipped list
+build v12 newer: current v11`) and an unusable shipped list
 (`spdx-bundle.json.gz: invalid: ...`). Each is given once per process, not once
 per value, unless the caller's warnings filter asks for every one
 ([the Python API](python-api.md#warnings)); `licenseid resolve` prints each

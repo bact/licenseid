@@ -193,11 +193,11 @@ def connection_refusal(conn: sqlite3.Connection, db_path: str) -> Refusal | None
     ``invalid`` is another program's file and ``empty`` one with too few
     tables or rows (as :func:`_not_ready` says). A file licenseid built is
     then judged by its stamps: one of older rules is ``outdated`` (``database:
-    build v7 outdated: current v10`` and :data:`ACTION`, normalisation
+    build v7 outdated: current v11`` and :data:`ACTION`, normalisation
     first), a file of 0.9.x too, whose texts are in the FTS5 table this build
     never reads. Last, a file that lacks a table, index or column of this
     build, or has no text, cannot be read: with a newer stamp it is
-    ``newer`` (``database: build v11 newer: current v10``, no action:
+    ``newer`` (``database: build v12 newer: current v11``, no action:
     ``update`` never builds a newer licenseid's file again), else ``empty``,
     as a lookup has no second way to read an older shape and ``update``
     builds it again. The stamps are read before the shape: no query more. A
@@ -230,7 +230,7 @@ def _stamps(conn: sqlite3.Connection) -> dict[str, object]:
 
 def _newer_refusal(stamps: dict[str, object]) -> Refusal | None:
     """``newer`` for *stamps* newer than this licenseid's (``database:
-    build v11 newer: current v10``, no action), else None."""
+    build v12 newer: current v11``, no action), else None."""
     newer = stamped_rules(stamps, newer=True)
     return (NEWER, refused(*newer[0])) if newer else None
 
