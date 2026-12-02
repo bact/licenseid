@@ -15,7 +15,7 @@ and this project adheres to
 
 - `docs/python-api.md` names three reads of `LicenseDatabase` as stable
   (`get_metadata()`, `get_all_names_and_ids()`, `get_license_details()`) with
-  their stable keys; the rest of the class may change
+  their stable keys; the rest of the class may change ([#284])
 
 ### Changed
 
@@ -31,11 +31,12 @@ and this project adheres to
   of its operands', not its category's: `Apache2 AND
   GPL-2.0-with-classpath-exception` is `resolver_rule`, was `list_data`. Only
   a compound with a deprecated ID kept as written moves. Migration: none
+  ([#284])
 - **Behaviour change:** the line of a database that is not ready ends `run
   'licenseid update', or offline 'licenseid update --source packaged'`, in the
   CLI and the API; with no home directory the API says `pass db_path to
   LicenseDetector` (`resolve()`: `pass db`), not `pass --db`. Migration:
-  match the new text, or read `DatabaseNotReadyError.condition`
+  match the new text, or read `DatabaseNotReadyError.condition` ([#284])
 
 ### Fixed
 
@@ -54,6 +55,7 @@ and this project adheres to
 [#256]: https://github.com/bact/licenseid/pull/256
 [#257]: https://github.com/bact/licenseid/pull/257
 [#262]: https://github.com/bact/licenseid/pull/262
+[#284]: https://github.com/bact/licenseid/pull/284
 
 ## [0.10.0] - 2026-11-28
 
