@@ -55,7 +55,9 @@ from licenseid.wholetexts import Found
 # tools/cli_matrix drives real shells and terminals (pwd, pty, termios): POSIX
 # only, so its tests are not collected on Windows.
 collect_ignore: list[str] = (
-    ["test_cli_matrix.py", "test_cli_matrix_fifo.py"] if sys.platform == "win32" else []
+    ["test_cli_matrix.py", "test_cli_matrix_bundle.py", "test_cli_matrix_fifo.py"]
+    if sys.platform == "win32"
+    else []
 )
 
 # Tests that need POSIX permission bits, symlinks, signals or /bin/sh. On
