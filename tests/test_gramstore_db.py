@@ -180,7 +180,9 @@ def test_a_failed_write_leaves_the_file_as_it_was(
     )
     monkeypatch.setattr(f"{target}.{fail_at}", fail)
     before = _digest(built)
-    with pytest.raises(LicenseIdError, match="^database: update failed: disk full"):
+    with pytest.raises(
+        LicenseIdError, match="^database: update failed: OperationalError: disk full"
+    ):
         database_of(OTHER, built)
     assert _digest(built) == before
 

@@ -15,7 +15,7 @@ from matcher_db import Lic, seeded_db
 from resolver_helpers import GPL2_PLUS
 
 from licenseid import LicenseDatabase, shorttext
-from licenseid.identifiers import normalize_identifier
+from licenseid.idnormalize import normalize_identifier
 from licenseid.listlookup import (
     ListedException,
     ListedLicense,

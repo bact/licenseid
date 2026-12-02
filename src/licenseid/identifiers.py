@@ -3,13 +3,16 @@
 # SPDX-FileType: SOURCE
 # SPDX-License-Identifier: Apache-2.0
 
-"""
-SPDX Identifier and Expression normalization and validation.
+"""Where a declared SPDX expression ends in a value, the "or later" grant
+after it, whether it names one licence, and the "-only" or "-or-later" of a
+bare deprecated ID that prose decides.
+
+The parser and its guard are in :mod:`licenseid.exprparse`; an ID or
+expression put in canonical form in :mod:`licenseid.idnormalize`.
 """
 
 import re
 from itertools import dropwhile, pairwise
-from typing import TYPE_CHECKING, cast
 
 from licenseid import variants
 from licenseid.classify import (
@@ -23,135 +26,27 @@ from licenseid.classify import (
 from licenseid.deprecatedids import (
     BARE_TO_OR_LATER,
     DEPRECATED_BARE_LICENSE_IDS,
-    DEPRECATED_SPDX_LICENSE_IDS,
-    DEPRECATED_WITH_IDS,
 )
 from licenseid.dropguard import cut_off, trim_end_mark
 from licenseid.exprtokens import (
     OPERAND_START,
-    OPERATORS,
     RE_OPERATOR,
     RE_TOKEN,
-    canonical_ref,
     closing_brackets_end,
     continues_after,
     continues_word,
-    expression_tokens,
     is_license_ref,
     licence_after,
     token_end,
     token_kind,
 )
-from licenseid.listlookup import ListLookup
+from licenseid.listlookup import ListLookup, lookup_case_insensitive
 from licenseid.plusoperator import (
     LICENSE_REF_PREFIX,
     plus_after_qualifier,
     plus_apart,
     states_qualifier,
-    strip_plus_operator,
 )
-from licenseid.versionkey import named_row
-
-if TYPE_CHECKING:
-    import py_spdx_license
-
-# Defensive cap on the number of AND/OR/WITH operators an expression may
-# have before we attempt py_spdx_license's structural sort()/dedup pass.
-# sort() has been observed to blow up well past polynomially — seconds of
-# CPU time past roughly 150 unique AND/OR operands in an otherwise flat
-# chain — for large expressions; this is not an SPDX grammar limit. Real
-# SPDX expressions are virtually never this large, so expressions past the
-# cap just skip canonicalization rather than risking a slow/blocking call
-# on a pathological or adversarial one.
-_MAX_CANONICALIZE_OPERATORS = 40
-
-# Prose disambiguation of bare deprecated IDs: the or-later phrases are read
-# by classify.OR_LATER_PHRASE, shared with the -only / -or-later
-# tie-breaker. "only" (variants.ONLY_WORD) is a common English word; it is
-# checked in a narrow 50-char window AFTER the ID to avoid false positives
-# from unrelated uses. The "only" of an ID ("GPL-2.0-only") is that ID's,
-# not a word about the one before it.
-
-
-def _lookup_case_insensitive(mapping: dict[str, str], key: str) -> str | None:
-    """Look up *key* in *mapping*; if the exact-case lookup misses, retry
-    with a case-insensitive scan (SPDX IDs are ASCII, so upper-casing
-    both sides is safe)."""
-    value = mapping.get(key)
-    if value is not None:
-        return value
-    key_upper = key.upper()
-    for candidate, mapped in mapping.items():
-        if candidate.upper() == key_upper:
-            return mapped
-    return None
-
-
-def normalize_operator_casing(expression: str) -> str:
-    """Normalize the casing of SPDX operators (AND, OR, WITH) to uppercase,
-    avoiding matching them inside license identifiers (like LGPL-2.0-or-later).
-    """
-    return RE_OPERATOR.sub(lambda m: m.group(0).upper(), expression)
-
-
-# The most an expression may cost the parser, as the sum of its tokens'
-# squared lengths. py_spdx_license's tokenizer is quadratic in a token's
-# length (7 s at 1,000,000 characters); at this budget it takes about 8 ms
-# (one token of 31,622 characters). SPDX sets no length on a LicenseRef-*,
-# so a budget on the cost, not a cap on a token, keeps every real one. A
-# workaround: drop it once the parser reads in linear time (tech-debt
-# roadmap, item 26).
-_MAX_PARSE_COST = 10**9
-# A token as the parser sees it: a run between space, tab, line feed,
-# carriage return and brackets. Not \s: the parser does not break at other
-# white space (no-break space, vertical tab), so a run joined by it is one
-# token there. "+" breaks there too; counting it in only refuses more.
-_RE_PARSER_TOKEN = re.compile(r"[^ \t\n\r()]+")
-# The largest expression read, in operators and in depth of brackets. The
-# parser walks its tree by recursion, with no guard, so where it gives up
-# depended on the interpreter: Python 3.10 at 335 operators in a row or 250
-# brackets with an operator in each, Python 3.14 at 500 and 335. Under both,
-# every supported version answers alike (tech-debt roadmap, item 19). Real
-# expressions hold a few dozen operators at most.
-MAX_PARSE_OPERATORS = 150
-MAX_PARSE_DEPTH = 150
-_RE_PARSER_PART = re.compile(r"[()]|[^ \t\n\r()]+")
-
-
-def parse_expression(expression: str) -> "py_spdx_license.Node | None":
-    """Parse an SPDX license expression into a ``py_spdx_license`` tree, with
-    any operator casing and any (unknown) IDs allowed; None if it is not a
-    well-formed expression, or would cost the parser more than
-    _MAX_PARSE_COST.
-
-    Catches broadly, not just ``ParseError``: the parser is a plain recursive
-    tree walk with no depth guard. An expression over MAX_PARSE_OPERATORS
-    or MAX_PARSE_DEPTH is refused before it, so the answer does not depend
-    on where the interpreter's recursion limit falls.
-    """
-    cost = sum(
-        (token.end() - token.start()) ** 2
-        for token in _RE_PARSER_TOKEN.finditer(expression)
-    )
-    if cost > _MAX_PARSE_COST or _too_large_to_parse(expression):
-        return None
-    import py_spdx_license  # pylint: disable=import-outside-toplevel  # start-up
-
-    try:
-        return py_spdx_license.parse(
-            normalize_operator_casing(expression), allow_unknown=True
-        )
-    except Exception:  # pylint: disable=broad-exception-caught
-        return None
-
-
-def parse_declared(value: str) -> "py_spdx_license.Node | None":
-    """Parse a declared *value*, its "+" operators read as the "or later" of
-    the ID before them; None as parse_expression gives it, and for a "+"
-    after a stated qualifier ("GPL-2.0-only+"), which no ID takes."""
-    if plus_after_qualifier(value):
-        return None
-    return parse_expression(strip_plus_operator(value))
 
 
 def is_qualified_plus(value: str) -> bool:
@@ -164,24 +59,6 @@ def is_qualified_plus(value: str) -> bool:
     value = value.strip()
     value = trim_end_mark(value) or value
     return plus_after_qualifier(value) and leading_expression(value) == value
-
-
-def _too_large_to_parse(expression: str) -> bool:
-    """Whether *expression* holds more operators or deeper brackets than the
-    parser is given (MAX_PARSE_OPERATORS, MAX_PARSE_DEPTH). One pass, which
-    stops at the first part over either."""
-    operators = depth = 0
-    for part in _RE_PARSER_PART.finditer(expression):
-        word = part.group(0)
-        if word == "(":
-            depth += 1
-        elif word == ")":
-            depth -= 1
-        elif word.upper() in OPERATORS:
-            operators += 1
-        if operators > MAX_PARSE_OPERATORS or depth > MAX_PARSE_DEPTH:
-            return True
-    return False
 
 
 def qualify_trailing_grant(expression: str, value: str) -> str:
@@ -219,7 +96,7 @@ def qualify_trailing_grant(expression: str, value: str) -> str:
         return expression
     if closed and _group_joins(expression, tokens[-1].end()):
         return ""  # "(A OR B) or later": whose grant? resolve() has no reading
-    or_later = _lookup_case_insensitive(BARE_TO_OR_LATER, licence) or f"{licence}+"
+    or_later = lookup_case_insensitive(BARE_TO_OR_LATER, licence) or f"{licence}+"
     return expression[: target.start()] + or_later + expression[target.end() :]
 
 
@@ -283,50 +160,105 @@ def leading_expression(value: str) -> str:
 
 def read_leading(value: str) -> tuple[str, int]:
     """:func:`leading_expression` of *value*, and where its last token ends."""
-    # "or any later version" is a grant, not the OR operator, and the phrase
-    # can start before the "or" ("GPL-2.0 or later" needs the version).
-    grants = grant_spans(value)
-    depth = 0
-    expect_operand = True
-    complete = None  # end of the longest complete, bracket-balanced prefix
-    end = 0
-    licence = before = ""  # the last licence (no exception), the last token
+    reader = _Leading(value)
     for token in RE_TOKEN.finditer(value):
-        kind = token_kind(token.group(0))
-        if expect_operand != (kind in OPERAND_START):
+        if not reader.read(token):
             break
+    return reader.result()
+
+
+class _Leading:
+    """The state of :func:`read_leading` as it reads the tokens of a value."""
+
+    __slots__ = (
+        "answer",
+        "before",
+        "complete",
+        "depth",
+        "end",
+        "expect_operand",
+        "grants",
+        "licence",
+        "value",
+    )
+
+    def __init__(self, value: str) -> None:
+        self.value = value
+        # "or any later version" is a grant, not the OR operator, and the
+        # phrase can start before the "or" ("GPL-2.0 or later" needs the
+        # version).
+        self.grants = grant_spans(value)
+        self.depth = 0
+        self.expect_operand = True
+        # The end of the longest complete, bracket-balanced prefix.
+        self.complete: int | None = None
+        self.answer: tuple[str, int] | None = None  # decided before the end
+        self.end = 0
+        self.licence = ""  # the last licence (no exception)
+        self.before = ""  # the last token
+
+    def read(self, token: re.Match[str]) -> bool:
+        """Take *token*: True to read on; False where the expression ended
+        before it, or where it decides the answer (``answer``)."""
+        value = self.value
+        kind = token_kind(token.group(0))
+        if self.expect_operand != (kind in OPERAND_START):
+            return False
         grant_end = (
-            grant_at(value, token, grants, before != "+") if kind == "OP" else None
+            grant_at(value, token, self.grants, self.before != "+")
+            if kind == "OP"
+            else None
         )
-        gap = value[end : token.start()]
+        gap = value[self.end : token.start()]
         if gap.strip() and (grant_end is None or not dash_gap(gap)):
             # Only white space separates the parts of an expression; before
             # a grant, a dash between words too.
-            break
+            return False
         if kind == "+" and plus_apart(value, token.start()):
             # A "+" touches the ID it follows (plusoperator.PLUS_OPERATOR);
             # after a space or a bracket it is none, and may say "and": no
             # expression, as resolve() refuses it, rather than one without it.
-            return "", 0
+            self.answer = ("", 0)
+            return False
         if grant_end is not None and not continues_word(value, grant_end):
-            return _ended_by_grant(value, (end, grant_end), depth, licence), 0
-        licence = licence_after(licence, before, token)
-        before = token[0]
-        end = token_end(value, token, kind)
+            ends = (self.end, grant_end)
+            self.answer = (_ended_by_grant(value, ends, self.depth, self.licence), 0)
+            return False
+        self.licence = licence_after(self.licence, self.before, token)
+        self.before = token[0]
+        self.end = token_end(value, token, kind)
+        return self._advance(kind)
+
+    def _advance(self, kind: str) -> bool:
+        """Count the brackets and the operand a token of *kind* opens or
+        ends; False for a closing bracket that closes nothing."""
         if kind == "(":
-            depth += 1
+            self.depth += 1
         elif kind == ")":
-            if not depth:
-                break
-            depth -= 1
+            if not self.depth:
+                return False
+            self.depth -= 1
         if kind in ("ID", "OP"):
-            expect_operand = kind == "OP"
-        if not depth and not expect_operand:
-            complete = end
-    if expect_operand or depth or complete is None or cut_off(value, complete):
-        return "", end
-    twice = _granted_twice(value[:complete], value, licence)
-    return ("", 0) if twice else (value[:complete], 0)
+            self.expect_operand = kind == "OP"
+        if not self.depth and not self.expect_operand:
+            self.complete = self.end
+        return True
+
+    def result(self) -> tuple[str, int]:
+        """The answer of :func:`read_leading`: the one a token decided, else
+        the one the tokens read so far give."""
+        if self.answer is not None:
+            return self.answer
+        complete = self.complete
+        if (
+            self.expect_operand
+            or self.depth
+            or complete is None
+            or cut_off(self.value, complete)
+        ):
+            return "", self.end
+        twice = _granted_twice(self.value[:complete], self.value, self.licence)
+        return ("", 0) if twice else (self.value[:complete], 0)
 
 
 def _granted_twice(expression: str, value: str, licence: str) -> bool:
@@ -379,6 +311,14 @@ def is_simple_expression(value: str) -> bool:
     if pairs and shape[len(shape) - pairs :] == (")",) * pairs:
         shape = shape[pairs : len(shape) - pairs]
     return shape in _SIMPLE_SHAPES
+
+
+# Prose disambiguation of bare deprecated IDs: the or-later phrases are read
+# by classify.OR_LATER_PHRASE, shared with the -only / -or-later
+# tie-breaker. "only" (variants.ONLY_WORD) is a common English word; it is
+# checked in a narrow 50-char window AFTER the ID to avoid false positives
+# from unrelated uses. The "only" of an ID ("GPL-2.0-only") is that ID's,
+# not a word about the one before it.
 
 
 def disambiguate_deprecated_id(text: str) -> str | None:
@@ -467,240 +407,3 @@ def names_only_listed(expression: str, db: ListLookup) -> bool:
         or db.get_exception_details(token) is not None
         for token in RE_TOKEN.findall(expression)
     )
-
-
-def normalize_identifier(identifier: str, db: ListLookup | None = None) -> str:
-    """
-    Normalises a single SPDX License ID or a full License Expression.
-    """
-    if not identifier:
-        return identifier
-
-    # Pre-check: bare deprecated ID + prose disambiguation context.
-    # e.g. "GPL-2.0 or later version" → "GPL-2.0-or-later"
-    # Must run before the AND/OR/WITH check because "or" in "or later" is
-    # prose, not an SPDX OR operator.
-    disambiguated = disambiguate_deprecated_id(identifier)
-    if disambiguated:
-        return disambiguated
-
-    # 1. Handle full expression parsing if AND/OR/WITH/+/( are present as
-    # genuine operators/parens, not merely as a substring of a single ID's
-    # own name (e.g. the "or" in "GPL-2.0-or-later", or "and"/"or"/"with"
-    # occurring inside a LicenseRef- name).
-    if _is_expression(identifier):
-        return _normalize_expression(identifier, db)
-
-    # 2. Handle single ID normalization
-    return _normalize_single_id(identifier, db)
-
-
-def _normalize_single_id(
-    lic_id: str,
-    db: ListLookup | None = None,
-) -> str:
-    """Normalises a single license or exception ID. A reference names
-    itself, its prefixes in SPDX's case (``licenseref-x`` is
-    ``LicenseRef-x``), as ``resolve()`` reads it."""
-    if is_license_ref(lic_id):
-        return canonical_ref(lic_id)
-    # 1. List lookup (most accurate/up-to-date)
-    if db is not None:
-        normalized = _lookup_case_insensitive(db.get_deprecated_mappings(), lic_id)
-        if normalized:
-            return normalized
-
-    # 2. Hardcoded fallback (fast path and legacy "+" conventions)
-    normalized = _lookup_case_insensitive(DEPRECATED_SPDX_LICENSE_IDS, lic_id)
-
-    if not normalized:
-        # Last resort, by the variant in force: a bare or "-with-" deprecated
-        # ID is kept as written (the default), or decided "-only" or
-        # "-or-later" (licenseid.variants).
-        normalized = variants.fallback(lic_id)
-
-    if normalized:
-        return normalized
-
-    # 3. Canonical-case lookup: the DB uses COLLATE NOCASE, so we can retrieve
-    # the correctly-cased ID for any known (non-deprecated) license.
-    if db is not None:
-        details = db.get_license_details(lic_id)
-        if details:
-            return details["license_id"]
-
-    # 4. '+'-suffixed ID not handled by any mapping (e.g. "CDDL-1.0+",
-    # "Apache-2+", "GPL-2+"): see _plus_id.
-    if lic_id.endswith("+") and db is not None:
-        return _plus_id(lic_id, db) or lic_id
-
-    return lic_id
-
-
-def _plus_id(lic_id: str, db: ListLookup) -> str | None:
-    """*lic_id*, an ID and a "+", with its base read by ID or as a loosely
-    written ID ("Apache-2", "GPL-2"), as resolve() reads it; never by a bare
-    prefix, which made "MI+" MIT+. The "+" becomes the base's -or-later ID
-    where the List has one in use ("GPL-2+" is GPL-2.0-or-later), and stays
-    otherwise ("Apache-2+" is Apache-2.0+), after the rename of a deprecated
-    base, as resolve() follows it ("StandardML-NJ+" is SMLNJ+). None for no
-    base, or one that states its qualifier already ("GPL-2.0-only+"): no
-    valid ID takes it. A deprecated ID with an exception in it gives the "+"
-    to its licence ("GPL-2.0-with-classpath-exception+" is GPL-2.0-or-later
-    WITH Classpath-exception-2.0), a reading resolve() does not make
-    (``looseid.read_inexactly``)."""
-    base = lic_id[:-1]
-    redirect = _lookup_case_insensitive(DEPRECATED_WITH_IDS, base)
-    if redirect is not None:
-        licence, exception = redirect.split(" WITH ")
-        granted = _plus_id(licence.removesuffix("-only") + "+", db)
-        return None if granted is None else f"{granted} WITH {exception}"
-    details = db.get_license_details(base)
-    if details is None:
-        row = named_row(db, base)
-        if row is None:
-            return None
-        found = row["license_id"]
-    else:
-        found = details["license_id"]
-    if found.endswith(("-only", "-or-later", "+")):
-        return None
-    or_later = db.get_license_details(f"{found}-or-later")
-    if or_later is not None:
-        return or_later["license_id"]
-    renamed = _lookup_case_insensitive(db.get_deprecated_mappings(), found)
-    return f"{renamed or found}+"
-
-
-def _normalize_exception_id(exc_id: str, db: ListLookup | None = None) -> str:
-    """Normalises a single SPDX License Exception ID (the right-hand side of
-    a ``WITH`` operator).
-
-    Unlike license IDs, exceptions have their own DB table
-    (``get_exception_details`` / the exception half of
-    ``get_deprecated_mappings``); looking them up via the license-oriented
-    ``_normalize_single_id`` would never find a match and silently return the
-    ID unchanged, including its casing.
-    """
-    if db is None:
-        return exc_id
-
-    normalized = _lookup_case_insensitive(db.get_deprecated_mappings(), exc_id)
-    if normalized:
-        return normalized
-
-    details = db.get_exception_details(exc_id)
-    if details:
-        return details["exception_id"]
-
-    return exc_id
-
-
-def _is_expression(identifier: str) -> bool:
-    """True if *identifier* is a real SPDX expression — contains AND/OR/WITH
-    as a genuine operator, ``+``, or parentheses — rather than a single
-    plain ID or unrecognised garbage. Tokens, not substrings: "or" inside
-    ``GPL-2.0-or-later`` or ``LicenseRef-BRANDing-1.0`` is no operator. Any
-    reserved token, not "more than one token": multi-word input with no
-    operator (``"n M z"``) passes through as a single ID, rather than being
-    reformatted (or reduced to "") by ``_normalize_expression``."""
-    return any(
-        token in ("(", ")", "+") or token.upper() in OPERATORS
-        for token in RE_TOKEN.findall(identifier)
-    )
-
-
-def _normalize_expression(expression: str, db: ListLookup | None = None) -> str:
-    """Parses and normalises an SPDX License Expression."""
-    # An ID is taken whole, "or" in GPL-2.0-or-later or LicenseRef-* is no operator.
-    tokens = expression_tokens(expression)
-
-    # 1. Pre-process to attach "+" to identifiers
-    # This ensures "GPL-2.0" "+" becomes "GPL-2.0+" before normalization
-    combined_tokens = []
-    i = 0
-    while i < len(tokens):
-        if (
-            i + 1 < len(tokens)
-            and tokens[i + 1] == "+"
-            and tokens[i] not in ("(", ")", "AND", "OR", "WITH")
-        ):
-            combined_tokens.append(tokens[i] + "+")
-            i += 2
-        else:
-            combined_tokens.append(tokens[i])
-            i += 1
-
-    normalized_tokens = []
-    prev_upper = ""
-    for token in combined_tokens:
-        upper_token = token.upper()
-        if upper_token in OPERATORS:
-            normalized_tokens.append(upper_token)
-        elif token in ("(", ")"):
-            normalized_tokens.append(token)
-        elif prev_upper == "WITH":
-            # The right-hand side of WITH is an exception ID, not a license
-            # ID — it has its own DB table/casing and must not be run
-            # through the license-oriented normalizer.
-            normalized_tokens.append(_normalize_exception_id(token, db))
-        else:
-            # It's an identifier (possibly with + already attached)
-            normalized_tokens.append(_normalize_single_id(token, db))
-        prev_upper = upper_token
-
-    # Reconstruct the expression with proper spacing,
-    # handling parentheses without extra spaces.
-    expr = ""
-    for i, part in enumerate(normalized_tokens):
-        if i == 0:
-            expr = part
-        elif part == ")" or normalized_tokens[i - 1] == "(":
-            expr += part
-        else:
-            expr += " " + part
-
-    # Brackets around the whole go first, whatever happens next: the sort
-    # would drop them, but it is skipped past the cap or for a "+", and the
-    # parser gives up on thousands of them.
-    expr = without_outer_brackets(expr)
-    operator_count = sum(1 for t in normalized_tokens if t in OPERATORS)
-    if operator_count > _MAX_CANONICALIZE_OPERATORS:
-        return expr
-
-    return _canonicalize_expression(expr)
-
-
-def _canonicalize_expression(expr: str) -> str:
-    """Best-effort structural canonicalization via ``py_spdx_license``: its
-    ``sort()`` de-duplicates identical AND/OR operands and orders them
-    (``MIT AND MIT`` -> ``MIT``). Any failure keeps the string as it is:
-    the parser cannot read the legacy ``license-id"+"`` form (``CDDL-1.0+``;
-    https://github.com/JPEWdev/py-spdx-license/issues/1), and its bundled
-    list can lag behind the database."""
-    ast = parse_expression(expr)
-    if ast is None:
-        return expr
-    try:
-        return cast(str, ast.sort().to_string())
-    except Exception:  # pylint: disable=broad-exception-caught
-        return expr
-
-
-def without_outer_brackets(expr: str) -> str:
-    """*expr* without brackets around the whole of it, as the sort in
-    _canonicalize_expression drops them: "(Apache-2.0+)" is "Apache-2.0+"
-    (and as looseid.loose_with reads a bracketed expression).
-
-    One pass, as a tag can nest thousands deep: an outer pair holds the whole
-    only while no bracket between the leading and trailing runs closes it, so
-    the shallowest depth there is how many pairs go ("(A) OR (B)": none).
-    """
-    lead = len(expr) - len(expr.lstrip("("))
-    trail = len(expr) - len(expr.rstrip(")"))
-    depth = shallowest = lead
-    for char in expr[lead : len(expr) - trail]:
-        depth += {"(": 1, ")": -1}.get(char, 0)
-        shallowest = min(shallowest, depth)
-    pairs = min(shallowest, trail)
-    return expr[pairs : len(expr) - pairs]

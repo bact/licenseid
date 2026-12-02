@@ -14,6 +14,7 @@ versions sharing one data directory would build each other's file in turn.
 A stamp read from the file is shown on one line (``errors.one_line``)."""
 # pylint: disable=missing-function-docstring
 
+import contextlib
 import hashlib
 import shutil
 import sqlite3
@@ -219,6 +220,50 @@ def test_update_refuses_it_at_another_release(
     assert err.endswith(f"\nERROR: {refusal}\n")
     assert "Updating license database" not in err
     assert _digest(path) == before
+
+
+def _in_wal(fresh: Path, path: Path, case: str, release: str) -> Path:
+    """A newer file of *case* at *release*, in WAL mode."""
+    path, _ = _newer(fresh, path, case)
+    with writer(path) as conn:
+        conn.execute(_stamped("license_list_version", release))
+    with contextlib.closing(sqlite3.connect(path)) as conn:
+        assert conn.execute("PRAGMA journal_mode = WAL").fetchone() == ("wal",)
+    return path
+
+
+def _journal(path: Path) -> object:
+    with contextlib.closing(sqlite3.connect(path)) as conn:
+        return conn.execute("PRAGMA journal_mode").fetchone()[0]
+
+
+@pytest.mark.parametrize("release", ["9.99", "3.0"], ids=["unchanged", "refused"])
+@pytest.mark.parametrize("case", sorted(UPDATE_CASES))
+def test_update_leaves_a_newer_file_in_wal_mode_as_it_is(
+    fresh: Path,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    case: str,
+    release: str,
+) -> None:
+    """Taking a file out of WAL mode writes it: a newer licenseid's file
+    keeps its journal mode too, whether ``update`` leaves it or refuses it
+    (tech-debt roadmap, item 75). Its bytes are compared: a read of a file
+    in WAL mode leaves ``-wal`` and ``-shm`` beside it, as every lookup does."""
+    path = _in_wal(fresh, tmp_path / "licenses.db", case, release)
+    before = path.read_bytes()
+    assert _update(monkeypatch, path)[0] == (0 if release == "9.99" else 1)
+    assert path.read_bytes() == before
+    assert _journal(path) == "wal"
+
+
+@pytest.mark.parametrize("case", sorted(UPDATE_CASES))
+def test_update_force_takes_a_newer_file_out_of_wal_mode(
+    fresh: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, case: str
+) -> None:
+    path = _in_wal(fresh, tmp_path / "licenses.db", case, "9.99")
+    assert _update(monkeypatch, path, "--force")[0] == 0
+    assert _journal(path) == "delete"
 
 
 @pytest.mark.parametrize("case", sorted(UPDATE_CASES))
