@@ -107,25 +107,29 @@ def add_cells(cells: CellSet) -> None:
 
 def _add_sources(cells: CellSet) -> None:
     """A1: each source x each output combination, found and not found."""
-    for found in (True, False):
-        for out in OUTS:
-            for name in SRC:
-                pre, args, tag = source(name, found)
-                flags = " ".join(f"--{o}" for o in out)
-                cell = cells.add(
-                    "A1",
-                    f"detect src={name} {'found' if found else 'not-found'} "
-                    f"out={'+'.join(out) or 'plain'}",
-                    f"{pre}{licenseid(f'detect {args} {flags}')}",
-                    kind="detect",
-                    outflags=frozenset(out),
-                    exp_exit=(
-                        2 if name == "none" or conflicting(out) else (0 if found else 1)
-                    ),
-                    group=_source_group(name, found, out),
-                    exp_err=_source_expected_stderr(name, out),
-                )
-                cell.tags.add(f"src:{tag}")
+    for found, out, name in itertools.product((True, False), OUTS, SRC):
+        pre, args, tag = source(name, found)
+        flags = " ".join(f"--{o}" for o in out)
+        cell = cells.add(
+            "A1",
+            f"detect src={name} {'found' if found else 'not-found'} "
+            f"out={'+'.join(out) or 'plain'}",
+            f"{pre}{licenseid(f'detect {args} {flags}')}",
+            kind="detect",
+            outflags=frozenset(out),
+            exp_exit=_source_exit(name, found, out),
+            group=_source_group(name, found, out),
+            exp_err=_source_expected_stderr(name, out),
+        )
+        cell.tags.add(f"src:{tag}")
+
+
+def _source_exit(name: str, found: bool, out: tuple[str, ...]) -> int:
+    """2 for no source or two outputs that conflict, else 0 when the
+    licence is *found* and 1 when not."""
+    if name == "none" or conflicting(out):
+        return 2
+    return 0 if found else 1
 
 
 def _source_group(name: str, found: bool, out: tuple[str, ...]) -> str | None:
@@ -159,26 +163,24 @@ def _joined(*words: str) -> str:
 
 def _add_top_threshold_output(cells: CellSet) -> None:
     """A2: ``--top`` x ``--threshold`` x plain or JSON output."""
-    for top in TOPS:
-        for thr in THRS:
-            for mode in ("", "--json"):
-                args = _joined(
-                    f"--text {shlex.quote(FRAG)}",
-                    f"--top {top}" if top else "",
-                    f"--threshold {thr}" if thr else "",
-                    mode,
-                )
-                bad = top in BAD_TOPS or thr in BAD_THRS
-                cells.add(
-                    "A2",
-                    f"detect FRAG top={top or 'default'} "
-                    f"threshold={thr or 'default'} {mode or 'plain'}",
-                    licenseid(f"detect {args}"),
-                    kind="detect",
-                    outflags=frozenset({"json"} if mode else ()),
-                    exp_exit=2 if bad else None,
-                    top=_top_bound(top),
-                )
+    for top, thr, mode in itertools.product(TOPS, THRS, ("", "--json")):
+        args = _joined(
+            f"--text {shlex.quote(FRAG)}",
+            f"--top {top}" if top else "",
+            f"--threshold {thr}" if thr else "",
+            mode,
+        )
+        bad = top in BAD_TOPS or thr in BAD_THRS
+        cells.add(
+            "A2",
+            f"detect FRAG top={top or 'default'} "
+            f"threshold={thr or 'default'} {mode or 'plain'}",
+            licenseid(f"detect {args}"),
+            kind="detect",
+            outflags=frozenset({"json"} if mode else ()),
+            exp_exit=2 if bad else None,
+            top=_top_bound(top),
+        )
 
 
 def _add_top_threshold_popularity(cells: CellSet) -> None:

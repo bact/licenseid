@@ -20,11 +20,8 @@ from licenseid.classify import (
     grant_follows,
     has_or_later_language,
 )
-from licenseid.identifiers import (
-    disambiguate_deprecated_id,
-    leading_expression,
-    normalize_identifier,
-)
+from licenseid.identifiers import disambiguate_deprecated_id, leading_expression
+from licenseid.idnormalize import normalize_identifier
 from licenseid.looseid import (
     declared_grant_id_text,
     disambiguate_whole,

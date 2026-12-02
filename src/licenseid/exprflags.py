@@ -28,8 +28,8 @@ the ``GPL-2.0-with-*`` rows are neither OSI nor FSF).
 from typing import TYPE_CHECKING, Final
 
 from licenseid.deprecatedids import DEPRECATED_BARE_LICENSE_IDS, DEPRECATED_WITH_IDS
+from licenseid.exprparse import parse_declared
 from licenseid.exprtokens import without_addition_refs
-from licenseid.identifiers import parse_declared
 from licenseid.listlookup import fold_case
 from licenseid.types import LicenseDetails, LicenseFlags
 

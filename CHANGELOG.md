@@ -22,8 +22,23 @@ and this project adheres to
   at 1, as `score` is. Migration: drop a clamp of your own; to learn that a
   file holds more than one text, read `texts` ([#257])
 
+### Fixed
+
+- A diagnostic writes a character that does not print as its escape
+  (`\x1b`), so an ESC in an option value, a database stamp or an error text
+  no longer reaches the terminal ([#262])
+- `database: update failed:` names the error type
+  (`OperationalError: database is locked`), as the message grammar asks
+  ([#262])
+- A database whose flag, licence-page flag or fingerprint weight was edited
+  into text (`'false'`) is `database: empty` (exit 2), and `update` rebuilds
+  it: `is-osi` no longer reads `'false'` as true ([#262])
+- `update` without `--force` no longer takes a newer licenseid's database out
+  of WAL mode: it writes nothing to that file ([#262])
+
 [#256]: https://github.com/bact/licenseid/pull/256
 [#257]: https://github.com/bact/licenseid/pull/257
+[#262]: https://github.com/bact/licenseid/pull/262
 
 ## [0.10.0] - 2026-11-28
 

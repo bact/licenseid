@@ -30,7 +30,7 @@ ledger entries can go, what could not be reproduced). Pitloom 0.25.0 pins
 
 ## 26. Relax the parser guard once the parser is linear — Priority 10
 
-`identifiers.parse_expression` refuses an expression whose tokens' squared
+`exprparse.parse_expression` refuses an expression whose tokens' squared
 lengths sum to more than `_MAX_PARSE_COST` (10**9, about 8 ms of tokenizer
 time: one token of 31,622 characters), a workaround added with item 24.
 A budget on the cost, not a cap on a token: SPDX sets no length on a
@@ -277,7 +277,7 @@ each a decision:
 - **Grant subject, left** (resolved 2026-11-17: a grant counts for the
   licence it names, `licenseid.grantsubject`; see
   [`tech-debt-resolved-0-9.md`](../implementation/tech-debt-resolved-0-9.md)):
-  `markers._resolve_gpl_or_later` and
+  `gplheaders._or_later` and
   `_detect_license_mentions` read a grant of any subject (a bias, settled by
   `variants.settle_text`); `or any version later` is no phrase of
   `OR_LATER_PHRASE` (`has_unowned_phrase` keeps an `-or-later` answer);
