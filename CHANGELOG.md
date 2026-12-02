@@ -43,6 +43,16 @@ and this project adheres to
   LicenseDetector` (`resolve()`: `pass db`), not `pass --db`. Migration:
   match the new text, or read `DatabaseNotReadyError.condition` ([#284])
 
+- **Behaviour change:** `resolve()` refuses a line break inside a value
+  (`MIT\nOR ISC`, `GPL-2.0\nor later`; reason `line break: U+000A`): a
+  declared value is one line. A break at an end, and a text title on two
+  lines, are read as before, and so is every input of `detect()`.
+  Migration: replace the break with a space
+- **Behaviour change:** under the warnings filter `always`, `detect()` and
+  `resolve()` give a database warning (`build vN newer`, the fallback to the
+  packaged list) at every call, not once per process; other filters are
+  unchanged. Migration: none, or use the `default` filter
+
 ### Fixed
 
 - A diagnostic writes a character that does not print as its escape
@@ -56,6 +66,11 @@ and this project adheres to
   it: `is-osi` no longer reads `'false'` as true ([#262])
 - `update` without `--force` no longer takes a newer licenseid's database out
   of WAL mode: it writes nothing to that file ([#262])
+- A database warning ignored by a filter at the first call is given at the
+  next call that does not ignore it, also when that call opens nothing
+- `resolve()` names a white space character that is no U+0020 in a value
+  with an "or later" grant (`GPL-2.0\u00a0or later`, a tab) by
+  a `whitespace` step, as `MIT\u00a0OR ISC` has one; the answer is unchanged
 
 [#256]: https://github.com/bact/licenseid/pull/256
 [#257]: https://github.com/bact/licenseid/pull/257

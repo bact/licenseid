@@ -13,7 +13,7 @@ import sqlite3
 import sys
 import uuid
 import warnings
-from collections.abc import Generator, Iterable
+from collections.abc import Callable, Generator, Iterable
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from pathlib import Path
@@ -105,6 +105,23 @@ def given() -> Generator[GivenWarnings, None, None]:
     with warnings.catch_warnings(record=True) as record:
         warnings.simplefilter("always", warning.LicenseIdWarning)
         yield GivenWarnings(record)
+
+
+def said_by_default(call: Callable[[], object]) -> list[str]:
+    """The texts of the LicenseIdWarnings *call* gives a caller with no
+    filter of its own for them (Python's ``default`` action). A new
+    ``catch_warnings`` block each time, so Python's own registry (once per
+    place) starts empty: a warning left out is one licenseid did not give
+    (``licenseid.warning.once``). The ``given`` fixture records under
+    ``always``, the filter that asks licenseid for every warning."""
+    with warnings.catch_warnings(record=True) as record:
+        warnings.simplefilter("default", warning.LicenseIdWarning)
+        call()
+    return [
+        str(w.message)
+        for w in record
+        if isinstance(w.message, warning.LicenseIdWarning)
+    ]
 
 
 @dataclass

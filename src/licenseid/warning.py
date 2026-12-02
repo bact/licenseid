@@ -82,8 +82,17 @@ def parts(text: str) -> tuple[str, str, str | None]:
 _ONCE: contextvars.ContextVar[bool] = contextvars.ContextVar(
     "licenseid_warn_once", default=False
 )
+#: The parts of a warning (:func:`warn`'s arguments), as :func:`kept` keeps
+#: them.
+Said = tuple[str, str, "str | None", "str | None"]
+# Within kept(): the warnings of once() blocks, for the result kept.
+_KEPT: contextvars.ContextVar["list[Said] | None"] = contextvars.ContextVar(
+    "licenseid_warn_kept", default=None
+)
 _LOCK = threading.Lock()
 _given: set[str] = set()
+# The filter actions that ask for every warning ("all": Python 3.12).
+_EVERY = ("always", "all")
 
 # A frame of licenseid's own code, by the name of its module: a file name
 # would not match in a frozen or sourceless install, where co_filename is
@@ -99,12 +108,41 @@ def once() -> Iterator[None]:
     given as ``db``), which they open again when its file changes, and
     ``resolve()``'s fallback to the packaged list. A warning the caller's
     filter turned into an error, or ignored, was not given: it is given at
-    the next call, as Python's own registry marks only a warning shown."""
+    the next call, as Python's own registry marks only a warning shown.
+
+    A caller whose filter asks for every warning (the action ``always``:
+    ``warnings.simplefilter("always", LicenseIdWarning)``) gets it at every
+    call: its filter is the switch, so a call with no warning had none to
+    give. A result kept between calls keeps its warnings for that
+    (:func:`kept`, :func:`again`)."""
     token = _ONCE.set(True)
     try:
         yield
     finally:
         _ONCE.reset(token)
+
+
+@contextlib.contextmanager
+def kept() -> Iterator["list[Said]"]:
+    """Within the block, the warnings of :func:`once` blocks are noted in
+    the list given, shown or not: for a result that is kept between calls
+    (a database opened, a list chosen), whose later calls open nothing and
+    so would have nothing to say. :func:`again` gives them at such a call."""
+    said: list[Said] = []
+    token = _KEPT.set(said)
+    try:
+        yield said
+    finally:
+        _KEPT.reset(token)
+
+
+def again(said: Sequence[Said]) -> None:
+    """Give the warnings *said* (:func:`kept`) for a call answered from a
+    kept result, as :func:`once` gives them: to a caller whose filter asks
+    for every warning, and to one who was not given them yet."""
+    with once():
+        for noted in said:
+            warn(*noted)
 
 
 def reset_once() -> None:
@@ -123,21 +161,27 @@ def warn(
     code that called into licenseid. Python's default filter shows a
     warning once per text and place (file and line): a warning with another
     detail, from the same line, is shown again."""
-    warning = LicenseIdWarning(subject, condition, detail, action)
+    action_text = action
+    warning = LicenseIdWarning(subject, condition, detail, action_text)
     text = str(warning)
     level, caller = _caller()
+    filtered = _action(warning, caller)
     if _ONCE.get():
+        noted = _KEPT.get()
+        if noted is not None:
+            noted.append((subject, condition, detail, action_text))
         with _LOCK:
-            if text in _given:
+            if text in _given and filtered not in _EVERY:
                 return
     warnings.warn(warning, stacklevel=level)  # raises under an "error" filter
-    if _ONCE.get() and not _ignored(warning, caller):
+    if _ONCE.get() and filtered != "ignore":
         with _LOCK:
             _given.add(text)
 
 
-def _ignored(warning: LicenseIdWarning, caller: FrameType | None) -> bool:
-    """Whether the filters in force ignore *warning* given at *caller*: the
+def _action(warning: LicenseIdWarning, caller: FrameType | None) -> str:
+    """The action of the filters in force for *warning* given at *caller*
+    (``ignore``, ``always``, ``error``, ``default``, ...): the
     first filter that matches decides, as ``warnings.warn_explicit`` reads
     the list (category a subclass; message from the start, case folded;
     module name from the start; line 0 for any), else the default
@@ -153,9 +197,9 @@ def _ignored(warning: LicenseIdWarning, caller: FrameType | None) -> bool:
             and _matches(name, module)
             and line in (0, lineno)
         ):
-            return action == "ignore"
+            return action
     # Not in typeshed; "default" in CPython, where nothing changed it.
-    return getattr(warnings, "defaultaction", "default") == "ignore"
+    return str(getattr(warnings, "defaultaction", "default"))
 
 
 def _filters() -> Sequence[tuple[str, Any, Any, Any, int]]:

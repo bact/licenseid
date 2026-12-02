@@ -35,7 +35,12 @@ from licenseid.dropguard import (
     trim_end_mark,
 )
 from licenseid.errors import reason_detail
-from licenseid.exprtokens import canonical_ref, is_addition_ref, is_license_ref
+from licenseid.exprtokens import (
+    WHITE_SPACE,
+    canonical_ref,
+    is_addition_ref,
+    is_license_ref,
+)
 from licenseid.idnormalize import without_outer_brackets
 from licenseid.listlookup import ListLookup, ids_named
 from licenseid.looseid import (
@@ -65,6 +70,8 @@ from licenseid.resolvertypes import (
 )
 from licenseid.versionkey import MAX_KEY_INPUT, ambiguous_ids
 
+# Each white space character that is no U+0020, to a U+0020.
+_PLAIN_SPACES = str.maketrans({char: " " for char in WHITE_SPACE if char != " "})
 _RE_NUMBERS = re.compile(r"\d+(?:\.\d+)*")
 _RE_VERSION = re.compile(r"[vV]?\d+(?:\.\d+)*")
 # Brackets other than around the whole value: "[MIT]", "MIT)" are no ID.
@@ -348,7 +355,12 @@ def _grant_to_licence(licence: str, exception: str) -> tuple[str, str]:
     if named is None:
         return licence, exception
     core = before_grant(named)
-    return f"{licence} {exception[len(core) :].strip()}", core
+    grant = exception[len(core) :].rstrip()
+    words = grant.lstrip()
+    # The white space before the grant goes with it where it is no run of
+    # U+0020, so that its reader says a character was changed (_grant_form).
+    gap = grant[: len(grant) - len(words)]
+    return f"{licence}{gap if gap.strip(' ') else ' '}{words}", core
 
 
 def _with_form(text: str, operator: re.Match[str]) -> list[Step]:
@@ -465,11 +477,8 @@ def _single(db: ListLookup, text: str, found: Found) -> bool:
             marks = grant_end_marks(text) if found.expression is not None else ""
             if marks:
                 raise _Dropped(text, marks, base[0])
-            ended = trim_end_mark(text)  # "MIT or later.": an ending, as "MIT;" is
-            if ended is not None and found.expression is not None:
-                found.steps.insert(
-                    starts, step("separator", True, text, ended, "end mark")
-                )
+            if found.expression is not None:
+                found.steps[starts:starts] = _grant_form(text)
             return read
     base = _base(db, text)
     if base is None:
@@ -477,6 +486,27 @@ def _single(db: ListLookup, text: str, found: Found) -> bool:
     found.steps.extend(base[1])
     _deprecation(db, base[0], found)
     return True
+
+
+def _grant_form(text: str) -> list[Step]:
+    """The steps that say what the reading of *text*, a licence and its "or
+    later" grant, changed of its form: a ``whitespace`` step for a white
+    space character that is no U+0020 (a no-break space, a tab; a line break
+    in an input of ``detect()``, which ``resolve()`` refuses before,
+    ``resolver._line_break``), then a ``separator`` step for one end mark
+    (``MIT or later.``: an ending, as ``MIT;`` is). A grant is read as an
+    expansion, with no step of its own to hold the value as written, so
+    without the first a
+    character would change without a word, where ``MIT\\u00a0OR ISC`` has
+    such a step."""
+    steps = []
+    plain = text.translate(_PLAIN_SPACES)
+    if plain != text:
+        steps.append(step("whitespace", True, text, plain))
+    ended = trim_end_mark(plain)  # from where the step before it left off
+    if ended is not None:
+        steps.append(step("separator", True, plain, ended, "end mark"))
+    return steps
 
 
 def _reference_before_mark(text: str) -> tuple[str, list[Step]] | None:

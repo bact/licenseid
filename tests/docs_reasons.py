@@ -13,6 +13,7 @@ from licenseid.resolver import MAX_EXPRESSION_CHARS
 #: ``condition: value``; the condition is the reason up to its first colon.
 REASON_EXAMPLES = {
     "empty": '""',
+    "line break": "MIT\nOR ISC",
     "mismatched brackets": "(MIT]",
     "plus after a bracket": "(MIT)+",
     "plus after an exception": "MIT WITH Classpath-exception-2.0+",

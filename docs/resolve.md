@@ -347,7 +347,9 @@ marker that the reading would drop, in lower case), `lone surrogate`, `control
 or format character: U+200B` (U+001C to U+001F too: they are not white space;
 refused inside the value, as a first bidi control, as a NUL and alone, but left
 off at an end ([what `resolve()` reads](resolve-values.md#what-resolve-reads));
-`input` shows a lone surrogate as U+FFFD); for a compound,
+`input` shows a lone surrogate as U+FFFD), `line break: U+000A` (a line break
+inside the value, the first one named: a declared value is one line); for a
+compound,
 `operand not resolved: <operand>` (or that operand's own reason), `operand of
 several words: <leaf>` (a leaf that reads alone, as `BSD 3-Clause` does), `not
 an SPDX operator: /` (also `|`, `&` and `,` between IDs, a `/` between pieces

@@ -11,7 +11,9 @@ to build, and a database of a newer build warns when it is opened. So the
 function keeps one detector while the default path and its file are the same
 (the stamp ``licenseid.listsource.file_stamp`` reads), as ``listsource``
 keeps its choice of list, and gives each build warning once per process
-(``licenseid.warning.once``), as ``resolve()`` does. A detector that could
+(``licenseid.warning.once``), as ``resolve()`` does: at every call to a
+caller whose warnings filter says ``always`` (the kept detector keeps its
+warnings for that, ``licenseid.warning.again``). A detector that could
 not be built is never kept, and neither is one on a path with no file to
 stamp (an in-memory URI).
 ``reset()`` forgets the detector, for a test that swaps the home directory
@@ -28,13 +30,13 @@ from licenseid.detectrequest import PathInput, check_request
 from licenseid.listsource import file_stamp
 from licenseid.types import Detection, DetectOptions, Variant
 from licenseid.variants import DEFAULT
-from licenseid.warning import once
+from licenseid.warning import Said, again, kept, once
 
 # Held to look the detector up and to store it, never while building one: a
 # build waits on SQLite and warns through ``licenseid.warning``, which takes
 # its own lock.
 _LOCK = threading.Lock()
-_kept: tuple[str, tuple[int, ...], LicenseDetector] | None = None
+_kept: tuple[str, tuple[int, ...], LicenseDetector, tuple[Said, ...]] | None = None
 
 
 def detect(
@@ -84,13 +86,14 @@ def _detector() -> LicenseDetector:
         with once():
             return LicenseDetector(path)  # nothing to key by
     with _LOCK:
-        kept = _kept
-    if kept is not None and kept[:2] == (path, stamp):
-        return kept[2]
-    with once():
+        known = _kept
+    if known is not None and known[:2] == (path, stamp):
+        again(known[3])
+        return known[2]
+    with kept() as said, once():
         built = LicenseDetector(path)  # a raise keeps nothing
     with _LOCK:
-        _kept = (path, stamp, built)
+        _kept = (path, stamp, built, tuple(said))
     return built
 
 
