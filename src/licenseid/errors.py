@@ -56,9 +56,26 @@ class InvalidInputError(LicenseIdError):
 
 def fold(value: str) -> str:
     """*value* on one line of a diagnostic: white space (a line break
-    included) folded to single spaces, and a ";" made ",", as it would
-    otherwise read as the start of the ACTION."""
+    included) folded to single spaces, a ";" made ",", as it would
+    otherwise read as the start of the ACTION, and any other character that
+    does not print (an ESC, a bidi control) written as an escape, so it
+    cannot reach the terminal."""
+    return _escaped(_folded(value))
+
+
+def _folded(value: str) -> str:
+    """:func:`fold` before its escapes."""
     return _spaced(value).replace(";", ",")
+
+
+def _escaped(value: str) -> str:
+    """*value* with each character that does not print written as its
+    Python escape (``\\x1b``, ``\\u202e``); a backslash stays as it is."""
+    return "".join(map(_escape, value))
+
+
+def _escape(char: str) -> str:
+    return char if char.isprintable() else char.encode("unicode_escape").decode()
 
 
 def _spaced(value: str) -> str:
@@ -78,21 +95,29 @@ def shown(name: str) -> str:
     an escape, so the message stays one line, and a ";" becomes ",", as it
     would start the ACTION. Anything else is as given, a backslash too: a
     diagnostic is for a person, and a Windows path reads as typed."""
-    return "".join(
-        char if char.isprintable() else char.encode("unicode_escape").decode()
-        for char in name.replace(";", ",")
-    )
+    return _escaped(name.replace(";", ","))
 
 
 def typed(exc: BaseException) -> str:
-    """*exc* as the DETAIL of a diagnostic: ``Type: text``, folded (``fold``)."""
-    return f"{type(exc).__name__}: {fold(str(exc))}"
+    """*exc* as the DETAIL of a diagnostic: ``Type: text``, folded (``fold``);
+    the type alone when the text folds to nothing."""
+    text = fold(str(exc))
+    return f"{type(exc).__name__}: {text}" if text else type(exc).__name__
 
 
 def one_line(value: str) -> str:
     """*value* as one DETAIL of a diagnostic: folded (``fold``), and cut to
-    60 characters, as one error must not fill the terminal."""
-    return _cut(fold(value))
+    60 characters, escapes counted, as one error must not fill the terminal;
+    never inside an escape."""
+    pieces: list[str] = []
+    size = 0
+    for char in _folded(value):
+        piece = _escape(char)
+        if size + len(piece) > 60:
+            return "".join(pieces) + "..."
+        pieces.append(piece)
+        size += len(piece)
+    return "".join(pieces)
 
 
 def reason_detail(value: str) -> str:
@@ -113,7 +138,7 @@ def invalid_id_error(option: str, value: str) -> InvalidInputError:
     invisible.
     """
     detail = one_line(value)
-    if not any(char.isprintable() and not char.isspace() for char in detail):
+    if not any(char.isprintable() and not char.isspace() for char in value):
         points = " ".join(f"U+{ord(char):04X}" for char in dict.fromkeys(value))
         detail = _cut(points) or '""'
     return InvalidInputError(

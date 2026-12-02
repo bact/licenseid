@@ -23,7 +23,8 @@ from timing import slack
 
 from licenseid.classify import has_or_later_language
 from licenseid.database import LicenseDatabase
-from licenseid.identifiers import is_simple_expression, normalize_identifier
+from licenseid.identifiers import is_simple_expression
+from licenseid.idnormalize import normalize_identifier
 from licenseid.looseid import decided_forms
 from licenseid.plusoperator import strip_plus_operator
 from licenseid.versionkey import version_key
