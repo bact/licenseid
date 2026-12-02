@@ -1,6 +1,6 @@
 ---
 Created: 2026-08-19
-Last-Modified: 2026-11-27
+Last-Modified: 2026-12-02
 SPDX-FileContributor: Arthit Suriyawongkul
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
@@ -12,6 +12,8 @@ SPDX-License-Identifier: Apache-2.0
 This directory is a chronological record of what was built, decided, and
 why — not a user manual and not a roadmap. For planned/deferred work not
 yet started, see [`../design/`](../design/).
+
+What each module holds: [`module-map.md`](module-map.md).
 
 ## Current state (as of 2026-11-24)
 

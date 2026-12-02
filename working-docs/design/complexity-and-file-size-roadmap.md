@@ -61,7 +61,7 @@ are one file; generated outputs left out), 2026-11-30 (`AGENTS.md`,
 | Lines | File |
 | --- | --- |
 | 1,268 | `CHANGELOG.md` (one file by design) |
-| 941 | `AGENTS.md` (also `CLAUDE.md`, `GEMINI.md`, `.github/copilot-instructions.md`) |
+| 871 | `AGENTS.md` (also `CLAUDE.md`, `GEMINI.md`, `.github/copilot-instructions.md`) |
 | 797 | `working-docs/implementation/tech-debt-resolved-0-9.md` |
 | 775 | `working-docs/implementation/whole-texts.md` |
 | 799 | `working-docs/design/tech-debt-roadmap-reading.md` |
@@ -81,7 +81,7 @@ are one file; generated outputs left out), 2026-11-30 (`AGENTS.md`,
 | 616 | `tests/test_markers_structured.py` |
 | 612 | `tests/harness_changes_grams.py` |
 
-`AGENTS.md` (912) is over the hard limit, and nothing checks it: item 2
+`AGENTS.md` (871) is over the hard limit, and nothing checks it: item 2
 below. Within 100 lines of the limit: `tech-debt-resolved-0-9.md` (797),
 `whole-texts.md` (775), `detector.py` (707; its own rule keeps it under 800).
 
@@ -104,16 +104,15 @@ a complexity offender; a file-size problem only.
 
 ### 2. `AGENTS.md` is over the hard limit (Priority 12)
 
-941 lines on 2026-12-02 (912 that morning), 747 on 2026-11-18: it grows
+871 lines on 2026-12-02, after the module map moved to
+`../implementation/module-map.md` (941 before; 747 on 2026-11-18): it grows
 by a rule a week, and
 every agent session reads all of it. The file-size rule covers all files;
 no test or linter checks Markdown length, so nothing stopped it.
 
-- **Fix**: a decision by the maintainer. Options: move the module map
-  (about 110 lines, the part that changes with every split) to
-  `working-docs/implementation/README.md` or a `docs/development.md`
-  section and keep a pointer; or move rationale sentences that the rule does
-  not need into `working-docs/`.
+- **Fix**: the module map is moved (2026-12-02); its import bounds and the
+  `detect_read` rule stay. Left: move rationale sentences that a rule does
+  not need into `working-docs/` (71 lines to go).
 - Impact 2, Risk 2, Effort 3.
 
 ### 3. `resolveleaf.py` nears the hard limit (Priority 8)

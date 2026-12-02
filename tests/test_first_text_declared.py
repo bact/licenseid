@@ -31,9 +31,11 @@ from template_texts import long_text
 from test_first_text_floor import GPL_AND_MORE, SECOND
 from texts_db import texts_database
 
-from licenseid import firsttext, textcandidates
+from licenseid import LicenseDatabase, firsttext, textcandidates
 from licenseid.cli import cli
 from licenseid.detector import LicenseDetector
+from licenseid.firsttext import _declares
+from licenseid.resolver import resolve_with
 from licenseid.retrieval import text_candidates
 from licenseid.wholetexts import Found
 
@@ -354,11 +356,24 @@ def test_each_operand_read_must_be_the_texts_licence_alone(
     exception to read. Fail closed: no operand, one that was not read, one
     ``WITH`` an exception or one of another text gets no floor."""
     read = {"expression": "x", "operands": [{"expression": o} for o in operands]}
-    monkeypatch.setattr(firsttext, "resolve_with", lambda *_: read)
+    monkeypatch.setattr(firsttext, "detect_read", lambda *_: read)
     text = f"Licence: something\n\n{long_text('ISC')}\n\n{SECOND}"
     top = long_text_detector().detect(text)[0]
     assert top["expression"] == "ISC"
     assert (top["score"] >= 0.99) is floor and (floor or top["score"] < 0.85)
+
+
+def test_the_list_name_of_a_deprecated_id_declares_no_licence(
+    bundle_db: LicenseDatabase,
+) -> None:
+    """``resolve()`` reads that name as the deprecated ID (0.10.1); to
+    ``detect()`` it is no declared value, in a field beside a text too: no
+    floor rests on it, also where the answer is the bare ID
+    (``as-written``)."""
+    name = "GNU Free Documentation License v1.3"
+    assert resolve_with(bundle_db, name)["expression"] == "GFDL-1.3"
+    assert not _declares(name, "GFDL-1.3", bundle_db)
+    assert _declares("GFDL-1.3", "GFDL-1.3", bundle_db)
 
 
 def test_a_value_of_30_words_is_text_and_no_declared_value() -> None:
