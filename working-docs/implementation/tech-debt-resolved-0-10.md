@@ -1,6 +1,6 @@
 ---
 Created: 2026-11-26
-Last-Modified: 2026-11-30
+Last-Modified: 2026-12-02
 SPDX-FileContributor: Arthit Suriyawongkul
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
@@ -120,3 +120,35 @@ reads as `database: empty` in `detect -v` and `resolve` of a licence URL
 (exit 2), and `update` builds it again, after which both answer. The two
 shapes are rows of `NOT_OF_THIS_BUILD` in `tests/test_older_database.py`,
 which every lookup, `update`, `clear-cache` and the threads test run.
+
+## Item 80, finding 3: the public coverage is capped at 1 (2026-11-28)
+
+`coverage` is the input's words over the words of the text compared, so it
+passed 1 for any input longer than the licence: 1.0179 for a verbatim
+Apache-2.0 file, 2.1059 for a file twice the MIT text, 263.8 for a README
+(`../design/texts-ranking-evidence-plan.md`, section 7). Pitloom clamped
+it. Built in PR #257: `result._capped`, called only by
+`result.public_result`, gives the value at most 1, then rounded to 4
+places; None stays None; no key changes. Every reader that ranks has the
+raw value: the bonus from 0.95 to 1.05 (`similarity`), the limit of a
+marker's floor above 1.05 (`markerfloor`), the copy between a bare ID's
+twins (`variants`). Nothing in `src/`, `tools/`, `scripts/` or
+`benchmarks/` read the public value but the text line and the JSON.
+
+- No golden row moved (the full `tools.golden`). The two rows of
+  `cli.jsonl` that held a coverage above 1 (`detect-several-texts`) had
+  been replaced by `FIRSTTEXT_CLI_CHANGES`.
+- `tools/cli_matrix/judge.py` refuses a `COVERAGE` above 1 in a record, as
+  it refuses a score above 1.
+- Tests: `tests/test_public_coverage.py` (the boundary written literally,
+  a file of two texts, a notice in long prose, a fragment, the raw match
+  unchanged). Six mutants killed: the cap removed, at 1.05, None read as
+  1, a floor in place of the cap, the cap on the raw match, the cap in
+  `similarity`.
+- Found by the independent review, and kept as a documented limit: a
+  notice in a long file reads 1 with an empty `TEXTS`. Apache's header
+  alone has a coverage of 0.0539; after 300 sentences of prose the raw
+  value is 2.311 and the public one 1. `docs/output.md` says that a
+  coverage of 1 alone is no whole text.
+- Left as it is: a negative value is not raised to 0 and NaN stays NaN; no
+  path makes either.
