@@ -1,6 +1,6 @@
 ---
 Created: 2026-11-26
-Last-Modified: 2026-11-28
+Last-Modified: 2026-11-30
 SPDX-FileContributor: Arthit Suriyawongkul
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
@@ -80,3 +80,43 @@ text in `TEXTS`: 244 answer it at 0.85 or more. Closed by the maintainer on
 
 Plan, measures and the rules rejected (rule B, runner-ups not scored):
 `../design/texts-ranking-evidence-plan.md`, sections 3 and 9.
+
+## Item 62: 100,000 `License:` lines on the test database (2026-11-30)
+
+Found by `--run-benchmark` before 0.9.2: on its seeded in-memory database,
+`test_100k_distinct_lines_detect_in_bounded_time` ran about 60 SQL
+statements a `License:` line (2,000 lines: 119,000 statements) and took 25
+minutes for 100,000 lines, against a bound of 30 s. Measured again on 0.10.0
+(`main` at `008c4c4`) before any change: 100,000 lines take 1.1 s and 670
+statements in all, 2,000 lines 278. The engine of 0.10.0 (PR #249) looks up
+no field value past `candidates.FIELD_VALUES_READ`, and the names are read
+once a generation (`dbcache`), so the test was right and the code is fixed.
+`test_distinct_lines_cost_no_query_a_line` now holds the count in the normal
+run: 20,000 lines under 1,000 statements, and under twice the count of
+2,000 lines (a mutant that lifts the cap fails it).
+
+## Item 65: concurrent first calls and the text corpus (2026-11-30)
+
+Threads that made their first `detect()` call together each loaded the text
+corpus (0.9.x). Since the engine of 0.10.0 the store of entries loads under
+a lock and a call reads its candidates' entries only
+(`../implementation/texts-per-candidate.md`). The count the item left open,
+taken on the full database of List 3.29.0 with 8 threads that start one MIT
+text at once behind a barrier: the head and the 33 entries are read once,
+as by one thread alone; each thread reads only the ID index of `licenses`
+and the rowids of `license_texts` again, 0.2 ms each. Nothing to fix:
+`test_threads_that_start_at_once_load_the_head_once_and_no_entry_twice`
+(`tests/test_texts_per_candidate.py`) holds the loads.
+
+## Item 66: a misshaped optional table (2026-11-30)
+
+A `text_codes` or `license_urls` table licenseid did not make (other columns,
+or a view) failed `detect -v` and `--json` as `unreadable: no such column`,
+and `update` could not repair it (0.9.x). Since 0.10.0 every table of the
+build has one shape (`dbschema.has_shape`), and the notes showed it for
+`text_codes`. Shown now for the two cases the item left open, on the full
+database of List 3.29.0: `license_urls` as a view, and with other columns,
+reads as `database: empty` in `detect -v` and `resolve` of a licence URL
+(exit 2), and `update` builds it again, after which both answer. The two
+shapes are rows of `NOT_OF_THIS_BUILD` in `tests/test_older_database.py`,
+which every lookup, `update`, `clear-cache` and the threads test run.

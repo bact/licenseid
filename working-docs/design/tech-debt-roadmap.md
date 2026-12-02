@@ -1,6 +1,6 @@
 ---
 Created: 2026-08-19
-Last-Modified: 2026-11-28
+Last-Modified: 2026-11-30
 SPDX-FileContributor: Arthit Suriyawongkul
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
@@ -45,7 +45,7 @@ name tier, `--variant`, `EXACT`, the lists page: items 26, 46, 47, 49, 50,
 2026-11-24 at the size limit.
 
 The open items on the database, the environment, the cost of a call and
-the user docs (items 2, 10, 57, 62, 65, 66, 75, 76) are in
+the user docs (items 2, 10, 57, 75, 76) are in
 [`tech-debt-roadmap-data.md`](tech-debt-roadmap-data.md), split
 2026-11-28 at the size limit. This file keeps text matching.
 
