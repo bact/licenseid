@@ -398,3 +398,8 @@ def test_every_module_of_the_package_imports() -> None:
     assert len(names) > 90
     for name in names:
         importlib.import_module(f"licenseid.{name}")
+
+
+def test_dir_lists_every_public_name_loaded_or_not() -> None:
+    """``__dir__`` names what ``__getattr__`` will load (PEP 562)."""
+    assert set(licenseid.__all__) <= set(dir(licenseid))
