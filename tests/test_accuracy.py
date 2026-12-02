@@ -66,55 +66,57 @@ def run_accuracy_test(
 ) -> dict[str, dict[str, int]]:
     """Execute matching across multiple distortion rates and aggregate results."""
     results = {rate: {"total": 0, "top1": 0, "top3": 0, "top5": 0} for rate in rates}
+    for filepath in _fixtures(max_licenses, license_ids):
+        with open(filepath, "r", encoding="utf-8") as f:
+            data = json.load(f)
+        true_id = data["license_id"]
+        for rate in rates:
+            text = _distorted_text(data, rate)
+            if text is None:
+                continue
+            matched_ids = [r["expression"] for r in matcher.detect(text)]
+            _tally(results[rate], true_id, matched_ids, rate)
+    return results
 
+
+def _fixtures(max_licenses: int | None, license_ids: list[str] | None) -> list[Path]:
+    """The fixture files to run: those of *license_ids* if given, else the
+    first *max_licenses* (all for None); skips the test when none exist."""
     fixtures = list(FIXTURES_DIR.glob("*.json"))
     if not fixtures:
         pytest.skip(
             "No fixtures found. Run 'python scripts/generate_fixtures.py' first."
         )
-
-    # Filter by specific IDs if provided
     if license_ids:
-        fixtures = [f for f in fixtures if f.stem in license_ids]
-    elif max_licenses:
-        fixtures = fixtures[:max_licenses]
+        return [f for f in fixtures if f.stem in license_ids]
+    if max_licenses:
+        return fixtures[:max_licenses]
+    return fixtures
 
-    for filepath in fixtures:
-        with open(filepath, "r", encoding="utf-8") as f:
-            data = json.load(f)
 
-        true_id = data["license_id"]
+def _distorted_text(data: dict[str, str], rate: str) -> str | None:
+    """The text of a fixture at distortion *rate* ("00": verbatim), or None
+    where the fixture has none at that rate."""
+    if rate == "00":
+        return data["license_text"]
+    return data.get(f"license_text_long_distorted_{rate}")
 
-        for rate in rates:
-            if rate == "00":
-                text = data["license_text"]
-            else:
-                key = f"license_text_long_distorted_{rate}"
-                if key not in data:
-                    continue
-                text = data[key]
 
-            match_res = matcher.detect(text)
-            matched_ids = [r["expression"] for r in match_res]
-
-            results[rate]["total"] += 1
-
-            # Top 1
-            if matched_ids and matched_ids[0] == true_id:
-                results[rate]["top1"] += 1
-            else:
-                top_match = matched_ids[0] if matched_ids else "NONE"
-                print(f"FAILED Top 1 ({rate}%): True={true_id}, Got={top_match}")
-
-            # Top 3
-            if true_id in matched_ids[:3]:
-                results[rate]["top3"] += 1
-
-            # Top 5
-            if true_id in matched_ids[:5]:
-                results[rate]["top5"] += 1
-
-    return results
+def _tally(
+    counts: dict[str, int], true_id: str, matched_ids: list[str], rate: str
+) -> None:
+    """Count one run in *counts*: whether *true_id* is first, in the top 3
+    and in the top 5 of *matched_ids*."""
+    counts["total"] += 1
+    if matched_ids and matched_ids[0] == true_id:
+        counts["top1"] += 1
+    else:
+        top_match = matched_ids[0] if matched_ids else "NONE"
+        print(f"FAILED Top 1 ({rate}%): True={true_id}, Got={top_match}")
+    if true_id in matched_ids[:3]:
+        counts["top3"] += 1
+    if true_id in matched_ids[:5]:
+        counts["top5"] += 1
 
 
 # The every-commit subset: the most used licences and the pairs that are

@@ -55,38 +55,46 @@ def fixture_cases(fixtures: Path) -> list[Case]:
             picked.append(path)
     out: list[Case] = []
     for path in picked:
-        data = json.loads(path.read_text("utf-8"))
-        for field, value in data.items():
-            if field == "license_text" or field.startswith(
-                "license_text_long_distorted"
-            ):
-                level = (
-                    "clean"
-                    if field == "license_text"
-                    else field[len("license_text_long_") :]
-                )
-                out.append(
-                    {
-                        "key": f"long:{data['license_id']}:{level}",
-                        "text": value,
-                        "kind": f"long:{level}",
-                        "want": data["license_id"],
-                    }
-                )
+        out.extend(_long_cases(json.loads(path.read_text("utf-8"))))
     shorts = sorted((fixtures / "license-text-short").glob("*.json"))
     for path in rnd.sample(shorts, SHORT_SAMPLE):
-        data = json.loads(path.read_text("utf-8"))
-        for field in SHORT_FIELDS:
-            if field in data:
-                out.append(
-                    {
-                        "key": f"short:{data['license_id']}:{field[-8:]}",
-                        "text": data[field],
-                        "kind": "short",
-                        "want": data["license_id"],
-                    }
-                )
+        out.extend(_short_cases(json.loads(path.read_text("utf-8"))))
     return out
+
+
+def _long_cases(data: dict[str, str]) -> list[Case]:
+    """The clean text of a long fixture and each of its distortions."""
+    out: list[Case] = []
+    for field, value in data.items():
+        if field == "license_text":
+            level = "clean"
+        elif field.startswith("license_text_long_distorted"):
+            level = field[len("license_text_long_") :]
+        else:
+            continue
+        out.append(
+            {
+                "key": f"long:{data['license_id']}:{level}",
+                "text": value,
+                "kind": f"long:{level}",
+                "want": data["license_id"],
+            }
+        )
+    return out
+
+
+def _short_cases(data: dict[str, str]) -> list[Case]:
+    """The fragments of a short fixture, of the fields SHORT_FIELDS names."""
+    return [
+        {
+            "key": f"short:{data['license_id']}:{field[-8:]}",
+            "text": data[field],
+            "kind": "short",
+            "want": data["license_id"],
+        }
+        for field in SHORT_FIELDS
+        if field in data
+    ]
 
 
 def real_cases(entries: list[tuple[dict[str, object], str]]) -> list[Case]:

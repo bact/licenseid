@@ -99,7 +99,7 @@ partial grammar:
 - `identifiers.is_simple_expression` and `_SIMPLE_SHAPES` (one license);
 - `plusoperator.PLUS_OPERATOR` and `strip_plus_operator` (which "+" is
   the operator, since `py_spdx_license` cannot parse it);
-- `identifiers.parse_expression` (`py_spdx_license` with unknown IDs
+- `exprparse.parse_expression` (`py_spdx_license` with unknown IDs
   allowed, behind the cost budget of item 26);
 - `exprflags.expression_flags` and `markers._synthetic_candidate` (a
   recognised ID);

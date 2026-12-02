@@ -16,7 +16,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING, cast
 
 from licenseid.console import end_line, status
-from licenseid.dbcache import TableCache, cast_license_details
+from licenseid.dbcache import TableCache, cast_license_details, flag
 from licenseid.dbcheck import (
     absolute_path,
     is_absent,
@@ -45,7 +45,7 @@ from licenseid.dbverdict import (
     connection_refusal,
     rebuild_refusal,
 )
-from licenseid.errors import DatabaseNotReadyError, LicenseIdError, fold, typed
+from licenseid.errors import DatabaseNotReadyError, LicenseIdError, typed
 from licenseid.fingerprintstore import fingerprint_hits, store_fingerprints
 from licenseid.gramselect import ListFlags
 from licenseid.gramstore import write_postings
@@ -260,9 +260,11 @@ class LicenseDatabase(DatabaseHandle):
         request = UpdateRequest(version, use_cache, source, force)
         try:
             self._judge_before_update()
-            if not self._schema_pending:  # else there is no file to convert
-                self._connections.leave_wal()  # an earlier version used WAL
-            return self._update_from_remote(request)
+            refusal = None if self._schema_pending else self._refusal()
+            # Leaving an old WAL mode writes the file: not a newer build's.
+            if not self._schema_pending and not _kept_newer(refusal, request):
+                self._connections.leave_wal()
+            return self._update_from_remote(request, refusal)
         except DatabaseNotReadyError as e:
             # A read of this database failed: update words it as its own.
             if e.__cause__ is None:
@@ -293,8 +295,11 @@ class LicenseDatabase(DatabaseHandle):
                 "unable to open database file"
             )
 
-    def _update_from_remote(self, request: "UpdateRequest") -> bool:
-        """``update_from_remote`` without the wording of a failed read."""
+    def _update_from_remote(
+        self, request: "UpdateRequest", refusal: Refusal | None
+    ) -> bool:
+        """``update_from_remote`` without the wording of a failed read, given
+        the verdict on the file (:meth:`_refusal`; None for no file)."""
         from licenseid import releasesource  # see update_from_remote
 
         pending = self._schema_pending  # no file yet: nothing to read or skip
@@ -306,8 +311,7 @@ class LicenseDatabase(DatabaseHandle):
         # built again. One a newer licenseid built (``newer``, readable or
         # not) is never written but with --force: left as it is at its
         # release, else refused.
-        refusal = None if pending else self._refusal()
-        if refusal is not None and refusal[0] == NEWER and not request.force:
+        if refusal is not None and _kept_newer(refusal, request):
             if current == target_version:
                 return _skip(target_version)
             raise refusal[1]
@@ -350,7 +354,7 @@ class LicenseDatabase(DatabaseHandle):
             self._update_db_records(data, popularity_map, release_date)
             status("\nUpdate complete.")
         except (OSError, sqlite3.Error) as e:
-            raise LicenseIdError(f"database: update failed: {fold(str(e))}") from e
+            raise LicenseIdError(f"database: update failed: {typed(e)}") from e
         finally:
             end_line()  # a failure mid "Preparing ...": leave stderr at column 0
 
@@ -471,7 +475,7 @@ class LicenseDatabase(DatabaseHandle):
             row = conn.execute(
                 "SELECT * FROM licenses WHERE license_id = ?", (license_id,)
             ).fetchone()
-            return cast_license_details(row) if row else None
+            return cast_license_details(row, self._connections.label) if row else None
 
     def get_license_by_name(self, name: str) -> LicenseDetails | None:
         """Get full metadata for a license by its full name (case-insensitive)."""
@@ -486,7 +490,7 @@ class LicenseDatabase(DatabaseHandle):
             ).fetchone()
             if not row:
                 return None
-            return cast_license_details(row)
+            return cast_license_details(row, self._connections.label)
 
     def get_exception_details(self, exception_id: str) -> ExceptionDetails | None:
         """Get full metadata for an exception (case-insensitive lookup)."""
@@ -505,7 +509,7 @@ class LicenseDatabase(DatabaseHandle):
         """An ``exceptions`` row as ExceptionDetails, its flag made bool."""
         d = dict(row)
         if "is_deprecated" in d:
-            d["is_deprecated"] = bool(d["is_deprecated"])
+            d["is_deprecated"] = flag(d["is_deprecated"], self._connections.label)
         return cast(ExceptionDetails, d)
 
     def get_search_text(self, license_id: str) -> str:
@@ -582,6 +586,12 @@ def judged_database(db_path: str | os.PathLike[str]) -> LicenseDatabase:
     return _JudgedDatabase(db_path, create=False)
 
 
+def _kept_newer(refusal: Refusal | None, request: "UpdateRequest") -> bool:
+    """Whether *refusal* is a newer licenseid's file that *request* leaves
+    as it is: ``update`` never writes one but with ``--force``."""
+    return refusal is not None and refusal[0] == NEWER and not request.force
+
+
 def _skip(version: str) -> bool:
     """Report that the database already has *version*; False: not updated."""
     status(f"Database is already at version {version}. Skipping update.")
@@ -640,6 +650,15 @@ _CANDIDATE_ROWS = """
 """
 
 
+_CANDIDATE_FLAGS = (
+    "is_spdx",
+    "is_high_usage",
+    "is_osi_approved",
+    "is_fsf_libre",
+    "is_deprecated",
+)
+
+
 def candidate_rows(db: LicenseDatabase, ids: Sequence[str]) -> list[CandidateMatch]:
     """The candidates of Tier 2 for the licences *ids* (exact case), in that
     order, each with its text: one query, by the rowid of each text (the
@@ -656,6 +675,10 @@ def candidate_rows(db: LicenseDatabase, ids: Sequence[str]) -> list[CandidateMat
         rows = conn.execute(
             _CANDIDATE_ROWS.format(", ".join("?" * len(rowids))), rowids
         ).fetchall()
+    label = db._connections.label  # pylint: disable=protected-access
+    for row in rows:  # refused as the other readers refuse it (dbcache.flag)
+        for key in _CANDIDATE_FLAGS:
+            flag(row[key], label)
     found = {row["license_id"]: cast(CandidateMatch, dict(row)) for row in rows}
     return [found[i] for i in dict.fromkeys(ids) if i in found]
 
