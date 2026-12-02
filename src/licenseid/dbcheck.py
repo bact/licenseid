@@ -21,9 +21,11 @@ for) and ``errors`` only, so importing it does not pull in ``requests``.
 import contextlib
 import errno
 import os
+import shutil
 import sqlite3
 import stat
 import string
+import tempfile
 from pathlib import Path, PurePath, PureWindowsPath
 from typing import cast
 from urllib.parse import parse_qsl, quote, unquote_to_bytes, urlencode
@@ -46,6 +48,13 @@ _SQLITE_HEADER = b"SQLite format 3\x00"
 # that follows opens the file with SQLite's own default wait, so waiting the
 # full five seconds here (twice per command) would only stall the answer.
 _BUSY_WAIT = 1.0
+
+# The most bytes copied to judge a file that needs recovery; a real one: 18 MB.
+COPY_LIMIT = 128 * 1024 * 1024
+
+# What a rollback journal starts with. At its very end, after a name, it
+# marks a super-journal: a transaction over several files.
+_JOURNAL_MAGIC = b"\xd9\xd5\x05\xf9\x20\xa1\x63\xd7"
 
 
 def absolute_path(path: str) -> str:
@@ -145,9 +154,11 @@ def _is_memory_uri(base: str, query: list[tuple[str, str]]) -> bool:
     return ("mode", "memory") in query or base == "file::memory:"
 
 
-def open_uri(db_path: str, mode: str = "ro") -> str:
+def open_uri(db_path: str, mode: str = "ro", *, immutable: bool = False) -> str:
     """The SQLite URI that opens *db_path* with *mode* and never creates it:
-    ``ro`` to read, ``rw`` to write a file that must already exist.
+    ``ro`` to read, ``rw`` to write a file that must already exist. With
+    *immutable*, read-only and ``immutable=1`` in place of the caller's own
+    (SQLite takes the first ``immutable`` it finds).
 
     ``mode=memory`` URIs (a shared in-memory database) stay as they are: they
     cannot create a file, and a ``mode`` would contradict them.
@@ -158,14 +169,18 @@ def open_uri(db_path: str, mode: str = "ro") -> str:
         return "file::memory:"
     if is_plain_path(db_path):
         # See _plain_path_uri for the encoding and the empty authority.
-        return _plain_path_uri(PurePath(absolute_path(db_path)), mode)
+        uri = _plain_path_uri(PurePath(absolute_path(db_path)), mode)
+        return f"{uri}&immutable=1" if immutable else uri
     base, query = _split_file_uri(db_path)
     if _is_memory_uri(base, query):
         return db_path
     if ("mode", "ro") in query or ("immutable", "1") in query:
         mode = "ro"  # a URI that says read-only is never opened for writing
-    query = [(key, value) for key, value in query if key != "mode"]
+    dropped = ("mode", "immutable") if immutable else ("mode",)
+    query = [(key, value) for key, value in query if key not in dropped]
     query.append(("mode", mode))
+    if immutable:
+        query.append(("immutable", "1"))
     return f"{base}?{urlencode(query, quote_via=quote)}"
 
 
@@ -410,16 +425,118 @@ def reject_blocking_file(db_path: str) -> None:
             raise refusal[1]
 
 
-def _open_condition(db_path: str) -> Refusal | None:
-    """The refusal the file's own contents call for, or None."""
+def _read_condition(db_path: str, uri: str) -> Refusal | None:
+    """The refusal the contents call for, read through *uri*, or None."""
+    with contextlib.closing(sqlite3.connect(uri, uri=True, timeout=_BUSY_WAIT)) as conn:
+        return connection_refusal(conn, db_path)
+
+
+def _replayed(path: str) -> list[str]:
+    """The suffixes of the journal and the log beside *path* that SQLite
+    would replay: a journal that starts as one, a log that is not empty
+    (macOS's SQLite leaves an empty one at each close); one unread counts."""
+    sides = []
+    for side, size in (("-journal", len(_JOURNAL_MAGIC)), ("-wal", 1)):
+        if os.path.isfile(path + side):
+            try:
+                with open(path + side, "rb") as handle:
+                    head = handle.read(size)
+            except OSError:
+                head = _JOURNAL_MAGIC
+            if head == _JOURNAL_MAGIC or (side == "-wal" and head):
+                sides.append(side)
+    return sides
+
+
+def _sides_to_copy(path: str) -> list[str]:
+    """The suffixes of *path* and of its journal and log, to copy; raise
+    ``ValueError`` where no copy may stand for them: too large to copy
+    (:data:`COPY_LIMIT`), or a journal that names a super-journal, which
+    rolling back a copy would read and may delete."""
+    sides = ["", *_replayed(path)]
+    size = sum(os.stat(path + side).st_size for side in sides)
+    if size > COPY_LIMIT:
+        raise ValueError(f"needs recovery: {size} bytes to copy, over {COPY_LIMIT}")
+    if "-journal" in sides:
+        with open(path + "-journal", "rb") as journal:
+            journal.seek(max(journal.seek(0, os.SEEK_END) - 8, 0))
+            if journal.read() == _JOURNAL_MAGIC:
+                raise ValueError("needs recovery: journal names a super-journal")
+    return sides
+
+
+def _recovered_condition(db_path: str, path: str) -> Refusal | None:
+    """The refusal *path* calls for as SQLite would recover it from its
+    journal or log, judged on a copy that SQLite recovers in a private
+    directory, removed after: the file itself is never written. A copy
+    that cannot be made or read leaves the file in doubt: ``unknown``."""
+    scratch = None
     try:
-        with contextlib.closing(
-            sqlite3.connect(open_uri(db_path), uri=True, timeout=_BUSY_WAIT)
-        ) as conn:
-            return connection_refusal(conn, db_path)
+        sides = _sides_to_copy(path)
+        scratch = tempfile.mkdtemp(prefix="licenseid-")
+        copy = os.path.join(scratch, "copy.db")
+        for side in sides:
+            shutil.copyfile(path + side, copy + side)
+        return _read_condition(db_path, open_uri(copy, "rw"))
+    except OSError as exc:  # the copy's failure, not the file's: say so
+        why = ValueError(f"needs recovery: copy failed: {os_reason(exc)}")
+        return "unknown", unreadable_error(db_path, why)
+    except (sqlite3.Error, ValueError) as exc:
+        return "unknown", unreadable_error(db_path, exc)
+    finally:
+        if scratch is not None:
+            shutil.rmtree(scratch, ignore_errors=True)
+
+
+def _stored_condition(db_path: str) -> Refusal | None:
+    """The refusal the file calls for after recovery, for a file the
+    read-only connection could not judge (never the first look), or None
+    when it calls for none or its bytes cannot be read.
+
+    Its bytes as they lie on disk are read first: ``immutable=1`` reads the
+    file alone, no lock, no ``-shm`` or ``-wal`` made beside it, nothing
+    written. Another program's tables there are ``invalid`` whatever a
+    journal would undo. Otherwise a file with a journal or a log beside it
+    that SQLite would replay (:func:`_replayed`) is judged as SQLite would
+    recover it (:func:`_recovered_condition`): they may hold what it lacks.
+    """
+    if is_memory_database(db_path):
+        return None
+    try:
+        stored = _read_condition(db_path, open_uri(db_path, immutable=True))
+    except (sqlite3.Error, UnicodeError, ValueError):
+        stored = None
+    path = _os_file(db_path)
+    if (stored and stored[0] == "invalid") or not path:
+        return stored
+    if _replayed(path):
+        return _recovered_condition(db_path, path)
+    return stored
+
+
+def _open_condition(db_path: str) -> Refusal | None:
+    """The refusal the file's own contents call for, or None.
+
+    Where the read-only connection cannot read them (SQLite's own of macOS
+    opens no write-ahead-log file that lacks its ``-wal``; no SQLite reads
+    past a hot journal), the file is judged as it is after recovery
+    (:func:`_stored_condition`), and nothing is written to find it.
+    ``invalid``, and ``unknown`` for a file that could not be judged so,
+    always stand. Any other refusal stands only in place of ``unreadable``:
+    what was left open for a connection that can write (``_open_failure``)
+    stays open. A lock stays ``unknown``: somebody is writing the file.
+    """
+    try:
+        return _read_condition(db_path, open_uri(db_path))
     except (sqlite3.Error, UnicodeError, ValueError) as exc:
         failure = _open_failure(exc)
-        return (failure, unreadable_error(db_path, exc)) if failure else None
+        refusal = (failure, unreadable_error(db_path, exc)) if failure else None
+    if failure == "unknown":
+        return refusal
+    stored = _stored_condition(db_path)
+    if stored and (failure or stored[0] in ("invalid", "unknown")):
+        return stored
+    return refusal
 
 
 def _refusal(db_path: str) -> Refusal | None:
@@ -512,8 +629,9 @@ def reject_foreign_database(db_path: str | os.PathLike[str]) -> None:
     or damaged database is fine — that is what those two commands are for.
 
     A database the check could not read (``unknown``: another process holds a
-    lock, or a journal it may not replay) is refused as well. Reading may go
-    ahead on a guess; writing and deleting may not.
+    lock, or a journal or log no copy could be recovered from to judge it)
+    is refused as well. Reading may go ahead on a guess; writing and
+    deleting may not.
     """
     db_path = os.fspath(db_path)
     loop = _symlink_loop(db_path)
@@ -580,8 +698,9 @@ def check_database_ready(db_path: str | os.PathLike[str]) -> None:
     The file is opened read-only and is never created or written. A
     write-ahead-log file may get -shm and -wal files beside it, which stay
     until a writer next closes it. Where that read cannot be done at all —
-    a directory that cannot be written to, or a lock somebody else holds —
-    the check makes no claim and lets the command go on to find out.
+    a directory that cannot be written to, a lock somebody else holds, or a
+    journal or log no copy could be recovered from — the check makes no
+    claim and lets the command go on to find out.
     """
     refusal = _refusal(os.fspath(db_path))  # a Path worked before this check
     if refusal and refusal[0] != "unknown":

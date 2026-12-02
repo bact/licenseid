@@ -571,7 +571,20 @@ and `--json`) against these rules and checks the default output against the
   ELOOP.
 - `dbcheck`: read is fail-open (`check_database_ready` ignores `unknown`),
   write and delete fail-closed (`reject_foreign_database`). Keep the
-  `Refusal` tag on a new condition and decide both policies. `newer`: a newer
+  `Refusal` tag on a new condition and decide both policies. A file the
+  read-only connection cannot read (a WAL file without its `-wal` on macOS's
+  SQLite, a hot journal) is judged as it is after recovery
+  (`dbcheck._stored_condition`, never the first look): with a `-journal` or
+  `-wal` beside it that SQLite would replay (`_replayed`: not an empty or
+  ended one), on a copy SQLite recovers in a temporary directory
+  (`_recovered_condition`; a copy over `COPY_LIMIT` bytes, of a journal
+  naming a super-journal, that cannot be made or does not read is
+  `unknown`, and a lookup that would roll back is then refused too);
+  without, as stored (`immutable=1`). `invalid` and `unknown` always stand,
+  any other refusal only in place of `unreadable`; a lock stays `unknown`.
+  The file itself is never opened for writing to judge it:
+  `Connections.recover` judges first. A failed read is not "no tables"
+  (`dbconnection.table_shape`). `newer`: a newer
   stamp on a file this build cannot read (shape, no text) refuses a read as
   `build vN newer: current vM`, no action. `update` without `--force` never
   writes a file with a newer stamp, readable or not: `unchanged` at its
@@ -781,10 +794,10 @@ A `working-docs/` file carries these tags in its YAML front matter, with
   review of the finished diff: green tests pin the author's reading. A change
   to a signal several readers share (`ranking`, `grantsubject`): grep every
   caller, rerun the full golden.
-- Fourteen tests fail on a clean `main` on the developer's machine (SQLite
-  3.51.0): the six `wal_copy_without_wal` cases of `test_db_ready.py` and
-  the eight of `test_update_leaves_a_newer_file_in_wal_mode_as_it_is` in
-  `test_newer_database.py`. Compare with `main` before blaming a change.
+- No test is known to fail on a clean `main` on the developer's machine.
+  Its SQLite is macOS's own (3.51.0), which opens no WAL file read-only
+  without its `-wal`: `tests/test_unread_database.py`. Compare with `main`
+  before blaming a change.
 - Give a huge parameter a short `id` (Windows caps an environment variable,
   and `PYTEST_CURRENT_TEST` holds the ID; `conftest.MAX_TEST_ID` is 300).
   Keep long single words short: Tier 1 cost grows with length.

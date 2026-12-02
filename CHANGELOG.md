@@ -60,6 +60,18 @@ and this project adheres to
   it: `is-osi` no longer reads `'false'` as true ([#262])
 - `update` without `--force` no longer takes a newer licenseid's database out
   of WAL mode: it writes nothing to that file ([#262])
+- `update` and `clear-cache` refuse another program's database left in WAL
+  mode without its `-wal` (macOS's SQLite), as `database: invalid`: they
+  wrote licenseid's tables into it, or deleted it
+- A database that a read-only open cannot read past its hot journal or
+  `-wal` is judged on a copy SQLite recovers: `update`, `clear-cache` and
+  lookups refuse another program's and leave it as it was
+- `update`, `clear-cache` and lookups refuse, as `database: unreadable`, a
+  database whose recovered copy cannot be read or made (over 128 MiB, a
+  super-journal, a full disk), before any rollback
+- With macOS's SQLite, a licenseid database in WAL mode without its `-wal`
+  is judged by its content (`empty`, `build vN newer`), and opening a newer
+  one for `update` no longer adds the tables it lacks
 
 [#256]: https://github.com/bact/licenseid/pull/256
 [#257]: https://github.com/bact/licenseid/pull/257
