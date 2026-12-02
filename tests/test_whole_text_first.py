@@ -362,3 +362,33 @@ def test_a_japanese_text_narrows_with_no_runner_up_under_the_bar() -> None:
     assert [r["expression"] for r in results[1:]] == sorted(
         narrow.runner_ups, key=[r["expression"] for r in results].index
     )
+
+
+# -- A paragraph repeated around a text -----------------------------------------
+
+PARAGRAPH = (
+    "The harbour town woke slowly that morning, fishermen mending nets while "
+    "gulls argued over scraps near the market. A baker carried warm loaves "
+    "across the square, and children chased a stray dog past the old clock "
+    "tower. By noon the fog had lifted, revealing green hills beyond the bay "
+    "and a ferry drifting toward the pier with its horn sounding twice."
+)
+
+
+@pytest.mark.parametrize("license_id", ["MIT", "ISC", "BSD-3-Clause"])
+@pytest.mark.parametrize("copies", [1, 2, 4])
+def test_a_paragraph_repeated_each_side_of_a_text_answers_the_text(
+    license_id: str, copies: int
+) -> None:
+    """Roadmap item 46: two copies of a paragraph, the MIT text and two more
+    copies ranked TekHVC first (0.61) in 0.7.0. The text found whole answers,
+    alone, whatever the prose around it."""
+    text = "\n\n".join(
+        [PARAGRAPH] * copies + [_text(license_id)] + [PARAGRAPH] * copies
+    )
+    detector = long_text_detector()
+    results = detector.detect(text)
+    assert [r["expression"] for r in results] == [license_id]
+    assert results[0]["score"] == 1.0
+    assert results[0]["texts"] == [license_id]
+    assert detector.texts(text) == [license_id]
