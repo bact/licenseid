@@ -16,7 +16,7 @@ without importing a connection or the builder.
 
 import re
 import sqlite3
-from collections.abc import Mapping
+from collections.abc import Mapping, Sized
 
 from licenseid.errors import one_line
 
@@ -112,17 +112,22 @@ WITHOUT_ROWID = frozenset({"text_codes", "text_code_checks"})
 _WITHOUT_ROWID_SQL = re.compile(r"\bWITHOUT\s+ROWID\s*\Z", re.ASCII | re.IGNORECASE)
 
 
+def placeholders(values: Sized) -> str:
+    """One ``?`` per item of *values*, comma-separated: an SQL ``IN`` list."""
+    return ", ".join("?" * len(values))
+
+
 def has_shape(conn: sqlite3.Connection) -> bool:
     """Whether every table and index of this build is there, each table a
     table (not a view), with a rowid unless it is made WITHOUT ROWID
     (:data:`WITHOUT_ROWID`), with every column of :data:`TABLES`, and the
     rowid of the texts named by their integer key (:data:`ROWID_KEYS`).
     Reads only."""
-    marks = ", ".join("?" * len(SCHEMA_OBJECTS))
     found = {
         name: (kind, sql)
         for name, kind, sql in conn.execute(
-            f"SELECT name, type, sql FROM sqlite_master WHERE name IN ({marks})",
+            "SELECT name, type, sql FROM sqlite_master"
+            f" WHERE name IN ({placeholders(SCHEMA_OBJECTS)})",
             SCHEMA_OBJECTS,
         )
     }
@@ -223,9 +228,9 @@ def replace_schema(conn: sqlite3.Connection) -> None:
     An object of one of its names that has another kind (a view, or an index
     of a table's name) is dropped as what it is (roadmap item 66)."""
     names = (*SCHEMA_OBJECTS, *RETIRED_TABLES)
-    marks = ", ".join("?" * len(names))
     found = conn.execute(
-        f"SELECT type, name FROM sqlite_master WHERE name IN ({marks})", names
+        f"SELECT type, name FROM sqlite_master WHERE name IN ({placeholders(names)})",
+        names,
     ).fetchall()
     for kind, name in found:  # a fixed name; a table, index, view or trigger
         conn.execute(f"DROP {kind.upper()} IF EXISTS {name}")
