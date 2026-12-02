@@ -223,6 +223,7 @@ def test_run_fails_when_a_cell_touches_the_real_cache(
 ) -> None:
     """The run exits 2 whatever the verdicts say, and names the file."""
     cache = _fake_cache(tmp_path, monkeypatch)
+    monkeypatch.setattr(os, "geteuid", lambda: 1000)  # the root guard is apart
     db = make_file_db(tmp_path / "src.db")
 
     def touching_run(*_args: Any) -> tuple[list[Any], list[Any]]:
@@ -243,6 +244,7 @@ def test_run_passes_when_the_real_cache_is_untouched(
 ) -> None:
     """The guard does not fire on a clean run."""
     _fake_cache(tmp_path, monkeypatch)
+    monkeypatch.setattr(os, "geteuid", lambda: 1000)  # the root guard is apart
     db = make_file_db(tmp_path / "src.db")
     monkeypatch.setattr(main_mod, "self_check", lambda _config: None)
     monkeypatch.setattr(main_mod, "run", lambda *_args: ([], []))
