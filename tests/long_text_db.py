@@ -21,6 +21,10 @@ from licenseid.normalize import normalize_text
 from licenseid.records import core_of, same_text_of, uneven_cores
 
 LONG_TEXTS = Path(__file__).parent / "fixtures" / "license-text-long"
+# Texts only the database of the docs examples holds (``docs_text_db``): in
+# the shared database a text would move the golden answers of its neighbours.
+DOCS_TEXTS = Path(__file__).parent / "fixtures" / "license-text-docs"
+DOCS_DB_PATH = "file:docs_text_detector?mode=memory&cache=shared"
 # Real templates of a few licences, for the fixtures generated before
 # scripts/generate_fixtures.py wrote ``license_template`` (tests/fixtures/README.md).
 TEMPLATES = Path(__file__).parent / "fixtures" / "license-template"
@@ -45,15 +49,21 @@ def fixture_template(data: dict[str, object]) -> str | None:
     return path.read_text(encoding="utf-8") if path.is_file() else None
 
 
-def long_text_rows() -> tuple[list[tuple[object, ...]], list[tuple[str, str]]]:
-    """The ``licenses`` and ``license_texts`` rows of every long-text fixture,
+def long_text_rows(
+    extra: Path | None = None,
+) -> tuple[list[tuple[object, ...]], list[tuple[str, str]]]:
+    """The ``licenses`` and ``license_texts`` rows of every long-text fixture
+    (and of the files in *extra*),
     in file-name order (the order does not change what a query returns),
     with the core of each that has a template (``records.core_of``) and the
     ``same_text`` of each, as a production build keeps them."""
     licenses: list[tuple[object, ...]] = []
     index: list[tuple[str, str]] = []
     cores: dict[str, str | None] = {}
-    for path in sorted(LONG_TEXTS.glob("*.json"), key=lambda p: p.name):
+    paths = list(LONG_TEXTS.glob("*.json"))
+    if extra is not None:
+        paths += extra.glob("*.json")
+    for path in sorted(paths, key=lambda p: p.name):
         data = json.loads(path.read_text(encoding="utf-8"))
         normalized = normalize_text(data["license_text"])
         word_count = len(normalized.split())
@@ -98,6 +108,21 @@ def _with_same_text(
     ]
 
 
+def _detector(db_path: str, extra: Path | None) -> LicenseDetector:
+    """A detector over a shared in-memory database at *db_path* of the
+    long-text fixtures (and the files in *extra*)."""
+    manager = LicenseDatabase(db_path)  # opened first: it keeps the DB alive
+    _KEEP_ALIVE.append(manager)
+    licenses, index = long_text_rows(extra)
+    with sqlite3.connect(db_path, uri=True) as conn:
+        conn.executemany(_LICENSE_SQL, licenses)
+        conn.executemany(INSERT_INDEX, index)
+        fill_norm_columns(conn)
+    store_fingerprints(manager._connections)  # pylint: disable=protected-access
+    seed_ready_metadata(db_path)
+    return LicenseDetector(db_path)
+
+
 @lru_cache(maxsize=1)
 def long_text_detector() -> LicenseDetector:
     """A detector over a shared in-memory database of the long-text fixtures
@@ -107,13 +132,11 @@ def long_text_detector() -> LicenseDetector:
     (``LicenseDatabase._update_db_records``): without them near-duplicate
     texts (ISC and Python-2.0, the BSD variants) lose their only signal once
     copyright-notice text is normalised away."""
-    manager = LicenseDatabase(DB_PATH)  # opened first: it keeps the DB alive
-    _KEEP_ALIVE.append(manager)
-    licenses, index = long_text_rows()
-    with sqlite3.connect(DB_PATH, uri=True) as conn:
-        conn.executemany(_LICENSE_SQL, licenses)
-        conn.executemany(INSERT_INDEX, index)
-        fill_norm_columns(conn)
-    store_fingerprints(manager._connections)  # pylint: disable=protected-access
-    seed_ready_metadata(DB_PATH)
-    return LicenseDetector(DB_PATH)
+    return _detector(DB_PATH, None)
+
+
+@lru_cache(maxsize=1)
+def docs_text_detector() -> LicenseDetector:
+    """The long-text database and the texts of ``DOCS_TEXTS`` (MPL-2.0, for
+    the example of docs/output.md); read only."""
+    return _detector(DOCS_DB_PATH, DOCS_TEXTS)
