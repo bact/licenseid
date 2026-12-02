@@ -847,6 +847,9 @@ A `working-docs/` file carries these tags in its YAML front matter, with
   partial CI: say so and ask the user to add the label (never add it or
   merge yourself). A failure on `main` after a merge points to a file
   missing from `tests/platform_files.py`.
+- Branch names say what the branch changes, in a few lower-case words joined
+  by `-` (`typed-reasons`, `test-input-errors`): no prefix, no hash, no
+  session or tool ID.
 - Commit messages: user impact, not implementation
   (<https://chris.beams.io/posts/git-commit/>). Every commit carries
   `Signed-off-by` (DCO check; `git commit -s`).
