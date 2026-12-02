@@ -36,7 +36,7 @@ from release_fakes import (
     tarball_url,
     without,
 )
-from resolve_states import EMPTY, NEWER_BUILD_WARNING, VERSION, build
+from resolve_states import EMPTY, NEWER_BUILD_WARNING, USABLE, VERSION, build
 from test_looseid import ROWS as LOOSE_ROWS
 
 import licenseid
@@ -306,6 +306,22 @@ def test_the_packaged_list_fallback_is_a_warning_once(
         licenseid.resolve("MIT")
     assert parts_of(again.list) == parts_of(given.list)
     assert capsys.readouterr() == ("", "")
+
+
+def test_an_unusable_packaged_list_is_given_with_a_kept_choice(
+    monkeypatch: pytest.MonkeyPatch, given: GivenWarnings
+) -> None:
+    """A database that answers is kept; the unusable shipped list beside it
+    is given again at each call under ``always``, once and no more."""
+    ship(monkeypatch, b"bad")
+    build(USABLE, monkeypatch)
+    for _ in range(3):
+        licenseid.resolve("MIT")
+        taken = given.take()
+        assert [(w.subject, w.condition) for w in taken] == [
+            ("spdx-bundle.json.gz", "invalid")
+        ]
+    assert said_by_default(lambda: licenseid.resolve("MIT")) == []  # once
 
 
 def test_an_unusable_packaged_list_is_a_warning(

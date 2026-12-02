@@ -432,6 +432,7 @@ because the database was kept; so a call with no warning had none to give.
 Under any other filter a warning is given once, by the first call that is
 not told to ignore it. A warning about one input (`variant not stated`,
 Latin-1) comes with each call. The shipped list's own
-`spdx-bundle.json.gz: invalid` comes once, when the list is loaded.
+`spdx-bundle.json.gz: invalid` follows the same rule: the list is kept, so
+under `always` each call that reads it gives the warning.
 
 The command line prints each one as a `WARNING:` line on standard error.
