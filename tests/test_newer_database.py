@@ -24,6 +24,7 @@ from pathlib import Path
 import pytest
 import requests
 from db_asserts import (  # noqa: F401  # pylint: disable=unused-import
+    UPDATE_ACTION,
     run_cli,
     safe_home,  # an autouse fixture: imported to apply it here
 )
@@ -43,7 +44,7 @@ RAW = synthetic_bundle(
     (lic_entry("MIT", "MIT License"), lic_entry("Apache-2.0", "Apache License 2.0")),
     {"MIT": "Text of the MIT licence.", "Apache-2.0": "Text of Apache-2.0."},
 )
-ACTION = "; run 'licenseid update'"
+ACTION = UPDATE_ACTION
 # A newer stamp, and the refusal it gives.
 STAMPS = {
     "build": (

@@ -11,6 +11,12 @@ and this project adheres to
 
 ## [Unreleased]
 
+### Added
+
+- `docs/python-api.md` names three reads of `LicenseDatabase` as stable
+  (`get_metadata()`, `get_all_names_and_ids()`, `get_license_details()`) with
+  their stable keys; the rest of the class may change ([#284])
+
 ### Changed
 
 - **Behaviour change:** beside a licence text that the input holds whole,
@@ -26,6 +32,16 @@ and this project adheres to
   another licence: its `score` is at least the fit of the part that holds
   it; `similarity` stays as measured on the whole file. Migration: none; a
   rule that read `texts` beside a low score still holds ([#282])
+- **Behaviour change:** the `trust` of a compound in `resolve()` is the weakest
+  of its operands', not its category's: `Apache2 AND
+  GPL-2.0-with-classpath-exception` is `resolver_rule`, was `list_data`. Only
+  a compound with a deprecated ID kept as written moves. Migration: none
+  ([#284])
+- **Behaviour change:** the line of a database that is not ready ends `run
+  'licenseid update', or offline 'licenseid update --source packaged'`, in the
+  CLI and the API; with no home directory the API says `pass db_path to
+  LicenseDetector` (`resolve()`: `pass db`), not `pass --db`. Migration:
+  match the new text, or read `DatabaseNotReadyError.condition` ([#284])
 
 ### Fixed
 
@@ -45,6 +61,7 @@ and this project adheres to
 [#257]: https://github.com/bact/licenseid/pull/257
 [#262]: https://github.com/bact/licenseid/pull/262
 [#282]: https://github.com/bact/licenseid/pull/282
+[#284]: https://github.com/bact/licenseid/pull/284
 
 ## [0.10.0] - 2026-11-28
 

@@ -75,8 +75,10 @@ ANSWERS: Final = (
 )
 # Keys written with the time of a build: never the same twice.
 TIMED: Final = ("last_check_datetime", "last_update_datetime", "text_postings_update")
+# The action names the offline command too from 0.10.1 on.
 OUTDATED: Final = re.compile(
-    r"ERROR: database: build v\d+ outdated: current v\d+; run 'licenseid update'\n"
+    r"ERROR: database: build v\d+ outdated: current v\d+; run 'licenseid update'"
+    r"(, or offline 'licenseid update --source packaged')?\n"
 )
 
 

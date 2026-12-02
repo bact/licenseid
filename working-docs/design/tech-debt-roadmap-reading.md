@@ -563,7 +563,8 @@ intended, or say why not, and list the workaround Pitloom could then drop.
   methods and no word on which are stable.
 - 10: a non-ASCII space before "or later" is read with no step.
 
-Only finding 3 was run again here; the rest wait for the work itself.
+Finding 3 was run again on 2026-11-28, findings 4, 6 and 7 on 2026-12-02,
+on 0.10.0: each reproduces. The rest wait for the work itself.
 
 Decided by the maintainer, 2026-11-28, each to be checked against the
 reproducer on the current release first:
@@ -575,9 +576,53 @@ reproducer on the current release first:
   several texts (item 82).
 - 4: one message for the CLI and the API, and its action names the offline
   form too (`--source packaged`); a hint raised to an API caller names
-  `db_path`, not `--db`.
+  `db_path`, not `--db`. **Built 2026-12-02** (`dbverdict.ACTION`,
+  `datadir.default_db_path`, `tests/test_default_db_path.py`): every refusal
+  `update` can put right ends `run 'licenseid update', or offline 'licenseid
+  update --source packaged'`, the same line in the CLI and the API; with no
+  home directory `LicenseDetector`, `detect()`, `texts()` and
+  `get_default_db_path()` say `pass db_path to LicenseDetector`, `resolve()`
+  `pass db`, the CLI `pass --db` (`resolve` too). The warning
+  `N days old` keeps `run 'licenseid update'`: the packaged List is no
+  newer. Pitloom can drop its own line that names `--source packaged`.
 - 6: a deprecated ID's List name is read as that ID is read: same category
-  and candidates.
+  and candidates. **Not built, 2026-12-02: it needs a decision first.**
+  Counted on the packaged List 3.29.0: 32 deprecated licence IDs; 13 share
+  their name with an ID in use, which wins already (`GNU General Public
+  License v2.0 only` is `GPL-2.0-only`); 5 are read already, by the prose
+  rule or as a loose ID (`Net-SNMP License`, `Nunit License`, `BSD 2-Clause
+  FreeBSD License`, `BSD 2-Clause NetBSD License`, `eCos license version
+  2.0`); 14 are refused, Pitloom's 14. A trial read them in
+  `listlookup.ids_named` (the IDs in use first, then the deprecated ones;
+  a new lookup `get_deprecated_ids_by_name`), and all 14 got their ID's
+  category and candidates. What stopped it:
+  - `detect()` reads a whole input through `resolve()` first, so `detect("GNU
+    Affero General Public License v3.0")` answered the deprecated `AGPL-3.0`
+    (method `name`, exact), where it answers `AGPL-3.0-only` with `variant
+    not stated` today. That breaks the rule that a name match never answers
+    a deprecated ID under `auto` (`tests/test_shorttext_evidence.py`,
+    `test_variant.py`, `test_variant_names.py`, `test_public_result.py` pin
+    it; 4 golden rows move). To keep `detect()` as it is, the guard belongs
+    in `detector.py`, which another branch holds (PR 282).
+  - The head of a name in use became a deprecated name: `GNU Affero General
+    Public License v3.0 or later` read as `AGPL-3.0+`. The trial fixed it in
+    `resolveleaf._single` (a whole List name is read before a head and its
+    grant) and in `_grant` (the `-or-later` ID where the List has it); two
+    more reader rules.
+  - 12 tests pin the refusal or the prose reading on purpose
+    (`test_resolver_packaged`, `test_resolver_shapes`, `test_resolver_prose`).
+
+  Decided by the maintainer, 2026-12-02: `detect()` keeps its guess
+  (`AGPL-3.0-only`, `variant not stated`); only `resolve()` reads the 14
+  names as their IDs. So the two differ for these names, on purpose, and
+  `docs/resolve.md` ("How `detect()` uses `resolve()`") must say so. To be
+  built after PR 282, as a PR of its own: a guard where `detector.py`
+  answers from `resolve()` (a resolution reached by a deprecated name is no
+  answer; the input goes on to the tiers). Not taken: reading the names
+  only inside `resolve()` through a context variable, which would spare
+  `detector.py` and hide the difference.
+  The trial patch is kept outside the repository (hand-over notes of the
+  session, `item-80-finding-6.patch`). Pitloom keeps its 14 names.
 - 7: no new key. A short table in `docs/resolve.md` says what to do with
   each `trust` value (record, record with a note, do not record).
   **Documented 2026-11-28 and 2026-12-02** (`docs/resolve.md`, after the
@@ -592,7 +637,17 @@ reproducer on the current release first:
   `resolver_rule`; `deprecated_ambiguous` comes after the rules in the
   category order); the page says to read `operands[*].trust`. Open, a code
   change for the maintainer: whether a compound's trust should be its
-  weakest operand's.
+  weakest operand's. **Decided "yes, in 0.10.1" and built 2026-12-02**
+  (`resolvertypes.weakest_trust`, `tests/test_resolver_trust.py`). Measured
+  base against branch on 637 distinct values (the 462 of the PyPI sample,
+  the parity corpus, the generated compounds and the changes files; 171
+  compounds with an answer): no `trust` moves, and no expression, category
+  or `EXACT`. Only a compound whose weakest category is
+  `deprecated_ambiguous` can move, to `resolver_rule` or `author_words`.
+  Left as it is, for a decision: one licence that a rule read into a kept
+  deprecated ID is `list_data`, its category's, alone and as an operand
+  (`Net-SNMP License`: step `prose_form`, category `deprecated_ambiguous`).
+  The weakest of the steps' trusts would say `resolver_rule`.
 - 8: document the rule: a component is named only when it took part in the
   reading. No value moves. **Documented 2026-11-28** (`docs/resolve.md`,
   "Operands and components"): the parser is named when it parsed the value
@@ -601,7 +656,11 @@ reproducer on the current release first:
   before the parse (`Apache 2.0 OR MIT`).
 - 9: document a small read API of the database as stable (the List's
   version, its IDs and names, one licence's details) and say the rest may
-  change. No rename.
+  change. No rename. **Documented 2026-12-02** (`docs/python-api.md`,
+  "Reading the database"; `tests/test_database_read_api.py` holds the page
+  and the database to one table): `get_metadata()`,
+  `get_all_names_and_ids()`, `get_license_details()`, each with its stable
+  keys.
 
 Findings 2, 5 and 10 have no decision yet.
 

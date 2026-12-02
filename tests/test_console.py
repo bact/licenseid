@@ -10,6 +10,7 @@ import sys
 
 import pytest
 from conftest import DIAGNOSTIC_RE
+from db_asserts import UPDATE_ACTION
 
 from licenseid.console import error, status, warn
 
@@ -67,7 +68,7 @@ def test_grammar_rejects_free_prose(line: str) -> None:
             "ERROR: spdx-data-v9.99.tar.gz: cache unusable: bad gzip; removed, "
             "run 'licenseid update' again"
         ),
-        "ERROR: database: not found: /tmp/x.db; run 'licenseid update'",
+        f"ERROR: database: not found: /tmp/x.db{UPDATE_ACTION}",
     ],
 )
 def test_grammar_accepts_diagnostics(line: str) -> None:

@@ -17,6 +17,7 @@ from collections.abc import Callable
 from pathlib import Path
 
 import pytest
+from db_asserts import UPDATE_ACTION
 from db_variants import (
     LICENSE_LIST_VERSION,
     create_database,
@@ -135,9 +136,9 @@ def refusal(state: str) -> tuple[str, str] | None:
     ACTION (``; ...``, or ``""``); None for a database that answers. The
     head of ``unreadable`` ends in SQLite's own words, which vary."""
     if state == NO_HOME:
-        return re.escape("database: not found: no home directory"), "; pass --db"
+        return re.escape("database: not found: no home directory"), "; pass db"
     path = get_default_db_path()
-    action = "; run 'licenseid update'"
+    action = UPDATE_ACTION
     found = {
         MISSING: (f"database: not found: {path}", action),
         INVALID: (f"database: invalid: {path}", ""),

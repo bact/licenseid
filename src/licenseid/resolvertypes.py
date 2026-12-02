@@ -12,6 +12,7 @@ to decide: the category of a value is the weakest of its steps, or of the
 floor a step sets (an unbalanced ``unquote`` counts as ``separator``).
 """
 
+from collections.abc import Iterable
 from typing import Final, Literal, TypedDict
 
 #: The version of the result's shape: 2 has ``operands`` and ``components``,
@@ -130,6 +131,26 @@ TRUST: Final[dict[Category, Trust]] = {
     "malformed": "none",
     "unresolved": "none",
 }
+
+# Strongest first: the order of the values of ``Trust``.
+TRUST_ORDER: Final[tuple[Trust, ...]] = (
+    "identity",
+    "list_data",
+    "author_words",
+    "resolver_rule",
+    "none",
+)
+
+
+def weakest_trust(category: Category, operands: Iterable[Trust]) -> Trust:
+    """The trust of a result of *category* whose operands have the trusts
+    *operands* (none for one licence): the weakest of them all. The category
+    alone would not say it: ``deprecated_ambiguous`` is ``list_data`` and
+    comes after the rules in ``CATEGORY_ORDER``, so ``Apache2 AND
+    GPL-2.0-with-classpath-exception`` has that category and an operand a
+    rule read (``resolver_rule``)."""
+    return max((TRUST[category], *operands), key=TRUST_ORDER.index)
+
 
 Step = TypedDict(
     "Step",

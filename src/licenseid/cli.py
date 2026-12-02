@@ -96,9 +96,9 @@ class _WithoutDatabase(dict[str, Any]):
 def get_default_db_path() -> str:
     """``licenseid.datadir.get_default_db_path``, imported at the call: its
     module loads SQLite, which `--version` and `--help` never need."""
-    from licenseid.datadir import get_default_db_path as default
+    from licenseid.datadir import default_db_path
 
-    return default()
+    return default_db_path("--db")
 
 
 def show_version(ctx: click.Context, _param: click.Parameter, value: bool) -> None:

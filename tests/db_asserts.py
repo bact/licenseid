@@ -23,6 +23,11 @@ from licenseid import keptdetector
 from licenseid.cli import cli
 from licenseid.dbconnection import Connections
 
+# The action of a database that is not ready, as the CLI and the API say it.
+UPDATE_ACTION = (
+    "; run 'licenseid update', or offline 'licenseid update --source packaged'"
+)
+
 
 def run_cli(db_arg: str, args: list[str], stdin: str = "") -> Result:
     """Invoke the CLI. ``--db=`` keeps a path starting with "-" a value."""
@@ -31,11 +36,11 @@ def run_cli(db_arg: str, args: list[str], stdin: str = "") -> Result:
 
 def expected_refusal(kind: str, db_arg: str) -> str:
     if kind == NOT_FOUND:
-        return f"ERROR: database: not found: {db_arg}; run 'licenseid update'\n"
+        return f"ERROR: database: not found: {db_arg}{UPDATE_ACTION}\n"
     if kind == INVALID:
         return f"ERROR: database: invalid: {db_arg}\n"
     assert kind == EMPTY, f"{kind} has no fixed message"
-    return f"ERROR: database: empty: {db_arg}; run 'licenseid update'\n"
+    return f"ERROR: database: empty: {db_arg}{UPDATE_ACTION}\n"
 
 
 def assert_one_diagnostic_line(stderr: str) -> None:

@@ -38,6 +38,7 @@ PLATFORM_FILES: Final[frozenset[str]] = frozenset(
         "test_database.py",
         "test_database_handle.py",
         "test_database_handle_locks.py",
+        "test_database_read_api.py",
         "test_database_update.py",
         "test_database_write_checks.py",
         "test_db_connection.py",

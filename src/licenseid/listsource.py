@@ -60,7 +60,7 @@ import weakref
 from typing import TYPE_CHECKING, NamedTuple, get_args
 
 from licenseid import listindex
-from licenseid.datadir import get_default_db_path
+from licenseid.datadir import default_db_path, get_default_db_path
 from licenseid.dbcheck import check_database_ready, reject_blank_path
 from licenseid.dbhandle import DatabaseHandle
 from licenseid.errors import DatabaseNotReadyError, InvalidInputError, one_line
@@ -255,7 +255,7 @@ def _choose(mode: Source, path: str | None) -> tuple[ListLookup, ListSource, boo
     there is no home): the list, where it comes from, and whether it may be
     kept."""
     if mode == "database":
-        path = get_default_db_path() if path is None else path
+        path = default_db_path("db") if path is None else path
         check_database_ready(path)  # what auto calls unusable, this refuses
         from licenseid.database import judged_database  # start-up
 
@@ -269,7 +269,7 @@ def _auto(path: str | None) -> tuple[ListLookup, ListSource, bool]:
     """The database at *path* (None: the default) or the packaged index, as
     the module says; whether the choice may be kept is the third item."""
     try:
-        path = get_default_db_path() if path is None else path
+        path = default_db_path("db") if path is None else path
         check_database_ready(path)
         from licenseid.database import is_current_build, judged_database  # start-up
 

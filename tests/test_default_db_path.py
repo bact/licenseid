@@ -14,8 +14,10 @@ from unittest import mock
 import pytest
 from click.testing import CliRunner
 from conftest import clear_cache_line, fake_requests_get, line_fields
+from db_asserts import UPDATE_ACTION
 from db_variants import creating_update
 
+from licenseid import LicenseDetector, detect, resolve, texts
 from licenseid.cli import cli
 from licenseid.database import LicenseDatabase
 from licenseid.datadir import get_default_db_path
@@ -50,10 +52,80 @@ def test_read_command_reports_a_missing_default_database(
     expected = home / ".local" / "share" / "licenseid" / "licenses.db"
     assert result.exit_code == 2
     assert result.stdout == ""
-    assert result.stderr == (
-        f"ERROR: database: not found: {expected}; run 'licenseid update'\n"
-    )
+    assert result.stderr == f"ERROR: database: not found: {expected}{UPDATE_ACTION}\n"
     assert not list(home.iterdir())
+
+
+def test_the_api_and_the_cli_say_one_line_for_a_missing_database(home: Path) -> None:
+    """Pitloom's finding 4: the action names the command that needs no
+    network too, and is the CLI's, word for word."""
+    path = home / ".local" / "share" / "licenseid" / "licenses.db"
+    line = (
+        f"database: not found: {path}; run 'licenseid update',"
+        " or offline 'licenseid update --source packaged'"
+    )
+    with pytest.raises(DatabaseNotReadyError) as by_default:
+        LicenseDetector()
+    with pytest.raises(DatabaseNotReadyError) as by_path:
+        LicenseDetector(path)
+    with pytest.raises(DatabaseNotReadyError) as by_resolve:
+        resolve("MIT", source="database")
+    result = CliRunner().invoke(cli, ["detect", "MIT"])
+    assert str(by_default.value) == line
+    assert str(by_path.value) == line
+    assert str(by_resolve.value) == line
+    assert result.stderr == f"ERROR: {line}\n"
+
+
+def _no_home(monkeypatch: pytest.MonkeyPatch) -> None:
+    def no_home() -> Path:
+        raise RuntimeError("Could not determine home directory.")
+
+    monkeypatch.setattr(Path, "home", staticmethod(no_home))
+
+
+def test_no_home_names_the_parameter_of_the_api_called(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Pitloom's finding 4: ``--db`` is the CLI's; a library caller is told
+    the parameter of what it called."""
+    _no_home(monkeypatch)
+    head = "database: not found: no home directory; pass "
+    with pytest.raises(DatabaseNotReadyError) as by_function:
+        get_default_db_path()
+    with pytest.raises(DatabaseNotReadyError) as by_detector:
+        LicenseDetector()
+    with pytest.raises(DatabaseNotReadyError) as by_detect:
+        detect("MIT")
+    with pytest.raises(DatabaseNotReadyError) as by_resolve:
+        resolve("MIT", source="database")
+    with pytest.raises(DatabaseNotReadyError) as by_texts:
+        texts("MIT")
+    # detect() and texts() take no path: the hint names what does.
+    assert str(by_function.value) == head + "db_path to LicenseDetector"
+    assert str(by_detector.value) == head + "db_path to LicenseDetector"
+    assert str(by_detect.value) == head + "db_path to LicenseDetector"
+    assert str(by_texts.value) == head + "db_path to LicenseDetector"
+    assert str(by_resolve.value) == head + "db"
+
+
+@pytest.mark.parametrize(
+    "args",
+    [
+        ["detect", "MIT"],
+        ["resolve", "MIT"],
+        ["resolve", "--source", "database", "MIT"],
+        ["resolve", "--json", "MIT"],
+    ],
+)
+def test_no_home_names_the_option_of_the_cli(
+    monkeypatch: pytest.MonkeyPatch, args: list[str]
+) -> None:
+    """``resolve`` calls ``resolve()``, whose hint is ``db``: the CLI's own
+    stands (no packaged list here, so ``auto`` has nothing to read)."""
+    _no_home(monkeypatch)
+    result = CliRunner().invoke(cli, args)
+    assert (result.exit_code, result.stdout, result.stderr) == (2, "", NO_HOME)
 
 
 @pytest.mark.parametrize("args", [["detect", "MIT"], ["is-osi", "MIT"], ["update"]])
@@ -63,10 +135,7 @@ def test_no_home_directory_is_an_error_line_not_a_traceback(
     """A service account or a container user may have none, and exit 1 would
     read as "no"."""
 
-    def no_home() -> Path:
-        raise RuntimeError("Could not determine home directory.")
-
-    monkeypatch.setattr(Path, "home", staticmethod(no_home))
+    _no_home(monkeypatch)
     result = CliRunner().invoke(cli, args)
     assert result.exit_code == 2
     assert result.stdout == ""

@@ -248,10 +248,11 @@ weakest of its operands, in this order (strongest first):
 | `unresolved` | `none` | — | names no licence |
 
 A consumer ignores a step kind it does not know. A result's `trust` is that of
-its category, so a compound's may be stronger than an operand's, as
-`deprecated_ambiguous` comes after the rules: `Apache2 AND
-GPL-2.0-with-classpath-exception` is `list_data`, its operand `Apache2`
-`resolver_rule` (read `operands[*].trust`). What each level says:
+its category; a compound's is the weakest of its operands' (the levels below,
+strongest first), never stronger than one of them. The category alone does not
+say it, as `deprecated_ambiguous` comes after the rules: `Apache2 AND
+GPL-2.0-with-classpath-exception` has that category and is `resolver_rule`, as
+its operand `Apache2` is. What each level says:
 
 | Trust | A caller may rely on | To record |
 | --- | --- | --- |

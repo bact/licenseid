@@ -15,6 +15,7 @@ reason)}`` for the ``detect()`` golden. ``CLI_CHANGES``:
 (``python -m tools.golden`` prints it)."""
 
 from harness_changes_aliases import ALIAS_CHANGES
+from harness_changes_contract import CONTRACT_CLI_CHANGES
 from harness_changes_cutversion import CUTVERSION_CHANGES
 from harness_changes_exact import EXACT_CHANGES
 from harness_changes_fields import FIELDS_CHANGES
@@ -63,4 +64,5 @@ CLI_CHANGES: dict[str, tuple[str, str]] = {
     **VARIANT_CLI_CHANGES,  # every record has a new last field
     **FIELDS_CHANGES,  # and another after it
     **FIRSTTEXT_CLI_CHANGES,  # last: several texts, no answer
+    **CONTRACT_CLI_CHANGES,  # the action of a database that is not ready
 }

@@ -28,7 +28,9 @@ from licenseid.dbschema import (
 )
 from licenseid.errors import DatabaseNotReadyError, shown
 
-ACTION = "; run 'licenseid update'"
+# The one action of a database that is not ready, for the CLI and the API:
+# the command that downloads, and the one that needs no network.
+ACTION = "; run 'licenseid update', or offline 'licenseid update --source packaged'"
 # The tag of a newer licenseid's file this one cannot read.
 NEWER = "newer"
 
@@ -190,7 +192,7 @@ def connection_refusal(conn: sqlite3.Connection, db_path: str) -> Refusal | None
     ``invalid`` is another program's file and ``empty`` one with too few
     tables or rows (as :func:`_not_ready` says). A file licenseid built is
     then judged by its stamps: one of older rules is ``outdated`` (``database:
-    build v7 outdated: current v10; run 'licenseid update'``, normalisation
+    build v7 outdated: current v10`` and :data:`ACTION`, normalisation
     first), a file of 0.9.x too, whose texts are in the FTS5 table this build
     never reads. Last, a file that lacks a table, index or column of this
     build, or has no text, cannot be read: with a newer stamp it is
@@ -238,7 +240,7 @@ _ANY_TEXT = f"SELECT 1 FROM {TEXT_TABLE} LIMIT 1"
 
 def empty_refusal(db_path: str) -> Refusal:
     """The refusal of a file licenseid built that has too few tables or rows
-    to answer: ``database: empty: <path>; run 'licenseid update'``."""
+    to answer: ``database: empty: <path>`` and :data:`ACTION`."""
     return "empty", refused("empty", shown(db_path), ACTION)
 
 

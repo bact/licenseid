@@ -23,6 +23,7 @@ import pytest
 from click.testing import CliRunner
 from conftest import posix_only
 from db_asserts import (  # noqa: F401  # pylint: disable=unused-import
+    UPDATE_ACTION,
     probe_check_does_not_hang,
     probe_does_not_hang,
     safe_home,
@@ -378,7 +379,7 @@ def test_a_deleted_file_is_not_found_not_unreadable(tmp_path: Path) -> None:
     path.unlink()
     with pytest.raises(DatabaseNotReadyError) as info:
         LicenseDatabase(str(path), create=False)
-    assert str(info.value) == f"database: not found: {path}; run 'licenseid update'"
+    assert str(info.value) == f"database: not found: {path}{UPDATE_ACTION}"
     assert info.value.__cause__ is not None
 
 

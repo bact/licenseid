@@ -397,9 +397,12 @@ and finds no match.
 A database is not ready when it is missing, empty (no licences, or a table
 of this version's database missing), invalid (another program's file),
 unreadable (a symlink loop included), or built by an older licenseid
-(`database: build v7 outdated: current v10; run 'licenseid update'`, or
-`normalization vN outdated`). `detect` and the `is-*` commands refuse to
-answer from one, rather than exiting 1 for no licence or `false`; `resolve`
+(`database: build v7 outdated: current v10`, or `normalization vN
+outdated`). Where `update` can put it right, the line ends in the action
+`run 'licenseid update', or offline 'licenseid update --source packaged'`:
+the second command needs no network. The API raises the same line. `detect`
+and the `is-*` commands refuse to answer from a database that is not ready,
+rather than exiting 1 for no licence or `false`; `resolve`
 reads the list shipped with licenseid instead, unless `--db` or `--source
 database` asks for the database. After an upgrade of licenseid, run
 `licenseid update` once. A database a newer licenseid built is read, with
