@@ -351,6 +351,47 @@ documentation only.
   count, on real files with labels, the answers each candidate rule
   (position, share of the input) would take away and which of them are
   right, base against branch.
+- **Counted on outside files (2026-12-02, the plan's condition).** The
+  maintainer allowed a download: the first 150 names of
+  `lib/top-download.js` of `npm-high-impact` 1.13.0, each at its `latest`
+  version, and the first 150 crates of the crates.io API by downloads
+  (`max_stable_version`). From each tarball only the root files named
+  `LICEN*`, `COPYING*`, `NOTICE*` and the manifest were kept, in a scratch
+  folder, never in the repository: 430 files of 298 packages (149 npm,
+  281 crates). Label: the manifest's `license` field read by `resolve()`
+  (all 430 read). `origin/main` (`44aaff8`) against the branch merged
+  with it, one database: 422 answers at 0.85 and 425; 3 gained (`lodash`,
+  `readable-stream`, `string_decoder`: the MIT text, then a second
+  grant), the label holds all three; none lost, none changed. The base's
+  422 answers: the label holds all of them (the compound of `typenum`
+  read by hand). The 5 files without an answer are the same on both
+  sides (three `COPYING` files of prose, the terms of `ring`, one file
+  of two texts). Top packages carry plain files: the floor moves 0.7 %
+  of them.
+- **Position and share, measured, no rule built (2026-12-02).** For each
+  answer the floor gains, where the first span starts (words before it
+  over the words of the input) and its share of the input. The 11 real
+  gains (8 on this machine, 3 outside) are all right; the made-up sets
+  give 31 right and the 2 wrong ones.
+
+  | Rule | Real right taken | Made-up right taken | Wrong removed |
+  | --- | ---: | ---: | ---: |
+  | starts in the first 5 % | 6 of 11 | 5 of 31 | 1 of 2 |
+  | starts in the first 10 % | 3 of 11 | 5 of 31 | 1 of 2 |
+  | starts in the first 25 % | 2 of 11 | 5 of 31 | 1 of 2 |
+  | starts in the first 50 % | 0 of 11 | 5 of 31 | 0 of 2 |
+  | share at least 10 % | 1 of 11 | 5 of 31 | 0 of 2 |
+  | share at least 25 % | 2 of 11 | 21 of 31 | 0 of 2 |
+  | share at least 40 % | 2 of 11 | 21 of 31 | 1 of 2 |
+  | share at least 50 % | 8 of 11 | 22 of 31 | 1 of 2 |
+
+  No real file gives a wrong answer for a rule to remove. A real first
+  text starts as late as 46 % (tqdm: its own terms, then the MIT text)
+  and is as small as 6 % of the file (ruff: the MIT text, then 2,900
+  words of bundled ones). The 5 made-up answers every position rule
+  takes are READMEs that end with the MIT text. Every value that removes
+  a wrong made-up answer takes at least 2 real right ones.
+  Recommendation: no rule.
 - **Before the variant is settled.** The floor is set before
   `settle_free_text`, so `variant not stated` is given for a lifted GPL
   text as for any text answer (`variants.ANSWER_SCORE` reads the final
@@ -391,9 +432,14 @@ documentation only.
   and 855; `prose` 268 and 268; `many` 367 and 368); CPU of two warm
   passes, best: `core` 19.10 s to 19.19 s, `many` 71.98 s to 72.35 s,
   `prose` 5.73 s to 5.76 s. The floor itself takes 6 ms of 19 s on `core`.
-  Timed before the review's conditions; they add one marker reading of a
-  stored text where the input names a licence that is not the text's, and
-  were not timed alone.
+  Timed before the review's conditions. With them, the speed gate
+  (`benchmarks.speedgate`, 2026-12-02): `origin/main` at `44aaff8`, the
+  branch merged with it, and `origin/main` again as the A/A twin, one
+  database each from the same file. `core` 19.8 s to 20.0 s (twin 19.7
+  s); every kind within 0.9 to 1.1 times but `many:clean`, 32.8 s to 41.7
+  s on a machine the report calls busy; timed again alone, twice a side,
+  34.6 s and 31.0 s against 31.0 s and 31.7 s: no difference. Memory 99
+  MB at the peak, `TEXTS` moved on no input, threads equal.
 - **Golden.** One row moves, `short/Abstyles/tail_1500`, to a wrong answer
   on that database only (`tests/harness_changes_floor.py`): the slice is
   the whole `Abstyles` text, which holds
@@ -414,13 +460,32 @@ documentation only.
   library); a guard by position (a number fitted to the count); the floor
   inside `_rank_candidates` (`under_found` would then keep a named
   runner-up that scored above the text found).
-- **Left open.** No count on files from outside this machine (the plan's
-  condition for building); `tools.cli_matrix`, the speed gate with an A/A
-  twin and Windows not run. One independent adversarial review of the
-  diff was made (the three points above; its other findings were loose
-  wording in the docs and missing tests, both mended). The
-  damaged-database fallback gives fewer answers than the stored codes
-  (above).
+- **Gates run 2026-12-02**, on the branch merged with `origin/main` at
+  `44aaff8` (a clean merge, made in a scratch tree; the branch itself is
+  the maintainer's to update). Full suite: the 14 failures of this
+  machine, no other; `tools.golden`: as the golden. `tools.cli_matrix
+  --check` in a scratch `uv` environment, on a copy of a database of List
+  3.29.0: 1,467 runs, no new flag (a first run flagged three `update`
+  cells only because the scratch tree held a packaged bundle an editable
+  install has not). Windows: the job of PR 282 at `994c3a0`, under
+  `test-all-os`, ran `pytest tests/` whole, 20,384 passed. The
+  benchmark tests (`--run-benchmark -m benchmark`): 52 passed. One
+  independent adversarial review of the diff was made (the points above;
+  its other findings were loose wording and missing tests, both mended).
+- **Left open.** The speed gate's damage check differs on one case: the
+  ISC text with another holder line scores 0.9977 on the stored codes and
+  0.9633 where a damaged database makes the corpus in memory, in each of
+  the 9 kinds that do so (0.9503 on both before the floor). The answer is
+  the same; the fit is not, as a corpus built in memory has no variable
+  parts to leave out. The same cause gives the fallback fewer answers
+  (above). Accepted by the maintainer on 2026-12-02 for 0.10.1, to be
+  checked again after 0.10.1: a damaged database may score a floor lower,
+  the answer the same. Giving the fallback the variable parts would close
+  it. Until then the `Damage` gate of `benchmarks.speedgate` fails on
+  this one difference (`damage:ISC` in each kind that builds the corpus
+  in memory) and on no other; the harness has no list of accepted
+  differences and was left as it is, so read the gate's list by hand. No
+  page of `docs/` says the fallback scores as the stored codes do.
 - **Tests.** `tests/test_first_text_floor.py`: the rule on a made-up
   search, the fit the search gives, and through `detect()` and the CLI
   (the mdurl, sympy and pytype kinds, a notice, the guard, a GPL text
