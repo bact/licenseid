@@ -49,6 +49,7 @@ PLATFORM_FILES: Final[frozenset[str]] = frozenset(
         "test_db_ready_adversarial.py",
         "test_dbcheck_uri.py",
         "test_dbcheck_windows.py",
+        "test_declared_channels.py",  # manifests written in text mode (CRLF)
         "test_default_db_path.py",
         "test_deprecated_names.py",
         "test_detect_function.py",
@@ -72,6 +73,7 @@ PLATFORM_FILES: Final[frozenset[str]] = frozenset(
         "test_lookup_database_hardening.py",
         "test_lookup_database_pins.py",
         "test_looseid.py",
+        "test_manifest_field_one_line.py",  # manifests written in text mode
         "test_markers.py",
         "test_matcher_coverage.py",
         "test_module_layout.py",

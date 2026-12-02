@@ -59,6 +59,14 @@ WHITE_SPACE: Final = (
 #: any white space, and refuses one inside (``resolver._refusal``).
 LINE_BREAKS: Final = "\n\x0b\x0c\r\x85\u2028\u2029"
 
+#: Each white space character that is no U+0020 and no line break, to a
+#: U+0020 (``str.translate``): how every reader of ``resolve()`` sees a value
+#: (``resolver._as_written``). A line break is refused inside a declared
+#: value; in an input of ``detect()`` each reader reads it as before.
+PLAIN_SPACES: Final = str.maketrans(
+    {char: " " for char in WHITE_SPACE if char != " " and char not in LINE_BREAKS}
+)
+
 
 def is_white_space(char: str) -> bool:
     """Whether *char* is white space (:data:`WHITE_SPACE`)."""

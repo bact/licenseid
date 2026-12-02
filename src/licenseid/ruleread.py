@@ -10,7 +10,7 @@ the ``EXACT`` of a tag or a field (roadmap item 52)."""
 from licenseid.hiddenchars import cuts_hidden
 from licenseid.listlookup import ListLookup, NamesInUse
 from licenseid.resolvefirst import is_exact, was_cut
-from licenseid.resolver import resolve_with
+from licenseid.resolver import as_read, line_break, resolve_with
 from licenseid.resolvertypes import Resolution
 from licenseid.types import CandidateMatch
 
@@ -23,6 +23,26 @@ def detect_read(db: ListLookup, value: str) -> Resolution:
     read on the list without those names
     (:class:`licenseid.listlookup.NamesInUse`), as 0.10.0 read it."""
     return resolve_with(NamesInUse(db), value)
+
+
+def broken_field(db: ListLookup, value: str) -> bool:
+    """Whether *value*, the string of a manifest field, holds a line break
+    inside it, trimmed as ``resolve()`` trims it
+    (:func:`licenseid.resolver.line_break`: a licence text's title on two
+    lines is none), whatever its length. A field holds one declared value,
+    so ``MIT\\nOR ISC`` there is two lines, not one expression, whatever the
+    format folded (roadmap item 85). A licence text in the field is no
+    declared value either; the manifest is still matched as text."""
+    return line_break(db, as_read(value)) is not None
+
+
+def declared_values(db: ListLookup, groups: list[list[str]]) -> list[str]:
+    """The values of *groups*, the license fields of a manifest, in order:
+    none at all if one of them is of two lines (:func:`broken_field`), so a
+    manifest with a broken licence field gives no field answer, not even
+    from another field (a ``[tool.poetry]`` licence beside ``[project]``'s)."""
+    values = [value for group in groups for value in group]
+    return [] if any(broken_field(db, value) for value in values) else values
 
 
 def rule_read(db: ListLookup, value: str) -> bool:

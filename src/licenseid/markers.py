@@ -27,7 +27,7 @@ from licenseid.exprflags import (
     judged_flags,
     with_judged_flags,
 )
-from licenseid.exprtokens import cut_inside_word
+from licenseid.exprtokens import PLAIN_SPACES, cut_inside_word
 from licenseid.gplheaders import HeaderGrant, has_font_exception, header_grants
 from licenseid.grantchain import chain_read
 from licenseid.hiddenchars import space_out_hidden, strip_hidden
@@ -42,7 +42,7 @@ from licenseid.looseid import drops_words, mark_guessed, read_inexactly
 from licenseid.manifest import extension, license_value_groups
 from licenseid.resolveslash import slash_expression
 from licenseid.resolveurl import urls_as_ids
-from licenseid.ruleread import hidden_cut, tag_inexact
+from licenseid.ruleread import declared_values, hidden_cut, tag_inexact
 from licenseid.textinput import has_lone_surrogate
 from licenseid.types import CandidateMatch, LicenseDetails, LicenseFlags
 from licenseid.variants import only_by_name, qualify_trailing_only, read_from
@@ -184,7 +184,9 @@ class MarkerDetector:
 
     def _structured_candidates(self, groups: list[list[str]]) -> list[CandidateMatch]:
         """The first value of each format that resolves, one candidate per
-        license."""
+        license; none if a value is of two lines (``ruleread.declared_values``)."""
+        if not declared_values(self.db, groups):
+            return []
         return first_per_license(*(self._first_resolved(group) for group in groups))
 
     def _first_resolved(self, values: list[str]) -> list[CandidateMatch]:
@@ -209,7 +211,8 @@ class MarkerDetector:
         rewrite rule is asked again whether it read it (``tag_inexact``)."""
         if has_lone_surrogate(val):  # SQLite cannot bind it; resolve() refuses it
             return []
-        val = space_out_hidden(strip_hidden(val)[0])  # as resolve() does
+        # As resolve() reads a value: hidden characters, then white space.
+        val = space_out_hidden(strip_hidden(val)[0]).translate(PLAIN_SPACES)
         if whole:  # "MIT/Apache-2.0" is "MIT OR Apache-2.0" (resolveslash)
             val = slash_expression(val.strip(), self.db) or val
         # Each word that is a licence URL becomes the ID it names.

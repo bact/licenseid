@@ -16,6 +16,7 @@ from slash_pins import PINS
 from slash_values import ACCEPTED, REFUSED
 
 from licenseid import LicenseDatabase, resolve, resolveslash
+from licenseid.exprtokens import PLAIN_SPACES
 from licenseid.resolvecompound import Compound
 from licenseid.resolvecompound import read_compound as real_compound
 from licenseid.resolveleaf import Found
@@ -110,7 +111,8 @@ def test_the_gate_reads_the_accepted_ones(corpus_db: LicenseDatabase) -> None:
     for value, _, operands in ACCEPTED:
         if value.strip(' \t"()').endswith("."):  # an end mark, read later
             continue
-        inner = value.strip(' \t"()')
+        # The gate reads the value as resolve() hands it over: spaced.
+        inner = value.translate(PLAIN_SPACES).strip(' \t"()')
         parts = slash_parts(inner, corpus_db)
         assert parts is not None, value
         assert [part.text for part in parts] == [text for text, _ in operands]

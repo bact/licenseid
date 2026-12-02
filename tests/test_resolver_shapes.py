@@ -84,6 +84,7 @@ MALFORMED: tuple[object, ...] = (None, "malformed", [], [], [])
         ),
         (
             f"GPL-2.0-only \tWITH  {CP}",
+            # one step for the tab and the runs around WITH
             (f"GPL-2.0-only WITH {CP}", "lexical", ["whitespace"], [], []),
         ),
         (
@@ -91,7 +92,7 @@ MALFORMED: tuple[object, ...] = (None, "malformed", [], [], [])
             (
                 f"GPL-2.0-only WITH {CP}",
                 "lexical",
-                ["operator_case", "whitespace"],
+                ["whitespace", "operator_case"],
                 [],
                 [],
             ),

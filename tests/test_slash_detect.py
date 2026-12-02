@@ -87,6 +87,8 @@ NO_LONGER_ANSWERED = {
     # of 0.10.0 share none with a List text (plan of 0.10.0, section 3.6).
     "GPL-2.0-only WITH Classpath-exception-2.0/MIT",
 }
+# A no-break space reads as a space, as a tab did (roadmap item 85).
+NOW_ANSWERED = {"MIT\u00a0/\u00a0ISC": [["ISC OR MIT", "id", True, 1.0]]}
 
 
 def test_every_other_value_answers_as_on_0_8_3(
@@ -95,6 +97,7 @@ def test_every_other_value_answers_as_on_0_8_3(
     for value, expected in PINNED[kind].items():
         if value in NO_LONGER_ANSWERED:
             expected = []
+        expected = NOW_ANSWERED.get(value, expected)
         assert answers(detector, value) == expected, value
 
 

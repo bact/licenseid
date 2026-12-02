@@ -19,6 +19,7 @@ from resolver_corpus import LICENSE_LIST, list_rows
 
 from licenseid import LicenseDatabase, LicenseIdWarning, resolve
 from licenseid.detector import LicenseDetector
+from licenseid.exprtokens import PLAIN_SPACES
 from licenseid.resolvertypes import Resolution
 
 #: Real List names, a deprecated licence's too (``GNU General Public License
@@ -67,11 +68,12 @@ def _spaced(name: str, run: str) -> str:
 
 
 def _reading(got: Resolution) -> tuple[object, ...]:
-    """What a resolution answers, leaving out the text its steps quote."""
+    """What a resolution answers, leaving out the text its steps quote and
+    the ``whitespace`` step, which says only that a character was spaced."""
     return (
         got["expression"],
         got["category"],
-        [s["kind"] for s in got["steps"]],
+        [s["kind"] for s in got["steps"] if s["kind"] != "whitespace"],
         [s["kind"] for s in got["expansions"]],
         got["reason"],
     )
@@ -90,8 +92,12 @@ def test_a_run_of_white_space_reads_as_one_space(
     value = _spaced(name, run)
     got = resolve(value, corpus_db)
     assert (got["expression"], got["category"]) == (license_id, "listed_name")
+    # A character that is no U+0020 is named by one step first (item 85).
+    plain = value.translate(PLAIN_SPACES)
+    spaced = [("whitespace", value, plain)] if plain != value else []
     assert [(s["kind"], s["from"], s["to"]) for s in got["steps"]] == [
-        ("listed_name", value, license_id)
+        *spaced,
+        ("listed_name", plain, license_id),
     ]
     assert _reading(got) == _reading(resolve(name, corpus_db))
 
