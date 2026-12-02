@@ -56,7 +56,7 @@ from licenseid.listlookup import fold_case
 from licenseid.markerfloor import found_in
 from licenseid.normalize import normalize_text
 from licenseid.ranking import ranking_key, tied
-from licenseid.resolver import resolve_with
+from licenseid.ruleread import detect_read
 from licenseid.shorttext import SHORT_TEXT_WORDS
 from licenseid.textcandidates import TextCandidates
 from licenseid.textnames import search_id, text_groups
@@ -193,12 +193,14 @@ def _declares(value: str, answer: str | None, db: LicenseDatabase) -> bool:
     declared value (as for Tier 0). Else each operand of the expression
     ``resolve()`` reads must be *answer* itself: another member of its
     same-text group (the ``-or-later`` of an ``-only`` top), or the licence
-    ``WITH`` an exception, is another licence, which no floor may replace."""
+    ``WITH`` an exception, is another licence, which no floor may replace.
+    Read as ``detect()`` reads a declared value (``ruleread.detect_read``):
+    the List name of a deprecated ID declares none here."""
     if not any(char.isalnum() for char in value):
         return True
     if len(value.split()) >= SHORT_TEXT_WORDS:
         return True
-    read = resolve_with(db, value)
+    read = detect_read(db, value)
     if read["expression"] is None:
         return False
     named = [operand["expression"] for operand in read["operands"]]
