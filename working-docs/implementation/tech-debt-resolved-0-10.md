@@ -249,3 +249,33 @@ more gave TekHVC first, 0.61, in 0.7.0) answers the text: gone on `main`
   with U+0020 equal in every field, 7,612 white-space variants equal to
   their U+0020 form but for the step, 2,791 manifests and the golden
   unmoved. What is left: item 85.
+
+## Item 86: a GNU notice answered with another version's text (2026-12-03)
+
+Found by item 71's measurement
+([`licence-headers-evidence.md`](../design/licence-headers-evidence.md)).
+Two changes:
+
+- A text match of a GNU licence (GPL, LGPL, AGPL) that no GNU notice of the
+  input grants is held back (`noticegrants.held_to_notice`, before the
+  floor of `firsttext`), so the notice's own reading (`markers`) answers. A
+  licence text (`is_pure`) is left alone: it names other versions in its own
+  terms. The grant is `gplheaders.header_grants`', not `grantsubject.grants`,
+  which loses the family at "either version".
+- `gplheaders` reads a notice across the comment marks of a wrapped line
+  (`General Public\n * License v2`, `either version\n * 2`): most kernel and
+  Python notices are wrapped so, and were read as no grant.
+
+Measured on `main` and the branch (List 3.29.0; answer at 0.85; right is the
+licence of the truth, its form aside):
+
+| Set | Base: right, wrong, none | Branch |
+| --- | --- | --- |
+| The 79 List headers as given | 47, 17, 15 | 49, 15, 15 |
+| The 79 cut | 43, 21, 15 | 45, 18, 16 |
+| Real blocks with an SPDX tag (304) | 77, 16, 211 | 122, 3, 179 |
+| GNU notices, version in the words (514) | 488, 7, 19 | 509, 2, 3 |
+
+No answer moved from right; the golden did not move. The rule alone fixed
+14 wrong answers; the comment marks the rest. Left: the GFDL headers (no
+GNU notice reader reads them) and the two 3.0 headers of item 73.
