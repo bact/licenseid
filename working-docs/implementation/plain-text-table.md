@@ -163,3 +163,16 @@ Two runs of layer 12 (`T7-base`, `T7-base2`) and two of this tree (`T7-1`,
 - Reading the old table, or copying its rows into the new one in place:
   the one-shape rule (D6) has no reader of an older shape, and `update`
   builds the rest of the file from nothing anyway.
+
+## Detail moved from AGENTS.md (2026-12-03)
+
+`AGENTS.md` kept the rule; this is the detail it gave, as written.
+
+### Database: license_texts
+
+- The texts are in the plain table `license_texts` (build 10), keyed by
+  `text_id` in List order. The FTS5 table of builds 7 to 9, `license_index`
+  and its shadow tables (`dbschema.RETIRED_TABLES`, `RETIRED_SHADOWS`), is
+  known only so that a file of 0.9.x is `outdated`, not `invalid`, and so
+  that `replace_schema` drops it; a plain table of that name is `invalid`.
+  Nothing reads it.

@@ -376,3 +376,19 @@ clear the real cache for it.
 ## Known gaps (deliberately not done)
 
 - Timeouts are per read, not total, so a slow-drip download can run long.
+
+## Detail moved from AGENTS.md (2026-12-03)
+
+`AGENTS.md` kept the rule; this is the detail it gave, as written.
+
+### Diagnostics: ACTION
+
+- `ACTION`: the fallback taken (`using stale cache`, `using stale <file>`,
+  `downloading`, `downloading <file>`, `using cached <file>`,
+  `using packaged data v<ver>`, `counted as 0`, `using A, B`,
+  `using <answer>`) or the command to run (`run 'licenseid update'` for an
+  old database; for one not ready `run 'licenseid update', or offline
+  'licenseid update --source packaged'`, `dbverdict.ACTION`, the same line
+  in the CLI and the API; `pass --db`, to an API caller the parameter:
+  `pass db_path to LicenseDetector`, `pass db`,
+  `datadir.default_db_path`), on the same line as its cause.

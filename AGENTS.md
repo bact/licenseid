@@ -33,18 +33,14 @@ to this file: edit `AGENTS.md`.
   `working-docs/` file has `Created` and `Last-Modified` (`YYYY-MM-DD`) in its
   front matter, no date in the file name.
 - User docs: `README.md` (short; the PyPI long description and the Citation
-  block, so its links are absolute) and `docs/`: `installation`, `cli`
-  (commands, options, exit codes, predicates), `output` (text record, JSON,
-  escaping, error lines), `python-api`, `resolve` (every field of
-  `resolve()`'s result, categories, trust, refusal reasons), `resolve-values`
-  (the values `resolve()` reads: IDs, names, `;`, `/`, quote marks, which
-  List), `how-it-works`, `development`. Detail goes in `docs/`, not the
-  README. A change to any of `resolve()`'s fields, categories, trust or
-  refusal reasons updates `docs/resolve.md`, one to quote marks or what a
-  value may look like `docs/resolve-values.md`
-  (`tests/test_resolver_shapes.py` checks the category table). `docs/` is
-  also the site <https://bact.github.io/licenseid/> (`mkdocs.yml`,
-  `docs/index.md`, published by `pages.yml`): a new page joins `nav` there.
+  block, so its links are absolute) and `docs/` (its pages in
+  `docs/index.md`). Detail goes in `docs/`, not the README. A change to any
+  of `resolve()`'s fields, categories, trust or refusal reasons updates
+  `docs/resolve.md`, one to quote marks or what a value may look like
+  `docs/resolve-values.md` (`tests/test_resolver_shapes.py` checks the
+  category table). `docs/` is also the site
+  <https://bact.github.io/licenseid/> (`mkdocs.yml`, published by
+  `pages.yml`): a new page joins `nav` there.
 - `docs/lists.md` is GENERATED, never edited by hand: the lists `resolve()`
   reads (`ALIASES`, `TITLES`, `TROVE_NAMES`, the `resolveurl` and
   `resolveslash` tables, `VERSIONED_NAMES`) and the named rules (T1 to T3, P1
@@ -111,14 +107,10 @@ and `--json`) against these rules and checks the default output against the
 - The record: one record per line. The first key names its kind (`EXPRESSION`
   the answer, first; `STEP`, `REASON`, `OPERAND`, `LIST`, `STATUS`). No answer
   still prints the record, every field empty but `REASON` and `TEXTS`.
-  `detect`'s last fields: `SAME_TEXT` (after `VARIANT_STATED`) is empty unless a
-  text answer shares its normalised text with other List IDs (`detector` passes
-  `result.public_result` the `twins` it builds from `database.text_parts`, minus
-  the final expression); `REASON` (CLI only, not in `types.Detection`) is empty
-  on an answer, else `below threshold`, `not exact`, `several texts` or `no
-  match` (`clidetect._no_answer_reason`); `TEXTS` last, in file order
-  (`firsttext`'s search; no answer: the top candidate's, else `texts()`), a
-  field, not a kind.
+  `detect`'s last fields: `SAME_TEXT` (after `VARIANT_STATED`; the other List
+  IDs of a text answer's normalised text), `REASON` (CLI only: empty on an
+  answer, else `below threshold`, `not exact`, `several texts` or `no
+  match`), `TEXTS` last, in file order (a field, not a kind).
 - Fields: `KEY=VALUE`, upper-case key, no spaces round `=`, one tab between
   fields (`result.fields_line`); a key ends at the first `=`. Fields are only
   appended at the end: never removed, renamed or reordered.
@@ -197,15 +189,11 @@ and `--json`) against these rules and checks the default output against the
     60; so is a stamp read from the database file), an exception through
     `errors.typed`. Each escapes a character that does not print (`\x1b`).
     Not result escaping: a backslash stays, so a Windows path reads as typed.
-  - `ACTION`: the fallback taken (`using stale cache`, `using stale <file>`,
-    `downloading`, `downloading <file>`, `using cached <file>`,
-    `using packaged data v<ver>`, `counted as 0`, `using A, B`,
-    `using <answer>`) or the command to run (`run 'licenseid update'` for an
-    old database; for one not ready `run 'licenseid update', or offline
-    'licenseid update --source packaged'`, `dbverdict.ACTION`, the same line
-    in the CLI and the API; `pass --db`, to an API caller the parameter:
-    `pass db_path to LicenseDetector`, `pass db`,
-    `datadir.default_db_path`), on the same line as its cause.
+  - `ACTION`: the fallback taken (`using stale cache`) or the command to run
+    (`run 'licenseid update'` for an old database), on the same line as its
+    cause. One not ready gives `dbverdict.ACTION`, the same line in the CLI
+    and the API; a path to pass names `--db` in the CLI, the parameter in
+    the API.
 - Raise a failure as `licenseid.errors.LicenseIdError` (`SUBJECT: CONDITION…`,
   no prefix): the CLI prints it after `ERROR:` and exits 1, or 2 for
   `InvalidInputError`. `DatabaseNotReadyError` (missing, empty, invalid,
@@ -233,14 +221,11 @@ and `--json`) against these rules and checks the default output against the
   `always`); other warnings are left to Python. Only the CLI's own warnings
   (`N days old`) call `console.warn` directly. Exception: the progress of
   `update` and `clear-cache` (`console.status`) comes from the library.
-- `warning.once()` is once per process only to a caller whose warnings
-  filter does not ask for every warning: under the action `always` (`all`
-  from Python 3.14) each call gives it. So a result kept between calls (a
-  database opened, a list chosen, a detector) keeps the warnings of its
-  making (`with warning.kept() as said, warning.once():`) and gives them at
-  each later call (`warning.again(said)`), as `listsource` and
-  `keptdetector` do: a cache that opens nothing must not lose a warning. A
-  warning a filter raised or ignored was not given.
+- `warning.once()` gives its warning at every call under the filter `always`
+  (`all` from Python 3.14). So a result kept between calls keeps the warnings
+  of its making (`warning.kept()`) and gives them again at each later call
+  (`warning.again(said)`), as `listsource` and `keptdetector` do. A warning a
+  filter raised or ignored was not given.
 - Tests: a library call's warning is asserted with the `given` fixture or
   `pytest.warns`; a step of `update` called alone uses the `printed`
   fixture. Both record under `always`, so they see a `once()` warning at
@@ -302,28 +287,23 @@ and `--json`) against these rules and checks the default output against the
   the best one excluded; a tie stays. `only_common` does not filter name
   hits, and markers are not cut (roadmap item 74).
 - `variant` (`--variant auto|as-written|only|or-later`, API `variant=`,
-  `licenseid.variants`): under `auto` a declared value stays as written
-  (bare `GPL-2.0`, `-with-` IDs); under `auto`, `only` and `or-later` a text
-  or name match never answers a deprecated ID (`variants.settle_text`:
-  `-or-later` first where `ranking.or_later_signal` finds a grant of that
-  licence, else `-only` first, also for an `-or-later` top no grant chose
-  whose ID is unwritten); `as-written` leaves a text's twins as the bare ID.
-  `only` and `or-later` decide declared values too (`variants.fallback`, a
-  context variable `variants.read_as` sets in `LicenseDetector._match_raw`;
-  outside `detect()` it reads `only`). Stated words win, with `option:
-  overridden by input`. Both warnings are only for a printed result
-  (`variants.output_bar`: `--threshold`, `--exact`, `--top`; 0.85 in the
-  API); a text's guess only at `variants.ANSWER_SCORE` or more.
+  `licenseid.variants`): under `auto` a declared value stays as written;
+  under `auto`, `only` and `or-later` a text or name match never answers a
+  deprecated ID (`variants.settle_text`: `-or-later` first where
+  `ranking.or_later_signal` finds a grant of that licence, else `-only`);
+  `as-written` leaves a text's twins as the bare ID. `only` and `or-later`
+  decide declared values too (`variants.fallback`; outside `detect()` it
+  reads `only`). Stated words win, with `option: overridden by input`. Both
+  warnings are only for a printed result (`variants.output_bar`); a text's
+  guess only at `variants.ANSWER_SCORE` or more.
 - Every result carries `evidence` (the value as written, or a text's signals),
-  set where a result is made (`variants.read_from`, `settle_text`), never a
-  flag. A reader that decides a form (`looseid.read_inexactly`, `mark_guessed`)
+  set where a result is made, never a flag. A reader that decides a form
   marks it in `evidence.decided`: a decided form is never stated, whatever
-  another operand says (`idnormalize` merges equal operands, so no count can).
-  The one reader `variants.stated_of` gives the record field `VARIANT_STATED`,
-  fail closed (no evidence, no word: false); `result.public_result` applies the
-  one rule that a variant licenseid chose (`guessed_of`) is not exact. `is-*`
-  lines have no `VARIANT_STATED`; `is-osi`/`is-fsf` judge a kept deprecated ID
-  by its `-only` twin (`exprflags.judged_id`).
+  another operand says. The one reader `variants.stated_of` gives
+  `VARIANT_STATED`, fail closed; a variant licenseid chose is not exact
+  (`result.public_result`). `is-*` lines have no `VARIANT_STATED`;
+  `is-osi`/`is-fsf` judge a kept deprecated ID by its `-only` twin
+  (`exprflags.judged_id`).
 
 ### Expression readers (one reader each; do not write another)
 
@@ -334,43 +314,31 @@ and `--json`) against these rules and checks the default output against the
   the SPDX grammar as a regex; comment closers need no case of their own.
   A dash or `_` run touching its end, then the end of the value, white
   space, `.`, `,` or `+`, cuts it: no expression (`dropguard.cut_by_joiners`).
-- "Or later" grant: `classify.OR_LATER_PHRASE` is the one phrase reader
-  (imported by `grantsubject`, `identifiers.disambiguate_deprecated_id`,
-  `gplheaders`, `looseid`); `classify.grant_end` finds a grant and its end;
-  `classify.grant_head` is the one rule for the gap between ID and grant (a dash
-  between words, or ONE dash or `_` glued to the ID, is a separator; a glued run
-  of two or more is dropped characters), followed by `before_grant` and the
-  tag's `dash_gap`. The grant qualifies the licence beside it
-  (`identifiers.qualify_trailing_grant`): `MIT OR GPL-2.0 or later` is
-  `GPL-2.0-or-later OR MIT`; with WITH it belongs to the licence. A version
-  number between ID and phrase (a number the phrase starts with counts too,
-  unless it is the ID's own version) means another licence's grant. A grant ends
-  the expression: `resolve()` refuses anything after it but an operator chain
-  (`MIT or later AND ISC`), which a tag hands to it (`grantchain.chain_read`).
-  `grantsubject.grants` is the one reader of whose grant a phrase is (a version
-  after a licence's name, `version`, `v` or `the License`; `Python 3.8 or later`
-  is a tool's): `ranking.or_later_signal` and `only_signal` ask it per licence;
-  a phrase it cannot own (`has_unowned_phrase`) counts as a grant for the
-  tie-breaker and leaves `settle_text`'s `-only` alone (`ranking.leave_signal`,
-  as does a pure licence text). `looseid.declared_grant_id_text` only finds
-  where a grant starts (bare "or later" read as after a number unless
-  `classify.is_negated`). Add a phrasing to `classify.OR_LATER_PHRASE` and to
-  `PHRASES` in `tests/ordering_helpers.py` (`test_match_ordering` and
+- "Or later" grant: `classify.OR_LATER_PHRASE` is the one phrase reader;
+  `classify.grant_end` finds a grant and its end; `classify.grant_head` is the
+  one rule for the gap between ID and grant (ONE dash or `_` glued to the ID
+  is a separator; a glued run of two or more is dropped characters). The
+  grant qualifies the licence beside it (`identifiers.qualify_trailing_grant`;
+  with WITH it belongs to the licence). A version number between ID and
+  phrase means another licence's grant. A grant ends the expression:
+  `resolve()` refuses anything after it but an operator chain
+  (`grantchain.chain_read`). `grantsubject.grants` is the one reader of whose
+  grant a phrase is: `ranking.or_later_signal` and `only_signal` ask it per
+  licence; a phrase it cannot own (`has_unowned_phrase`) counts as a grant
+  for the tie-breaker and leaves `settle_text`'s `-only` alone.
+  `looseid.declared_grant_id_text` only finds where a grant starts. Add a
+  phrasing to `classify.OR_LATER_PHRASE` and to `PHRASES` in
+  `tests/ordering_helpers.py` (`test_match_ordering` and
   `test_resolver_shapes` hold every reader to it).
 - Ranking and the tie-breaker sort with `ranking.ranking_key`; short-text
   results sort by `(-score, license_id)`.
-- Tag and `license` field answer only with List operands or `LicenseRef-*` (`MIT
-  OR Apache 2.0`: no answer). `MIT or later` is `MIT+`. No licence for: a
-  detached "+", a mark `resolve()` drops before "or later" (`MIT; or later`), a
-  licence right after a mark (`MIT/Apache-2.0`) or after a grant (`GPL-2.0 or
-  later, ISC`; `looseid.lists_another`, `lists_after_grant`, whose item rule
-  `_lists_another` shares), an "only" after an operand of a list (`MIT OR
-  GPL-2.0 only`: `variants.qualify_trailing_only`). A mark glued to a grant's
-  end (`or later-`, `?`) is refused by `looseid.disambiguate_whole`
-  (`dropguard.glued_marks`) as by `resolve()`. So is a run of end marks
-  (`or later..`, `or later.;`; `dropguard.grant_end_marks`, one reader for
-  `resolveleaf._single`, `disambiguate_whole` and a whole field in
-  `looseid.drops_words`); a tag still reads it
+- Tag and `license` field answer only with List operands or `LicenseRef-*`.
+  `MIT or later` is `MIT+`. No licence for: a detached "+", a mark
+  `resolve()` drops before "or later", a licence right after a mark or after
+  a grant (`looseid.lists_another`, `lists_after_grant`), an "only" after an
+  operand of a list (`variants.qualify_trailing_only`). A mark glued to a
+  grant's end, or a run of end marks, is refused as by `resolve()`
+  (`dropguard.glued_marks`, `grant_end_marks`); a tag still reads it
   (`tests/test_grant_glued_marks.py`). Keywords match in ASCII case only
   (`(?a:...)` or `re.ASCII`; `tests/test_readers_case.py`).
 - "+": `plusoperator.PLUS_OPERATOR` (`strip_plus_operator`,
@@ -399,66 +367,44 @@ and `--json`) against these rules and checks the default output against the
   ends or starts a word or stands alone in marks (`MIT++`, `GPL-2.0 (+)`;
   not `C++`): `resolvereason.refuses_text_match`.
 - Token set reads a name held whole in an input as the input's name:
-  `namehits.settle` drops that hit where the rest of the input names something
-  else. Of tied names (`namehits`) the one written whole (its words in order,
-  one word between at most) beats one made of scattered words; of those the
-  longest of nested names wins, two licences give none. `namerules` judges the
-  words that touch the name, never the whole input: a cut version (own grants,
-  `grantsubject`, on an `-or-later` or `+` ID exempt one number; a whole version
-  counts near the name only); a GPL hit if every "General Public" follows
-  `Lesser`, `Library` or `Affero`; `with` within three words after the name,
-  then an exception of the List of two words or more, or "exception" within five
-  words (one word such as `GCC` is no exception); a fragment of a longer name;
-  another ID written whole (joined to the name by a comma, slash, "and" or "or";
-  an acronym only so); a dash glued to a word of the name. A second licence
-  whose name lacks the `v` of its version, or its grant, is another name too
-  (`namehits._without_grant`). Generic words
-  (`namerules.GENERIC`) are no evidence. A dropped hit that scored above 1 is
-  final from 10 words on (no Tier 1; under 10 words `too_short` warns); below 1,
-  Tier 1 runs.
-  Add a rule there, with a made-up row in `tests/test_namehits.py`.
+  `namehits.settle` drops that hit where the rest of the input names
+  something else. `namerules` judges the words that touch the name, never the
+  whole input; `namerules.GENERIC` words are no evidence. A dropped hit that
+  scored above 1 is final from 10 words on; below 1, Tier 1 runs. Add a rule
+  there, with a made-up row in `tests/test_namehits.py`. The rules:
+  `working-docs/implementation/name-rules.md`.
 - "/" is OR only in a whole value (`resolveslash.slash_parts`): each piece an
   exact-case List ID (a "+" read by `plusoperator`) or `LicenseRef-*`, at least
   one List ID; never a tag, never inside a `;` part. `MIT/X11` is in
   `REFUSED_PAIRS`. `tests/slash_pins.py` pins 0.8.3's answers: a move loosens.
-- Licence URL: one key, `urlkey.url_key` (ASCII only; scheme, `www.`, fragment,
-  trailing `/`, one page suffix dropped; query kept; decodes nothing); key both
-  a declared URL and the List's with it. The List's pages (`seeAlso`) are the
-  `license_urls` table (`dbschema.BUILD_VERSION` 4), indexed by
-  `resolveurl.list_url_key` (skips a URL with a fragment). A page naming several
-  unrelated licences or only an exception is refused. `URL_ALIASES` and
-  `SCANCODE_NOT_SPDX` grow only with a measured package count
-  (`working-docs/paper-notes/licence-urls.md`; `docs/lists.md` shows it). Take
-  an ID from a path only on a host in `ID_PAGES`. `licenses.nuget.org` paths,
-  for that host only, are decoded (`nugetpath`) once, every `%XX` in one pass,
-  and must fit `[A-Za-z0-9.+()-]` with words one space apart, which refuses
-  `%2F`, `%00`, `%C2%A0`, `%2520` without a list of escapes. Operators upper
-  case; a compound is no operand of a compound (`operand names an expression`);
-  `url_license_id` brackets one (`(A OR B)`) so a tag keeps precedence.
+- Licence URL: one key, `urlkey.url_key` (ASCII only; decodes nothing); key
+  both a declared URL and the List's with it (`license_urls`,
+  `resolveurl.list_url_key`). A page naming several unrelated licences or
+  only an exception is refused. `URL_ALIASES` and `SCANCODE_NOT_SPDX` grow
+  only with a measured package count. Take an ID from a path only on a host
+  in `ID_PAGES`. `licenses.nuget.org` paths, for that host only, are decoded
+  (`nugetpath`) once, in one pass, and must fit `[A-Za-z0-9.+()-]` with
+  words one space apart: no list of escapes. Operators upper case; a
+  compound is no operand of a compound; `url_license_id` brackets one so a
+  tag keeps precedence.
 
 ## Database
 
 - One shape: licenseid reads only a database of its own build
   (`dbschema`: `TABLES`, `INDEXES`, the stamps). An older stamp (build or
-  normalisation; missing or no number counts as older) is not ready,
-  `build vN outdated`; a missing table, index or column, or no text row, is
-  `empty` (`dbverdict.connection_refusal`, the one verdict, made once per
-  handle: `check_database_ready`, then `database.judged_database` skips it).
-  A row whose norm columns are not text, or a flag (`dbcache.flag`) or
-  `idf_norm` that is text or a blob, is `empty` where it is read, and `update`
-  rebuilds it (`dbverdict.rebuild_refusal`).
-  Every caller treats both as it treats `empty`: no caller gets a rule of its
-  own. Never write a reader of an older shape: a new table or column joins
-  `dbschema.TABLES` and bumps `BUILD_VERSION`. A view, a table without the
-  rowid it should have (`WITHOUT_ROWID`), or a key that is not its one
-  `INTEGER PRIMARY KEY` (`ROWID_KEYS`), of one of these names is a missing
-  one.
-- The texts are in the plain table `license_texts` (build 10), keyed by
-  `text_id` in List order. The FTS5 table of builds 7 to 9, `license_index`
-  and its shadow tables (`dbschema.RETIRED_TABLES`, `RETIRED_SHADOWS`), is
-  known only so that a file of 0.9.x is `outdated`, not `invalid`, and so
-  that `replace_schema` drops it; a plain table of that name is `invalid`.
-  Nothing reads it.
+  normalisation; missing counts as older) is not ready, `build vN outdated`;
+  a missing table, index or column, or no text row, is `empty`
+  (`dbverdict.connection_refusal`, the one verdict, made once per handle).
+  A row whose norm columns or flags have the wrong type is `empty` where it
+  is read (`dbverdict.rebuild_refusal`). Every caller treats both as
+  `empty`. Never write a reader of an older shape: a new table or column
+  joins `dbschema.TABLES` and bumps `BUILD_VERSION`. A view, or a table
+  without the rowid or key that `WITHOUT_ROWID` and `ROWID_KEYS` give it,
+  is a missing one.
+- The texts are in the plain table `license_texts`, keyed by `text_id` in
+  List order. The retired FTS5 `license_index` (`dbschema.RETIRED_TABLES`)
+  is known only so an older file is `outdated` and `replace_schema` drops
+  it; a plain table of that name is `invalid`. Nothing reads it.
 - A lookup never creates or writes. `Connections.connect` opens read-only
   (`dbcheck.open_uri`); `LicenseDatabase(path, create=False)` only reads
   (but `Connections.recover` for a hot journal). `LicenseDatabase(path)`
@@ -482,26 +428,18 @@ and `--json`) against these rules and checks the default output against the
   block and at every lookup outside one), and keeps no read made during a
   clear (`_generation`). A new write to `licenses` or `license_texts` calls
   `self._tables.clear()`, as `_write_db_records` does.
-- `text_codes` and `text_code_checks`: the coded texts, read per candidate
-  (`textentries`), and their checks, which `update` writes in the same
-  transaction: one SHA-256 of the head (coding, `last_update_datetime`,
-  vocabulary, patterns, core gram counts) and one per entry (the head's, the
-  text, its core, its codes and regions). An entry is used only after its
-  check: a check that differs, a missing row, a row that does not read or a
-  blob body and the stored codes of that database are dropped, the corpus
-  built in memory (`TextCorpus.build`), never written back; the call that
-  found it goes on with that corpus. A row SQLite cannot decode is
-  `unreadable`. A call reads in one transaction (`TableCache.snapshot`), so
-  no `update` lands between its postings and its entries. A text edited
-  without a new `last_update_datetime` is seen only when its entry is read.
-  A coding change bumps `CODING_VERSION` and `BUILD_VERSION`.
-- `text_postings` and `text_posting_ids`: the word 3-gram postings of the
-  texts, with a stamp `update` writes in the same transaction (gram spec,
-  width, counts, a copy of `last_update_datetime`). Used only when they are
-  those of the rows: a stamp that differs, a count that is not the table's
-  or a blob that does not read (`gramstore.Damaged`) and `gramstore` builds
-  the index in memory from the texts, never written back. A change to the
-  gram spec (`textgrams`) bumps `BUILD_VERSION`.
+- `text_codes` and `text_code_checks`: `update` writes the coded texts and
+  their SHA-256 checks in the same transaction. An entry is used only after
+  its check; on any failure the stored codes of that database are dropped and
+  the corpus built in memory (`TextCorpus.build`), never written back. A row
+  SQLite cannot decode is `unreadable`. A call reads in one transaction
+  (`TableCache.snapshot`). A coding change bumps `CODING_VERSION` and
+  `BUILD_VERSION`.
+- `text_postings` and `text_posting_ids`: the word 3-gram postings, with a
+  stamp `update` writes in the same transaction. Used only when they are
+  those of the rows; else `gramstore` builds the index in memory, never
+  written back. A change to the gram spec (`textgrams`) bumps
+  `BUILD_VERSION`.
 - Never set `PRAGMA mmap_size`: a file cut by another program (`cp`,
   `truncate`) under a mapped page kills the process with SIGBUS, no message.
 - Never build `LIKE` or `GLOB` patterns from input (over 50,000 bytes SQLite
@@ -514,52 +452,34 @@ and `--json`) against these rules and checks the default output against the
   is refused with it; never rebuilt without `--force`. Only a database
   opened without `create` warns.
 - `--db` can block or lie: check `stat.S_ISREG`/`S_ISDIR` before opening (a
-  FIFO hangs a read-only open; test it in a child with a timeout,
-  `db_asserts.probe_check_does_not_hang`). `file::memory:NAME` is a file on
-  disk (only `mode=memory` and the exact base `file::memory:` are memory);
-  `file://localhost/p` and `?vfs=` are valid. Resolve a path spelling
-  once, in `dbcheck._os_file` (`x`, `x/`, `x/.` agree). A symlink loop
-  (ELOOP) at the file or above it is `unreadable` for read and write alike,
-  before any download (`dbcheck._symlink_loop`); "missing" is
-  `dbcheck.is_absent`, never `os.path.exists`/`lexists`, which are False on
-  ELOOP.
+  FIFO hangs a read-only open; `db_asserts.probe_check_does_not_hang`).
+  `file::memory:NAME` is a file on disk (only `mode=memory` and the exact
+  base `file::memory:` are memory). Resolve a path spelling once, in
+  `dbcheck._os_file`. A symlink loop (ELOOP) is `unreadable` for read and
+  write alike, before any download; "missing" is `dbcheck.is_absent`, never
+  `os.path.exists`/`lexists`.
 - `dbcheck`: read is fail-open (`check_database_ready` ignores `unknown`),
   write and delete fail-closed (`reject_foreign_database`). Keep the
   `Refusal` tag on a new condition and decide both policies. A file the
-  read-only connection cannot read (a WAL file without its `-wal` on macOS's
-  SQLite, a hot journal) is judged as it is after recovery
-  (`dbcheck._stored_condition`, never the first look): with a `-journal` or
-  `-wal` beside it that SQLite would replay (`_replayed`: not an empty or
-  ended one), on a copy SQLite recovers in a temporary directory
-  (`_recovered_condition`; a copy over `COPY_LIMIT` bytes, of a journal
-  naming a super-journal, that cannot be made or does not read is
-  `unknown`, and a lookup that would roll back is then refused too);
-  without, as stored (`immutable=1`). `invalid` and `unknown` always stand,
-  any other refusal only in place of `unreadable`; a lock stays `unknown`.
-  The file itself is never opened for writing to judge it:
-  `Connections.recover` judges first. A failed read is not "no tables"
-  (`dbconnection.table_shape`). `newer`: a newer
-  stamp on a file this build cannot read (shape, no text) refuses a read as
-  `build vN newer: current vM`, no action. `update` without `--force` never
-  writes a file with a newer stamp, readable or not: `unchanged` at its
-  release, else that refusal (exit 1). `clear-cache` deletes it.
+  read-only connection cannot read is judged as it is after recovery
+  (`dbcheck._stored_condition`, on a copy; never the first look, never by
+  opening the file for writing). `invalid` and `unknown` always stand. A
+  failed read is not "no tables" (`dbconnection.table_shape`). A newer stamp
+  on a file this build cannot read refuses a read as `build vN newer:
+  current vM`; `update` without `--force` never writes a file with a newer
+  stamp (exit 1); `clear-cache` deletes it.
 - `Path.unlink(missing_ok=True)` swallows only `FileNotFoundError`: a parent
   that is a file still raises `NotADirectoryError`.
 - `database.py` imports `spdx_source` lazily; `spdx_source.py` never
   imports `licenseid.__version__` at module level.
 - `detect()` returns the public form (score and coverage capped to 1, 4
-  places). Code or
-  a test that ranks or asks "above 1" reads `_match_raw`. `exact` is set
-  where a result is made, never derived from the score or the trust: a text
-  is exact when the whole non-empty normalised input equals the licence's
+  places). Code or a test that ranks or asks "above 1" reads `_match_raw`.
+  `exact` is set where a result is made, never derived from the score or the
+  trust: a text when the whole normalised input equals the licence's
   `search_text`; a declared value when a list defines its reading
-  (`resolvefirst.is_exact`: `EXACT_CATEGORIES`, not a rewrite rule, not a
-  cut value; a tag or field through `ruleread`). White space left off or
-  inside a List name (a run, a tab) and a zero-width character
-  (`hiddenchars.ZERO_WIDTH`) cut nothing; any other hidden character left
-  off does (`hiddenchars.cuts_hidden`). A deprecated name is inexact only when a
-  row in use has the same normalised name. The one later change: a variant
-  licenseid chose is never exact (`public_result`).
+  (`resolvefirst.is_exact`). A hidden character left off cuts the value
+  (`hiddenchars.cuts_hidden`; white space and zero-width characters do not).
+  A variant licenseid chose is never exact (`public_result`).
 - Packaged bundle: `hatch_build.py` (standard library only) puts it in the
   wheel and sdist (`src/licenseid/data/`, gitignored), steered by
   `LICENSEID_BUNDLE=skip|<path>` and `LICENSEID_REQUIRE_BUNDLE=1` (CI jobs
@@ -585,15 +505,10 @@ and `--json`) against these rules and checks the default output against the
   (item 16 in `working-docs/implementation/tech-debt-resolved.md`). Tier 0
   scorers take `score_cutoff=threshold`.
 - Tier 2 aligns a fragment's characters on a region of the text that its
-  words locate (`wordregion`: the stored codes, alignment 60 or more, 4
-  words of padding), never on the region alone: `regionalign` walls its cut
-  ends (RapidFuzz scores windows trimmed at a haystack's ends, a cost in the
-  cube of the characters) and grows it where a window runs into a wall. No
-  codes (an ID or text the corpus lacks) or a weak alignment: the whole
-  text, as before. A word alignment its shared codes cannot lift to 60 is
-  not made (`best_possible`; a Japanese input has a code a character). A
-  region never scores above the whole text; its window may differ, so a
-  change here moves near ties: run `tools.golden`.
+  words locate (`wordregion`), never on the region alone: `regionalign`
+  walls its cut ends and grows it where a window runs into a wall. A region
+  never scores above the whole text; a change here moves near ties: run
+  `tools.golden`.
 - Tier 1 cost is in distinct word 3-grams: `gramselect.GRAM_LIMIT` (50,000,
   `textlocate.MAX_INPUT_TOKENS`) bounds those looked up; past it `TEXTS` is
   None. No List text comes near it (`tests/test_gram_candidates.py`). Time an
@@ -750,10 +665,8 @@ above them; a change to the file sets `Last-Modified`
   review of the finished diff: green tests pin the author's reading. A change
   to a signal several readers share (`ranking`, `grantsubject`): grep every
   caller, rerun the full golden.
-- No test is known to fail on a clean `main` on the developer's machine.
-  Its SQLite is macOS's own (3.51.0), which opens no WAL file read-only
-  without its `-wal`: `tests/test_unread_database.py`. Compare with `main`
-  before blaming a change.
+- No test is known to fail on a clean `main` on the developer's machine
+  (macOS's SQLite: `cross-platform.md`); compare with `main` before blaming.
 - Give a huge parameter a short `id` (Windows caps an environment variable,
   and `PYTEST_CURRENT_TEST` holds the ID; `conftest.MAX_TEST_ID` is 300).
   Keep long single words short: Tier 1 cost grows with length.
@@ -798,23 +711,18 @@ above them; a change to the file sets `Last-Modified`
   3.10-3.14 (Ubuntu). CI's 3.10 runs under `coverage`, several times slower.
 - Windows on a pull request runs only `pytest -m platform`: the files in
   `tests/platform_files.py`. Every test runs on a push to `main` and on a
-  PR labelled `test-all-os` (create it once: `gh label create
-  test-all-os`). Linux runs everything.
-  - When you add or change a test file, decide on purpose whether it
-    belongs in `tests/platform_files.py`: add it if it touches the file
-    system, streams, signals, processes, encodings, packaging, or any
-    POSIX/Windows difference. `tests/test_platform_files.py` is only a
-    heuristic; a missed file fails late, on `main`. Say in the PR which you
-    chose.
+  PR labelled `test-all-os`. Linux runs everything.
+  - Decide on purpose whether a new or changed test file belongs in
+    `tests/platform_files.py` (file system, streams, signals, processes,
+    encodings, packaging, any POSIX/Windows difference); say so in the PR.
   - Before touching `dbcheck.py`, a database path or `file:` URI,
-    `Path.home()`, or a POSIX-only test (chmod, symlinks, signals,
-    `/bin/sh`), read `working-docs/implementation/cross-platform.md`. Mark
-    such a test `posix_only`; build a `file://` URI with `Path.as_posix()`.
-  - A path in a record has its `\` doubled: run a test that expects one
-    with `--basetemp "<dir>/back\\slash"`. No folder named `nul`. A module
-    a test imports must import on Windows (`resource` at use). A PR with
-    new test files or database code gets `test-all-os` before its CI is
-    called green.
+    `Path.home()`, or a POSIX-only test, read
+    `working-docs/implementation/cross-platform.md`. Mark such a test
+    `posix_only`; build a `file://` URI with `Path.as_posix()`.
+  - A path in a record has its `\` doubled: run a test that expects one with
+    `--basetemp "<dir>/back\\slash"`. No folder named `nul`; a module a test
+    imports imports on Windows (`resource` at use). A PR with new test files
+    or database code gets `test-all-os` before its CI is called green.
 
 ## Git and pull requests
 

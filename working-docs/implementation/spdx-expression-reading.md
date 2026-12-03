@@ -1,6 +1,6 @@
 ---
 Created: 2026-09-28
-Last-Modified: 2026-09-28
+Last-Modified: 2026-12-03
 SPDX-FileContributor: Arthit Suriyawongkul
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
@@ -91,3 +91,50 @@ One reader, one resolver, one judge:
   unchanged throughout).
 - Re-read the PR description before merging: after the `--id` reversal it
   still described the opposite.
+
+## Detail moved from AGENTS.md (2026-12-03)
+
+`AGENTS.md` kept the rule; this is the detail it gave, as written.
+
+### Expression readers: "or later" grant
+
+- "Or later" grant: `classify.OR_LATER_PHRASE` is the one phrase reader
+  (imported by `grantsubject`, `identifiers.disambiguate_deprecated_id`,
+  `gplheaders`, `looseid`); `classify.grant_end` finds a grant and its end;
+  `classify.grant_head` is the one rule for the gap between ID and grant (a dash
+  between words, or ONE dash or `_` glued to the ID, is a separator; a glued run
+  of two or more is dropped characters), followed by `before_grant` and the
+  tag's `dash_gap`. The grant qualifies the licence beside it
+  (`identifiers.qualify_trailing_grant`): `MIT OR GPL-2.0 or later` is
+  `GPL-2.0-or-later OR MIT`; with WITH it belongs to the licence. A version
+  number between ID and phrase (a number the phrase starts with counts too,
+  unless it is the ID's own version) means another licence's grant. A grant ends
+  the expression: `resolve()` refuses anything after it but an operator chain
+  (`MIT or later AND ISC`), which a tag hands to it (`grantchain.chain_read`).
+  `grantsubject.grants` is the one reader of whose grant a phrase is (a version
+  after a licence's name, `version`, `v` or `the License`; `Python 3.8 or later`
+  is a tool's): `ranking.or_later_signal` and `only_signal` ask it per licence;
+  a phrase it cannot own (`has_unowned_phrase`) counts as a grant for the
+  tie-breaker and leaves `settle_text`'s `-only` alone (`ranking.leave_signal`,
+  as does a pure licence text). `looseid.declared_grant_id_text` only finds
+  where a grant starts (bare "or later" read as after a number unless
+  `classify.is_negated`). Add a phrasing to `classify.OR_LATER_PHRASE` and to
+  `PHRASES` in `tests/ordering_helpers.py` (`test_match_ordering` and
+  `test_resolver_shapes` hold every reader to it).
+
+### Expression readers: tag and field
+
+- Tag and `license` field answer only with List operands or `LicenseRef-*` (`MIT
+  OR Apache 2.0`: no answer). `MIT or later` is `MIT+`. No licence for: a
+  detached "+", a mark `resolve()` drops before "or later" (`MIT; or later`), a
+  licence right after a mark (`MIT/Apache-2.0`) or after a grant (`GPL-2.0 or
+  later, ISC`; `looseid.lists_another`, `lists_after_grant`, whose item rule
+  `_lists_another` shares), an "only" after an operand of a list (`MIT OR
+  GPL-2.0 only`: `variants.qualify_trailing_only`). A mark glued to a grant's
+  end (`or later-`, `?`) is refused by `looseid.disambiguate_whole`
+  (`dropguard.glued_marks`) as by `resolve()`. So is a run of end marks
+  (`or later..`, `or later.;`; `dropguard.grant_end_marks`, one reader for
+  `resolveleaf._single`, `disambiguate_whole` and a whole field in
+  `looseid.drops_words`); a tag still reads it
+  (`tests/test_grant_glued_marks.py`). Keywords match in ASCII case only
+  (`(?a:...)` or `re.ASCII`; `tests/test_readers_case.py`).

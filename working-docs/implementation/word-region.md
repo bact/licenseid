@@ -1,6 +1,6 @@
 ---
 Created: 2026-11-27
-Last-Modified: 2026-11-27
+Last-Modified: 2026-12-03
 SPDX-FileContributor: Arthit Suriyawongkul
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
@@ -214,3 +214,20 @@ selection), or a bound returned for the score.
   `tools.golden` after any change to what is aligned.
 - The bound of section 4 holds for any RapidFuzz `partial_ratio` call; the
   character alignment could use it too (against the characters).
+
+## Detail moved from AGENTS.md (2026-12-03)
+
+`AGENTS.md` kept the rule; this is the detail it gave, as written.
+
+### Performance: Tier 2
+
+- Tier 2 aligns a fragment's characters on a region of the text that its
+  words locate (`wordregion`: the stored codes, alignment 60 or more, 4
+  words of padding), never on the region alone: `regionalign` walls its cut
+  ends (RapidFuzz scores windows trimmed at a haystack's ends, a cost in the
+  cube of the characters) and grows it where a window runs into a wall. No
+  codes (an ID or text the corpus lacks) or a weak alignment: the whole
+  text, as before. A word alignment its shared codes cannot lift to 60 is
+  not made (`best_possible`; a Japanese input has a code a character). A
+  region never scores above the whole text; its window may differ, so a
+  change here moves near ties: run `tools.golden`.

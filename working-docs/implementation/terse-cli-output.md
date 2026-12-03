@@ -1,6 +1,6 @@
 ---
 Created: 2026-11-09
-Last-Modified: 2026-11-09
+Last-Modified: 2026-12-03
 SPDX-FileContributor: Arthit Suriyawongkul
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
@@ -84,3 +84,21 @@ the product has one behaviour. A subprocess test does not get it and says
 record as before and take no `-v` (a usage error). The `is-*` record is one
 line already; `update` and `clear-cache` print one line per list or one
 status.
+
+## Detail moved from AGENTS.md (2026-12-03)
+
+`AGENTS.md` kept the rule; this is the detail it gave, as written.
+
+### Results
+
+- The record: one record per line. The first key names its kind (`EXPRESSION`
+  the answer, first; `STEP`, `REASON`, `OPERAND`, `LIST`, `STATUS`). No answer
+  still prints the record, every field empty but `REASON` and `TEXTS`.
+  `detect`'s last fields: `SAME_TEXT` (after `VARIANT_STATED`) is empty unless a
+  text answer shares its normalised text with other List IDs (`detector` passes
+  `result.public_result` the `twins` it builds from `database.text_parts`, minus
+  the final expression); `REASON` (CLI only, not in `types.Detection`) is empty
+  on an answer, else `below threshold`, `not exact`, `several texts` or `no
+  match` (`clidetect._no_answer_reason`); `TEXTS` last, in file order
+  (`firsttext`'s search; no answer: the top candidate's, else `texts()`), a
+  field, not a kind.

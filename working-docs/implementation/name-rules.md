@@ -1,0 +1,57 @@
+---
+Created: 2026-12-03
+Last-Modified: 2026-12-03
+SPDX-FileContributor: Arthit Suriyawongkul
+SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
+SPDX-FileType: DOCUMENTATION
+SPDX-License-Identifier: Apache-2.0
+---
+
+# Name rules
+
+The name tier reads a licence name held whole in an input as the input's
+name. `namehits.settle` drops that hit where the rest of the input names
+something else: `namehits` picks among tied names, `namerules` judges the
+words that touch the name. The rule as binding is in `AGENTS.md`
+("Expression readers"); the history, with examples, is item 47 in
+[`tech-debt-resolved-0-9.md`](tech-debt-resolved-0-9.md).
+
+## Tied names (`namehits`)
+
+1. A name written whole (its words in order, one word between at most)
+   beats one made of scattered words.
+2. Of names written whole, the longest of nested names wins.
+3. Two licences give no answer.
+4. A second licence whose name lacks the `v` of its version, or its grant,
+   is another name too (`namehits._without_grant`).
+
+## What drops a hit (`namerules`)
+
+Only the words that touch the name count, never the whole input.
+
+- **Cut version**: a version that is not the name's own. A grant
+  (`grantsubject`) on an `-or-later` or `+` ID exempts one number; a whole
+  version counts near the name only.
+- **Lesser GPL**: a GPL hit where every "General Public" follows `Lesser`,
+  `Library` or `Affero`.
+- **Exception**: `with` within three words after the name, then an
+  exception of the List of two words or more, or "exception" within five
+  words. One word such as `GCC` is no exception.
+- **Fragment**: the name is a fragment of a longer name.
+- **Another ID**: another ID written whole, joined to the name by a comma,
+  slash, "and" or "or"; an acronym only so.
+- **Glued dash**: a dash glued to a word of the name.
+
+Generic words (`namerules.GENERIC`) are no evidence.
+
+## After a drop
+
+A dropped hit that scored above 1 is final from 10 words on: Tier 1 does
+not run. Under 10 words, `too_short` warns `too few words for text`. A
+dropped hit below 1 goes on to Tier 1.
+
+## Adding a rule
+
+Add it to `namerules`, with a made-up row in `tests/test_namehits.py`.
+Heuristic code gets one independent adversarial review of the finished
+diff.

@@ -1,6 +1,6 @@
 ---
 Created: 2026-10-06
-Last-Modified: 2026-11-28
+Last-Modified: 2026-12-03
 SPDX-FileContributor: Arthit Suriyawongkul
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
@@ -157,3 +157,49 @@ Every case passed on macOS; the label `test-all-os` showed them.
   can. A test of a damaged file probes a copy with `sqlite3` and holds the
   package to that answer. Other interpreters on one machine carry other
   SQLite versions, enough for the probe.
+
+## Detail moved from AGENTS.md (2026-12-03)
+
+`AGENTS.md` kept the rule; this is the detail it gave, as written.
+
+### Database: --db
+
+- `--db` can block or lie: check `stat.S_ISREG`/`S_ISDIR` before opening (a
+  FIFO hangs a read-only open; test it in a child with a timeout,
+  `db_asserts.probe_check_does_not_hang`). `file::memory:NAME` is a file on
+  disk (only `mode=memory` and the exact base `file::memory:` are memory);
+  `file://localhost/p` and `?vfs=` are valid. Resolve a path spelling
+  once, in `dbcheck._os_file` (`x`, `x/`, `x/.` agree). A symlink loop
+  (ELOOP) at the file or above it is `unreadable` for read and write alike,
+  before any download (`dbcheck._symlink_loop`); "missing" is
+  `dbcheck.is_absent`, never `os.path.exists`/`lexists`, which are False on
+  ELOOP.
+
+### Testing: the developer's SQLite
+
+- No test is known to fail on a clean `main` on the developer's machine.
+  Its SQLite is macOS's own (3.51.0), which opens no WAL file read-only
+  without its `-wal`: `tests/test_unread_database.py`. Compare with `main`
+  before blaming a change.
+
+### Environment and CI: Windows
+
+- Windows on a pull request runs only `pytest -m platform`: the files in
+  `tests/platform_files.py`. Every test runs on a push to `main` and on a
+  PR labelled `test-all-os` (create it once: `gh label create
+  test-all-os`). Linux runs everything.
+  - When you add or change a test file, decide on purpose whether it
+    belongs in `tests/platform_files.py`: add it if it touches the file
+    system, streams, signals, processes, encodings, packaging, or any
+    POSIX/Windows difference. `tests/test_platform_files.py` is only a
+    heuristic; a missed file fails late, on `main`. Say in the PR which you
+    chose.
+  - Before touching `dbcheck.py`, a database path or `file:` URI,
+    `Path.home()`, or a POSIX-only test (chmod, symlinks, signals,
+    `/bin/sh`), read `working-docs/implementation/cross-platform.md`. Mark
+    such a test `posix_only`; build a `file://` URI with `Path.as_posix()`.
+  - A path in a record has its `\` doubled: run a test that expects one
+    with `--basetemp "<dir>/back\\slash"`. No folder named `nul`. A module
+    a test imports must import on Windows (`resource` at use). A PR with
+    new test files or database code gets `test-all-os` before its CI is
+    called green.

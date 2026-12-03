@@ -1,6 +1,6 @@
 ---
 Created: 2026-11-27
-Last-Modified: 2026-11-27
+Last-Modified: 2026-12-03
 SPDX-FileContributor: Arthit Suriyawongkul
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
@@ -145,3 +145,17 @@ with `TOK=cjk`: 0 differences in 1,208 inputs.
   text that holds both, so the index stays the one of distinct hashes.
 - Not detected: a number changed to another in range inside a blob of the
   right length; checking that each blob ascends costs a pass per read.
+
+## Detail moved from AGENTS.md (2026-12-03)
+
+`AGENTS.md` kept the rule; this is the detail it gave, as written.
+
+### Database: text_postings
+
+- `text_postings` and `text_posting_ids`: the word 3-gram postings of the
+  texts, with a stamp `update` writes in the same transaction (gram spec,
+  width, counts, a copy of `last_update_datetime`). Used only when they are
+  those of the rows: a stamp that differs, a count that is not the table's
+  or a blob that does not read (`gramstore.Damaged`) and `gramstore` builds
+  the index in memory from the texts, never written back. A change to the
+  gram spec (`textgrams`) bumps `BUILD_VERSION`.
