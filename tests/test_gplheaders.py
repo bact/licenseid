@@ -94,6 +94,18 @@ def test_a_notice_wrapped_in_comment_marks(text: str, ids: list[str]) -> None:
     assert _ids(text) == ids
 
 
+@pytest.mark.parametrize(
+    ("text", "ids"),
+    [
+        ("the GNU General Public License (GPLv2).", ["GPL-2.0-only"]),
+        ("the GNU General Public License, rev 3 of the build.", []),
+    ],
+    ids=["gplv2", "rev"],
+)
+def test_a_v_starts_a_word_or_follows_gpl(text: str, ids: list[str]) -> None:
+    assert _ids(text) == ids
+
+
 def test_the_gap_does_not_backtrack() -> None:
     # A run of marks after "GNU" and "version" that never ends in a word.
     text = ("GNU" + " *" * 20_000 + " version" + " #" * 20_000) * 2

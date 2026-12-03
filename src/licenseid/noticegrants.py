@@ -24,28 +24,44 @@ __all__ = ["held_to_notice"]
 
 # The GNU licence an ID names: "LGPL-2.1-or-later" is ("LGPL", "2.1").
 _GNU_ID = re.compile(r"((?:A|L)?GPL)-(\d+\.\d+)", re.ASCII)
+# The versions the FSF published: AGPL-1.0 is Affero's, not GNU's, and a
+# number a notice reader took from other words ("Gnomovision version 69",
+# the GPL's appendix) is no grant.
+_FSF = frozenset(
+    {
+        ("GPL", "1.0"),
+        ("GPL", "2.0"),
+        ("GPL", "3.0"),
+        ("LGPL", "2.0"),
+        ("LGPL", "2.1"),
+        ("LGPL", "3.0"),
+        ("AGPL", "3.0"),
+    }
+)
 
 
 def _gnu_licence(license_id: str) -> tuple[str, str] | None:
     """The family and version of the GNU licence *license_id* names, or None
     for another licence."""
     match = _GNU_ID.match(license_id)
-    return (match[1], match[2]) if match else None
+    found = (match[1], match[2]) if match else None
+    return found if found in _FSF else None
 
 
 def held_to_notice(
     ranked: Sequence[InternalMatch], text: str, is_pure: bool
 ) -> list[InternalMatch]:
     """*ranked* without the GNU licences that the GNU notices of *text* do
-    not grant. A licence text (*is_pure*) names other versions in its own
-    terms: left as it is."""
+    not grant; an exact match stays. A licence text (*is_pure*) names other
+    versions in its own terms: left as it is."""
     if is_pure:
         return list(ranked)
     granted = {_gnu_licence(grant.license_id) for grant in header_grants(text)}
+    granted.discard(None)
     if not granted:
         return list(ranked)
     return [
         match
         for match in ranked
-        if _gnu_licence(match["license_id"]) in granted | {None}
+        if match["exact"] or _gnu_licence(match["license_id"]) in granted | {None}
     ]

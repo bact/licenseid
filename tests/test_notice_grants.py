@@ -52,8 +52,8 @@ STATED = "variant not stated"
 GRANT_2 = "the GNU General Public License; either version 2 of the License."
 
 
-def _matches(*ids: str) -> list[InternalMatch]:
-    return [cast(InternalMatch, {"license_id": i}) for i in ids]
+def _matches(*ids: str, exact: str = "") -> list[InternalMatch]:
+    return [cast(InternalMatch, {"license_id": i, "exact": i == exact}) for i in ids]
 
 
 def _ids(matches: list[InternalMatch]) -> list[str]:
@@ -95,3 +95,32 @@ def test_the_notice_answers_its_own_version(
     top = long_text_detector().detect(text=text)
     assert (top[0]["expression"], top[0]["score"] >= 0.85) == (answer, True)
     assert given.conditions() == (set() if "later" in answer else {STATED})
+
+
+@pytest.mark.parametrize(
+    ("text", "ranked", "kept"),
+    [
+        # AGPL-1.0 is Affero's, not GNU's: its "GPL version 3" grants no veto.
+        (
+            "the GNU General Public License version 3",
+            ("AGPL-1.0-only", "GPL-3.0-only"),
+            ["AGPL-1.0-only", "GPL-3.0-only"],
+        ),
+        # The appendix's "Gnomovision version 69" is no version of the GPL.
+        (
+            "the GNU General Public License for more details. Gnomovision version 69",
+            ("GPL-2.0-only",),
+            ["GPL-2.0-only"],
+        ),
+    ],
+    ids=["agpl-1.0", "no-fsf-version"],
+)
+def test_only_fsf_versions_count(
+    text: str, ranked: tuple[str, ...], kept: list[str]
+) -> None:
+    assert _ids(held_to_notice(_matches(*ranked), text, False)) == kept
+
+
+def test_an_exact_match_stays() -> None:
+    ranked = _matches("GPL-1.0-only", "GPL-2.0-or-later", exact="GPL-1.0-only")
+    assert _ids(held_to_notice(ranked, GRANT_2, False)) == _ids(ranked)

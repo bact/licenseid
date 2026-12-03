@@ -35,9 +35,11 @@ _RE_GPL_FAMILY = re.compile(
     re.IGNORECASE,
 )
 # Version number appearing in or near the license grant.
-# "either version 2" / "version 2.1" / "v3" etc.
+# "either version 2" / "version 2.1" / "v3" / "GPLv3"; a "v" inside a
+# word ("rev 3") is none.
 _RE_GPL_VERSION = re.compile(
-    rf"(?:(?a:either){_GAP})?v(?a:ersion)?(?:{_GAP})?(\d+(?:\.\d+)?)",
+    rf"(?:(?a:either){_GAP})?(?a:(?:(?<![a-z])|(?<=gpl))v(?:ersion)?)(?:{_GAP})?"
+    r"(\d+(?:\.\d+)?)",
     re.IGNORECASE,
 )
 # "or later" signals within the license grant window: the phrases every
