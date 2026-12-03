@@ -131,19 +131,7 @@ declares, as an SBOM tool does.
 
 See <https://bact.github.io/licenseid/>.
 
-[doc-site]: https://bact.github.io/licenseid/
-[doc-index]: https://github.com/bact/licenseid/blob/main/docs/index.md
 [doc-installation]: https://github.com/bact/licenseid/blob/main/docs/installation.md
-[doc-cli]: https://github.com/bact/licenseid/blob/main/docs/cli.md
-[doc-output]: https://github.com/bact/licenseid/blob/main/docs/output.md
-[doc-python-api]: https://github.com/bact/licenseid/blob/main/docs/python-api.md
-[doc-resolve]: https://github.com/bact/licenseid/blob/main/docs/resolve.md
-[doc-resolve-values]: https://github.com/bact/licenseid/blob/main/docs/resolve-values.md
-[doc-lists]: https://github.com/bact/licenseid/blob/main/docs/lists.md
-[doc-resolve-flow]: https://github.com/bact/licenseid/blob/main/docs/resolve-flow.md
-[doc-canonical]: https://github.com/bact/licenseid/blob/main/docs/expression-canonicalisation.md
-[doc-how-it-works]: https://github.com/bact/licenseid/blob/main/docs/how-it-works.md
-[doc-development]: https://github.com/bact/licenseid/blob/main/docs/development.md
 
 ## License
 
