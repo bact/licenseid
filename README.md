@@ -6,7 +6,8 @@
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/bact/licenseid/badge)](https://scorecard.dev/viewer/?uri=github.com/bact/licenseid)
 [![DOI](https://img.shields.io/badge/doi-10.5281%2Fzenodo.19881009-blue)](https://doi.org/10.5281/zenodo.19881009)
 
-Get the [SPDX License ID][spdx-license-id] from licence text, licence file, and licence URL.
+Get the [SPDX License ID][spdx-license-id] from licence text, licence file,
+and licence URL.
 
 A portable SPDX licence identification tool with a command line interface
 and a Python API.
