@@ -167,10 +167,9 @@ on the docs first):
   table of `resolve.md` had no example for four details.
 - The review habits are in `release-process.md` ("Checks before the tag").
 
-Leftovers: the docs no longer give Tier 1's 200 words; the MPL-2.0 `SAME_TEXT`
-example of `output.md` is skipped until a long-text fixture holds the MPL-2.0
-text; the `bash` instructions (install, update from the network) are checked by
-hand before a tag.
+Leftovers: the docs no longer give Tier 1's 200 words; the `bash`
+instructions (install, update from the network) are checked by hand before a
+tag. The MPL-2.0 `SAME_TEXT` example of `output.md` runs since PR #301.
 
 - Impact 2, Risk 3, Effort 3.
 
@@ -200,9 +199,6 @@ of a normal call; "old" means 0.9.4 does the same.
 - The postings blobs carry no content check: swapped blobs keep the answer
   but `TEXTS` becomes none and the runner-ups change (the limit stated in
   the gram postings note).
-- `tools/cli_matrix/baseline.txt` was recorded without a packaged bundle:
-  against a wheel, cells D4-001, D4-002 and D8-003 flag (`update` falls back
-  to `packaged` and exits 0); 0.9.4 flags the same.
 
 Done when: each is fixed or decided not to be, with a test.
 

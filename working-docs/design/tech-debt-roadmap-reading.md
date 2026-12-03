@@ -90,10 +90,6 @@ short-text leftovers are in `match-resolve-0-8.md`, section 7. Done: see
   the matching-rules redesign.
 - `is-*` on a file with several tags judges the top one only; a garbage
   `--db` is `unreadable` or `invalid` depending on the path.
-- **A repeated-paragraph input ranks wrong** (not investigated): on the
-  real database, two copies of a prose paragraph, the full MIT text and
-  two more copies give TekHVC first (0.61) and MIT outside the top 4. Check
-  against `main` and the probe gate (`similarity.build_probe`).
 
 - Impact 2, Risk 2, Effort 3.
 
@@ -574,28 +570,38 @@ manifests hold such a value; none is known.
 
 Impact 1, Risk 2, Effort 2.
 
-## 85. What Pitloom's findings 2 to 10 left open — Priority 10
+## 85. Declared values: what PR #305 left — Priority 10
 
-Left by PRs #284 and #287 (2026-12-02), from item 80 (resolved, see
-`tech-debt-resolved-0-10.md`):
+PR #305 (2026-12-02) closed the five points left by PRs #284 and #287
+(see `tech-debt-resolved-0-10.md`) under one rule: a licence ID or
+expression follows `resolve()`'s character rules in every channel; free
+text is `detect()`'s own. Left, each an exception written as data in
+`tests/test_declared_channels.py`, each the same in 0.10.0:
 
-- **Trust of a kept deprecated ID** (finding 7): one licence that a rule
-  read into a kept deprecated ID is `list_data` (`eCos2`, steps `separator`
-  and `version_spelling`, run 2026-12-02; `Net-SNMP License` now reads by
-  `listed_name`); the weakest of its steps' trusts says `resolver_rule`, as
-  a compound already does (PR #284). A decision for the maintainer.
-- **Prose form with a no-break space** (finding 10): `Apache License,
-  Version 2.0` written with U+00A0 is `not found`, where the same words
-  with spaces are read. One reader: fold `White_Space` before the prose
-  readers, and measure base against branch.
-- **Line breaks on real values** (finding 2): what the refusal loses is
-  not measured: `tools/pypi_licence_sample` drops a value with `\n`.
-- **The bundle's `invalid` warning** (finding 5): given once, at the load,
-  also to a filter that says `always`.
-- **A field with a line break** (review of 2026-12-02): `{"license":
-  "MIT\nOR ISC"}` in a manifest still answers `ISC OR MIT`, exact, as the
-  rule is `resolve()`'s alone (PR #287). A JSON or TOML string is one
-  declared value: pass `one_line` for a tag and a field, measured on the
-  manifests first.
+- **`EXACT` of a reading a rewrite rule made**: `eCos2` is `eCos-2.0`,
+  trust `resolver_rule`, yet `exact` (`resolvefirst.is_exact` keeps
+  `deprecated_ambiguous` exact unless the ID holds `-with-`). The general
+  rule (not exact whenever a rewrite-rule step was taken) moved 53 of 3,598
+  cells, all true to false, among them eight alias names reached through a
+  `prose_form` step (`New BSD License`, `Modified BSD License`, `Revised
+  BSD License`, `Simplified BSD license`, `2-clause BSD License`,
+  `3-Clause BSD License`, `Two-clause BSD license`, `New BSD license`) and
+  the `detect()` text of `BSD 2-Clause FreeBSD License` and `Net-SNMP
+  License`. Left as it is by the maintainer on 2026-12-02: design it with
+  the alias names, not as a case for deprecated IDs.
+- **U+001C to U+001F in a tag or a field** read as spaces (`MIT\x1cOR ISC`
+  is `ISC OR MIT`, exact), where `resolve()` refuses a control character:
+  Python's `\s` and `str.split()` count them. Using `WHITE_SPACE` in
+  `identifiers._Leading.read` made a field refuse but a tag answer `MIT`,
+  the rest dropped: a tag needs a rule for where its value ends.
+- **A zero-width character or soft hyphen in a tag** ends its value:
+  `SPDX-License-Identifier: GPL-2.0\u200b+` is `GPL-2.0`, exact, and
+  `MIT\u200bOR ISC` is `MIT`; `resolve()` refuses both.
+- **A URL, white space and a word** in a tag or a field
+  (`https://opensource.org/licenses/MIT\u00a0License`) is the URL's
+  licence, exact; `resolve()` refuses.
+- VT and U+2028 inside a tag stay in its value (a tag ends at CR or LF).
+
+Done when: each cell is equal to `resolve()`'s or decided to stay.
 
 Impact 2, Risk 1, Effort 3.

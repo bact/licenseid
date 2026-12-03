@@ -428,10 +428,9 @@ figures are CPU time of one call, measured on 0.10.0 and 0.9.4.
   `MIT` (0.9025) through the name tier (1.8 s now, 49.7 s in 0.9.4); a Han or
   kana text wrapped again every 17 characters scores 0.49 to 0.85; fragments
   of `EUPL-1.2` answer `EUPL-1.1` (0.89).
-- `popular=` passed to `variants.settle_free_text` at the Tier 0 call in
-  `detector` decides nothing (short-text rows carry no popularity); at Tier 2
-  it settles only an exact tie of scores between popularity 0 and 1 (marker
-  candidates). A candidate for removal.
+- `popular=` passed to `variants.settle_free_text` at Tier 2 settles only
+  an exact tie of scores between popularity 0 and 1 (marker candidates). A
+  candidate for removal; the Tier 0 one is gone (PR #300).
 - The CLI reads a file and hands `detect()` its text without the file's
   name, so `classify.is_pure_license_text` loses that signal: on
   python-dateutil 3.0.0's `LICENSE` (the BSD-3-Clause text, then a line

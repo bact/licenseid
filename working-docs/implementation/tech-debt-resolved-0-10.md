@@ -211,3 +211,41 @@ licenseid.
 The two `test_db_ready` failures that depended on the SQLite version
 (`wal_copy_without_wal`, 6 cases; `damaged_fts_shadow_table`, 2 cases) pass
 since PR #294 (merged 2026-12-02).
+
+A paragraph repeated round a licence text (two copies, the MIT text, two
+more gave TekHVC first, 0.61, in 0.7.0) answers the text: gone on `main`
+(72 cases, checked 2026-12-02), pinned by 9 rows of
+`tests/test_whole_text_first.py` (PR #304).
+
+## Items 57, 75, 78, 85: closed leftovers (2026-12-02)
+
+- 57: the MPL-2.0 `SAME_TEXT` example of `docs/output.md` runs as a test,
+  on a fixture of its own, `tests/fixtures/license-text-docs/` (PR #301);
+  the shared long-text fixture stays as it is (the MPL-2.0 text in it
+  moved 79 golden answers).
+- 75: `tools.cli_matrix` asks each interpreter whether its licenseid ships
+  the packaged bundle; cells D4-001, D4-002 and D8-003 carry both
+  expectations (`Cell.with_bundle`), so a wheel and an editable install get
+  one verdict (PR #303).
+- 78: `popular=` is no longer passed at the Tier 0 call (PR #300); no
+  answer moved on 2,089 golden inputs.
+- 85, the bundle's `invalid` warning: given at each call under a filter
+  that says `always`, once per process otherwise, as the database's
+  warnings (`listindex.packaged_index`, `warning.again`; PR #302).
+- 85, line breaks on real values: counted on the local sbomminbench sample
+  (9,825 non-empty declared values of npm, PyPI, crates, NuGet, Maven, gem,
+  composer and Hugging Face records, 2026-12-02): none under 30 words has a
+  line break inside; the 51 that have one are licence texts pasted into a
+  PyPI `License` field (166 to 588 words), matched as text. The refusal
+  loses nothing there.
+- 85, the three reader points and the field (PR #305): the trust of one
+  value is the weakest of its steps' (`resolvecompound.trust_of`); every
+  `White_Space` character but a line break reads as a space, folded once
+  in `resolver._read`, with one `whitespace` step (`_as_written`), neutral
+  for trust and `exact`; a manifest with a `license` field that holds a
+  line break gives no field answer, whatever the length
+  (`ruleread.broken_field`, `declared_values`); a tag reads a List name
+  written with a no-break space or a tab. Measured: 711 values written
+  with U+0020 equal in every field, 7,612 white-space variants equal to
+  their U+0020 form but for the step, 2,791 manifests and the golden
+  unmoved. What is left: item 85.

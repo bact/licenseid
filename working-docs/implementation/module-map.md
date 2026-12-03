@@ -69,7 +69,8 @@ module is split, moved or given a new job.
   `resolvetable`), `resolveurl` with `nugetpath` and `urlkey` (standard
   library and `listlookup.fold_case` only),
   `ruleread` (whether a rewrite rule read a value, for the `EXACT` of a tag
-  or field), `resolvereason` (refusal no reader explained), `resolverinfo`
+  or field; the fields of a manifest, none when one holds a line break),
+  `resolvereason` (refusal no reader explained), `resolverinfo`
   (resolver, parser and list blocks; a detection's `lists`), `exprcanon`,
   `exprtokens`, `exprflags` (OSI, FSF, List flags; `judged_id`).
 - Lists: `listlookup` (a Protocol; `fold_case`; `ids_named`: the names in
