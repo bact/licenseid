@@ -281,6 +281,7 @@ now holding a text back: the GPL appendix's "Gnomovision version 69" read as
 a grant (an exact GPL-2.0 tail lost its answer), and `AGPL-1.0` (Affero's,
 not GNU's) dropped for its "GPL version 3". So only the versions the FSF
 published count, an exact match stays, and a version's "v" starts a word or
-follows "GPL". No answer moved from right; the golden did not move. The rule alone fixed
-14 wrong answers; the comment marks the rest. Left: the GFDL headers (no
-GNU notice reader reads them) and the two 3.0 headers of item 73.
+follows "GPL". No answer moved from right; the golden did not move. The
+rule alone fixed 14 wrong answers; the comment marks the rest (PR #317).
+Left: the GFDL headers (no GNU notice reader reads them) and the two 3.0
+headers of item 73.

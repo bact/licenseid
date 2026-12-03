@@ -15,7 +15,9 @@ and this project adheres to
 
 - **Behaviour change:** a GNU notice answers the version it grants: a text of
   another GNU licence (`GPL-1.0-only` for a notice of version 2 or later) is
-  no answer, and a notice wrapped in comment marks is read
+  no answer, and a notice wrapped in comment marks is read ([#317])
+
+[#317]: https://github.com/bact/licenseid/pull/317
 
 ## [0.10.1] - 2026-12-03
 
