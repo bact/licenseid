@@ -235,3 +235,20 @@ latest SPDX list, and `licenseid update` fetches a newer one.
   saw it. Check PyPI's JSON first.
 - The CITATION workflow adds a commit to the preparation branch: pull
   before another local commit.
+  The runs of that commit wait for approval (`action_required`), and the
+  green runs of the commit before it no longer count (0.10.1, PR #299).
+- Examples that pass do not make a page true. Before 0.10.1 every example
+  of `docs/expression-canonicalisation.md` gave its stated result while
+  its rules described 0.9.0. A line-by-line audit of seven pages (each
+  sentence with its example and the boundary it implies, the code read
+  behind each rule) corrected about 60 statements and found seven code
+  gaps (PR #310). Do it before the preparation PR, one agent a page, and
+  from a built wheel too: an editable install has no packaged List, so the
+  `update` and fallback claims went unrun.
+- `main` moved between the last full CI read and the tag of 0.10.1 (a
+  README pull request and two direct commits). The tagged commit changed
+  only the README, ran no unit tests and failed the Markdown lint. Read
+  the CI of the commit the tag will take; a draft release that targets
+  `main` tags its tip at publication.
+- The speed gate was skipped for 0.10.1 by the maintainer; the release
+  notes claim no speed. Run it for the next release against `v0.10.0`.

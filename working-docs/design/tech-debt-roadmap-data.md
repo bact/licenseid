@@ -1,6 +1,6 @@
 ---
 Created: 2026-11-28
-Last-Modified: 2026-12-02
+Last-Modified: 2026-12-03
 SPDX-FileContributor: Arthit Suriyawongkul
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
@@ -171,6 +171,27 @@ Leftovers: the docs no longer give Tier 1's 200 words; the `bash`
 instructions (install, update from the network) are checked by hand before a
 tag. The MPL-2.0 `SAME_TEXT` example of `output.md` runs since PR #301.
 
+- Left by the line-by-line audit before 0.10.1 (2026-12-03, PR #310;
+  `../paper-notes/ai-sessions-0-10-1.md`):
+  - Not run: every claim about `update` (its record, `updated` and
+    `unchanged`, `--force`, cache times, download sizes) and about
+    `resolve()`'s fallback to the packaged List; an editable install has no
+    bundle and the audit used no network. Run them from a built wheel.
+  - Wording the audits left: `docs/resolve.md` says `lists` holds "each
+    list the answer rests on" though a refusal fills it too, and says the
+    parser is in `components` for a value with `AND` or `OR` though a NuGet
+    URL holding one gives none; `docs/output.md` has an `awk` example on a
+    refused value and a `jq` line that does not show `plus_to_or_later`;
+    `docs/cli.md` says a whole input is read by `resolve()`, too wide for
+    a deprecated List name (reading roadmap, item 85).
+  - `Last-Modified` of a `docs/` page is tested for presence only
+    (`test_docs_status`): no check that a changed page has a new date.
+  - `AGENTS.md`, "Reading input", still says "the two-line title of a
+    licence text"; the code reads a title over any number of lines.
+  - `../implementation/tech-debt-resolved-0-10.md` names a test case
+    `damaged_fts_shadow_table` that was renamed, and
+    `../implementation/release-process.md` a script `speed.py` that is not
+    in the repository: check or reword.
 - Impact 2, Risk 3, Effort 3.
 
 ## 75. Database leftovers of the 0.10.0 review — Priority 10
