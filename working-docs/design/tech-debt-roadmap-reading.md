@@ -225,6 +225,12 @@ Open:
   (`MIT`, inexact; under 10 words it has no answer): only a word ending in
   "+" under 10 words is refused, so a README line with `C++` keeps its
   answer.
+- **`EXACT` of a short value `resolve()` refuses** (docs audit,
+  2026-12-03): `licensed under GPL-2.0 or later` answers
+  `GPL-2.0-or-later`, method `id`, `EXACT=true`, though the answer drops
+  "licensed under" and `resolve()` refuses the value
+  (`detector._short_text_refused` makes it with `exact_id_match`). A cut
+  value is not exact by the rule of item 58.
 
 - Impact 2, Risk 2, Effort 3.
 
@@ -272,6 +278,15 @@ each a decision:
 - Found, not caused by this item: the text of
   `deprecated_GPL-2.0-with-classpath-exception` gets no result; three
   identical-text GFDL ties stay exact and wrong (a tie problem).
+- From the docs audit of 2026-12-03 (reported by the audit, not rerun): a
+  grant sentence above a whole licence text (`Licensed under the GNU General
+  Public License version 2 or later.`, then the GPL-2.0 text) is not read:
+  `variant not stated: GPL-2.0; using GPL-2.0-only`, `VARIANT_STATED=false`,
+  as `classify.is_pure_license_text` takes the file for a pure text and
+  `ranking.or_later_signal` then reads no grant. And a field line spelt
+  `Licence: GPL-3.0-or-later` above the GPL-3.0 text, with other prose
+  after it, gives the same warning and `GPL-3.0-only`, where `License:`
+  answers `GPL-3.0-or-later`.
 - Impact 2, Risk 2, Effort 3.
 
 ## 54. A truncated ID gets an answer — Priority 12
@@ -608,6 +623,21 @@ text is `detect()`'s own. Left, each an exception written as data in
   already rewritten. 29 of 2,192 probed values; 113 more do not chain with
   plain spaces either. The cause is the order of the steps in the readers,
   not that step. Fix: build the steps in reading order.
+- **`license_id` beside `WITH`** (found 2026-12-03 by the audit of
+  `docs/resolve-values.md`; the same before PR #305): `license_id` is judged
+  by `identifiers.is_simple_expression`, which takes any `str.isspace()`
+  character round `WITH`. `GPL-2.0-only\nWITH Classpath-exception-2.0` and
+  the same with U+001C answer the expression, exact, where `resolve()`
+  refuses (`line break: U+000A`, a control character); `MIT\x1f` is exact,
+  where `resolve()` reads it as `separator`. The grid has no `license_id`
+  cell at that place. Fix: ask `resolve()`'s character gate first, in one
+  place, and add the cells. Left for after 0.10.1 by the maintainer.
+- **A deprecated List name as a whole input of `detect()`** (docs audit,
+  2026-12-03; reported by the audit, not rerun): `GNU General Public License
+  v2.0 w/Classpath exception` gives no match as an argument, while a tag
+  with it answers `GPL-2.0-with-classpath-exception` and `resolve()` reads
+  it. PR #286 left `detect()` as it was on purpose (`NamesInUse`); decide
+  whether a whole input follows `resolve()` here too.
 
 Done when: each cell is equal to `resolve()`'s or decided to stay.
 

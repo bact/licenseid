@@ -324,6 +324,11 @@ at "either version". Hence item 71 first. Also measured:
 - The cap of 20 candidates can cut inside a group of equal gram scores (81
   texts hold one BSD disclaimer); the rule above refuses every such input.
 - What a tie prints is open: a new `REASON`, or the rows without an answer.
+- Seen again in the docs audit of 2026-12-03, on 0.10.1: the ten words
+  `Permission is hereby granted, free of charge, to any person` answer
+  `Adobe-Glyph`, `SCORE=1.0000`, `COVERAGE=0.0392`, exit 0, with `BSL-1.0`
+  and `Bitstream-Vera` at the same score. First of the audit's findings to
+  take up after 0.10.1.
 
 Impact 3, Risk 3, Effort 3.
 
@@ -350,6 +355,13 @@ excluded answers `AGPL-3.0-only` (0.99), because the text names it; cutting
 every marker whose text was cut removes 7 wrong answers and 5 right ones on
 the whole-text sets, so it needs a better rule. `exclude` with a `hint` of
 the near text answers it: the caller's own choice, left.
+
+From the docs audit of 2026-12-03 (reported by the audit, not rerun):
+`detect(text="licensed under the GNU General Public License v2.0 only",
+exclude=["GPL-2.0-only"])` answers `3D-Slicer-1.0` by text at 0.8624, with
+`BSD-Protection` (0.8182) beside it: with the name hit excluded, nine words
+of prose reach the text tiers and a weak match clears 0.85. Measure what a
+rule "a name hit that `exclude` removed ends the search" loses.
 
 Impact 2, Risk 2, Effort 3.
 

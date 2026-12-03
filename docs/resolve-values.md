@@ -1,4 +1,6 @@
 ---
+Created: 2026-10-29
+Last-Modified: 2026-12-03
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
 SPDX-License-Identifier: Apache-2.0
@@ -23,13 +25,14 @@ page](lists.md):
 - with no database it reads the SPDX License List shipped in the wheel, in
   memory, and gives the answer a database built from that list gives;
   with both, the newer List wins, and a tie goes to the database unless a
-  newer licenseid built it (`source=` picks one);
+  newer LicenseID built it (`source=` picks one);
 - exact and case-folded IDs; loosely written IDs (`Apache2`, `GPLv3`,
   `GPLv2 or any later version`); a bare major the List has another minor
   of names none of them and is refused, `version ambiguous` (`Apache-1`,
   `LGPLv2`; `Apache 2` and `Apache-1.1` are read, and so are `Apache-1+`,
   `LGPLv2+` and `LGPLv2 or later`, as a grant covers every later minor; the
-  trove classifier `(LGPLv2)` stays `LGPL-2.0`, from its table); the
+  trove classifier `GNU Lesser General Public License v2 (LGPLv2)` stays
+  `LGPL-2.0`, from its table); the
   List's own licence names, where a run of white space reads as one space
   (`MIT  License` is `MIT`, `listed_name`), and the List name of a
   deprecated ID is read as that ID is, unless an ID in use has the name too
@@ -71,12 +74,14 @@ page](lists.md):
   with `word dropped: rem`. At the end of a value one `.`, `,`, `;` or
   `:`, with white space around it, is an ending and is left off (`MIT;`,
   `(MIT).`, `The Unlicense.`, `MIT License :`; a `separator` step, detail
-  `end mark`, before the reading), also after an "or later" grant (`MIT or
-  later;` is `MIT+`, `separator`, not exact). A run of end marks after a
-  grant (`MIT or later..`, `MIT or later.;`) is refused as `MIT;;` is,
-  `character dropped: U+002E`, in the argument and a JSON field too (a
-  licence name in a field, `GNU General Public License v2.0 or later..`, is
-  still read: a known gap); a tag still reads it (it runs on into prose).
+  `end mark`, before the reading; a `.` or `,` after an ID is the loose
+  reading's own `separator` step, no detail: `MIT.`), also after an "or
+  later" grant (`MIT or later;` is `MIT+`, `separator`, not exact). A run
+  of end marks after a grant (`MIT or later..`, `MIT or later.;`) is
+  refused as `MIT;;` is (`character dropped: U+002E` for the first), in
+  the argument and a JSON field too (a licence name in a field, `GNU
+  General Public License v2.0 or later..`, is still read: a known gap); a
+  tag still reads it (it runs on into prose).
   A closing bracket after a grant passes and ends a run (`MIT or later.)` is
   `MIT+`, with no step and exact: a known gap; `MIT or later.).` is read).
   Two or more marks otherwise, an ellipsis and a lone dash (`MIT;;`, `MIT...`,
@@ -103,17 +108,21 @@ page](lists.md):
   around an operator or `WITH` as one space, unless another step rewrote
   the value: `MIT\u00a0\u00a0OR  GPL-2.0+`); an operand carries none. A
   run with such a character gives that one step; a run of U+0020 alone
-  gives one around an operator or `WITH` only, as before. White space at
-  an end, or in a refused value, gives none. A URL holds no white space,
-  so one with a no-break space is refused as one with a space is. U+001C to
-  U+001F are control characters, not white space. These rules hold for a
-  declared value in every channel of `detect()`: an SPDX tag, a manifest's
-  `license` field, `license_id`; the channel decides only where the value starts
-  and ends. A tag and a field still read U+001C to U+001F between two words as
-  white space, and a tag's value ends at a CR or LF only. `detect()` reads an
-  input, a file's text, whose lines are its layout: there a line break still
-  reads as a space, but not in a manifest's `license` field, which is one
-  declared value, refused as here;
+  gives one around an operator or `WITH` only, as before, and an operand
+  with `WITH` keeps its own (`MIT  WITH  Classpath-exception-2.0`). White
+  space at an end, or in a refused value, gives none. A URL holds no white
+  space, so one with a no-break space is refused as one with a space is.
+  U+001C to U+001F are control characters, not white space. These rules
+  hold for a declared value in `detect()` too, in an SPDX tag and a
+  manifest's `license` field; the channel decides only where the value
+  starts and ends. A tag and a field still read U+001C to U+001F between
+  two words as white space, and a tag's value ends at a CR or LF only.
+  `license_id` declares one licence, judged as `--id` is, not by these
+  rules: a line break or U+001C to U+001F before its `WITH` reads as white
+  space, and a zero-width character at its end is refused. `detect()`
+  reads an input, a file's text, whose lines are its layout: there a line
+  break still reads as a space, but not in a manifest's `license` field,
+  which is one declared value, refused as here;
 - a zero-width character at either end of the value is white space: U+200B
   zero width space, U+200C zero width non-joiner, U+200D zero width joiner,
   U+2060 word joiner, U+FEFF zero width no-break space (a byte order mark)
@@ -161,7 +170,7 @@ page](lists.md):
   of several words is refused; with the operators in upper case, the
   `reason` is `operand of several words: BSD 3-Clause` for a leaf that
   reads alone, else `operand not resolved: Foo Bar`. The result is written
-  in licenseid's canonical order: operators in upper case, a chain of one
+  in LicenseID's canonical order: operators in upper case, a chain of one
   operator flattened, operands sorted (IDs, then `LicenseRef-*`, then
   `WITH`, then bracketed groups), duplicates dropped, and brackets only where
   precedence needs them (`mit or "Apache2"` → `Apache-2.0 OR MIT`);
@@ -293,16 +302,17 @@ page](lists.md):
   `reason` naming it, for `OR` as for `AND`: dropping an alternative would
   hand over an expression the author did not write (`GPL-3.0-only OR
   Apache 2.0` would read as `GPL-3.0-only`, and a policy would deny a package
-  it should accept). The operands it did read stay in `operands` (see
+  it should accept). Where the operand refused is one word that names
+  nothing (`MIT OR Foo`), the operands it did read stay in `operands` (see
   [operands](resolve.md#operands-and-components));
   a mark used as an operator (`MIT | ISC`) is refused, with a `reason`;
 - `detect()` holds a tag or a `license` field to the same List: it names only
   IDs on the List or `LicenseRef-*`, so `MIT OR Apache 2.0` gives no answer
   there, as here, nor does a tag with a licence right after a mark
   (`MIT/Apache-2.0`, `MIT, ISC`; a `license` field reads the `/` of IDs, as
-  `resolve()` does, and a tag never does; prose such as `MIT, see LICENSE` keeps
-  `MIT`), and a bare "or later" after an ID is the grant (`MIT or later` is
-  `MIT+`); a tag whose grant an operator follows reads as here
+  `resolve()` does, and a tag never does; in a tag, prose such as `MIT, see
+  LICENSE` keeps `MIT`), and a bare "or later" after an ID is the grant
+  (`MIT or later` is `MIT+`); a tag whose grant an operator follows reads as here
   (`MIT (or later) AND Apache-2.0` is `Apache-2.0 AND MIT+`);
 - every result names its category and trust level, each step, the list
   it rests on with its version and where it was read (`database` or
@@ -314,12 +324,12 @@ page](lists.md):
 With no database given (`source="auto"`, the default), `resolve()` reads the
 database at the default path or the SPDX License List shipped in the wheel,
 whichever holds the newer List; a tie goes to the database unless a newer
-licenseid built it. With no database file it reads the shipped list; with a
+LicenseID built it. With no database file it reads the shipped list; with a
 database that is there but unusable, the shipped list after one warning,
 `database: <condition>: <detail>; using packaged data v<version>`. A database an
-older licenseid built is unusable, whatever List it holds (`database: build v7
+older LicenseID built is unusable, whatever List it holds (`database: build v7
 outdated: current v11; using packaged data v3.29.0`), as an empty one is, until
-`licenseid update` builds it again. So is one a newer licenseid built in a shape
+`licenseid update` builds it again. So is one a newer LicenseID built in a shape
 this version cannot read (`database: build v12 newer: current v11; using
 packaged data v3.29.0`). `source="database"` reads only the database (and raises
 for one that cannot answer, as `auto` would call it unusable) and
@@ -336,7 +346,7 @@ one tick.
 
 A warning is a `licenseid.LicenseIdWarning` given through Python's `warnings`
 (see [the Python API](python-api.md#warnings)), never a line written to standard
-error: the fallback above, a database built by a newer licenseid (`database:
+error: the fallback above, a database built by a newer LicenseID (`database:
 build v12 newer: current v11`) and an unusable shipped list
 (`spdx-bundle.json.gz: invalid: ...`). Each is given once per process, not once
 per value, unless the caller's warnings filter asks for every one
@@ -394,7 +404,7 @@ the form, and the crates that declare it are many (`winapi`,
 `filetime_creation`, `sourcefile`). The rule is narrow, as a `/` is also in
 names and paths.
 
-The whole value must be two or more pieces cut at `/`, with spaces and tabs
+The whole value must be two or more pieces cut at `/`, with white space
 around each piece dropped (`MIT / Apache-2.0`), and every piece one of:
 
 - a List licence ID spelt exactly as listed, with a `+` if the "+" rule takes

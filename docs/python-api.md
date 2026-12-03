@@ -1,4 +1,6 @@
 ---
+Created: 2026-11-03
+Last-Modified: 2026-12-03
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
 SPDX-License-Identifier: Apache-2.0
@@ -55,8 +57,9 @@ none, or two, raise `licenseid.InvalidInputError` (a `RuntimeError`); a
 binary raises `InvalidInputError` too (`input: not found: <path>`,
 `input: unreadable: <path>: <reason>`, `input: binary file: <path>`).
 `is_osi()`, `is_fsf()` and `is_spdx()` take the same inputs and no
-options; `is_osi()` and `is_fsf()` return `None` when an operand of the
-expression cannot be judged and the others do not decide it
+options, and return `None` when no result scores 0.85 or more; `is_osi()`
+and `is_fsf()` also when an operand of the expression cannot be judged and
+the others do not decide it
 (`MIT OR LicenseRef-x` is `True`, `MIT AND LicenseRef-x` is `None`).
 
 `detect()` applies no threshold and no top: it returns every candidate it
@@ -120,8 +123,9 @@ only where licence text is matched: `exclude`,
 `only_common` and `only_spdx` drop candidates, `hint` adds candidates (and
 those three drop them too; a hinted licence not among the texts of a file of
 several licences is dropped where a marker's floor is taken back), and
-`enable_popularity` lets popularity nudge the ranking of every candidate and
-break its ties. The CLI has no option for
+`enable_popularity` lets popularity nudge the ranking of every candidate
+whose text is scored and break its ties (not a short text's name or ID
+hit). The CLI has no option for
 `exclude`, `hint`, `only_common` or `only_spdx`.
 
 So these have no effect on a declaration, an input answered whole: an
@@ -171,14 +175,16 @@ the answer has a variant (`MIT`). `resolve()` takes no `variant`.
 A text under 30 words that is no declaration, but names a licence ("released
 under the terms of the MIT License"), is free text: `exclude` drops that
 name hit too. With no options, `detect()` and `resolve()` agree on a short
-value, and a name hit that `resolve()` read is never dropped. `exclude` and
-`hint` are `detect()` options that `resolve()` has not, so `detect()` may then
-answer differently from `resolve()` on purpose.
+value (not on the List name of a deprecated ID, which `detect()` does not
+read as that ID), and a name hit that `resolve()` read is never dropped.
+`exclude` and `hint` are `detect()` options that `resolve()` has not, so
+`detect()` may then answer differently from `resolve()` on purpose.
 
 After an `exclude`, short prose answers no name that scores under the name
 excluded: a near name is not the name the input holds. `exclude=["GPL-2.0-only"]`
 on "licensed under the GNU General Public License v2.0 only" answers no name
-(not `GPL-1.0-only`), and from 10 words on the word search reads the rest. A
+(not `GPL-1.0-only`), and from 10 words on (`v2.0` counts as two) the word
+search reads the rest. A
 text under 10 words with nothing left answers `[]` and warns `too few words
 for text`. A short text never uses `hint`: the lookup of names and IDs
 adds no candidates.
@@ -280,14 +286,15 @@ answer: its `resolver` and `components`, each with `name`, `version`, `url` and
 `purl`), `Detection` and `Method`, and the types of the options of `detect()`:
 `DetectOptions` and `Variant` (the values of `variant`).
 `licenseid.LicenseDatabase(path)` is an opaque handle, to open once and pass
-to `resolve(db=...)` or `LicenseDetector`. It refuses a file licenseid did not
+to `resolve(db=...)` or `LicenseDetector`. It refuses a file LicenseID did not
 build (`DatabaseNotReadyError`, condition `invalid`), whatever `create` is. A
 missing file is made by the first write (`update`), not by opening or
 reading it: `resolve(value, handle)` on a missing file raises `not found`.
 
 `detect()` and `resolve()` both say `exact`, and the two can differ:
 `detect()`'s `exact` is per result, true when that answer was found exactly
-(declared, a name in full, or the whole text); `resolve()`'s `exact` is a
+(declared, unless a rewrite rule read it as for `Apache2`; a name in full;
+or the whole text); `resolve()`'s `exact` is a
 category, the value written as the ID itself, with no step at all
 ([the `EXACT` column](resolve.md#steps-and-categories) links the two).
 `license_id` reads its one ID as `resolve()` does (`CC0` is `CC0-1.0`).
@@ -301,9 +308,9 @@ refuses, and for a tag or a manifest field.
 `licenseid.InvalidInputError` and `licenseid.DatabaseNotReadyError`. The
 `LicenseDetector` constructor raises `DatabaseNotReadyError` when the
 database is missing, empty, invalid (another program's file), unreadable,
-or built by an older licenseid, for example before the first `licenseid
+or built by an older LicenseID, for example before the first `licenseid
 update` or after an upgrade; its `condition` (`not found`, `empty`,
-`invalid`, `unreadable`, `build v7 outdated`) and `detail` say which, apart
+`invalid`, `unreadable`, `build v10 outdated`) and `detail` say which, apart
 from the message, and are `None` when nothing was said. A `file_path` or
 `db_path` takes a `str` or an `os.PathLike[str]`; any other type raises
 `TypeError`.
@@ -313,7 +320,7 @@ error is its `__cause__`. A licence row whose normalised ID or name is not
 text, found when a lookup first reads the names, raises it with condition
 `empty`. A lookup creates nothing and writes nothing: it
 reads only a database of this version's build, so a program that upgrades
-licenseid runs `licenseid update` (or
+LicenseID runs `licenseid update` (or
 `LicenseDatabase(path).update_from_remote()`) once before its first lookup.
 
 `licenseid.get_default_db_path()` returns the path used when none is given
@@ -322,14 +329,16 @@ licenseid runs `licenseid update` (or
 Each result is a `licenseid.Detection` with the same keys, `expression`,
 `method` (a `licenseid.Method`), `exact`, `score`, `similarity`, `coverage`,
 `is_spdx`, `is_osi_approved`, `is_fsf_libre`, `lists`, `variant_stated`,
-`same_text` and `texts`, as in the CLI's JSON ([output.md](output.md#json));
+`same_text` and `texts`, as in the CLI's JSON ([output.md](output.md#json)),
+which adds `reason`;
 `similarity` and `coverage` are `None` where nothing was measured. `coverage`
 is from 0 to 1, capped as `score` is: an input longer than the licence's text
 reads 1, and `texts` and `exact` say what else it holds. `same_text`
 is a list of the other List IDs whose text is identical to a text answer's
 (`MPL-2.0` for `MPL-2.0-no-copyleft-exception`), sorted, and `None` when there
 is none, for any other `method`, and for a compound. `texts` is a list of the
-List IDs whose whole licence text the input holds, sorted (`None` when none was
+List IDs whose whole licence text the input holds, in the order the input
+gives them (`None` when none was
 found, the top result is not a text match, the input has under 40 words and no
 exact answer, or is too large to search; `is_*()` does not search); see
 [output.md](output.md#default-and-verbose-text). `lists` names the list the
@@ -400,7 +409,7 @@ Every other method and attribute of `LicenseDatabase` serves `detect()` and
 
 ## Warnings
 
-licenseid warns through Python's `warnings` module, never by writing to
+LicenseID warns through Python's `warnings` module, never by writing to
 standard error: a guess said aloud (`input: variant not stated: GPL-2.0;
 using GPL-2.0-only`), a database of a newer build, Latin-1 input, a
 fallback to the shipped list or a cached file. Each is a
@@ -431,7 +440,7 @@ that reads that database gives the warning, also a call that opens nothing
 because the database was kept; so a call with no warning had none to give.
 Under any other filter a warning is given once, by the first call that is
 not told to ignore it (a filter that turns it into an error raises at each
-call). A warning about one input (`variant not stated`,
+call until then). A warning about one input (`variant not stated`,
 Latin-1) comes with each call. The shipped list's own
 `spdx-bundle.json.gz: invalid` follows the same rule: the list is kept, so
 under `always` each call that reads it gives the warning.

@@ -1,4 +1,6 @@
 ---
+Created: 2026-10-29
+Last-Modified: 2026-12-03
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
 SPDX-License-Identifier: Apache-2.0
@@ -13,7 +15,8 @@ are read. The [Python API](python-api.md) shows how to call it. A value that
 is not a `str` (`None`, bytes, a number) raises `TypeError` before any list is
 read, as does a `db` that is neither a `LicenseDatabase` nor
 the path of one (a `str` or `os.PathLike`); a blank path raises
-`InvalidInputError` (`database: missing: db`). A path is opened read-only, and
+`InvalidInputError` (`database: missing: db; pass a path or drop db`). A path
+is opened read-only, and
 every database is checked ready before it is read: a missing file raises
 `DatabaseNotReadyError` (`not found`) and is never created.
 
@@ -79,7 +82,7 @@ those of one run):
 | `steps`, `expansions` | each change made, and each qualifier added or declined (below) | `{"kind": "separator", ...}` |
 | `candidates` | the IDs a bare deprecated ID may mean, sorted | `["GPL-3.0-only", "GPL-3.0-or-later"]` for `GPL-3.0` |
 | `operands` | each licence the value names ([operands](#operands-and-components)) | `{"text": "Apache2", ...}` |
-| `resolver` | licenseid: `name`, `version`, `url` of its release, `purl` | `"pkg:pypi/licenseid@0.10.1"` |
+| `resolver` | LicenseID: `name`, `version`, `url` of its release, `purl` | `"pkg:pypi/licenseid@0.10.1"` |
 | `components` | the other tools that took part, with the keys of `resolver` | the parser `py-spdx-license` |
 | `lists` | each list the answer rests on: `id`, `name`, `version`, `source` (`database` or `packaged`), `url` of its release, `license` of its data, `provides` (what it gives: `ids`, `names`, `texts`, `deprecation`), `id_authority` (whether it defines IDs) | `"source": "database"` |
 | `reason` | why there is no answer ([reasons](#reasons-for-a-refusal)), or `null` | `null` |
@@ -99,16 +102,16 @@ detail in its place):
 | `license_url` | `list page`, `id in path`, `expression in path`, `see also`, `alias` | `spdx:MIT`, `https://licenses.nuget.org/MIT`, `https://licenses.nuget.org/(MIT)%20OR%20ISC`, `https://www.apache.org/licenses/LICENSE-2.0`, `https://opensource.org/license/mit-license` |
 | `drop` | the code points of the marks | `Apache 2.0?`: `U+003F` |
 
-A white space character that is no U+0020 inside the value (a tab, a
-no-break space) is read as a space by every reader: an answer carries one
-`whitespace` step for it, `detail` `null`, from the value as written to
+A white space character that is no U+0020 and no line break inside the value
+(a tab, a no-break space) is read as a space by every reader: an answer
+carries one `whitespace` step for it (its operands none), `detail` `null`,
+from the value as written to
 the same with a space in each place (a run around an operator or `WITH` as one
 space, unless another step rewrote the value), after the steps that trim the
 value and take off quote marks and brackets around it (`"MIT\u00a0License"`:
 `unquote`, `whitespace`, `listed_name`). It is no rewrite rule: it lowers
 neither `trust` nor `exact`. It counts as `lexical`, so a value of listed IDs
-written so is `lexical`, not `exact`, as before this step was general
-(`0BSD\u00a0OR\u00a0CC0-1.0`).
+written so is `lexical`, not `exact` (`0BSD\u00a0OR\u00a0CC0-1.0`).
 
 `detect()` gives each of its results `lists` in this same shape, built the
 same way: the SPDX License List of the database it read, `source`
@@ -176,14 +179,14 @@ a space is no operand; a part of a value
 [joined by `;`](resolve-values.md#licences-joined-by-a-semicolon) is the
 exception). A refused compound keeps them: `GPL-2.0-only OR Commercial` has no
 `expression`, and `operands` holds `GPL-2.0-only` (`exact`) and `Commercial`
-(`unresolved`), so a consumer can apply its own rule; licenseid gives no partial
+(`unresolved`), so a consumer can apply its own rule; LicenseID gives no partial
 answer. A compound adds the steps of the whole after those of its operands, in
 this order: `operator_case`, `whitespace`, `brackets`, `reorder` and `dedupe`,
 each with the expression before and after. `components` names a tool besides
-licenseid only when it took part in the reading: the parser, `py-spdx-license`,
+LicenseID only when it took part in the reading: the parser, `py-spdx-license`,
 when it parsed the value or a part of it (a value with `AND` or `OR`, read or
 refused: `MIT AND`); none for `MIT`, `Apache-2.0 WITH LLVM-exception`, `MIT;
-Apache-2.0` or `Apache 2.0 OR MIT` (refused first). Every step is licenseid's
+Apache-2.0` or `Apache 2.0 OR MIT` (refused first). Every step is LicenseID's
 own. A compound's top-level `candidates` is empty: the candidates of a bare
 deprecated ID inside it are its operand's, in `operands[*].candidates` (`GPL-2.0
 OR MIT`: `GPL-2.0-only` and `GPL-2.0-or-later` on its first operand). For
@@ -231,7 +234,7 @@ in a step as anywhere: a `list` or `detail` with nothing to say is `null`,
 never `""`. A step that rests on a list names it in `list`: the SPDX
 License List, or, for `trove_name` and `trove_path`,
 `pypi-trove-classifiers` (a second entry of `lists`, naming the classifier
-vocabulary of licenseid's table: `provides` `["names"]`, `id_authority`
+vocabulary of LicenseID's table: `provides` `["names"]`, `id_authority`
 false, `version` the classifier list read (`2026.9.21.13`), `source` always
 `packaged`, even beside a `database` SPDX entry:
 find the SPDX list by its `id`, not by position). The
@@ -241,7 +244,7 @@ weakest of its operands, in this order (strongest first):
 | Category | Trust | `EXACT` | The value |
 | --- | --- | --- | --- |
 | `exact` | `identity` | yes | is a listed ID as written |
-| `lexical` | `identity` | yes | differs in case, spacing, brackets, quotes, order, a classifier prefix, an agreeing parenthesis or a zero-width character at an end |
+| `lexical` | `identity` | yes | differs in case, spacing, brackets, quotes, order, a repeat, a classifier prefix, an agreeing parenthesis or a zero-width character at an end |
 | `listed_name` | `list_data` | yes | is the List's name of a licence |
 | `deprecated_equal_successor` | `list_data` | yes | is a renamed deprecated ID |
 | `plus_to_or_later` | `list_data` | yes | is `X+`, read as `X-or-later` |
@@ -273,7 +276,7 @@ is. What each level says:
 | `identity` | the expression is the value's own IDs; only their form changed | the expression |
 | `list_data` | the List's data read it: a name, a successor, `X+`, or a deprecated ID kept | the expression |
 | `author_words` | the value states the `-only` or `-or-later` form in words | the expression |
-| `resolver_rule` | a rule of licenseid read the value; `steps` name the rule | the expression, with a note of the steps |
+| `resolver_rule` | a rule of LicenseID read the value; `steps` name the rule | the expression, with a note of the steps |
 | `none` | no reading: no expression, or a bare ID the List split, kept (`GPL-3.0`, `assumed_only`) with its form unstated | with an expression (`assumed_only`), the ID as written, with a note that its form is unstated; without one, nothing |
 
 The List name of a deprecated ID is read as that ID is: a `listed_name`
@@ -309,7 +312,8 @@ it to `GPL-2.0-only`, not exact, with a warning.
 `detect()` asks `resolve()` first for the whole input (an argument, `--text`,
 standard input, a file, `detect(text=...)`): when it names an expression,
 that is `detect()`'s answer, in the same order (method `name` when a step
-read a name, else `id`; exact as [the `EXACT` column](#steps-and-categories)
+read a name or a URL, else `id`; exact as [the `EXACT`
+column](#steps-and-categories)
 says). A bare deprecated ID stays as written, as here; only `variant="only"`
 or `"or-later"` narrows it, a choice that is not exact, in the detector's
 order, as for a tag (`MirOS OR MIT OR GPL-2.0` is `GPL-2.0-only OR MIT OR
@@ -347,7 +351,9 @@ quoted INI value, a title, a name) is read by `resolve()`. Both read a
 licence URL with the reader of `resolve()`, in any word of the value
 (`SPDX-License-Identifier: https://spdx.org/licenses/MIT` is `MIT`), and a
 tag's grant followed by an operator as `resolve()` does
-([what `resolve()` reads](resolve-values.md#what-resolve-reads)).
+([what `resolve()` reads](resolve-values.md#what-resolve-reads)). Both follow
+its rules for characters: a tag reads `MIT\u00a0License` as `MIT`, and a
+`license` field with a line break inside gives no answer.
 
 ## Reasons for a refusal
 
@@ -357,9 +363,10 @@ Once no reader has a reason of its own, it is `empty` (nothing once trimmed and
 unquoted: `""`, `' '`, `"".`), `too long: <N> characters` (over 2,000), `special
 value: NONE` or `special value: NOASSERTION` (as the SPDX specification writes
 them; `none` is not one), `exception not found: <exception>` (the licence before
-`WITH` reads, the words after it are no listed exception; with an `AND` or `OR`
-in capitals after them, or a listed exception and more words, it is `not found:
-<value>`), else `not found: <value>`. A qualifier the grammar refuses says
+`WITH` reads, the words after it are no listed exception; a listed exception
+and more words is `not found: <value>`, and an `AND` or `OR` in capitals after
+them makes a compound: `MIT WITH Foo OR ISC` is `operand not resolved: MIT WITH
+Foo`), else `not found: <value>`. A qualifier the grammar refuses says
 which: `qualifier stated twice: GPL-2.0-only+` (also `MIT++`), `qualifier on a
 reference: LicenseRef-x+` (also `LicenseRef-x or later`, and `LicenseRef-a+-`: a
 malformed core has its own reason), `plus after a space: GPL-2.0 +`, `plus after
@@ -372,14 +379,14 @@ start, two or more at the end, or a lone dash, or a dash or underscore joined to
 the end of an ID (`MIT-`, `GPL-2.0 or later-`; two or more before a grant,
 `GPL-2.0-- or later`), a `+`, an exception or a prose form: `MIT+-`,
 `MIT+-?`, `MIT License--`, `MIT License_`; several are space separated, in the
-order they stand, `U+002D U+003F`), `word dropped: rem 1` (a comment or list
+order they stand, `U+002D U+003F`), `word dropped: rem` (a comment or list
 marker that the reading would drop, in lower case), `lone surrogate`, `control
 or format character: U+200B` (U+001C to U+001F too: they are not white space;
 refused inside the value, as a first bidi control, as a NUL and alone, but left
 off at an end ([what `resolve()` reads](resolve-values.md#what-resolve-reads));
 `input` shows a lone surrogate as U+FFFD), `line break: U+000A` (a line break
-inside the value, the first one named: a declared value is one line); for a
-compound,
+inside the value, the first one named: a declared value is one line; the
+title a licence's text writes over several lines is read); for a compound,
 `operand not resolved: <operand>` (or that operand's own reason), `operand of
 several words: <leaf>` (a leaf that reads alone, as `BSD 3-Clause` does), `not
 an SPDX operator: /` (also `|`, `&` and `,` between IDs, a `/` between pieces

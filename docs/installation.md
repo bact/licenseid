@@ -1,4 +1,6 @@
 ---
+Created: 2026-11-09
+Last-Modified: 2026-12-03
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
 SPDX-License-Identifier: Apache-2.0
@@ -21,18 +23,18 @@ uv tool install licenseid
 ```
 
 Then build the licence database with `licenseid update`, and build it again
-after each upgrade of licenseid: a lookup reads only a database its own
+after each upgrade of LicenseID: a lookup reads only a database its own
 version built, and refuses an older one with `database: build vN outdated`
 (exit 2) until then. See [the command line reference](cli.md).
 
 ## Two versions on one machine
 
-Every install of licenseid for one user (a `pipx` tool, a project's virtual
+Every install of LicenseID for one user (a `pipx` tool, a project's virtual
 environment, a tool that depends on it) reads the same default database.
 The version that ran `licenseid update` last decides its shape:
 
-- a newer licenseid rebuilds an older database with `licenseid update`;
-- an older licenseid refuses a database a newer one built in a shape it
+- a newer LicenseID rebuilds an older database with `licenseid update`;
+- an older LicenseID refuses a database a newer one built in a shape it
   cannot read, as `database: build vN newer` (exit 2), or may call it
   `database: invalid`. Where it says `invalid`, its own `licenseid
   update`, `licenseid update --force` and `licenseid clear-cache` refuse

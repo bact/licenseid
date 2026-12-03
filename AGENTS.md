@@ -687,8 +687,10 @@ SPDX-FileType: SOURCE                # or DOCUMENTATION
 SPDX-License-Identifier: Apache-2.0
 ```
 
-A `working-docs/` file carries these tags in its YAML front matter, with
-`Created` and `Last-Modified` (`YYYY-MM-DD`) in the same block above them.
+A `working-docs/` or `docs/` file carries these tags in its YAML front
+matter, with `Created` and `Last-Modified` (`YYYY-MM-DD`) in the same block
+above them; a change to the file sets `Last-Modified`
+(`docs/`: `test_docs_status`; `docs/lists.md`: in its generator).
 
 ## Testing
 

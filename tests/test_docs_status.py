@@ -22,8 +22,8 @@ import licenseid
 #: The pages that describe one release, as their intro says; a line number
 #: or a release named on them is that release's.
 PINNED = {
-    "docs/expression-canonicalisation.md": "It describes release 0.9.0.",
-    "docs/resolve-flow.md": "It describes release 0.9.0.",
+    "docs/expression-canonicalisation.md": "It describes release 0.10.1.",
+    "docs/resolve-flow.md": "It describes release 0.10.1.",
 }
 #: A sentence true only for a time, and the version of licenseid it was last
 #: read for: ``(page, words of its line): version``. A bump of the version
@@ -172,3 +172,19 @@ def test_the_version_reader_finds_the_versions_of_resolve_md() -> None:
     """Guard: resolve.md writes the version four times (the resolver's
     ``version``, ``url`` and ``purl`` in its JSON, the ``purl`` in its table)."""
     assert len(_own_versions(DOCS / "resolve.md")) == 4
+
+
+_DATES = re.compile(
+    r"\A---\n(?:#[^\n]*\n)*Created: (\d{4}-\d\d-\d\d)\n"
+    r"Last-Modified: (\d{4}-\d\d-\d\d)\nSPDX-"
+)
+
+
+@pytest.mark.parametrize("page", sorted(DOCS.glob("*.md")), ids=name_of)
+def test_a_docs_page_says_when_it_was_made_and_last_changed(page: Path) -> None:
+    """``Created`` and ``Last-Modified`` head the front matter, above the
+    SPDX tags, as in ``working-docs/``; a change to a page sets the second
+    (``docs/lists.md``: in ``tools/lists_page/render.py``)."""
+    dates = _DATES.match(text_of(page))
+    assert dates, f"{name_of(page)}: no Created and Last-Modified (YYYY-MM-DD)"
+    assert dates[1] <= dates[2], f"{name_of(page)}: changed before it was made"
