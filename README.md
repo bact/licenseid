@@ -18,6 +18,28 @@ generator.*
 [spdx-license-id]: https://spdx.org/licenses/
 [Pitloom]: https://github.com/bact/pitloom/
 
+## What it does
+
+Licence information in many forms goes in; a canonical SPDX licence
+expression comes out:
+
+| Input                                         | Output                  |
+| --------------------------------------------- | ----------------------- |
+| `MIT`                                         | `MIT`                   |
+| `GPL-2.0+` (deprecated ID)                    | `GPL-2.0-or-later`      |
+| `Apache2` (loose ID)                          | `Apache-2.0`            |
+| `GPLv2 or later`                              | `GPL-2.0-or-later`      |
+| `New BSD` (alias)                             | `BSD-3-Clause`          |
+| `CC0 1.0 Universal` (licence title)           | `CC0-1.0`               |
+| `(MIT OR MIT) and Apache-2.0` (expression)    | `Apache-2.0 AND MIT`    |
+| `MIT/Apache-2.0` (slash as OR, as in Cargo)   | `Apache-2.0 OR MIT`     |
+| `https://opensource.org/licenses/MIT` (URL)   | `MIT`                   |
+| `License :: OSI Approved :: MIT License`      | `MIT`                   |
+| `LICENSE` (path to the Apache-2.0 text file)  | `Apache-2.0`            |
+| `MIT OR Apache 2.0` (multi-word operand)      | no answer, exit code 1  |
+
+The last row is on purpose: LicenseID prefers no answer to a doubtful guess.
+
 ## Features
 
 - Finds the licence in a file, a licence text or a source file's
