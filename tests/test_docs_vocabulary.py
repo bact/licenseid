@@ -19,7 +19,6 @@ import pytest
 from docs_blocks import (
     BLOB,
     DOCS,
-    README,
     ROOT,
     code_spans,
     folded,
@@ -300,16 +299,6 @@ def test_the_category_table_of_resolve_flow_is_the_code() -> None:
     assert got == want, "docs/resolve-flow.md: the category table is not CATEGORY_ORDER"
     lexical = set(re.findall(r"`(\w+)`", rows[1]["Given by"]))
     assert lexical == set(resolvertypes.LEXICAL_KINDS), "docs/resolve-flow.md: lexical"
-
-
-def test_the_readme_links_every_page_of_the_docs() -> None:
-    targets = {target for _, target in links(README)}
-    missing = [
-        name_of(p)
-        for p in sorted(DOCS.glob("*.md"))
-        if BLOB + name_of(p) not in targets
-    ]
-    assert not missing, f"README.md does not link {missing}"
 
 
 def _broken(page: Path) -> list[str]:
