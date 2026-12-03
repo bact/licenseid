@@ -107,28 +107,7 @@ declares, as an SBOM tool does.
 
 ## Documentation
 
-Read it as a [website][doc-site] ([home page source][doc-index]), or page by page:
-
-- [Installation][doc-installation]: install, and the non-UTF-8 locale note.
-- [Command line][doc-cli]: every command, option, input kind, exit code and
-  the `is-*` predicates.
-- [Output formats][doc-output]: the text record, JSON Lines, fields,
-  escaping, reading the output with `awk` and `jq`, and error lines.
-- [Python API][doc-python-api]: `detect()`, `LicenseDetector`, the
-  predicates, results, errors and warnings.
-- [Declared values][doc-resolve]: what `resolve()` returns, its
-  categories, trust and reasons for a refusal.
-- [Values `resolve()` reads][doc-resolve-values]: IDs, names, URLs, `;`, `/`,
-  quote marks and which List is read.
-- [Resolve flow][doc-resolve-flow]: the readers `resolve()` applies to a
-  value, in order.
-- [Canonical form][doc-canonical]: how an expression is put in canonical
-  form, rule by rule.
-- [Lists][doc-lists]: the lists `resolve()` reads (BSD names, titles,
-  classifier names, licence URLs) and its named rules, with their sources.
-- [How it works][doc-how-it-works]: ID normalisation, expressions and how
-  a text is matched.
-- [Development][doc-development]: running the tests.
+See <https://bact.github.io/licenseid/>.
 
 [doc-site]: https://bact.github.io/licenseid/
 [doc-index]: https://github.com/bact/licenseid/blob/main/docs/index.md
