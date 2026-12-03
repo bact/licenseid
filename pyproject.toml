@@ -72,6 +72,7 @@ lint = [
     "flake8-cognitive-complexity>=0.1.0",
     "pylint>=4.0.8",
     "ruff>=0.16.8",
+    "vulture>=2.16",
 ]
 test = [
     "coverage>=7.15.4",
@@ -238,8 +239,14 @@ markers = [
 # pytest.warns, or a filterwarnings mark): one it does not is an error.
 filterwarnings = ["error::licenseid.LicenseIdWarning"]
 
+[tool.vulture]
+# Dead code in src/; names used where vulture cannot see are listed, with
+# their reason, in the whitelist.
+min_confidence = 60
+paths = ["src/licenseid", "vulture_whitelist.py"]
+
 [tool.ruff]
-extend-exclude = ["tests/fixtures/"]
+extend-exclude = ["tests/fixtures/", "vulture_whitelist.py"]
 line-length = 88
 target-version = "py310"
 
