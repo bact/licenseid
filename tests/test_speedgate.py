@@ -17,7 +17,12 @@ from benchmarks.speedgate import corpusdir, gates, sets_core, sets_synth
 from benchmarks.speedgate.damage import REFERENCE
 from benchmarks.speedgate.item68 import item68_keys
 from benchmarks.speedgate.model import base_id, digest
-from benchmarks.speedgate.moved import fixture_counts, label_counts, moved_answers
+from benchmarks.speedgate.moved import (
+    Moved,
+    fixture_counts,
+    label_counts,
+    moved_answers,
+)
 from benchmarks.speedgate.report import compare_folders
 from benchmarks.speedgate.results import kind_of, kind_times
 
@@ -455,6 +460,49 @@ def test_damage_is_judged_against_the_intact_build_or_its_reference() -> None:
     kinds["codes changed"] = {"applicable": True, "cases": changed}
     gate = gates.damage({"damage": {"kinds": kinds}})
     assert gate.status == gates.FAIL and "codes changed" in gate.detail
+
+
+@pytest.mark.parametrize(
+    ("rows", "passed"),
+    [
+        ([row("ISC", 0.9633, False)], True),
+        ([row("ISC", 0.85, False)], True),
+        ([row("ISC", 0.84, False)], False),  # no answer any more
+        ([row("ISC", 0.9978, False)], False),  # higher: not this cause
+        ([row("MIT", 0.9633, False)], False),
+        ([row("ISC", 0.9633, True)], False),
+        ([row("ISC", 0.9633, False), row("MIT", 0.5)], False),
+        ([], False),
+    ],
+    ids=["lower", "bar", "under", "higher", "other", "exact", "more", "none"],
+)
+def test_a_damaged_copy_may_only_score_lower(rows: list[Any], passed: bool) -> None:
+    """A corpus built in memory has no variable parts: the floor of a first
+    text is lower there (ISC 0.9977, 0.9633), which is no damage found."""
+    intact = {"damage:ISC": {**case(1, "ISC"), "rows": [row("ISC", 0.9977, False)]}}
+    damaged = {"damage:ISC": {**case(1, "ISC"), "rows": rows}}
+    kinds = {
+        "none": {"applicable": True, "cases": intact},
+        "codes changed": {"applicable": True, "cases": damaged},
+    }
+    gate = gates.damage({"damage": {"kinds": kinds}})
+    assert (gate.status == gates.PASS) is passed
+    assert ("; 1 only score lower" in gate.detail) is passed
+
+
+def test_an_exact_answer_may_not_score_lower() -> None:
+    intact = {"damage:MIT": case(1, "MIT")}
+    damaged = {"damage:MIT": case(1, "MIT", 0.99)}
+    kinds = {
+        "none": {"applicable": True, "cases": intact},
+        "codes changed": {"applicable": True, "cases": damaged},
+    }
+    assert gates.damage({"damage": {"kinds": kinds}}).status == gates.FAIL
+
+
+def test_only_the_rows_may_score_lower() -> None:
+    lower = Moved("codes changed", "damage:ISC", "texts", ["ISC"], [])
+    assert not gates.scored_lower(lower)
 
 
 NOT_READY = "exit 1: licenseid.errors.DatabaseNotReadyError: database: empty: x"

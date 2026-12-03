@@ -299,18 +299,36 @@ def refused(result: dict[str, Any]) -> bool:
     )
 
 
-def _damage_differs(name: str, result: dict[str, Any], kinds: Sets) -> bool:
+def scored_lower(moved: Moved) -> bool:
+    """Whether *moved* is a lower score and nothing else: the same rows in
+    the same order, a lower score only on a row that is not exact, the top
+    still an answer (``ANSWER_BAR``). A corpus built in memory has no
+    variable parts to leave out (the rows do not hold them), so a text that
+    writes its own words there fits it less: the first text's floor is
+    lower, the answer the same. Accepted on 2026-12-02 (roadmap item 82)."""
+    base, cand = moved.base, moved.cand
+    if moved.field != "rows" or not base or len(base) != len(cand):
+        return False
+    return cand[0][1] >= ANSWER_BAR and all(
+        (ours[0], ours[2:]) == (theirs[0], theirs[2:])
+        and (ours[1] == theirs[1] or (ours[1] < theirs[1] and theirs[3] is False))
+        for theirs, ours in zip(base, cand)
+    )
+
+
+def _damage_differs(name: str, result: dict[str, Any], kinds: Sets) -> bool | None:
     """Whether the damaged copy *name* answers otherwise than its reference
     (the intact build, unless it has one of its own), or is not refused
-    where it must be."""
+    where it must be; None where it only scores lower
+    (:func:`scored_lower`), which is no difference."""
     if name in NOT_READY:
         return not refused(result)
     reference = kinds.get(name + REFERENCE, kinds["none"])
     expected = kinds.get(name + REFERENCE, {"cases": cases_of(kinds["none"])})
-    return bool(
-        moved_answers(name, cases_of(expected), cases_of(result))
-        or grams_differ(result, reference)
-    )
+    moved = moved_answers(name, cases_of(expected), cases_of(result))
+    if not all(map(scored_lower, moved)) or grams_differ(result, reference):
+        return True
+    return None if moved else False
 
 
 def damage(cand: Sets) -> Gate:
@@ -319,13 +337,18 @@ def damage(cand: Sets) -> Gate:
     kinds = (cand.get("damage") or {}).get("kinds")
     if not kinds or "none" not in kinds:
         return Gate("Damage", NA, "damage set missing")
-    bad, skipped = [], []
+    bad, skipped, lower = [], [], 0
     for name, result in kinds.items():
         if not result.get("applicable", True):
             skipped.append(name)
-        elif not name.endswith(REFERENCE) and _damage_differs(name, result, kinds):
-            bad.append(name)
-    note = f"; {len(skipped)} not applicable ({', '.join(skipped)})" if skipped else ""
+        elif not name.endswith(REFERENCE):
+            differs = _damage_differs(name, result, kinds)
+            lower += differs is None
+            if differs:
+                bad.append(name)
+    note = f"; {lower} only score lower (no variable parts)" if lower else ""
+    if skipped:
+        note += f"; {len(skipped)} not applicable ({', '.join(skipped)})"
     return _gate(
         "Damage",
         not bad,

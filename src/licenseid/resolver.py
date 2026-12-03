@@ -504,7 +504,7 @@ def line_break(db: ListLookup, text: str) -> str | None:
     maintainer on 2026-12-02; Pitloom's finding 2). Other white space (a tab,
     a no-break space) reads as a space. The one value of several lines is
     the title a licence's text gives itself, which the text writes on two
-    (``GNU GENERAL PUBLIC LICENSE`` and ``Version 3, 29 June 2007``): lines
+    or more (``GNU GENERAL PUBLIC LICENSE`` and ``Version 3, 29 June 2007``): lines
     of a text, not a folded expression."""
     broken = next((char for char in text if char in LINE_BREAKS), None)
     if broken is None or read_title(db, text, Found()):

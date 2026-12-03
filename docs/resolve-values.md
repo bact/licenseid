@@ -92,26 +92,28 @@ page](lists.md):
   (`MIT\nOR ISC`, `GPL-2.0\nor later`), with no steps and no operands. Unfold
   a folded value before the call (replace the break with a space). Line
   breaks at the ends are left off as any white space is, and the title of a
-  licence text on its two lines (`GNU GENERAL PUBLIC LICENSE`, then
-  `Version 3, 29 June 2007`) is read, as lines of a text: no step. Every
+  licence text written over several lines (`GNU GENERAL PUBLIC LICENSE`,
+  then `Version 3, 29 June 2007`) is read, as lines of a text: no step. Every
   other white space character inside the value is read as a space by every
   reader (`Apache License,\u00a0Version 2.0` is `Apache-2.0`, as `Apache
   License, Version 2.0` is; `MIT\tLicense` is `MIT`), and an answer
   carries one `whitespace` step for it, after the steps that trim the value
   and take off quote marks and brackets around it and before the reading's,
-  from the value as written to the same with a space in each place; an
-  operand carries none. A run with such a character gives that one step; a
-  run of U+0020 alone gives one around an operator or `WITH` only, as
-  before. White space at an end, or in a refused value, gives none. A URL
-  holds no white space, so one with a no-break space is refused as one with
-  a space is. U+001C to U+001F are control characters, not white space.
-  These rules hold for a declared value in every channel of `detect()`: an
-  SPDX tag, a manifest's `license` field, `license_id`; the channel decides
-  only where the value starts and ends. A tag and a field still read
-  U+001C to U+001F between two words as white space, and a tag's value ends
-  at a CR or LF only. `detect()` reads an input, a file's text, whose lines
-  are its layout: there a line break still reads as a space, but not in a
-  manifest's `license` field, which is one declared value, refused as here;
+  from the value as written to the same with a space in each place (a run
+  around an operator or `WITH` as one space, unless another step rewrote
+  the value: `MIT\u00a0\u00a0OR  GPL-2.0+`); an operand carries none. A
+  run with such a character gives that one step; a run of U+0020 alone
+  gives one around an operator or `WITH` only, as before. White space at
+  an end, or in a refused value, gives none. A URL holds no white space,
+  so one with a no-break space is refused as one with a space is. U+001C to
+  U+001F are control characters, not white space. These rules hold for a
+  declared value in every channel of `detect()`: an SPDX tag, a manifest's
+  `license` field, `license_id`; the channel decides only where the value starts
+  and ends. A tag and a field still read U+001C to U+001F between two words as
+  white space, and a tag's value ends at a CR or LF only. `detect()` reads an
+  input, a file's text, whose lines are its layout: there a line break still
+  reads as a space, but not in a manifest's `license` field, which is one
+  declared value, refused as here;
 - a zero-width character at either end of the value is white space: U+200B
   zero width space, U+200C zero width non-joiner, U+200D zero width joiner,
   U+2060 word joiner, U+FEFF zero width no-break space (a byte order mark)
@@ -188,7 +190,7 @@ page](lists.md):
   from a table (category `text_title`, a `text_title` step): `CC0 1.0
   Universal` is `CC0-1.0`, `Mulan PSL v2` is `MulanPSL-2.0`, and the title
   line `GNU GENERAL PUBLIC LICENSE Version 3, 29 June 2007` is the bare
-  `GPL-3.0`, `assumed_only`, on one line or on two as the text writes it,
+  `GPL-3.0`, `assumed_only`, on one line or several as the text writes it,
   and `CC0` is `CC0-1.0`, the only CC0. Case does not matter, in ASCII
   only, and a run of white space reads as one space;
 - another name a BSD licence is known by is read as that licence, from a

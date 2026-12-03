@@ -93,8 +93,8 @@ Expressions are parsed with [`py-spdx-license`][py-spdx-license].
   a line break inside it (`"MIT\nOR ISC"`, a `setup.cfg` value continued on
   the next line) names no licence, whatever its length, and a manifest with
   such a field gives no field answer at all; breaks at its ends are left off
-  and a licence text's title on two lines is read. A licence text in the
-  field is still matched as text.
+  and a licence text's title over several lines is read. A licence text in
+  the field is still matched as text.
 - In other text, a `License:` line is read too: each distinct value once,
   the first 256 of them, and the first 48 licences that resolve.
 
@@ -131,7 +131,10 @@ Steps 4 to 6 are the matching engine. It reads no licence text until that
 text is a candidate, and it has no full-text index: the index of word runs,
 one code per word of each text, the texts themselves and a fingerprint of
 each are plain tables of the database. A lookup never writes to them; an
-index that does not fit its texts is built again in memory.
+index that does not fit its texts is built again in memory. An index built
+so lacks the parts of a text that a licence lets vary (the holder's name),
+so a text that fills them in may score a little lower, or get no answer;
+`licenseid update` stores the index anew.
 
 ### A whole value first
 

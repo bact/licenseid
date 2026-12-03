@@ -150,5 +150,7 @@ def test_detect_reads_an_input_of_two_lines_as_before(
     bundle_db: LicenseDatabase, text: str
 ) -> None:
     answered = LicenseDetector(str(bundle_db.db_path)).detect(text=text)
-    assert answered[0]["expression"] == resolve(text.replace("\n", " "))["expression"]
-    assert resolve(text)["expression"] is None
+    one_line = resolve(text.replace("\n", " "), db=bundle_db)
+    assert answered[0]["expression"] == one_line["expression"]
+    # With the fixture's database: never the default one of this machine.
+    assert resolve(text, db=bundle_db)["expression"] is None

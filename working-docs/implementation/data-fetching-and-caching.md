@@ -1,6 +1,6 @@
 ---
 Created: 2026-09-18
-Last-Modified: 2026-12-02
+Last-Modified: 2026-12-03
 SPDX-FileContributor: Arthit Suriyawongkul
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
@@ -321,7 +321,7 @@ matching guidelines). The bundle carries every licence template.
   matches the published file, so a build from that tag fails; its published
   wheel is unaffected.
 - **A database built before** has no templates in it: the change that stores
-  what the matcher takes from them raises `records.BUILD_VERSION`, so
+  what the matcher takes from them raises `dbschema.BUILD_VERSION`, so
   `update` rebuilds it.
 
 ## Traps and surprises

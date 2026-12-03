@@ -49,9 +49,9 @@ those of one run):
   ],
   "resolver": {
     "name": "licenseid",
-    "version": "0.10.0",
-    "url": "https://github.com/bact/licenseid/releases/tag/v0.10.0",
-    "purl": "pkg:pypi/licenseid@0.10.0"
+    "version": "0.10.1",
+    "url": "https://github.com/bact/licenseid/releases/tag/v0.10.1",
+    "purl": "pkg:pypi/licenseid@0.10.1"
   },
   "components": [],
   "lists": [
@@ -79,7 +79,7 @@ those of one run):
 | `steps`, `expansions` | each change made, and each qualifier added or declined (below) | `{"kind": "separator", ...}` |
 | `candidates` | the IDs a bare deprecated ID may mean, sorted | `["GPL-3.0-only", "GPL-3.0-or-later"]` for `GPL-3.0` |
 | `operands` | each licence the value names ([operands](#operands-and-components)) | `{"text": "Apache2", ...}` |
-| `resolver` | licenseid: `name`, `version`, `url` of its release, `purl` | `"pkg:pypi/licenseid@0.10.0"` |
+| `resolver` | licenseid: `name`, `version`, `url` of its release, `purl` | `"pkg:pypi/licenseid@0.10.1"` |
 | `components` | the other tools that took part, with the keys of `resolver` | the parser `py-spdx-license` |
 | `lists` | each list the answer rests on: `id`, `name`, `version`, `source` (`database` or `packaged`), `url` of its release, `license` of its data, `provides` (what it gives: `ids`, `names`, `texts`, `deprecation`), `id_authority` (whether it defines IDs) | `"source": "database"` |
 | `reason` | why there is no answer ([reasons](#reasons-for-a-refusal)), or `null` | `null` |
@@ -102,8 +102,9 @@ detail in its place):
 A white space character that is no U+0020 inside the value (a tab, a
 no-break space) is read as a space by every reader: an answer carries one
 `whitespace` step for it, `detail` `null`, from the value as written to
-the same with a space in each place, after the steps that trim the value and
-take off quote marks and brackets around it (`"MIT\u00a0License"`:
+the same with a space in each place (a run around an operator or `WITH` as one
+space, unless another step rewrote the value), after the steps that trim the
+value and take off quote marks and brackets around it (`"MIT\u00a0License"`:
 `unquote`, `whitespace`, `listed_name`). It is no rewrite rule: it lowers
 neither `trust` nor `exact`. It counts as `lexical`, so a value of listed IDs
 written so is `lexical`, not `exact`, as before this step was general

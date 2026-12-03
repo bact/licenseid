@@ -1,6 +1,6 @@
 ---
 Created: 2026-11-27
-Last-Modified: 2026-11-28
+Last-Modified: 2026-12-03
 SPDX-FileContributor: Arthit Suriyawongkul
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
@@ -29,7 +29,7 @@ a plain table. Measurements: Apple M-series, Python 3.10, SPDX License List
 - `dbschema.has_shape` checks the key: a `license_texts` whose `text_id` is
   not its one `INTEGER PRIMARY KEY` (`ROWID_KEYS`) is missing, so `empty`,
   as a view or a table without the rowid is.
-- `records.BUILD_VERSION` 10. No reader of an older shape: a file of builds 7
+- `dbschema.BUILD_VERSION` 10. No reader of an older shape: a file of builds 7
   to 9 is `build vN outdated` and `update` builds it again from nothing.
 - The FTS5 table `license_index` and its shadow tables
   (`dbschema.RETIRED_TABLES`, `RETIRED_SHADOWS`) are known for two things

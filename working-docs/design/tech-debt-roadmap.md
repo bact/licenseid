@@ -1,6 +1,6 @@
 ---
 Created: 2026-08-19
-Last-Modified: 2026-12-02
+Last-Modified: 2026-12-03
 SPDX-FileContributor: Arthit Suriyawongkul
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
@@ -25,24 +25,21 @@ and pinned, 2026-11-17), 53 (a known limit, 2026-11-18), 56 (a hang in the
 CLI matrix, found 2026-11-16), 35 and 67 (the marker floor, 2026-11-25) are
 resolved. Items 55 (PR #214, 2026-11-16), 54 (PR #217, 2026-11-16), 47
 (PR #219, 2026-11-17) and 57 (2026-11-26) are built; their leftovers stay open.
-Item 2 (data file) waits on an upstream release. Release 0.10.0
-(2026-11-28) is the new detection engine (PR #249). Items 13 and 68 are
-resolved for 0.10.1 (PR #256, 2026-11-28: no look-alike that nothing names
-beside a text found whole), and finding 3 of item 80 is built (PR #257:
-`coverage` capped at 1). Next: item 82, then items 69 and 70 (Pitloom's
-order, from its second handoff of 2026-11-28, on 0.10.0); beside them items
-79 and 80 in the reading file (item 81 is answered; finding 6 of item 80
-is built, PR #286, and left items 83 and 84; the rest of item 80 is
-built, PRs #284 and #287, and left item 85). Items 71 to
-75 were found while that engine was built; 72 waits on 71. Items 76 to 78
-(2026-11-28) are for after 0.10.0. The open items
-that need a rule or a decision before a fix are grouped in
-[`matching-rules-redesign.md`](matching-rules-redesign.md) (2026-10-02); item 31
-is that revision.
+Item 2 (data file) waits on an upstream release. Release 0.10.0 (2026-11-28)
+is the new detection engine (PR #249). Items 13 and 68 are resolved for 0.10.1
+(PR #256, 2026-11-28: no look-alike that nothing names beside a text found
+whole). Item 82 is built (PRs #282, #290, #298) for 0.10.1. Items 80 and 81
+are resolved (PRs #257, #284, #286, #287; they left items 83 to 85). Next:
+items 69 and 70 (Pitloom's order, from its second handoff of 2026-11-28, on
+0.10.0), beside them 79 and 83 to 85. Items 71 to 75 were found while that
+engine was built; 72 waits on 71. Items 76 to 78 (2026-11-28) are for after
+0.10.0. The open items that need a rule or a decision before a fix are grouped
+in [`matching-rules-redesign.md`](matching-rules-redesign.md) (2026-10-02);
+item 31 is that revision.
 
 The open items on reading a declared value or a name (`resolve()`, the
 name tier, `--variant`, `EXACT`, the lists page: items 26, 46, 47, 49, 50,
-52, 54, 55, 58, 63, 79, 80, 81, 83, 84, 85) are in
+52, 54, 55, 58, 63, 79, 83, 84, 85) are in
 [`tech-debt-roadmap-reading.md`](tech-debt-roadmap-reading.md), split
 2026-11-24 at the size limit.
 
@@ -200,11 +197,6 @@ alone.
 
 From the review of PR #239 (2026-11-24); none answers worse than `main`.
 
-- **Cost.** A text whose copyright notices change Tier 1's top 10 scores
-  about 100 candidates where `main` scores 50, each long one aligned as a
-  fragment: 1.24x to 1.98x `main` where `main` is right, 4.8x for MIT under
-  two copyright lines, which `main` gets wrong. Idea: a cheaper first pass
-  on the added candidates only, measured as in AGENTS.md "Performance".
 - **Cores alike.** OLDAP-1.1/1.2 and OLDAP-2.2.2/2.3 have one core: a core
   copy scores 1 for both. Dropping shared cores answered NBPL-1.0 instead.
 - **Not retrieved.** HPND's core under "Copyright 1995 Acme Inc." finds no
@@ -213,12 +205,12 @@ From the review of PR #239 (2026-11-24); none answers worse than `main`.
 Details: `../implementation/accuracy-optimizations.md` sections 12 and 13.
 Impact 2, Risk 2, Effort 3.
 
-After the engine of 0.10.0 (2026-11-28): the nine inputs of
-`roadmap:61` take 3.76 s to 0.11 s (`L27-vs-0.9.4-final.txt`). The notice-free
-query is removed with the FTS5 query, so the cost part goes; where the
-report shows a first row (MIT, ISC, 0BSD, HPND, RHeCos-1.1 and others
-under copyright lines) it is the same on both sides. Open: cores alike
-(OLDAP) is untouched; the recall cases are not read apart from this run.
+After the engine of 0.10.0 (2026-11-28) the cost of the notice-free query is
+gone: the nine inputs of `roadmap:61` take 3.76 s to 0.11 s
+(`L27-vs-0.9.4-final.txt`). Where the report shows a first row (MIT, ISC,
+0BSD, HPND, RHeCos-1.1 and others under copyright lines) it is the same on
+both sides. Open: cores alike (OLDAP) is untouched; the recall cases are not
+read apart from this run.
 
 ## 69. A Mozilla Public License header as a notice — Priority 16
 
@@ -436,10 +428,17 @@ figures are CPU time of one call, measured on 0.10.0 and 0.9.4.
   `MIT` (0.9025) through the name tier (1.8 s now, 49.7 s in 0.9.4); a Han or
   kana text wrapped again every 17 characters scores 0.49 to 0.85; fragments
   of `EUPL-1.2` answer `EUPL-1.1` (0.89).
-- `popular=` passed to `variants.settle_free_text` at the Tier 0 call in
-  `detector` decides nothing (short-text rows carry no popularity); at Tier 2
-  it settles only an exact tie of scores between popularity 0 and 1 (marker
-  candidates). A candidate for removal.
+- `popular=` passed to `variants.settle_free_text` at Tier 2 settles only
+  an exact tie of scores between popularity 0 and 1 (marker candidates). A
+  candidate for removal; the Tier 0 one is gone (PR #300).
+- The CLI reads a file and hands `detect()` its text without the file's
+  name, so `classify.is_pure_license_text` loses that signal: on
+  python-dateutil 3.0.0's `LICENSE` (the BSD-3-Clause text, then a line
+  that names Apache 2.0) `licenseid detect <file>` and `detect(text=...)`
+  answer `Apache-2.0` 0.9187, `detect(file_path=...)` puts `BSD-3-Clause`
+  0.733 first and answers nothing. The same on 0.10.0 (found 2026-12-02 by
+  the rerun of Pitloom's cases). Pass the name; it moves answers: golden
+  and real files first.
 - Under the answer bar, on 12 many-text files distorted by 5 %, no text is
   found whole and the rows are what the selection gives; lower thresholds
   (0.8, 0.75) answer 17 and 18 files right and 8 and 9 wrong, about as 0.9.4
@@ -523,7 +522,7 @@ answer at 0.85 or more a text that `TEXTS` does not name (`HDF5` 0.9196,
 `BSD-3-Clause-HP` 1, and a `README.rst` as `Apache-2.0` 0.9025).
 
 Counted and planned 2026-11-28 (`first-text-answer-plan.md`). Built
-2026-12-02, not merged: a floor on the score of the first text found
+2026-12-02, merged as PR #282: a floor on the score of the first text found
 (`firsttext.with_floor`; `../implementation/whole-text-first.md`, section
 11). D1 answers (mdurl, tqdm, ruff, sympy: `score` 1.0, `similarity` as
 before). D2 stays without an answer: 3 of 26 first texts were wrong and
@@ -539,9 +538,10 @@ on labelled real files before any change. Measured the same day: every
 position or share rule that removes a wrong made-up answer takes at least
 2 of the 11 real right ones; no real answer is wrong. Accepted for
 0.10.1: the score of a floor is lower on a corpus built in memory (a
-damaged database), the answer the same. Recheck after 0.10.1: give the
-fallback corpus its variable parts, or let the speed gate's damage check
-name this one difference; it fails on `damage:ISC` until then. The
+damaged database), the answer the same; measured again and accepted for
+good the same day (the speed gate's damage check names it,
+`docs/how-it-works.md` says it; the cure, the variable parts in the rows,
+waits for another change of the database shape). The
 review of the release (2026-12-02) found two defects, mended before
 0.10.1: the floor replaced the declared member of a same-text group by
 its twin, and a `License:` line that the markers do not read (a name, a

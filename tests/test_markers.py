@@ -348,7 +348,7 @@ def test_gpl_headers_appendix_placeholder_too_far_back_not_suppressed(
 ) -> None:
     """The backward lookback for the appendix anchors is bounded to 300
     chars (comfortably above the ~220-char gap measured in the real
-    GPL-2.0 appendix), not an unbounded scan back to appendix_start.
+    GPL-2.0 appendix), not an unbounded scan back to the appendix.
     Both anchors are present here (placeholder + copyright line) to
     isolate the distance limit from the anchor-pairing requirement
     covered by the tests below — pushed well past 300 chars, they must
@@ -424,7 +424,7 @@ def test_gpl_headers_grant_before_appendix_not_suppressed(
     with its appendix pasted below), and the appendix's sample-notice
     phrase happens to land inside the grant's 1000-char lookahead
     window anyway. Suppression is keyed on position
-    (``m.start() > appendix_start``), not just "phrase is somewhere in
+    (``match_start > appendix``), not just "phrase is somewhere in
     the window" — so this grant's or-later signal must NOT be
     suppressed."""
     text = (

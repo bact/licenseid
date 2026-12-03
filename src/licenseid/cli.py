@@ -94,8 +94,8 @@ class _WithoutDatabase(dict[str, Any]):
 
 
 def get_default_db_path() -> str:
-    """``licenseid.datadir.get_default_db_path``, imported at the call: its
-    module loads SQLite, which `--version` and `--help` never need."""
+    """``licenseid.datadir.default_db_path`` for ``--db``, imported at the
+    call: its module loads SQLite, which `--version` and `--help` never need."""
     from licenseid.datadir import default_db_path
 
     return default_db_path("--db")

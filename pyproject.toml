@@ -63,7 +63,7 @@ homepage = "https://pypi.org/project/licenseid/"
 source = "https://github.com/bact/licenseid.git"
 download = "https://github.com/bact/licenseid/releases"
 releasenotes = "https://github.com/bact/licenseid/releases"
-documentation = "https://github.com/bact/licenseid#readme"
+documentation = "https://bact.github.io/licenseid/"
 issues = "https://github.com/bact/licenseid/issues"
 
 [dependency-groups]
@@ -226,7 +226,7 @@ max-statements = 35            # target: 50 (below target; currently 35, tests/t
 
 [tool.pylint.format]
 max-line-length = 88
-max-module-lines = 707 # target: 800 (hard limit); soft limit 400-500; currently src/licenseid/detector.py
+max-module-lines = 707 # target: 800 (hard limit); soft limit 400-500; currently src/licenseid/dbcheck.py
 
 [tool.pytest.ini_options]
 # The repository root, so tests can import the developer tools in tools/.

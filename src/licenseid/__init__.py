@@ -7,7 +7,7 @@
 SPDX License ID detection package.
 """
 
-__version__ = "0.10.0"
+__version__ = "0.10.1"
 
 import importlib
 import typing

@@ -1,6 +1,6 @@
 ---
 Created: 2026-10-22
-Last-Modified: 2026-11-28
+Last-Modified: 2026-12-03
 SPDX-FileContributor: Arthit Suriyawongkul
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
@@ -78,7 +78,8 @@ the dates in `codemeta.json` and `CHANGELOG.md` before tagging.
   build: `build.yml` also requires the bundle, and failed with a 404 until
   the branch was pushed.
 - `update --source compact` from a clean throwaway `HOME` builds a database
-  (24.4 MB with the coded texts of build 6; 21.4 MB with the core texts of
+  (about 18 MB with build 10 and 11, the texts in a plain table; 24.4 MB
+  with the coded texts of build 6; 21.4 MB with the core texts of
   0.9.2; about 17 MB before them, 24.6 MB before XML was dropped).
 - Build the wheel and sdist as the release does, with a local copy of the
   pinned bundle (any other is refused):
@@ -129,7 +130,8 @@ the dates in `codemeta.json` and `CHANGELOG.md` before tagging.
 - The doc tests (`tests/test_docs_*.py`, item 57) run what can run on the
   fixture databases. By hand, on a wheel built for the release and installed
   with `env -i HOME=<scratch>`: each block marked `docs-example: skip` (the
-  MPL-2.0 `SAME_TEXT` example of `output.md`), and each `bash` instruction
+  examples of `python-api.md` that need the List texts), and each `bash`
+  instruction
   the tests ignore (`pipx install`, `licenseid update` from the network, the
   scripts of `cli.md`). A claim that depends on the install (a packaged
   bundle in a wheel, none in an editable install) is checked on that wheel.

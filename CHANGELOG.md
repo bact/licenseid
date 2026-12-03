@@ -9,7 +9,7 @@ The format is based on
 and this project adheres to
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [0.10.1] - 2026-12-03
 
 ### Added
 
@@ -53,19 +53,21 @@ and this project adheres to
   Migration: drop a table of such names of your own ([#286])
 - **Behaviour change:** `resolve()` refuses a line break inside a value
   (`MIT\nOR ISC`, `GPL-2.0\nor later`; reason `line break: U+000A`): a
-  declared value is one line. A break at an end, and a text title on two
-  lines, are read as before, and so is a text input of `detect()`.
+  declared value is one line. A break at an end, and a text title over
+  several lines, are read as before, and so is a text input of `detect()`.
   Migration: replace the break with a space ([#287])
 - **Behaviour change:** under the warnings filter `always`, `detect()` and
   `resolve()` give a database warning (`build vN newer`, the fallback to the
-  packaged list) at every call, not once per process; other filters are
-  unchanged. Migration: none, or use the `default` filter ([#287])
+  packaged list, `spdx-bundle.json.gz: invalid`) at every call, not once per
+  process; other filters are unchanged. Migration: none, or use the
+  `default` filter ([#287], [#302])
 - **Behaviour change:** database build 11 drops three `licenses` columns that
   nothing filled. Migration: run `licenseid update` once ([#296])
 - **Behaviour change:** the `trust` of one value in `resolve()` is the
   weakest of its category's and its steps': `eCos2` and a URL read into a
-  deprecated ID kept as written are `resolver_rule`, were `list_data`;
-  `eCos-2.0` stays `list_data`. Migration: none ([#305])
+  deprecated ID kept as written are `resolver_rule`, were `list_data`, and
+  so is a compound with such an operand (`eCos2 OR MIT`); `eCos-2.0` stays
+  `list_data`. Migration: none ([#305])
 - **Behaviour change:** `resolve` and `detect` read every white space
   character inside a value that is no U+0020 and no line break as a space,
   in every reader: a prose form, a name with its short form, a trove
@@ -74,8 +76,11 @@ and this project adheres to
   refused. Each answer so read, a tab or a run inside included, carries one
   `whitespace` step, after the trim, quote and bracket steps, also where
   the value was read before (`MIT\tLicense`); trust and `exact` are those of
-  the value with spaces. Migration: ignore the `whitespace` step where you
-  match steps ([#305])
+  the value with spaces. An operand carries no `whitespace` step for it
+  (`Apache-2.0\u00a0WITH LLVM-exception`, `GPL-2.0\tor later`; it had one),
+  and its expansions start from the value with spaces. Migration: ignore
+  the `whitespace` step where you match steps, and read it in the value's
+  `steps`, not an operand's ([#305], [#306])
 - **Behaviour change:** an SPDX tag reads a List name written with a
   no-break space or a tab (`SPDX-License-Identifier: The\u00a0Unlicense`)
   as a field and `resolve` do; was no answer. Migration: none ([#305])
@@ -127,7 +132,9 @@ and this project adheres to
 [#290]: https://github.com/bact/licenseid/pull/290
 [#294]: https://github.com/bact/licenseid/pull/294
 [#296]: https://github.com/bact/licenseid/pull/296
+[#302]: https://github.com/bact/licenseid/pull/302
 [#305]: https://github.com/bact/licenseid/pull/305
+[#306]: https://github.com/bact/licenseid/pull/306
 
 ## [0.10.0] - 2026-11-28
 
@@ -1334,7 +1341,7 @@ materials (SBOM) embedded in the wheel.
 
 [#3]: https://github.com/bact/licenseid/pull/3
 
-[Unreleased]: https://github.com/bact/licenseid/compare/v0.10.0...HEAD
+[0.10.1]: https://github.com/bact/licenseid/compare/v0.10.0...v0.10.1
 [0.10.0]: https://github.com/bact/licenseid/compare/v0.9.4...v0.10.0
 [0.9.4]: https://github.com/bact/licenseid/compare/v0.9.3...v0.9.4
 [0.9.3]: https://github.com/bact/licenseid/compare/v0.9.2...v0.9.3

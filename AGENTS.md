@@ -42,7 +42,9 @@ to this file: edit `AGENTS.md`.
   README. A change to any of `resolve()`'s fields, categories, trust or
   refusal reasons updates `docs/resolve.md`, one to quote marks or what a
   value may look like `docs/resolve-values.md`
-  (`tests/test_resolver_shapes.py` checks the category table).
+  (`tests/test_resolver_shapes.py` checks the category table). `docs/` is
+  also the site <https://bact.github.io/licenseid/> (`mkdocs.yml`,
+  `docs/index.md`, published by `pages.yml`): a new page joins `nav` there.
 - `docs/lists.md` is GENERATED, never edited by hand: the lists `resolve()`
   reads (`ALIASES`, `TITLES`, `TROVE_NAMES`, the `resolveurl` and
   `resolveslash` tables, `VERSIONED_NAMES`) and the named rules (T1 to T3, P1

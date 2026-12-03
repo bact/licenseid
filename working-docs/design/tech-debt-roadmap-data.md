@@ -109,14 +109,12 @@ cannot make, a `file://localhost/` path and symlink loops in PR #209
 - **Ctrl-C during imports** (the first ~30 ms, before click runs): Python
   prints a `KeyboardInterrupt` traceback and dies by SIGINT, which the shell
   reports as 130. Found in review of PR #70; `main` is the same.
-- **Open**: `immutable=1` for a read-only valid database. Safe only when
-  all hold: a read (never `update`/`clear-cache`); the `mode=ro` open failed
-  on an existing regular file; the directory and the file are both not
-  writable by this user; no non-empty `-wal` or `-journal` beside it. Another
-  user (root, a package manager) updating it still gives torn reads, which
-  is why `database-readiness-gate.md` dropped it. Recommendation: keep it
-  dropped; only a legacy WAL database on read-only media is affected (since
-  0.4.2 `update` leaves WAL).
+- **Decided 2026-12-02: no `immutable=1` to read a database.** A reader
+  that another user (root, a package manager) updates under it gets torn
+  reads, which is why `database-readiness-gate.md` dropped it; only a
+  legacy WAL database on read-only media is affected (since 0.4.2 `update`
+  leaves WAL). `immutable=1` is used only to judge a file that a read-only
+  open cannot read (PR #294), never to answer from it.
 - Impact 2, Risk 2, Effort 3.
 
 ## 57. Keep the user docs true to the code — Priority 15
@@ -169,12 +167,9 @@ on the docs first):
   table of `resolve.md` had no example for four details.
 - The review habits are in `release-process.md` ("Checks before the tag").
 
-Leftovers: Tier 0's 30 words is `shorttext.SHORT_TEXT_WORDS` and its four
-mentions are in `NUMBERS` (2026-11-30); the docs no longer give Tier 1's 200
-words; the MPL-2.0 `SAME_TEXT` example of `output.md`
-is skipped until a long-text fixture holds the MPL-2.0 text; the `bash`
+Leftovers: the docs no longer give Tier 1's 200 words; the `bash`
 instructions (install, update from the network) are checked by hand before a
-tag.
+tag. The MPL-2.0 `SAME_TEXT` example of `output.md` runs since PR #301.
 
 - Impact 2, Risk 3, Effort 3.
 
@@ -188,14 +183,6 @@ of a normal call; "old" means 0.9.4 does the same.
   `empty; run 'licenseid update'`. An interrupted update leaves the file so
   until the next update (old layout of transactions). A kept detector is not
   affected.
-- Fixed (2026-11-30): `database: update failed: database is locked` lacked
-  the `<Type>:` the grammar asks for; it is `typed` now.
-- Fixed (2026-11-30): a non-numeric `idf_norm` in `license_fingerprints`
-  gave a traceback on `detect`; a text flag (`'false'`) read as true. A
-  text or blob in a flag (`license_urls.is_exception` too) or `idf_norm` is
-  now `empty` where it is read
-  (`dbcache.flag`), and `update` rebuilds the file
-  (`dbverdict._NOT_AS_BUILT`). NULL, a REAL and 2 read as SQL reads them.
 - "One transaction a call" covers Tier 1 and the loading of entries only: the
   fingerprint hits and the `lists` metadata are read after the snapshot ends,
   so a rebuild to another release in that gap could mix them into one call
@@ -212,22 +199,14 @@ of a normal call; "old" means 0.9.4 does the same.
 - The postings blobs carry no content check: swapped blobs keep the answer
   but `TEXTS` becomes none and the runner-ups change (the limit stated in
   the gram postings note).
-- Fixed (2026-11-30): a refused `update` on a newer build's file ran
-  `leave_wal` first, so a newer file in WAL mode was switched out of it. The
-  verdict is read first, and a newer file without `--force` keeps its mode.
-- Fixed (2026-11-30): `errors.fold` (so `one_line` and `typed`) wrote other
-  control characters as they were, so an ESC in a stamp or a value reached
-  the terminal; it escapes them now, as `errors.shown` does.
-- `tools/cli_matrix/baseline.txt` was recorded without a packaged bundle:
-  against a wheel, cells D4-001, D4-002 and D8-003 flag (`update` falls back
-  to `packaged` and exits 0); 0.9.4 flags the same.
-- Environments that share the default database (Pitloom, 2026-11-28):
-  the first one moved to 0.10.0 builds the file as build 10, which
-  0.9.x can neither read nor remove, so the others break. The changelog
-  and `docs/installation.md` say so, and so does the README's quick start
-  (done before 2026-11-30).
 
 Done when: each is fixed or decided not to be, with a test.
+
+- A file with a hot journal that the read-only open could still judge
+  (licenseid's own outdated file): the verdict of its recovered copy
+  (`outdated`, `empty`, `newer`) is not used, the handle judges after its
+  own rollback, as before PR #294. No wrong write follows
+  (`database-readiness-gate.md`, "Left open").
 
 Impact 2, Risk 3, Effort 4.
 
