@@ -219,21 +219,33 @@ def _places(part: Sequence[str], whole: Sequence[str]) -> dict[int, int]:
     right after; a generic word at most three words after it (``Motosoto
     Open Source License``)."""
     first = part[0] if part else None
-    found: dict[int, int] = {}
-    for start in (i for i, word in enumerate(whole) if word == first):
-        at = start
-        for last, word in itertools.pairwise(part):
-            if word.isdigit():
-                reach = 0 if last.isdigit() else 2
-            else:
-                reach = 3 if word in GENERIC else 1
-            ahead = whole[at + 1 : at + 2 + reach]
-            if word not in ahead:
-                break
-            at += ahead.index(word) + 1
-        else:
-            found[start] = at - start
-    return found
+    spans = {
+        start: _span_from(part, whole, start)
+        for start, word in enumerate(whole)
+        if word == first
+    }
+    return {start: span for start, span in spans.items() if span is not None}
+
+
+def _span_from(part: Sequence[str], whole: Sequence[str], start: int) -> int | None:
+    """The words *part* spans in *whole* from *start* (:func:`_places`),
+    or None where a word is not within its reach."""
+    at = start
+    for last, word in itertools.pairwise(part):
+        ahead = whole[at + 1 : at + 2 + _reach(last, word)]
+        if word not in ahead:
+            return None
+        at += ahead.index(word) + 1
+    return at - start
+
+
+def _reach(last: str, word: str) -> int:
+    """How many words may stand between *last* and *word* of a name: none
+    between two numbers of a version, two before its first, three before a
+    generic word, else one."""
+    if word.isdigit():
+        return 0 if last.isdigit() else 2
+    return 3 if word in GENERIC else 1
 
 
 def _runs_in(part: Sequence[str], whole: Sequence[str]) -> bool:
@@ -268,6 +280,38 @@ def _nested_by_words(part: Sequence[str], whole: Sequence[str]) -> bool:
     return set(part) < set(whole) and any(not word.isdigit() for word in extra)
 
 
+def _sort_tied(
+    ranked: list[RawMatch],
+    names: dict[str, list[str]],
+    words: list[str],
+    spoken: list[str],
+    top: float,
+) -> tuple[dict[str, tuple[str, ...]], dict[str, tuple[str, ...]], set[str]] | None:
+    """The names of the hits of *ranked* tied at score *top*, by licence
+    stem: those *words* write whole, those made of scattered words (the
+    longest name of each stem), and the stems whose names only hold the
+    input in part. None where a hit's row is gone."""
+    query = frozenset(words)
+    whole: dict[str, tuple[str, ...]] = {}
+    scattered: dict[str, tuple[str, ...]] = {}
+    partial: set[str] = set()
+    for hit in ranked:
+        if hit["score"] != top or hit["method"] != "name":
+            continue
+        name = names.get(hit["license_id"])
+        if name is None:
+            return None
+        stem = grant_stem(hit["license_id"])
+        if not query.issuperset(name):
+            partial.add(stem)
+            continue
+        said = _said(name)
+        side = whole if _written_whole(name, words, spoken) else scattered
+        if len(said) >= len(side.get(stem, ())):
+            side[stem] = said
+    return whole, scattered, partial
+
+
 def _settle_ties(
     ranked: list[RawMatch], names: dict[str, list[str]], words: list[str]
 ) -> list[RawMatch] | None:
@@ -290,25 +334,11 @@ def _settle_ties(
     deprecated name of its own, held by the names that replaced it) are left
     as ``shorttext._partial_names`` kept them."""
     top = ranked[0]["score"]
-    query = frozenset(words)
     spoken = [word for word in words if word not in GENERIC]
-    whole: dict[str, tuple[str, ...]] = {}
-    scattered: dict[str, tuple[str, ...]] = {}
-    partial: set[str] = set()
-    for hit in ranked:
-        if hit["score"] != top or hit["method"] != "name":
-            continue
-        name = names.get(hit["license_id"])
-        if name is None:
-            return ranked  # a row that is gone: nothing to weigh
-        stem = grant_stem(hit["license_id"])
-        if not query.issuperset(name):
-            partial.add(stem)
-            continue
-        said = _said(name)
-        side = whole if _written_whole(name, words, spoken) else scattered
-        if len(said) >= len(side.get(stem, ())):
-            side[stem] = said
+    sorted_names = _sort_tied(ranked, names, words, spoken, top)
+    if sorted_names is None:
+        return ranked  # a row that is gone: nothing to weigh
+    whole, scattered, partial = sorted_names
     if len(whole.keys() | scattered.keys() | partial) < 2:
         return ranked
     if not (whole or scattered):

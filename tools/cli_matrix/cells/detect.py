@@ -242,15 +242,7 @@ def _add_pairwise(cells: CellSet) -> None:
     for row in pairwise(FACTORS):
         out = OUTS[row["out"]]
         pre, args, tag = source(row["src"], row["found"])
-        opts = [f"--{o}" for o in out]
-        for name, val in (("top", row["top"]), ("threshold", row["thr"])):
-            if val:
-                opts.append(
-                    f"--{name}={val}" if row["pos"] == "eq" else f"--{name} {val}"
-                )
-        if row["pop"]:
-            opts.append(row["pop"])
-        joined = " ".join(opts)
+        joined = _pairwise_options(row, out)
         body = f"{joined} {args}" if row["pos"] == "before" else f"{args} {joined}"
         cell = cells.add(
             "A3",
@@ -264,6 +256,18 @@ def _add_pairwise(cells: CellSet) -> None:
             top=int(row["top"]) if row["top"] not in ("", "0", "-1") else None,
         )
         cell.tags.add(f"src:{tag}")
+
+
+def _pairwise_options(row: dict[str, Any], out: tuple[str, ...]) -> str:
+    """The options of an A3 row: its output flags, ``--top`` and
+    ``--threshold`` as the row writes them, and its popularity flag."""
+    opts = [f"--{o}" for o in out]
+    for name, val in (("top", row["top"]), ("threshold", row["thr"])):
+        if val:
+            opts.append(f"--{name}={val}" if row["pos"] == "eq" else f"--{name} {val}")
+    if row["pop"]:
+        opts.append(row["pop"])
+    return " ".join(opts)
 
 
 def _pairwise_exit(row: dict[str, Any], out: tuple[str, ...]) -> int | None:

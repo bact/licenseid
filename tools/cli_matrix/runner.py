@@ -291,14 +291,7 @@ def plan(
             cell.fam.startswith(prefix) for prefix in config.families
         ):
             continue
-        reason = _skip_reason(config, cell)
-        wanted = _shells_for(config, cell)
-        if not wanted:
-            asked = " ".join(cell.shells or ())
-            wanted, reason = (
-                [asked or "-"],
-                reason or (f"none of the shells it asks for ({asked}) is configured"),
-            )
+        wanted, reason = _shells_and_reason(config, cell)
         for shell in wanted:
             for interpreter in config.interpreters:
                 if reason:
@@ -306,6 +299,20 @@ def plan(
                 else:
                     jobs.append((cell, shell, interpreter))
     return jobs, skipped
+
+
+def _shells_and_reason(config: RunConfig, cell: Cell) -> tuple[list[str], str | None]:
+    """The shells *cell* runs in, and why it must not run, or None. A cell
+    none of whose shells is configured is skipped under the shells it asks
+    for."""
+    reason = _skip_reason(config, cell)
+    wanted = _shells_for(config, cell)
+    if wanted:
+        return wanted, reason
+    asked = " ".join(cell.shells or ())
+    return [asked or "-"], (
+        reason or f"none of the shells it asks for ({asked}) is configured"
+    )
 
 
 def _shells_for(config: RunConfig, cell: Cell) -> list[str]:

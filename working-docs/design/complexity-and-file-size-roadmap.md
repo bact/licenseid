@@ -46,12 +46,14 @@ Measured 2026-11-30 (after the refactors of
 | Returns | ≤6 | 6 (at target) | 6 |
 | Statements | ≤50 | 35 (config) | 35 (`tests/test_update_matrix.py::test_update_matrix`) |
 | McCabe | ≤10 | 10 (at target) | 10 (`tests/test_readers_case.py::_folded`, `tools/cli_matrix/judge.py::_stream_flags`, `scripts/generate_fixtures.py::_run_types`) |
-| Cognitive | ≤15 | 20 | 20 (two in `namehits`, `namerules`, `resolveleaf`, `tools/cli_matrix/cells/detect.py`) |
+| Cognitive | ≤15 | 18 | 18 (`ranking`, `resolveleaf`, `templatevars`), 2026-12-03; next 17 (seven functions) |
 | Module lines | soft 400-500 / hard 800 | 707 (config) | 707 (`dbcheck.py`, 2026-12-03); next `detector.py` 703 |
 
-Each ceiling is an exact ratchet again. Cognitive to 19 needs four
-functions of the name rules and the resolver, heuristic code that gets an
-independent review of its diff; Locals to 18 needs five functions; module
+Each ceiling is an exact ratchet again. Cognitive went from 20 to 18 on
+2026-12-03: helpers split out of two functions of `namehits`, one of
+`namerules` and four of `tools/cli_matrix`, with no answer moved. To 17
+it needs `ranking.py`, `resolveleaf.py` and `templatevars.py`, on the
+matching path: run `tools.golden`. Locals to 18 needs five functions; module
 lines to 703 needs `dbcheck.py` under that.
 
 Files over 600 lines (`git ls-files`, `wc -l`; the four names of `AGENTS.md`
@@ -128,7 +130,7 @@ no test or linter checks Markdown length, so nothing stopped it.
 
 668 lines on 2026-12-03 (698 on 2026-12-02, 649 on 2026-11-30): PRs #286
 and #287 each added a reader of the form of a grant. It holds a Cognitive
-20 function too.
+18 function too.
 
 - **Fix**: move the grant readers (`_grant_form`, `_grant_to_licence`,
   `_before_grant_words`, the grant branch of `_single`) to a module of
