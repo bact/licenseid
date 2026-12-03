@@ -143,6 +143,17 @@ def test_the_step_of_runs_in_a_leaf_and_a_compound_ends_at_both_read(
     ]
 
 
+def test_the_step_of_runs_is_never_half_read(corpus_db: LicenseDatabase) -> None:
+    """One leaf's run is read after its ``with`` is rewritten, the other's
+    is not: the step ends at the value with its runs, not with one of two
+    read, a value no reader saw."""
+    first = "LGPL-2.0-only\u00a0\u00a0with\u00a0\u00a0GCC-exception-2.0"
+    value = first + " OR GPL-2.0-only  WITH  GCC-exception-2.0"
+    steps = resolve(value, corpus_db)["steps"]
+    plain = value.replace("\u00a0", " ")
+    assert (steps[0]["kind"], steps[0]["to"]) == ("whitespace", plain)
+
+
 def test_the_step_of_one_character_ends_at_the_value_with_a_space(
     corpus_db: LicenseDatabase,
 ) -> None:

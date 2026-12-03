@@ -290,15 +290,27 @@ def _as_written(
         begin, end = (index - at[0] for index in operand["span"])
         operand["text"] = text[begin:end]
     if plain != text and found.expression is not None:
-        later, target = found.steps[at[1] :], plain
-        for run in later:  # a leaf's, then the value's: each read in the last
-            if run["kind"] == "whitespace":
-                target = target.replace(run["from"], run["to"], 1)
+        later = found.steps[at[1] :]
         found.steps[at[1] :] = _no_spacing(later)
+        target = _after_runs(plain, later)
         found.steps.insert(at[1], step("whitespace", True, text, target))
         for operand in operands:
             operand["steps"] = _no_spacing(operand["steps"])
     return read
+
+
+def _after_runs(plain: str, steps: list[Step]) -> str:
+    """*plain* as the ``whitespace`` steps of *steps* left it: a leaf's, then
+    the value's, each read in what the last one left. *plain* itself where one
+    of them started from a value another step had rewritten (``and``,
+    ``GPL-3.0+``): all of them or none, never a value no reader saw."""
+    end = plain
+    for run in steps:
+        if run["kind"] == "whitespace":
+            if run["from"] not in end:
+                return plain
+            end = end.replace(run["from"], run["to"], 1)
+    return end
 
 
 def _no_spacing(steps: list[Step]) -> list[Step]:
