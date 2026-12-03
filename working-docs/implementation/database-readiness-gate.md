@@ -1,6 +1,6 @@
 ---
 Created: 2026-09-20
-Last-Modified: 2026-12-02
+Last-Modified: 2026-12-03
 SPDX-FileContributor: Arthit Suriyawongkul
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
@@ -175,10 +175,11 @@ empty one, so the next matcher said `empty` instead of `not found`.
   (`TableCache.names_and_ids`). A row whose norm columns are not text is
   now `empty`: `update` always writes them, and a test that seeds rows by
   its own SQL fills them (`tests/seed_sql.fill_norm_columns`).
-- **Searches forgive nothing.** `search_candidates` quotes each word, so an
-  FTS5 operator in the text is a phrase and no query fails for its own text;
-  every `sqlite3.Error` is the database's. `find_fingerprint_hits` forgives
-  nothing either: opening a database creates its table.
+- **Searches forgive nothing.** `search_candidates` (gone with the FTS5
+  table in 0.10.0) quoted each word, so an FTS5 operator in the text was a
+  phrase and no query failed for its own text; every `sqlite3.Error` is the
+  database's. `find_fingerprint_hits` forgives nothing either: its table is
+  in the one shape (`dbschema.TABLES`), so a file without it is `empty`.
 - **The FIFO.** A read-only open of a named pipe, or of its `-journal` or
   `-wal`, waits for ever; `reject_blocking_file` stats the three before every
   connection, and the gate's own open (`_path_problem`) stats the sidecars
@@ -251,7 +252,7 @@ of its own build, and keeps no code that reads or migrates an older one.
   columns filled in memory, the "no core, no twin" reading of a file without
   the build-5 columns and the `license_urls` and `text_codes` tables read as
   missing; `dbcheck.empty_error`. Damage is not age and stays as it was: a
-  stored value that fails its check (`textstore.restore`) is rebuilt in
+  stored value that fails its check (`textstore.read_entry`) is rebuilt in
   memory, never written back.
 - **Left.** `Connections.recover` still opens for writing to roll back a hot
   journal (a journal, not a shape), and `leave_wal` stays for a file an

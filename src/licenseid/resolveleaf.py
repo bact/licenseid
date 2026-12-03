@@ -346,7 +346,7 @@ def _grant_to_licence(licence: str, exception: str) -> tuple[str, str]:
 def _with_form(text: str, operator: re.Match[str]) -> list[Step]:
     """The steps that give the WITH of *text* its form: an ``operator_case``
     step for ``with`` in other case, a ``whitespace`` step for other spacing
-    around it (a tab, two spaces), so that ``exact`` means the input is the
+    around it (two spaces), so that ``exact`` means the input is the
     expression."""
     steps = []
     before, after = text[: operator.start()], text[operator.end() :]

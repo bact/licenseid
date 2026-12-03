@@ -1,6 +1,6 @@
 ---
 Created: 2026-08-19
-Last-Modified: 2026-12-02
+Last-Modified: 2026-12-03
 SPDX-FileContributor: Arthit Suriyawongkul
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
@@ -522,7 +522,7 @@ answer at 0.85 or more a text that `TEXTS` does not name (`HDF5` 0.9196,
 `BSD-3-Clause-HP` 1, and a `README.rst` as `Apache-2.0` 0.9025).
 
 Counted and planned 2026-11-28 (`first-text-answer-plan.md`). Built
-2026-12-02, not merged: a floor on the score of the first text found
+2026-12-02, merged as PR #282: a floor on the score of the first text found
 (`firsttext.with_floor`; `../implementation/whole-text-first.md`, section
 11). D1 answers (mdurl, tqdm, ruff, sympy: `score` 1.0, `similarity` as
 before). D2 stays without an answer: 3 of 26 first texts were wrong and

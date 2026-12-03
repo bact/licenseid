@@ -102,8 +102,9 @@ detail in its place):
 A white space character that is no U+0020 inside the value (a tab, a
 no-break space) is read as a space by every reader: an answer carries one
 `whitespace` step for it, `detail` `null`, from the value as written to
-the same with a space in each place, after the steps that trim the value and
-take off quote marks and brackets around it (`"MIT\u00a0License"`:
+the same with a space in each place (a run around an operator or `WITH` as one
+space, unless another step rewrote the value), after the steps that trim the
+value and take off quote marks and brackets around it (`"MIT\u00a0License"`:
 `unquote`, `whitespace`, `listed_name`). It is no rewrite rule: it lowers
 neither `trust` nor `exact`. It counts as `lexical`, so a value of listed IDs
 written so is `lexical`, not `exact`, as before this step was general

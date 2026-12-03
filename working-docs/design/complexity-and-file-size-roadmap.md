@@ -1,6 +1,6 @@
 ---
 Created: 2026-08-19
-Last-Modified: 2026-12-02
+Last-Modified: 2026-12-03
 SPDX-FileContributor: Arthit Suriyawongkul
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
@@ -47,43 +47,50 @@ Measured 2026-11-30 (after the refactors of
 | Statements | ≤50 | 35 (config) | 35 (`tests/test_update_matrix.py::test_update_matrix`) |
 | McCabe | ≤10 | 10 (at target) | 10 (`tests/test_readers_case.py::_folded`, `tools/cli_matrix/judge.py::_stream_flags`, `scripts/generate_fixtures.py::_run_types`) |
 | Cognitive | ≤15 | 20 | 20 (two in `namehits`, `namerules`, `resolveleaf`, `tools/cli_matrix/cells/detect.py`) |
-| Module lines | soft 400-500 / hard 800 | 707 (config) | 707 (`detector.py`); next `database.py` 682 |
+| Module lines | soft 400-500 / hard 800 | 707 (config) | 707 (`dbcheck.py`, 2026-12-03); next `detector.py` 703 |
 
 Each ceiling is an exact ratchet again. Cognitive to 19 needs four
 functions of the name rules and the resolver, heuristic code that gets an
 independent review of its diff; Locals to 18 needs five functions; module
-lines to 682 needs `detector.py` under that.
+lines to 703 needs `dbcheck.py` under that.
 
 Files over 600 lines (`git ls-files`, `wc -l`; the four names of `AGENTS.md`
-are one file; generated outputs left out), 2026-11-30 (`AGENTS.md`,
-`resolveleaf.py` and the reading roadmap on 2026-12-02):
+are one file; generated outputs and fixtures left out), 2026-12-03, on the
+tree of the 0.10.1 release:
 
 | Lines | File |
 | --- | --- |
-| 1,268 | `CHANGELOG.md` (one file by design) |
-| 871 | `AGENTS.md` (also `CLAUDE.md`, `GEMINI.md`, `.github/copilot-instructions.md`) |
+| 1,379 | `CHANGELOG.md` (one file by design) |
+| 889 | `AGENTS.md` (also `CLAUDE.md`, `GEMINI.md`, `.github/copilot-instructions.md`) |
 | 797 | `working-docs/implementation/tech-debt-resolved-0-9.md` |
 | 775 | `working-docs/implementation/whole-texts.md` |
-| 799 | `working-docs/design/tech-debt-roadmap-reading.md` |
-| 707 | `src/licenseid/detector.py` |
+| 707 | `src/licenseid/dbcheck.py` |
+| 703 | `src/licenseid/detector.py` |
+| 701 | `src/licenseid/database.py` |
 | 700 | `working-docs/implementation/declared-value-resolver-0-7.md` |
-| 698 | `src/licenseid/resolveleaf.py` |
-| 682 | `src/licenseid/database.py` |
 | 681 | `tests/test_variant.py` |
 | 680 | `working-docs/paper-notes/results-and-findings.md` |
+| 679 | `tests/test_cli_matrix_judge.py` |
 | 678 | `working-docs/paper-notes/ai-sessions-recent.md` |
-| 674 | `tests/test_cli_matrix_judge.py` |
-| 657 | `tests/test_clear_cache.py` |
+| 668 | `src/licenseid/resolveleaf.py` |
+| 658 | `tests/test_clear_cache.py` |
+| 653 | `src/licenseid/variants.py` |
+| 652 | `tests/conftest.py` |
 | 645 | `tests/test_namehits.py` |
-| 633 | `tests/conftest.py` |
-| 630 | `src/licenseid/variants.py` |
-| 624 | `tests/test_cli_matrix.py` |
-| 616 | `tests/test_markers_structured.py` |
+| 643 | `tests/test_speedgate.py` |
+| 637 | `src/licenseid/markers.py` |
+| 626 | `tests/test_cli_matrix.py` |
+| 617 | `tests/test_markers_structured.py` |
+| 615 | `tools/cli_matrix/judge.py` |
+| 614 | `working-docs/design/tech-debt-roadmap-reading.md` |
 | 612 | `tests/harness_changes_grams.py` |
+| 605 | `tests/test_database_update.py` |
 
-`AGENTS.md` (871) is over the hard limit, and nothing checks it: item 2
+`AGENTS.md` (889) is over the hard limit, and nothing checks it: item 2
 below. Within 100 lines of the limit: `tech-debt-resolved-0-9.md` (797),
-`whole-texts.md` (775), `detector.py` (707; its own rule keeps it under 800).
+`whole-texts.md` (775), `dbcheck.py` (707, the holder of the module-lines
+ceiling since PR #294), `detector.py` (703; its own rule keeps it under 800),
+`database.py` (701).
 
 ## Backlog, priority order
 
@@ -93,8 +100,9 @@ tech-debt roadmap. Refactors already done are in
 
 ### 1. `database.py` — split by responsibility (Priority 9)
 
-682 lines (re-measured 2026-11-30), over the 500-line soft limit. Record
-building moved to `records.py` and the SPDX release reader to `spdxdata.py`
+701 lines on 2026-12-03 (682 on 2026-11-30), over the 500-line soft
+limit. Record building moved to `records.py` and the SPDX release reader
+to `spdxdata.py`
 in PR #85. Left in the file: update orchestration and the query methods. Not
 a complexity offender; a file-size problem only.
 
@@ -104,21 +112,23 @@ a complexity offender; a file-size problem only.
 
 ### 2. `AGENTS.md` is over the hard limit (Priority 12)
 
-871 lines on 2026-12-02, after the module map moved to
-`../implementation/module-map.md` (941 before; 747 on 2026-11-18): it grows
+889 lines on 2026-12-03 (871 on 2026-12-02, after the module map moved to
+`../implementation/module-map.md`; 941 before; 747 on 2026-11-18): it grows
 by a rule a week, and
 every agent session reads all of it. The file-size rule covers all files;
 no test or linter checks Markdown length, so nothing stopped it.
 
 - **Fix**: the module map is moved (2026-12-02); its import bounds and the
   `detect_read` rule stay. Left: move rationale sentences that a rule does
-  not need into `working-docs/` (71 lines to go).
+  not need into `working-docs/` (89 lines to go). Split it after the
+  0.10.1 release.
 - Impact 2, Risk 2, Effort 3.
 
 ### 3. `resolveleaf.py` nears the hard limit (Priority 8)
 
-698 lines on 2026-12-02 (649 on 2026-11-30): PRs #286 and #287 each added
-a reader of the form of a grant. It holds a Cognitive 20 function too.
+668 lines on 2026-12-03 (698 on 2026-12-02, 649 on 2026-11-30): PRs #286
+and #287 each added a reader of the form of a grant. It holds a Cognitive
+20 function too.
 
 - **Fix**: move the grant readers (`_grant_form`, `_grant_to_licence`,
   `_before_grant_words`, the grant branch of `_single`) to a module of
@@ -128,8 +138,9 @@ a reader of the form of a grant. It holds a Cognitive 20 function too.
 
 ### 4. The reading roadmap nears the hard limit (Priority 8)
 
-`tech-debt-roadmap-reading.md` is 799 lines on 2026-12-02, about 170 of
-them item 80, which is done.
+`tech-debt-roadmap-reading.md` was 799 lines on 2026-12-02, about 170 of
+them item 80, which is done. Done: item 80 moved to
+`../implementation/tech-debt-resolved-0-10.md`; 614 lines on 2026-12-03.
 
 - **Fix**: move the built findings of item 80 to
   `working-docs/implementation/` and leave a pointer, as resolved items go.

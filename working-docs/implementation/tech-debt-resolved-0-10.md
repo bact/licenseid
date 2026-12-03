@@ -1,6 +1,6 @@
 ---
 Created: 2026-11-26
-Last-Modified: 2026-12-02
+Last-Modified: 2026-12-03
 SPDX-FileContributor: Arthit Suriyawongkul
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
@@ -162,7 +162,7 @@ in PRs #257, #284, #286 and #287; what they left open is items 83, 84 and
 
 - 2, white space: it is Unicode's `White_Space` (`exprtokens.WHITE_SPACE`),
   and a declared value is one line: a line break inside it is refused,
-  `line break: U+XXXX` (`resolver._line_break`, `tests/test_line_breaks.py`;
+  `line break: U+XXXX` (`resolver.line_break`, `tests/test_line_breaks.py`;
   PR #284). `detect()` keeps reading a break as a space: an input's lines are
   its layout. On fixture values with a break, the rule in every reader moved
   1,783 of 3,582 `detect()` answers; in `resolve()` alone, none.

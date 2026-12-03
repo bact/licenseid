@@ -93,8 +93,8 @@ Expressions are parsed with [`py-spdx-license`][py-spdx-license].
   a line break inside it (`"MIT\nOR ISC"`, a `setup.cfg` value continued on
   the next line) names no licence, whatever its length, and a manifest with
   such a field gives no field answer at all; breaks at its ends are left off
-  and a licence text's title on two lines is read. A licence text in the
-  field is still matched as text.
+  and a licence text's title over several lines is read. A licence text in
+  the field is still matched as text.
 - In other text, a `License:` line is read too: each distinct value once,
   the first 256 of them, and the first 48 licences that resolve.
 

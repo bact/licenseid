@@ -1,6 +1,6 @@
 ---
 Created: 2026-11-24
-Last-Modified: 2026-12-02
+Last-Modified: 2026-12-03
 SPDX-FileContributor: Arthit Suriyawongkul
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
@@ -601,6 +601,13 @@ text is `detect()`'s own. Left, each an exception written as data in
   (`https://opensource.org/licenses/MIT\u00a0License`) is the URL's
   licence, exact; `resolve()` refuses.
 - VT and U+2028 inside a tag stay in its value (a tag ends at CR or LF).
+- **Steps that do not chain** (after PR #306, 2026-12-03): where a reader
+  rewrites before the white-space run (`GPL-2.0\t and  GPL-3.0+`: a
+  lower-case operator, a `+`, a grant), the one `whitespace` step ends at
+  the value with plain spaces, and the next step starts from a value
+  already rewritten. 29 of 2,192 probed values; 113 more do not chain with
+  plain spaces either. The cause is the order of the steps in the readers,
+  not that step. Fix: build the steps in reading order.
 
 Done when: each cell is equal to `resolve()`'s or decided to stay.
 
