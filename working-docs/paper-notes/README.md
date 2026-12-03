@@ -1,6 +1,6 @@
 ---
 Created: 2026-10-05
-Last-Modified: 2026-12-02
+Last-Modified: 2026-12-03
 SPDX-FileContributor: Arthit Suriyawongkul
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
@@ -47,6 +47,7 @@ and 2026-11-18. The sessions between 2026-11-06 and 2026-11-16 (0.8.0 to
 | [results-0-10.md](results-0-10.md) | Release 0.10.0 (new detection engine) against v0.9.4: speed by kind, one call, memory, database size; labels, fixtures, standard headers; negative results (a rule that failed an independent review, a tie rule deferred, a byte-code cache that skewed the timing); threats; after the merge: a fact that depends on the SQLite version, a defect that moved out of a harness's sight, how often a slash between two IDs is ambiguous; look-alikes beside a text found whole (PR #256: what stays, what two harnesses could not see, aged reproducers, the effect on the consumer); a length ratio that read as a measure (`coverage` capped at 1, PR #257) |
 | [ai-sessions-0-9.md](ai-sessions-0-9.md) | Human–AI work, release 0.9.0 (17 to 18 November): layers, decisions, mistakes |
 | [ai-sessions-0-10.md](ai-sessions-0-10.md) | Human–AI work, release 0.10.0 (27 to 28 November): prototype, plan, layers, a mix of agents; what only the full CI run and the release gates found; mistakes; a side session from plan to merged pull request (PR #256) |
+| [ai-sessions-0-10-1.md](ai-sessions-0-10-1.md) | Human–AI work and findings, release 0.10.1 (2 to 3 December): one rule for declared values, measured before a refusal; a small fix reviewed anyway; gates as a difference; user docs audited line by line (examples passed, rules were stale); mistakes |
 | [dataset-licence-values.md](dataset-licence-values.md) | A dataset of declared licence values (PyPI top 10,000, parity corpus): content, uses, what publication needs; plan for a question, answer and reason corpus across package managers (MSR 2027 Data and Tool Showcase) |
 | [licence-aliases.md](licence-aliases.md) | The other names of licences `resolve()` reads, from its three tables: BSD aliases (#170), titles of a licence text, trove classifier names; the source of each, the PyPI projects that declare it (by name), what is refused and why; references |
 | [licence-urls.md](licence-urls.md) | How real package metadata writes a licence as a URL (Maven, NuGet, npm, PyPI, crates.io), what the List's `seeAlso` reads of it, the unread keys, ScanCode key collisions, and the alias candidates with evidence and decisions (#14) |
