@@ -6,17 +6,13 @@
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/bact/licenseid/badge)](https://scorecard.dev/viewer/?uri=github.com/bact/licenseid)
 [![DOI](https://img.shields.io/badge/doi-10.5281%2Fzenodo.19881009-blue)](https://doi.org/10.5281/zenodo.19881009)
 
-Get the [SPDX License ID][spdx-license-id] from licence text.
+Get the [SPDX License ID][spdx-license-id] from licence text, licence file, and licence URL.
 
 A portable SPDX licence identification tool with a command line interface
 and a Python API.
 No database daemon or server needed.
 
-*Used as a licence detection engine for [Pitloom] software bill of materials
-generator.*
-
 [spdx-license-id]: https://spdx.org/licenses/
-[Pitloom]: https://github.com/bact/pitloom/
 
 ## What it does
 
@@ -48,7 +44,8 @@ The last row is on purpose: LicenseID prefers no answer to a doubtful guess.
 - Reads a declared value (a `license` field, a trove classifier) as an SPDX
   expression, with each step taken, or refuses: it never guesses.
 - Normalises expressions: `(MIT OR MIT) and Apache-2.0` ->
-  `Apache-2.0 AND MIT`; deprecated IDs: `GPL-2.0+` -> `GPL-2.0-or-later`.
+  `Apache-2.0 AND MIT` (via [JPEWdev/py-spdx-license]);
+  deprecated IDs: `GPL-2.0+` -> `GPL-2.0-or-later`.
 - Says when the input does not state a licence's variant (`GPL-2.0`:
   `-only` or `-or-later`?), and lets you choose one with `--variant`.
 - Reads a licence URL (`https://www.apache.org/licenses/LICENSE-2.0` ->
@@ -56,6 +53,12 @@ The last row is on purpose: LicenseID prefers no answer to a doubtful guess.
   (`CC0 1.0 Universal`), the BSD aliases (`New BSD`, `BSD-3`), prose forms
   (`BSD 3-Clause License`) and trove classifiers.
 - Prints parseable, line-delimited output.
+
+*Used as a licence detection engine for [Pitloom] software bill of materials
+generator.*
+
+[JPEWdev/py-spdx-license]: https://github.com/JPEWdev/py-spdx-license
+[Pitloom]: https://github.com/bact/pitloom/
 
 ## Installation
 
