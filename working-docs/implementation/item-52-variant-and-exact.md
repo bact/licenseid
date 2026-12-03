@@ -1,6 +1,6 @@
 ---
 Created: 2026-11-16
-Last-Modified: 2026-11-24
+Last-Modified: 2026-12-03
 SPDX-FileContributor: Arthit Suriyawongkul
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
@@ -211,3 +211,52 @@ invariant.
 - Cost: `_supports` splits lines only for a declared value; a text's
   evidence returns first (a split per result cost 2.5 times `main` on
   400,000 blank lines).
+
+## Detail moved from AGENTS.md (2026-12-03)
+
+`AGENTS.md` kept the rule; this is the detail it gave, as written.
+
+### Reading input: variant
+
+- `variant` (`--variant auto|as-written|only|or-later`, API `variant=`,
+  `licenseid.variants`): under `auto` a declared value stays as written
+  (bare `GPL-2.0`, `-with-` IDs); under `auto`, `only` and `or-later` a text
+  or name match never answers a deprecated ID (`variants.settle_text`:
+  `-or-later` first where `ranking.or_later_signal` finds a grant of that
+  licence, else `-only` first, also for an `-or-later` top no grant chose
+  whose ID is unwritten); `as-written` leaves a text's twins as the bare ID.
+  `only` and `or-later` decide declared values too (`variants.fallback`, a
+  context variable `variants.read_as` sets in `LicenseDetector._match_raw`;
+  outside `detect()` it reads `only`). Stated words win, with `option:
+  overridden by input`. Both warnings are only for a printed result
+  (`variants.output_bar`: `--threshold`, `--exact`, `--top`; 0.85 in the
+  API); a text's guess only at `variants.ANSWER_SCORE` or more.
+
+### Reading input: evidence
+
+- Every result carries `evidence` (the value as written, or a text's signals),
+  set where a result is made (`variants.read_from`, `settle_text`), never a
+  flag. A reader that decides a form (`looseid.read_inexactly`, `mark_guessed`)
+  marks it in `evidence.decided`: a decided form is never stated, whatever
+  another operand says (`idnormalize` merges equal operands, so no count can).
+  The one reader `variants.stated_of` gives the record field `VARIANT_STATED`,
+  fail closed (no evidence, no word: false); `result.public_result` applies the
+  one rule that a variant licenseid chose (`guessed_of`) is not exact. `is-*`
+  lines have no `VARIANT_STATED`; `is-osi`/`is-fsf` judge a kept deprecated ID
+  by its `-only` twin (`exprflags.judged_id`).
+
+### Database: the public form
+
+- `detect()` returns the public form (score and coverage capped to 1, 4
+  places). Code or
+  a test that ranks or asks "above 1" reads `_match_raw`. `exact` is set
+  where a result is made, never derived from the score or the trust: a text
+  is exact when the whole non-empty normalised input equals the licence's
+  `search_text`; a declared value when a list defines its reading
+  (`resolvefirst.is_exact`: `EXACT_CATEGORIES`, not a rewrite rule, not a
+  cut value; a tag or field through `ruleread`). White space left off or
+  inside a List name (a run, a tab) and a zero-width character
+  (`hiddenchars.ZERO_WIDTH`) cut nothing; any other hidden character left
+  off does (`hiddenchars.cuts_hidden`). A deprecated name is inexact only when a
+  row in use has the same normalised name. The one later change: a variant
+  licenseid chose is never exact (`public_result`).

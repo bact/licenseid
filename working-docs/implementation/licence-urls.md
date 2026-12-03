@@ -1,6 +1,6 @@
 ---
 Created: 2026-11-08
-Last-Modified: 2026-11-18
+Last-Modified: 2026-12-03
 SPDX-FileContributor: Arthit Suriyawongkul
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
@@ -256,3 +256,24 @@ sensitive). The survey had 1 of 183 such URLs as a compound
   check of the page); project statement pages (`asm.ow2.io/license`, ...)
   until a body check shows one licence.
 - Moving the rest of a tag's and a field's value to `resolve()` (0.8).
+
+## Detail moved from AGENTS.md (2026-12-03)
+
+`AGENTS.md` kept the rule; this is the detail it gave, as written.
+
+### Licence URL
+
+- Licence URL: one key, `urlkey.url_key` (ASCII only; scheme, `www.`, fragment,
+  trailing `/`, one page suffix dropped; query kept; decodes nothing); key both
+  a declared URL and the List's with it. The List's pages (`seeAlso`) are the
+  `license_urls` table (`dbschema.BUILD_VERSION` 4), indexed by
+  `resolveurl.list_url_key` (skips a URL with a fragment). A page naming several
+  unrelated licences or only an exception is refused. `URL_ALIASES` and
+  `SCANCODE_NOT_SPDX` grow only with a measured package count
+  (`working-docs/paper-notes/licence-urls.md`; `docs/lists.md` shows it). Take
+  an ID from a path only on a host in `ID_PAGES`. `licenses.nuget.org` paths,
+  for that host only, are decoded (`nugetpath`) once, every `%XX` in one pass,
+  and must fit `[A-Za-z0-9.+()-]` with words one space apart, which refuses
+  `%2F`, `%00`, `%C2%A0`, `%2520` without a list of escapes. Operators upper
+  case; a compound is no operand of a compound (`operand names an expression`);
+  `url_license_id` brackets one (`(A OR B)`) so a tag keeps precedence.

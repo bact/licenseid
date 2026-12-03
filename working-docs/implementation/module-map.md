@@ -1,6 +1,6 @@
 ---
 Created: 2026-12-02
-Last-Modified: 2026-12-02
+Last-Modified: 2026-12-03
 SPDX-FileContributor: Arthit Suriyawongkul
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
@@ -93,3 +93,18 @@ module is split, moved or given a new job.
   `cliinput` (one of file, value, `--text`, `--id`,
   `-`), `clidetect` (`detect`, `is-*`), `cliupdate` (`update`, `clear-cache`),
   `cliresolve`, `clicommon`, `output`, `console`, `usage`, `errors`, `warning`.
+
+## Detail moved from AGENTS.md (2026-12-03)
+
+`AGENTS.md` kept the rule; this is the detail it gave, as written.
+
+### Diagnostics: warning.once()
+
+- `warning.once()` is once per process only to a caller whose warnings
+  filter does not ask for every warning: under the action `always` (`all`
+  from Python 3.14) each call gives it. So a result kept between calls (a
+  database opened, a list chosen, a detector) keeps the warnings of its
+  making (`with warning.kept() as said, warning.once():`) and gives them at
+  each later call (`warning.again(said)`), as `listsource` and
+  `keptdetector` do: a cache that opens nothing must not lose a warning. A
+  warning a filter raised or ignored was not given.

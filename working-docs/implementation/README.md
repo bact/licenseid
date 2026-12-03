@@ -13,7 +13,8 @@ This directory is a chronological record of what was built, decided, and
 why — not a user manual and not a roadmap. For planned/deferred work not
 yet started, see [`../design/`](../design/).
 
-What each module holds: [`module-map.md`](module-map.md).
+What each module holds: [`module-map.md`](module-map.md). The rules of the name tier:
+[`name-rules.md`](name-rules.md).
 
 ## Current state (as of 2026-11-24)
 
