@@ -34,6 +34,7 @@ expression comes out:
 | `(MIT OR MIT) and Apache-2.0` (expression)    | `Apache-2.0 AND MIT`    |
 | `MIT/Apache-2.0` (slash as OR, as in Cargo)   | `Apache-2.0 OR MIT`     |
 | `https://opensource.org/licenses/MIT` (URL)   | `MIT`                   |
+| `https://licenses.nuget.org/MIT` (NuGet URL)  | `MIT`                   |
 | `License :: OSI Approved :: MIT License`      | `MIT`                   |
 | `LICENSE` (path to the Apache-2.0 text file)  | `Apache-2.0`            |
 | `MIT OR Apache 2.0` (multi-word operand)      | no answer, exit code 1  |
