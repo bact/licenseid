@@ -56,7 +56,7 @@ WHITE_SPACE: Final = (
 #: The line breaks among them (the hard breaks of Unicode's line breaking,
 #: UAX #14: LF, VT, FF, CR, NEL, LINE SEPARATOR, PARAGRAPH SEPARATOR). A
 #: declared value is one line: ``resolve()`` leaves one off at an end, as
-#: any white space, and refuses one inside (``resolver._refusal``).
+#: any white space, and refuses one inside (``resolver.line_break``).
 LINE_BREAKS: Final = "\n\x0b\x0c\r\x85\u2028\u2029"
 
 #: Each white space character that is no U+0020 and no line break, to a
