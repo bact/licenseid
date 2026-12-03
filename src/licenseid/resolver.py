@@ -282,16 +282,20 @@ def _as_written(
     changed, one ``whitespace`` step from *text* to *plain* after the steps
     that prepared the value (index ``at[1]``): whichever reader answered, the
     value says so once (roadmap item 85). It stands for the step a reader
-    gave a run it saw (around an operator or ``WITH``): one value, one step.
-    A URL holds no white space: a URL reader refuses one as it refuses
-    U+0020."""
+    gave a run it saw (around an operator or ``WITH``), and ends where that
+    one ended: one value, one step. A URL holds no white space: a URL
+    reader refuses one as it refuses U+0020."""
     found, operands, _ = read
     for operand in operands:
         begin, end = (index - at[0] for index in operand["span"])
         operand["text"] = text[begin:end]
     if plain != text and found.expression is not None:
-        found.steps[at[1] :] = _no_spacing(found.steps[at[1] :])
-        found.steps.insert(at[1], step("whitespace", True, text, plain))
+        later, target = found.steps[at[1] :], plain
+        for run in later:  # a leaf's, then the value's: each read in the last
+            if run["kind"] == "whitespace":
+                target = target.replace(run["from"], run["to"], 1)
+        found.steps[at[1] :] = _no_spacing(later)
+        found.steps.insert(at[1], step("whitespace", True, text, target))
         for operand in operands:
             operand["steps"] = _no_spacing(operand["steps"])
     return read

@@ -113,6 +113,44 @@ def test_a_run_gives_one_step(corpus_db: LicenseDatabase, value: str, run: str) 
     )
 
 
+@pytest.mark.parametrize(
+    "value",
+    ["MIT\u00a0\u00a0OR ISC", "MIT\u00a0\tOR\u3000 ISC", "MIT \u00a0OR ISC"],
+    ids=repr,
+)
+def test_the_step_of_a_run_ends_where_the_next_step_starts(
+    corpus_db: LicenseDatabase, value: str
+) -> None:
+    """The one step ends at the value a run of U+0020 ends at, which the
+    next step starts from: ``MIT  OR ISC`` was its end, a gap in the steps."""
+    steps = resolve(value, corpus_db)["steps"]
+    assert [(s["kind"], s["from"], s["to"]) for s in steps] == [
+        ("whitespace", value, "MIT OR ISC"),
+        ("reorder", "MIT OR ISC", "ISC OR MIT"),
+    ]
+
+
+def test_the_step_of_runs_in_a_leaf_and_a_compound_ends_at_both_read(
+    corpus_db: LicenseDatabase,
+) -> None:
+    """A run around ``WITH`` and one around ``AND``: the one step ends where
+    the leaf's and the compound's steps ended."""
+    run = "\u00a0\u00a0"
+    value = run.join(["MIT", "AND", "GPL-2.0-only", "WITH", "GCC-exception-2.0"])
+    steps = resolve(value, corpus_db)["steps"]
+    assert [(s["kind"], s["from"], s["to"]) for s in steps] == [
+        ("whitespace", value, "MIT AND GPL-2.0-only WITH GCC-exception-2.0")
+    ]
+
+
+def test_the_step_of_one_character_ends_at_the_value_with_a_space(
+    corpus_db: LicenseDatabase,
+) -> None:
+    """No run: the step ends at the value with a U+0020 in that place."""
+    steps = resolve("The\u00a0Unlicense", corpus_db)["steps"]
+    assert (steps[0]["kind"], steps[0]["to"]) == ("whitespace", "The Unlicense")
+
+
 @pytest.mark.parametrize("value", [value for value, _, _ in VALUES])
 def test_a_run_reads_as_a_run_of_spaces(corpus_db: LicenseDatabase, value: str) -> None:
     """A run is not made one space: what two U+0020 read, it reads."""
