@@ -268,11 +268,14 @@ and `--json`) against these rules and checks the default output against the
   `LicenseRef-*` with at least one recognised ID. `is_*()` and `is-*` answer
   from `LicenseDetector._resolve_record`; never look a record up on the side.
 - A declared value is one line: `resolve()` refuses a line break inside
-  it (`resolver._line_break`, `exprtokens.LINE_BREAKS`; reason `line break:
+  it (`resolver.line_break`, `exprtokens.LINE_BREAKS`; reason `line break:
   U+000A`; breaks at the ends are trimmed, the two-line title of a licence
-  text is read). White space is Unicode's `White_Space`
-  (`exprtokens.WHITE_SPACE`). The rule is `resolve()`'s alone
-  (`resolve_with(one_line=True)`): an input of `detect()` is a text whose
+  text is read). A declared value (tag, field, `license_id`, a whole input)
+  follows `resolve()`'s character rules (white space is `White_Space`, read
+  as a space: `exprtokens.PLAIN_SPACES`); its channel decides only where it
+  starts and ends (`tests/test_declared_channels.py` lists what differs). A
+  manifest with a broken licence field gives no field answer
+  (`ruleread.declared_values`); a whole input of `detect()` is a text whose
   lines are its layout. A rule added to a reader of `resolve()` is measured
   on `detect()` too, base against branch, before it is kept.
 - A whole input (argument, `--text`, stdin, file, `detect(text=...)`) is

@@ -48,7 +48,7 @@ from licenseid.retrieval import (
     get_candidates,
     text_candidates,
 )
-from licenseid.ruleread import detect_read
+from licenseid.ruleread import declared_values, detect_read
 from licenseid.shorttext import (
     EXACT_MATCH_SCORE,
     SHORT_TEXT_WORDS,
@@ -309,7 +309,7 @@ class LicenseDetector:
         """
         if not ctx.manifest:
             return None  # no manifest
-        for value in (value for group in ctx.manifest for value in group):
+        for value in declared_values(self.db, ctx.manifest):  # as Tier 0.5 reads
             norm_value = normalize_text(value)
             result = self._try_tier0_short_text(
                 replace(
@@ -531,11 +531,7 @@ class LicenseDetector:
         pop = ctx.request.get("enable_popularity", self.enable_popularity)
         if short_text_result is not None:
             return settle_free_text(
-                short_text_result,
-                ctx.target_text,
-                ctx.is_pure,
-                ctx.request,
-                popular=pop,
+                short_text_result, ctx.target_text, ctx.is_pure, ctx.request
             )
 
         # Tier 1: Broad Recall, then Tier 2: Precision Ranking; not for a

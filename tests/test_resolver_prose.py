@@ -27,7 +27,12 @@ READ = [
     ("Apache-2.0 LICENSE", "Apache-2.0", ["prose_form"], "prose_form"),
     ("MIT Licence", "MIT", ["prose_form"], "prose_form"),
     ("Unlicense license", "Unlicense", ["prose_form"], "prose_form"),
-    ("BSD-3-Clause\tLicense", "BSD-3-Clause", ["prose_form"], "prose_form"),
+    (
+        "BSD-3-Clause\tLicense",
+        "BSD-3-Clause",
+        ["whitespace", "prose_form"],
+        "prose_form",
+    ),
     (
         "BSD 3-Clause License",
         "BSD-3-Clause",
@@ -268,8 +273,10 @@ def test_a_prose_form_of_one_id_is_read(
     assert (got["candidates"], got["expansions"], got["reason"]) == ([], [], None)
     assert [e["id"] for e in got["lists"]] == ["spdx-license-list"]
     assert got["operands"][0]["expression"] == expression
+    # The value's own steps (a trim, the one whitespace step) are not the
+    # operand's.
     assert got["operands"][0]["steps"] == [
-        s for s in got["steps"] if s["kind"] != "trim"
+        s for s in got["steps"] if s["kind"] not in ("trim", "whitespace")
     ]
 
 

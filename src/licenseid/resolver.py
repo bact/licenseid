@@ -37,6 +37,7 @@ from licenseid.dropguard import marks_at_end, trim_end_mark
 from licenseid.exprcanon import unbracketed
 from licenseid.exprtokens import (
     LINE_BREAKS,
+    PLAIN_SPACES,
     RE_OPERATOR,
     WHITE_SPACE,
     is_white_space,
@@ -57,6 +58,7 @@ from licenseid.resolvecompound import (
     not_an_operator,
     operand_of,
     read_compound,
+    trust_of,
 )
 from licenseid.resolveleaf import Found, category_of, read_leaf, refuse_dropped
 from licenseid.resolveprose import read_by_name
@@ -75,6 +77,7 @@ from licenseid.resolvertypes import (
     Operand,
     Resolution,
     Source,
+    Step,
     step,
     weakest_trust,
 )
@@ -139,7 +142,7 @@ def resolve_with(
     no :class:`str`, as :func:`resolve` does.
 
     With *one_line*, as :func:`resolve` reads a declared value, a line break
-    inside the value is refused (:func:`_line_break`). Without it a line
+    inside the value is refused (:func:`line_break`). Without it a line
     break reads as a space: ``detect()`` reads an input, a file's text or a
     part of it, whose lines are its layout."""
     _require_text(value)
@@ -222,10 +225,16 @@ def _require_text(value: object) -> None:
 
 
 def read_length(value: str) -> int:
-    """The length of *value* as :data:`MAX_EXPRESSION_CHARS` counts it:
-    trimmed, without the hidden characters at its ends and without the
-    quotes and brackets around the whole of it (one pass over it)."""
-    return len(_prepared(strip_hidden(value)[0], Found())[0])
+    """The length of *value* as :data:`MAX_EXPRESSION_CHARS` counts it
+    (:func:`as_read`)."""
+    return len(as_read(value))
+
+
+def as_read(value: str) -> str:
+    """*value* as the readers see it: trimmed, without the hidden characters
+    at its ends and without the quotes and brackets around the whole of it
+    (one pass over it)."""
+    return _prepared(strip_hidden(value)[0], Found())[0]
 
 
 def _read(
@@ -251,15 +260,62 @@ def _read(
         found.reason = too_long(len(text)) if text else EMPTY
         return found, [], False
     # Before any reader drops a character, or reads a line break as a space.
-    found.reason = _refusal(judged) or (_line_break(db, text) if one_line else None)
+    found.reason = _refusal(judged) or (line_break(db, text) if one_line else None)
     if found.reason is not None:
         found.category, found.steps = "unresolved", []  # no step was taken
         return found, [], False
+    # Every reader sees each white space character as U+0020, one for one.
+    plain, at = text.translate(PLAIN_SPACES), len(found.steps)
     ending = Found(steps=list(found.steps), floor=found.floor)
-    read = _read_text(db, text, start, found, lists)
+    read = _read_text(db, plain, start, found, lists)
     if read[0].expression is None and read[0].reason is None:
-        return _ended(db, text, start, ending, lists) or read
+        read = _ended(db, plain, start, ending, lists) or read
+    return _as_written(read, text, plain, (start, at))
+
+
+def _as_written(
+    read: tuple[Found, list[Operand], bool], text: str, plain: str, at: tuple[int, int]
+) -> tuple[Found, list[Operand], bool]:
+    """*read*, a reading of *plain* (*text*, which starts at code point
+    ``at[0]`` of the value, with each white space character a U+0020), with
+    each operand's text as written and, for an answer where a character
+    changed, one ``whitespace`` step from *text* to *plain* after the steps
+    that prepared the value (index ``at[1]``): whichever reader answered, the
+    value says so once (roadmap item 85). It stands for the step a reader
+    gave a run it saw (around an operator or ``WITH``), and ends where that
+    one ended: one value, one step. A URL holds no white space: a URL
+    reader refuses one as it refuses U+0020."""
+    found, operands, _ = read
+    for operand in operands:
+        begin, end = (index - at[0] for index in operand["span"])
+        operand["text"] = text[begin:end]
+    if plain != text and found.expression is not None:
+        later = found.steps[at[1] :]
+        found.steps[at[1] :] = _no_spacing(later)
+        target = _after_runs(plain, later)
+        found.steps.insert(at[1], step("whitespace", True, text, target))
+        for operand in operands:
+            operand["steps"] = _no_spacing(operand["steps"])
     return read
+
+
+def _after_runs(plain: str, steps: list[Step]) -> str:
+    """*plain* as the ``whitespace`` steps of *steps* left it: a leaf's, then
+    the value's, each read in what the last one left. *plain* itself where one
+    of them started from a value another step had rewritten (``and``,
+    ``GPL-3.0+``): all of them or none, never a value no reader saw."""
+    end = plain
+    for run in steps:
+        if run["kind"] == "whitespace":
+            if run["from"] not in end:
+                return plain
+            end = end.replace(run["from"], run["to"], 1)
+    return end
+
+
+def _no_spacing(steps: list[Step]) -> list[Step]:
+    """*steps* without their ``whitespace`` steps."""
+    return [s for s in steps if s["kind"] != "whitespace"]
 
 
 def _trimmed_inside(
@@ -439,7 +495,7 @@ def _refusal(text: str) -> str | None:
     return None
 
 
-def _line_break(db: ListLookup, text: str) -> str | None:
+def line_break(db: ListLookup, text: str) -> str | None:
     """Why *text*, a value without the white space at its ends, is no licence
     value of one line, or None: a line break inside it. Two lines are a
     folded value or two statements, and only the caller knows which (its
@@ -474,7 +530,9 @@ def _resolution(
         "input": _encodable(value),
         "expression": found.expression,
         "category": category,
-        "trust": weakest_trust(category, (op["trust"] for op in operands)),
+        "trust": weakest_trust(
+            category, (trust_of(found), *(op["trust"] for op in operands))
+        ),
         "steps": found.steps,
         "expansions": found.expansions,
         "candidates": found.candidates,

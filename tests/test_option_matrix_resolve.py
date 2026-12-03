@@ -128,12 +128,10 @@ def test_resolve_matrix(
     assert re.fullmatch(said, err), err
     # Every warning, an opened database's and the bundle's included, is given
     # once per process (and never printed: test_library_warnings); at every
-    # call to a filter that says "always", as the fixture's does. The bundle
-    # is loaded once per process, and its own warning comes with the load.
+    # call to a filter that says "always", as the fixture's does.
     assert said_by_default(_again(source)) == []
     _again(source)()
-    kept = [line for line in err.splitlines(True) if "spdx-bundle" not in line[:20]]
-    assert given.lines() == "".join(kept)
+    assert given.lines() == err
 
 
 #: How a database is given to resolve(db=...).

@@ -20,6 +20,8 @@ ACCEPTED = [
         [("MIT", (0, 3)), ("Apache-2.0", (6, 16))],
     ),
     ("MIT\t/\tISC", "ISC OR MIT", [("MIT", (0, 3)), ("ISC", (6, 9))]),
+    # Read as with spaces since roadmap item 85 (refused on 0.8.3).
+    ("MIT\u00a0/\u00a0ISC", "ISC OR MIT", [("MIT", (0, 3)), ("ISC", (6, 9))]),
     ("  MIT/ISC  ", "ISC OR MIT", [("MIT", (2, 5)), ("ISC", (6, 9))]),
     (
         '"MIT/Apache-2.0"',
@@ -115,7 +117,6 @@ REFUSED = [
     "MIT/ISC\uff0fZlib",
     "MIT\\ISC",
     "MIT%2FISC",
-    "MIT\u00a0/\u00a0ISC",
     "MIT\n/\nISC",
     "MIT /\nISC",
     "MIT/ ISC/",

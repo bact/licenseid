@@ -54,6 +54,8 @@ class Interpreter:
     python: Path
     script: Path
     launcher: Path
+    #: True when this licenseid ships the packaged SPDX bundle (a wheel).
+    bundled: bool = False
 
 
 @dataclass
@@ -309,9 +311,33 @@ def _interpreters(specs: list[str], workspace: Workspace) -> list[Interpreter]:
                 python=python,
                 script=script,
                 launcher=workspace.bin / f"offline-{label}",
+                bundled=_has_bundle(python, workspace),
             )
         )
     return interpreters
+
+
+def _has_bundle(python: Path, workspace: Workspace) -> bool:
+    """True when the licenseid that *python* imports ships a packaged bundle.
+
+    Asked of the interpreter, never guessed from its path: a wheel has the
+    bundle and an editable install has none, and ``update`` answers
+    differently once its download fails.
+    """
+    probe = (
+        "from licenseid import spdxdata; print(spdxdata.packaged_bundle() is not None)"
+    )
+    try:
+        proc = subprocess.run(
+            [str(python), "-c", probe],
+            capture_output=True,
+            check=False,
+            timeout=60,
+            env={"PATH": str(python.parent), "HOME": str(workspace.home)},
+        )
+    except (OSError, subprocess.SubprocessError):
+        return False
+    return proc.stdout.decode("utf-8", "replace").strip() == "True"
 
 
 def _shells(requested: list[str]) -> list[str]:

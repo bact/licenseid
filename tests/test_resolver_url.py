@@ -203,7 +203,8 @@ def test_a_page_of_the_only_form_is_that_form(corpus_db: LicenseDatabase) -> Non
 
 #: A deprecated ID the List gives no successor, read as the ID is
 #: (``deprecated_ambiguous``): by its own page, and by a page it shares with
-#: its exception, where the List's old ID of both is read as it is.
+#: its exception, where the List's old ID of both is read as it is. A rule
+#: read the URL, so the trust is the rule's (roadmap item 85).
 CLASSPATH = "GPL-2.0-with-classpath-exception"
 DEPRECATED = {
     f"https://spdx.org/licenses/{CLASSPATH}": CLASSPATH,
@@ -226,7 +227,7 @@ def test_a_deprecated_id_with_no_successor_is_read_as_it_is(
     corpus_db: LicenseDatabase, value: str, expression: str
 ) -> None:
     got = resolve(value, corpus_db)
-    assert (got["category"], got["trust"]) == ("deprecated_ambiguous", "list_data")
+    assert (got["category"], got["trust"]) == ("deprecated_ambiguous", "resolver_rule")
     assert got["expression"] == got["steps"][0]["to"] == expression
     assert got["steps"][0]["kind"] == "license_url"
 
@@ -341,10 +342,10 @@ def test_every_alias_reads_as_its_licence(corpus_db: LicenseDatabase, key: str) 
     assert [(s["kind"], s["detail"]) for s in got["steps"]] == [
         ("license_url", "alias")
     ]
-    if alias.license_id == CLASSPATH:
-        assert (got["category"], got["trust"]) == ("deprecated_ambiguous", "list_data")
-    else:
-        assert (got["category"], got["trust"]) == ("license_url", "resolver_rule")
+    category = (
+        "deprecated_ambiguous" if alias.license_id == CLASSPATH else "license_url"
+    )
+    assert (got["category"], got["trust"]) == (category, "resolver_rule")
 
 
 def test_the_old_osi_page_of_the_mit_licence_is_its_alias(

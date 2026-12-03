@@ -19,6 +19,7 @@ from matcher_db import Lic, seeded_db
 
 from licenseid import LicenseDatabase, resolve
 from licenseid.detector import LicenseDetector
+from licenseid.exprtokens import PLAIN_SPACES
 from licenseid.resolveleaf import Found
 from licenseid.resolvetitle import TITLES, read_title
 
@@ -300,4 +301,7 @@ def test_a_run_of_white_space_in_a_title_is_one_space(
 ) -> None:
     got = resolve(value, corpus_db)
     assert got["expression"] == expression
-    assert got["steps"][0]["kind"] == "text_title"
+    # A white space character that is no U+0020 is named first (item 85).
+    spaced = value.translate(PLAIN_SPACES) != value
+    kinds = [s["kind"] for s in got["steps"]]
+    assert kinds == ["whitespace", "text_title"] if spaced else ["text_title"]

@@ -36,7 +36,6 @@ from licenseid.dropguard import (
 )
 from licenseid.errors import reason_detail
 from licenseid.exprtokens import (
-    WHITE_SPACE,
     canonical_ref,
     is_addition_ref,
     is_license_ref,
@@ -61,17 +60,9 @@ from licenseid.resolvereason import (
     stated_twice,
     wrapped_name,
 )
-from licenseid.resolvertypes import (
-    CATEGORY_ORDER,
-    LEXICAL_KINDS,
-    Category,
-    Step,
-    step,
-)
+from licenseid.resolvertypes import Category, Step, step, step_categories
 from licenseid.versionkey import MAX_KEY_INPUT, ambiguous_ids
 
-# Each white space character that is no U+0020, to a U+0020.
-_PLAIN_SPACES = str.maketrans({char: " " for char in WHITE_SPACE if char != " "})
 _RE_NUMBERS = re.compile(r"\d+(?:\.\d+)*")
 _RE_VERSION = re.compile(r"[vV]?\d+(?:\.\d+)*")
 # Brackets other than around the whole value: "[MIT]", "MIT)" are no ID.
@@ -79,8 +70,6 @@ _RE_BRACKET = re.compile(r"[()\[\]{}]")
 # Characters that end a value after its last "+": white space and "+" itself.
 # Runs only after read_leaf's MAX_KEY_INPUT gate, so its run is bounded.
 _RE_TRAILING = re.compile(r"[\s+]+\Z")
-# A step kind that is not also a category name, mapped to the one it counts as.
-_AS_CATEGORY = {kind: "lexical" for kind in LEXICAL_KINDS}
 
 
 @dataclass
@@ -103,11 +92,7 @@ def category_of(found: Found) -> Category:
     kind among its steps, its expansions and its floor (``exact`` for none)."""
     if found.category is not None:
         return found.category
-    kinds = {_AS_CATEGORY.get(s["kind"], s["kind"]) for s in found.steps}
-    if found.floor is not None:
-        kinds.add(found.floor)
-    kinds |= {s["kind"] for s in found.expansions}
-    ranked = [c for c in CATEGORY_ORDER if c in kinds]
+    ranked = step_categories(found.steps, found.expansions, found.floor)
     return ranked[-1] if ranked else "exact"
 
 
@@ -355,12 +340,7 @@ def _grant_to_licence(licence: str, exception: str) -> tuple[str, str]:
     if named is None:
         return licence, exception
     core = before_grant(named)
-    grant = exception[len(core) :].rstrip()
-    words = grant.lstrip()
-    # The white space before the grant goes with it where it is no run of
-    # U+0020, so that its reader says a character was changed (_grant_form).
-    gap = grant[: len(grant) - len(words)]
-    return f"{licence}{gap if gap.strip(' ') else ' '}{words}", core
+    return f"{licence} {exception[len(core) :].strip()}", core
 
 
 def _with_form(text: str, operator: re.Match[str]) -> list[Step]:
@@ -489,24 +469,14 @@ def _single(db: ListLookup, text: str, found: Found) -> bool:
 
 
 def _grant_form(text: str) -> list[Step]:
-    """The steps that say what the reading of *text*, a licence and its "or
-    later" grant, changed of its form: a ``whitespace`` step for a white
-    space character that is no U+0020 (a no-break space, a tab; a line break
-    in an input of ``detect()``, which ``resolve()`` refuses before,
-    ``resolver._line_break``), then a ``separator`` step for one end mark
+    """The step that says what the reading of *text*, a licence and its "or
+    later" grant, changed of its form: a ``separator`` step for one end mark
     (``MIT or later.``: an ending, as ``MIT;`` is). A grant is read as an
-    expansion, with no step of its own to hold the value as written, so
-    without the first a
-    character would change without a word, where ``MIT\\u00a0OR ISC`` has
-    such a step."""
-    steps = []
-    plain = text.translate(_PLAIN_SPACES)
-    if plain != text:
-        steps.append(step("whitespace", True, text, plain))
-    ended = trim_end_mark(plain)  # from where the step before it left off
-    if ended is not None:
-        steps.append(step("separator", True, plain, ended, "end mark"))
-    return steps
+    expansion, with no step of its own to hold the value as written. White
+    space that is no U+0020 was read as a space before
+    (``resolver._read``, one ``whitespace`` step)."""
+    ended = trim_end_mark(text)
+    return [step("separator", True, text, ended, "end mark")] if ended else []
 
 
 def _before_grant_words(db: ListLookup, text: str) -> str | None:

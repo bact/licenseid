@@ -223,18 +223,18 @@ def test_a_name_that_states_a_licence_is_matched_exactly(
     "value",
     [
         "MIT\n(MIT)",
-        "MIT\u00a0(MIT)",
         "MIT\u2028(MIT)",
         "MIT (MIT)\n",
         "MIT License\x0b(MIT)",
     ],
-    ids=["lf", "nbsp", "ls", "trailing-lf", "vt"],
+    ids=["lf", "ls", "trailing-lf", "vt"],
 )
 def test_only_spaces_and_tabs_stand_before_the_bracket(
     corpus_db: LicenseDatabase, value: str
 ) -> None:
-    """A value is one line: other white space is no separator (the trim of
-    the whole value is a step of its own)."""
+    """A value is one line: a line break is no separator (the trim of the
+    whole value is a step of its own). Other white space is a space, as a
+    no-break space (``test_a_parenthesis_that_agrees_with_its_head_is_dropped``)."""
     got = resolve(value, corpus_db)
     if value.strip() == "MIT (MIT)":
         assert got["expression"] == "MIT"
@@ -363,7 +363,8 @@ def test_a_path_with_free_spaces_round_the_colons_is_read(
         ("Apache-2.0 (Apache2)", "Apache-2.0", "lexical", ["trailing_name"]),
         ("GPL-3.0 (GPLv3)", "GPL-3.0", "assumed_only", ["trailing_name"]),
         ("GPLv2+ (GPL-2.0+)", "GPL-2.0-or-later", "version_spelling", None),
-        ("ISC\t(ISC)", "ISC", "lexical", ["trailing_name"]),
+        ("ISC\t(ISC)", "ISC", "lexical", ["whitespace", "trailing_name"]),
+        ("ISC\u00a0(ISC)", "ISC", "lexical", ["whitespace", "trailing_name"]),
     ],
     ids=lambda value: value if isinstance(value, str) and len(value) < 18 else "",
 )
@@ -376,7 +377,8 @@ def test_a_parenthesis_that_agrees_with_its_head_is_dropped(
 ) -> None:
     got = resolve(value, corpus_db)
     assert (got["expression"], got["category"]) == (expression, category)
-    assert kinds(got)[0] == "trailing_name"
+    # A white space character that is no U+0020 is named first (item 85).
+    assert next(k for k in kinds(got) if k != "whitespace") == "trailing_name"
     if steps is not None:
         assert kinds(got) == steps
     assert got["steps"][0]["from"] == value

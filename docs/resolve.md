@@ -99,6 +99,16 @@ detail in its place):
 | `license_url` | `list page`, `id in path`, `expression in path`, `see also`, `alias` | `spdx:MIT`, `https://licenses.nuget.org/MIT`, `https://licenses.nuget.org/(MIT)%20OR%20ISC`, `https://www.apache.org/licenses/LICENSE-2.0`, `https://opensource.org/license/mit-license` |
 | `drop` | the code points of the marks | `Apache 2.0?`: `U+003F` |
 
+A white space character that is no U+0020 inside the value (a tab, a
+no-break space) is read as a space by every reader: an answer carries one
+`whitespace` step for it, `detail` `null`, from the value as written to
+the same with a space in each place, after the steps that trim the value and
+take off quote marks and brackets around it (`"MIT\u00a0License"`:
+`unquote`, `whitespace`, `listed_name`). It is no rewrite rule: it lowers
+neither `trust` nor `exact`. It counts as `lexical`, so a value of listed IDs
+written so is `lexical`, not `exact`, as before this step was general
+(`0BSD\u00a0OR\u00a0CC0-1.0`).
+
 `detect()` gives each of its results `lists` in this same shape, built the
 same way: the SPDX License List of the database it read, `source`
 `database`.
@@ -247,12 +257,15 @@ weakest of its operands, in this order (strongest first):
 | `malformed` | `none` | — | states a qualifier twice, or breaks the grammar |
 | `unresolved` | `none` | — | names no licence |
 
-A consumer ignores a step kind it does not know. A result's `trust` is that of
-its category; a compound's is the weakest of its operands' (the levels below,
-strongest first), never stronger than one of them. The category alone does not
-say it, as `deprecated_ambiguous` comes after the rules: `Apache2 AND
-GPL-2.0-with-classpath-exception` has that category and is `resolver_rule`, as
-its operand `Apache2` is. What each level says:
+A consumer ignores a step kind it does not know. A result's `trust` is the
+weakest (the levels below, strongest first) of its category's and of the
+categories its steps count as; a compound's is never stronger than one of its
+operands'. The category alone does not say it, as `deprecated_ambiguous` comes
+after the rules: `eCos2` is `eCos-2.0`, `deprecated_ambiguous`, and is
+`resolver_rule`, as its steps `separator` and `version_spelling` are, where
+`eCos-2.0` and `ecos-2.0` (step `id_case`) are `list_data`; `Apache2 AND
+GPL-2.0-with-classpath-exception` is `resolver_rule`, as its operand `Apache2`
+is. What each level says:
 
 | Trust | A caller may rely on | To record |
 | --- | --- | --- |

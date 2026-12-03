@@ -149,10 +149,11 @@ leaf, so `and_mask` and `MIT"OR"ISC` hold no operator. One pass. *Source:*
 *Test:* [`test_exprcanon.py:51`][test-exprcanon-l51].
 *Spec:* Annex D: "white space and/or parentheses" on either side of `AND` and
 `OR`, and white space on either side of `WITH`. **Differs** in two ways: the
-code accepts `[]` and `{}` as the bracket, and any Unicode white space,
-including a line break (`MIT\n OR ISC` reads as `ISC OR MIT`). The Annex
-forbids a line break only in tag:value format, so the second is a choice,
-not a clash.
+code accepts `[]` and `{}` as the bracket, and any Unicode white space
+but a line break: `resolve()` refuses `MIT\n OR ISC` (`line break:
+U+000A`), as a declared value is one line, while a text input of `detect()`
+reads its lines as its layout and answers `ISC OR MIT`. The Annex forbids a
+line break only in tag:value format, so this is a choice, not a clash.
 
 **B2. Require operand-shaped leaves.** Every leaf must be one word, with its
 `WITH` and exception, a `+`, or an "or later" grant. A leaf of several words
@@ -343,7 +344,7 @@ accepting more than the Annex allows, then writing the strict form.
 | --- | --- | --- | --- |
 | Operator case | all upper or all lower | accepts mixed case; writes upper | D1 |
 | Brackets | parentheses | also `[]` and `{}`; writes `(`, `)` | A3, B1, D3 |
-| White space | white space or parentheses round `AND`, `OR`; white space round `WITH` | any Unicode white space, a line break included; a bracket of any kind; one space written | B1, D2 |
+| White space | white space or parentheses round `AND`, `OR`; white space round `WITH` | any Unicode white space, a line break only in a text input of `detect()`; a bracket of any kind; one space written | B1, D2 |
 | `LicenseRef-` prefix case | `licenseref-name` "is not a valid license identifier" | repaired to `LicenseRef-name`, category `lexical` | B4 |
 | `LicenseRef-` idstring case | `LicenseRef-Name` and `LicenseRef-name` are the same identifier | kept apart; neither removed as a duplicate | B4, D5 |
 | Limits | none | at most 150 operators and 150 bracket levels | B3 |
