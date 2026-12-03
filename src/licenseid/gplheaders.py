@@ -26,14 +26,20 @@ _RE_FONT_EXCEPTION = re.compile(
 
 # GPL/LGPL/AGPL copyright notice header detection.
 # Matches "GNU [Lesser|Library|Affero] General Public License".
+# White space between two words of a notice, with the comment marks of a
+# wrapped line ("Public\n * License"); not \s+[\s*#/]*, which backtracks.
+_GAP = r"\s[\s*#/]*"
 _RE_GPL_FAMILY = re.compile(
-    r"GNU\s+((?a:Lesser|Library|Affero)\s+)?General\s+(?a:Public)\s+(?a:License)",
+    rf"GNU{_GAP}((?a:Lesser|Library|Affero){_GAP})?General{_GAP}(?a:Public)"
+    rf"{_GAP}(?a:License)",
     re.IGNORECASE,
 )
 # Version number appearing in or near the license grant.
-# "either version 2" / "version 2.1" / "v3" etc.
+# "either version 2" / "version 2.1" / "v3" / "GPLv3"; a "v" inside a
+# word ("rev 3") is none.
 _RE_GPL_VERSION = re.compile(
-    r"(?:(?a:either)\s+)?v(?a:ersion)?\s*(\d+(?:\.\d+)?)",
+    rf"(?:(?a:either){_GAP})?(?a:(?:(?<![a-z])|(?<=gpl))v(?:ersion)?)(?:{_GAP})?"
+    r"(\d+(?:\.\d+)?)",
     re.IGNORECASE,
 )
 # "or later" signals within the license grant window: the phrases every

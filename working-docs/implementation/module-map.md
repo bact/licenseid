@@ -48,7 +48,8 @@ module is split, moved or given a new job.
   `coretext` (a template without its optional parts), `fingerprint` (maths) and
   `fingerprintstore` (its table), `ranking` (sort order, `-only`/`-or-later`
   tie-breaker), `markers` and `candidates` (its helpers), `gplheaders` (GNU
-  notice headers), `markerfloor` (when a marker's floor speaks for a whole
+  notice headers), `noticegrants` (a text match a GNU notice contradicts),
+  `markerfloor` (when a marker's floor speaks for a whole
   input), `classify` (prose "or later"), `grantsubject` (whose grant),
   `identifiers` (where a tag's expression ends), `idnormalize` (a tag's
   expression in canonical form), `exprparse` (the parser, its guard),

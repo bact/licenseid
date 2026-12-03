@@ -117,6 +117,12 @@ version either: the words that differ are the numbers.
    and certifi's `LICENSE`. A reader of the MPL notice, as the GNU notices
    have, may cost less than a store of all 79 headers.
 
+## Since
+
+Item 86 (2026-12-03) built suggestion 1, and read notices across comment
+marks: 122 of the 304 tagged blocks right, 3 wrong
+([`tech-debt-resolved-0-10.md`](../implementation/tech-debt-resolved-0-10.md)).
+
 ## Limits
 
 - One container: no Java, Go or Rust project trees beyond what `/opt` holds,

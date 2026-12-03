@@ -36,6 +36,7 @@ from licenseid.markerfloor import doubt_floors
 from licenseid.markers import MarkerDetector
 from licenseid.namehits import refusal_answer
 from licenseid.normalize import normalize_text
+from licenseid.noticegrants import held_to_notice
 from licenseid.ranking import apply_version_suffix_tiebreaker, ranking_key, under_found
 from licenseid.resolvefirst import as_resolved, match_of, too_short, unread_url
 from licenseid.resolvereason import is_plus_refusal, no_text_answer, refuses_text_match
@@ -539,6 +540,7 @@ class LicenseDetector:
         if too_short(whole, ctx.norm_input, whole=ctx.target_text == target_text):
             return []
         ranked, texts = self._run_tier1_and_tier2(ctx, marker_candidates, marker_boosts)
+        ranked = held_to_notice(ranked, ctx.target_text, ctx.is_pure)
         stated = Stated(marker_candidates, ctx.target_text)
         ranked = with_floor(ranked, texts, self.markers, pop, stated)
         # Tiebreaker: -only vs -or-later when scores are identical
