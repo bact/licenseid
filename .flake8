@@ -18,6 +18,5 @@ per-file-ignores =
 # scripts/, benchmarks/ and tools/ before lowering one.
 # target: 10 (at target)
 max-complexity = 10
-# target: 15 (currently 20: namehits (two), namerules, resolveleaf,
-# tools/cli_matrix/cells/detect.py)
-max-cognitive-complexity = 20
+# target: 15 (currently 18: ranking, resolveleaf, templatevars)
+max-cognitive-complexity = 18

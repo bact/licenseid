@@ -389,20 +389,27 @@ def _beside_name(
     of *name*, joined to it: a mark of *marks* in the gap, or an "and", "or"
     or "&" looked through (and a "the" before the word after)."""
     named = name - _FUNCTION_WORDS
-    for step in (-1, 1):
-        joined, at = False, index
-        while True:
-            nxt = at + step
-            if not 0 <= nxt < len(tokens):
-                break
-            gap = tokens[at].gap if step < 0 else tokens[nxt].gap
-            joined = joined or any(mark in gap for mark in marks)
-            word = tokens[nxt].text.lower()
-            if word in _CONNECTORS or (step > 0 and word in _DETERMINERS):
-                joined = joined or word in _CONNECTORS
-                at = nxt
-                continue
-            if joined and named & set(normalize_text(word).split()):
-                return True
-            break
+    return any(_joined_on_side(tokens, index, step, named, marks) for step in (-1, 1))
+
+
+def _joined_on_side(
+    tokens: list[_Token],
+    index: int,
+    step: int,
+    named: frozenset[str],
+    marks: Collection[str],
+) -> bool:
+    """:func:`_beside_name` on one side of ``tokens[index]``: *step* -1
+    looks before it, 1 after it."""
+    joined, at = False, index
+    while 0 <= at + step < len(tokens):
+        nxt = at + step
+        gap = tokens[at].gap if step < 0 else tokens[nxt].gap
+        joined = joined or any(mark in gap for mark in marks)
+        word = tokens[nxt].text.lower()
+        if word in _CONNECTORS or (step > 0 and word in _DETERMINERS):
+            joined = joined or word in _CONNECTORS
+            at = nxt
+            continue
+        return joined and bool(named & set(normalize_text(word).split()))
     return False

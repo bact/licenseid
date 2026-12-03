@@ -170,22 +170,26 @@ def _stream_flags(cell: Cell, result: Result) -> list[str]:
     err = result["err"]
     if "--diff" in cell.cmd:  # detect's word diff goes to stderr
         err = WORD_DIFF.sub("", err)
-    for line in err.splitlines():
-        if cell.progress:
-            # Free-text progress is allowed, but a diagnostic is not exempt.
-            if re.match(r"(ERROR|WARNING):", line) and not GRAMMAR.fullmatch(line):
-                flags.append(f"bad grammar: {line[:70]}")
-            continue
-        # click's own usage error (``Usage:``, ``Try '…'``, ``Error:``) and
-        # ``Aborted!`` are no longer allowed: licenseid words them in the
-        # grammar (roadmap item 12) and exits 130 quietly on Ctrl-C.
-        if GRAMMAR.fullmatch(line) or not line:
-            continue
-        # The shell's own messages, and the markers cells print themselves.
-        if _SHELL_MESSAGE.match(line) or line.startswith("["):
-            continue
-        flags.append(f"stderr line outside grammar: {line[:70]}")
-    return flags
+    lines = (_stderr_line_flag(cell, line) for line in err.splitlines())
+    return flags + [flag for flag in lines if flag]
+
+
+def _stderr_line_flag(cell: Cell, line: str) -> str | None:
+    """What is wrong with *line* of standard error, or None."""
+    if cell.progress:
+        # Free-text progress is allowed, but a diagnostic is not exempt.
+        if re.match(r"(ERROR|WARNING):", line) and not GRAMMAR.fullmatch(line):
+            return f"bad grammar: {line[:70]}"
+        return None
+    # click's own usage error (``Usage:``, ``Try '…'``, ``Error:``) and
+    # ``Aborted!`` are no longer allowed: licenseid words them in the
+    # grammar (roadmap item 12) and exits 130 quietly on Ctrl-C.
+    if GRAMMAR.fullmatch(line) or not line:
+        return None
+    # The shell's own messages, and the markers cells print themselves.
+    if _SHELL_MESSAGE.match(line) or line.startswith("["):
+        return None
+    return f"stderr line outside grammar: {line[:70]}"
 
 
 def _exit_range_flags(cell: Cell, result: Result) -> list[str]:
@@ -488,19 +492,23 @@ def _cross_environment(
             continue
         base = runs[0]
         for run in runs[1:]:
-            first = _signature(base, out_dir)
-            other = _signature(run, out_dir)
-            if first == other:
-                continue
-            if cell.fam.startswith("D") and cell.kind == "update":
-                continue
-            note = (
-                f"differs from {base['shell']}/{base['py']}:"
-                f" exit {base['rc']}->{run['rc']}"
-                + ("" if first[1] == other[1] else " stdout")
-                + ("" if first[2] == other[2] else " stderr")
-            )
-            bad.setdefault((cell_id, run["shell"], run["py"]), []).append(note)
+            note = _disagreement(cell, base, run, out_dir)
+            if note:
+                bad.setdefault((cell_id, run["shell"], run["py"]), []).append(note)
+
+
+def _disagreement(cell: Cell, base: Result, run: Result, out_dir: str) -> str | None:
+    """How *run* of *cell* differs from its first run *base*, or None."""
+    first = _signature(base, out_dir)
+    other = _signature(run, out_dir)
+    if first == other or (cell.fam.startswith("D") and cell.kind == "update"):
+        return None
+    return (
+        f"differs from {base['shell']}/{base['py']}:"
+        f" exit {base['rc']}->{run['rc']}"
+        + ("" if first[1] == other[1] else " stdout")
+        + ("" if first[2] == other[2] else " stderr")
+    )
 
 
 def _signature(result: Result, out_dir: str) -> tuple[int, str, str]:
