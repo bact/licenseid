@@ -254,7 +254,10 @@ Impact 2, Risk 2, Effort 3.
 
 ## 71. Store the List's standard licence headers — Priority 14
 
-Next: after release 0.10.0 (decided 2026-11-27); measure first.
+Next: after item 86 (measured 2026-12-03,
+[`licence-headers-evidence.md`](licence-headers-evidence.md): real files hold
+the Apache-2.0 header, answered, and GNU notices, answered but for the
+version; a stored header decides no version).
 
 The List gives a `standardLicenseHeader` for 79 licences in use (3.29.0): the
 notice a source file carries. The database holds none (only each licence's text
@@ -566,6 +569,28 @@ Done when: the count is made, the maintainer chooses, and Pitloom is told
 which field to read and in which release.
 
 Impact 4, Risk 3, Effort 3.
+
+## 86. A GNU notice answered with another version's text — Priority 18
+
+Next: measure, then a rule; before item 71.
+
+Found by the measurement of item 71 (2026-12-03,
+[`licence-headers-evidence.md`](licence-headers-evidence.md)): 15 notices of
+the Linux kernel's user-space headers, their SPDX tag taken out, answer a
+licence their words contradict. "Either version 2 of the License, or (at your
+option) any later version" with the paragraph "You should have received a
+copy ... 675 Mass Ave" answers `GPL-1.0-only` at 0.949
+(`/usr/include/linux/ptp_clock.h`): the paragraph is word for word GPL-1.0's
+own, whose notice differs only in its number. Others answer an LGPL or
+`AGPL-3.0-only` for a GPL notice. Without the paragraph the notice answers
+`GPL-2.0-or-later`.
+
+Idea: where `grantsubject.grants` reads a grant of a version of a licence, a
+text of another version or family is no answer, or ranks below the one
+granted. Measure first, base against branch: the 79 clean headers of item 71,
+the golden, and the GNU notices of the evidence note.
+
+Impact 3, Risk 3, Effort 3.
 
 ## Already resolved
 
