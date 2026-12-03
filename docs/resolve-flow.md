@@ -1,4 +1,6 @@
 ---
+Created: 2026-11-08
+Last-Modified: 2026-12-03
 SPDX-FileContributor: Arthit Suriyawongkul
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
@@ -8,13 +10,10 @@ SPDX-License-Identifier: Apache-2.0
 # How `resolve()` works: the flow of a declared value
 
 This page traces what `licenseid.resolve()` does to one declared licence
-value, reader by reader, in the order the readers run. It is written for a
-reviewer who wants to check the design, and as source material for a paper.
-It describes release 0.9.0. A link to a line, and a `file.py:N` label,
-point at commit `7276ee4` (release 0.7.2 plus PR #172), where the flow was
-first traced: the function each names is in 0.9.0 too, perhaps at another
-line, and what this page says of it is 0.9.0's. A link to a whole file
-points at the current code.
+value, reader by reader, in the order the readers run. It describes release
+0.10.1. A link to a line, and a `file.py:N` label, point at commit
+`a6f9921`, the merge of PR #299, which prepared that release. A link to a
+whole file points at the current code.
 
 Every worked example below is checked against the current code by
 `tests/test_docs_examples.py` (`resolve(value)`, with the SPDX License List
@@ -47,9 +46,10 @@ flowchart TD
   LIST --> PREP[prepare: hidden chars, trim,<br/>quotes, brackets, quotes]
   PREP --> EMPTY{empty or over<br/>2000 characters?}
   EMPTY -- yes --> R0[unresolved: empty or too long]
-  EMPTY -- no --> GATE{control, format or<br/>lone surrogate char?}
+  EMPTY -- no --> GATE{control, format,<br/>surrogate, line break?}
   GATE -- yes --> R1[unresolved: no step taken]
-  GATE -- no --> LEAF[1 read_leaf: one licence,<br/>with WITH, plus, grant]
+  GATE -- no --> FOLD[white space read as U+0020]
+  FOLD --> LEAF[1 read_leaf: one licence,<br/>with WITH, plus, grant]
   LEAF -- reads --> OPS[one operand]
   LEAF -- no --> COMP[2 read_compound:<br/>AND, OR, brackets]
   COMP -- claimed and named --> CANON[canonical order<br/>exprcanon]
@@ -72,18 +72,19 @@ flowchart TD
   SEMI -- yes --> R2[unresolved: operator not<br/>stated, one operand a part]
   SEMI -- no --> ENDQ{refused with no reason<br/>and an end mark?}
   ENDQ -- yes --> AGAIN[read once more without<br/>the mark: separator step]
-  ENDQ -- no --> EXPL
-  AGAIN --> EXPL[explain: reason of a refusal]
-  OPS --> CAT
-  CANON --> CAT
-  EXPL --> CAT[category = weakest step<br/>trust = TRUST table]
+  ENDQ -- no --> WS
+  AGAIN --> WS
+  OPS --> WS
+  CANON --> WS[one whitespace step<br/>for the value]
+  WS --> EXPL[explain: reason of a refusal]
+  EXPL --> CAT[category = weakest step<br/>trust = weakest of all]
   R0 --> OUT
   R1 --> OUT
   R2 --> OUT
   CAT --> OUT([Resolution])
 ```
 
-Boxes 1 to 4 are steps 6.1 to 6.4 of the list below; the list readers run
+Boxes 1 to 4 are steps 7.1 to 7.4 of the list below; the list readers run
 before a compound's refusal is returned (see
 [the order inside `_read_text`](#the-order-inside-_read_text)). The diagram
 folds two details to stay readable: the "read once more" box also covers a
@@ -122,16 +123,16 @@ flowchart TD
 Each number is a place in the source. A reader stops the flow when it
 reads the value, or when it refuses it with a reason.
 
-1. **Type gate** ([`_require_text`][resolver-l192]). A
+1. **Type gate** ([`_require_text`][resolver-l220]). A
    value that is not a `str` raises `TypeError`. This is the one case that
    raises on the value.
-2. **Choose the list** ([`choose_list`][listsource-l106]).
+2. **Choose the list** ([`choose_list`][listsource-l117]).
    A `db` the caller gives is read as it is. Otherwise `source="auto"` reads
    the database at the default path or the bundle in the wheel, whichever
    holds the newer List; with no database file, the bundle. The reading
    happens in one `lookup.reading()` block
-   ([`resolve_with`][resolver-l113]).
-3. **Prepare the text** ([`_prepared`][resolver-l301]),
+   ([`resolve_with`][resolver-l132]).
+3. **Prepare the text** ([`_prepared`][resolver-l434]),
    with one step for each change:
    1. control and format characters at either end come off with the white
       space beside them ([`strip_hidden`](../src/licenseid/hiddenchars.py);
@@ -148,10 +149,10 @@ reads the value, or when it refuses it with a reason.
    3. trim white space (`trim`);
    4. one end mark after closing quotes (`"MIT".`) comes off (`separator`),
       then quote marks round the whole value
-      ([`quotes.unquote`][quotes-l82], `unquote`; an
+      ([`quotes.unquote`][quotes-l101], `unquote`; an
       unbalanced pair sets the `separator` floor);
    5. brackets round the whole value (`brackets`,
-      [`exprcanon.unbracketed`][exprcanon-l72]);
+      [`exprcanon.unbracketed`][exprcanon-l73]);
    6. quotes again, if brackets came off (`("MIT")`);
    7. after an `unquote`, a format character that is no bidi control at an
       end of the quoted text comes off as in step 3.1 (`_trimmed_inside`):
@@ -159,25 +160,40 @@ reads the value, or when it refuses it with a reason.
       characters`), category `separator`.
 4. **Empty or too long.** Nothing left is `unresolved` with reason `empty`;
    more than 2,000 characters
-   ([`MAX_EXPRESSION_CHARS`][resolver-l73]) is
+   ([`MAX_EXPRESSION_CHARS`][resolver-l92]) is
    `unresolved` with a reason from `resolvereason.too_long`.
-5. **Character gate** ([`_refusal`][resolver-l349]). A
+5. **Character gate** ([`_refusal`][resolver-l482]). A
    lone surrogate, or a control or format character that is not white space
    (NUL, a zero-width space, a bidi override), refuses the whole value
    before any reader runs, with no step. The check runs on the value with
    the hidden characters left off in steps 3.1, 3.2 and 3.7, before any
    other reader, so no reader can drop such a character as a separator.
-6. **The readers**
-   ([`_read_text`][resolver-l241]), first match wins:
+   Then a line break inside the value (LF, CR, U+2028 and the other hard
+   breaks) refuses it the same way, reason `line break: U+000A`
+   ([`line_break`][resolver-l498]); the one value of several lines read is
+   the title a licence text gives itself
+   (`GNU GENERAL PUBLIC LICENSE` and `Version 3, 29 June 2007` on two lines
+   is `GPL-3.0`). `detect()` reads its input through `resolve_with`
+   without this check: the lines of a text are its layout.
+6. **White space as a space** ([`_read`][resolver-l240]). Every other
+   white space character (a tab, a no-break space) becomes U+0020, one for
+   one ([`PLAIN_SPACES`][exprtokens-l66]), so every reader sees plain
+   spaces. Step 9 records it.
+7. **The readers**
+   ([`_read_text`][resolver-l357]), first match wins:
    1. *One licence*
-      ([`read_leaf`][resolveleaf-l139]): `X`, `X+`,
+      ([`read_leaf`][resolveleaf-l160]): `X`, `X+`,
       `X WITH Y`, a listed name, a loosely written ID, an "or later" grant.
+      A name of a deprecated licence is read where no licence in use has
+      it (`GNU Free Documentation License v1.3` is `GFDL-1.3`).
       The result is one operand.
    2. *Compound*
-      ([`read_compound`][resolvecompound-l153]): cut at
+      ([`read_compound`][resolvecompound-l170]): cut at
       `AND`, `OR` and brackets; each operand is read as it would be alone;
       all or nothing; written in canonical order. "Claimed" means the
-      value is a compound, read or refused.
+      value is a compound, read or refused. Over 150 `AND` and `OR`, or
+      brackets nested deeper than 150, is refused before any operand is
+      read (`too many operators`, `too deeply nested`).
    3. *By name*
       ([`read_by_name`][resolveprose-l169]), only if the
       compound reader did not claim the value: first a licence URL
@@ -188,7 +204,7 @@ reads the value, or when it refuses it with a reason.
       so no later rule guesses at it); then trove path, trove name or
       `head (short form)`; then the title of a licence text; then another
       name of a BSD licence; then the prose form.
-   4. *List* ([`_read_joined`][resolver-l296]), unless a
+   4. *List* ([`_read_joined`][resolver-l412]), unless a
       name read: IDs joined by `/`, read as `OR`
       ([`resolveslash`](../src/licenseid/resolveslash.py)), else licences
       joined by `;`. Both only for a whole value, not for a part of a `;`.
@@ -196,29 +212,39 @@ reads the value, or when it refuses it with a reason.
    6. *The name*, if a name read.
    7. *Nothing read*: `unresolved`, with the reason of the first refused
       operand of a compound-shaped value, else `not an SPDX operator: /`
-      for IDs joined by `/ | & , ;` (a `/` is read at step 6.4 when every piece
+      for IDs joined by `/ | & , ;` (a `/` is read at step 7.4 when every piece
       is an exact ID).
-7. **One more try without an end mark**
-   ([`_ended`][resolver-l277]). If no reader read the
+8. **One more try without an end mark**
+   ([`_ended`][resolver-l393]). If no reader read the
    value and none gave a reason, one `. , ; :` at the end comes off (a
    `separator` step) and the readers run once more (`The Unlicense.`).
-8. **Explain a refusal**
-   ([`_explain`][resolver-l143]). A refused value or
-   operand with no reason gets one: first a mark at the end inside closing
-   brackets or quotes (`(MIT)-`, `character dropped`), else
-   `resolvereason.no_reading` (`not found: ...`, `special value: NONE`,
-   `exception not found: ...`). The steps of such a refusal are dropped.
-9. **Build the result**
-   ([`_resolution`][resolver-l373]). The category is the
-   weakest of the steps
-   ([`category_of`][resolveleaf-l91]); the trust comes
-   from the `TRUST` table; `lists` cites the SPDX List and, when a trove
-   step is present, the trove list.
+9. **White space as written** ([`_as_written`][resolver-l276]). Each
+   operand gets back its text as written. An answer whose value held white
+   space other than U+0020 gets one `whitespace` step, after the steps of
+   step 3 and before the reading's, in place of the `whitespace` steps the
+   readers gave (none is left on an operand): `"MIT OR ISC"` is
+   `ISC OR MIT`, steps `unquote`, `whitespace`, `reorder`.
+10. **Explain a refusal**
+    ([`_explain`][resolver-l171]). A refused value or
+    operand with no reason gets one: first a mark at the end inside closing
+    brackets or quotes (`(MIT)-`, `character dropped`), else
+    `resolvereason.no_reading` (`not found: ...`, `special value: NONE`,
+    `exception not found: ...`). The steps of such a refusal are dropped.
+11. **Build the result**
+    ([`_resolution`][resolver-l523]). The category is the
+    weakest of the steps
+    ([`category_of`][resolveleaf-l90]). The trust is the weakest of the
+    category's, of those of the categories its steps count as
+    ([`trust_of`][resolvecompound-l112]) and, for a compound, of its
+    operands' ([`weakest_trust`][resolvertypes-l146]): `eCos2` is category
+    `deprecated_ambiguous` (`list_data`) but trust `resolver_rule`, from
+    its `version_spelling` step. `lists` cites the SPDX List and, when a
+    trove step is present in the value or an operand, the trove list.
 
 ### The order inside `_read_text`
 
 The order matters and is not the order the module docstring suggests. The
-code ([`resolver.py:241`][resolver-l241]) runs the
+code ([`resolver.py:357`][resolver-l357]) runs the
 list reader *before* it returns a compound's refusal, but only when no name
 read:
 
@@ -247,16 +273,17 @@ operand for the case nothing else reads it.
 
 | Reader (source) | Accepts | Refuses or leaves alone |
 | --- | --- | --- |
-| Gate ([`resolver.py:349`][resolver-l349]) | any text | lone surrogate; control or format character (`U+0000`, `U+200B`) |
+| Gate ([`resolver.py:482`][resolver-l482], [`resolver.py:498`][resolver-l498]) | any text; a licence text's title on several lines | lone surrogate; control or format character (`U+0000`, `U+200B`); a line break inside (`U+000A`, `U+2028`) |
 | Quotes ([`quotes.py`](../src/licenseid/quotes.py)) | marks that delimit the whole value, one or more layers, one stray end | a mark inside (`Apache "2.0"`); marks of two kinds at the two ends |
-| Brackets ([`exprcanon.py:72`][exprcanon-l72]) | `()`, `[]`, `{}` round the whole value | a pair of two kinds (`[MIT)`) |
-| Leaf ([`resolveleaf.py`](../src/licenseid/resolveleaf.py)) | ID in any case, listed name, loose ID, `X+`, "or later", `X WITH Y` | `X +`, `X++`, `X-only+`, a reference with `+`, a dropped mark or word (`Apache 2.0?`, `REM MIT`, `*Apache License 2.0*`), a cut ID (`Apache-1`, `MIT-`), a half over the key cap |
-| Compound ([`resolvecompound.py`](../src/licenseid/resolvecompound.py)) | operands of one word (with `WITH`, `+`, grant), `AND`, `OR`, any bracket kind | an operand of several words (left to name readers); one unnamed operand; `NONE`; grammar errors |
+| Brackets ([`exprcanon.py:73`][exprcanon-l73]) | `()`, `[]`, `{}` round the whole value | a pair of two kinds (`[MIT)`) |
+| Leaf ([`resolveleaf.py`](../src/licenseid/resolveleaf.py)) | ID in any case, listed name (a deprecated licence's too, where no licence in use has it), loose ID, `X+`, "or later", `X WITH Y` | `X +`, `X++`, `X-only+`, a reference with `+`, a dropped mark or word (`Apache 2.0?`, `REM MIT`, `*Apache License 2.0*`), a cut ID (`Apache-1`, `MIT-`), a half over the key cap |
+| Compound ([`resolvecompound.py`](../src/licenseid/resolvecompound.py)) | operands of one word (with `WITH`, `+`, grant), `AND`, `OR`, any bracket kind | an operand of several words (left to name readers); one unnamed operand; `NONE`; grammar errors; over 150 operators or levels of brackets |
 | URL ([`resolveurl.py`](../src/licenseid/resolveurl.py), key by [`urlkey.py`](../src/licenseid/urlkey.py)) | an `http(s)` URL, a host and path without a scheme, or `spdx:ID`, keyed alike; an ID page, the expression in the path of a `licenses.nuget.org` URL, a page the List gives one licence (or a GNU family, or a rename), a table of aliases | a page of several licences; a page of exceptions; a List URL with a fragment; a non-ASCII host, other scheme, user information, IP address; a URL inside prose |
 | Trove ([`resolvetrove.py`](../src/licenseid/resolvetrove.py)) | `License :: OSI Approved :: X`, a table name, `head (short form)` when both agree | names the table reads as `none` (`BSD License`); disagreeing short forms |
 | Title ([`resolvetitle.py`](../src/licenseid/resolvetitle.py)) | a table of titles the licence text gives itself (`CC0 1.0 Universal`) | any title not in the table; no looser match |
 | Alias ([`resolvealias.py`](../src/licenseid/resolvealias.py)) | a table of BSD names (`New BSD`, `BSD-3`) | `BSD`, `FreeBSD`, `BSD 2`, `BSD 4` |
 | Prose ([`resolveprose.py`](../src/licenseid/resolveprose.py)) | P1 trailing `License`; P2 `<name> License, Version N`; P3 leading `The` | a doubled word (`MIT License License`); `The MIT`; any mark that would be dropped |
+| Slash ([`resolveslash.py`](../src/licenseid/resolveslash.py)) | a whole value of List IDs spelt exactly as listed (a `+` read by the "+" reader) or `LicenseRef-*`, joined by `/`, one List ID at least | another case (`mit/isc`), a name or loose ID (`MIT/Apache2`), an empty piece (`MIT//ISC`), `MIT/X11`; a `/` inside a `;` part |
 | Semicolon ([`resolvesemicolon.py`](../src/licenseid/resolvesemicolon.py)) | two or more parts joined by `;`, two or more naming a licence | gives no expression, ever; empty part; an operator word beside the `;` |
 
 The drop guard ([`dropguard.py`](../src/licenseid/dropguard.py)) is not a
@@ -299,6 +326,10 @@ stronger). Ten step kinds change only form and count as `lexical`.
 | `malformed` | none | the value breaks a rule (`MIT +`, `MIT AND`) |
 | `unresolved` | none | nothing read |
 
+The trust column is that of the category (`TRUST`). The trust of a result
+is the weakest of its category's, its steps' and its operands' (step 11),
+so it can be weaker than this column says.
+
 The `drop` kind is a step that did not apply (`applied` false). A step cites
 a list only if its kind rests on one (`LIST_PROVIDES`); `trove_name` and
 `trove_path` cite the trove list, never an authority on IDs.
@@ -310,8 +341,7 @@ code; `tests/test_docs_vocabulary.py` checks this one, and
 
 ## Worked examples
 
-First run on 2026-11-18 against release 0.9.0, and checked against the current
-code since. `steps` lists the step kinds
+Run on 2026-12-03 against release 0.10.1. `steps` lists the step kinds
 in order, `expansions` after them.
 
 | Value | Expression | Category | Steps | Reader |
@@ -326,6 +356,7 @@ in order, `expansions` after them.
 | `GPL-2.0+` | `GPL-2.0-or-later` | plus_to_or_later | `plus_to_or_later` | leaf |
 | `MIT or later` | `MIT+` | stated_qualifier | `stated_qualifier` | leaf |
 | `GPL-3.0` | `GPL-3.0` | assumed_only | `assumed_only` (not applied); candidates `GPL-3.0-only`, `GPL-3.0-or-later` | leaf |
+| `GNU Free Documentation License v1.3` | `GFDL-1.3` | assumed_only | `listed_name`, `assumed_only` (not applied); candidates `GFDL-1.3-only`, `GFDL-1.3-or-later` | leaf (deprecated name) |
 | `MIT +` | none | malformed | reason `plus after a space: MIT +` | leaf |
 | `mit or isc` | `ISC OR MIT` | lexical | `id_case`, `id_case`, `operator_case`, `reorder` | compound |
 | `MIT OR Foo` | none | unresolved | reason `operand not resolved: Foo` | compound |
@@ -379,7 +410,7 @@ is a property a reviewer should know.
 - **An operator in mixed case is accepted** (`MIT Or ISC` reads as
   `ISC OR MIT`, with an `operator_case` step). The SPDX Annex D allows all
   upper or all lower case only. See
-  [the canonicalisation page](expression-canonicalisation.md#differences-from-the-spdx-specification).
+  [the canonicalisation page](expression-canonicalisation.md#wider-input-strict-output).
 - **`detect()` asks `resolve()` first** for the whole input
   ([`resolvefirst.py`](../src/licenseid/resolvefirst.py)), but a tag in a
   file goes through the marker readers, which put a compound in another
@@ -399,26 +430,33 @@ is a property a reviewer should know.
 | URL | `tests/test_urlkey.py`, `tests/test_resolver_url_smoke.py`, `tests/test_license_urls_db.py` |
 | Trove, title, alias | `tests/test_resolver_trove.py`, `tests/test_resolver_title.py`, `tests/test_resolver_alias.py` |
 | Prose | `tests/test_resolver_prose.py` |
-| Semicolon | `tests/test_resolver_semicolon.py` |
+| Slash, semicolon | `tests/test_resolver_slash.py`, `tests/test_resolver_semicolon.py` |
+| White space, line breaks | `tests/test_declared_channels.py`, `tests/test_line_breaks.py` |
 | List choice | `tests/test_resolver_source.py`, `tests/test_resolver_choice_states.py` |
-| Categories and trust | `tests/test_resolver_shapes.py` |
+| Categories and trust | `tests/test_resolver_shapes.py`, `tests/test_resolver_trust.py` |
 
 <!-- Line links at the commit this page describes -->
 
-[exprcanon-l72]: https://github.com/bact/licenseid/blob/7276ee46d286ff979edbd6902cd76b92d4cc2656/src/licenseid/exprcanon.py#L72
-[listsource-l106]: https://github.com/bact/licenseid/blob/7276ee46d286ff979edbd6902cd76b92d4cc2656/src/licenseid/listsource.py#L106
-[quotes-l82]: https://github.com/bact/licenseid/blob/7276ee46d286ff979edbd6902cd76b92d4cc2656/src/licenseid/quotes.py#L82
-[resolvecompound-l153]: https://github.com/bact/licenseid/blob/7276ee46d286ff979edbd6902cd76b92d4cc2656/src/licenseid/resolvecompound.py#L153
-[resolveleaf-l139]: https://github.com/bact/licenseid/blob/7276ee46d286ff979edbd6902cd76b92d4cc2656/src/licenseid/resolveleaf.py#L139
-[resolveleaf-l91]: https://github.com/bact/licenseid/blob/7276ee46d286ff979edbd6902cd76b92d4cc2656/src/licenseid/resolveleaf.py#L91
-[resolveprose-l169]: https://github.com/bact/licenseid/blob/7276ee46d286ff979edbd6902cd76b92d4cc2656/src/licenseid/resolveprose.py#L169
-[resolver-l113]: https://github.com/bact/licenseid/blob/7276ee46d286ff979edbd6902cd76b92d4cc2656/src/licenseid/resolver.py#L113
-[resolver-l143]: https://github.com/bact/licenseid/blob/7276ee46d286ff979edbd6902cd76b92d4cc2656/src/licenseid/resolver.py#L143
-[resolver-l192]: https://github.com/bact/licenseid/blob/7276ee46d286ff979edbd6902cd76b92d4cc2656/src/licenseid/resolver.py#L192
-[resolver-l241]: https://github.com/bact/licenseid/blob/7276ee46d286ff979edbd6902cd76b92d4cc2656/src/licenseid/resolver.py#L241
-[resolver-l277]: https://github.com/bact/licenseid/blob/7276ee46d286ff979edbd6902cd76b92d4cc2656/src/licenseid/resolver.py#L277
-[resolver-l296]: https://github.com/bact/licenseid/blob/7276ee46d286ff979edbd6902cd76b92d4cc2656/src/licenseid/resolver.py#L296
-[resolver-l301]: https://github.com/bact/licenseid/blob/7276ee46d286ff979edbd6902cd76b92d4cc2656/src/licenseid/resolver.py#L301
-[resolver-l349]: https://github.com/bact/licenseid/blob/7276ee46d286ff979edbd6902cd76b92d4cc2656/src/licenseid/resolver.py#L349
-[resolver-l373]: https://github.com/bact/licenseid/blob/7276ee46d286ff979edbd6902cd76b92d4cc2656/src/licenseid/resolver.py#L373
-[resolver-l73]: https://github.com/bact/licenseid/blob/7276ee46d286ff979edbd6902cd76b92d4cc2656/src/licenseid/resolver.py#L73
+[exprcanon-l73]: https://github.com/bact/licenseid/blob/a6f9921d8dd87fc7f74289a40382371ae67cade4/src/licenseid/exprcanon.py#L73
+[exprtokens-l66]: https://github.com/bact/licenseid/blob/a6f9921d8dd87fc7f74289a40382371ae67cade4/src/licenseid/exprtokens.py#L66
+[listsource-l117]: https://github.com/bact/licenseid/blob/a6f9921d8dd87fc7f74289a40382371ae67cade4/src/licenseid/listsource.py#L117
+[quotes-l101]: https://github.com/bact/licenseid/blob/a6f9921d8dd87fc7f74289a40382371ae67cade4/src/licenseid/quotes.py#L101
+[resolvecompound-l112]: https://github.com/bact/licenseid/blob/a6f9921d8dd87fc7f74289a40382371ae67cade4/src/licenseid/resolvecompound.py#L112
+[resolvecompound-l170]: https://github.com/bact/licenseid/blob/a6f9921d8dd87fc7f74289a40382371ae67cade4/src/licenseid/resolvecompound.py#L170
+[resolveleaf-l160]: https://github.com/bact/licenseid/blob/a6f9921d8dd87fc7f74289a40382371ae67cade4/src/licenseid/resolveleaf.py#L160
+[resolveleaf-l90]: https://github.com/bact/licenseid/blob/a6f9921d8dd87fc7f74289a40382371ae67cade4/src/licenseid/resolveleaf.py#L90
+[resolveprose-l169]: https://github.com/bact/licenseid/blob/a6f9921d8dd87fc7f74289a40382371ae67cade4/src/licenseid/resolveprose.py#L169
+[resolver-l132]: https://github.com/bact/licenseid/blob/a6f9921d8dd87fc7f74289a40382371ae67cade4/src/licenseid/resolver.py#L132
+[resolver-l171]: https://github.com/bact/licenseid/blob/a6f9921d8dd87fc7f74289a40382371ae67cade4/src/licenseid/resolver.py#L171
+[resolver-l220]: https://github.com/bact/licenseid/blob/a6f9921d8dd87fc7f74289a40382371ae67cade4/src/licenseid/resolver.py#L220
+[resolver-l240]: https://github.com/bact/licenseid/blob/a6f9921d8dd87fc7f74289a40382371ae67cade4/src/licenseid/resolver.py#L240
+[resolver-l276]: https://github.com/bact/licenseid/blob/a6f9921d8dd87fc7f74289a40382371ae67cade4/src/licenseid/resolver.py#L276
+[resolver-l357]: https://github.com/bact/licenseid/blob/a6f9921d8dd87fc7f74289a40382371ae67cade4/src/licenseid/resolver.py#L357
+[resolver-l393]: https://github.com/bact/licenseid/blob/a6f9921d8dd87fc7f74289a40382371ae67cade4/src/licenseid/resolver.py#L393
+[resolver-l412]: https://github.com/bact/licenseid/blob/a6f9921d8dd87fc7f74289a40382371ae67cade4/src/licenseid/resolver.py#L412
+[resolver-l434]: https://github.com/bact/licenseid/blob/a6f9921d8dd87fc7f74289a40382371ae67cade4/src/licenseid/resolver.py#L434
+[resolver-l482]: https://github.com/bact/licenseid/blob/a6f9921d8dd87fc7f74289a40382371ae67cade4/src/licenseid/resolver.py#L482
+[resolver-l498]: https://github.com/bact/licenseid/blob/a6f9921d8dd87fc7f74289a40382371ae67cade4/src/licenseid/resolver.py#L498
+[resolver-l523]: https://github.com/bact/licenseid/blob/a6f9921d8dd87fc7f74289a40382371ae67cade4/src/licenseid/resolver.py#L523
+[resolver-l92]: https://github.com/bact/licenseid/blob/a6f9921d8dd87fc7f74289a40382371ae67cade4/src/licenseid/resolver.py#L92
+[resolvertypes-l146]: https://github.com/bact/licenseid/blob/a6f9921d8dd87fc7f74289a40382371ae67cade4/src/licenseid/resolvertypes.py#L146

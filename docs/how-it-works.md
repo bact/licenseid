@@ -1,4 +1,6 @@
 ---
+Created: 2026-11-09
+Last-Modified: 2026-12-03
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
 SPDX-License-Identifier: Apache-2.0
@@ -6,7 +8,7 @@ SPDX-License-Identifier: Apache-2.0
 
 # How it works
 
-What `licenseid` does inside: how it reads IDs, declared values and SPDX
+What LicenseID does inside: how it reads IDs, declared values and SPDX
 expressions, and how it finds the licence of a text.
 
 ## Deprecated IDs and variants
@@ -158,7 +160,7 @@ A fast path for inputs under 30 words (names, IDs, brief expressions):
 
 - Case-insensitive exact ID match.
 - Prose-context disambiguation for bare deprecated IDs (e.g.
-  `"GPL-2.0 or later version"` → `GPL-2.0-or-later`).
+  `"licensed under GPL-2.0 or later"` → `GPL-2.0-or-later`).
 - For a licence name with no grant, `-only` first, said with a warning
   (see the deprecated IDs above).
 - A name the input holds whole is dropped when the words beside it name
@@ -174,7 +176,7 @@ A fast path for inputs under 30 words (names, IDs, brief expressions):
 ### Candidates by shared word grams
 
 Comment
-prefixes (`//`, `#`, `*`, `;`) are stripped and the input normalised;
+prefixes (`//`, `/*`, `#`, `*`, `;`) are stripped and the input normalised;
 each run of three words (each Han or kana character is a word) is looked
 up, once, in the postings `licenseid update` stores. Every List text that
 shares a gram scores `shared / min(grams of the input, grams of the
@@ -266,8 +268,9 @@ counted over the words of the text that won;
 `EXACT` is still a whole-text match.
 
 The score then adds small terms for
-coverage, for marker confidence (applied only from 0.85) and for a
-fingerprint. A marker's confidence floor stays only where the input is
+coverage, for marker confidence (applied only from 0.85), for a
+fingerprint and, with `--pop` (`enable_popularity`), for popularity.
+A marker's confidence floor stays only where the input is
 no longer than the marker's licence text (coverage up to 1.05) or the
 search of whole texts finds no text but that licence's;
 where it does not stay, a candidate whose text is not among those found

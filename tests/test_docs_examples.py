@@ -352,7 +352,7 @@ def test_the_runner_reads_what_the_blocks_assert() -> None:
         if step.has_want
     ]
     lines = [x for b in _of("lines") for x in b.body if _RESULT_LINE.match(x)]
-    assert (len(stated), len(lines), len(WORKED)) == (11, 5, 33)
+    assert (len(stated), len(lines), len(WORKED)) == (11, 5, 34)
 
 
 def test_a_marker_indented_in_a_list_item_is_found() -> None:

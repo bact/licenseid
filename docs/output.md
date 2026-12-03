@@ -1,4 +1,6 @@
 ---
+Created: 2026-11-09
+Last-Modified: 2026-12-03
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
 SPDX-License-Identifier: Apache-2.0
@@ -46,17 +48,17 @@ EXPRESSION=Apache-2.0	METHOD=text	EXACT=true	SCORE=1.0000	SIMILARITY=1.0000	COVE
   (a tag, a field, or a whole input `resolve()` reads, in its order; a
   variant `--variant` chose, in the detector's).
 - `METHOD` is how the answer was found: `tag` (an `SPDX-License-Identifier`
-  tag), `field` (a manifest's `license` field), `id` (a licence ID), `name`
-  (a licence name) or `text` (the licence text).
+  tag), `field` (a manifest's `license` field), `id` (a licence ID or an
+  expression), `name` (a licence name) or `text` (the licence text).
 - `EXACT` is `true` when the answer was found exactly: declared (a tag, a
   field or an ID), a whole input `resolve()` reads where a list defines the
   reading (a listed name, a trove classifier, a licence URL, a title or
-  alias of the lists licenseid keeps), a licence name spelt out in full
+  alias of the lists LicenseID keeps), a licence name spelt out in full
   (for a name a deprecated licence shares with its successor, only the
   successor), or the whole input equal to the licence text as the SPDX
   License List writes it, after case, punctuation and white space are
   normalised. A bare `GPL-2.0` kept as written is exact. A variant
-  licenseid chose is not: the `-only` or `-or-later` of a text or a name,
+  LicenseID chose is not: the `-only` or `-or-later` of a text or a name,
   as the two have the same text (so `--exact` gives none for the GPL), and
   `GPL-2.0` read as `GPL-2.0-only` by `--variant only`. A filled-in
   copyright line or an added title makes a text not exact, as does a name
@@ -68,30 +70,29 @@ EXPRESSION=Apache-2.0	METHOD=text	EXACT=true	SCORE=1.0000	SIMILARITY=1.0000	COVE
 - `SCORE` is 0 to 1, capped in the output, and `--threshold` reads it. It ranks
   the results; it is not a measure of how well the input fits the licence. For a
   text it starts from `SIMILARITY`, scaled down for a short input (a Latin text
-  under 40 characters; a Han or kana character counts two). It then takes a
-  penalty of up to 0.01 for a `COVERAGE` from 0.5 to 0.8, a bonus of 0.005 for
-  one from 0.95 to 1.05, a bonus of up to 0.05 for a phrase that few licences
-  share, and, with `--pop`, a tie-breaking term of 0.0001 for each power of ten
-  of the licence's popularity. A marker of confidence 0.85 or more adds to the
-  score, and a short, mixed or structural one (a notice, a heading) sets it to
-  at least 0.95 of its confidence. So a short notice or a pointer can score 1
-  with a `SIMILARITY` well below 1. That floor does not hold where the input is
-  longer than that licence's text (a coverage above 1.05 before the cap) and
-  holds whole licence texts other than it: a notice in a file of several
-  licence texts
-  does not answer for the file, and a licence whose text is not among those
-  found gets no result. A text that `TEXTS` names first has a floor too: where
-  the top result is that text, its score is at least the fit of the part of
-  the input that holds it (0.95 to 1), so a licence file that holds more than
-  its own text (the MIT text, then a second grant) answers that text with a
-  `SIMILARITY` well below 1. The text need not start the input. There is no
-  floor where another licence text shares more than 1.1 times as many runs
-  of three words with the input as the text found, or where the input names
-  another licence (a notice, or a licence field such as `License: Apache
-  2.0`, also one whose value cannot be read):
-  [how it works](how-it-works.md#first-text). The licences of one text
-  keep their order under that floor. Several results can score 1: the
-  order tells them apart, and `EXACT` tells an exact one from a close one.
+  under 40 characters; a wide character, such as Han or kana, counts two). It
+  then takes a penalty of up to 0.01 for a `COVERAGE` from 0.5 to 0.8, a
+  bonus of 0.005 for one from 0.95 to 1.05, a bonus of up to 0.05 for a
+  phrase that few licences share, and, with `--pop`, a tie-breaking term of
+  0.0001 for each power of ten of the licence's popularity. A marker of
+  confidence 0.85 or more adds to the score, and a short, mixed or structural
+  one (a notice, a heading) sets it to at least 0.95 of its confidence. So a
+  short notice or a pointer can score 1 with a `SIMILARITY` well below 1. That
+  floor does not hold where the input is longer than that licence's text (a
+  coverage above 1.05 before the cap) and holds whole licence texts other than
+  it: a notice in a file of several licence texts does not answer for the file,
+  and a licence whose text is not among those found gets no result. A text that
+  `TEXTS` names first has a floor too: where the top result is that text, its
+  score is at least the fit of the part of the input that holds it (0.95 to 1),
+  so a licence file that holds more than its own text (the MIT text, then a
+  second grant) answers that text with a `SIMILARITY` well below 1. The text
+  need not start the input. There is no floor where another licence text shares
+  more than 1.1 times as many runs of three words with the input as the text
+  found, or where the input names another licence (a notice, or a licence field
+  such as `License: Apache 2.0`, also one whose value cannot be read): [how it
+  works](how-it-works.md#first-text). The licences of one text keep their order
+  under that floor. Several results can score 1: the order tells them apart, and
+  `EXACT` tells an exact one from a close one.
 - `SIMILARITY` is 0 to 1: how alike the input and the text it was compared with
   are, by RapidFuzz. That text is the whole licence text, or its core (the text
   without its optional parts, such as an appendix) when the core is the closer
@@ -135,11 +136,10 @@ EXPRESSION=Apache-2.0	METHOD=text	EXACT=true	SCORE=1.0000	SIMILARITY=1.0000	COVE
   licences share one text, so the text alone cannot choose between them: the
   text of `MPL-2.0` is also the text of `MPL-2.0-no-copyleft-exception`, and
   both are exact. It names the answer's twins, never the answer itself, and
-  stays right when licenseid chose between `-only` and `-or-later` for the
+  stays right when LicenseID chose between `-only` and `-or-later` for the
   text. It is empty (JSON `null`) when no other licence has that text, for
   any `METHOD` but `text` (a tag, a field, an ID and a name say nothing of a
-  text), for a compound answer, and for a database built before
-  `licenseid update` kept the groups. The `is-*` commands have no such field.
+  text), and for a compound answer. The `is-*` commands have no such field.
 - `REASON` (JSON `reason`) is empty (JSON `null`) on an answer. On the record of
   no answer it is never empty, and `TEXTS` is the only other field that may
   hold a value: `below threshold` (a candidate was found, but none scored
@@ -177,28 +177,28 @@ EXPRESSION=Apache-2.0	METHOD=text	EXACT=true	SCORE=1.0000	SIMILARITY=1.0000	COVE
   `--json` and the API (not by the `is-*` commands, the `is_*()` functions, or
   `detect` without `-v` or `--json`). A record of no answer lists the texts the
   input holds too: those of the top candidate (`below threshold`), else of the
-  whole input, each group by the name `--variant` gives it (the Saxpath fixture
-  `license_text_short_tail_2000` gives `REASON=no match`, `TEXTS=Saxpath`, exit
-  1). It is empty (JSON `null`) when no text was found, when the top result is
-  not a text match, when the input has under 40 words (a Han or kana character
-  counts as one word) and its answer is not exact, and when the input is too
-  large to search (the search is bounded by counts, and past one it gives no
-  list, never a partial one). `exclude` and `hint` leave the search and the
-  texts it finds as they are, but they change the answer: its own name follows
-  it, its group wins a tie between two groups of equal fit (so, rarely, another
-  answer gives another tie), and they can make the top result not a text match,
-  so that `TEXTS` is empty. `only_spdx` and `only_common` do not touch it. The
-  answer's own text shows as the ID of `EXPRESSION`; any other text is named as
-  `detect` names a text whose variant is not stated under `--variant`:
-  `-or-later` under `or-later`, else `-only`; a group of licences with the same
-  text and neither form shows its shortest ID. A text of an exception (the GCC
-  exception) is not in the database, so it is never listed. A notice or a
-  pointer, such as Apache's "Licensed under the Apache License" header, is not a
-  whole text: `TEXTS` does not hold the answer, and `COVERAGE` is under 0.8
-  where the input is the notice alone. A
-  text that is a close look-alike of another (two BSD-3-Clause variants that
-  differ in a few words) is named only when no other text fits the same part
-  about as well; else the part names nothing.
+  whole input, each group by the name `--variant` gives it (a file of the MIT,
+  BSD-3-Clause and Zlib texts gives `REASON=several texts`, `TEXTS=MIT
+  BSD-3-Clause Zlib`, exit 1). It is empty (JSON `null`) when no text was
+  found, when the top result is not a text match, when the input has under
+  40 words (a Han or kana character counts as one word) and its answer is
+  not exact, and when the input is too large to search (the search is bounded by
+  counts, and past one it gives no list, never a partial one). `exclude` and
+  `hint` leave the search and the texts it finds as they are, but they change
+  the answer: its own name follows it, its group wins a tie between two groups
+  of equal fit (so, rarely, another answer gives another tie), and they can make
+  the top result not a text match, so that `TEXTS` is empty. `only_spdx` and
+  `only_common` do not touch it. The answer's own text shows as the ID of
+  `EXPRESSION`; any other text is named as `detect` names a text whose variant
+  is not stated under `--variant`: `-or-later` under `or-later`, else `-only`; a
+  group of licences with the same text and neither form shows its shortest ID. A
+  text of an exception (the GCC exception) is not in the database, so it is
+  never listed. A notice or a pointer, such as Apache's "Licensed under the
+  Apache License" header, is not a whole text: `TEXTS` does not hold the answer,
+  and `COVERAGE` is under 0.8 where the input is the notice alone. A text that
+  is a close look-alike of another (two BSD-3-Clause variants that differ in a
+  few words) is named only when no other text fits the same part about as well;
+  else the part names nothing.
 
 <!-- markdownlint-disable MD013 -->
 
@@ -253,7 +253,7 @@ A caller that declares one licence for a file can use this rule: declare
 Record `TEXTS` as the licences found in the file, each on its own (SPDX 2.3
 "License information in file", section 8.6; in SPDX 3 one
 `hasDeclaredLicense` relationship to each), never joined with `AND`: an `AND`
-of them is a concluded licence, which needs what licenseid cannot see (texts
+of them is a concluded licence, which needs what LicenseID cannot see (texts
 that are alternatives, exceptions, licences that are no whole text).
 
 Under `below threshold` the nearest candidate is not named on
@@ -292,7 +292,8 @@ licenseid detect -v LICENSE --diff --top 1
 ```
 
 Example output (a diff is shown for the top result when it was matched as
-text and is not exact, with or without `-v`, not with `--json`). The
+text, is not exact and its words differ from the text's, with or without
+`-v`; `--diff` with `--json` is a usage error, exit 2). The
 results go to standard output and the diff to standard error, so
 `2>/dev/null` keeps only the results. Here with `-v`:
 
@@ -335,12 +336,15 @@ all:
   between fields, and `\t`, `\r`, `\n` and `\\` for a tab, a line break
   or a backslash inside a value.
 - The first key of a line names its kind: `EXPRESSION` the answer, `STEP` a
-  step of `resolve`, `REASON` a refusal, `OPERAND` a licence of a list,
-  `LIST` the list `update` read, `STATUS` what `clear-cache` did.
+  step of `resolve`, `REASON` a refusal, `OPERAND` a licence of a value
+  that names several without an operator, `LIST` the list `update` read,
+  `STATUS` what `clear-cache` did.
 - The answer is the first line. A command with no answer still prints its
-  record, every field empty but `REASON`: `detect` on exit 1 prints
-  `EXPRESSION=` and the other keys with nothing after the `=`, and
-  `REASON=` with why (`no match`).
+  record: `detect` on exit 1 prints `EXPRESSION=` and the other keys with
+  nothing after the `=`, but `REASON=` with why (`no match`) and `TEXTS`;
+  `resolve` prints `EXPRESSION=`, `CATEGORY=unresolved` and `TRUST=none`,
+  then a `REASON` line; an `is-*` command its keys with nothing after the
+  `=`.
 - Fields are only ever appended to a line in a later release, never
   removed, renamed or moved: read a field by its key, not its place.
 - `--json` prints the same record as one RFC 8785 JSON object per line,
@@ -399,5 +403,5 @@ WARNING: popularity.csv: download failed: ConnectionError: x; using stale cache
 <!-- markdownlint-enable MD013 -->
 
 `LEVEL` is `ERROR` (the command fails) or `WARNING` (it continues).
-`SUBJECT` is the thing affected, such as `database`, `directory`, `input` or a cache
-file name, so `cut -d: -f1-3` gives the level, subject and condition.
+`SUBJECT` is the thing affected, such as `database`, `directory`, `input`
+or a cache file name, so `cut -d: -f1-3` gives the level, subject and condition.

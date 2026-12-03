@@ -1,4 +1,6 @@
 ---
+Created: 2026-11-09
+Last-Modified: 2026-12-03
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
 SPDX-License-Identifier: Apache-2.0
@@ -14,7 +16,7 @@ format of what they print is in [output.md](output.md). The
 ## Update the licence database
 
 Before matching, you need to build the local licence index, and to build
-it again after each upgrade of licenseid: a lookup reads only a database
+it again after each upgrade of LicenseID: a lookup reads only a database
 its own version built.
 
 ```bash
@@ -33,8 +35,8 @@ LIST=spdx-license-list	VERSION=3.29.0	STATUS=updated	PATH=/home/me/.local/share/
 `LIST` is the list, by the ID `resolve()` gives it in `lists[*].id`;
 `VERSION` is the release the database now holds; `STATUS` is `updated`, or
 `unchanged` when the database already had that release. A database an
-older licenseid built is built again from nothing, even at the release it
-holds; one a newer licenseid built is left as it is: `unchanged` at the
+older LicenseID built is built again from nothing, even at the release it
+holds; one a newer LicenseID built is left as it is: `unchanged` at the
 release it holds, else `ERROR: database: build v12 newer: current v11`
 (exit 1). `--force` builds it again.
 
@@ -42,9 +44,9 @@ Advanced update options:
 
 - `--list <id>[@<version>]`: The list to install, and its release
   (`--list spdx-license-list@3.29.0`); without a version, the latest.
-  Repeatable; with none, every list licenseid installs, at its latest
+  Repeatable; with none, every list LicenseID installs, at its latest
   release (today one: `spdx-license-list`). A release given is fetched
-  without asking which release is the latest. An ID licenseid does not
+  without asking which release is the latest. An ID LicenseID does not
   install, a version that is not a release number (`3`, `v3.29.0`) and a list
   named twice exit 2.
 - `--force`: Force update even if the local database is already at
@@ -59,8 +61,8 @@ Advanced update options:
     update` works where only that host is reachable.
   - `upstream`: SPDX's own release tarball on GitHub (about 49 MB).
   - `packaged`: the bundle shipped in the package: the SPDX License List
-    pinned for that release (3.29.0 for 0.9.0 to 0.10.1). `licenseid
-    update` still works with no network, with data that may be older.
+    pinned for that release. `licenseid update` still works with no
+    network, with data that may be older.
 
 ## Detect a licence, or resolve a declared value
 
@@ -80,8 +82,9 @@ licenseid detect -v LICENSE.txt
 licenseid resolve -v "GPLv2 or later"
 ```
 
-By default both print the SPDX expression alone, one line (an empty line
-when there is no answer; exit 1). `-v` / `--verbose` prints the full
+By default both print the SPDX expression alone, one line per result
+(`detect --top` may give several; an empty line when there is no answer;
+exit 1). `-v` / `--verbose` prints the full
 record, as [Output formats](output.md) describes. `-V` prints the
 version.
 
@@ -104,7 +107,8 @@ licenseid detect --id MIT
 
 One input at a time: `--text` or `--id` with an argument (a file, a value
 or `-`), or `--id` with `--text`, exits 2 with
-`ERROR: option: invalid: --id: with --text; pass one input`. Standard input
+`ERROR: option: invalid: --id: with --text; pass one input` (`--text: with
+an argument` or `--id: with an argument` for the others). Standard input
 is read only when nothing else is given, so a pipe beside an argument is not
 read.
 
@@ -171,10 +175,9 @@ Common options:
   the licence texts the input holds ([output.md](output.md)). Under
   `REASON=several texts` there is no result to show at any threshold.
 - `--top <n>`: Keep at most this many results (default 3); below 1 exits 2.
-  Where the input holds one licence text whole, the results are the
-  licences of that text and any that the input names (a tag, a notice, a
-  licence the text itself names): a look-alike of the text that nothing
-  names is not listed, so there may be fewer than `<n>`
+  Where the input holds one licence text whole, a look-alike of that text
+  is listed only when the input names it (a tag, a notice, a licence the
+  text itself names), so there may be fewer than `<n>`
   ([how-it-works.md](how-it-works.md)).
 - `--exact`: Keep only exact results (`EXACT=true`, see [output.md](output.md)).
 - `--pop/--no-pop`: Weigh results by popularity, or not (default off).
@@ -210,9 +213,9 @@ Common options:
   with the warning. A declared value states only the words
   beside its own licence (the tag `GPL-2.0 AND MIT only` states nothing for
   GPL-2.0). A heading or a declared `GPL-2.0+` is a statement of its own
-  and stays. An unknown or empty value exits 2. `is-osi` and `is-fsf` take
-  no `--variant`: they judge a bare deprecated ID by its `-only` twin.
-  `resolve` has none.
+  and stays. An unknown or empty value exits 2. The `is-*` commands take
+  no `--variant`: `is-osi` and `is-fsf` judge a bare deprecated ID by its
+  `-only` twin. `resolve` has none.
 
 The system uses a **composite score** (similarity + coverage bonus/penalty +
 optional popularity weight + marker confidence boost) to prefer the tightest
@@ -260,14 +263,14 @@ Options:
 - `--json`: the whole result of `resolve()`, as one JSON object.
 - `--source auto|database|packaged`: the list read when `--db` is not
   given, as `resolve(source=...)` reads it (default `auto`: the database at the
-  default path or the list shipped with licenseid, whichever is newer).
+  default path or the list shipped with LicenseID, whichever is newer).
 - `--db <path>` (global option): read that database, as `resolve(value, db)`;
   `--source packaged` with it exits 2.
 
 `resolve` reads a declared value, not a licence text, so it refuses what only
 `detect` answers, with exit 2, nothing on standard output and
 `; run 'licenseid detect'`: `--text`, `-` (standard input), a
-value with a line break (U+001C to U+001F count as one:
+value with a line break (U+001C to U+001E count as one:
 `input: invalid: line break U+001C: MIT`), and one over 2,000 characters once
 its surrounding white space is trimmed (counted as `resolve()` counts them).
 A value that resolves is answered even when a file of that name exists
@@ -294,7 +297,7 @@ variant not stated: GPL-2.0; using GPL-2.0-only`.
 
 ## Cache management
 
-`licenseid` maintains a local cache of remote data to save bandwidth.
+LicenseID maintains a local cache of remote data to save bandwidth.
 
 - `latest.json` (the compact bundle's version pointer) and `licenses.json`
   (spdx.org's): Cached for 45 days each. `--source upstream` asks spdx.org
@@ -311,11 +314,11 @@ STATUS=cleared	PATH=/home/me/.local/share/licenseid/licenses.db
 
 This deletes the database and the cache files beside it, and prints one
 record (`--json`: one object): `STATUS=cleared`, or `nothing` when there was
-nothing of licenseid's to delete, and the database `PATH`. Cache files are
-deleted only where they are licenseid's: in the default directory, or
+nothing of LicenseID's to delete, and the database `PATH`. Cache files are
+deleted only where they are LicenseID's: in the default directory, or
 beside any ready database. Beside a `--db` path with no ready
 database, they are kept. It refuses a
-`--db` path holding a file licenseid did not build (exit 2,
+`--db` path holding a file LicenseID did not build (exit 2,
 `database: invalid`); a delete the system refuses exits 1. A database it
 cannot read is still cleared: that is what the command is for.
 
@@ -396,18 +399,18 @@ and finds no match.
 
 A database is not ready when it is missing, empty (no licences, or a table
 of this version's database missing), invalid (another program's file),
-unreadable (a symlink loop included), or built by an older licenseid
-(`database: build v7 outdated: current v11`, or `normalization vN
+unreadable (a symlink loop included), or built by an older LicenseID
+(`database: build v10 outdated: current v11`, or `normalization vN
 outdated`). Where `update` can put it right, the line ends in the action
 `run 'licenseid update', or offline 'licenseid update --source packaged'`:
 the second command needs no network. The API raises the same line. `detect`
 and the `is-*` commands refuse to answer from a database that is not ready,
 rather than exiting 1 for no licence or `false`; `resolve`
-reads the list shipped with licenseid instead, unless `--db` or `--source
-database` asks for the database. After an upgrade of licenseid, run
-`licenseid update` once. A database a newer licenseid built is read, with
-the warning `database: build vN newer: current vM`; one in a shape this
-version cannot read is not ready, with that line as an `ERROR` (or
-`normalization vN newer`), and no `update` to run: use the newer licenseid.
+reads the list shipped with LicenseID instead, unless `--db` or `--source
+database` asks for the database. After an upgrade of LicenseID, run
+`licenseid update` once. A database a newer LicenseID built is read, with
+the warning `database: build vN newer: current vM` (or `normalization vN
+newer`); one in a shape this version cannot read is not ready, with that
+line as an `ERROR`, and no `update` to run: use the newer LicenseID.
 
 `licenseid --version` prints `licenseid <version>`.

@@ -27,6 +27,8 @@ from tools.lists_page.rules import RULES
 INTRO: Final = """\
 ---
 # Generated from the code by `python -m tools.lists_page`: never edit by hand.
+Created: 2026-11-16
+Last-Modified: 2026-12-03
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
 SPDX-License-Identifier: Apache-2.0
@@ -41,7 +43,7 @@ command again.
 
 `resolve()` reads a declared licence value (a `License` field, a classifier,
 a URL) as an SPDX expression. Besides the SPDX License List it reads the
-lists on this page, which licenseid keeps. Each is decided once, as data: a
+lists on this page, which LicenseID keeps. Each is decided once, as data: a
 value is read only if a list holds it, never by a looser match. A table names
 the object it comes from by its import path, and each row by its key in that
 object.
