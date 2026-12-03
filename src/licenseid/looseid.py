@@ -38,7 +38,7 @@ from licenseid.identifiers import (
     qualify_trailing_grant,
 )
 from licenseid.idnormalize import normalize_identifier, without_outer_brackets
-from licenseid.listlookup import ListedName, ListLookup
+from licenseid.listlookup import ListedName, ListLookup, fold_case
 from licenseid.normalize import DASHES
 from licenseid.plusoperator import PLUS_OPERATOR
 from licenseid.types import CandidateMatch, Evidence, RawMatch
@@ -143,7 +143,7 @@ def decided_forms(db: ListLookup, text: str, expression: str) -> list[str]:
     (plusoperator.PLUS_OPERATOR) says: a "+" after a space or before a comma
     is none."""
     forms: list[str] = []
-    words = {word.casefold() for word in RE_TOKEN.findall(expression)}
+    words = {fold_case(word) for word in RE_TOKEN.findall(expression)}
     granted = {
         plus.end("id") for plus in PLUS_OPERATOR.finditer(text) if not plus["with"]
     }
@@ -160,7 +160,7 @@ def decided_forms(db: ListLookup, text: str, expression: str) -> list[str]:
         ):
             continue
         reading = normalize_identifier(token.group(0), db)
-        head = RE_TOKEN.findall(reading)[0].casefold()
+        head = fold_case(RE_TOKEN.findall(reading)[0])
         if decided(token.group(0), reading) and head in words:
             forms.append(head)
     return forms
@@ -189,7 +189,7 @@ def decide_ids(db: ListLookup, expression: str) -> str:
 
 
 # The deprecated IDs with an exception in them, case folded.
-_WITH_IDS = frozenset(deprecated.casefold() for deprecated in DEPRECATED_WITH_IDS)
+_WITH_IDS = frozenset(fold_case(deprecated) for deprecated in DEPRECATED_WITH_IDS)
 
 
 def read_inexactly(
@@ -214,7 +214,7 @@ def read_inexactly(
         )
         return "decided"
     for plus in PLUS_OPERATOR.finditer(text):
-        if not plus["with"] and plus["id"].casefold() in _WITH_IDS:
+        if not plus["with"] and fold_case(plus["id"]) in _WITH_IDS:
             return "ambiguous"
     return None
 
@@ -243,7 +243,7 @@ def disambiguate_whole(text: str, db: ListLookup) -> str | None:
     if found is None:
         return None
     return (
-        "" if _lists_another(text, {base.casefold(), found.casefold()}, db) else found
+        "" if _lists_another(text, {fold_case(base), fold_case(found)}, db) else found
     )
 
 
@@ -277,7 +277,7 @@ def _lists_another(text: str, own: set[str], db: ListLookup) -> bool:
         if kind == "ID":
             items[-1].append(token[0])
     return any(
-        word.casefold() not in own
+        fold_case(word) not in own
         and _names_a_licence(word, item)
         and db.get_license_details(word) is not None
         for item in items
@@ -290,7 +290,7 @@ def _names_a_licence(word: str, item: list[str]) -> bool:
     the item alone (a last "License" aside: "ISC License"), or it has a
     version in it. An ID that is a plain word too ("Intel", "Zlib", "DOC")
     in prose names none."""
-    words = [w for w in item if w.casefold() not in _LICENCE_WORDS] or item
+    words = [w for w in item if fold_case(w) not in _LICENCE_WORDS] or item
     return len(words) == 1 or any(char.isdigit() for char in word)
 
 
@@ -470,9 +470,9 @@ def restates_qualifier(expression: str, value: str) -> bool:
 def variant_forms(expression: str) -> list[str]:
     """Every ``-only`` or ``-or-later`` ID of *expression*, folded."""
     return [
-        word.casefold()
+        fold_case(word)
         for word in RE_TOKEN.findall(expression)
-        if word.lower().endswith(("-only", "-or-later"))
+        if fold_case(word).endswith(("-only", "-or-later"))
     ]
 
 

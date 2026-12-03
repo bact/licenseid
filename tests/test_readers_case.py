@@ -231,3 +231,10 @@ def test_a_keyword_takes_no_look_alike(
 ) -> None:
     assert pattern.search(text)
     assert pattern.search(_spelt(text, letter)) is None
+
+
+def test_a_licence_word_takes_no_look_alike() -> None:
+    # "MIT License" is one item of a list; "MIT Licenſe" is two words,
+    # and a word without a version names no licence there.
+    assert looseid._names_a_licence("MIT", ["MIT", "License"])
+    assert not looseid._names_a_licence("MIT", ["MIT", _spelt("License", "s")])

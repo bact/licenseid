@@ -38,7 +38,7 @@ Standard library and ``licenseid`` modules only.
 import re
 from typing import Final
 
-from licenseid.listlookup import ListLookup
+from licenseid.listlookup import ListLookup, fold_case
 from licenseid.plusoperator import strip_plus_operator
 from licenseid.resolvecompound import read_compound
 from licenseid.resolveleaf import Found
@@ -88,7 +88,7 @@ def slash_parts(text: str, db: ListLookup) -> list[Part] | None:
 def _has_refused_pair(parts: list[Part]) -> bool:
     """Whether *parts* hold both IDs of a pair of :data:`REFUSED_PAIRS`, in
     any order and place, a "+" left off."""
-    named = {part.text.rstrip("+").casefold() for part in parts}
+    named = {fold_case(part.text.rstrip("+")) for part in parts}
     return any(first in named and second in named for first, second in REFUSED_PAIRS)
 
 
