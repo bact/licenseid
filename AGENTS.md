@@ -577,20 +577,20 @@ and `--json`) against these rules and checks the default output against the
 
 ## Lint and format
 
-Run and fix before committing, with CI's own commands: `ruff check`,
-`ruff check --select I` (CI's ruff is newer), `mypy`, `pylint`, `flake8`,
-`ruff format`. Ruff, flake8 and pylint cover `src/ tests/ scripts/
-benchmarks/ tools/`; pylint runs twice (`src/ tests/`, then the rest: R0801
-compares files within one run). Max line length 88.
+Run and fix before committing, with CI's own commands: `ruff check`, `ruff check
+--select I` (CI's ruff is newer), `mypy`, `pylint`, `flake8`, `ruff format`,
+`vulture` (`src/`, `vulture_whitelist.py`). Ruff, flake8 and pylint cover `src/
+tests/ scripts/ benchmarks/ tools/`; pylint runs twice (`src/ tests/`, then the
+rest: R0801 compares files within one run). Max line length 88.
 
 - Judge `pylint` by its exit code (`pylint src/ tests/ >/dev/null; echo
   $?`): it can print `10.00/10` and exit 16.
 - R0801 flags similar inline scripts across test files: put probe scripts
   in `tests/db_asserts.py`.
 - Check `ruff --version` before calling an error known.
+- Remove unused imports and trailing whitespace.
 - Run `mypy` plain, as CI does: with the tree root on `PYTHONPATH` it drops
   the errors of `benchmarks/` (a module found there counts as installed).
-- Remove unused imports and trailing whitespace.
 
 ## File headers
 
