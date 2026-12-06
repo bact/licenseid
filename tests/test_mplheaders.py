@@ -178,7 +178,7 @@ def test_another_licence_beside_shares_the_notice(text: str) -> None:
         "Parts follow the Expat License.",
         "Parts follow the Sleepycat Public License.",
         "Parts are Apache-2.0.",
-        "Parts are CC0-1.0.",
+        "Parts are OSL-3.0.",
         "Parts are zlib.",
         "Parts follow the Unlicense.",
         "Alternatively, use it under other terms.",
@@ -202,7 +202,7 @@ def test_another_licence_beside_shares_the_notice(text: str) -> None:
         "expat",
         "public-name",
         "apache-id",
-        "cc0-id",
+        "osl-id",
         "zlib",
         "unlicense",
         "alternatively",
@@ -219,6 +219,28 @@ def test_each_signal_alone_shares_the_notice(words: str) -> None:
 
 
 @pytest.mark.parametrize(
+    "name",
+    [
+        "GPL2",
+        "LGPL2.1",
+        "ASLv2",
+        "APL_2",
+        "BSD3",
+        "EUPL1.2",
+        "0BSD",
+        "OFL",
+        "EPL",
+        "CC0",
+        "CC-BY",
+        "Apache2",
+    ],
+)
+def test_a_short_name_with_its_version_shares_the_notice(name: str) -> None:
+    words = f"Parts are {name.replace('_', ' ')}."
+    assert mpl_notice(f"{MPL_2}\n\n{words}") == MplNotice("MPL-2.0", True)
+
+
+@pytest.mark.parametrize(
     "text",
     [
         MPL_2 + "\n# see https://www.gnu.org/software/gettext/manual/",
@@ -226,8 +248,9 @@ def test_each_signal_alone_shares_the_notice(words: str) -> None:
         MPL_2 + "\n# The Mozilla Public License covers this file.",
         MPL_2 + "\n# gpl is lower case here, mit too.",
         MPL_2 + "\n# MPL-2.0 is its ID.",
+        MPL_2 + "\n# A socket in /tmp/.X11-unix.",
     ],
-    ids=["gnu-url", "certifi", "mozilla-name", "lower-case", "own-id"],
+    ids=["gnu-url", "certifi", "mozilla-name", "lower-case", "own-id", "x11-path"],
 )
 def test_a_word_that_names_no_licence_shares_nothing(text: str) -> None:
     assert mpl_notice(text) == MplNotice("MPL-2.0", False)

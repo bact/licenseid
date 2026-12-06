@@ -72,8 +72,13 @@ _RE_OTHER = re.compile(
     + "|".join(
         (
             # Capitals only: "www.gnu.org" in a comment names no licence;
-            # a short name with its version too ("GPLv2", "LGPLv2.1+").
-            r"(?-i:[AL]?GPL(?:v\d+(?:\.\d+)*\+?)?|GNU|MIT|BSD|ISC|CDDL|EUPL|WTFPL)",
+            # a short name with its version too ("GPLv2", "LGPL2.1+", "BSD3").
+            (
+                r"(?-i:(?:[AL]?GPL|EUPL|ASL|APL|BSD)(?:[ ]?v?\d+(?:\.\d+)*\+?)?"
+                r"|GNU|MIT|0BSD|ISC|CDDL|WTFPL|OFL|EPL|CC0|CC[ -]BY)"
+            ),
+            # Apache with its version, not the web server ("Apache2").
+            r"(?a:Apache)[ -]?v?\d",
             # A licence's own name: a capital word before "License" ("Expat
             # License", "Eclipse Public License"); not Mozilla's.
             (
@@ -82,7 +87,7 @@ _RE_OTHER = re.compile(
             ),
             # An SPDX ID of another licence ("Apache-2.0", "CC0-1.0").
             r"(?-i:(?<![\w.-])(?!MPL-)[A-Za-z][\w.+-]*-\d+\.\d+)",
-            r"(?a:zlib|Boost|ASL)",
+            r"(?a:zlib|Boost)",
             r"(?a:Unlicense)",
             r"(?a:Alternatively)",
             _words("Creative", "Commons"),

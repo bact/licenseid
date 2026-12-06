@@ -342,3 +342,15 @@ LibreOffice's `licensedialog.ui` ("choose Show License" for its third-party
 code). Left as they were: the Netscape notice of MPL-1.1, which `NPL-1.0`
 still beats by text, and a GPL file that names an MPL component, which now
 gets no answer (two licences, by design).
+
+A third review found short names with a version glued on (`GPL2`, `LGPL2.1`,
+`BSD3`, `Apache2`, `ASLv2`) and names with no "License" (`CC0`, `CC BY`,
+`OFL`, `EPL`, `APL 2`, `0BSD`) beside a notice in a source file answered
+`MPL-2.0`, where `main` gives none; they give none now. `X11` alone names the
+display system (`/tmp/.X11-unix` in an AppArmor profile), so only "X11
+License" counts. The 1,117 files and the golden do not move. Left, as recall:
+ordinary words that read as a second licence and cost a plain notice its
+answer ("Alternatively, use the cached value", `#include <zlib.h>`, "speed
+boost", `jquery-3.6.0`, "BSD sockets"); keeping those signals to the
+notice's own comment block is the next step. Mozilla's `<!-- ... -->` and
+Lua's `--` wrapping of a notice are not read.
