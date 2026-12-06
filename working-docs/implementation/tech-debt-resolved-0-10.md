@@ -1,6 +1,6 @@
 ---
 Created: 2026-11-26
-Last-Modified: 2026-12-03
+Last-Modified: 2026-12-06
 SPDX-FileContributor: Arthit Suriyawongkul
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
@@ -285,3 +285,31 @@ follows "GPL". No answer moved from right; the golden did not move. The
 rule alone fixed 14 wrong answers; the comment marks the rest (PR #317).
 Left: the GFDL headers (no GNU notice reader reads them) and the two 3.0
 headers of item 73.
+
+## Item 82: the first whole text of a file (2026-12-06)
+
+Built in 0.10.1 (PRs #282, #290, #298): the floor on the score of the first
+text found (`firsttext.with_floor`; `whole-text-first.md`, section 11).
+What was left was the word to Pitloom on its second handoff of 2026-11-28,
+items D1 to D3. Given to the maintainer to pass on, 2026-12-06:
+
+- D1, one whole text in a longer file, under 0.85: answered since 0.10.1.
+  Read `EXPRESSION`. mdurl 0.1.2 and tqdm 4.70.1 answer `MIT` at score 1.0;
+  `SIMILARITY` keeps its meaning (measured on the whole file: 0.6413,
+  0.7248), so read `TEXTS`, not `SIMILARITY`, for whether the text is whole.
+  ruff and sympy answer the same way.
+- D2, several texts (`REASON=several texts`: numpy, mypy, librt,
+  exceptiongroup): no answer, by design. The floor lifts only the file's
+  first text; a top the search found elsewhere was wrong on 3 of 26 real
+  files, and the file does not tell a vendored text from the project's.
+  Read `TEXTS`: its first ID is the text the file gives
+  first. Prefer the licence the package states when `TEXTS` holds it, and do
+  not take the first ID of a `NOTICE` file or of a list of third-party
+  licences. The rule is in `docs/output.md` ("A caller that declares one
+  licence"), published with 0.10.1.
+- D3, certifi's `LICENSE` (an MPL-2.0 notice): answers `MPL-2.0` from the
+  next release (item 69, PR #320). An MPL notice with another licence named
+  beside it gives no answer.
+
+Open: a text that is neither first nor alone (pytype's vendored MIT text
+first) has no rule; a rule must be measured on labelled real files first.
