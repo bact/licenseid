@@ -28,11 +28,12 @@ resolved. Items 55 (PR #214, 2026-11-16), 54 (PR #217, 2026-11-16), 47
 Item 2 (data file) waits on an upstream release. Release 0.10.0 (2026-11-28)
 is the new detection engine (PR #249). Items 13 and 68 are resolved for 0.10.1
 (PR #256, 2026-11-28: no look-alike that nothing names beside a text found
-whole). Item 82 is resolved (PRs #282, #290, #298). Items 80 and 81
-are resolved (PRs #257, #284, #286, #287; they left items 83 to 85). Item
-69 is resolved (PR #320). Next: item 70 (Pitloom's order, from its second
-handoff of 2026-11-28, on 0.10.0), beside it 79 and 83 to 85. Items 71 to 75
-were found while that engine was built; 72 waits on 71. Items 76 to 78 (2026-11-28) are for after
+whole). Item 82 is resolved (PRs #282, #290, #298). Items 80 and 81 are
+resolved (PRs #257, #284, #286, #287; they left items 83 to 85). Item 69 is
+resolved (PR #320). Next: item 70 (Pitloom's order, from its second handoff of
+2026-11-28, on 0.10.0), beside it 79 and 83 to 85. Items 71 to 75 were found
+while that engine was built; 72 waits on 71. Items 76 to 78 (2026-11-28) are
+for after
 0.10.0. The open items that need a rule or a decision before a fix are grouped
 in [`matching-rules-redesign.md`](matching-rules-redesign.md) (2026-10-02);
 item 31 is that revision.
