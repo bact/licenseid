@@ -188,6 +188,11 @@ def test_another_licence_beside_shares_the_notice(text: str) -> None:
         "Parts are in the public domain.",
         "Use it at your option.",
         "It incorporates work covered by other terms.",
+        "Holders of commercial Qt licenses may use it.",
+        "It is also distributed under the gpl.",
+        "Or use it under the gnu lgpl.",
+        "Parts are Perl Artistic.",
+        "This file is not subject to them.",
     ],
     ids=[
         "gnu",
@@ -212,6 +217,11 @@ def test_another_licence_beside_shares_the_notice(text: str) -> None:
         "public-domain",
         "at-your-option",
         "incorporates",
+        "qt-licenses",
+        "the-gpl",
+        "gnu-lgpl",
+        "artistic",
+        "not-subject",
     ],
 )
 def test_each_signal_alone_shares_the_notice(words: str) -> None:
@@ -249,8 +259,19 @@ def test_a_short_name_with_its_version_shares_the_notice(name: str) -> None:
         MPL_2 + "\n# gpl is lower case here, mit too.",
         MPL_2 + "\n# MPL-2.0 is its ID.",
         MPL_2 + "\n# A socket in /tmp/.X11-unix.",
+        MPL_2 + "\n# See the MPL license for details.",
+        MPL_2 + "\n# A commercial license is for sale.",
     ],
-    ids=["gnu-url", "certifi", "mozilla-name", "lower-case", "own-id", "x11-path"],
+    ids=[
+        "gnu-url",
+        "certifi",
+        "mozilla-name",
+        "lower-case",
+        "own-id",
+        "x11-path",
+        "mpl-license",
+        "commercial",
+    ],
 )
 def test_a_word_that_names_no_licence_shares_nothing(text: str) -> None:
     assert mpl_notice(text) == MplNotice("MPL-2.0", False)

@@ -354,3 +354,12 @@ answer ("Alternatively, use the cached value", `#include <zlib.h>`, "speed
 boost", `jquery-3.6.0`, "BSD sockets"); keeping those signals to the
 notice's own comment block is the next step. Mozilla's `<!-- ... -->` and
 Lua's `--` wrapping of a notice are not read.
+
+A fourth review found a plural ("commercial Qt licenses"), a short name in
+lower case ("under the gpl", "the gnu lgpl"), "Perl Artistic" and a notice
+denied ("is not subject to the terms of the Mozilla Public License"); they
+give no answer now. A commercial licence on offer stays no second licence:
+lark's generator, MPL-2.0 with a licence for sale, keeps its answer. The 1,117
+files and the golden do not move. Left: another licence's text that names no
+licence (a Zlib text with one sentence changed, FSFAP) beside a notice gives
+`MPL-2.0` at 0.92, above the text's own match (roadmap item 69's next step).

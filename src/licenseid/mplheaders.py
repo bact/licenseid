@@ -80,15 +80,19 @@ _RE_OTHER = re.compile(
             # Apache with its version, not the web server ("Apache2").
             r"(?a:Apache)[ -]?v?\d",
             # A licence's own name: a capital word before "License" ("Expat
-            # License", "Eclipse Public License"); not Mozilla's.
+            # License", "Eclipse Public License", "Qt licenses"); not
+            # Mozilla's, nor Exhibit B's "Secondary Licenses".
             (
-                r"(?-i:(?!(?:Mozilla|Public|Software|Source|The|This)\b)[A-Z][\w-]*"
-                rf"{_GAP}(?:(?:Public|Software|Source){_GAP})?Licen[cs]e)"
+                r"(?-i:(?!(?:Mozilla|MPL|Public|Secondary|Software|Source|The|This)\b)"
+                rf"[A-Z][\w-]*{_GAP}(?:(?:Public|Software|Source){_GAP})?"
+                r"[Ll]icen[cs]es?)"
             ),
+            # A short name in lower case after "the" or "GNU" ("the gpl").
+            rf"(?a:the|gnu){_GAP}(?a:[al]?gpl)",
             # An SPDX ID of another licence ("Apache-2.0", "CC0-1.0").
             r"(?-i:(?<![\w.-])(?!MPL-)[A-Za-z][\w.+-]*-\d+\.\d+)",
             r"(?a:zlib|Boost)",
-            r"(?a:Unlicense)",
+            r"(?a:Unlicense|Artistic)",
             r"(?a:Alternatively)",
             _words("Creative", "Commons"),
             _words("public", "domain"),
@@ -98,6 +102,10 @@ _RE_OTHER = re.compile(
             _words("either", "of"),
             _words("at", "your", "option"),
             _words("incorporates", "work", "covered", "by"),
+            # A notice denied ("is not subject to the terms of the Mozilla
+            # Public License"). A commercial licence on offer is no second
+            # one: the copy at hand is under the MPL (lark's generator).
+            _words("not", "subject", "to"),
         )
     )
     + r")(?!\w)",
