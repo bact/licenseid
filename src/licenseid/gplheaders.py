@@ -186,21 +186,31 @@ def sole_grant(text: str) -> HeaderGrant | None:
     if "+" in text or len(grants) != 1:
         return None
     grant = grants.pop()
-    if grant.doubted:  # "version 3 and later": a grant no reader here reads
+    # "version 3 and later": a grant no reader here reads; "either version
+    # 2" alone grants "or later" only in the long notice.
+    if grant.doubted or (grant.or_later and not OR_LATER_PHRASE.search(text)):
         return None
     version = grant.license_id.split("-")[1]
-    names = {
-        (m[1] or "").strip(" *#/\t\n").lower() for m in _RE_GPL_FAMILY.finditer(text)
-    }
-    if any(version not in _NAMED_VERSIONS[name] for name in names):
-        return None
+    for m in _RE_GPL_FAMILY.finditer(text):
+        name = (m[1] or "").strip(" *#/\t\n").lower()
+        if _family(name) != grant.family or version not in _NAMED_VERSIONS[name]:
+            return None
     if any(_version(n) != version for n in _NUMBER.findall(text)):
         return None
-    rest = _RE_GPL_OR_LATER.sub(" ", _RE_GPL_FAMILY.sub(" ", text))
-    for word in _LETTERS.findall(_RE_GPL_VERSION.sub(" ", rest).lower()):
+    # The phrase keeps the digit it starts with ("v2 or later"), so the
+    # version is read off as a whole.
+    rest = _RE_GPL_OR_LATER.sub(_digit_left, _RE_GPL_FAMILY.sub(" ", text))
+    for word in _LETTERS.findall(_RE_GPL_VERSION.sub(" ", rest)):
+        # ASCII only: the Kelvin sign lowers to "k".
+        word = word.lower() if word.isascii() else word
         if word not in _NOTICE_WORDS and _SHORT_NAMES.get(word) != grant.family:
             return None
     return grant
+
+
+def _digit_left(match: re.Match[str]) -> str:
+    """The digit an "or later" phrase starts with, else a space."""
+    return match[0][0] if match[0][0].isdigit() else " "
 
 
 def has_font_exception(text: str) -> bool:

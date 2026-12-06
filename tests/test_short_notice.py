@@ -28,6 +28,9 @@ from licenseid.types import CandidateMatch
         ("GNU Lesser General Public License, Version 3 (LGPLv3)", "LGPL-3.0-only"),
         ("GNU General Public License, either version 2.0 or later", "GPL-2.0-or-later"),
         ("GNU General Public License version 2 or newer", "GPL-2.0-or-later"),
+        ("GNU General Public License v2 or later", "GPL-2.0-or-later"),
+        ("GNU General Public License (GPLv2 or later)", "GPL-2.0-or-later"),
+        ("GNU General Public License v2 (or later)", "GPL-2.0-or-later"),
         (
             "Released under the GNU Affero General Public License version 3 or later",
             "AGPL-3.0-or-later",
@@ -45,6 +48,14 @@ from licenseid.types import CandidateMatch
         ("GNU General Public License v2 (GPLv3)", None),
         ("GNU General Public License v2 (LGPL)", None),
         ("GNU Lesser General Public License v3+", None),
+        ("GNU General Public License v3 (+)", None),
+        # "either version 2" alone: the long notice's grant, cut.
+        ("GNU General Public License, either version 2", None),
+        # A second name without a version is a second licence.
+        ("GNU General Public License v3 and GNU Lesser General Public License", None),
+        ("GNU Affero General Public License v3, GNU General Public License", None),
+        # A word that lowers to a notice word only outside ASCII.
+        ("This pac\u212aage: GNU General Public License v3", None),
         (
             "GNU General Public License v2 or GNU Lesser General Public License v2.1",
             None,
