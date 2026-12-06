@@ -28,10 +28,10 @@ resolved. Items 55 (PR #214, 2026-11-16), 54 (PR #217, 2026-11-16), 47
 Item 2 (data file) waits on an upstream release. Release 0.10.0 (2026-11-28)
 is the new detection engine (PR #249). Items 13 and 68 are resolved for 0.10.1
 (PR #256, 2026-11-28: no look-alike that nothing names beside a text found
-whole). Item 82 is built (PRs #282, #290, #298) for 0.10.1. Items 80 and 81
-are resolved (PRs #257, #284, #286, #287; they left items 83 to 85). Next:
-items 69 and 70 (Pitloom's order, from its second handoff of 2026-11-28, on
-0.10.0), beside them 79 and 83 to 85. Items 71 to 75 were found while that
+whole). Item 82 is resolved (PRs #282, #290, #298). Items 80 and 81
+are resolved (PRs #257, #284, #286, #287; they left items 83 to 85). Item
+69 is resolved (PR #320). Next: item 70 (Pitloom's order, from its second
+handoff of 2026-11-28, on 0.10.0), beside it 79 and 83 to 85. Items 71 to 75 were found while that
 engine was built; 72 waits on 71. Items 76 to 78 (2026-11-28) are for after
 0.10.0. The open items that need a rule or a decision before a fix are grouped
 in [`matching-rules-redesign.md`](matching-rules-redesign.md) (2026-10-02);
@@ -448,106 +448,6 @@ figures are CPU time of one call, measured on 0.10.0 and 0.9.4.
 Done when: each is fixed or decided not to be, with its number measured again.
 
 Impact 2, Risk 2, Effort 3.
-
-## 82. The first whole text of a file gives no answer — Priority 21
-
-Next: first; measure, then a decision by the maintainer. Item 68 (closed
-2026-11-28) handed here its 4 real files whose top row names the one text
-found under 0.85: `2e9aec16`, `aaf1f9bb`, `b87bd47e` (mdurl 0.1.2) and
-`e57d6584` (tqdm 4.70.1).
-
-Pitloom (second handoff of 2026-11-28, items D1 and D2). Pitloom declares
-a package's licence from `detect`'s answer on its licence file; no answer
-leaves the licence out, here for plain MIT and BSD projects. Each case
-was run again here on 0.10.0 (List 3.29.0, `--top 1 -v`, and `--threshold
-0 --top 2 -v`), with the numbers Pitloom gives.
-
-- D1, a text found whole and named by the top row, under 0.85
-  (`REASON=below threshold`; `--threshold 0` shows the row). Similarity
-  is measured on the whole file, and the file holds more. mdurl 0.1.2
-  `LICENSE` (355 words: the MIT text, then a second grant for code taken
-  from node.js): `MIT` 0.6730, similarity 0.6413, coverage 2.1059,
-  `TEXTS=MIT`. tqdm 4.70.1 `LICENCE` (294 words): `MIT` 0.7565, coverage
-  1.8529, `TEXTS=MIT`. ruff 0.17.6 `LICENSE` (3,055 words: its own MIT
-  text, then more than 20 grants of bundled projects; ast_serialize
-  0.13.1 ships the same bytes): `MIT` 0.1624, coverage 17.9824,
-  `TEXTS=MIT`. sympy 1.14.0 `LICENSE` (1,114 words): `BSD-3-Clause`
-  0.3554, coverage 5.1514, `TEXTS=BSD-3-Clause MIT`.
-- D2, several texts found, and the first-text rule takes the answer away
-  (`REASON=several texts`, with `--threshold 0` too). numpy 2.2.6
-  `LICENSE.txt` (7,375 words): `TEXTS=BSD-3-Clause BSD-3-Clause-Open-MPI
-  GPL-3.0-only`. mypy 2.4.1 and librt 0.17.0 `LICENSE`: `TEXTS=MIT
-  Python-2.0.1 BSD-2-Clause`. exceptiongroup 1.3.2 `LICENSE` (575 words):
-  `TEXTS=MIT PSF-2.0`. Losing the wrong answer (`GPL-3.0-only` for numpy)
-  was right.
-
-Pitloom asks, for D1, an answer where the top row's text is the first
-whole text of the file, or else a documented way to read the same from
-the record of no answer; for D2, what still blocks an answer, and how a
-caller tells a vendored text that comes first (pytype) from a project's
-own, if it can be told.
-
-Today the record of no answer carries `TEXTS`, in file order. The caller
-rule of `docs/output.md` (declare `EXPRESSION` when `TEXTS` is exactly
-`EXPRESSION`) holds for mdurl, tqdm and ruff, but they have no
-`EXPRESSION` to read. The plan for item 68 (`texts-ranking-evidence-plan.md`,
-question 5; built as PR #256) recommends to leave the D1 files
-without an answer, since a score lifted because a text is found makes
-answers. Pitloom's first priority is the other way: answer that question
-with this item in view.
-
-Two ways, neither taken; measure before either (precision over recall):
-
-- Docs only. Extend the caller rule to the record of no answer: under
-  `below threshold`, one ID in `TEXTS` is the one whole text of the file;
-  under `several texts`, the first ID is the first text. No result
-  changes, and the caller takes the risk of a vendored text.
-- An answer from the text found. Where the top row's text is the first
-  text found, answer it, its similarity measured on the span found, not
-  on the whole file. It makes answers: count first, on the labelled real
-  files and on `tests/fixtures/several-texts/`, how often the first ID of
-  `TEXTS` is the label where there is no answer today, and how often it
-  is not (a vendored text first, a notice file). A similarity that
-  changes its meaning is a change to a result field: ask first.
-
-For information, from the same sweep (223 licence files of one Python
-3.10 environment; files not read by Pitloom, not run here): three files
-answer at 0.85 or more a text that `TEXTS` does not name (`HDF5` 0.9196,
-`BSD-3-Clause-HP` 1, and a `README.rst` as `Apache-2.0` 0.9025).
-
-Counted and planned 2026-11-28 (`first-text-answer-plan.md`). Built
-2026-12-02, merged as PR #282: a floor on the score of the first text found
-(`firsttext.with_floor`; `../implementation/whole-text-first.md`, section
-11). D1 answers (mdurl, tqdm, ruff, sympy: `score` 1.0, `similarity` as
-before). D2 stays without an answer: 3 of 26 first texts were wrong and
-the file does not tell which. Left: the word to Pitloom. Counted
-2026-12-02 on 430 licence files of the 150 top npm packages and the 150
-top crates: 3 answers gained, all in the manifest's label, none lost or
-changed. An independent review of the diff added
-two conditions (no floor beside another licence named, nor after a span
-that names nothing) and left three known holes, in section 11. Decided
-2026-12-02: no position rule for now (a text in the middle of a long file
-answers); the answer may be given another meaning later, to be measured
-on labelled real files before any change. Measured the same day: every
-position or share rule that removes a wrong made-up answer takes at least
-2 of the 11 real right ones; no real answer is wrong. Accepted for
-0.10.1: the score of a floor is lower on a corpus built in memory (a
-damaged database), the answer the same; measured again and accepted for
-good the same day (the speed gate's damage check names it,
-`docs/how-it-works.md` says it; the cure, the variable parts in the rows,
-waits for another change of the database shape). The
-review of the release (2026-12-02) found two defects, mended before
-0.10.1: the floor replaced the declared member of a same-text group by
-its twin, and a `License:` line that the markers do not read (a name, a
-URL, an expression) did not count as another licence named. Now one lift
-keeps the order of a text's licences, and each licence field is read by
-`resolve()`. Left open: prose and notices that no marker reads (section
-11, "Holes left after it").
-
-Done when: the count is made, the maintainer chooses, and Pitloom is told
-which field to read and in which release.
-
-Impact 4, Risk 3, Effort 3.
 
 ## Already resolved
 

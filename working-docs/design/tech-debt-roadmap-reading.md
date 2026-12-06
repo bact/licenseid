@@ -1,6 +1,6 @@
 ---
 Created: 2026-11-24
-Last-Modified: 2026-12-03
+Last-Modified: 2026-12-06
 SPDX-FileContributor: Arthit Suriyawongkul
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
@@ -26,7 +26,8 @@ and drop what no longer shows, saying which release Pitloom last checked; ask
 the maintainer before a public name or a return shape changes (an addition is
 free); never edit Pitloom's files; end with a report for Pitloom (what changed
 and in which release, new signatures, which of its workarounds and ledger
-entries can go, what could not be reproduced). Pitloom 0.25.0 pins
+entries can go, what could not be reproduced), kept in
+[`../handoffs/pitloom.md`](../handoffs/pitloom.md). Pitloom 0.25.0 pins
 `licenseid>=0.9.4,<0.10`; 0.25.1 is to pin `>=0.10.0,<0.11`.
 
 ## 26. Relax the parser guard once the parser is linear — Priority 10
