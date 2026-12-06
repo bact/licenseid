@@ -1,0 +1,157 @@
+# SPDX-FileContributor: Arthit Suriyawongkul
+# SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
+# SPDX-FileType: SOURCE
+# SPDX-License-Identifier: Apache-2.0
+
+"""The MPL notice reader (``licenseid.mplheaders``, roadmap item 69): a
+notice alone answers its licence; one with another licence beside it (a dual
+or tri-licence, work taken in under another licence) is half an answer, and
+neither it nor a GNU notice answers.
+
+The detect() rows run on the long-text database with the MPL-2.0 text
+(``docs_text_detector``), so the text is there to win."""
+# pylint: disable=missing-function-docstring
+
+import pytest
+from conftest import GivenWarnings
+from long_text_db import docs_text_detector
+
+from licenseid.mplheaders import MplNotice, mpl_notice
+
+MPL_2 = """This Source Code Form is subject to the terms of the Mozilla Public
+License, v. 2.0. If a copy of the MPL was not distributed with this
+file, You can obtain one at http://mozilla.org/MPL/2.0/."""
+# certifi's LICENSE: the notice after a description of the bundle.
+CERTIFI = f"""This package contains a modified version of ca-bundle.crt:
+
+ca-bundle.crt -- Bundle of CA Root Certificates
+
+This is a bundle of X.509 certificates of public Certificate Authorities
+(CA). These were automatically extracted from Mozilla's root certificates
+file (certdata.txt).  It contains the certificates in PEM format and therefore
+can be directly used with curl / libcurl / php_curl, or with
+an Apache+mod_ssl webserver for SSL client authentication.
+
+***** BEGIN LICENSE BLOCK *****
+{MPL_2}
+
+***** END LICENSE BLOCK *****"""
+WRAPPED = "/*\n * " + MPL_2.replace("\n", "\n * ") + "\n */"
+NO_COPYLEFT = (
+    MPL_2 + '\n\nThis Source Code Form is "Incompatible With Secondary Licenses", '
+    "as defined by the Mozilla Public License, v. 2.0."
+)
+MPL_1 = """The contents of this file are subject to the Mozilla Public License
+Version 1.1 (the "License"); you may not use this file except in compliance
+with the License. You may obtain a copy of the License at
+http://www.mozilla.org/MPL/"""
+# LibreOffice: its notice, then an Apache notice of the work it took in.
+LIBREOFFICE = f"""/*
+ * This file is part of the LibreOffice project.
+ *
+ * {MPL_2}
+ *
+ * This file incorporates work covered by the following license notice:
+ *
+ *   Licensed to the Apache Software Foundation (ASF) under one or more
+ *   contributor license agreements. The ASF licenses this file to you under
+ *   the Apache License, Version 2.0 (the "License"); you may not use this
+ *   file except in compliance with the License. You may obtain a copy of
+ *   the License at http://www.apache.org/licenses/LICENSE-2.0 .
+ */"""
+# LibreOffice's ScriptForge: a choice of MPL-2.0 or LGPL-3.0-or-later.
+SCRIPTFORGE = """#    ScriptForge is free software; you can redistribute it \
+and/or modify it under the terms of either (at your option):
+
+#    1) The Mozilla Public License, v. 2.0. If a copy of the MPL was not
+#    distributed with this file, you can obtain one at \
+http://mozilla.org/MPL/2.0/ .
+
+#    2) The GNU Lesser General Public License as published by
+#    the Free Software Foundation, either version 3 of the License, or
+#    (at your option) any later version. If a copy of the LGPL was not
+#    distributed with this file, see http://www.gnu.org/licenses/ ."""
+TRI = f"""{MPL_1}
+
+Alternatively, the contents of this file may be used under the terms of
+either the GNU General Public License Version 2 or later (the "GPL"), or
+the GNU Lesser General Public License Version 2.1 or later (the "LGPL")."""
+# A GNU notice beside an MPL one, nothing between them.
+GNU_BESIDE = f"""{MPL_2}
+
+This program is free software; you can redistribute it and/or modify it
+under the terms of the GNU Lesser General Public License version 2.1 as
+published by the Free Software Foundation."""
+
+
+@pytest.mark.parametrize(
+    ("text", "notice"),
+    [
+        (MPL_2, MplNotice("MPL-2.0", False)),
+        (WRAPPED, MplNotice("MPL-2.0", False)),
+        (MPL_2.replace("v. 2.0", "version 2.0"), MplNotice("MPL-2.0", False)),
+        (NO_COPYLEFT, MplNotice("MPL-2.0-no-copyleft-exception", False)),
+        (MPL_1, MplNotice("MPL-1.1", False)),
+        (MPL_1.replace("1.1", "1.0"), MplNotice("MPL-1.0", False)),
+        (MPL_1 + "\n\n" + MPL_2, MplNotice("MPL-1.1", True)),
+        (LIBREOFFICE, MplNotice("MPL-2.0", True)),
+        (SCRIPTFORGE, MplNotice("MPL-2.0", True)),
+        (TRI, MplNotice("MPL-1.1", True)),
+        # The licence text: its Exhibit A is a sample of the notice.
+        ("Exhibit A - Source Code Form License Notice\n\n" + MPL_2, None),
+        ("Licensed under the Mozilla Public License 2.0.", None),
+        (MPL_2.replace("2.0", "3.0"), None),
+        ("subject to the Mozilla Public License Version 1.2", None),
+    ],
+    ids=[
+        "mpl-2",
+        "wrapped",
+        "version-word",
+        "no-copyleft",
+        "mpl-1.1",
+        "mpl-1.0",
+        "two-versions",
+        "libreoffice",
+        "scriptforge",
+        "tri-licence",
+        "exhibit-a",
+        "name-only",
+        "no-version-3",
+        "no-version-1.2",
+    ],
+)
+def test_the_notice_and_whether_another_licence_stands_beside_it(
+    text: str, notice: MplNotice | None
+) -> None:
+    assert mpl_notice(text) == notice
+
+
+def test_a_keyword_ignores_case_in_ascii_only() -> None:
+    assert mpl_notice(MPL_2.upper()) == MplNotice("MPL-2.0", False)
+    assert mpl_notice(MPL_2.replace("License", "Licen\u017fe")) is None
+
+
+@pytest.mark.parametrize(
+    ("text", "answer"),
+    [
+        (CERTIFI, "MPL-2.0"),
+        (WRAPPED, "MPL-2.0"),
+        (LIBREOFFICE, None),
+        (SCRIPTFORGE, None),  # was LGPL-3.0-or-later, half of the choice
+        (TRI, None),
+        (GNU_BESIDE, None),
+    ],
+    ids=["certifi", "wrapped", "libreoffice", "scriptforge", "tri", "gnu-beside"],
+)
+def test_a_notice_alone_answers(
+    text: str, answer: str | None, given: GivenWarnings
+) -> None:
+    top = docs_text_detector().detect(text=text)[0]
+    assert (top["expression"] if top["score"] >= 0.85 else None) == answer
+    given.take()
+
+
+def test_certifi_answers_by_the_notice() -> None:
+    # 0.6387 by its text alone: the notice is 25 of its 133 words.
+    top = docs_text_detector().detect(text=CERTIFI)[0]
+    assert (top["expression"], top["score"]) == ("MPL-2.0", 0.9185)

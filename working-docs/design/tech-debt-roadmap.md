@@ -1,6 +1,6 @@
 ---
 Created: 2026-08-19
-Last-Modified: 2026-12-03
+Last-Modified: 2026-12-06
 SPDX-FileContributor: Arthit Suriyawongkul
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
@@ -212,32 +212,9 @@ gone: the nine inputs of `roadmap:61` take 3.76 s to 0.11 s
 both sides. Open: cores alike (OLDAP) is untouched; the recall cases are not
 read apart from this run.
 
-## 69. A Mozilla Public License header as a notice — Priority 16
-
-Next: after item 82.
-
-Pitloom (handoff of 2026-11-26, item C6): certifi's `LICENSE` holds the
-standard MPL-2.0 header ("This Source Code Form is subject to the terms of the
-Mozilla Public License, v. 2.0 ...") between `BEGIN LICENSE BLOCK` and `END
-LICENSE BLOCK`, and gets no answer (top `EFL-2.0` 0.51); an Apache-2.0 header
-answers as a notice. The made-up case `mpl-header-notice` in
-`tests/fixtures/several-texts/cases.json` pins today's no answer; the
-long-text fixture database holds no MPL-2.0 text, so add it there first.
-
-On 0.10.0 (Pitloom's second handoff of 2026-11-28, item D3; run again
-here): certifi 2026.11.20 `LICENSE` (138 words) still has no answer
-(`below threshold`, `TEXTS` empty), but the top row is now the right
-licence: `MPL-2.0` 0.5301 (similarity 0.4854, coverage 0.0669, the same
-text as `MPL-2.0-no-copyleft-exception`), not `EFL-2.0`. For comparison,
-cachecontrol 0.15.0 `LICENSE.txt`, an Apache header of 82 words, answers
-`Apache-2.0` at 1 (similarity 0.9238, coverage 0.0571). The List gives
-MPL-2.0 a standard header: measure this with item 71.
-
-Impact 2, Risk 2, Effort 2.
-
 ## 70. Exception texts in a file — Priority 12
 
-Next: after item 69; design first.
+Next: design first.
 
 Pitloom (handoff of 2026-11-26, item C5): numpy's `LICENSE.txt` holds the
 whole GCC Runtime Library Exception 3.1 after the GPL-3.0 text; `TEXTS` names

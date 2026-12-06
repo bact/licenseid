@@ -63,6 +63,7 @@ READERS = [
     "licenseid.manifest",
     "licenseid.markers",
     "licenseid.gplheaders",
+    "licenseid.mplheaders",
     "licenseid.plusoperator",
     "licenseid.exprcanon",
     "licenseid.exprtokens",

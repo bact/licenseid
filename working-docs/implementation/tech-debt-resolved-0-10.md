@@ -1,6 +1,6 @@
 ---
 Created: 2026-11-26
-Last-Modified: 2026-12-03
+Last-Modified: 2026-12-06
 SPDX-FileContributor: Arthit Suriyawongkul
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
@@ -285,3 +285,39 @@ follows "GPL". No answer moved from right; the golden did not move. The
 rule alone fixed 14 wrong answers; the comment marks the rest (PR #317).
 Left: the GFDL headers (no GNU notice reader reads them) and the two 3.0
 headers of item 73.
+
+## Item 69: a Mozilla Public License notice (2026-12-06)
+
+certifi's `LICENSE` holds the MPL-2.0 notice (Exhibit A, "This Source Code
+Form is subject to the terms of the Mozilla Public License, v. 2.0") and got
+no answer: the notice is 25 of its 133 words (`MPL-2.0` 0.64 by text). A
+reader of the notices of MPL-1.0, MPL-1.1 and MPL-2.0
+(`mplheaders.mpl_notice`; Exhibit B makes it
+`MPL-2.0-no-copyleft-exception`) gives a marker at 0.92, as a GNU "or later"
+grant; certifi answers `MPL-2.0` (0.9185). A licence text, whose Exhibit A is
+a sample of the notice, is left to the text match.
+
+A notice with another licence beside it is half an answer, so neither it nor
+a GNU notice answers (decided 2026-12-06): a dual or tri-licence ("or, at
+your option", "Alternatively, the contents of this file may be used"), a GNU
+notice in the same input, two MPL versions, or work taken in under another
+licence (LibreOffice: "This file incorporates work covered by the following
+license notice", then the Apache one). A compound answer (`MPL-2.0 OR
+LGPL-3.0-or-later`, `MPL-2.0 AND Apache-2.0`) is left for later.
+
+Measured on `main` and the branch (List 3.29.0; answer at 0.85):
+
+- 1,117 files of this machine that name the MPL (704 distinct notice
+  windows): 85 answers on `main`, 326 on the branch. 244 files go from no
+  answer to `MPL-2.0` (LibreOffice files with no Apache notice, certifi's
+  copies, lark); the plain MPL-2.0 notice answers in 249 of 251 files.
+  LibreOffice's 733 files with an Apache notice stay without an answer.
+  Three half answers of a dual or tri-licence go (ScriptForge's
+  `LGPL-3.0-or-later`, libffi's and a boto file's `GPL-2.0-or-later`); in
+  libwpd's Debian `copyright` one half answer (`LGPL-2.1-or-later`) becomes
+  another (`BSD-3-Clause`, a text further down).
+- The 79 List headers: `MPL-2.0-no-copyleft-exception` goes from no answer
+  to its ID, given and cut (49 to 50, 45 to 46 right). Of the 3,019 real
+  blocks, one moves (lark's `standalone.py`: `MPL-2.0`). sbomminbench's
+  1,704 licence files: none. tqdm's `LICENCE` (MIT, MPL-2.0 for some files)
+  still answers `MIT`: it quotes "Exhibit A", so the reader leaves it.

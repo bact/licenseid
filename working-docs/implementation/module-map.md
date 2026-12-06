@@ -1,6 +1,6 @@
 ---
 Created: 2026-12-02
-Last-Modified: 2026-12-03
+Last-Modified: 2026-12-06
 SPDX-FileContributor: Arthit Suriyawongkul
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
@@ -48,9 +48,9 @@ module is split, moved or given a new job.
   `coretext` (a template without its optional parts), `fingerprint` (maths) and
   `fingerprintstore` (its table), `ranking` (sort order, `-only`/`-or-later`
   tie-breaker), `markers` and `candidates` (its helpers), `gplheaders` (GNU
-  notice headers), `noticegrants` (a text match a GNU notice contradicts),
-  `markerfloor` (when a marker's floor speaks for a whole
-  input), `classify` (prose "or later"), `grantsubject` (whose grant),
+  notice headers), `mplheaders` (MPL notices), `noticegrants` (a text match a
+  GNU notice contradicts), `markerfloor` (when a marker's floor speaks for a
+  whole input), `classify` (prose "or later"), `grantsubject` (whose grant),
   `identifiers` (where a tag's expression ends), `idnormalize` (a tag's
   expression in canonical form), `exprparse` (the parser, its guard),
   `normalize`, `result` (public result, JSON and text lines), `types`.
