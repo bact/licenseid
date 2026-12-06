@@ -57,7 +57,7 @@ def _cut_by_non_ascii(value: str) -> bool:
 
 def _header_score(grant: HeaderGrant) -> float:
     """The score of a GNU header's candidate: an "or later" grant is surer."""
-    return 0.92 if grant.or_later else 0.88
+    return 0.92 if grant.or_later else 0.90
 
 
 class MarkerDetector:
