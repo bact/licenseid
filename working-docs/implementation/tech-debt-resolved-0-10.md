@@ -298,12 +298,21 @@ grant; certifi answers `MPL-2.0` (0.9185). A licence text, whose Exhibit A is
 a sample of the notice, is left to the text match.
 
 A notice with another licence beside it is half an answer, so neither it nor
-a GNU notice answers (decided 2026-12-06): a dual or tri-licence ("or, at
-your option", "Alternatively, the contents of this file may be used"), a GNU
-notice in the same input, two MPL versions, or work taken in under another
-licence (LibreOffice: "This file incorporates work covered by the following
-license notice", then the Apache one). A compound answer (`MPL-2.0 OR
+a GNU notice answers (decided 2026-12-06): a GNU notice in the same input,
+two MPL versions, another licence's name (`GPL`, `MIT`, `Apache License` and
+others; the short names in capitals, so `www.gnu.org` names none), a grant
+("licensed under", "under the terms of", which no MPL notice words), or a
+choice ("Alternatively", "at your option", "dual licensed", "either of", and
+LibreOffice's "This file incorporates work covered by the following license
+notice", then the Apache one). A compound answer (`MPL-2.0 OR
 LGPL-3.0-or-later`, `MPL-2.0 AND Apache-2.0`) is left for later.
+
+The first version knew only the three choice wordings. An independent review
+found seven inputs it answered wrong: an MPL notice beside an Apache or MIT
+grant, a README under MIT quoting a vendored file's notice (`main`: `MIT`,
+right), "dual licensed under the MPL 2.0 and the GPL v2", "Alternatively, this
+file may be distributed". The names and grants above close them; on the files
+below they cost no answer.
 
 Measured on `main` and the branch (List 3.29.0; answer at 0.85):
 

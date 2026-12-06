@@ -36,9 +36,12 @@ _RE_MPL_2 = re.compile(
     rf"{_words('If', 'a', 'copy', 'of', 'the', 'MPL', 'was', 'not', 'distributed')}",
     re.IGNORECASE,
 )
-# Exhibit B: the notice of MPL-2.0-no-copyleft-exception.
+# Exhibit B: the notice of MPL-2.0-no-copyleft-exception ("This Source Code
+# Form is "Incompatible With Secondary Licenses""), its own sentence.
 _RE_NO_COPYLEFT = re.compile(
-    _words("Incompatible", "With", "Secondary", "Licenses"), re.IGNORECASE
+    rf"{_words('Source', 'Code', 'Form', 'is')}{_GAP}[\"\u201c]?"
+    rf"{_words('Incompatible', 'With', 'Secondary', 'Licenses')}",
+    re.IGNORECASE,
 )
 # MPL-1.0 and MPL-1.1: "The contents of this file are subject to the Mozilla
 # Public License Version 1.1".
@@ -49,16 +52,36 @@ _RE_MPL_1 = re.compile(
 )
 # The licence text itself, whose Exhibit A is a sample of the notice.
 _RE_EXHIBIT_A = re.compile(r"\b(?a:Exhibit)\s+A\b", re.IGNORECASE)
-# Another licence offered beside the notice: Mozilla's tri-licence
-# ("Alternatively, the contents of this file may be used under the terms of
-# either the GNU General Public License"), a dual notice ("or, at your option,
-# under the terms of the Mozilla Public License"), work taken in under another
-# licence (LibreOffice: "This file incorporates work covered by the following
-# license notice", then the Apache one).
+# Another licence beside the notice: its name, a grant ("licensed under",
+# "under the terms of", which no MPL notice words), or a choice: Mozilla's
+# tri-licence ("Alternatively, the contents of this file may be used under the
+# terms of either the GNU General Public License"), a dual notice ("or, at your
+# option, under the terms of the Mozilla Public License", "dual licensed",
+# "either of"), work taken in under another licence (LibreOffice: "This file
+# incorporates work covered by the following license notice", then the Apache
+# one). A licence name a notice wraps is still a name: "Apache\n * License".
 _RE_OTHER = re.compile(
-    rf"{_words('Alternatively')},?{_GAP}{_words('the', 'contents', 'of', 'this')}"
-    rf"|{_words('at', 'your', 'option')}"
-    rf"|{_words('incorporates', 'work', 'covered', 'by')}",
+    r"\b(?:"
+    + "|".join(
+        (
+            # Capitals only: "www.gnu.org" in a comment names no licence.
+            r"(?-i:[AL]?GPL|GNU|MIT|BSD|ISC)",
+            r"(?a:Unlicense)",
+            r"(?a:Alternatively)",
+            _words("Apache", "License"),
+            _words("Artistic", "License"),
+            _words("Eclipse", "Public"),
+            _words("Creative", "Commons"),
+            _words("public", "domain"),
+            rf"(?a:licen[cs]ed|released){_GAP}(?a:under)",
+            _words("under", "the", "terms", "of"),
+            rf"(?a:dual)(?:-|{_GAP})(?a:licen[cs]ed)",
+            _words("either", "of"),
+            _words("at", "your", "option"),
+            _words("incorporates", "work", "covered", "by"),
+        )
+    )
+    + r")\b",
     re.IGNORECASE,
 )
 

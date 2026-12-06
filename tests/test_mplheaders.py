@@ -76,6 +76,20 @@ TRI = f"""{MPL_1}
 Alternatively, the contents of this file may be used under the terms of
 either the GNU General Public License Version 2 or later (the "GPL"), or
 the GNU Lesser General Public License Version 2.1 or later (the "LGPL")."""
+# Another licence beside a notice, in wordings an independent review found.
+BESIDE = [
+    MPL_2 + "\n\nThis file may also be used under the terms of the Apache "
+    "License, Version 2.0.",
+    MPL_2 + "\n\nLicensed under either of Apache License, Version 2.0 or MIT "
+    "license, as you choose.",
+    "This project is released under the MIT License. See LICENSE.\n\nThe file "
+    "vendor/foo.js is third-party code: " + MPL_2,
+    "This file is dual licensed under the MPL 2.0 and the GPL v2.\n\n" + MPL_2,
+    MPL_1 + "\n\nAlternatively, this file may be distributed under the terms "
+    "of the GNU General Public License.",
+    "This file may be used either under the terms of the LGPL or the MPL.\n\n" + MPL_1,
+    MPL_2 + "\n * Apache\n * License 2.0 covers the rest.",
+]
 # A GNU notice beside an MPL one, nothing between them.
 GNU_BESIDE = f"""{MPL_2}
 
@@ -126,6 +140,45 @@ def test_the_notice_and_whether_another_licence_stands_beside_it(
     assert mpl_notice(text) == notice
 
 
+@pytest.mark.parametrize("text", BESIDE, ids=[str(i) for i in range(len(BESIDE))])
+def test_another_licence_beside_shares_the_notice(text: str) -> None:
+    notice = mpl_notice(text)
+    assert notice is not None and notice.shared
+
+
+@pytest.mark.parametrize(
+    "words",
+    [
+        "Parts come from GNU Emacs.",
+        "The rest is licensed under its own terms.",
+        "Other files are released under other terms.",
+        "Use it under the terms of the Foo Licence.",
+        "This file is dual-licensed.",
+        "Choose either of the two.",
+    ],
+    ids=["gnu", "licensed-under", "released-under", "terms", "dual", "either-of"],
+)
+def test_each_signal_alone_shares_the_notice(words: str) -> None:
+    assert mpl_notice(f"{MPL_2}\n\n{words}") == MplNotice("MPL-2.0", True)
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        MPL_2 + "\n# see https://www.gnu.org/software/gettext/manual/",
+        CERTIFI,  # "Apache+mod_ssl webserver", "LICENSE BLOCK"
+    ],
+    ids=["gnu-url", "certifi"],
+)
+def test_a_word_that_names_no_licence_shares_nothing(text: str) -> None:
+    assert mpl_notice(text) == MplNotice("MPL-2.0", False)
+
+
+def test_the_no_copyleft_wording_is_exhibit_b_alone() -> None:
+    text = MPL_2 + '\nUnlike others, this file is not "Incompatible With Secondary'
+    assert mpl_notice(text + ' Licenses".') == MplNotice("MPL-2.0", False)
+
+
 def test_a_keyword_ignores_case_in_ascii_only() -> None:
     assert mpl_notice(MPL_2.upper()) == MplNotice("MPL-2.0", False)
     assert mpl_notice(MPL_2.replace("License", "Licen\u017fe")) is None
@@ -140,8 +193,17 @@ def test_a_keyword_ignores_case_in_ascii_only() -> None:
         (SCRIPTFORGE, None),  # was LGPL-3.0-or-later, half of the choice
         (TRI, None),
         (GNU_BESIDE, None),
+        (BESIDE[2], "MIT"),  # a README naming its own licence and a vendored file
     ],
-    ids=["certifi", "wrapped", "libreoffice", "scriptforge", "tri", "gnu-beside"],
+    ids=[
+        "certifi",
+        "wrapped",
+        "libreoffice",
+        "scriptforge",
+        "tri",
+        "gnu-beside",
+        "readme",
+    ],
 )
 def test_a_notice_alone_answers(
     text: str, answer: str | None, given: GivenWarnings
