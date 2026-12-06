@@ -291,7 +291,8 @@ headers of item 73.
 Built in 0.10.1 (PRs #282, #290, #298): the floor on the score of the first
 text found (`firsttext.with_floor`; `whole-text-first.md`, section 11).
 What was left was the word to Pitloom on its second handoff of 2026-11-28,
-items D1 to D3. Given to the maintainer to pass on, 2026-12-06:
+items D1 to D3. Given to the maintainer to pass on, 2026-12-06 (the note to
+paste is in [`../handoffs/pitloom.md`](../handoffs/pitloom.md)):
 
 - D1, one whole text in a longer file, under 0.85: answered since 0.10.1.
   Read `EXPRESSION`. mdurl 0.1.2 and tqdm 4.70.1 answer `MIT` at score 1.0;

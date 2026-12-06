@@ -29,9 +29,10 @@ to this file: edit `AGENTS.md`.
   `working-docs/implementation/`: what was built, why, paths rejected; start at
   its `README.md`. Releasing: `release-process.md` there (gates compare with the
   last tag, not only `main`). `working-docs/paper-notes/`: sourced material for
-  a paper; add publishable findings; start at its `README.md`. Every
-  `working-docs/` file has `Created` and `Last-Modified` (`YYYY-MM-DD`) in its
-  front matter, no date in the file name.
+  a paper; add publishable findings; start at its `README.md`. Pitloom's
+  items and our notes back: `working-docs/handoffs/pitloom.md` (read it
+  first; add a note when one closes). Every `working-docs/` file has
+  `Created` and `Last-Modified` in its front matter, no date in its name.
 - User docs: `README.md` (short; the PyPI long description and the Citation
   block, so its links are absolute) and `docs/` (its pages in
   `docs/index.md`). Detail goes in `docs/`, not the README. A change to any
@@ -548,8 +549,7 @@ and `--json`) against these rules and checks the default output against the
   module dunders. Generic bases take type arguments. Recheck every
   `# noqa:` and `# type: ignore`; reset the mypy cache on odd errors.
 - Missing stubs: typeshed, else derive from the source.
-- Docstrings use fully qualified names for non-stdlib types
-  (`numpy.ndarray`).
+- Docstrings use fully qualified names for non-stdlib types (`numpy.ndarray`).
 - Never: `assert` outside tests, mutable defaults, wildcard imports,
   `pickle`, `eval()` (unless provably safe), hard-coded secrets.
 - Check `None`/empty and handle exceptions for all external input.
