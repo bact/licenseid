@@ -18,9 +18,10 @@ and this project adheres to
   no answer, and a notice wrapped in comment marks is read ([#317])
 - **Behaviour change:** a Mozilla Public License notice answers its licence
   (certifi's `LICENSE`: `MPL-2.0`); one with another licence beside it, and
-  the GNU notice beside it, give no answer
+  the GNU notice beside it, give no answer ([#320])
 
 [#317]: https://github.com/bact/licenseid/pull/317
+[#320]: https://github.com/bact/licenseid/pull/320
 
 ## [0.10.1] - 2026-12-03
 
