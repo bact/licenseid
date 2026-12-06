@@ -128,6 +128,7 @@ CAIRO = """/*
         (TRI, MplNotice("MPL-1.1", True)),
         # The licence text: its Exhibit A is a sample of the notice.
         ("Exhibit A - Source Code Form License Notice\n\n" + MPL_2, None),
+        (MPL_2 + "\n# Loops exhibit a cost.", MplNotice("MPL-2.0", False)),
         ("Licensed under the Mozilla Public License 2.0.", None),
         (MPL_2.replace("2.0", "3.0"), None),
         ("subject to the Mozilla Public License Version 1.2", None),
@@ -144,6 +145,7 @@ CAIRO = """/*
         "scriptforge",
         "tri-licence",
         "exhibit-a",
+        "exhibit-a-prose",
         "name-only",
         "no-version-3",
         "no-version-1.2",
@@ -170,8 +172,47 @@ def test_another_licence_beside_shares_the_notice(text: str) -> None:
         "Use it under the terms of the Foo Licence.",
         "This file is dual-licensed.",
         "Choose either of the two.",
+        "Parts are GPLv2+.",
+        "Parts are under the MIT terms.",
+        "Parts follow the Boost Software License.",
+        "Parts follow the Expat License.",
+        "Parts follow the Sleepycat Public License.",
+        "Parts are Apache-2.0.",
+        "Parts are CC0-1.0.",
+        "Parts are zlib.",
+        "Parts follow the Unlicense.",
+        "Alternatively, use it under other terms.",
+        "Parts follow the Artistic License.",
+        "Parts follow the Eclipse Public License.",
+        "Parts follow Creative Commons terms.",
+        "Parts are in the public domain.",
+        "Use it at your option.",
+        "It incorporates work covered by other terms.",
     ],
-    ids=["gnu", "licensed-under", "released-under", "terms", "dual", "either-of"],
+    ids=[
+        "gnu",
+        "licensed-under",
+        "released-under",
+        "terms",
+        "dual",
+        "either-of",
+        "gplv2",
+        "mit",
+        "boost",
+        "expat",
+        "public-name",
+        "apache-id",
+        "cc0-id",
+        "zlib",
+        "unlicense",
+        "alternatively",
+        "artistic",
+        "eclipse",
+        "cc",
+        "public-domain",
+        "at-your-option",
+        "incorporates",
+    ],
 )
 def test_each_signal_alone_shares_the_notice(words: str) -> None:
     assert mpl_notice(f"{MPL_2}\n\n{words}") == MplNotice("MPL-2.0", True)
@@ -182,16 +223,32 @@ def test_each_signal_alone_shares_the_notice(words: str) -> None:
     [
         MPL_2 + "\n# see https://www.gnu.org/software/gettext/manual/",
         CERTIFI,  # "Apache+mod_ssl webserver", "LICENSE BLOCK"
+        MPL_2 + "\n# The Mozilla Public License covers this file.",
+        MPL_2 + "\n# gpl is lower case here, mit too.",
+        MPL_2 + "\n# MPL-2.0 is its ID.",
     ],
-    ids=["gnu-url", "certifi"],
+    ids=["gnu-url", "certifi", "mozilla-name", "lower-case", "own-id"],
 )
 def test_a_word_that_names_no_licence_shares_nothing(text: str) -> None:
     assert mpl_notice(text) == MplNotice("MPL-2.0", False)
 
 
-def test_the_no_copyleft_wording_is_exhibit_b_alone() -> None:
-    text = MPL_2 + '\nUnlike others, this file is not "Incompatible With Secondary'
-    assert mpl_notice(text + ' Licenses".') == MplNotice("MPL-2.0", False)
+_EXHIBIT_B = 'This Source Code Form is "Incompatible With Secondary Licenses".'
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        MPL_2 + '\nUnlike others, this file is not "Incompatible With Secondary'
+        ' Licenses".',
+        MPL_2 + "\n" + _EXHIBIT_B.replace('"', "'"),
+        MPL_2 + "\n" + _EXHIBIT_B.replace('"', "&quot;"),
+        MPL_2 + "\n-- " + _EXHIBIT_B.replace("Incompatible", "\n-- Incompatible"),
+    ],
+    ids=["not", "single-quotes", "entity", "lua-comment"],
+)
+def test_the_no_copyleft_words_unread_give_no_notice(text: str) -> None:
+    assert mpl_notice(text) is None
 
 
 def test_a_keyword_ignores_case_in_ascii_only() -> None:

@@ -330,3 +330,15 @@ Measured on `main` and the branch (List 3.29.0; answer at 0.85):
   blocks, one moves (lark's `standalone.py`: `MPL-2.0`). sbomminbench's
   1,704 licence files: none. tqdm's `LICENCE` (MIT, MPL-2.0 for some files)
   still answers `MIT`: it quotes "Exhibit A", so the reader leaves it.
+
+A second review found more inputs it answered wrong: other names (`Expat
+License`, `zlib`, `CC0-1.0`, `GPLv2+`), an Exhibit A quoted in prose
+("loops exhibit a cost" no longer hides a notice: the word is case-sensitive),
+and Exhibit B's words read in another sense ("not Incompatible With Secondary
+Licenses", in other quotes, as an HTML entity): a capital word before
+"License", an ID of another licence, and Exhibit B's words read in no form of
+its own now give no answer. Of the 1,117 files one more answer goes:
+LibreOffice's `licensedialog.ui` ("choose Show License" for its third-party
+code). Left as they were: the Netscape notice of MPL-1.1, which `NPL-1.0`
+still beats by text, and a GPL file that names an MPL component, which now
+gets no answer (two licences, by design).

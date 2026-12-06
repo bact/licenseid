@@ -43,6 +43,12 @@ _RE_NO_COPYLEFT = re.compile(
     rf"{_words('Incompatible', 'With', 'Secondary', 'Licenses')}",
     re.IGNORECASE,
 )
+# The words of Exhibit B in any wording: where the strict reader above
+# misses them (other quotes, other comment marks), the notice is no plain
+# MPL-2.0 either.
+_RE_SECONDARY = re.compile(
+    _words("Incompatible", "With", "Secondary", "Licen[cs]es"), re.IGNORECASE
+)
 # MPL-1.0 and MPL-1.1: "The contents of this file are subject to the Mozilla
 # Public License Version 1.1".
 _RE_MPL_1 = re.compile(
@@ -51,7 +57,8 @@ _RE_MPL_1 = re.compile(
     re.IGNORECASE,
 )
 # The licence text itself, whose Exhibit A is a sample of the notice.
-_RE_EXHIBIT_A = re.compile(r"\b(?a:Exhibit)\s+A\b", re.IGNORECASE)
+# "Exhibit A" as its heading writes it, not "loops exhibit a cost".
+_RE_EXHIBIT_A = re.compile(r"\b(?:Exhibit|EXHIBIT)\s+A\b")
 # Another licence beside the notice: its name, a grant ("licensed under",
 # "under the terms of", which no MPL notice words), or a choice: Mozilla's
 # tri-licence ("Alternatively, the contents of this file may be used under the
@@ -64,13 +71,20 @@ _RE_OTHER = re.compile(
     r"\b(?:"
     + "|".join(
         (
-            # Capitals only: "www.gnu.org" in a comment names no licence.
-            r"(?-i:[AL]?GPL|GNU|MIT|BSD|ISC)",
+            # Capitals only: "www.gnu.org" in a comment names no licence;
+            # a short name with its version too ("GPLv2", "LGPLv2.1+").
+            r"(?-i:[AL]?GPL(?:v\d+(?:\.\d+)*\+?)?|GNU|MIT|BSD|ISC|CDDL|EUPL|WTFPL)",
+            # A licence's own name: a capital word before "License" ("Expat
+            # License", "Eclipse Public License"); not Mozilla's.
+            (
+                r"(?-i:(?!(?:Mozilla|Public|Software|Source|The|This)\b)[A-Z][\w-]*"
+                rf"{_GAP}(?:(?:Public|Software|Source){_GAP})?Licen[cs]e)"
+            ),
+            # An SPDX ID of another licence ("Apache-2.0", "CC0-1.0").
+            r"(?-i:(?<![\w.-])(?!MPL-)[A-Za-z][\w.+-]*-\d+\.\d+)",
+            r"(?a:zlib|Boost|ASL)",
             r"(?a:Unlicense)",
             r"(?a:Alternatively)",
-            _words("Apache", "License"),
-            _words("Artistic", "License"),
-            _words("Eclipse", "Public"),
             _words("Creative", "Commons"),
             _words("public", "domain"),
             rf"(?a:licen[cs]ed|released){_GAP}(?a:under)",
@@ -81,7 +95,7 @@ _RE_OTHER = re.compile(
             _words("incorporates", "work", "covered", "by"),
         )
     )
-    + r")\b",
+    + r")(?!\w)",
     re.IGNORECASE,
 )
 
@@ -101,6 +115,8 @@ def mpl_notice(text: str) -> MplNotice | None:
     ids = {f"MPL-{m[1]}" for m in _RE_MPL_1.finditer(text)}
     if _RE_MPL_2.search(text):
         no_copyleft = _RE_NO_COPYLEFT.search(text)
+        if not no_copyleft and _RE_SECONDARY.search(text):
+            return None  # Exhibit B in words the reader does not know
         ids.add("MPL-2.0-no-copyleft-exception" if no_copyleft else "MPL-2.0")
     if not ids:
         return None
