@@ -286,6 +286,42 @@ rule alone fixed 14 wrong answers; the comment marks the rest (PR #317).
 Left: the GFDL headers (no GNU notice reader reads them) and the two 3.0
 headers of item 73.
 
+## Item 73: a GNU notice without "or later" gives no answer (2026-12-06)
+
+`markers` read the `GPL-3.0-only` and `AGPL-3.0-only` headers right, but
+its candidate scored 0.88, floored at 0.95 of that (0.836) against the text
+match: under the 0.85 bar, no answer. A notice that grants one version
+("version 3", "v2.0", "V3") now scores 0.90 (floor 0.855); "or later" stays
+at 0.92 (`markers._header_score`).
+
+Measured on `main` and the branch (List 3.29.0; answer at 0.85):
+
+| Set | Base: right | Branch |
+| --- | --- | --- |
+| The 79 List headers as given | 49 | 51 |
+| The 79 cut | 45 | 47 |
+| Real blocks with an SPDX tag (304) | 122 | 150 |
+| GNU notices, version in the words (514) | 509 | 510 |
+
+No answer moved from right and no wrong one was added (3 wrong in the tagged
+blocks, unchanged). Of all 3,019 real blocks, 43 go from no answer to one;
+the 9 cairo blocks are a dual LGPL-2.1 and MPL-1.1 notice and answer
+`LGPL-2.1-only` alone, as its "or later" form did before (left to item 69).
+sbomminbench: of 199 distinct declared values and 11 GNU packages, none
+moved; of 1,704 licence files from 1,762 Cargo, npm and gem archives, one
+(zscheduler's "LGPL V3" notice) goes from no answer to `LGPL-3.0-only`,
+right. In the golden, five mixed-content files (two GPL-2.0 READMEs, two
+LGPL-3.0 ones, a kernel file) go from 0.836 to 0.855 and answer their ID
+(`tests/harness_changes_notice.py`); the kernel file's is `GPL-2.0-only`
+without its `Linux-syscall-note`, which only its tag gives (the harness
+database reads none; the real one answers the tag).
+
+Review: an "only" read where other words may grant more stays at 0.88
+(`HeaderGrant.doubted`): a phrasing no reader reads right after the version
+("version 3 or greater", "or above", "or higher", "and later", "3+") or a
+"dual licensed" input (the MIT text beside a GPL-3.0 notice gave
+`GPL-3.0-only` alone). The 3,019 real blocks and the golden do not move.
+
 ## Item 82: the first whole text of a file (2026-12-06)
 
 Built in 0.10.1 (PRs #282, #290, #298): the floor on the score of the first
