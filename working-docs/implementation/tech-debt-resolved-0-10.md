@@ -310,4 +310,6 @@ the 9 cairo blocks are a dual LGPL-2.1 and MPL-1.1 notice and answer
 sbomminbench: of 199 distinct declared values and 11 GNU packages, none
 moved; of 1,704 licence files from 1,762 Cargo, npm and gem archives, one
 (zscheduler's "LGPL V3" notice) goes from no answer to `LGPL-3.0-only`,
-right. The golden did not move.
+right. In the golden, five mixed-content files (two GPL-2.0 READMEs, two
+LGPL-3.0 ones, a kernel file) go from 0.836 to 0.855 and answer their ID
+(`tests/harness_changes_notice.py`).
