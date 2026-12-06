@@ -1,6 +1,6 @@
 ---
 Created: 2026-11-24
-Last-Modified: 2026-12-03
+Last-Modified: 2026-12-06
 SPDX-FileContributor: Arthit Suriyawongkul
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
@@ -133,16 +133,12 @@ use):
   (`Unlicense, ISC License` gives ISC): 7 of 134.
 - **A version the name lacks**: `MIT License 2` still answers. Refusing it
   lost 10 right `mixed` golden answers for 0 PyPI gain.
-- **Wrong answers no rule touches**: `Licensed under the GNU Lesser General
-  Public License v2.1` (and `v3.0`) gives BSD-Protection by text (0.867),
-  `Licensed under the GNU Affero General Public License v3.0` gives MPL-2.0
-  (0.86): name hits under 1, so Tier 1 answers. Text tier, found while
-  building B1c (not a grant rule): `GNU Lesser General Public License
-  version 2.0 or later` gives LGPL-3.0, `GNU Lesser General Public License,
-  version 2, or any later version` gives GPL-3.0 and `GNU General Public
-  License, either version 2.0 or later` gives LGPL-3.0. Name tier, found the
-  same way: `Licensed under the GNU General Public License v2. Requires
-  Python 2.0 or later to build` gives Python-2.0, `Functional Source License,
+- **Wrong answers no rule touches**: the short GNU notices (`Licensed under
+  the GNU Lesser General Public License v2.1`, `GNU Lesser General Public
+  License version 2.0 or later`) answer their grant since item 47's notice
+  slice (see the resolved log). Name tier, found while building B1c:
+  `Licensed under the GNU General Public License v2. Requires Python 2.0 or
+  later to build` gives Python-2.0, `Functional Source License,
   Version 1.1, Apache 2.0 Future License` gives Apache-2.0 (the name has
   `ALv2`), `Sendmail License 8 or later` and `Sax Public Domain Notice 2 or
   later` give the ID whose name lacks the version (the `MIT License 2`

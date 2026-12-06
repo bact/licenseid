@@ -36,7 +36,7 @@ from licenseid.markerfloor import doubt_floors
 from licenseid.markers import MarkerDetector
 from licenseid.namehits import refusal_answer
 from licenseid.normalize import normalize_text
-from licenseid.noticegrants import held_to_notice
+from licenseid.noticegrants import held_to_notice, short_notice
 from licenseid.ranking import apply_version_suffix_tiebreaker, ranking_key, under_found
 from licenseid.resolvefirst import as_resolved, match_of, too_short, unread_url
 from licenseid.resolvereason import is_plus_refusal, no_text_answer, refuses_text_match
@@ -205,17 +205,16 @@ class LicenseDetector:
         candidate pool and influence ranking via a confidence bonus. A short
         input (SHORT_TEXT_WORDS) is read only for what it declares, a
         manifest's license field or an SPDX-License-Identifier tag, which is
-        certain: the other markers add overhead without benefit there, and
-        Tier 0 handles the rest. A small package.json or a header line would
-        otherwise be matched by name, and wrongly."""
+        certain, and for a GNU notice it is alone (item 47): the other
+        markers add overhead without benefit there, and Tier 0 handles the
+        rest. A small package.json or a header line would otherwise be
+        matched by name, and wrongly."""
         if ctx.word_count >= SHORT_TEXT_WORDS:
             marker_candidates = self.markers.detect(
                 ctx.target_text, file_path=ctx.file_path, manifest=ctx.manifest
             )
         else:
-            marker_candidates = self.markers.detect_declared(
-                ctx.target_text, ctx.manifest
-            )
+            marker_candidates = self.markers.detect_short(ctx.target_text, ctx.manifest)
         spdx_exact = [c for c in marker_candidates if c.get("score", 0) == 1.0]
         if spdx_exact:
             return marker_candidates, {}, as_matches(spdx_exact)
@@ -536,11 +535,14 @@ class LicenseDetector:
             )
 
         # Tier 1: Broad Recall, then Tier 2: Precision Ranking; not for a
-        # short input resolve() refused (resolvefirst).
-        if too_short(whole, ctx.norm_input, whole=ctx.target_text == target_text):
+        # short input resolve() refused (resolvefirst), but its GNU notice.
+        notice = short_notice(marker_candidates, ctx.norm_input)
+        if not notice and too_short(
+            whole, ctx.norm_input, whole=ctx.target_text == target_text
+        ):
             return []
         ranked, texts = self._run_tier1_and_tier2(ctx, marker_candidates, marker_boosts)
-        ranked = held_to_notice(ranked, ctx.target_text, ctx.is_pure)
+        ranked = held_to_notice(ranked, ctx.target_text, ctx.is_pure, notice)
         stated = Stated(marker_candidates, ctx.target_text)
         ranked = with_floor(ranked, texts, self.markers, pop, stated)
         # Tiebreaker: -only vs -or-later when scores are identical
