@@ -214,7 +214,7 @@ read apart from this run.
 
 ## 69. A Mozilla Public License header as a notice — Priority 16
 
-Next: PR #320.
+Next: after item 82.
 
 Pitloom (handoff of 2026-11-26, item C6): certifi's `LICENSE` holds the
 standard MPL-2.0 header ("This Source Code Form is subject to the terms of the
