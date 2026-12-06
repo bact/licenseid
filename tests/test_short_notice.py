@@ -59,6 +59,9 @@ from licenseid.types import CandidateMatch
         ("GNU General Public License v2 or any version", None),
         ("GNU General Public License v2 or the later version", None),
         ("GNU General Public License v2.0-or-later", None),
+        # An "or later" before the name, which the grant does not read.
+        ("GPLv3 or later (GNU General Public License v3)", None),
+        ("Any later version of the GNU General Public License v2", None),
         ("GNU General Public License v3 and an option of your license", None),
         ("GNU General Public License v1", "GPL-1.0-only"),
         ("GNU Affero General Public License v1", None),

@@ -382,3 +382,11 @@ an option of your license" gave `-only`. "or", "and", "any", "at", "later",
 "option", "your" and "license" are no notice words now: the grant phrases are
 read off before the words are judged, so one left joins another licence or a
 grant no reader reads.
+
+A third review found an "or later" before the GNU name (`GPLv3 or later (GNU
+General Public License v3)`) read off with the other phrases while the grant,
+which reads only after the name, stayed `-only`; `GPL 2 or later (GNU General
+Public License version 2)` answered `GPL-2.0-only` where #319 gave the
+`-or-later` text match. A notice whose grant and phrases disagree gives no
+answer now. Left: words inside the brackets of a phrase ("or (at your option,
+the Artistic License) any later version") are not judged.

@@ -181,8 +181,9 @@ def sole_grant(text: str) -> HeaderGrant | None:
         return None
     grant = grants.pop()
     # "version 3 and later": a grant no reader here reads; "either version
-    # 2" alone grants "or later" only in the long notice.
-    if grant.doubted or (grant.or_later and not OR_LATER_PHRASE.search(text)):
+    # 2" alone grants "or later" only in the long notice; a phrase before
+    # the name ("GPLv3 or later (GNU ...)") is one the grant did not read.
+    if grant.doubted or grant.or_later != bool(OR_LATER_PHRASE.search(text)):
         return None
     version = grant.license_id.split("-")[1]
     for m in _RE_GPL_FAMILY.finditer(text):
