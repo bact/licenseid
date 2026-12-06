@@ -312,4 +312,12 @@ moved; of 1,704 licence files from 1,762 Cargo, npm and gem archives, one
 (zscheduler's "LGPL V3" notice) goes from no answer to `LGPL-3.0-only`,
 right. In the golden, five mixed-content files (two GPL-2.0 READMEs, two
 LGPL-3.0 ones, a kernel file) go from 0.836 to 0.855 and answer their ID
-(`tests/harness_changes_notice.py`).
+(`tests/harness_changes_notice.py`); the kernel file's is `GPL-2.0-only`
+without its `Linux-syscall-note`, which only its tag gives (the harness
+database reads none; the real one answers the tag).
+
+Review: an "only" read where other words may grant more stays at 0.88
+(`HeaderGrant.doubted`): a phrasing no reader reads right after the version
+("version 3 or greater", "or above", "or higher", "and later", "3+") or a
+"dual licensed" input (the MIT text beside a GPL-3.0 notice gave
+`GPL-3.0-only` alone). The 3,019 real blocks and the golden do not move.

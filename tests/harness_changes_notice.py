@@ -25,5 +25,8 @@ NOTICE_CHANGES: dict[str, tuple[str, str]] = {
     )
 } | {
     "mixed/mixed-content-curated/GPL-2.0-only_WITH_Linux-syscall-note/"
-    "linux-kernel.txt": (_ANSWER["GPL-2.0-only"], _ONLY),
+    "linux-kernel.txt": (
+        _ANSWER["GPL-2.0-only"],
+        _ONLY + "; the exception is lost (the harness database reads no tag)",
+    ),
 }

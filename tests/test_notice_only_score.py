@@ -11,9 +11,14 @@ On the long-text fixtures' database (every licence of the List), so the
 "or later" texts and the other GNU versions are there to win."""
 # pylint: disable=missing-function-docstring
 
+import time
+
 import pytest
 from conftest import GivenWarnings
 from long_text_db import long_text_detector
+from timing import slack
+
+from licenseid.gplheaders import _RE_UNREAD_GRANT, header_grants
 
 # The List's GPL-3.0-only header.
 GPL3 = """Copyright (C) <year> <name of author>
@@ -75,3 +80,35 @@ def test_an_only_notice_answers(text: str, answer: str, given: GivenWarnings) ->
     top = long_text_detector().detect(text=text)[0]
     assert (top["expression"], top["score"]) == (answer, 0.855)
     assert given.conditions() == {"variant not stated"}
+
+
+_V3 = "Foundation, version 3."
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        GPL3.replace(_V3, "Foundation, version 3 or greater."),
+        GPL3.replace(_V3, "Foundation, version 3, or above."),
+        GPL3.replace(_V3, "Foundation, version 3 and later."),
+        GPL3.replace(_V3, "Foundation, version 3 or higher."),
+        GPL3.replace(_V3, "Foundation, version 3+."),
+        GPL3.replace(
+            "This program is", "This file is dual licensed under the MIT"
+        ).replace("modify it under", "license and, or modify it under"),
+    ],
+    ids=["greater", "above", "and-later", "higher", "plus", "dual"],
+)
+def test_a_doubted_only_notice_gives_no_answer(text: str, given: GivenWarnings) -> None:
+    assert [g.doubted for g in header_grants(text)] == [True]
+    found = long_text_detector().detect(text=text)
+    assert not [r for r in found if r["score"] >= 0.85]
+    given.take()
+
+
+def test_the_unread_grant_regex_does_not_backtrack() -> None:
+    text = "x" + " " * 50_000
+    start = time.monotonic()
+    for at in range(0, len(text), 1_000):
+        _RE_UNREAD_GRANT.match(text, at)
+    assert time.monotonic() - start < slack(1)

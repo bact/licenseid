@@ -50,6 +50,15 @@ _RE_GPL_OR_LATER = re.compile(
     OR_LATER_PHRASE.pattern + r"|\b(?a:either)\s+(?a:version)\b", re.IGNORECASE
 )
 
+# After a version, a grant no reader here reads ("version 3 or greater",
+# "and later", "3+"), and anywhere, a second licence ("dual licensed"): the
+# notice is no sure "-only" (item 73's review).
+_RE_UNREAD_GRANT = re.compile(
+    rf"\s*\+|,?{_GAP}(?a:or|and){_GAP}(?a:greater|above|higher|later)\b",
+    re.IGNORECASE,
+)
+_RE_DUAL = re.compile(r"\b(?a:dual(?:ly)?)[- ](?a:licen[cs]ed)\b", re.IGNORECASE)
+
 # Where the licence text, not a notice, speaks of the "or later" wording.
 _APPENDIX = "How to Apply These Terms to Your New Programs"
 # Section 9 (GPL-2.0) or Section 14 (GPL-3.0) explains "or later" without
@@ -72,6 +81,7 @@ class HeaderGrant(NamedTuple):
     license_id: str  # "GPL-2.0-or-later"
     family: str  # "GPL", "LGPL" or "AGPL"
     or_later: bool
+    doubted: bool = False  # "-only" read, but other words may grant more
 
 
 class _Anchors(NamedTuple):
@@ -98,8 +108,12 @@ def header_grants(text: str) -> Iterator[HeaderGrant]:
         or_later = _or_later(text, window_end, anchors, m.start())
         family = _family((m.group(1) or "").strip().lower())
         suffix = "-or-later" if or_later else "-only"
+        doubted = not or_later and (
+            _RE_UNREAD_GRANT.match(text, m.start() + version.end()) is not None
+            or _RE_DUAL.search(text) is not None
+        )
         yield HeaderGrant(
-            f"{family}-{_version(version.group(1))}{suffix}", family, or_later
+            f"{family}-{_version(version.group(1))}{suffix}", family, or_later, doubted
         )
 
 
