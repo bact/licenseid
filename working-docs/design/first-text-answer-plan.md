@@ -1,6 +1,6 @@
 ---
 Created: 2026-11-28
-Last-Modified: 2026-12-02
+Last-Modified: 2026-12-06
 SPDX-FileContributor: Arthit Suriyawongkul
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
@@ -10,7 +10,8 @@ status: the floor of section 5.3 built 2026-12-02 (section 12), not merged
 
 # Plan: the first whole text of a file gives no answer
 
-Roadmap item 82 ([tech-debt-roadmap.md](tech-debt-roadmap.md)), with
+Roadmap item 82 (built for 0.10.1 and closed:
+[tech-debt-resolved-0-10.md](../implementation/tech-debt-resolved-0-10.md)), with
 question 5 of
 [texts-ranking-evidence-plan.md](texts-ranking-evidence-plan.md). Nothing
 here is built. The measures come from a prototype kept outside the
