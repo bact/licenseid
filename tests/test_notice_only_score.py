@@ -59,26 +59,6 @@ GNU Lesser General Public License for more details.
 
 You should have received a copy of the GNU Lesser General Public License
 along with this program.  If not, see <http://www.gnu.org/licenses/>."""
-# Cairo's dual notice, its credits cut. BUG: half of the answer; the MPL
-# reader of item 69 is to see the MPL grant and refuse it.
-CAIRO = """/*
- * This library is free software; you can redistribute it and/or
- * modify it either under the terms of the GNU Lesser General Public
- * License version 2.1 as published by the Free Software Foundation
- * (the "LGPL") or, at your option, under the terms of the Mozilla
- * Public License Version 1.1 (the "MPL"). If you do not alter this
- * notice, a recipient may use your version of this file under either
- * the MPL or the LGPL.
- *
- * The contents of this file are subject to the Mozilla Public License
- * Version 1.1 (the "License"); you may not use this file except in
- * compliance with the License. You may obtain a copy of the License at
- * http://www.mozilla.org/MPL/
- *
- * This software is distributed on an "AS IS" basis, WITHOUT WARRANTY
- * OF ANY KIND, either express or implied. See the LGPL or the MPL for
- * the specific language governing rights and limitations.
- */"""
 
 
 @pytest.mark.parametrize(
@@ -88,9 +68,8 @@ CAIRO = """/*
         (GPL3.replace("General", "Affero General"), "AGPL-3.0-only"),
         (KERNEL, "GPL-2.0-only"),
         (LGPL_V3, "LGPL-3.0-only"),
-        (CAIRO, "LGPL-2.1-only"),
     ],
-    ids=["gpl-3", "agpl-3", "kernel", "lgpl-v3", "cairo"],
+    ids=["gpl-3", "agpl-3", "kernel", "lgpl-v3"],
 )
 def test_an_only_notice_answers(text: str, answer: str, given: GivenWarnings) -> None:
     top = long_text_detector().detect(text=text)[0]

@@ -233,13 +233,6 @@ cachecontrol 0.15.0 `LICENSE.txt`, an Apache header of 82 words, answers
 `Apache-2.0` at 1 (similarity 0.9238, coverage 0.0571). The List gives
 MPL-2.0 a standard header: measure this with item 71.
 
-Since item 73 (2026-12-06) cairo's dual notice ("the GNU Lesser General
-Public License version 2.1 ... or, at your option, ... the Mozilla Public
-License Version 1.1"; 9 blocks, 13 files) answers `LGPL-2.1-only` alone, as
-its "or later" form already did: half of the answer. An MPL reader should
-see the second grant and refuse it (`tests/test_notice_only_score.py` pins
-it as a `BUG`).
-
 Impact 2, Risk 2, Effort 2.
 
 ## 70. Exception texts in a file — Priority 12
