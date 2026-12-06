@@ -120,15 +120,15 @@ def header_grants(text: str) -> Iterator[HeaderGrant]:
 # The words a notice of one sentence holds besides the licence's name, its
 # version, its grant and its short name: "This program is released under the
 # terms of the GNU General Public License (GPL), version 2" (item 47).
+# Not "or", "and", "any", "later", "license": the grant phrases are read
+# off first, so one left joins or names another licence ("or any free
+# software license", "or the later version").
 _NOTICE_WORDS = frozenset(
     {
         "a",
         "an",
-        "and",
-        "any",
         "are",
         "as",
-        "at",
         "available",
         "by",
         "code",
@@ -139,15 +139,10 @@ _NOTICE_WORDS = frozenset(
         "is",
         "it",
         "its",
-        "later",
         "library",
         "licenced",
         "licensed",
-        "licence",
-        "license",
         "of",
-        "option",
-        "or",
         "package",
         "program",
         "project",
@@ -159,7 +154,6 @@ _NOTICE_WORDS = frozenset(
         "this",
         "under",
         "version",
-        "your",
     }
 )
 # The versions the FSF published under each name: the Library GPL is 2.0,

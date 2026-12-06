@@ -54,6 +54,14 @@ from licenseid.types import CandidateMatch
         # A second name without a version is a second licence.
         ("GNU General Public License v3 and GNU Lesser General Public License", None),
         ("GNU Affero General Public License v3, GNU General Public License", None),
+        # A joiner left after the grant phrases: another licence or grant.
+        ("GNU General Public License v2 or any free software license", None),
+        ("GNU General Public License v2 or any version", None),
+        ("GNU General Public License v2 or the later version", None),
+        ("GNU General Public License v2.0-or-later", None),
+        ("GNU General Public License v3 and an option of your license", None),
+        ("GNU General Public License v1", "GPL-1.0-only"),
+        ("GNU Affero General Public License v1", None),
         # A word that lowers to a notice word only outside ASCII.
         ("This pac\u212aage: GNU General Public License v3", None),
         (
@@ -75,6 +83,15 @@ from licenseid.types import CandidateMatch
 def test_a_sole_notice_grants(text: str, answer: str | None) -> None:
     grant = sole_grant(text)
     assert (grant.license_id if grant else None) == answer
+
+
+@pytest.mark.parametrize(
+    "word",
+    ["", "and", "any", "at", "later", "licence", "license", "option", "or", "your"],
+)
+def test_a_joiner_is_no_notice_word(word: str) -> None:
+    grant = sole_grant(f"GNU General Public License v2, the {word} version")
+    assert (grant.license_id if grant else None) == (None if word else "GPL-2.0-only")
 
 
 def test_the_same_grant_twice_is_one() -> None:

@@ -375,3 +375,10 @@ the version's digit) and now are. A word lowers to a notice word in ASCII
 only. Left: "Library" as a word beside the GPL's name reads as a notice word
 ("GNU General Public License, Library, version 2" gives `GPL-2.0-only`). The
 measured sets above do not move.
+
+A second review found joiners read as notice words: "or any free software
+license", "or any version", "or the later version", "v2.0-or-later" and "and
+an option of your license" gave `-only`. "or", "and", "any", "at", "later",
+"option", "your" and "license" are no notice words now: the grant phrases are
+read off before the words are judged, so one left joins another licence or a
+grant no reader reads.
