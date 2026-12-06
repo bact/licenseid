@@ -17,6 +17,8 @@ This file is the one place for what licenseid tells Pitloom back.
 - When such an item closes or moves, add a dated note under "Notes", newest
   first, in plain text the maintainer can paste, and update its row. Say
   which release holds the change (or that it is unreleased, with the PR).
+- Send a note only for what is merged; say "once PR #N is merged" for the
+  rest.
 - Never edit Pitloom's files.
 
 ## Items from Pitloom
@@ -51,7 +53,7 @@ the package declares, use that one. Do not take the first ID of a NOTICE
 file or of a list of third-party licences. The rule is in docs/output.md
 (the paragraph starting "A caller that declares one licence"), in 0.10.1.
 
-D3 (certifi's LICENSE, an MPL-2.0 notice): answers MPL-2.0 from the next
-release. An MPL notice that names another licence beside it still gives
-no answer.
+D3 (certifi's LICENSE, an MPL-2.0 notice): answers MPL-2.0 once our PR
+#320 is merged, in the release after it. An MPL notice that names another
+licence beside it still gives no answer.
 ```

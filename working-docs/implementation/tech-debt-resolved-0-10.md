@@ -300,17 +300,17 @@ paste is in [`../handoffs/pitloom.md`](../handoffs/pitloom.md)):
   0.7248), so read `TEXTS`, not `SIMILARITY`, for whether the text is whole.
   ruff and sympy answer the same way.
 - D2, several texts (`REASON=several texts`: numpy, mypy, librt,
-  exceptiongroup): no answer, by design. The floor lifts only the file's
-  first text; a top the search found elsewhere was wrong on 3 of 26 real
-  files, and the file does not tell a vendored text from the project's.
+  exceptiongroup): no answer, by design. In 26 such real files the first
+  text was the wrong licence in 3, and the file does not tell a vendored
+  text from the project's.
   Read `TEXTS`: its first ID is the text the file gives
   first. Prefer the licence the package states when `TEXTS` holds it, and do
   not take the first ID of a `NOTICE` file or of a list of third-party
   licences. The rule is in `docs/output.md` ("A caller that declares one
   licence"), published with 0.10.1.
-- D3, certifi's `LICENSE` (an MPL-2.0 notice): answers `MPL-2.0` from the
-  next release (item 69, PR #320). An MPL notice with another licence named
-  beside it gives no answer.
+- D3, certifi's `LICENSE` (an MPL-2.0 notice): answers `MPL-2.0` once PR
+  #320 (item 69) is merged, in the release after it. An MPL notice with
+  another licence named beside it gives no answer.
 
 Open: a text that is neither first nor alone (pytype's vendored MIT text
 first) has no rule; a rule must be measured on labelled real files first.
