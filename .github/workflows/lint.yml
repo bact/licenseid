@@ -64,6 +64,10 @@ jobs:
         run: |
           flake8 src/ tests/ scripts/ benchmarks/ tools/
 
+      - name: Vulture (dead code in src/)
+        run: |
+          vulture
+
       - name: Ruff formatter check
         run: |
           ruff format --check src/ tests/ scripts/ benchmarks/ tools/
