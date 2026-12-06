@@ -28,6 +28,14 @@ keeps the floor, as before. The search runs at most once per input, only
 where a floor binds above that coverage, in every output (terse ``detect``,
 ``is-*``, ``is_*()`` too), so each gives the same answer as ``-v``.
 Measured in ``working-docs/implementation/whole-texts.md``.
+
+An MPL notice (``licenseid.mplheaders``) is half an answer beside another
+licence's text, as beside its name, also where the text is edited and the
+search finds none: where the input holds half of the grams of a text that is
+not the notice's (``gramselect.is_held``, the share of a text the search
+reads), the notice's licence is held back (:func:`notice_beside_texts`). In
+the 242 files of roadmap item 69 where a notice gives a marker, the most of
+another text held is 0.065; a Zlib text with one sentence changed is 0.86.
 """
 
 from collections.abc import Mapping, Sequence
@@ -35,13 +43,20 @@ from typing import TYPE_CHECKING, Final
 
 from licenseid.database import LicenseDatabase
 from licenseid.listlookup import fold_case
+from licenseid.mplheaders import mpl_notice
 from licenseid.textnames import search_id, text_groups
 from licenseid.types import InternalMatch
 
 if TYPE_CHECKING:  # firsttext imports both
     from licenseid.textcandidates import TextCandidates
 
-__all__ = ["MAX_WHOLE_COVERAGE", "doubt_floors", "floor_doubted", "found_in"]
+__all__ = [
+    "MAX_WHOLE_COVERAGE",
+    "doubt_floors",
+    "floor_doubted",
+    "found_in",
+    "notice_beside_texts",
+]
 
 #: The top of the band in which an input is about the whole licence text
 #: (the coverage bonus of ``licenseid.similarity``): above it, the input is
@@ -122,3 +137,25 @@ def doubt_floors(
         return list(ranked)
     rows, groups = found
     return [m for m in ranked if found_in(rows, m["license_id"], groups)]
+
+
+def notice_beside_texts(
+    ranked: Sequence[InternalMatch],
+    texts: "TextCandidates",
+    text: str,
+    db: LicenseDatabase,
+) -> list[InternalMatch]:
+    """*ranked* without the licence of the MPL notice of *text*
+    (``licenseid.mplheaders.mpl_notice``, its same-text group too) where the
+    input holds half of the grams of another licence's text
+    (``TextCandidates.held``). No exact match goes: an MPL text holds its
+    Exhibit A, beside which no notice is read."""
+    notice = mpl_notice(text)
+    if notice is None or notice.shared:  # no marker: the text matches stand
+        return list(ranked)
+    held = texts.held()
+    if not floor_doubted(held, notice.license_id, text_groups(db, held)):
+        return list(ranked)
+    own = [notice.license_id]
+    groups = text_groups(db, own)
+    return [m for m in ranked if not found_in(own, m["license_id"], groups)]

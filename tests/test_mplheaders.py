@@ -12,11 +12,16 @@ The detect() rows run on the long-text database with the MPL-2.0 text
 (``docs_text_detector``), so the text is there to win."""
 # pylint: disable=missing-function-docstring
 
+from unittest.mock import create_autospec
+
 import pytest
 from conftest import GivenWarnings
 from long_text_db import docs_text_detector
+from ordering_helpers import ids, im
 
+from licenseid.markerfloor import notice_beside_texts
 from licenseid.mplheaders import MplNotice, mpl_notice
+from licenseid.textcandidates import TextCandidates
 
 MPL_2 = """This Source Code Form is subject to the terms of the Mozilla Public
 License, v. 2.0. If a copy of the MPL was not distributed with this
@@ -111,6 +116,34 @@ CAIRO = """/*
  * compliance with the License. You may obtain a copy of the License at
  * http://www.mozilla.org/MPL/
  */"""
+# Another licence's text that names no licence, beside a notice: the Zlib
+# text with one sentence changed (the search finds no whole text), FSFAP.
+ZLIB_EDITED = """This software is provided 'as-is', without any express or implied
+warranty. In no event will the authors be held liable for any damages
+arising from the use of this software.
+
+Permission is granted to anyone to use this software for any purpose,
+including commercial applications, and to alter it and redistribute it
+freely, subject to the following restrictions:
+
+1. The origin of this software must not be misrepresented; you must not
+   claim that you wrote the original software. If you use this software
+   in a product, you must credit Foo in the documentation.
+2. Altered source versions must be plainly marked as such, and must not be
+   misrepresented as being the original software.
+3. This notice may not be removed or altered from any source distribution."""
+FSFAP = """Copying and distribution of this file, with or without modification,
+are permitted in any medium without royalty provided the copyright notice
+and this notice are preserved. This file is offered as-is, without any
+warranty."""
+# A source file: a notice, then 150 lines of code.
+CODE = "\n".join(
+    f"static int f{i}(int *t, int v) {{ return t[{i}] * v; }}" for i in range(150)
+)
+
+
+def _comment(text: str) -> str:
+    return "/*\n * " + text.replace("\n", "\n * ") + "\n */\n"
 
 
 @pytest.mark.parametrize(
@@ -311,6 +344,11 @@ def test_a_keyword_ignores_case_in_ascii_only() -> None:
         (GNU_BESIDE, None),
         (CAIRO, None),  # not its LGPL-2.1 half (#319)
         (BESIDE[2], "MIT"),  # a README naming its own licence and a vendored file
+        (f"{MPL_2}\n\n{ZLIB_EDITED}", "Zlib"),  # was MPL-2.0 0.9185
+        (f"{MPL_2}\n\n{FSFAP}", None),  # was MPL-2.0
+        (f"{WRAPPED}\n{_comment(ZLIB_EDITED)}{CODE}", None),  # was MPL-2.0
+        (f"{WRAPPED}\n{CODE}", "MPL-2.0"),
+        (f"{_comment(MPL_1)}{CODE}", "MPL-1.1"),
     ],
     ids=[
         "certifi",
@@ -321,6 +359,11 @@ def test_a_keyword_ignores_case_in_ascii_only() -> None:
         "gnu-beside",
         "cairo",
         "readme",
+        "zlib-edited",
+        "fsfap",
+        "zlib-edited-code",
+        "code",
+        "mpl-1.1-code",
     ],
 )
 def test_a_notice_alone_answers(
@@ -335,3 +378,30 @@ def test_certifi_answers_by_the_notice() -> None:
     # 0.6387 by its text alone: the notice is 25 of its 133 words.
     top = docs_text_detector().detect(text=CERTIFI)[0]
     assert (top["expression"], top["score"]) == ("MPL-2.0", 0.9185)
+
+
+@pytest.mark.parametrize(
+    ("text", "held", "kept"),
+    [
+        # The notice's licence and its same-text twin go beside another text.
+        (MPL_2, ["Zlib"], ["Zlib"]),
+        # Half of the notice's own text, in its twin's row, is no other text.
+        (
+            NO_COPYLEFT,
+            ["MPL-2.0"],
+            ["MPL-2.0", "MPL-2.0-no-copyleft-exception", "Zlib"],
+        ),
+        (MPL_2, [], ["MPL-2.0", "MPL-2.0-no-copyleft-exception", "Zlib"]),
+        # A notice beside another name gives no marker: its text matches stand.
+        (BESIDE[0], ["Zlib"], ["MPL-2.0", "MPL-2.0-no-copyleft-exception", "Zlib"]),
+    ],
+    ids=["other", "own-twin", "none", "shared"],
+)
+def test_a_notice_beside_another_text_holds_its_licence_back(
+    text: str, held: list[str], kept: list[str]
+) -> None:
+    texts = create_autospec(TextCandidates, instance=True)
+    texts.held.return_value = held
+    ranked = [im(i, 0.5) for i in ("MPL-2.0", "MPL-2.0-no-copyleft-exception", "Zlib")]
+    found = notice_beside_texts(ranked, texts, text, docs_text_detector().db)
+    assert ids(found) == kept

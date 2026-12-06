@@ -32,7 +32,7 @@ from licenseid.looseid import (
     mark_guessed,
 )
 from licenseid.manifest import extension, license_value_groups
-from licenseid.markerfloor import doubt_floors
+from licenseid.markerfloor import doubt_floors, notice_beside_texts
 from licenseid.markers import MarkerDetector
 from licenseid.namehits import refusal_answer
 from licenseid.normalize import normalize_text
@@ -541,6 +541,7 @@ class LicenseDetector:
             return []
         ranked, texts = self._run_tier1_and_tier2(ctx, marker_candidates, marker_boosts)
         ranked = held_to_notice(ranked, ctx.target_text, ctx.is_pure)
+        ranked = notice_beside_texts(ranked, texts, ctx.target_text, self.db)
         stated = Stated(marker_candidates, ctx.target_text)
         ranked = with_floor(ranked, texts, self.markers, pop, stated)
         # Tiebreaker: -only vs -or-later when scores are identical

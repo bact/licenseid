@@ -27,9 +27,10 @@ module is split, moved or given a new job.
   narrows to its group and three runner-ups, `ranking.under_found` leaves
   out one that scores as high), `textcandidates` (one candidate set an input
   for every reader of `wholetexts.found_texts`, unfiltered; a search an
-  answer group; the texts it searches and scores), `textcorpus` (word codes),
-  `textstore` (the stored form and its checks: pure) and `textentries` (the
-  entries read per candidate: `TextStore`, one per `TableCache` generation),
+  answer group; the texts it searches and scores; those it holds half of),
+  `textcorpus` (word codes), `textstore` (the stored form and its checks:
+  pure) and `textentries` (the entries read per candidate: `TextStore`, one
+  per `TableCache` generation),
   `textgrams` (the tokens, the word 3-grams and their hashes, the critical
   words, the gram score) and
   `gramstore` (their postings: stored, checked, or built in memory),
@@ -50,9 +51,10 @@ module is split, moved or given a new job.
   tie-breaker), `markers` and `candidates` (its helpers), `gplheaders` (GNU
   notice headers), `mplheaders` (MPL notices), `noticegrants` (a text match a
   GNU notice contradicts), `markerfloor` (when a marker's floor speaks for a
-  whole input), `classify` (prose "or later"), `grantsubject` (whose grant),
-  `identifiers` (where a tag's expression ends), `idnormalize` (a tag's
-  expression in canonical form), `exprparse` (the parser, its guard),
+  whole input; an MPL notice beside half of another licence's text),
+  `classify` (prose "or later"), `grantsubject` (whose grant), `identifiers`
+  (where a tag's expression ends), `idnormalize` (a tag's expression in
+  canonical form), `exprparse` (the parser, its guard),
   `normalize`, `result` (public result, JSON and text lines), `types`.
 - Reading an ID: `looseid` ("Apache2", "GPLv3"; `disambiguate_whole`),
   `bsdclauses` (BSD-N-Clause by its conditions), `deprecatedids`,

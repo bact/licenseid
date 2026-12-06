@@ -361,5 +361,20 @@ denied ("is not subject to the terms of the Mozilla Public License"); they
 give no answer now. A commercial licence on offer stays no second licence:
 lark's generator, MPL-2.0 with a licence for sale, keeps its answer. The 1,117
 files and the golden do not move. Left: another licence's text that names no
-licence (a Zlib text with one sentence changed, FSFAP) beside a notice gives
-`MPL-2.0` at 0.92, above the text's own match (roadmap item 69's next step).
+licence (a Zlib text with one sentence changed, FSFAP) beside a notice gave
+`MPL-2.0` at 0.92, above the text's own match.
+
+So where the input holds half of the word 3-grams of a text that is not the
+notice's (`gramselect.is_held`, the share the whole-text search reads; an
+edited text too, which that search does not find), the notice's licence is
+held back (`markerfloor.notice_beside_texts`). Where the reader gives a marker
+(242 of the 1,117 files, 150 of the 704 windows) the most of another text an
+input holds is 0.065 (certifi's notice and `dvipdfm`); the edited Zlib text
+holds 0.86, FSFAP 1.0, edited MIT, ISC and BSD-2-Clause texts 0.89 or more,
+also inside a comment of a file with 150 lines of code. The Zlib text with
+one sentence changed answers `Zlib` (0.8954) as on `main`, FSFAP none; a
+notice with code keeps `MPL-2.0`. The 704 windows, the 1,117 files and the
+golden do not move. A notice that gives no marker leaves the text matches as
+they were (two Debian `copyright` files would move from one half answer to
+another). Left: less than half of another text (a paragraph of a long one),
+which the notice still outranks.
