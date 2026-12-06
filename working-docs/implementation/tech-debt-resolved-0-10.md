@@ -371,9 +371,8 @@ held back (`markerfloor.notice_beside_texts`). Where the reader gives a marker
 (242 of the 1,117 files, 150 of the 704 windows) the most of another text an
 input holds is 0.065 (certifi's notice and `dvipdfm`); the edited Zlib text
 holds 0.86, FSFAP 1.0, edited MIT, ISC and BSD-2-Clause texts 0.89 or more,
-also inside a comment of a file with 150 lines of code. The Zlib text with
-one sentence changed answers `Zlib` (0.8954) as on `main`, FSFAP none; a
-notice with code keeps `MPL-2.0`. The 704 windows, the 1,117 files and the
+also inside a comment of a file with 150 lines of code. A notice with code
+keeps `MPL-2.0`. The 704 windows, the 1,117 files and the
 golden do not move. A notice that gives no marker leaves the text matches as
 they were (two Debian `copyright` files would move from one half answer to
 another). Left: less than half of another text (a paragraph of a long one),
@@ -387,3 +386,10 @@ notice back, only the texts held answer: `MPL-1.0`, a near copy of an MPL-1.1
 notice, no longer takes its place. The notice reader runs only once a text is
 held (it scans the whole input: 0.2 s on 2 MB). The windows, the files and the
 golden do not move.
+
+A last review found a disclaimer pasted alone ("THE SOFTWARE IS PROVIDED AS
+IS", ISC's or BSD's) held as half of `0BSD`, `HPND-MIT-disclaimer` or
+`BSD-3-Clause`, which then answered (0BSD at 0.89). So nothing answers now:
+two licences, as beside a name; the edited Zlib text gives none either
+(`main`: `Zlib`). A plain MPL file with such a disclaimer loses its answer;
+none of the 1,117 files has one (0.065 at most).

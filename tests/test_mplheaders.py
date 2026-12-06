@@ -344,7 +344,7 @@ def test_a_keyword_ignores_case_in_ascii_only() -> None:
         (GNU_BESIDE, None),
         (CAIRO, None),  # not its LGPL-2.1 half (#319)
         (BESIDE[2], "MIT"),  # a README naming its own licence and a vendored file
-        (f"{MPL_2}\n\n{ZLIB_EDITED}", "Zlib"),  # was MPL-2.0 0.9185
+        (f"{MPL_2}\n\n{ZLIB_EDITED}", None),  # was MPL-2.0 0.9185
         (f"{MPL_2}\n\n{FSFAP}", None),  # was MPL-2.0
         (f"{WRAPPED}\n{_comment(ZLIB_EDITED)}{CODE}", None),  # was MPL-2.0
         (f"{WRAPPED}\n{CODE}", "MPL-2.0"),
@@ -369,8 +369,9 @@ def test_a_keyword_ignores_case_in_ascii_only() -> None:
 def test_a_notice_alone_answers(
     text: str, answer: str | None, given: GivenWarnings
 ) -> None:
-    top = docs_text_detector().detect(text=text)[0]
-    assert (top["expression"] if top["score"] >= 0.85 else None) == answer
+    found = docs_text_detector().detect(text=text)
+    top = found[0] if found else None
+    assert (top["expression"] if top and top["score"] >= 0.85 else None) == answer
     given.take()
 
 
@@ -389,6 +390,23 @@ def test_one_sentence_of_a_short_text_leaves_the_notice(given: GivenWarnings) ->
     given.take()
 
 
+_ISC_DISCLAIMER = (
+    '\nTHE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES'
+    " WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF"
+    " MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY"
+    " SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES WHATSOEVER"
+    " RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF"
+    " CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF OR IN"
+    " CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE."
+)
+
+
+def test_a_disclaimer_beside_a_notice_gives_no_answer() -> None:
+    # Half of 0BSD, which answered 0.89 when the text held answered.
+    text = _comment(MPL_1) + _ISC_DISCLAIMER + CODE
+    assert long_text_detector().detect(text=text) == []
+
+
 def test_certifi_answers_by_the_notice() -> None:
     # 0.6387 by its text alone: the notice is 25 of its 133 words.
     top = docs_text_detector().detect(text=CERTIFI)[0]
@@ -401,9 +419,9 @@ _RANKED = ["MPL-2.0", "MPL-2.0-no-copyleft-exception", "NPL-1.1", "Zlib"]
 @pytest.mark.parametrize(
     ("text", "held", "kept"),
     [
-        # Only the other text answers: not the notice's licence, its
-        # same-text twin, nor a near copy of the notice (NPL-1.1).
-        (MPL_2, ["Zlib"], ["Zlib"]),
+        # Two licences: neither the notice's, a near copy of it (NPL-1.1),
+        # nor the text held (a disclaimer alone is half of 0BSD).
+        (MPL_2, ["Zlib"], []),
         # Half of the notice's own text, in its twin's row, is no other text.
         (
             NO_COPYLEFT,

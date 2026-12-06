@@ -33,7 +33,7 @@ An MPL notice (``licenseid.mplheaders``) is half an answer beside another
 licence's text, as beside its name, also where the text is edited and the
 search finds none: where the input holds half of the grams of a text that is
 not the notice's (``gramselect.is_held``, the share of a text the search
-reads), the notice's licence is held back (:func:`notice_beside_texts`). In
+reads), nothing answers (:func:`notice_beside_texts`). In
 the 242 files of roadmap item 69 where a notice gives a marker, the most of
 another text held is 0.065; a Zlib text with one sentence changed is 0.86.
 """
@@ -149,18 +149,18 @@ def notice_beside_texts(
     text: str,
     db: LicenseDatabase,
 ) -> list[InternalMatch]:
-    """*ranked* held to the other licences' texts where *text* holds
-    :data:`MIN_HELD_GRAMS` and half of the grams of one
-    (``TextCandidates.held``) beside an MPL notice
-    (``licenseid.mplheaders.mpl_notice``): neither the notice's licence nor a
-    near copy of the notice (``MPL-1.0`` beside an MPL-1.1 notice) answers."""
+    """*ranked*, or nothing where *text* holds :data:`MIN_HELD_GRAMS` and
+    half of the grams of another licence's text (``TextCandidates.held``)
+    beside an MPL notice (``licenseid.mplheaders.mpl_notice``): two licences,
+    of which neither is the answer. Not the held text either: a disclaimer
+    pasted alone is half of ``0BSD``, and the near copies of the notice
+    (``MPL-1.0`` beside an MPL-1.1 notice) would answer for it."""
     held = texts.held(MIN_HELD_GRAMS)
     if not held:  # asked first: the notice reader scans the whole input
         return list(ranked)
     notice = mpl_notice(text)
     if notice is None or notice.shared:  # no marker: the text matches stand
         return list(ranked)
-    groups = text_groups(db, held)
-    if not floor_doubted(held, notice.license_id, groups):
+    if not floor_doubted(held, notice.license_id, text_groups(db, held)):
         return list(ranked)
-    return [m for m in ranked if found_in(held, m["license_id"], groups)]
+    return []
