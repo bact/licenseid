@@ -351,3 +351,13 @@ The golden moves 4 `value` rows from no answer to their grant
 (`tests/harness_changes_shortnotice.py`). Left: a GNU name in other words
 (`GNU General Public License (Lesser) v2.0 or later` answers `GPL-2.0-only`
 by name), "v3+", and the other leftovers of item 47.
+
+(`tests/harness_changes_notice.py`); the kernel file's is `GPL-2.0-only`
+without its `Linux-syscall-note`, which only its tag gives (the harness
+database reads none; the real one answers the tag).
+
+Review: an "only" read where other words may grant more stays at 0.88
+(`HeaderGrant.doubted`): a phrasing no reader reads right after the version
+("version 3 or greater", "or above", "or higher", "and later", "3+") or a
+"dual licensed" input (the MIT text beside a GPL-3.0 notice gave
+`GPL-3.0-only` alone). The 3,019 real blocks and the golden do not move.

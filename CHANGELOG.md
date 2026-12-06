@@ -17,8 +17,8 @@ and this project adheres to
   another GNU licence (`GPL-1.0-only` for a notice of version 2 or later) is
   no answer, and a notice wrapped in comment marks is read ([#317])
 - **Behaviour change:** a GNU notice that grants one version without "or
-  later" (the List's `GPL-3.0-only` header) answers its ID at 0.855, where it
-  gave no answer ([#319])
+  later" (the List's `GPL-3.0-only` header) answers its ID at 0.855 or more, where
+  it gave no answer ([#319])
 
 [#317]: https://github.com/bact/licenseid/pull/317
 [#319]: https://github.com/bact/licenseid/pull/319
