@@ -378,3 +378,12 @@ golden do not move. A notice that gives no marker leaves the text matches as
 they were (two Debian `copyright` files would move from one half answer to
 another). Left: less than half of another text (a paragraph of a long one),
 which the notice still outranks.
+
+Its review: one sentence holds half of a short List text (HIDAPI, Gutmann,
+diffmark: 10 of 20 grams), so a plain notice with a common comment lost its
+answer; the input now holds 30 grams of the other text too (about two
+sentences; FSFAP, the shortest measured, holds 33). Where the rule holds the
+notice back, only the texts held answer: `MPL-1.0`, a near copy of an MPL-1.1
+notice, no longer takes its place. The notice reader runs only once a text is
+held (it scans the whole input: 0.2 s on 2 MB). The windows, the files and the
+golden do not move.

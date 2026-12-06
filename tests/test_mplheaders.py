@@ -16,7 +16,7 @@ from unittest.mock import create_autospec
 
 import pytest
 from conftest import GivenWarnings
-from long_text_db import docs_text_detector
+from long_text_db import docs_text_detector, long_text_detector
 from ordering_helpers import ids, im
 
 from licenseid.markerfloor import notice_beside_texts
@@ -374,26 +374,45 @@ def test_a_notice_alone_answers(
     given.take()
 
 
+_HIDAPI = (
+    "\n// for any reason so long as the copyright notice in the source files"
+    " remains intact"
+)
+
+
+def test_one_sentence_of_a_short_text_leaves_the_notice(given: GivenWarnings) -> None:
+    # Half of HIDAPI's grams; not MPL-1.0, a near copy of the notice. The
+    # database of the long texts (no MPL-2.0 row: MPL-1.1 stands for it).
+    text = _comment(MPL_1) + _HIDAPI + CODE
+    top = long_text_detector().detect(text=text)[0]
+    assert (top["expression"], top["score"] >= 0.85) == ("MPL-1.1", True)
+    given.take()
+
+
 def test_certifi_answers_by_the_notice() -> None:
     # 0.6387 by its text alone: the notice is 25 of its 133 words.
     top = docs_text_detector().detect(text=CERTIFI)[0]
     assert (top["expression"], top["score"]) == ("MPL-2.0", 0.9185)
 
 
+_RANKED = ["MPL-2.0", "MPL-2.0-no-copyleft-exception", "NPL-1.1", "Zlib"]
+
+
 @pytest.mark.parametrize(
     ("text", "held", "kept"),
     [
-        # The notice's licence and its same-text twin go beside another text.
+        # Only the other text answers: not the notice's licence, its
+        # same-text twin, nor a near copy of the notice (NPL-1.1).
         (MPL_2, ["Zlib"], ["Zlib"]),
         # Half of the notice's own text, in its twin's row, is no other text.
         (
             NO_COPYLEFT,
             ["MPL-2.0"],
-            ["MPL-2.0", "MPL-2.0-no-copyleft-exception", "Zlib"],
+            _RANKED,
         ),
-        (MPL_2, [], ["MPL-2.0", "MPL-2.0-no-copyleft-exception", "Zlib"]),
+        (MPL_2, [], _RANKED),
         # A notice beside another name gives no marker: its text matches stand.
-        (BESIDE[0], ["Zlib"], ["MPL-2.0", "MPL-2.0-no-copyleft-exception", "Zlib"]),
+        (BESIDE[0], ["Zlib"], _RANKED),
     ],
     ids=["other", "own-twin", "none", "shared"],
 )
@@ -402,6 +421,6 @@ def test_a_notice_beside_another_text_holds_its_licence_back(
 ) -> None:
     texts = create_autospec(TextCandidates, instance=True)
     texts.held.return_value = held
-    ranked = [im(i, 0.5) for i in ("MPL-2.0", "MPL-2.0-no-copyleft-exception", "Zlib")]
+    ranked = [im(i, 0.5) for i in _RANKED]
     found = notice_beside_texts(ranked, texts, text, docs_text_detector().db)
     assert ids(found) == kept

@@ -99,13 +99,15 @@ class TextCandidates:
             self._scored = key, self._texts().corpus(key)
         return self._scored[1]
 
-    def held(self) -> list[str]:
+    def held(self, least: int) -> list[str]:
         """The IDs of the texts the input holds half of
-        (``gramselect.is_held``), in row order: an edited text too, which
-        the whole-text search does not find."""
+        (``gramselect.is_held``) and *least* grams of, in row order: an
+        edited text too, which the whole-text search does not find."""
         source = self._texts()
         return [
-            row.license_id for row in self.table.rows if is_held(row, source.core_grams)
+            row.license_id
+            for row in self.table.rows
+            if row.shared >= least and is_held(row, source.core_grams)
         ]
 
     def prepare(self, ids: Sequence[str]) -> None:

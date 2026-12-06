@@ -62,6 +62,10 @@ __all__ = [
 #: (the coverage bonus of ``licenseid.similarity``): above it, the input is
 #: longer than the text and may hold others.
 MAX_WHOLE_COVERAGE: Final = 1.05
+#: The fewest grams of another licence's text an input holds for an MPL notice
+#: beside it to give way: about two sentences. One sentence holds a short
+#: text's half (HIDAPI, 10 of 20); FSFAP, the shortest text measured, 33.
+MIN_HELD_GRAMS: Final = 30
 
 
 def _row_key(marker_id: str) -> str:
@@ -145,17 +149,18 @@ def notice_beside_texts(
     text: str,
     db: LicenseDatabase,
 ) -> list[InternalMatch]:
-    """*ranked* without the licence of the MPL notice of *text*
-    (``licenseid.mplheaders.mpl_notice``, its same-text group too) where the
-    input holds half of the grams of another licence's text
-    (``TextCandidates.held``). No exact match goes: an MPL text holds its
-    Exhibit A, beside which no notice is read."""
+    """*ranked* held to the other licences' texts where *text* holds
+    :data:`MIN_HELD_GRAMS` and half of the grams of one
+    (``TextCandidates.held``) beside an MPL notice
+    (``licenseid.mplheaders.mpl_notice``): neither the notice's licence nor a
+    near copy of the notice (``MPL-1.0`` beside an MPL-1.1 notice) answers."""
+    held = texts.held(MIN_HELD_GRAMS)
+    if not held:  # asked first: the notice reader scans the whole input
+        return list(ranked)
     notice = mpl_notice(text)
     if notice is None or notice.shared:  # no marker: the text matches stand
         return list(ranked)
-    held = texts.held()
-    if not floor_doubted(held, notice.license_id, text_groups(db, held)):
+    groups = text_groups(db, held)
+    if not floor_doubted(held, notice.license_id, groups):
         return list(ranked)
-    own = [notice.license_id]
-    groups = text_groups(db, own)
-    return [m for m in ranked if not found_in(own, m["license_id"], groups)]
+    return [m for m in ranked if found_in(held, m["license_id"], groups)]
