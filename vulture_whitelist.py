@@ -8,8 +8,9 @@
 Read by vulture only ([tool.vulture] in pyproject.toml); never imported. A
 name goes here only with its reason: one nothing uses is deleted instead.
 vulture matches a name anywhere in src/, so each line names the modules that
-define it (then a colon and its reason): tests/test_vulture_whitelist.py fails when the name is defined
-elsewhere (a dead namesake would hide) or nowhere (the line is stale).
+define it (then a colon and its reason): tests/test_vulture_whitelist.py
+fails when the name is defined elsewhere (a dead namesake would hide) or
+nowhere (the line is stale).
 """
 # ruff: noqa
 

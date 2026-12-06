@@ -26,20 +26,36 @@ def entries(text: str) -> dict[str, set[str]]:
         if line[:1].isalpha() or line.startswith("_"):
             match = _ENTRY.match(line)
             assert match, f"no modules named: {line}"
+            assert match[1] not in found, f"listed twice: {match[1]}"
             found[match[1]] = set(match[2].split(", "))
     return found
 
 
+# The field of a node that names what it binds: a def, a class, an argument,
+# an exception, a capture of a match statement.
+_NAME_FIELD: dict[type[ast.AST], str] = {
+    ast.FunctionDef: "name",
+    ast.AsyncFunctionDef: "name",
+    ast.ClassDef: "name",
+    ast.arg: "arg",
+    ast.ExceptHandler: "name",
+    ast.MatchAs: "name",
+    ast.MatchStar: "name",
+    ast.MatchMapping: "rest",
+}
+
+
 def _stored(node: ast.AST) -> list[str]:
-    """The names *node* defines: a def, a class, an assigned name or
-    attribute."""
-    if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
-        return [node.name]
-    if isinstance(node, (ast.Name, ast.Attribute)) and isinstance(node.ctx, ast.Store):
-        return [node.id if isinstance(node, ast.Name) else node.attr]
-    if isinstance(node, ast.AnnAssign) and isinstance(node.target, ast.Name):
-        return [node.target.id]  # a field: "name: str" stores nothing
-    return []
+    """The names *node* binds, as vulture reads them: a def, a class, an
+    argument, an import, an exception, a match capture, an assigned name or
+    attribute (an annotated field is a stored name)."""
+    if isinstance(node, (ast.Name, ast.Attribute)):
+        name = node.id if isinstance(node, ast.Name) else node.attr
+        return [name] if isinstance(node.ctx, ast.Store) else []
+    if isinstance(node, ast.alias):
+        return [node.asname or node.name.split(".")[0]]
+    bound = getattr(node, _NAME_FIELD.get(type(node), ""), None)
+    return [bound] if isinstance(bound, str) else []
 
 
 def definitions(package: Path) -> dict[str, set[str]]:
@@ -63,6 +79,14 @@ def test_each_name_is_defined_only_where_its_line_says() -> None:
     assert _wrong(listed, ROOT / "src" / "licenseid") == {}
 
 
+_FIELD = {"resolvertypes": "class T(TypedDict):\n    trust: str\n"}
+
+
+def test_a_name_listed_twice_fails() -> None:
+    with pytest.raises(AssertionError, match="listed twice: trust"):
+        entries("trust  # resolvertypes\ntrust  # types\n")
+
+
 @pytest.mark.parametrize(
     ("files", "wrong"),
     [
@@ -75,8 +99,25 @@ def test_each_name_is_defined_only_where_its_line_says() -> None:
             True,
         ),
         ({"resolvertypes": "x = 1\n"}, True),
+        ({**_FIELD, "other": "def f(trust: int) -> None: ...\n"}, True),
+        ({**_FIELD, "other": "import os as trust\n"}, True),
+        (
+            {**_FIELD, "other": "try:\n    pass\nexcept OSError as trust:\n    pass\n"},
+            True,
+        ),
+        ({**_FIELD, "other": "match 1:\n    case trust:\n        pass\n"}, True),
+        ({**_FIELD, "other": "match {}:\n    case {**trust}:\n        pass\n"}, True),
     ],
-    ids=["field", "dead-namesake", "stale"],
+    ids=[
+        "field",
+        "dead-namesake",
+        "stale",
+        "argument",
+        "import",
+        "except",
+        "capture",
+        "rest",
+    ],
 )
 def test_a_namesake_or_a_stale_line_fails(
     tmp_path: Path, files: dict[str, str], wrong: bool
