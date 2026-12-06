@@ -318,15 +318,17 @@ LGPL-3.0 ones, a kernel file) go from 0.836 to 0.855 and answer their ID
 
 A short input (under 30 words) ran no notice reader, only the declared
 ones, and one under 10 words no text match: `Licensed under the GNU Lesser
-General Public License v2.1` gave no answer, `GNU Lesser General Public
-License version 2.0 or later` gave `OSET-PL-2.1` by text (0.86). The GNU
-notice reader read the right grant in most of them.
+General Public License v2.1` and `GNU General Public License, either version
+2.0 or later` gave no answer. The GNU notice reader read the right grant in
+most of them.
 
 Now a short input that is one GNU notice and nothing else
 (`gplheaders.sole_grant`) gets that notice's candidate
-(`MarkerDetector.detect_short`): one licence, every number its version, no
-"+", every other word one of a few notice words ("licensed", "under",
-"released", "terms", "version"...) or its short name (`(LGPL)`). Under 10
+(`MarkerDetector.detect_short`): one licence of a version published under
+that name (no "Lesser" 2.0), every number its version, no "+" and no grant
+that PR #319 doubts ("and later"), every other word one of a few notice words
+("licensed", "under", "released", "terms", "version"...) or its short name
+(`(LGPL)`). Under 10
 words only the notice answers (`noticegrants.short_notice`): the text match
 of one sentence finds it inside other texts (`3D-Slicer-1.0` 0.9 for
 `Licensed under the GNU General Public License v2.0`).
@@ -345,12 +347,17 @@ Measured on the branch of #319 and this one (List 3.29.0, answer at 0.85):
 | sbomminbench declared values (199) | 1, from no answer | 1 |
 | Real header blocks under 40 words (374) | 0 | - |
 | Made-up values (30) | 1, from no answer | 1 |
-| Item 47's GNU cases (15) | 10 (one from `OSET-PL-2.1`) | 10 |
+| Item 47's GNU cases (15) | 8, from no answer | 8 |
 
 The golden moves 4 `value` rows from no answer to their grant
-(`tests/harness_changes_shortnotice.py`). Left: a GNU name in other words
-(`GNU General Public License (Lesser) v2.0 or later` answers `GPL-2.0-only`
-by name), "v3+", and the other leftovers of item 47.
+(`tests/harness_changes_shortnotice.py`). The tests of the name tier showed
+three rules the first version broke: a "Lesser" 2.0 names no licence, "only"
+beside "or later" is no grant, and `Licensed under the GNU Affero General
+Public License v3.0` (no answer, pinned) now answers `AGPL-3.0-only`.
+Left: `GNU Lesser General Public License version 2.0 or later` still gives
+`OSET-PL-2.1` by text (0.86), a GNU name in other words (`GNU General Public
+License (Lesser) v2.0 or later` answers `GPL-2.0-only` by name), "v3+", and
+the other leftovers of item 47.
 
 (`tests/harness_changes_notice.py`); the kernel file's is `GPL-2.0-only`
 without its `Linux-syscall-note`, which only its tag gives (the harness

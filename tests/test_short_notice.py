@@ -50,6 +50,7 @@ from licenseid.types import CandidateMatch
             None,
         ),
         ("GNU General Public License version 3 or greater", None),
+        ("GNU General Public License version 3 and later", None),
         ("Copyright 2020 Foo. GNU General Public License version 3.", None),
         ("GNU General Public License", None),
         # No licence of that name and version: the Lesser GPL starts at 2.1.

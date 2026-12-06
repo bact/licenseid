@@ -134,9 +134,10 @@ use):
 - **A version the name lacks**: `MIT License 2` still answers. Refusing it
   lost 10 right `mixed` golden answers for 0 PyPI gain.
 - **Wrong answers no rule touches**: the short GNU notices (`Licensed under
-  the GNU Lesser General Public License v2.1`, `GNU Lesser General Public
-  License version 2.0 or later`) answer their grant since item 47's notice
-  slice (see the resolved log). Name tier, found while building B1c:
+  the GNU Lesser General Public License v2.1`) answer their grant since item
+  47's notice slice (see the resolved log); `GNU Lesser General Public
+  License version 2.0 or later` (no such licence) still gives `OSET-PL-2.1`
+  by text (0.86). Name tier, found while building B1c:
   `Licensed under the GNU General Public License v2. Requires Python 2.0 or
   later to build` gives Python-2.0, `Functional Source License,
   Version 1.1, Apache 2.0 Future License` gives Apache-2.0 (the name has

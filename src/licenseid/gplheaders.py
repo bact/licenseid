@@ -186,6 +186,8 @@ def sole_grant(text: str) -> HeaderGrant | None:
     if "+" in text or len(grants) != 1:
         return None
     grant = grants.pop()
+    if grant.doubted:  # "version 3 and later": a grant no reader here reads
+        return None
     version = grant.license_id.split("-")[1]
     names = {
         (m[1] or "").strip(" *#/\t\n").lower() for m in _RE_GPL_FAMILY.finditer(text)
