@@ -1,6 +1,6 @@
 ---
 Created: 2026-08-19
-Last-Modified: 2026-12-03
+Last-Modified: 2026-12-06
 SPDX-FileContributor: Arthit Suriyawongkul
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
@@ -233,6 +233,13 @@ cachecontrol 0.15.0 `LICENSE.txt`, an Apache header of 82 words, answers
 `Apache-2.0` at 1 (similarity 0.9238, coverage 0.0571). The List gives
 MPL-2.0 a standard header: measure this with item 71.
 
+Since item 73 (2026-12-06) cairo's dual notice ("the GNU Lesser General
+Public License version 2.1 ... or, at your option, ... the Mozilla Public
+License Version 1.1"; 9 blocks, 13 files) answers `LGPL-2.1-only` alone, as
+its "or later" form already did: half of the answer. An MPL reader should
+see the second grant and refuse it (`tests/test_notice_only_score.py` pins
+it as a `BUG`).
+
 Impact 2, Risk 2, Effort 2.
 
 ## 70. Exception texts in a file — Priority 12
@@ -334,20 +341,6 @@ at "either version". Hence item 71 first. Also measured:
   take up after 0.10.1.
 
 Impact 3, Risk 3, Effort 3.
-
-## 73. A GNU header that `markers` reads right gets another answer — Priority 20
-
-Found 2026-11-27 with item 71's headers. `markers` reads all 12 GNU standard
-headers as their own ID, yet `detect()` answers `LGPL-2.0-only` (0.88) for
-the `LGPL-2.1-only` header and `LGPL-2.1-only` (0.89) for the `LGPL-2.0-only`
-one, and gives no answer for the `GPL-3.0-only` and `AGPL-3.0-only` headers
-(their own ID at 0.84): the text match outranks the marker's reading. Same in
-0.9.4. Find where the marker candidate loses (the floor, the merge, the
-ranking) before a fix; it belongs with item 7. Since item 86 the two LGPL
-headers answer their own ID and the cut `GPL-3.0-only` header no longer
-answers `AGPL-3.0-only`; the two 3.0 headers still get no answer (0.84).
-
-Impact 3, Risk 2, Effort 2.
 
 ## 74. Filters of `detect()`: names under `only_common`, markers — Priority 12
 
