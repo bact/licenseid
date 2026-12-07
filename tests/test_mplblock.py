@@ -15,7 +15,7 @@ import pytest
 from timing import slack
 
 from licenseid.mplblock import notice_alone
-from licenseid.mplheaders import MplNotice, mpl_notice
+from licenseid.mplheaders import mpl_notice
 
 NOTICE = """This Source Code Form is subject to the terms of the Mozilla Public
 License, v. 2.0. If a copy of the MPL was not distributed with this
@@ -30,10 +30,12 @@ WITHOUT WARRANTY OF ANY KIND, either express or implied. See the License
 for the specific language governing rights and limitations under the
 License."""
 CODE = "\n\nimport os\n\nprint(os.sep)\n"
+# The end of a header pasted alone.
+END = "\n"
 
 
 def _hashed(*lines: str) -> str:
-    return "\n".join(f"# {line}".rstrip() for line in lines) + CODE
+    return "\n".join(f"# {line}".rstrip() for line in lines) + END
 
 
 def _shared(text: str) -> bool:
@@ -160,7 +162,7 @@ def test_other_words_in_the_block_share_the_notice(line: str) -> None:
 def _block(opener: str, prefix: str, closer: str, extra: str) -> str:
     lines = NOTICE.split("\n") + ["", extra]
     body = "\n".join(f"{prefix}{line}".rstrip() for line in lines)
-    return f"{opener}\n{body}\n{closer}{CODE}"
+    return f"{opener}\n{body}\n{closer}{END}"
 
 
 @pytest.mark.parametrize(
@@ -186,32 +188,43 @@ def test_a_block_comment_is_read_to_its_end(
 @pytest.mark.parametrize("mark", ["#", "//"])
 def test_a_run_of_line_comments_is_one_block(mark: str) -> None:
     lines = [*NOTICE.split("\n"), "", "Parts are Expat code."]
-    inside = "\n".join(f"{mark} {line}".rstrip() for line in lines) + CODE
+    inside = "\n".join(f"{mark} {line}".rstrip() for line in lines) + END
     assert _shared(inside)
 
 
-def test_a_blank_line_ends_a_run_of_line_comments() -> None:
-    text = _hashed(*NOTICE.split("\n")) + "\n# Parts are Expat code.\n"
-    assert mpl_notice(text) == MplNotice("MPL-2.0", False)
+@pytest.mark.parametrize(
+    "beside",
+    [
+        CODE,  # a source file: any comment of it can name another licence
+        "\n// The parser below follows the Beerware terms.\n",
+        "\n# Parts are Expat code.\n",
+        "\nFoo\n",
+    ],
+    ids=["code", "other-comment", "other-run", "prose"],
+)
+def test_anything_beside_the_block_shares_the_notice(beside: str) -> None:
+    header = _hashed(*NOTICE.split("\n"))
+    assert not _shared(header)
+    assert _shared(header + beside)
+    assert _shared(beside.strip() + "\n\n" + header)
 
 
-def test_a_closed_block_above_is_not_the_notice_block() -> None:
-    text = "/* Parts are Expat code. */\n\n" + _hashed(*NOTICE.split("\n"))
-    assert not _shared(text)
-
-
-def test_a_closed_docstring_above_is_not_the_notice_block() -> None:
-    text = '"""Parts are\nExpat code.\n"""\n' + _hashed(*NOTICE.split("\n"))
-    assert not _shared(text)
-
-
-def test_a_one_line_block_comment_is_closed() -> None:
-    text = '"""Parts are Expat code."""\n' + _hashed(*NOTICE.split("\n"))
-    assert not _shared(text)
+@pytest.mark.parametrize(
+    "above",
+    [
+        "/* Copyright 2020 Foo */\n",
+        '"""Copyright 2020\nFoo\n"""\n',
+        '"""Copyright 2020 Foo"""\n',
+    ],
+    ids=["closed-block", "closed-docstring", "one-line-docstring"],
+)
+def test_a_closed_block_above_is_another_block(above: str) -> None:
+    # Not the notice's block, though its line is one a header carries.
+    assert _shared(above + _hashed(*NOTICE.split("\n")))
 
 
 def test_a_plain_notice_is_read_by_its_paragraph() -> None:
-    assert not _shared(f"Foo\n\n{NOTICE}\n\nParts are Expat code.")
+    assert not _shared(f"\n{NOTICE}\n\n")
     assert _shared(f"{NOTICE}\nParts are Expat code.")
 
 
@@ -254,14 +267,13 @@ def test_each_notice_wording_leaves_nothing(lines: list[str]) -> None:
 @pytest.mark.parametrize(
     ("text", "alone"),
     [
+        (_hashed("Copyright 2020 Foo", *NOTICE.split("\n")), True),
         (_hashed("Parts are Expat code.", *NOTICE.split("\n")), False),
-        ("# Parts are Expat code.\n\n" + _hashed(*NOTICE.split("\n")), True),
+        ("# Copyright 2020 Foo\n\n" + _hashed(*NOTICE.split("\n")), False),
     ],
-    ids=["inside", "apart"],
+    ids=["header", "inside", "apart"],
 )
-def test_a_notice_alone_reads_only_the_block_of_its_span(
-    text: str, alone: bool
-) -> None:
+def test_a_notice_alone_reads_the_block_of_its_span(text: str, alone: bool) -> None:
     start = text.index("This Source")
     end = text.index("2.0/.") + 5
     assert notice_alone(text, start, end) is alone
@@ -274,7 +286,38 @@ def test_a_notice_alone_reads_only_the_block_of_its_span(
 )
 def test_a_long_input_is_read_in_linear_time(tail: str) -> None:
     # Was 4 s and 11 s: a backtracking capital word, an e-mail line.
-    text = _hashed(*NOTICE.split("\n"))[: -len(CODE)] + "\n" + tail + "\n"
+    text = _hashed(*NOTICE.split("\n")) + "\n" + tail + "\n"
     start = time.monotonic()
     mpl_notice(text)
     assert time.monotonic() - start < slack(0.4)
+
+
+FRAMED = f"""***** BEGIN LICENSE BLOCK *****
+{NOTICE}
+
+***** END LICENSE BLOCK *****"""
+
+
+@pytest.mark.parametrize(
+    ("beside", "shared"),
+    [
+        (
+            "This is a bundle of X.509 certificates.\n\n{}\n@(#) $Revision: 1.80 $",
+            False,
+        ),
+        ("{}\nint main(void) {{ return 0; }}", True),
+        ("#include <stdio.h>\n{}", True),
+        ("{}\n# Parts are Beerware.", True),
+        ("{}\n// a comment", True),
+    ],
+    ids=["certifi", "statement", "include", "hash-comment", "slash-comment"],
+)
+def test_a_framed_block_answers_in_a_licence_file_only(
+    beside: str, shared: bool
+) -> None:
+    assert _shared(beside.format(FRAMED)) is shared
+
+
+def test_a_frame_holds_header_lines_only() -> None:
+    inside = FRAMED.replace(NOTICE, NOTICE + "\nParts are Expat code.")
+    assert _shared(f"About the bundle.\n\n{inside}\n")

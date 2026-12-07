@@ -3,12 +3,13 @@
 # SPDX-FileType: SOURCE
 # SPDX-License-Identifier: Apache-2.0
 
-"""Whether the comment block of a Mozilla Public License notice holds the
-notice alone: an allowlist, so a notice answers only where every other line
-of its block is one a notice header is known to carry (a copyright, an
-author, a mode line, an MPL SPDX tag). Any other words there, another
-licence's in any wording, leave the notice half an answer. Pure: the caller
-finds the notice (``mplheaders.mpl_notice``).
+"""Whether an input is a Mozilla Public License notice alone: an allowlist,
+so a notice answers only where the input is its comment block, or a framed
+licence block in a licence file, and every other line there is one a notice
+header is known to carry (a copyright, an author, a mode line, an MPL SPDX
+tag). Any other words, another licence's in any wording, leave the notice
+half an answer. Pure: the caller finds the notice
+(``mplheaders.mpl_notice``).
 
 Every keyword ignores case in ASCII only (``(?a:...)``), as the other
 readers (``tests/test_readers_case.py``).
@@ -167,6 +168,15 @@ def _names(text: str) -> tuple[bool, bool]:
     return True, address
 
 
+# MPL-1.1's frame of a licence block, and the frame of certifi's notice.
+_RE_BEGIN = re.compile(r"\*{3,}[ \t]*(?a:BEGIN[ \t]+LICENSE[ \t]+BLOCK)[ \t]*\*{3,}")
+_RE_END = re.compile(r"\*{3,}[ \t]*(?a:END[ \t]+LICENSE[ \t]+BLOCK)[ \t]*\*{3,}")
+# A line of source code: a statement's end, a brace, or a line that starts
+# with a keyword of a declaration or an import.
+_RE_CODE = re.compile(
+    r".*[;{}][ \t]*$|[ \t]*(?a:#include|#define|import|from|def|class|function"
+    r"|package|using|var|let|const|public|static|int|void)\b"
+)
 # A blank of MPL-1.1's filled on the next line ("The Initial Developer of the
 # Original Code is\nNetscape Communications Corporation.").
 _RE_WRAPPED_IS = re.compile(r"(?<=\b(?a:is))\n", re.IGNORECASE)
@@ -185,14 +195,26 @@ def _open_comment(text: str, start: int) -> tuple[int, str] | None:
     return opened
 
 
-def _block(text: str, start: int, end: int) -> list[str]:
-    """The lines of the comment block round *start* to *end* of *text*: the
-    block comment they are in, else the run of line comments with the mark
-    of the first line, else their paragraph."""
+def _line_start(text: str, at: int) -> int:
+    """The offset of the start of the line of *at* in *text*."""
+    return text.rfind("\n", 0, at) + 1
+
+
+def _line_end(text: str, at: int) -> int:
+    """The offset of the end of the line of *at* in *text*, its break kept."""
+    end = text.find("\n", at)
+    return len(text) if end < 0 else end + 1
+
+
+def _block(text: str, start: int, end: int) -> tuple[int, int]:
+    """The offsets of the comment block round *start* to *end* of *text*,
+    whole lines: the block comment they are in, else the run of line
+    comments with the mark of the first line, else their paragraph."""
     opened = _open_comment(text, start)
     if opened is not None:
         close = text.find(opened[1], end)
-        return text[opened[0] : None if close < 0 else close].split("\n")
+        last = len(text) if close < 0 else close + len(opened[1])
+        return _line_start(text, opened[0]), _line_end(text, last)
     lines = text.split("\n")
     first = text.count("\n", 0, start)
     last = text.count("\n", 0, end)
@@ -207,7 +229,28 @@ def _block(text: str, start: int, end: int) -> list[str]:
         first -= 1
     while last + 1 < len(lines) and inside(lines[last + 1]):
         last += 1
-    return lines[first : last + 1]
+    offset = sum(len(line) + 1 for line in lines[:first])
+    return offset, offset + sum(len(line) + 1 for line in lines[first : last + 1])
+
+
+def _frame(text: str, start: int, end: int) -> tuple[int, int] | None:
+    """The offsets of the lines of a licence block framed round *start* to
+    *end* of *text* ("***** BEGIN LICENSE BLOCK *****" to its END line), or
+    None."""
+    begin = None
+    for begin in _RE_BEGIN.finditer(text, 0, start):
+        pass
+    close = _RE_END.search(text, end)
+    if begin is None or close is None:
+        return None
+    return _line_start(text, begin.start()), _line_end(text, close.end())
+
+
+def _no_code(text: str) -> bool:
+    """Whether no line of *text* is source code or a comment of it."""
+    return not any(
+        _RE_CODE.match(line) or _RE_LINE_MARK.match(line) for line in text.split("\n")
+    )
 
 
 def _kept_lines(lines: list[str]) -> bool:
@@ -236,11 +279,24 @@ def _kept_lines(lines: list[str]) -> bool:
 
 
 def notice_alone(text: str, start: int, end: int) -> bool:
-    """Whether the comment block of the notice at *start* to *end* of *text*
-    holds the notice and lines a notice header is known to carry only."""
+    """Whether *text* is the notice at *start* to *end* of it and lines a
+    notice header is known to carry, and nothing else: its comment block is
+    the whole input, or its frame is in a licence file with no code (the
+    caller reads the words beside a frame). A notice in a source file is no
+    answer: any comment of it can state another licence in words no list
+    knows."""
+    frame = _frame(text, start, end)
+    if frame is not None:
+        top, bottom = frame
+        if not _no_code(text[:top] + text[bottom:]):
+            return False
+    else:
+        top, bottom = _block(text, start, end)
+        if text[:top].strip() or text[bottom:].strip():
+            return False
     words = "\n".join(
         _RE_MARKS.sub("", line)
-        for line in _block(text, start, end)
+        for line in text[top:bottom].split("\n")
         if not line.startswith("#!")  # the interpreter line
     )
     rest = _RE_WRAPPED_IS.sub(" ", _RE_NOTICE.sub("\n", words))

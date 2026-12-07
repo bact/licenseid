@@ -156,6 +156,7 @@ def mpl_notice(text: str) -> MplNotice | None:
         if not no_copyleft and _RE_SECONDARY.search(text):
             return None  # Exhibit B in words the reader does not know
         ids.add("MPL-2.0-no-copyleft-exception" if no_copyleft else "MPL-2.0")
+        found += [no_copyleft] if no_copyleft else []  # its own paragraph
     start = min(m.start() for m in found)
     end = max(m.end() for m in found)
     shared = (

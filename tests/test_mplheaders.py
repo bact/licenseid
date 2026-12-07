@@ -20,7 +20,7 @@ from long_text_db import docs_text_detector, long_text_detector
 from ordering_helpers import ids, im
 
 from licenseid.markerfloor import notice_beside_texts
-from licenseid.mplheaders import MplNotice, mpl_notice
+from licenseid.mplheaders import _RE_OTHER, MplNotice, mpl_notice
 from licenseid.textcandidates import TextCandidates
 
 MPL_2 = """This Source Code Form is subject to the terms of the Mozilla Public
@@ -161,7 +161,7 @@ def _comment(text: str) -> str:
         (TRI, MplNotice("MPL-1.1", True)),
         # The licence text: its Exhibit A is a sample of the notice.
         ("Exhibit A - Source Code Form License Notice\n\n" + MPL_2, None),
-        (MPL_2 + "\n\n# Loops exhibit a cost.", MplNotice("MPL-2.0", False)),
+        (MPL_2 + "\n\n# Loops exhibit a cost.", MplNotice("MPL-2.0", True)),
         ("Licensed under the Mozilla Public License 2.0.", None),
         (MPL_2.replace("2.0", "3.0"), None),
         ("subject to the Mozilla Public License Version 1.2", None),
@@ -341,7 +341,8 @@ def test_a_short_name_with_its_version_shares_the_notice(name: str) -> None:
     ],
 )
 def test_a_word_that_names_no_licence_shares_nothing(text: str) -> None:
-    assert mpl_notice(text) == MplNotice("MPL-2.0", False)
+    # The whole-input list alone: any line beside the notice shares it.
+    assert _RE_OTHER.search(text) is None
 
 
 _EXHIBIT_B = 'This Source Code Form is "Incompatible With Secondary Licenses".'
@@ -381,8 +382,9 @@ def test_a_keyword_ignores_case_in_ascii_only() -> None:
         (f"{MPL_2}\n\n{ZLIB_EDITED}", None),  # was MPL-2.0 0.9185
         (f"{MPL_2}\n\n{FSFAP}", None),  # was MPL-2.0
         (f"{WRAPPED}\n{_comment(ZLIB_EDITED)}{CODE}", None),  # was MPL-2.0
-        (f"{WRAPPED}\n{CODE}", "MPL-2.0"),
-        (f"{_comment(MPL_1)}{CODE}", "MPL-1.1"),
+        (f"{WRAPPED}\n{CODE}", None),  # a source file: any comment may name more
+        (f"{_comment(MPL_1)}{CODE}", None),
+        (_comment(MPL_1), "MPL-1.1"),
     ],
     ids=[
         "certifi",
@@ -398,6 +400,7 @@ def test_a_keyword_ignores_case_in_ascii_only() -> None:
         "zlib-edited-code",
         "code",
         "mpl-1.1-code",
+        "mpl-1.1",
     ],
 )
 def test_a_notice_alone_answers(
@@ -415,12 +418,12 @@ _HIDAPI = (
 )
 
 
-def test_one_sentence_of_a_short_text_leaves_the_notice(given: GivenWarnings) -> None:
-    # Half of HIDAPI's grams; not MPL-1.0, a near copy of the notice. The
-    # database of the long texts (no MPL-2.0 row: MPL-1.1 stands for it).
-    text = _comment(MPL_1) + _HIDAPI + CODE
-    top = long_text_detector().detect(text=text)[0]
-    assert (top["expression"], top["score"] >= 0.85) == ("MPL-1.1", True)
+def test_one_sentence_of_a_short_text_gives_no_answer(given: GivenWarnings) -> None:
+    # Half of HIDAPI's grams: neither HIDAPI nor MPL-1.0, a near copy of the
+    # notice. The database of the long texts (no MPL-2.0 row: MPL-1.1 stands
+    # for it).
+    found = long_text_detector().detect(text=_comment(MPL_1) + _HIDAPI)
+    assert not [r["expression"] for r in found if r["score"] >= 0.85]
     given.take()
 
 

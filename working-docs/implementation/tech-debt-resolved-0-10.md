@@ -437,6 +437,28 @@ contributors without an address ("Joe Hewitt") now count, so a lone MPL-1.1
 header answers `MPL-1.1`. Left: a notice whose lines are wrapped with `-` or
 `;` marks (XML's "- License", Lua's `--`) is not read, as on `main`.
 
+A ninth review found the same in other places: another comment of a source
+file stating another licence in words no list knows ("governed by a license
+in the LICENSE file", "Internal use only", "Beerware", BSD's disclaimer), and
+a short phrase after a label passing as names ("Copyright 2020 Foo; no use
+allowed without written agreement"). A source file has comments, and any of
+them can state a licence. So a notice answers only where the input is the
+notice alone (decided 2026-12-07): its comment block, or its paragraph, is
+the whole input, with lines a header carries; or it sits in a
+"BEGIN/END LICENSE BLOCK" frame in a file with no code, the words beside the
+frame read by the list of names (certifi's `LICENSE`, its reason). A notice in
+a source file gives no answer, as on `main`.
+
+Against `main`, of the 704 windows one moves to `MPL-2.0` (certifi's
+`LICENSE`) and 21 to no answer, all half answers: cairo's 13 headers
+(`LGPL-2.1-only`, of "the LGPL version 2.1 or the MPL version 1.1", #319),
+five Debian `copyright` files, ScriptForge (`LGPL-3.0-or-later`) and
+LibreOffice's `LICENSE.html`. Of the 1,113 files three move to `MPL-2.0`
+(certifi's `LICENSE`, three copies) and 17 to no answer (the same headers
+and files). The 243 source files the notice answered on the branch
+(LibreOffice's XML and GLSL) give none again. Left: an MPL-1.1 header in a
+source file answers `NPL-1.1` or `NPL-1.0` by text, as on `main`.
+
 ## Item 73: a GNU notice without "or later" gives no answer (2026-12-06)
 
 `markers` read the `GPL-3.0-only` and `AGPL-3.0-only` headers right, but
