@@ -1,6 +1,6 @@
 ---
 Created: 2026-11-26
-Last-Modified: 2026-12-06
+Last-Modified: 2026-12-07
 SPDX-FileContributor: Arthit Suriyawongkul
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
@@ -321,6 +321,47 @@ Review: an "only" read where other words may grant more stays at 0.88
 ("version 3 or greater", "or above", "or higher", "and later", "3+") or a
 "dual licensed" input (the MIT text beside a GPL-3.0 notice gave
 `GPL-3.0-only` alone). The 3,019 real blocks and the golden do not move.
+
+Follow-up (2026-12-07): the 9 cairo blocks and Debian's cairo copyright
+sentence ("version 2.1 or the Mozilla Public License (MPL) version 1.1")
+answered `LGPL-2.1-only` alone at 0.855, half of a dual licence. A grant is
+now also doubted where another licence is offered as the choice right after
+the version (`gplheaders._RE_CHOICE`): "or", optionally "at your option",
+"under the terms of" and an article, then a name that starts with a capital
+and ends in "License" within seven words. Before the "or" it skips "as
+published by the Free Software Foundation" and a short name in brackets
+(`(the "LGPL")`). A GPL, LGPL or AGPL name is no other licence (each is a
+grant of its own); the GNU Free Documentation License is one. Nor is "or
+(at your option) Version 3 of this License" (the same licence). "or (at your
+option) any later version" is an "or later" grant, never doubted.
+
+Measured base against branch (List 3.29.0, answer at 0.85). The corpus was
+rebuilt by the method of
+[`licence-headers-evidence.md`](../design/licence-headers-evidence.md) in
+another container (Ubuntu 24.04: its Python installations, `/usr/include`,
+`/usr/lib`, `/usr/share`, `/opt`), so its counts differ from the 3,019:
+
+| Set | Base: right, wrong, none | Branch |
+| --- | --- | --- |
+| The 79 List headers as given | 51, 15, 13 | 51, 15, 13 |
+| The 79 cut | 47, 18, 14 | 47, 18, 14 |
+| Real blocks with an SPDX tag (374) | 123, 2, 249 | 123, 2, 249 |
+
+Of all 2,152 distinct real blocks, the rule fires on 9, the cairo blocks (13
+files): each goes from `LGPL-2.1-only` at 0.855 to no answer (0.836). No
+other answer moved. Of 833 Debian `copyright` files, the rule fires on the 4
+cairo ones; none moved (each answers `MPL-1.1` by its full MPL text). The
+golden did not move.
+
+An adversarial review found no grant of one licence doubted but the capital
+"Version 3" above, now excluded; the rule matches nowhere in the List's
+texts, headers and exceptions. Left: the doubt lowers only the notice's
+candidate, so a short notice the text tier reads as the GPL header still
+answers `-only` ("version 2 as published by the Free Software Foundation, or
+the MIT License": 0.866; with "or the Mozilla Public License version 1.1":
+0.942), as on `main`; and a clause between the version and the choice (the
+kernel's "Version 2, available from the file COPYING ..., or the OpenIB.org
+BSD license") or a choice with no "License" word ("or MPL-1.1") is not read.
 
 ## Item 47, short GNU notices (2026-12-06)
 

@@ -72,10 +72,11 @@ def _words(phrase: str) -> str:
 # Public License". The other name starts with a capital and ends in
 # "License" within seven words. A GPL, LGPL or AGPL name is none: each is
 # read as a grant of its own ("or the GNU General Public License version 3");
-# the GNU Free Documentation License is another. "or (at your option) any later
-# version" is none: its first word is lower case, and an "or later" grant is
-# never doubted.
-_NOT_OTHER = r"(?!(?ai:the|lesser|library|affero|general)\b|(?ai:[al]?gpl))"
+# the GNU Free Documentation License is another. "or (at your option) Version
+# 3 of this License" is none: another version of the same licence. "or (at
+# your option) any later version" is none: its first word is lower case, and
+# an "or later" grant is never doubted.
+_NOT_OTHER = r"(?!(?ai:the|version|lesser|library|affero|general)\b|(?ai:[al]?gpl))"
 _RE_CHOICE = re.compile(
     rf"(?:,?{_GAP}{_words('as published by the Free Software Foundation')})?"
     rf"(?:,?{_GAP}\([^()]{{0,40}}\))?"

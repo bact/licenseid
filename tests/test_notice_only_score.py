@@ -144,7 +144,9 @@ def test_the_unread_grant_regex_does_not_backtrack() -> None:
             [("LGPL-2.1-only", True)],
         ),
         (
-            CAIRO.replace(_MPL, "or a Creative Commons Attribution 4.0 License."),
+            CAIRO.replace(
+                _MPL, "or a Creative Commons Attribution 4.0 International License."
+            ),
             [("LGPL-2.1-only", True)],
         ),
         (
@@ -153,6 +155,14 @@ def test_the_unread_grant_regex_does_not_backtrack() -> None:
         ),
         (
             CAIRO.replace(_MPL, "or the LGPL version 3 license."),
+            [("LGPL-2.1-only", False)],
+        ),
+        (
+            CAIRO.replace(_MPL, "or (at your option) Version 3 of this License."),
+            [("LGPL-2.1-only", False)],
+        ),
+        (
+            CAIRO.replace(_MPL, "or any part of this license."),
             [("LGPL-2.1-only", False)],
         ),
         (
@@ -170,6 +180,8 @@ def test_the_unread_grant_regex_does_not_backtrack() -> None:
         "cc-by",
         "gnu-choice",
         "short-name",
+        "same-licence",
+        "lower-case",
         "after-sentence",
         "or-later",
     ],
