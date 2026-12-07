@@ -4,8 +4,9 @@
 # SPDX-License-Identifier: Apache-2.0
 
 """The Mozilla Public License notice of a text (Exhibit A of each version):
-the licence it grants and whether the input offers another licence beside
-it. Pure: the caller looks the ID up (``markers.MarkerDetector``).
+the licence it grants and whether the input is that notice alone
+(``mplblock.notice_alone``). Pure: the caller looks the ID up
+(``markers.MarkerDetector``).
 
 Every keyword ignores case in ASCII only (``(?a:...)``), as the other
 readers (``tests/test_readers_case.py``).
@@ -61,83 +62,12 @@ _RE_MPL_1 = re.compile(
 # The licence text itself, whose Exhibit A is a sample of the notice.
 # "Exhibit A" as its heading writes it, not "loops exhibit a cost".
 _RE_EXHIBIT_A = re.compile(r"\b(?:Exhibit|EXHIBIT)\s+A\b")
-# Another licence beside the notice: its name, a grant ("licensed under",
-# "under the terms of", which no MPL notice words), or a choice: Mozilla's
-# tri-licence ("Alternatively, the contents of this file may be used under the
-# terms of either the GNU General Public License"), a dual notice ("or, at your
-# option, under the terms of the Mozilla Public License", "dual licensed",
-# "either of"), work taken in under another licence (LibreOffice: "This file
-# incorporates work covered by the following license notice", then the Apache
-# one). A licence name a notice wraps is still a name: "Apache\n * License".
-_RE_OTHER = re.compile(
-    r"\b(?:"
-    + "|".join(
-        (
-            # Capitals only: "www.gnu.org" in a comment names no licence;
-            # a short name with its version too ("GPLv2", "LGPL2.1+", "BSD3").
-            (
-                r"(?-i:(?:[AL]?GPL|EUPL|ASL|APL|BSD)(?:[ ]?v?\d+(?:\.\d+)*\+?)?"
-                r"|GNU|MIT|0BSD|ISC|CDDL|WTFPL|OFL|EPL|CC0|CC[ -]BY)"
-            ),
-            # Apache with its version, not the web server ("Apache2").
-            r"(?a:Apache)[ -]?v?\d",
-            # A licence's own name: a capital word before "License" ("Expat
-            # License", "Eclipse Public License", "Qt licenses"); not
-            # Mozilla's, nor Exhibit B's "Secondary Licenses". From the start
-            # of a word only: inside one ("A-A-A-...") it backtracks.
-            (
-                r"(?-i:(?<![\w-])"
-                r"(?!(?:Mozilla|MPL|Public|Secondary|Software|Source|The|This)\b)"
-                rf"[A-Z][\w-]*{_GAP}(?:(?:Public|Software|Source){_GAP})?"
-                r"[Ll]icen[cs]es?)"
-            ),
-            # A short name in lower case after "the" or "GNU" ("the gpl").
-            rf"(?a:the|gnu){_GAP}(?a:[al]?gpl)",
-            # An SPDX ID of another licence ("Apache-2.0", "CC0-1.0",
-            # "LPPL-1.3c").
-            r"(?-i:(?<![\w.-])(?!MPL-)[A-Za-z][\w.+-]*-\d+\.\d+[a-z]?)",
-            # Short names without a version; X11 not in a path ("/tmp/.X11-unix").
-            (
-                r"(?-i:NCSA|W3C|PSF|OpenSSL|PostgreSQL|CeCILL|CECILL|LPPL|Unicode-DFS"
-                r"|M[Ss]-[A-Z]{2,3}|(?<![./\w-])X11(?![\w-]))"
-            ),
-            r"(?a:proprietary)",
-            # Another licence's terms or disclaimer, unnamed ("is not under
-            # the MPL", "redistribution not allowed", Zlib's "implied
-            # warranty ... held liable"); MPL-1.1's notice words none.
-            rf"(?a:not){_GAP}(?a:under)",
-            r"(?a:redistribut)\w*",
-            rf"(?a:implied){_GAP}(?a:warranty)",
-            _words("held", "liable"),
-            r"(?a:zlib|Boost)",
-            r"(?a:Unlicense|Artistic)",
-            r"(?a:Alternatively)",
-            _words("Creative", "Commons"),
-            _words("public", "domain"),
-            rf"(?a:licen[cs]ed|released){_GAP}(?a:under)",
-            _words("under", "the", "terms", "of"),
-            rf"(?a:dual)(?:-|{_GAP})(?a:licen[cs]ed)",
-            _words("either", "of"),
-            _words("at", "your", "option"),
-            _words("incorporates", "work", "covered", "by"),
-            # Another licence's grant, where its name is not given (MIT's,
-            # ISC's, "the same terms as Perl itself").
-            rf"(?a:permission){_GAP}(?a:is{_GAP}(?:hereby{_GAP})?granted|to{_GAP}use)",
-            _words("same", "terms", "as"),
-            # A notice denied ("is not subject to the terms of the Mozilla
-            # Public License"). A commercial licence on offer is no second
-            # one: the copy at hand is under the MPL (lark's generator).
-            _words("not", "subject", "to"),
-        )
-    )
-    + r")(?!\w)",
-    re.IGNORECASE,
-)
 
 
 class MplNotice(NamedTuple):
     """The licence an MPL notice grants; *shared* when the input offers or
-    holds another licence beside it, so the notice alone is half an answer."""
+    holds anything beside it but lines without licence words, so the notice
+    is no answer of its own."""
 
     license_id: str
     shared: bool
@@ -164,14 +94,6 @@ def mpl_notice(text: str) -> MplNotice | None:
         if not no_copyleft and _RE_SECONDARY.search(text):
             return None  # Exhibit B in words the reader does not know
         ids.add("MPL-2.0-no-copyleft-exception" if no_copyleft else "MPL-2.0")
-        found += [no_copyleft] if no_copyleft else []  # its own paragraph
-    start = min(m.start() for m in found)
-    end = max(m.end() for m in found)
     stated = {m[1] for m in _RE_STATED_VERSION.finditer(text)}
-    shared = (
-        len(ids) > 1
-        or bool(stated - {min(ids)[4:7]})
-        or _RE_OTHER.search(text) is not None
-        or not notice_alone(text, start, end)
-    )
+    shared = len(ids) > 1 or bool(stated - {min(ids)[4:7]}) or not notice_alone(text)
     return MplNotice(min(ids), shared)

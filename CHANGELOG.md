@@ -20,8 +20,8 @@ and this project adheres to
   later" (the List's `GPL-3.0-only` header) answers its ID at 0.855 or more, where
   it gave no answer ([#319])
 - **Behaviour change:** an input that is a Mozilla Public License notice alone
-  (a pasted header, certifi's `LICENSE`) answers its licence; a notice in a
-  source file or beside other words gives no answer ([#320])
+  answers its licence (Exhibit B: `MPL-2.0-no-copyleft-exception`); an MPL
+  notice beside another licence's notice or text gives no answer ([#320])
 - **Behaviour change:** a short value that is one GNU notice and nothing else
   answers its grant (`Licensed under the GNU Lesser General Public License
   v2.1`: `LGPL-2.1-only`), where it gave none ([#322])

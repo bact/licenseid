@@ -294,7 +294,8 @@ no answer: the notice is 25 of its 133 words (`MPL-2.0` 0.64 by text). A
 reader of the notices of MPL-1.0, MPL-1.1 and MPL-2.0
 (`mplheaders.mpl_notice`; Exhibit B makes it
 `MPL-2.0-no-copyleft-exception`) gives a marker at 0.92, as a GNU "or later"
-grant; certifi answers `MPL-2.0` (0.9185). A licence text, whose Exhibit A is
+grant; certifi answered `MPL-2.0` (0.9185) until the cut at the end of this
+item. A licence text, whose Exhibit A is
 a sample of the notice, is left to the text match.
 
 A notice with another licence beside it is half an answer, so neither it nor
@@ -489,6 +490,24 @@ line or MPL SPDX tag must name the notice's version, and the notice's address
 must be Mozilla's or the MPL's. The corpus does not move. Left, as on `main`:
 a copyright line above the whole MPL-1.1 notice answers `MPL-1.0` by text;
 "(NSPR)" after "The Original Code is" gives no answer.
+
+A twelfth review found more of the same in both paths: short names and use
+limits in title case passed as names ("Jane Doe; SSPL", "For Evaluation
+Only"), and beside a frame ("Not for commercial use"). Each fix added words
+to a list that is never complete, and some cost real answers (a CRLF
+interpreter line, a long CJK name). So the reader was cut to its core
+(decided 2026-12-07): a notice answers only where every other line is blank,
+comment marks, or a line without licence words (an editor's mode line,
+"All rights reserved", an MPL SPDX tag of its version, MPL-1.1's frame and
+version line). A copyright line, a name or prose beside it leaves the text
+tier to answer, as on `main` (a pasted header with a copyright line answers
+`MPL-2.0` by text). The list of other licences' words, the name rules and
+the frame path are gone: `mplblock` went from 413 lines to 105. What stays:
+Exhibit B answers `MPL-2.0-no-copyleft-exception`, and an MPL notice beside
+another licence's notice or text gives no answer. certifi's `LICENSE` gives
+no answer, as on `main` (Pitloom is told: note of 2026-12-07). Against
+`main` the corpus moves only to no answer, all half answers (21 windows,
+17 files). The reader costs about 1 ms of a `detect()` call of 200 ms.
 
 ## Item 73: a GNU notice without "or later" gives no answer (2026-12-06)
 

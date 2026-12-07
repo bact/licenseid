@@ -20,7 +20,7 @@ from long_text_db import docs_text_detector, long_text_detector
 from ordering_helpers import ids, im
 
 from licenseid.markerfloor import notice_beside_texts
-from licenseid.mplheaders import _RE_OTHER, MplNotice, mpl_notice
+from licenseid.mplheaders import MplNotice, mpl_notice
 from licenseid.textcandidates import TextCandidates
 
 MPL_2 = """This Source Code Form is subject to the terms of the Mozilla Public
@@ -196,158 +196,6 @@ def test_another_licence_beside_shares_the_notice(text: str) -> None:
     assert notice is not None and notice.shared
 
 
-@pytest.mark.parametrize(
-    "words",
-    [
-        "Parts come from GNU Emacs.",
-        "The rest is licensed under its own terms.",
-        "Other files are released under other terms.",
-        "Use it under the terms of the Foo Licence.",
-        "This file is dual-licensed.",
-        "Choose either of the two.",
-        "Parts are GPLv2+.",
-        "Parts are under the MIT terms.",
-        "Parts follow the Boost Software License.",
-        "Parts follow the Expat License.",
-        "Parts follow the Sleepycat Public License.",
-        "Parts are Apache-2.0.",
-        "Parts are OSL-3.0.",
-        "Parts are zlib.",
-        "Parts follow the Unlicense.",
-        "Alternatively, use it under other terms.",
-        "Parts follow the Artistic License.",
-        "Parts follow the Eclipse Public License.",
-        "Parts follow Creative Commons terms.",
-        "Parts are in the public domain.",
-        "Use it at your option.",
-        "It incorporates work covered by other terms.",
-        "Holders of commercial Qt licenses may use it.",
-        "It is also distributed under the gpl.",
-        "Or use it under the gnu lgpl.",
-        "Parts are Perl Artistic.",
-        "This file is not subject to them.",
-        "Permission is hereby granted, free of charge, to any person.",
-        "Permission to use this file is granted.",
-        "Use it under the same terms as Perl itself.",
-        "Parts are NCSA.",
-        "Parts are W3C.",
-        "Parts are PSF.",
-        "Parts come from OpenSSL.",
-        "Parts come from PostgreSQL.",
-        "Parts are CeCILL-C.",
-        "Parts follow LPPL-1.3c.",
-        "Tables come from Unicode-DFS-2016.",
-        "Parts are Ms-PL.",
-        "Parts are X11 code.",
-        "Parts are proprietary.",
-        "helper.c is not under the MPL.",
-        "Redistribution is not allowed.",
-        "There is no implied warranty.",
-        "No author is held liable.",
-    ],
-    ids=[
-        "gnu",
-        "licensed-under",
-        "released-under",
-        "terms",
-        "dual",
-        "either-of",
-        "gplv2",
-        "mit",
-        "boost",
-        "expat",
-        "public-name",
-        "apache-id",
-        "osl-id",
-        "zlib",
-        "unlicense",
-        "alternatively",
-        "artistic",
-        "eclipse",
-        "cc",
-        "public-domain",
-        "at-your-option",
-        "incorporates",
-        "qt-licenses",
-        "the-gpl",
-        "gnu-lgpl",
-        "artistic",
-        "not-subject",
-        "permission-granted",
-        "permission-to-use",
-        "same-terms",
-        "ncsa",
-        "w3c",
-        "psf",
-        "openssl",
-        "postgresql",
-        "cecill",
-        "lppl",
-        "unicode",
-        "ms-pl",
-        "x11",
-        "proprietary",
-        "not-under",
-        "redistribution",
-        "implied-warranty",
-        "held-liable",
-    ],
-)
-def test_each_signal_alone_shares_the_notice(words: str) -> None:
-    assert _RE_OTHER.search(words) is not None
-    assert mpl_notice(f"{MPL_2}\n\n{words}") == MplNotice("MPL-2.0", True)
-
-
-@pytest.mark.parametrize(
-    "name",
-    [
-        "GPL2",
-        "LGPL2.1",
-        "ASLv2",
-        "APL_2",
-        "BSD3",
-        "EUPL1.2",
-        "0BSD",
-        "OFL",
-        "EPL",
-        "CC0",
-        "CC-BY",
-        "Apache2",
-    ],
-)
-def test_a_short_name_with_its_version_shares_the_notice(name: str) -> None:
-    words = f"Parts are {name.replace('_', ' ')}."
-    assert mpl_notice(f"{MPL_2}\n\n{words}") == MplNotice("MPL-2.0", True)
-
-
-@pytest.mark.parametrize(
-    "text",
-    [
-        MPL_2 + "\n\n# see https://www.gnu.org/software/gettext/manual/",
-        CERTIFI,  # "Apache+mod_ssl webserver", "LICENSE BLOCK"
-        MPL_2 + "\n\n# The Mozilla Public License covers this file.",
-        MPL_2 + "\n\n# gpl is lower case here, mit too.",
-        MPL_2 + "\n\n# MPL-2.0 is its ID.",
-        MPL_2 + "\n\n# A socket in /tmp/.X11-unix.",
-        MPL_2 + "\n\n# See the MPL license for details.",
-        MPL_2 + "\n\n# A commercial license is for sale.",
-    ],
-    ids=[
-        "gnu-url",
-        "certifi",
-        "mozilla-name",
-        "lower-case",
-        "own-id",
-        "x11-path",
-        "mpl-license",
-        "commercial",
-    ],
-)
-def test_a_word_that_names_no_licence_shares_nothing(text: str) -> None:
-    # The whole-input list alone: any line beside the notice shares it.
-    assert _RE_OTHER.search(text) is None
-
-
 _EXHIBIT_B = 'This Source Code Form is "Incompatible With Secondary Licenses".'
 
 
@@ -374,7 +222,7 @@ def test_a_keyword_ignores_case_in_ascii_only() -> None:
 @pytest.mark.parametrize(
     ("text", "answer"),
     [
-        (CERTIFI, "MPL-2.0"),
+        (CERTIFI, None),  # 0.6387 by its text: prose beside the notice
         (WRAPPED, "MPL-2.0"),
         (LIBREOFFICE, None),
         (SCRIPTFORGE, None),  # was LGPL-3.0-or-later, half of the choice
@@ -445,12 +293,6 @@ def test_a_disclaimer_beside_a_notice_gives_no_answer() -> None:
     # Half of 0BSD, which answered 0.89 when the text held answered.
     text = _comment(MPL_1) + _ISC_DISCLAIMER + CODE
     assert long_text_detector().detect(text=text) == []
-
-
-def test_certifi_answers_by_the_notice() -> None:
-    # 0.6387 by its text alone: the notice is 25 of its 133 words.
-    top = docs_text_detector().detect(text=CERTIFI)[0]
-    assert (top["expression"], top["score"]) == ("MPL-2.0", 0.9185)
 
 
 _RANKED = ["MPL-2.0", "MPL-2.0-no-copyleft-exception", "NPL-1.1", "Zlib"]
