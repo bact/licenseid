@@ -120,6 +120,11 @@ def test_a_line_a_header_carries_leaves_the_notice_alone(line: str) -> None:
         "Copyright 2020 Bob, l\u0456censed as Exp\u0430t",
         "Written by Bob, who also gives it to you as Expat",
         "Copyright 2020 Foo Inc, Sun-PDL",
+        # Names only: a line under a label other than "Contributor(s):", a
+        # web address, a word that names no one.
+        "Copyright 2020 Foo\n# Read Me First",
+        "Copyright 2020 Bob https://example.org/x",
+        "Copyright 2020 Bob, ask the team",
     ],
     ids=[
         "ruby",
@@ -153,6 +158,9 @@ def test_a_line_a_header_carries_leaves_the_notice_alone(line: str) -> None:
         "mixed-script-alone",
         "seven-words",
         "capital-code",
+        "continued",
+        "web-address",
+        "lower-case-name",
     ],
 )
 def test_other_words_in_the_block_share_the_notice(line: str) -> None:
@@ -279,6 +287,13 @@ def test_a_notice_alone_reads_the_block_of_its_span(text: str, alone: bool) -> N
     assert notice_alone(text, start, end) is alone
 
 
+@pytest.mark.parametrize("name", ["Expat", "WTFPL"])
+def test_a_licence_word_is_no_name(name: str) -> None:
+    # The whole-input reader (``_RE_OTHER``) does not know these names.
+    text = _hashed(*NOTICE.split("\n"), f"Copyright 2020 Bob, {name}")
+    assert not notice_alone(text, text.index("This"), text.index("2.0/.") + 5)
+
+
 @pytest.mark.parametrize(
     "tail",
     ["A-" * 20_000, "# " + "a" * 80_000],
@@ -309,8 +324,26 @@ FRAMED = f"""***** BEGIN LICENSE BLOCK *****
         ("#include <stdio.h>\n{}", True),
         ("{}\n# Parts are Beerware.", True),
         ("{}\n// a comment", True),
+        ("Docs are copyleft-next.\n\n{}", True),
+        ("Also under the gplv3.\n\n{}", True),
+        ("name: foo\n{}", True),
+        ("all:\n\tmake\n{}", True),
+        ("<p>About</p>\n{}", True),
+        ("About\n\tit\n{}", True),
     ],
-    ids=["certifi", "statement", "include", "hash-comment", "slash-comment"],
+    ids=[
+        "certifi",
+        "statement",
+        "include",
+        "hash-comment",
+        "slash-comment",
+        "prose-licence",
+        "prose-id",
+        "yaml",
+        "makefile",
+        "html",
+        "tab",
+    ],
 )
 def test_a_framed_block_answers_in_a_licence_file_only(
     beside: str, shared: bool

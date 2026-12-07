@@ -233,6 +233,7 @@ def test_another_licence_beside_shares_the_notice(text: str) -> None:
         "Parts are W3C.",
         "Parts are PSF.",
         "Parts come from OpenSSL.",
+        "Parts come from PostgreSQL.",
         "Parts are CeCILL-C.",
         "Parts follow LPPL-1.3c.",
         "Tables come from Unicode-DFS-2016.",
@@ -279,6 +280,7 @@ def test_another_licence_beside_shares_the_notice(text: str) -> None:
         "w3c",
         "psf",
         "openssl",
+        "postgresql",
         "cecill",
         "lppl",
         "unicode",
@@ -292,6 +294,7 @@ def test_another_licence_beside_shares_the_notice(text: str) -> None:
     ],
 )
 def test_each_signal_alone_shares_the_notice(words: str) -> None:
+    assert _RE_OTHER.search(words) is not None
     assert mpl_notice(f"{MPL_2}\n\n{words}") == MplNotice("MPL-2.0", True)
 
 

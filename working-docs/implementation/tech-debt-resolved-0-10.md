@@ -459,6 +459,19 @@ and files). The 243 source files the notice answered on the branch
 (LibreOffice's XML and GLSL) give none again. Left: an MPL-1.1 header in a
 source file answers `NPL-1.1` or `NPL-1.0` by text, as on `main`.
 
+A tenth review found holes in both paths. In the block, any line after a
+label counted as a name ("Copyright 2020 Foo" and then "Also Expat"), as did
+a web address and a lower-case word ("Bob, or wtfpl"). Now only a
+contributors label ("Contributor(s):", "Authors:") carries on to the next
+lines, an address is an e-mail one, and a person's name starts with a capital
+or is a particle ("van", "de"). Beside a frame, prose naming a licence in
+lower case ("gplv3", "copyleft-next") or a file of another kind (YAML, a
+Makefile, HTML) passed. Now the words beside a frame must hold no code, no
+markup, no `key:` line or tab, and no licence vocabulary in any case. The
+corpus does not move (704 windows, 1,113 files). Left, as on `main`: an
+MPL-1.1 frame in a file with no code answers `MPL-1.0`, and a two-paragraph
+MPL-1.1 notice ties.
+
 ## Item 73: a GNU notice without "or later" gives no answer (2026-12-06)
 
 `markers` read the `GPL-3.0-only` and `AGPL-3.0-only` headers right, but

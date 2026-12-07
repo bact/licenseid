@@ -88,7 +88,9 @@ _RE_NOTICE = re.compile(rf"(?a:{'|'.join(_NOTICES)})", re.IGNORECASE)
 _RE_LICENCE_WORD = re.compile(
     r"(?a:licen[cs]|lizen|permi[st]|warrant|distribut|terms|subject|govern"
     r"|domain|gpl|bsd|\bmit\b|apache|under|dual|propriet|confiden|unauthori"
-    r"|openssl|unicode|cecill|lppl|ncsa|\bpsf\b|copying)",
+    r"|openssl|unicode|cecill|lppl|ncsa|\bpsf\b|copying|\b(?:isc|wtfpl|eupl|upl"
+    r"|expat|zlib|x11|cc0|cc-\w+|cddl|epl|ofl|w3c|beerware|unlicense"
+    r"|artistic|sleepycat|boost)\b)",
     re.IGNORECASE,
 )
 # A word joined to a short code in capitals: an ID ("MS-PL", "CeCILL-B",
@@ -115,15 +117,16 @@ _RE_LABEL = re.compile(
     r"|SPDX-File(?:CopyrightText|Contributor):"
     r"|This\s+file\s+is\s+(?:a\s+)?part\s+of|The\s+Original\s+Code\s+is"
     r"|The\s+Initial\s+Developer\s+of\s+the\s+Original\s+Code\s+is"
-    r"|Portions\s+created\s+by)",
+    r"|Portions\s+created\s+by(?:\s+the\s+Initial\s+Developer\s+are\s+Copyright"
+    r"(?:\s*\(C\))?)?)",
     re.IGNORECASE,
 )
-# One item of a list of names: a year or a span, an e-mail address or a web
-# address, a "(c)", "(Original Author)" (its ")" may go with the marks), a
-# word of letters, a separator.
+# One item of a list of names: a year or a span, an e-mail address, a "(c)",
+# "(Original Author)" (its ")" may go with the marks), a word of letters, a
+# separator.
 _RE_NAME_ITEM = re.compile(
     r"\s*(?:(?P<year>\d{4}(?:\s*[-\u2013]\s*\d{2,4})?)"
-    r"|(?P<address>[<(]?(?:[\w.+-]+@[\w-]+(?:\.[\w-]+)+|https?://[^\s<>()]+)[>)]?)"
+    r"|(?P<address>[<(]?[\w.+-]+@[\w-]+(?:\.[\w-]+)+[>)]?)"
     r"|\((?ai:c|(?:Original\s+)?Authors?)\)?|\u00a9"
     r"|(?P<word>[^\W\d_](?:[^\W\d_]|['.&])*(?:-[^\W\d_](?:[^\W\d_]|['.&])*)*)"
     r"|(?P<separator>[,;&]))"
@@ -135,6 +138,24 @@ _RE_MPL_LINE = re.compile(
     r"(?a:(?:BEGIN|END)\s+LICENSE\s+BLOCK|Version:\s*MPL\s*1\.[01]"
     r"|SPDX-License-Identifier:\s*MPL-(?:2\.0(?:-no-copyleft-exception)?|1\.[01]))",
     re.IGNORECASE,
+)
+# A label after which the next lines list names alone (MPL-1.1's
+# "Contributor(s):" and the names below it).
+_RE_LIST_LABEL = re.compile(
+    r"(?a:(?:Original\s+|Main\s+)?(?:Authors?|Contributors?(?:\s*\(s\))?"
+    r"|Maintainers?)\s*:)",
+    re.IGNORECASE,
+)
+# A label naming a work, not people.
+_RE_WORK_LABEL = re.compile(
+    r"(?a:This\s+file\s+is\s+(?:a\s+)?part\s+of|The\s+Original\s+Code\s+is)",
+    re.IGNORECASE,
+)
+# A word of a name: a capital first ("Jane", "O'Brien", "Jean-Pierre"), or a
+# particle of one ("van", "de", "von"); "or", "also", "not" are no names.
+_RE_NAME_WORD = re.compile(
+    r"[^\W\d_a-z](?:\w|['.&-])*|(?a:van|von|der|den|de|del|della|da|di|du|la|le"
+    r"|dos|das|bin|ibn|al|y|zu|ter|ten)"
 )
 # The words of one name ("Software in the Public Interest, Inc.").
 _MAX_NAME_WORDS: Final = 6
@@ -149,8 +170,10 @@ def _one_script(word: str) -> bool:
     return all(unicodedata.name(c, "").startswith("LATIN") for c in letters)
 
 
-def _names(text: str) -> tuple[bool, bool]:
-    """Whether *text* is a list of names, and whether it has an address."""
+def _names(text: str, people: bool = True) -> tuple[bool, bool]:
+    """Whether *text* is a list of names, and whether it has an address.
+    Names of *people* start with a capital; the name of a project or of the
+    original code need not ("the LibreOffice project", "mozilla.org code")."""
     at = words = 0
     address = False
     while at < len(text):
@@ -162,7 +185,11 @@ def _names(text: str) -> tuple[bool, bool]:
             words = 0
         elif item["word"]:
             words += 1
-            if words > _MAX_NAME_WORDS or not _one_script(item["word"]):
+            if (
+                words > _MAX_NAME_WORDS
+                or not _one_script(item["word"])
+                or (people and not _RE_NAME_WORD.fullmatch(item["word"]))
+            ):
                 return False, address
         address = address or bool(item["address"])
     return True, address
@@ -176,6 +203,18 @@ _RE_END = re.compile(r"\*{3,}[ \t]*(?a:END[ \t]+LICENSE[ \t]+BLOCK)[ \t]*\*{3,}"
 _RE_CODE = re.compile(
     r".*[;{}][ \t]*$|[ \t]*(?a:#include|#define|import|from|def|class|function"
     r"|package|using|var|let|const|public|static|int|void)\b"
+    # Markup, a key and its value (YAML, a Makefile target), a tabbed line.
+    r"|.*<[A-Za-z/!]|[ \t]*[\w.-]+:(?:[ \t]|$)|\t"
+)
+# Words beside a frame that speak of a licence, in any case: a grant, a
+# disclaimer, or the head of an ID or a short name.
+_RE_BESIDE = re.compile(
+    r"(?a:licen[cs]|lizen|copyright|permi[st]|grant|warrant|condition|terms"
+    r"|distribut|freely|domain|propriet|\bfree\b|any\s+purpose|\bunder\b|copyleft"
+    r"|\b(?:[al]?gpl\w*|mit|isc|bsd\w*|wtfpl|eupl|upl|expat|zlib|x11|cc0|cc-\w+"
+    r"|cddl|epl|ofl|psf|ncsa|w3c|mpl|beerware|unlicense|artistic|sleepycat"
+    r"|boost|openssl|cecill\w*|lppl)\b)",
+    re.IGNORECASE,
 )
 # A blank of MPL-1.1's filled on the next line ("The Initial Developer of the
 # Original Code is\nNetscape Communications Corporation.").
@@ -271,10 +310,16 @@ def _kept_lines(lines: list[str]) -> bool:
         if _RE_FIXED.fullmatch(words):
             continue
         label = _RE_LABEL.match(words)
-        names, address = _names(words[label.end() :] if label else words)
+        names, address = _names(
+            words[label.end() :] if label else words,
+            people=not (label and _RE_WORK_LABEL.match(words)),
+        )
         if not names or not (label or address or listing):
             return False
-        listing = True
+        # Only a contributors label goes on to the next lines; any other
+        # line ends the list but where it lists names itself.
+        if label:
+            listing = bool(_RE_LIST_LABEL.match(words))
     return True
 
 
@@ -288,7 +333,8 @@ def notice_alone(text: str, start: int, end: int) -> bool:
     frame = _frame(text, start, end)
     if frame is not None:
         top, bottom = frame
-        if not _no_code(text[:top] + text[bottom:]):
+        beside = text[:top] + text[bottom:]
+        if not _no_code(beside) or _RE_BESIDE.search(beside):
             return False
     else:
         top, bottom = _block(text, start, end)

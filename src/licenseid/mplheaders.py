@@ -98,7 +98,7 @@ _RE_OTHER = re.compile(
             r"(?-i:(?<![\w.-])(?!MPL-)[A-Za-z][\w.+-]*-\d+\.\d+[a-z]?)",
             # Short names without a version; X11 not in a path ("/tmp/.X11-unix").
             (
-                r"(?-i:NCSA|W3C|PSF|OpenSSL|CeCILL|CECILL|LPPL|Unicode-DFS"
+                r"(?-i:NCSA|W3C|PSF|OpenSSL|PostgreSQL|CeCILL|CECILL|LPPL|Unicode-DFS"
                 r"|M[Ss]-[A-Z]{2,3}|(?<![./\w-])X11(?![\w-]))"
             ),
             r"(?a:proprietary)",
