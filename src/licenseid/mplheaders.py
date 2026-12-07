@@ -83,16 +83,32 @@ _RE_OTHER = re.compile(
             r"(?a:Apache)[ -]?v?\d",
             # A licence's own name: a capital word before "License" ("Expat
             # License", "Eclipse Public License", "Qt licenses"); not
-            # Mozilla's, nor Exhibit B's "Secondary Licenses".
+            # Mozilla's, nor Exhibit B's "Secondary Licenses". From the start
+            # of a word only: inside one ("A-A-A-...") it backtracks.
             (
-                r"(?-i:(?!(?:Mozilla|MPL|Public|Secondary|Software|Source|The|This)\b)"
+                r"(?-i:(?<![\w-])"
+                r"(?!(?:Mozilla|MPL|Public|Secondary|Software|Source|The|This)\b)"
                 rf"[A-Z][\w-]*{_GAP}(?:(?:Public|Software|Source){_GAP})?"
                 r"[Ll]icen[cs]es?)"
             ),
             # A short name in lower case after "the" or "GNU" ("the gpl").
             rf"(?a:the|gnu){_GAP}(?a:[al]?gpl)",
-            # An SPDX ID of another licence ("Apache-2.0", "CC0-1.0").
-            r"(?-i:(?<![\w.-])(?!MPL-)[A-Za-z][\w.+-]*-\d+\.\d+)",
+            # An SPDX ID of another licence ("Apache-2.0", "CC0-1.0",
+            # "LPPL-1.3c").
+            r"(?-i:(?<![\w.-])(?!MPL-)[A-Za-z][\w.+-]*-\d+\.\d+[a-z]?)",
+            # Short names without a version; X11 not in a path ("/tmp/.X11-unix").
+            (
+                r"(?-i:NCSA|W3C|PSF|OpenSSL|CeCILL|CECILL|LPPL|Unicode-DFS"
+                r"|M[Ss]-[A-Z]{2,3}|(?<![./\w-])X11(?![\w-]))"
+            ),
+            r"(?a:proprietary)",
+            # Another licence's terms or disclaimer, unnamed ("is not under
+            # the MPL", "redistribution not allowed", Zlib's "implied
+            # warranty ... held liable"); MPL-1.1's notice words none.
+            rf"(?a:not){_GAP}(?a:under)",
+            r"(?a:redistribut)\w*",
+            rf"(?a:implied){_GAP}(?a:warranty)",
+            _words("held", "liable"),
             r"(?a:zlib|Boost)",
             r"(?a:Unlicense|Artistic)",
             r"(?a:Alternatively)",

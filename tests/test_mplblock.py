@@ -5,11 +5,14 @@
 
 """The comment block of an MPL notice (``licenseid.mplblock``): the notice
 answers only where every other line of its block is one a notice header is
-known to carry. The rows of "other words" name no licence the whole-input
+known to carry. Most rows of "other words" name no licence the whole-input
 reader (``mplheaders._RE_OTHER``) knows, so only the block rule shares them."""
 # pylint: disable=missing-function-docstring
 
+import time
+
 import pytest
+from timing import slack
 
 from licenseid.mplblock import notice_alone
 from licenseid.mplheaders import MplNotice, mpl_notice
@@ -96,6 +99,25 @@ def test_a_line_a_header_carries_leaves_the_notice_alone(line: str) -> None:
         "Copyright 2020 Foo. Licensed to you as BSD.",
         "Authors: the Foo team, see LICENSE",
         "This module parses the configuration.",
+        "Copyright (c) 2020 Foo Corp. (portions MS-PL)",
+        "Contributor: Microsoft Corp. (MS-PL code)",
+        "Copyright (c) 2019 Foo, CeCILL-B",
+        "Copyright (c) 1991-2016 Unicode, Inc. Unicode-DFS-2016",
+        "Written by Bob, who also gives it to you under X11",
+        "Authors: Bob (code under X11), Alice",
+        "This file is part of Foo (dual X11 or this)",
+        "X11 code by Bob <bob@x.org>",
+        "SPDX-FileContributor: Bob, X11 too",
+        "Copyright 2020 Bob, dual-l\u0456censed with Ap\u0430che",
+        "Copyright (c) 2020 Foo. See COPYING for details.",
+        "Mode: C; tab-width: 4; MIT: yes",
+        "Joe Hewitt",
+        "Copyright 2020 " + "a" * 200,
+        # Each caught by one rule alone: a mixed script, a seventh word, a
+        # code in capitals.
+        "Copyright 2020 Bob, l\u0456censed as Exp\u0430t",
+        "Written by Bob, who also gives it to you as Expat",
+        "Copyright 2020 Foo Inc, Sun-PDL",
     ],
     ids=[
         "ruby",
@@ -112,6 +134,23 @@ def test_a_line_a_header_carries_leaves_the_notice_alone(line: str) -> None:
         "copyright-grant",
         "author-licence",
         "prose",
+        "copyright-ms-pl",
+        "contributor-ms-pl",
+        "copyright-cecill",
+        "copyright-unicode",
+        "written-by-prose",
+        "authors-brackets",
+        "part-of-brackets",
+        "name-email-x11",
+        "spdx-contributor-x11",
+        "mixed-script",
+        "see-copying",
+        "mode-line-mit",
+        "bare-name",
+        "long-line",
+        "mixed-script-alone",
+        "seven-words",
+        "capital-code",
     ],
 )
 def test_other_words_in_the_block_share_the_notice(line: str) -> None:
@@ -194,7 +233,8 @@ def test_the_interpreter_line_is_kept() -> None:
             "Portions created by the Initial Developer are Copyright (C) 1998",
             "the Initial Developer. All Rights Reserved.",
             "Contributor(s):",
-            "  Foo Bar <foo@example.org>",
+            "  Foo Bar <foo@example.org> (Original Author)",
+            "  Joe Hewitt",
             "***** END LICENSE BLOCK *****",
         ],
         MPL_1.split("\n")[:4],
@@ -225,3 +265,16 @@ def test_a_notice_alone_reads_only_the_block_of_its_span(
     start = text.index("This Source")
     end = text.index("2.0/.") + 5
     assert notice_alone(text, start, end) is alone
+
+
+@pytest.mark.parametrize(
+    "tail",
+    ["A-" * 20_000, "# " + "a" * 80_000],
+    ids=["one-long-word", "one-long-comment"],
+)
+def test_a_long_input_is_read_in_linear_time(tail: str) -> None:
+    # Was 4 s and 11 s: a backtracking capital word, an e-mail line.
+    text = _hashed(*NOTICE.split("\n"))[: -len(CODE)] + "\n" + tail + "\n"
+    start = time.monotonic()
+    mpl_notice(text)
+    assert time.monotonic() - start < slack(0.4)

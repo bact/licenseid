@@ -15,6 +15,7 @@ readers (``tests/test_readers_case.py``).
 """
 
 import re
+import unicodedata
 from typing import Final
 
 # A line comment: its mark starts the line. "*" is a line of a block comment.
@@ -82,38 +83,50 @@ _NOTICES: Final = (
 )
 _RE_NOTICE = re.compile(rf"(?a:{'|'.join(_NOTICES)})", re.IGNORECASE)
 
-# Words no line kept below may hold: another licence, a grant or a denial.
+# Words no line kept below may hold: another licence, a grant, a denial.
 _RE_LICENCE_WORD = re.compile(
     r"(?a:licen[cs]|lizen|permi[st]|warrant|distribut|terms|subject|govern"
-    r"|domain|gpl|bsd|\bmit\b|apache)",
+    r"|domain|gpl|bsd|\bmit\b|apache|under|dual|propriet|confiden|unauthori"
+    r"|openssl|unicode|cecill|lppl|ncsa|\bpsf\b|copying)",
     re.IGNORECASE,
 )
-# The lines a notice header is known to carry beside the notice. Each is
-# matched whole, after its comment marks are taken off.
-_KEPT_LINES: Final = (
-    r"(?:Portions\s+)?(?:Copyright\b|\(c\)|\u00a9).*",
-    r"All\s+rights\s+reserved\.?",
-    (
-        r"(?:Original\s+|Main\s+)?(?:Authors?|Contributors?(?:\s*\(s\))?"
-        r"|Maintainers?)\s*:.*"
-    ),
-    r"(?:Written|Created)\s+by\b.*",
-    # A name and an e-mail address: a list of authors or contributors.
-    r"[^<>()@]*[<(]?[\w.+-]+@[\w-]+(?:\.[\w-]+)+[>)]?",
-    r"This\s+file\s+is\s+(?:a\s+)?part\s+of\s+[^.;:]{1,80}\.?",
-    # An editor's mode line, its "-*-" taken off with the marks ("Mode: C++;
-    # tab-width: 4"), and Vim's.
-    r"(?:Mode|tab-width|indent-tabs-mode|c-basic-offset)\s*:.*",
-    r"(?:vim?|ex|kate):.*",
-    r".*coding[:=]\s*[\w.-]+.*",
-    r"SPDX-File(?:CopyrightText|Contributor):.*",
-    # MPL-1.1's header: its blanks.
-    r"The\s+Original\s+Code\s+is\b.*",
-    r"The\s+Initial\s+Developer\s+of\s+the\s+Original\s+Code\s+is\b.*",
-    r"Portions\s+created\s+by\b.*",
-    r"the\s+Initial\s+Developer\.\s+All\s+Rights\s+Reserved\.?",
+# A word joined to a short code in capitals: an ID ("MS-PL", "CeCILL-B",
+# "Unicode-DFS-2016"), not a name ("Jean-Pierre").
+_RE_ID_WORD = re.compile(r"(?<![\w-])\w+-[A-Z]+(?![a-z])")
+# A header line has a few words: longer, it is no header line, and no
+# pattern below runs over a long one.
+_MAX_LINE: Final = 200
+# Lines without free text: the rights reserved, an editor's mode line (its
+# "-*-" taken off with the marks: "Mode: C++; tab-width: 4"), Vim's.
+_RE_FIXED = re.compile(
+    r"(?a:(?:the\s+Initial\s+Developer\.\s+)?All\s+rights\s+reserved\.?"
+    r"|(?:Mode|coding|tab-width|indent-tabs-mode|c-basic-offset|fill-column"
+    r"|py-indent-offset|js-indent-level)\s*:\s*[\w+.#-]+"
+    r"(?:\s*;\s*[\w-]+\s*:\s*[\w+.#-]+)*\s*;?"
+    r"|(?:vim?|ex):\s*(?:set?\s+)?[\w=:+.,-]+(?:\s+[\w=:+.,-]+)*:?)",
+    re.IGNORECASE,
 )
-_RE_KEPT = re.compile(rf"(?a:{'|'.join(_KEPT_LINES)})", re.IGNORECASE)
+# The label of a line whose text after it is a list of names.
+_RE_LABEL = re.compile(
+    r"(?a:(?:Portions\s+)?Copyright(?:\s*(?:\(c\)|\u00a9))?|\(c\)|\u00a9"
+    r"|(?:Original\s+|Main\s+)?(?:Authors?|Contributors?(?:\s*\(s\))?"
+    r"|Maintainers?)\s*:|(?:Written|Created)\s+by"
+    r"|SPDX-File(?:CopyrightText|Contributor):"
+    r"|This\s+file\s+is\s+(?:a\s+)?part\s+of|The\s+Original\s+Code\s+is"
+    r"|The\s+Initial\s+Developer\s+of\s+the\s+Original\s+Code\s+is"
+    r"|Portions\s+created\s+by)",
+    re.IGNORECASE,
+)
+# One item of a list of names: a year or a span, an e-mail address or a web
+# address, a "(c)", "(Original Author)" (its ")" may go with the marks), a
+# word of letters, a separator.
+_RE_NAME_ITEM = re.compile(
+    r"\s*(?:(?P<year>\d{4}(?:\s*[-\u2013]\s*\d{2,4})?)"
+    r"|(?P<address>[<(]?(?:[\w.+-]+@[\w-]+(?:\.[\w-]+)+|https?://[^\s<>()]+)[>)]?)"
+    r"|\((?ai:c|(?:Original\s+)?Authors?)\)?|\u00a9"
+    r"|(?P<word>[^\W\d_](?:[^\W\d_]|['.&])*(?:-[^\W\d_](?:[^\W\d_]|['.&])*)*)"
+    r"|(?P<separator>[,;&]))"
+)
 # Lines that name the MPL itself, so no licence word bars them: MPL-1.1's
 # frame ("***** BEGIN LICENSE BLOCK *****", its stars taken off) and version
 # line, and an SPDX tag of the notice's licence.
@@ -122,6 +135,36 @@ _RE_MPL_LINE = re.compile(
     r"|SPDX-License-Identifier:\s*MPL-(?:2\.0(?:-no-copyleft-exception)?|1\.[01]))",
     re.IGNORECASE,
 )
+# The words of one name ("Software in the Public Interest, Inc.").
+_MAX_NAME_WORDS: Final = 6
+
+
+def _one_script(word: str) -> bool:
+    """*word* is not Latin letters mixed with others (a Cyrillic "i",
+    U+0456, in "licensed")."""
+    letters = [c for c in word if c.isalpha() and not c.isascii()]
+    if not letters or not any(c.isascii() and c.isalpha() for c in word):
+        return True
+    return all(unicodedata.name(c, "").startswith("LATIN") for c in letters)
+
+
+def _names(text: str) -> tuple[bool, bool]:
+    """Whether *text* is a list of names, and whether it has an address."""
+    at = words = 0
+    address = False
+    while at < len(text):
+        item = _RE_NAME_ITEM.match(text, at)
+        if item is None or item.end() == at:
+            return text[at:].strip() == "", address
+        at = item.end()
+        if item["separator"]:
+            words = 0
+        elif item["word"]:
+            words += 1
+            if words > _MAX_NAME_WORDS or not _one_script(item["word"]):
+                return False, address
+        address = address or bool(item["address"])
+    return True, address
 
 
 # A blank of MPL-1.1's filled on the next line ("The Initial Developer of the
@@ -167,11 +210,29 @@ def _block(text: str, start: int, end: int) -> list[str]:
     return lines[first : last + 1]
 
 
-def _kept(words: str) -> bool:
-    """*words*, a line without its marks, is one a notice header carries."""
-    if not words or _RE_MPL_LINE.fullmatch(words):
-        return True
-    return _RE_KEPT.fullmatch(words) is not None and not _RE_LICENCE_WORD.search(words)
+def _kept_lines(lines: list[str]) -> bool:
+    """Whether each of *lines*, without its marks, is one a notice header
+    carries: a fixed line, a label and a list of names, or, after a label of
+    names or with an address, a list of names alone (a list of
+    contributors)."""
+    listing = False
+    for words in lines:
+        if not words or _RE_MPL_LINE.fullmatch(words):
+            continue
+        if (
+            len(words) > _MAX_LINE
+            or _RE_LICENCE_WORD.search(words)
+            or _RE_ID_WORD.search(words)
+        ):
+            return False
+        if _RE_FIXED.fullmatch(words):
+            continue
+        label = _RE_LABEL.match(words)
+        names, address = _names(words[label.end() :] if label else words)
+        if not names or not (label or address or listing):
+            return False
+        listing = True
+    return True
 
 
 def notice_alone(text: str, start: int, end: int) -> bool:
@@ -183,4 +244,4 @@ def notice_alone(text: str, start: int, end: int) -> bool:
         if not line.startswith("#!")  # the interpreter line
     )
     rest = _RE_WRAPPED_IS.sub(" ", _RE_NOTICE.sub("\n", words))
-    return all(_kept(line) for line in rest.split("\n"))
+    return _kept_lines(rest.split("\n"))

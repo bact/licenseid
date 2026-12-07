@@ -419,6 +419,24 @@ reviewer's inputs give none; a notice beside the blessing or HPND text gives
 none (`main`: that licence), and a lone MPL-1.1 notice ranks `MPL-1.1` above
 `MPL-1.0`.
 
+An eighth review found the kept lines too loose (each took any text after its
+label: "Copyright (c) 2020 Foo Corp. (portions MS-PL)", "Authors: Bob (code
+under X11)", a Cyrillic letter in "licensed") and names the whole-input list
+missed (`MS-PL`, `NCSA`, `W3C`, `PSF`, OpenSSL, `LPPL-1.3c`,
+`Unicode-DFS-2016`, "proprietary", "not under the MPL", "redistribution not
+allowed", Zlib's disclaimer). So the text after a label must be a list of
+names: words of letters (no digit, no brackets but "(c)" and "(Original
+Author)"), at most six to a name, years, addresses; a bare list of names only
+after a label or with an address; a word joined to a code in capitals
+(`MS-PL`, `CeCILL-B`) or one mixing Latin and other letters is none; a line
+over 200 characters is none. It also found two regexes quadratic: the capital
+word before "License" (now from a word's start only: 400 KB took 5.3 s, now
+0.4 s against `main`'s 0.2 s) and the e-mail line (80,000 characters took
+11.5 s; lines over 200 characters are no longer matched). MPL-1.1's
+contributors without an address ("Joe Hewitt") now count, so a lone MPL-1.1
+header answers `MPL-1.1`. Left: a notice whose lines are wrapped with `-` or
+`;` marks (XML's "- License", Lua's `--`) is not read, as on `main`.
+
 ## Item 73: a GNU notice without "or later" gives no answer (2026-12-06)
 
 `markers` read the `GPL-3.0-only` and `AGPL-3.0-only` headers right, but
