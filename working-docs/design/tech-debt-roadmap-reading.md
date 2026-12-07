@@ -527,7 +527,7 @@ Of the 35 classifiers that name no ID today, 10 are not licences
 a family (`BSD License`, `Artistic License`, `GUST Font License 1.0`):
 which of the 25 are families is the table's first job.
 
-Built on branch `licence-families` (2026-12-07): the note is
+Built in PR #323 (2026-12-07): the note is
 `working-docs/implementation/licence-families.md`, with the rows left open.
 
 Done when: the note is agreed, the functions answer Pitloom's cases with

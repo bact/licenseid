@@ -15,7 +15,7 @@ and this project adheres to
 
 - `family_of()` and `in_family()`: the families of one licence by trove
   classifier (`BSD-3-Clause` is in `BSD License`); the members are on the
-  lists page
+  lists page ([#323])
 
 ### Changed
 
@@ -32,6 +32,7 @@ and this project adheres to
 [#317]: https://github.com/bact/licenseid/pull/317
 [#319]: https://github.com/bact/licenseid/pull/319
 [#322]: https://github.com/bact/licenseid/pull/322
+[#323]: https://github.com/bact/licenseid/pull/323
 
 ## [0.10.1] - 2026-12-03
 
