@@ -28,6 +28,14 @@ keeps the floor, as before. The search runs at most once per input, only
 where a floor binds above that coverage, in every output (terse ``detect``,
 ``is-*``, ``is_*()`` too), so each gives the same answer as ``-v``.
 Measured in ``working-docs/implementation/whole-texts.md``.
+
+An MPL notice (``licenseid.mplheaders``) is half an answer beside another
+licence's text, as beside its name, also where the text is edited and the
+search finds none: where the input holds half of the grams of a text that is
+not the notice's (``gramselect.is_held``, the share of a text the search
+reads), nothing answers (:func:`notice_beside_texts`). In
+the 242 files of roadmap item 69 where a notice gives a marker, the most of
+another text held is 0.065; a Zlib text with one sentence changed is 0.86.
 """
 
 from collections.abc import Mapping, Sequence
@@ -35,18 +43,29 @@ from typing import TYPE_CHECKING, Final
 
 from licenseid.database import LicenseDatabase
 from licenseid.listlookup import fold_case
+from licenseid.mplheaders import mpl_notice
 from licenseid.textnames import search_id, text_groups
 from licenseid.types import InternalMatch
 
 if TYPE_CHECKING:  # firsttext imports both
     from licenseid.textcandidates import TextCandidates
 
-__all__ = ["MAX_WHOLE_COVERAGE", "doubt_floors", "floor_doubted", "found_in"]
+__all__ = [
+    "MAX_WHOLE_COVERAGE",
+    "doubt_floors",
+    "floor_doubted",
+    "found_in",
+    "notice_beside_texts",
+]
 
 #: The top of the band in which an input is about the whole licence text
 #: (the coverage bonus of ``licenseid.similarity``): above it, the input is
 #: longer than the text and may hold others.
 MAX_WHOLE_COVERAGE: Final = 1.05
+#: The fewest grams of another licence's text an input holds for an MPL notice
+#: beside it to give way: about two sentences. One sentence holds a short
+#: text's half (HIDAPI, 10 of 20); FSFAP, the shortest text measured, 33.
+MIN_HELD_GRAMS: Final = 30
 
 
 def _row_key(marker_id: str) -> str:
@@ -122,3 +141,29 @@ def doubt_floors(
         return list(ranked)
     rows, groups = found
     return [m for m in ranked if found_in(rows, m["license_id"], groups)]
+
+
+def notice_beside_texts(
+    ranked: Sequence[InternalMatch],
+    texts: "TextCandidates",
+    text: str,
+    db: LicenseDatabase,
+) -> list[InternalMatch]:
+    """*ranked*, or nothing beside an MPL notice
+    (``licenseid.mplheaders.mpl_notice``) where *text* holds another
+    licence's notice (a GNU one, as in Mozilla's tri-licence, or another MPL
+    version), or :data:`MIN_HELD_GRAMS` and half of the grams of another
+    licence's text (``TextCandidates.held``), whether the notice is alone or
+    not: two licences, of which neither is the answer. Not the held text
+    either: a disclaimer pasted alone is half of ``0BSD``, and the near
+    copies of the notice (``MPL-1.0`` beside an MPL-1.1 notice) would answer
+    for it."""
+    notice = mpl_notice(text)
+    if notice is None:
+        return list(ranked)
+    if notice.other:
+        return []
+    held = texts.held(MIN_HELD_GRAMS)
+    if not held or not floor_doubted(held, notice.license_id, text_groups(db, held)):
+        return list(ranked)
+    return []

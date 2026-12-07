@@ -45,6 +45,7 @@ from licenseid.identifiers import (
 from licenseid.idnormalize import normalize_identifier
 from licenseid.looseid import drops_words, mark_guessed, read_inexactly
 from licenseid.manifest import extension, license_value_groups
+from licenseid.mplheaders import MplNotice, mpl_notice
 from licenseid.resolveslash import slash_expression
 from licenseid.resolveurl import urls_as_ids
 from licenseid.ruleread import declared_values, hidden_cut, tag_inexact
@@ -161,7 +162,7 @@ class MarkerDetector:
             # field reader would read it again, and in part: the MIT of
             # "MIT/Apache-2.0".
             self._detect_explicit_identifiers(text, read_fields=not any(manifest)),
-            self._detect_gpl_headers(text),
+            *self._detect_notices(text),
             self._detect_bsd_headers(text),
             self._detect_headings(text),
             self._detect_license_mentions(text),
@@ -476,6 +477,23 @@ class MarkerDetector:
                 candidates.append(self.to_candidate(details, score))
                 seen.add(grant.license_id)
         return candidates
+
+    def _detect_notices(self, text: str) -> list[list[CandidateMatch]]:
+        """The GNU and MPL notices: an MPL notice with another licence beside
+        it (a GNU notice, "Alternatively", "at your option") is half an
+        answer, so neither answers."""
+        mpl = mpl_notice(text)
+        if mpl is None:
+            return [self._detect_gpl_headers(text)]
+        if mpl.shared:
+            return []
+        return [self._mpl_candidates(mpl)]
+
+    def _mpl_candidates(self, notice: MplNotice) -> list[CandidateMatch]:
+        """The candidate of an MPL notice alone: as sure as a GNU "or later"
+        grant."""
+        details = self.db.get_license_details(notice.license_id)
+        return [self.to_candidate(details, 0.92)] if details else []
 
     def _detect_bsd_headers(self, text: str) -> list[CandidateMatch]:
         """Detect BSD-style licenses by their numbered conditions

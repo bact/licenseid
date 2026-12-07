@@ -28,11 +28,12 @@ resolved. Items 55 (PR #214, 2026-11-16), 54 (PR #217, 2026-11-16), 47
 Item 2 (data file) waits on an upstream release. Release 0.10.0 (2026-11-28)
 is the new detection engine (PR #249). Items 13 and 68 are resolved for 0.10.1
 (PR #256, 2026-11-28: no look-alike that nothing names beside a text found
-whole). Item 82 is resolved (PRs #282, #290, #298). Items 80 and 81
-are resolved (PRs #257, #284, #286, #287; they left items 83 to 85). Next:
-items 69 and 70 (Pitloom's order, from its second handoff of 2026-11-28, on
-0.10.0), beside them 79 and 83 to 85. Items 71 to 75 were found while that
-engine was built; 72 waits on 71. Items 76 to 78 (2026-11-28) are for after
+whole). Item 82 is resolved (PRs #282, #290, #298). Items 80 and 81 are
+resolved (PRs #257, #284, #286, #287; they left items 83 to 85). Item 69 is
+resolved (PR #320). Next: item 70 (Pitloom's order, from its second handoff of
+2026-11-28, on 0.10.0), beside it 79 and 83 to 85. Items 71 to 75 were found
+while that engine was built; 72 waits on 71. Items 76 to 78 (2026-11-28) are
+for after
 0.10.0. The open items that need a rule or a decision before a fix are grouped
 in [`matching-rules-redesign.md`](matching-rules-redesign.md) (2026-10-02);
 item 31 is that revision.
@@ -212,32 +213,9 @@ gone: the nine inputs of `roadmap:61` take 3.76 s to 0.11 s
 both sides. Open: cores alike (OLDAP) is untouched; the recall cases are not
 read apart from this run.
 
-## 69. A Mozilla Public License header as a notice — Priority 16
-
-Next: after item 82.
-
-Pitloom (handoff of 2026-11-26, item C6): certifi's `LICENSE` holds the
-standard MPL-2.0 header ("This Source Code Form is subject to the terms of the
-Mozilla Public License, v. 2.0 ...") between `BEGIN LICENSE BLOCK` and `END
-LICENSE BLOCK`, and gets no answer (top `EFL-2.0` 0.51); an Apache-2.0 header
-answers as a notice. The made-up case `mpl-header-notice` in
-`tests/fixtures/several-texts/cases.json` pins today's no answer; the
-long-text fixture database holds no MPL-2.0 text, so add it there first.
-
-On 0.10.0 (Pitloom's second handoff of 2026-11-28, item D3; run again
-here): certifi 2026.11.20 `LICENSE` (138 words) still has no answer
-(`below threshold`, `TEXTS` empty), but the top row is now the right
-licence: `MPL-2.0` 0.5301 (similarity 0.4854, coverage 0.0669, the same
-text as `MPL-2.0-no-copyleft-exception`), not `EFL-2.0`. For comparison,
-cachecontrol 0.15.0 `LICENSE.txt`, an Apache header of 82 words, answers
-`Apache-2.0` at 1 (similarity 0.9238, coverage 0.0571). The List gives
-MPL-2.0 a standard header: measure this with item 71.
-
-Impact 2, Risk 2, Effort 2.
-
 ## 70. Exception texts in a file — Priority 12
 
-Next: after item 69; design first.
+Next: design first.
 
 Pitloom (handoff of 2026-11-26, item C5): numpy's `LICENSE.txt` holds the
 whole GCC Runtime Library Exception 3.1 after the GPL-3.0 text; `TEXTS` names

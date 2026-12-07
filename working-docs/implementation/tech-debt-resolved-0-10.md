@@ -1,6 +1,6 @@
 ---
 Created: 2026-11-26
-Last-Modified: 2026-12-06
+Last-Modified: 2026-12-07
 SPDX-FileContributor: Arthit Suriyawongkul
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
@@ -285,6 +285,240 @@ follows "GPL". No answer moved from right; the golden did not move. The
 rule alone fixed 14 wrong answers; the comment marks the rest (PR #317).
 Left: the GFDL headers (no GNU notice reader reads them) and the two 3.0
 headers of item 73.
+
+## Item 69: a Mozilla Public License notice (2026-12-06)
+
+certifi's `LICENSE` holds the MPL-2.0 notice (Exhibit A, "This Source Code
+Form is subject to the terms of the Mozilla Public License, v. 2.0") and got
+no answer: the notice is 25 of its 133 words (`MPL-2.0` 0.64 by text). A
+reader of the notices of MPL-1.0, MPL-1.1 and MPL-2.0
+(`mplheaders.mpl_notice`; Exhibit B makes it
+`MPL-2.0-no-copyleft-exception`) gives a marker at 0.92, as a GNU "or later"
+grant; certifi answered `MPL-2.0` (0.9185) until the cut at the end of this
+item. A licence text, whose Exhibit A is
+a sample of the notice, is left to the text match.
+
+A notice with another licence beside it is half an answer, so neither it nor
+a GNU notice answers (decided 2026-12-06): a GNU notice in the same input,
+two MPL versions, another licence's name (`GPL`, `MIT`, `Apache License` and
+others; the short names in capitals, so `www.gnu.org` names none), a grant
+("licensed under", "under the terms of", which no MPL notice words), or a
+choice ("Alternatively", "at your option", "dual licensed", "either of", and
+LibreOffice's "This file incorporates work covered by the following license
+notice", then the Apache one). A compound answer (`MPL-2.0 OR
+LGPL-3.0-or-later`, `MPL-2.0 AND Apache-2.0`) is left for later.
+
+The first version knew only the three choice wordings. An independent review
+found seven inputs it answered wrong: an MPL notice beside an Apache or MIT
+grant, a README under MIT quoting a vendored file's notice (`main`: `MIT`,
+right), "dual licensed under the MPL 2.0 and the GPL v2", "Alternatively, this
+file may be distributed". The names and grants above close them; on the files
+below they cost no answer.
+
+Measured on `main` and the branch (List 3.29.0; answer at 0.85):
+
+- 1,117 files of this machine that name the MPL (704 distinct notice
+  windows): 85 answers on `main`, 326 on the branch. 244 files go from no
+  answer to `MPL-2.0` (LibreOffice files with no Apache notice, certifi's
+  copies, lark); the plain MPL-2.0 notice answers in 249 of 251 files.
+  LibreOffice's 733 files with an Apache notice stay without an answer.
+  Three half answers of a dual or tri-licence go (ScriptForge's
+  `LGPL-3.0-or-later`, libffi's and a boto file's `GPL-2.0-or-later`); in
+  libwpd's Debian `copyright` one half answer (`LGPL-2.1-or-later`) becomes
+  another (`BSD-3-Clause`, a text further down).
+- The 79 List headers: `MPL-2.0-no-copyleft-exception` goes from no answer
+  to its ID, given and cut (49 to 50, 45 to 46 right). Of the 3,019 real
+  blocks, one moves (lark's `standalone.py`: `MPL-2.0`). sbomminbench's
+  1,704 licence files: none. tqdm's `LICENCE` (MIT, MPL-2.0 for some files)
+  still answers `MIT`: it quotes "Exhibit A", so the reader leaves it.
+
+A second review found more inputs it answered wrong: other names (`Expat
+License`, `zlib`, `CC0-1.0`, `GPLv2+`), an Exhibit A quoted in prose
+("loops exhibit a cost" no longer hides a notice: the word is case-sensitive),
+and Exhibit B's words read in another sense ("not Incompatible With Secondary
+Licenses", in other quotes, as an HTML entity): a capital word before
+"License", an ID of another licence, and Exhibit B's words read in no form of
+its own now give no answer. Of the 1,117 files one more answer goes:
+LibreOffice's `licensedialog.ui` ("choose Show License" for its third-party
+code). Left as they were: the Netscape notice of MPL-1.1, which `NPL-1.0`
+still beats by text, and a GPL file that names an MPL component, which now
+gets no answer (two licences, by design).
+
+A third review found short names with a version glued on (`GPL2`, `LGPL2.1`,
+`BSD3`, `Apache2`, `ASLv2`) and names with no "License" (`CC0`, `CC BY`,
+`OFL`, `EPL`, `APL 2`, `0BSD`) beside a notice in a source file answered
+`MPL-2.0`, where `main` gives none; they give none now. `X11` alone names the
+display system (`/tmp/.X11-unix` in an AppArmor profile), so only "X11
+License" counts. The 1,117 files and the golden do not move. Left, as recall:
+ordinary words that read as a second licence and cost a plain notice its
+answer ("Alternatively, use the cached value", `#include <zlib.h>`, "speed
+boost", `jquery-3.6.0`, "BSD sockets"); keeping those signals to the
+notice's own comment block is the next step. Mozilla's `<!-- ... -->` and
+Lua's `--` wrapping of a notice are not read.
+
+A fourth review found a plural ("commercial Qt licenses"), a short name in
+lower case ("under the gpl", "the gnu lgpl"), "Perl Artistic" and a notice
+denied ("is not subject to the terms of the Mozilla Public License"); they
+give no answer now. A commercial licence on offer stays no second licence:
+lark's generator, MPL-2.0 with a licence for sale, keeps its answer. The 1,117
+files and the golden do not move. Left: another licence's text that names no
+licence (a Zlib text with one sentence changed, FSFAP) beside a notice gave
+`MPL-2.0` at 0.92, above the text's own match.
+
+So where the input holds half of the word 3-grams of a text that is not the
+notice's (`gramselect.is_held`, the share the whole-text search reads; an
+edited text too, which that search does not find), the notice's licence is
+held back (`markerfloor.notice_beside_texts`). Where the reader gives a marker
+(242 of the 1,117 files, 150 of the 704 windows) the most of another text an
+input holds is 0.065 (certifi's notice and `dvipdfm`); the edited Zlib text
+holds 0.86, FSFAP 1.0, edited MIT, ISC and BSD-2-Clause texts 0.89 or more,
+also inside a comment of a file with 150 lines of code. A notice with code
+keeps `MPL-2.0`. The 704 windows, the 1,117 files and the
+golden do not move. A notice that gives no marker leaves the text matches as
+they were (two Debian `copyright` files would move from one half answer to
+another). Left: less than half of another text (a paragraph of a long one),
+which the notice still outranks.
+
+Its review: one sentence holds half of a short List text (HIDAPI, Gutmann,
+diffmark: 10 of 20 grams), so a plain notice with a common comment lost its
+answer; the input now holds 30 grams of the other text too (about two
+sentences; FSFAP, the shortest measured, holds 33). Where the rule holds the
+notice back, only the texts held answer: `MPL-1.0`, a near copy of an MPL-1.1
+notice, no longer takes its place. The notice reader runs only once a text is
+held (it scans the whole input: 0.2 s on 2 MB). The windows, the files and the
+golden do not move.
+
+A last review found a disclaimer pasted alone ("THE SOFTWARE IS PROVIDED AS
+IS", ISC's or BSD's) held as half of `0BSD`, `HPND-MIT-disclaimer` or
+`BSD-3-Clause`, which then answered (0BSD at 0.89). So nothing answers now:
+two licences, as beside a name; the edited Zlib text gives none either
+(`main`: `Zlib`). A plain MPL file with such a disclaimer loses its answer;
+none of the 1,117 files has one (0.065 at most).
+
+A seventh review found 14 more inputs answered `MPL-2.0` where `main` gives
+none: a notice beside "the same terms as Perl itself", "the APACHE LICENSE"
+in capitals, "the mit license", a bare `Expat` or `X11`, German
+("Apache-Lizenz"), "relicensed", "no longer subject to the MPL", "governed by
+a license", and part of a Zlib, FSFUL, FSFAP or MIT text. Each round had found
+more: a list of what names another licence has no end. So the rule is now an
+allowlist (decided 2026-12-07, `mplblock`): the notice answers only where every
+other line of its comment block (the block comment it is in, else its run of
+`#` or `//` lines, else its paragraph) is one a notice header is known to
+carry: a copyright, an author or contributor, "This file is part of", an
+editor's mode line, an MPL SPDX tag, MPL-1.1's frame and blanks. The list of
+names stays for the rest of the input, with two grants that name no licence
+("Permission is hereby granted", "the same terms as"). Half of another text
+held beside a notice now gives no answer whether or not the notice is shared:
+the text's licence alone was half an answer.
+
+Of the 704 windows six move, all to no answer: four Debian `copyright` files
+of several licences (`MPL-2.0` twice, `BSD-3-Clause`, `LGPL-2.1-or-later`:
+each half an answer) and lark's generator twice (its block offers a
+commercial licence). Of the 1,113 files still on this machine two move, both
+`copyright` files of several licences (`MPL-2.0`, `GPL-1.0-or-later`). The
+reviewer's inputs give none; a notice beside the blessing or HPND text gives
+none (`main`: that licence), and a lone MPL-1.1 notice ranks `MPL-1.1` above
+`MPL-1.0`.
+
+An eighth review found the kept lines too loose (each took any text after its
+label: "Copyright (c) 2020 Foo Corp. (portions MS-PL)", "Authors: Bob (code
+under X11)", a Cyrillic letter in "licensed") and names the whole-input list
+missed (`MS-PL`, `NCSA`, `W3C`, `PSF`, OpenSSL, `LPPL-1.3c`,
+`Unicode-DFS-2016`, "proprietary", "not under the MPL", "redistribution not
+allowed", Zlib's disclaimer). So the text after a label must be a list of
+names: words of letters (no digit, no brackets but "(c)" and "(Original
+Author)"), at most six to a name, years, addresses; a bare list of names only
+after a label or with an address; a word joined to a code in capitals
+(`MS-PL`, `CeCILL-B`) or one mixing Latin and other letters is none; a line
+over 200 characters is none. It also found two regexes quadratic: the capital
+word before "License" (now from a word's start only: 400 KB took 5.3 s, now
+0.4 s against `main`'s 0.2 s) and the e-mail line (80,000 characters took
+11.5 s; lines over 200 characters are no longer matched). MPL-1.1's
+contributors without an address ("Joe Hewitt") now count, so a lone MPL-1.1
+header answers `MPL-1.1`. Left: a notice whose lines are wrapped with `-` or
+`;` marks (XML's "- License", Lua's `--`) is not read, as on `main`.
+
+A ninth review found the same in other places: another comment of a source
+file stating another licence in words no list knows ("governed by a license
+in the LICENSE file", "Internal use only", "Beerware", BSD's disclaimer), and
+a short phrase after a label passing as names ("Copyright 2020 Foo; no use
+allowed without written agreement"). A source file has comments, and any of
+them can state a licence. So a notice answers only where the input is the
+notice alone (decided 2026-12-07): its comment block, or its paragraph, is
+the whole input, with lines a header carries; or it sits in a
+"BEGIN/END LICENSE BLOCK" frame in a file with no code, the words beside the
+frame read by the list of names (certifi's `LICENSE`, its reason). A notice in
+a source file gives no answer, as on `main`.
+
+Against `main`, of the 704 windows one moves to `MPL-2.0` (certifi's
+`LICENSE`) and 21 to no answer, all half answers: cairo's 13 headers
+(`LGPL-2.1-only`, of "the LGPL version 2.1 or the MPL version 1.1", #319),
+five Debian `copyright` files, ScriptForge (`LGPL-3.0-or-later`) and
+LibreOffice's `LICENSE.html`. Of the 1,113 files three move to `MPL-2.0`
+(certifi's `LICENSE`, three copies) and 17 to no answer (the same headers
+and files). The 243 source files the notice answered on the branch
+(LibreOffice's XML and GLSL) give none again. Left: an MPL-1.1 header in a
+source file answers `NPL-1.1` or `NPL-1.0` by text, as on `main`.
+
+A tenth review found holes in both paths. In the block, any line after a
+label counted as a name ("Copyright 2020 Foo" and then "Also Expat"), as did
+a web address and a lower-case word ("Bob, or wtfpl"). Now only a
+contributors label ("Contributor(s):", "Authors:") carries on to the next
+lines, an address is an e-mail one, and a person's name starts with a capital
+or is a particle ("van", "de"). Beside a frame, prose naming a licence in
+lower case ("gplv3", "copyleft-next") or a file of another kind (YAML, a
+Makefile, HTML) passed. Now the words beside a frame must hold no code, no
+markup, no `key:` line or tab, and no licence vocabulary in any case. The
+corpus does not move (704 windows, 1,113 files). Left, as on `main`: an
+MPL-1.1 frame in a file with no code answers `MPL-1.0`, and a two-paragraph
+MPL-1.1 notice ties.
+
+An eleventh review found time quadratic in the input: a pattern that starts
+with the frame's stars restarted at each star of a long run (40,000 stars,
+8 s), and one that takes off the marks at a line's end backtracked (16 s).
+The frame's words are now found first and their stars checked beside them;
+the marks go with `str.strip`. Both run in linear time (160 KB in 0.03 s).
+It also found names that were prose: a sentence in a script with no
+capitals, or in lower-case Cyrillic or Greek, and title-case words of a grant
+("No Rights Reserved", "Free To Use"). A name's word now starts with a
+capital that is no grant word, is a particle, or is a word of four
+characters or fewer in a script with no capitals; a work names one thing.
+Beside a frame, words not in ASCII, an assignment, a call, `cc by`, `SIL`,
+"Apache Two" (not certifi's "Apache+mod_ssl") and a name with its version
+now give no answer. An interpreter line is read only at the top, a version
+line or MPL SPDX tag must name the notice's version, and the notice's address
+must be Mozilla's or the MPL's. The corpus does not move. Left, as on `main`:
+a copyright line above the whole MPL-1.1 notice answers `MPL-1.0` by text;
+"(NSPR)" after "The Original Code is" gives no answer.
+
+A twelfth review found more of the same in both paths: short names and use
+limits in title case passed as names ("Jane Doe; SSPL", "For Evaluation
+Only"), and beside a frame ("Not for commercial use"). Each fix added words
+to a list that is never complete, and some cost real answers (a CRLF
+interpreter line, a long CJK name). So the reader was cut to its core
+(decided 2026-12-07): a notice answers only where every other line is blank,
+comment marks, or a line without licence words (an editor's mode line,
+"All rights reserved", an MPL SPDX tag of its version, MPL-1.1's frame and
+version line). A copyright line, a name or prose beside it leaves the text
+tier to answer, as on `main` (a pasted header with a copyright line answers
+`MPL-2.0` by text). The list of other licences' words, the name rules and
+the frame path are gone: `mplblock` went from 413 lines to 105. What stays:
+Exhibit B answers `MPL-2.0-no-copyleft-exception`, and an MPL notice beside
+another licence's notice or text gives no answer. certifi's `LICENSE` gives
+no answer, as on `main` (Pitloom is told: note of 2026-12-07). Against
+`main` the corpus moves only to no answer, all half answers (21 windows,
+17 files). The reader costs about 1 ms of a `detect()` call of 200 ms.
+
+A thirteenth review, of the cut, found two inputs. Mozilla's MPL-1.1, GPL-2.0
+and LGPL-2.1 block (NSS, NSPR) answered `MPL-1.1` at 0.864 by text: the
+notice held back only the markers. Now an MPL notice beside another
+licence's notice (a GNU one, or another MPL version) gives no answer in any
+tier (`MplNotice.other`, `markerfloor.notice_beside_texts`); on `main` the
+block answered `GPL-2.0-or-later`, a third of it. And Exhibit B wrapped in
+`--` comments answered `MPL-2.0`: the gap between a notice's words now takes
+the line marks `mplblock` strips (`-`, `;`, `%`, `'`, `!`). On the corpus
+three more half answers go (libgraphite2's tri-licence `copyright`, two
+windows of Chromium's bundled licences).
 
 ## Item 73: a GNU notice without "or later" gives no answer (2026-12-06)
 
