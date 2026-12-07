@@ -143,7 +143,7 @@
   },
   {
     "case": "mpl-header-notice",
-    "like": "certifi; a notice, no whole text: roadmap item C6 (an MPL-2.0 header notice should answer MPL-2.0, as an Apache header does) will move it",
+    "like": "certifi; a notice, no whole text: no answer on the long-text database, which has no MPL-2.0 row; with one it answers MPL-2.0 (roadmap item 69, tests/test_mplheaders.py)",
     "parts": [
       "This file holds a bundle of root certificates for checking the identity of servers. Example Project builds it from a public list of trusted certificate authorities.",
       "BEGIN LICENSE BLOCK",

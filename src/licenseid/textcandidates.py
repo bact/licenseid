@@ -31,7 +31,7 @@ both sets first, inside it (:meth:`TextCandidates.prepare`).
 from collections.abc import Callable, Collection, Sequence
 from typing import Protocol
 
-from licenseid.gramselect import searched
+from licenseid.gramselect import is_held, searched
 from licenseid.textcorpus import TextCorpus
 from licenseid.textgrams import GramTable
 from licenseid.textnames import has_tokens
@@ -98,6 +98,17 @@ class TextCandidates:
         if self._scored is None or self._scored[0] != key:
             self._scored = key, self._texts().corpus(key)
         return self._scored[1]
+
+    def held(self, least: int) -> list[str]:
+        """The IDs of the texts the input holds half of
+        (``gramselect.is_held``) and *least* grams of, in row order: an
+        edited text too, which the whole-text search does not find."""
+        source = self._texts()
+        return [
+            row.license_id
+            for row in self.table.rows
+            if row.shared >= least and is_held(row, source.core_grams)
+        ]
 
     def prepare(self, ids: Sequence[str]) -> None:
         """Read now what a search of the input and Tier 2 on the candidates

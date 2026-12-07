@@ -79,8 +79,8 @@ bind:
 - `detect()` resolves through `listlookup.NamesInUse`
   (`ruleread.detect_read`), never `resolve_with` in a detect path.
 - Imports: `spdxdata` no `requests`, `click` or `rapidfuzz`; `resolveurl`,
-  `nugetpath` and `urlkey` the standard library and `listlookup.fold_case`
-  only; `dbhandle` no database import; `textstore` and `gplheaders` pure.
+  `nugetpath` and `urlkey` the standard library and `listlookup.fold_case` only;
+  `dbhandle` no database import; `textstore`, `gplheaders`, `mplheaders` pure.
 
 ## SPDX matching
 

@@ -26,16 +26,16 @@ module is split, moved or given a new job.
   and three runner-ups, `ranking.under_found` leaves out one that scores as
   high), `textcandidates` (one candidate set an input for every reader of
   `wholetexts.found_texts`, unfiltered; a search an answer group; the texts it
-  searches and scores), `textcorpus` (word codes), `textstore` (the stored form
-  and its checks: pure) and `textentries` (the entries read per candidate:
-  `TextStore`, one per `TableCache` generation), `textgrams` (the tokens, the
-  word 3-grams and their hashes, the critical words, the gram score) and
-  `gramstore` (their postings: stored, checked, or built in memory),
-  `textlocate` (5-gram votes, windows, count limits), `wholetexts` (key,
-  overlap), `textdoubt` (look-alike doubt), `textmask` and `templatevars` (fit
-  without template vars), `firsttext` (1st text: its floor, the refusal),
-  `textnames`, `idoptions` (`exclude`, `hint`: API only, free text only,
-  case-folded, a bare deprecated ID stands for both twins, kept under
+  searches and scores; those it holds half of), `textcorpus` (word codes),
+  `textstore` (the stored form and its checks: pure) and `textentries` (the
+  entries read per candidate: `TextStore`, one per `TableCache` generation),
+  `textgrams` (the tokens, the word 3-grams and their hashes, the critical
+  words, the gram score) and `gramstore` (their postings: stored, checked, or
+  built in memory), `textlocate` (5-gram votes, windows, count limits),
+  `wholetexts` (key, overlap), `textdoubt` (look-alike doubt), `textmask` and
+  `templatevars` (fit without template vars), `firsttext` (1st text: its floor,
+  the refusal), `textnames`, `idoptions` (`exclude`, `hint`: API only, free text
+  only, case-folded, a bare deprecated ID stands for both twins, kept under
   `as-written`), `variants` and `variantstated` (the `variant` option: what a
   bare ID and a text answer, `variant_stated`, a trailing "only"), `similarity`
   (Tier 2 scores of the candidates, the fingerprint bonus; a long input against
@@ -45,12 +45,14 @@ module is split, moved or given a new job.
   without its optional parts), `fingerprint` (maths) and `fingerprintstore` (its
   table), `ranking` (sort order, `-only`/`-or-later` tie-breaker), `markers` and
   `candidates` (its helpers), `gplheaders` (GNU notice headers, and a short
-  input that is one: `sole_grant`), `noticegrants` (a text match a GNU notice
-  contradicts), `markerfloor` (when a marker's floor speaks for a whole input),
-  `classify` (prose "or later"), `grantsubject` (whose grant), `identifiers`
-  (where a tag's expression ends), `idnormalize` (a tag's expression in
-  canonical form), `exprparse` (the parser, its guard), `normalize`, `result`
-  (public result, JSON and text lines), `types`.
+  input that is one: `sole_grant`), `mplheaders` (MPL notices; `mplblock`,
+  whether an input is one alone), `noticegrants` (a text
+  match a GNU notice contradicts), `markerfloor` (when a marker's floor
+  speaks for a whole input; an MPL notice beside half of another licence's
+  text), `classify` (prose "or later"), `grantsubject` (whose grant),
+  `identifiers` (where a tag's expression ends), `idnormalize` (a tag's
+  expression in canonical form), `exprparse` (the parser, its guard),
+  `normalize`, `result` (public result, JSON and text lines), `types`.
 - Reading an ID: `looseid` ("Apache2", "GPLv3"; `disambiguate_whole`),
   `bsdclauses` (BSD-N-Clause by its conditions), `deprecatedids`,
   `plusoperator`, `versionkey` (a bare major the List has another minor of names
