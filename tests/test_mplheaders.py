@@ -161,7 +161,7 @@ def _comment(text: str) -> str:
         (TRI, MplNotice("MPL-1.1", True)),
         # The licence text: its Exhibit A is a sample of the notice.
         ("Exhibit A - Source Code Form License Notice\n\n" + MPL_2, None),
-        (MPL_2 + "\n# Loops exhibit a cost.", MplNotice("MPL-2.0", False)),
+        (MPL_2 + "\n\n# Loops exhibit a cost.", MplNotice("MPL-2.0", False)),
         ("Licensed under the Mozilla Public License 2.0.", None),
         (MPL_2.replace("2.0", "3.0"), None),
         ("subject to the Mozilla Public License Version 1.2", None),
@@ -226,6 +226,9 @@ def test_another_licence_beside_shares_the_notice(text: str) -> None:
         "Or use it under the gnu lgpl.",
         "Parts are Perl Artistic.",
         "This file is not subject to them.",
+        "Permission is hereby granted, free of charge, to any person.",
+        "Permission to use this file is granted.",
+        "Use it under the same terms as Perl itself.",
     ],
     ids=[
         "gnu",
@@ -255,6 +258,9 @@ def test_another_licence_beside_shares_the_notice(text: str) -> None:
         "gnu-lgpl",
         "artistic",
         "not-subject",
+        "permission-granted",
+        "permission-to-use",
+        "same-terms",
     ],
 )
 def test_each_signal_alone_shares_the_notice(words: str) -> None:
@@ -286,14 +292,14 @@ def test_a_short_name_with_its_version_shares_the_notice(name: str) -> None:
 @pytest.mark.parametrize(
     "text",
     [
-        MPL_2 + "\n# see https://www.gnu.org/software/gettext/manual/",
+        MPL_2 + "\n\n# see https://www.gnu.org/software/gettext/manual/",
         CERTIFI,  # "Apache+mod_ssl webserver", "LICENSE BLOCK"
-        MPL_2 + "\n# The Mozilla Public License covers this file.",
-        MPL_2 + "\n# gpl is lower case here, mit too.",
-        MPL_2 + "\n# MPL-2.0 is its ID.",
-        MPL_2 + "\n# A socket in /tmp/.X11-unix.",
-        MPL_2 + "\n# See the MPL license for details.",
-        MPL_2 + "\n# A commercial license is for sale.",
+        MPL_2 + "\n\n# The Mozilla Public License covers this file.",
+        MPL_2 + "\n\n# gpl is lower case here, mit too.",
+        MPL_2 + "\n\n# MPL-2.0 is its ID.",
+        MPL_2 + "\n\n# A socket in /tmp/.X11-unix.",
+        MPL_2 + "\n\n# See the MPL license for details.",
+        MPL_2 + "\n\n# A commercial license is for sale.",
     ],
     ids=[
         "gnu-url",
@@ -429,8 +435,8 @@ _RANKED = ["MPL-2.0", "MPL-2.0-no-copyleft-exception", "NPL-1.1", "Zlib"]
             _RANKED,
         ),
         (MPL_2, [], _RANKED),
-        # A notice beside another name gives no marker: its text matches stand.
-        (BESIDE[0], ["Zlib"], _RANKED),
+        # A notice beside another name: three licences, none the answer.
+        (BESIDE[0], ["Zlib"], []),
     ],
     ids=["other", "own-twin", "none", "shared"],
 )

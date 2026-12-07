@@ -1,6 +1,6 @@
 ---
 Created: 2026-11-26
-Last-Modified: 2026-12-06
+Last-Modified: 2026-12-07
 SPDX-FileContributor: Arthit Suriyawongkul
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
@@ -393,6 +393,31 @@ IS", ISC's or BSD's) held as half of `0BSD`, `HPND-MIT-disclaimer` or
 two licences, as beside a name; the edited Zlib text gives none either
 (`main`: `Zlib`). A plain MPL file with such a disclaimer loses its answer;
 none of the 1,117 files has one (0.065 at most).
+
+A seventh review found 14 more inputs answered `MPL-2.0` where `main` gives
+none: a notice beside "the same terms as Perl itself", "the APACHE LICENSE"
+in capitals, "the mit license", a bare `Expat` or `X11`, German
+("Apache-Lizenz"), "relicensed", "no longer subject to the MPL", "governed by
+a license", and part of a Zlib, FSFUL, FSFAP or MIT text. Each round had found
+more: a list of what names another licence has no end. So the rule is now an
+allowlist (decided 2026-12-07, `mplblock`): the notice answers only where every
+other line of its comment block (the block comment it is in, else its run of
+`#` or `//` lines, else its paragraph) is one a notice header is known to
+carry: a copyright, an author or contributor, "This file is part of", an
+editor's mode line, an MPL SPDX tag, MPL-1.1's frame and blanks. The list of
+names stays for the rest of the input, with two grants that name no licence
+("Permission is hereby granted", "the same terms as"). Half of another text
+held beside a notice now gives no answer whether or not the notice is shared:
+the text's licence alone was half an answer.
+
+Of the 704 windows six move, all to no answer: four Debian `copyright` files
+of several licences (`MPL-2.0` twice, `BSD-3-Clause`, `LGPL-2.1-or-later`:
+each half an answer) and lark's generator twice (its block offers a
+commercial licence). Of the 1,113 files still on this machine two move, both
+`copyright` files of several licences (`MPL-2.0`, `GPL-1.0-or-later`). The
+reviewer's inputs give none; a notice beside the blessing or HPND text gives
+none (`main`: that licence), and a lone MPL-1.1 notice ranks `MPL-1.1` above
+`MPL-1.0`.
 
 ## Item 73: a GNU notice without "or later" gives no answer (2026-12-06)
 

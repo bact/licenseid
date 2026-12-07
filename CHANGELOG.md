@@ -19,9 +19,9 @@ and this project adheres to
 - **Behaviour change:** a GNU notice that grants one version without "or
   later" (the List's `GPL-3.0-only` header) answers its ID at 0.855 or more, where
   it gave no answer ([#319])
-- **Behaviour change:** a Mozilla Public License notice answers its licence
-  (certifi's `LICENSE`: `MPL-2.0`); one with another licence beside it, and
-  the GNU notice beside it, give no answer ([#320])
+- **Behaviour change:** a Mozilla Public License notice alone in its comment
+  block answers its licence (certifi's `LICENSE`: `MPL-2.0`); one with other
+  words there or another licence in the input gives no answer ([#320])
 - **Behaviour change:** a short value that is one GNU notice and nothing else
   answers its grant (`Licensed under the GNU Lesser General Public License
   v2.1`: `LGPL-2.1-only`), where it gave none ([#322])

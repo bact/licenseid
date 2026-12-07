@@ -1,0 +1,227 @@
+# SPDX-FileContributor: Arthit Suriyawongkul
+# SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
+# SPDX-FileType: SOURCE
+# SPDX-License-Identifier: Apache-2.0
+
+"""The comment block of an MPL notice (``licenseid.mplblock``): the notice
+answers only where every other line of its block is one a notice header is
+known to carry. The rows of "other words" name no licence the whole-input
+reader (``mplheaders._RE_OTHER``) knows, so only the block rule shares them."""
+# pylint: disable=missing-function-docstring
+
+import pytest
+
+from licenseid.mplblock import notice_alone
+from licenseid.mplheaders import MplNotice, mpl_notice
+
+NOTICE = """This Source Code Form is subject to the terms of the Mozilla Public
+License, v. 2.0. If a copy of the MPL was not distributed with this
+file, You can obtain one at http://mozilla.org/MPL/2.0/."""
+MPL_1 = """The contents of this file are subject to the Mozilla Public License
+Version 1.1 (the "License"); you may not use this file except in compliance
+with the License. You may obtain a copy of the License at
+http://www.mozilla.org/MPL/
+
+Software distributed under the License is distributed on an "AS IS" basis,
+WITHOUT WARRANTY OF ANY KIND, either express or implied. See the License
+for the specific language governing rights and limitations under the
+License."""
+CODE = "\n\nimport os\n\nprint(os.sep)\n"
+
+
+def _hashed(*lines: str) -> str:
+    return "\n".join(f"# {line}".rstrip() for line in lines) + CODE
+
+
+def _shared(text: str) -> bool:
+    notice = mpl_notice(text)
+    assert notice is not None
+    return notice.shared
+
+
+@pytest.mark.parametrize(
+    "line",
+    [
+        "Copyright (C) 2016 Canonical Ltd.",
+        "© 2020 Foo",
+        "All rights reserved.",
+        "Authors: Bryan Quigley <bryan.quigley@canonical.com>",
+        "Contributor(s):",
+        "  René Engelhard <rene@debian.org>",
+        "Written by Foo",
+        "This file is part of the LibreOffice project.",
+        "-*- Mode: C++; tab-width: 4 -*-",
+        "vim: set ts=8 sts=2 et sw=2 tw=80:",
+        "-*- coding: utf-8 -*-",
+        "SPDX-License-Identifier: MPL-2.0",
+        "SPDX-FileCopyrightText: 2024 Foo",
+        "",
+    ],
+    ids=[
+        "copyright",
+        "sign",
+        "rights",
+        "authors",
+        "contributors",
+        "name-email",
+        "written-by",
+        "part-of",
+        "mode-line",
+        "vim",
+        "coding",
+        "spdx-mpl",
+        "spdx-copyright",
+        "blank",
+    ],
+)
+def test_a_line_a_header_carries_leaves_the_notice_alone(line: str) -> None:
+    assert not _shared(_hashed(line, *NOTICE.split("\n")))
+    assert not _shared(_hashed(*NOTICE.split("\n"), line))
+
+
+@pytest.mark.parametrize(
+    "line",
+    [
+        "You can redistribute it under the same terms as Ruby.",
+        "Portions are also under the APACHE LICENSE, VERSION 2.0.",
+        "You may also use it under the mit license.",
+        "Some functions are from Expat and X11 code.",
+        "Dieser Code steht auch unter der Apache-Lizenz.",
+        "This file has been relicensed, see LICENSE.",
+        "This file is no longer under the MPL; see COPYING.",
+        "Use of this code is governed by a license in the LICENSE file.",
+        "Permission is granted to anyone to use this software for any purpose.",
+        "SPDX-License-Identifier: Apache-2.0",
+        "SPDX-License-Identifier: MPL-2.0 OR MIT",
+        "Copyright 2020 Foo. Licensed to you as BSD.",
+        "Authors: the Foo team, see LICENSE",
+        "This module parses the configuration.",
+    ],
+    ids=[
+        "ruby",
+        "capitals",
+        "lower-case",
+        "bare-names",
+        "german",
+        "relicensed",
+        "no-longer",
+        "governed",
+        "zlib-part",
+        "spdx-other",
+        "spdx-or",
+        "copyright-grant",
+        "author-licence",
+        "prose",
+    ],
+)
+def test_other_words_in_the_block_share_the_notice(line: str) -> None:
+    assert _shared(_hashed(*NOTICE.split("\n"), line))
+
+
+def _block(opener: str, prefix: str, closer: str, extra: str) -> str:
+    lines = NOTICE.split("\n") + ["", extra]
+    body = "\n".join(f"{prefix}{line}".rstrip() for line in lines)
+    return f"{opener}\n{body}\n{closer}{CODE}"
+
+
+@pytest.mark.parametrize(
+    ("opener", "prefix", "closer"),
+    [
+        ("/*", " * ", " */"),
+        ("/*", "   ", "*/"),
+        ("<!--", "  ", "-->"),
+        ('"""', "", '"""'),
+        ("{-", "", "-}"),
+        ("(*", "", "*)"),
+    ],
+    ids=["c", "c-bare", "xml", "docstring", "haskell", "pascal"],
+)
+def test_a_block_comment_is_read_to_its_end(
+    opener: str, prefix: str, closer: str
+) -> None:
+    assert not _shared(_block(opener, prefix, closer, "Copyright 2020 Foo"))
+    assert _shared(_block(opener, prefix, closer, "Parts are Expat code."))
+
+
+# Only marks the notice reader reads between its words (``mplheaders._GAP``).
+@pytest.mark.parametrize("mark", ["#", "//"])
+def test_a_run_of_line_comments_is_one_block(mark: str) -> None:
+    lines = [*NOTICE.split("\n"), "", "Parts are Expat code."]
+    inside = "\n".join(f"{mark} {line}".rstrip() for line in lines) + CODE
+    assert _shared(inside)
+
+
+def test_a_blank_line_ends_a_run_of_line_comments() -> None:
+    text = _hashed(*NOTICE.split("\n")) + "\n# Parts are Expat code.\n"
+    assert mpl_notice(text) == MplNotice("MPL-2.0", False)
+
+
+def test_a_closed_block_above_is_not_the_notice_block() -> None:
+    text = "/* Parts are Expat code. */\n\n" + _hashed(*NOTICE.split("\n"))
+    assert not _shared(text)
+
+
+def test_a_closed_docstring_above_is_not_the_notice_block() -> None:
+    text = '"""Parts are\nExpat code.\n"""\n' + _hashed(*NOTICE.split("\n"))
+    assert not _shared(text)
+
+
+def test_a_one_line_block_comment_is_closed() -> None:
+    text = '"""Parts are Expat code."""\n' + _hashed(*NOTICE.split("\n"))
+    assert not _shared(text)
+
+
+def test_a_plain_notice_is_read_by_its_paragraph() -> None:
+    assert not _shared(f"Foo\n\n{NOTICE}\n\nParts are Expat code.")
+    assert _shared(f"{NOTICE}\nParts are Expat code.")
+
+
+def test_the_interpreter_line_is_kept() -> None:
+    assert not _shared("#!/bin/sh\n" + _hashed(*NOTICE.split("\n")))
+
+
+@pytest.mark.parametrize(
+    "lines",
+    [
+        [
+            "***** BEGIN LICENSE BLOCK *****",
+            "Version: MPL 1.1",
+            *MPL_1.split("\n"),
+            "",
+            "The Original Code is mozilla.org code.",
+            "The Initial Developer of the Original Code is",
+            "Netscape Communications Corporation.",
+            "Portions created by the Initial Developer are Copyright (C) 1998",
+            "the Initial Developer. All Rights Reserved.",
+            "Contributor(s):",
+            "  Foo Bar <foo@example.org>",
+            "***** END LICENSE BLOCK *****",
+        ],
+        MPL_1.split("\n")[:4],
+        NOTICE.replace("v. 2.0", "version 2.0").split("\n"),
+        [
+            *NOTICE.split("\n"),
+            'This Source Code Form is "Incompatible With Secondary Licenses", as',
+            "defined by the Mozilla Public License, v. 2.0.",
+        ],
+    ],
+    ids=["mpl-1.1-block", "mpl-1.1-first", "version-word", "exhibit-b"],
+)
+def test_each_notice_wording_leaves_nothing(lines: list[str]) -> None:
+    assert not _shared(_hashed(*lines))
+
+
+@pytest.mark.parametrize(
+    ("text", "alone"),
+    [
+        (_hashed("Parts are Expat code.", *NOTICE.split("\n")), False),
+        ("# Parts are Expat code.\n\n" + _hashed(*NOTICE.split("\n")), True),
+    ],
+    ids=["inside", "apart"],
+)
+def test_a_notice_alone_reads_only_the_block_of_its_span(
+    text: str, alone: bool
+) -> None:
+    start = text.index("This Source")
+    end = text.index("2.0/.") + 5
+    assert notice_alone(text, start, end) is alone

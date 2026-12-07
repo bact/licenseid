@@ -14,6 +14,8 @@ readers (``tests/test_readers_case.py``).
 import re
 from typing import NamedTuple
 
+from licenseid.mplblock import notice_alone
+
 # White space between two words of a notice, with the comment marks of a
 # wrapped line ("Public\n * License"); not \s+[\s*#/]*, which backtracks.
 _GAP = r"\s[\s*#/]*"
@@ -102,6 +104,10 @@ _RE_OTHER = re.compile(
             _words("either", "of"),
             _words("at", "your", "option"),
             _words("incorporates", "work", "covered", "by"),
+            # Another licence's grant, where its name is not given (MIT's,
+            # ISC's, "the same terms as Perl itself").
+            rf"(?a:permission){_GAP}(?a:is{_GAP}(?:hereby{_GAP})?granted|to{_GAP}use)",
+            _words("same", "terms", "as"),
             # A notice denied ("is not subject to the terms of the Mozilla
             # Public License"). A commercial licence on offer is no second
             # one: the copy at hand is under the MPL (lark's generator).
@@ -125,13 +131,20 @@ def mpl_notice(text: str) -> MplNotice | None:
     """The MPL notice of *text*, or None: none, or the licence text itself."""
     if _RE_EXHIBIT_A.search(text):
         return None
-    ids = {f"MPL-{m[1]}" for m in _RE_MPL_1.finditer(text)}
-    if _RE_MPL_2.search(text):
+    found = [*_RE_MPL_1.finditer(text), *_RE_MPL_2.finditer(text)]
+    if not found:
+        return None
+    ids = {f"MPL-{m[1]}" for m in found if m.re is _RE_MPL_1}
+    if any(m.re is _RE_MPL_2 for m in found):
         no_copyleft = _RE_NO_COPYLEFT.search(text)
         if not no_copyleft and _RE_SECONDARY.search(text):
             return None  # Exhibit B in words the reader does not know
         ids.add("MPL-2.0-no-copyleft-exception" if no_copyleft else "MPL-2.0")
-    if not ids:
-        return None
-    shared = len(ids) > 1 or _RE_OTHER.search(text) is not None
+    start = min(m.start() for m in found)
+    end = max(m.end() for m in found)
+    shared = (
+        len(ids) > 1
+        or _RE_OTHER.search(text) is not None
+        or not notice_alone(text, start, end)
+    )
     return MplNotice(min(ids), shared)

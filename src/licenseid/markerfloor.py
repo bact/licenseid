@@ -151,15 +151,16 @@ def notice_beside_texts(
 ) -> list[InternalMatch]:
     """*ranked*, or nothing where *text* holds :data:`MIN_HELD_GRAMS` and
     half of the grams of another licence's text (``TextCandidates.held``)
-    beside an MPL notice (``licenseid.mplheaders.mpl_notice``): two licences,
-    of which neither is the answer. Not the held text either: a disclaimer
-    pasted alone is half of ``0BSD``, and the near copies of the notice
-    (``MPL-1.0`` beside an MPL-1.1 notice) would answer for it."""
+    beside an MPL notice (``licenseid.mplheaders.mpl_notice``), shared or
+    not: two licences, of which neither is the answer. Not the held text
+    either: a disclaimer pasted alone is half of ``0BSD``, and the near
+    copies of the notice (``MPL-1.0`` beside an MPL-1.1 notice) would answer
+    for it."""
     held = texts.held(MIN_HELD_GRAMS)
     if not held:  # asked first: the notice reader scans the whole input
         return list(ranked)
     notice = mpl_notice(text)
-    if notice is None or notice.shared:  # no marker: the text matches stand
+    if notice is None:
         return list(ranked)
     if not floor_doubted(held, notice.license_id, text_groups(db, held)):
         return list(ranked)
