@@ -429,12 +429,15 @@ in_family("MIT", "Public Domain")  # None
 ```
 
 `family_of()` gives the classifier names, sorted: one for each classifier
-that holds the licence: `GPL-3.0-or-later` is in `GNU General Public
-License (GPL)`, the `v2 or later` classifier and the two v3 ones. It takes
+that holds the licence: `GPL-3.0-or-later` is in four, `GNU General Public
+License (GPL)`, the `v2 or later` one, the `v3` one and the `v3 or later`
+one. It takes
 one SPDX ID, in any ASCII case, and reads its `+` form, and the `-only` and
 `-or-later` forms of a GNU licence, as the licence, but an `-only` form is
 in no "or later" classifier: `GPL-3.0-only` is in the GPL and the `v3`
-classifiers alone. An empty tuple is a licence in no family or a form no ID
+classifiers alone. An `-or-later` or `+` form is in the classifier of its
+version too (`GPL-2.0-or-later` in `GNU General Public License v2 (GPLv2)`).
+An empty tuple is a licence in no family or a form no ID
 takes (`MIT-only`), `None` an expression, a bracket or an empty value.
 `in_family()` takes the family as a classifier name or a whole `License ::`
 classifier, and gives `None` for a family with no members (a category such

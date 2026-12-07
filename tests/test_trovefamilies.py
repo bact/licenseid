@@ -106,6 +106,13 @@ def test_family_of(licence: str, families: tuple[str, ...] | None) -> None:
         ("LGPL-2.1-or-later", LGPL2_PLUS, True),
         ("LGPL-2.1-only", LGPL2, True),
         ("BSD-3-Clause", " BSD License\t", True),
+        ("GPL-2.0-or-later", "GNU General Public License v2 (GPLv2)", True),
+        ("GPL-2.0+", "GNU General Public License v2 (GPLv2)", True),
+        ("GPL-1.0+", GPL2_PLUS, False),
+        ("LGPL-3.0-only", LGPL2_PLUS, None),
+        ("AGPL-3.0+", "GNU Affero General Public License v3 or later (AGPLv3+)", True),
+        ("AGPL-3.0-only", "GNU Affero General Public License v3 or later (AGPLv3+)",
+         None),
         ("CC0-1.0", f"License :: {CC0}", True),
         ("MIT", "OSI Approved", None),
         ("MIT", "Public Domain", None),
@@ -136,3 +143,18 @@ def test_members_of_no_classifier() -> None:
     assert members("No Such License") == ()
     assert members("OSI Approved") == ()
     assert members("GNU General Public License v3 or later (GPLv3+)") == ("GPL-3.0",)
+
+
+@pytest.mark.parametrize("form", ["", "-only", "-or-later", "+"])
+def test_in_family_agrees_with_family_of(form: str) -> None:
+    for member in {m for name in TROVE_NAMES for m in members(name)}:
+        families = family_of(member + form)
+        assert families is not None
+        for name in TROVE_NAMES:
+            answer = in_family(member + form, name)
+            if name in families:
+                assert answer is True, (member + form, name)
+            elif answer is None:
+                assert form == "-only" or not members(name), (member + form, name)
+            else:
+                assert answer is False, (member + form, name)

@@ -124,11 +124,8 @@ def members(family: str) -> tuple[str, ...]:
 
 
 def _or_later(family: str) -> bool:
-    """Whether *family* is a classifier that grants "or later"."""
-    entry = TROVE_NAMES.get(family)
-    return entry is not None and any(
-        spdx_id.endswith("-or-later") for spdx_id in entry.ids
-    )
+    """Whether *family* is a classifier that grants "or later" in its name."""
+    return " or later" in family
 
 
 @functools.cache
