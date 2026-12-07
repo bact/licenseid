@@ -26,7 +26,7 @@ Standard library only, no database: the members are SPDX IDs as written.
 import functools
 import re
 from collections.abc import Mapping
-from typing import Final
+from typing import Final, NamedTuple
 
 from licenseid.listlookup import fold_case
 from licenseid.plusoperator import (
@@ -70,11 +70,12 @@ _RE_ONE_ID: Final = re.compile(r"[A-Za-z0-9.+-]+")
 # The licences whose IDs take "-only" and "-or-later" on the List.
 _RE_GRANTED: Final = re.compile(r"(?:A|L)?GPL-|GFDL-", re.ASCII | re.IGNORECASE)
 
-#: The members of each family that a classifier names without naming one
-#: licence: key a classifier name of ``TROVE_NAMES`` read as ``none``, value
+#: The members of each family that a classifier names, where its reading in
+#: ``TROVE_NAMES`` is not the whole family: a classifier read as ``none``,
+#: and a GNU classifier whose version is a line of versions (``v2 or later``
+#: is 2 and 3; Lesser ``v2`` is 2.0 and 2.1). Key a classifier name, value
 #: the stems of its members, as the SPDX License List writes them. A row is
-#: added with its source in ``tools/lists_page/evidence.py``; what a row
-#: leaves out, and why, is in ``FAMILY_NOTES`` there.
+#: added with its source in ``tools/lists_page/evidence.py``.
 FAMILY_MEMBERS: Final[Mapping[str, tuple[str, ...]]] = {
     "Academic Free License (AFL)": (
         "AFL-1.1", "AFL-1.2", "AFL-2.0", "AFL-2.1", "AFL-3.0",
@@ -91,6 +92,11 @@ FAMILY_MEMBERS: Final[Mapping[str, tuple[str, ...]]] = {
     "Eiffel Forum License (EFL)": ("EFL-1.0", "EFL-2.0"),
     "GNU Free Documentation License (FDL)": _GFDL,
     "GNU General Public License (GPL)": ("GPL-1.0", "GPL-2.0", "GPL-3.0"),
+    "GNU General Public License v2 or later (GPLv2+)": ("GPL-2.0", "GPL-3.0"),
+    "GNU Lesser General Public License v2 (LGPLv2)": ("LGPL-2.0", "LGPL-2.1"),
+    "GNU Lesser General Public License v2 or later (LGPLv2+)": (
+        "LGPL-2.0", "LGPL-2.1", "LGPL-3.0",
+    ),
     "GNU Library or Lesser General Public License (LGPL)": (
         "LGPL-2.0", "LGPL-2.1", "LGPL-3.0",
     ),
@@ -117,6 +123,14 @@ def members(family: str) -> tuple[str, ...]:
     return tuple(dict.fromkeys(grant_stem(spdx_id) for spdx_id in entry.ids))
 
 
+def _or_later(family: str) -> bool:
+    """Whether *family* is a classifier that grants "or later"."""
+    entry = TROVE_NAMES.get(family)
+    return entry is not None and any(
+        spdx_id.endswith("-or-later") for spdx_id in entry.ids
+    )
+
+
 @functools.cache
 def _families() -> dict[str, tuple[str, ...]]:
     """Folded stem to the classifier names of its families, sorted."""
@@ -127,22 +141,37 @@ def _families() -> dict[str, tuple[str, ...]]:
     return {stem: tuple(names) for stem, names in found.items()}
 
 
-def _stem(licence: str) -> str | None:
-    """The folded stem of *licence* if it is one licence, else ``None``; an
-    empty stem for a form no List ID takes (``MIT-only``, ``GPL-2.0-only+``),
-    which is in no family."""
+class _Read(NamedTuple):
+    """One licence as the families read it."""
+
+    stem: str  # folded; empty for a form no List ID takes
+    only: bool  # an "-only" form
+
+
+def _read(licence: str) -> _Read | None:
+    """*licence* read as one licence, else ``None``. A form no List ID takes
+    (``MIT-only``, ``GPL-2.0-only+``) has an empty stem: no family."""
     value = licence.strip()
     if not _RE_ONE_ID.fullmatch(value):
         return None
     if plus_after_qualifier(value):
-        return ""
+        return _Read("", False)
     bare = strip_plus_operator(value)
     stem = grant_stem(bare)
     if stem != bare and not _RE_GRANTED.match(stem):
-        return ""
+        return _Read("", False)
     if stem == bare and fold_case(stem) in _NO_BARE:
-        return ""
-    return fold_case(stem)
+        return _Read("", False)
+    return _Read(fold_case(stem), fold_case(bare).endswith("-only"))
+
+
+def _holding(read: _Read) -> tuple[str, ...]:
+    """The classifiers that hold *read*: an "-only" form is in no "or later"
+    classifier (whether it narrows one waits for ``relation()``)."""
+    names = _families().get(read.stem, ())
+    if read.only:
+        return tuple(name for name in names if not _or_later(name))
+    return names
 
 
 def family_of(licence: str) -> tuple[str, ...] | None:
@@ -151,9 +180,10 @@ def family_of(licence: str) -> tuple[str, ...] | None:
     ``family_of("BSD-3-Clause")`` is ``("BSD License",)``. A licence has as
     many families as classifiers that hold it: ``GPL-3.0-only`` is in ``GNU
     General Public License (GPL)``, ``GNU General Public License v3
-    (GPLv3)`` and ``GNU General Public License v3 or later (GPLv3+)``. Its
-    ``-only``, ``-or-later`` and ``+`` forms are read as the licence. An ID
-    is matched in ASCII case folded.
+    (GPLv3)``; ``GPL-3.0-or-later`` also in the ``v2 or later`` and ``v3 or
+    later`` ones. Its ``+`` form, and the ``-only`` and ``-or-later`` forms
+    of a GNU licence, are read as the licence, but an ``-only`` form is in
+    no "or later" classifier. An ID is matched in ASCII case folded.
 
     Args:
         licence: One SPDX ID, as a declared value gives it.
@@ -164,10 +194,8 @@ def family_of(licence: str) -> tuple[str, ...] | None:
         ``MIT-only``); ``None`` for an expression (``AND``, ``OR``,
         ``WITH``, brackets) or an empty value.
     """
-    stem = _stem(licence)
-    if stem is None:
-        return None
-    return _families().get(stem, ())
+    read = _read(licence)
+    return None if read is None else _holding(read)
 
 
 def in_family(licence: str, family: str) -> bool | None:
@@ -180,13 +208,19 @@ def in_family(licence: str, family: str) -> bool | None:
 
     Returns:
         Whether it is; ``None`` for a family that is no classifier, or one
-        with no members (``OSI Approved``, ``Public Domain``), or a licence
-        :func:`family_of` gives ``None`` for.
+        with no members (``OSI Approved``, ``Public Domain``), a licence
+        :func:`family_of` gives ``None`` for, or an ``-only`` form of a
+        licence in an "or later" classifier (``GPL-2.0-only`` in ``GNU
+        General Public License v2 or later (GPLv2+)``: undecided).
     """
-    name = strip_trove_path(family) or family
+    name = strip_trove_path(family) or family.strip(" \t")
     if not members(name):
         return None
-    stem = _stem(licence)
-    if stem is None:
+    read = _read(licence)
+    if read is None:
         return None
-    return name in _families().get(stem, ())
+    if name in _holding(read):
+        return True
+    if read.only and name in _families().get(read.stem, ()):
+        return None
+    return False

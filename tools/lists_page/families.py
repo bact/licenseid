@@ -17,11 +17,14 @@ from tools.lists_page import evidence
 FAMILY_TEXT: Final = """\
 ## Licence families
 
-The members of a family that a trove classifier names without naming one
-licence: `licenseid.trovefamilies.FAMILY_MEMBERS`, read by `family_of()` and
+The members of a family that a trove classifier names, where the table above
+reads it as no licence or as one version of a GNU line (`v2 or later` holds
+2 and 3, Lesser `v2` holds 2.0 and 2.1):
+`licenseid.trovefamilies.FAMILY_MEMBERS`, read by `family_of()` and
 `in_family()` (see [the Python API](python-api.md#licence-families)), never by
-`resolve()`. A classifier the table above reads as one licence is the family
-of that licence alone. A member is the stem of an ID: its `+` form, and the
+`resolve()`. Any other classifier the table above reads as one licence is
+the family of that licence alone. An `-only` form is in no "or later"
+classifier. A member is the stem of an ID: its `+` form, and the
 `-only` and `-or-later` forms of a GNU licence, are in the family too (a
 `GFDL` invariants stem only in those forms). A classifier in neither
 table, and every family no classifier names (Creative Commons, EUPL,

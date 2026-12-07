@@ -44,11 +44,13 @@ in `docs/lists.md`.
    the licence (maintainer, input rule). Only GNU licences take `-only` and
    `-or-later` on the List, so `MIT-only` and `GPL-2.0-only+` are in no
    family; a value with a bracket, `:` or `/` is `None` (review of
-   2026-12-07). So `GPL-2.0-only` is in `GNU
-   General Public License v2 or later (GPLv2+)`; whether that classifier
-   should hold the `-only` form is a question of `relation()`, which
-   waits. An input with white space once trimmed (`AND`, `OR`, `WITH`) is
-   `None`.
+   2026-12-07). A GNU classifier holds its line of versions (`v2 or later`
+   holds `GPL-2.0` and `GPL-3.0`; Lesser `v2` holds `LGPL-2.0` and
+   `LGPL-2.1`). An `-only` form is in no "or later" classifier, and
+   `in_family()` gives `None` for that pair (`GPL-2.0-only` and `v2 or
+   later`): narrowing or conflict is `relation()`'s question, which waits
+   (second review of 2026-12-07). An input with white space once trimmed
+   (`AND`, `OR`, `WITH`) is `None`.
 6. **Free-text short names.** Not read: classifiers only (maintainer).
 7. **How a narrowing is reported.** Not yet: `relation()` waits.
 
@@ -61,6 +63,7 @@ Each needs a count before it joins a family; the PyPI sample of October
 | --- | --- |
 | `0BSD` under `BSD License` | it has its own classifier; no BSD clauses |
 | `Python-2.0`, `CNRI-Python` | `Python License (CNRI Python License)` names two licences |
+| `Python-2.0` under `Python Software Foundation License` | its text holds the PSF agreement among others; 1 project in the sample declares `Python-2.0` |
 | `QPL-1.0` under `Qt Public License (QPL)` | the List calls it "Q Public License" |
 | `ClArtistic` under `Artistic License` | another licence, "Clarified" |
 | `BSD-Source-alt-GPL` under `BSD License` | an alternative to the GPL |

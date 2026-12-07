@@ -233,11 +233,14 @@ These names state no one licence, and no rule guesses at them:
 
 ## Licence families
 
-The members of a family that a trove classifier names without naming one
-licence: `licenseid.trovefamilies.FAMILY_MEMBERS`, read by `family_of()` and
+The members of a family that a trove classifier names, where the table above
+reads it as no licence or as one version of a GNU line (`v2 or later` holds
+2 and 3, Lesser `v2` holds 2.0 and 2.1):
+`licenseid.trovefamilies.FAMILY_MEMBERS`, read by `family_of()` and
 `in_family()` (see [the Python API](python-api.md#licence-families)), never by
-`resolve()`. A classifier the table above reads as one licence is the family
-of that licence alone. A member is the stem of an ID: its `+` form, and the
+`resolve()`. Any other classifier the table above reads as one licence is
+the family of that licence alone. An `-only` form is in no "or later"
+classifier. A member is the stem of an ID: its `+` form, and the
 `-only` and `-or-later` forms of a GNU licence, are in the family too (a
 `GFDL` invariants stem only in those forms). A classifier in neither
 table, and every family no classifier names (Creative Commons, EUPL,
@@ -256,6 +259,9 @@ or its name alone.
 | `License :: Eiffel Forum License (EFL)` | `EFL-1.0`, `EFL-2.0` | the List names each member `Eiffel Forum License vN` | — |
 | `License :: OSI Approved :: GNU Free Documentation License (FDL)` | `GFDL-1.1`, `GFDL-1.1-invariants`, `GFDL-1.1-no-invariants`, `GFDL-1.2`, `GFDL-1.2-invariants`, `GFDL-1.2-no-invariants`, `GFDL-1.3`, `GFDL-1.3-invariants`, `GFDL-1.3-no-invariants` | the List names each member `GNU Free Documentation License vN` | — |
 | `License :: OSI Approved :: GNU General Public License (GPL)` | `GPL-1.0`, `GPL-2.0`, `GPL-3.0` | the List names each member `GNU General Public License vN`; not the deprecated IDs with an exception (`GPL-2.0-with-GCC-exception`): `WITH` is read as no one licence | 3 |
+| `License :: OSI Approved :: GNU General Public License v2 or later (GPLv2+)` | `GPL-2.0`, `GPL-3.0` | the classifier grants version 2 or any later: the List's `GNU General Public License v2.0` and `v3.0` | 3 |
+| `License :: OSI Approved :: GNU Lesser General Public License v2 (LGPLv2)` | `LGPL-2.0`, `LGPL-2.1` | version 2 of the line: the List's `GNU Library General Public License v2` and `GNU Lesser General Public License v2.1` | 1 |
+| `License :: OSI Approved :: GNU Lesser General Public License v2 or later (LGPLv2+)` | `LGPL-2.0`, `LGPL-2.1`, `LGPL-3.0` | the classifier grants version 2 or any later: the List's `LGPL-2.0`, `LGPL-2.1` and `LGPL-3.0` | 2 |
 | `License :: OSI Approved :: GNU Library or Lesser General Public License (LGPL)` | `LGPL-2.0`, `LGPL-2.1`, `LGPL-3.0` | the List names each member `GNU Library` or `Lesser General Public License vN`; not `LGPLLR` (for linguistic resources, another licence) | 7 |
 | `License :: OSI Approved :: IBM Public License` | `IPL-1.0` | the List names each member `IBM Public License v1.0` | — |
 | `License :: Netscape Public License (NPL)` | `NPL-1.0`, `NPL-1.1` | the List names each member `Netscape Public License vN` | — |

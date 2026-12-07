@@ -220,6 +220,18 @@ FAMILY_SOURCES: Final[dict[str, str]] = {
         "with an exception (`GPL-2.0-with-GCC-exception`): `WITH` is read as "
         "no one licence"
     ),
+    "GNU General Public License v2 or later (GPLv2+)": (
+        "the classifier grants version 2 or any later: the List's "
+        "`GNU General Public License v2.0` and `v3.0`"
+    ),
+    "GNU Lesser General Public License v2 (LGPLv2)": (
+        "version 2 of the line: the List's `GNU Library General Public "
+        "License v2` and `GNU Lesser General Public License v2.1`"
+    ),
+    "GNU Lesser General Public License v2 or later (LGPLv2+)": (
+        "the classifier grants version 2 or any later: the List's "
+        "`LGPL-2.0`, `LGPL-2.1` and `LGPL-3.0`"
+    ),
     "GNU Library or Lesser General Public License (LGPL)": (
         f"{_NAMED} `GNU Library` or `Lesser General Public License vN`; not "
         "`LGPLLR` (for linguistic resources, another licence)"
