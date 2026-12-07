@@ -11,6 +11,12 @@ and this project adheres to
 
 ## [Unreleased]
 
+### Added
+
+- `family_of()` and `in_family()`: the families of one licence by trove
+  classifier (`BSD-3-Clause` is in `BSD License`); the members are on the
+  lists page
+
 ### Changed
 
 - **Behaviour change:** a GNU notice answers the version it grants: a text of

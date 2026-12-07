@@ -21,6 +21,7 @@ from licenseid.resolvefirst import EXACT_CATEGORIES
 from licenseid.resolvertypes import Category
 from licenseid.trovenames import TROVE_NAMES, TroveEntry
 from tools.lists_page import evidence
+from tools.lists_page.families import families
 from tools.lists_page.measure import Answer, answer_of, list_owners, sample_size
 from tools.lists_page.rules import RULES
 
@@ -28,7 +29,7 @@ INTRO: Final = """\
 ---
 # Generated from the code by `python -m tools.lists_page`: never edit by hand.
 Created: 2026-11-16
-Last-Modified: 2026-12-03
+Last-Modified: 2026-12-07
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
 SPDX-License-Identifier: Apache-2.0
@@ -485,6 +486,7 @@ def render(db: Any, projects: dict[str, Counter[str]]) -> str:
             projects["title"],
         ),
         _trove(db, projects["trove"]),
+        families(projects["trove"], table),
         _urls(db),
         _slash(),
         _versioned(),

@@ -1,6 +1,6 @@
 ---
 Created: 2026-11-03
-Last-Modified: 2026-12-03
+Last-Modified: 2026-12-07
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
 SPDX-License-Identifier: Apache-2.0
@@ -9,8 +9,8 @@ SPDX-License-Identifier: Apache-2.0
 # The Python API
 
 How to call `licenseid` from Python: `detect()` and `LicenseDetector`, the
-predicates, `resolve()`, the results, errors and warnings. The
-[README](../README.md) gives the overview; [resolve.md](resolve.md)
+predicates, `resolve()`, licence families, the results, errors and warnings.
+The [README](../README.md) gives the overview; [resolve.md](resolve.md)
 describes every field of `resolve()`'s result.
 
 `licenseid.detect()` uses a
@@ -406,6 +406,38 @@ Open the handle with `create=False` to read: it then raises
 
 Every other method and attribute of `LicenseDatabase` serves `detect()` and
 `resolve()` and may change in any release, as may the tables of the file.
+
+## Licence families
+
+A package may state a family (`License :: OSI Approved :: BSD License`) where
+its licence file names one licence of it (`BSD-3-Clause`): a narrowing, not a
+conflict. `family_of()` names the families of one licence, `in_family()` asks
+whether a licence is in one. A family is named by its trove classifier, never
+by a name of LicenseID's own. Neither needs a database:
+
+```python
+from licenseid import family_of, in_family
+
+family_of("BSD-3-Clause")  # ("BSD License",)
+family_of("GPL-3.0-or-later")[0]  # "GNU General Public License (GPL)"
+family_of("MIT-0")  # ("MIT No Attribution License (MIT-0)",)
+family_of("LicenseRef-Mine")  # ()
+family_of("MIT OR Apache-2.0")  # None
+in_family("BSD-2-Clause", "License :: OSI Approved :: BSD License")  # True
+in_family("MIT-0", "MIT License")  # False
+in_family("MIT", "Public Domain")  # None
+```
+
+`family_of()` gives the classifier names, sorted: one for each classifier
+that holds the licence, so `GPL-3.0-only` is in `GNU General Public License
+(GPL)` and in the two GPL v3 classifiers. It takes one SPDX ID, in any ASCII
+case, and reads its `-only`, `-or-later` and `+` forms as the licence; an
+empty tuple is a licence in no family, `None` an expression or an empty
+value. `in_family()` takes the family as a classifier name or a whole
+`License ::` classifier, and gives `None` for a family with no members (a
+category such as `OSI Approved`, a name that is no classifier) or for an
+input `family_of()` gives `None` for. The members of each family, with their
+source, are in [the lists page](lists.md#licence-families).
 
 ## Warnings
 

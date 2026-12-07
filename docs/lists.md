@@ -1,7 +1,7 @@
 ---
 # Generated from the code by `python -m tools.lists_page`: never edit by hand.
 Created: 2026-11-16
-Last-Modified: 2026-12-03
+Last-Modified: 2026-12-07
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
 SPDX-License-Identifier: Apache-2.0
@@ -230,6 +230,39 @@ These names state no one licence, and no rule guesses at them:
 | `License :: OSI Approved :: W3C License` | no version: `W3C`, `W3C-19980720`, `W3C-20150513` | 1 |
 | `License :: OSI Approved :: zlib/libpng License` | reads two ways: `Zlib` or `zlib-acknowledgement` | 1 |
 | `License :: OSI Approved :: Zope Public License` | no version: `ZPL-1.1` to `ZPL-2.1` | — |
+
+## Licence families
+
+The members of a family that a trove classifier names without naming one
+licence: `licenseid.trovefamilies.FAMILY_MEMBERS`, read by `family_of()` and
+`in_family()` (see [the Python API](python-api.md#licence-families)), never by
+`resolve()`. A classifier the table above reads as one licence is the family
+of that licence alone. A member is the stem of an ID: its `-only`,
+`-or-later` and `+` forms are in the family too. A classifier in neither
+table, and every family no classifier names (Creative Commons, EUPL,
+CeCILL), has no members. Projects counts the values that are the classifier
+or its name alone.
+
+| Classifier | Members | Source | Projects |
+| --- | --- | --- | --- |
+| `License :: OSI Approved :: Academic Free License (AFL)` | `AFL-1.1`, `AFL-1.2`, `AFL-2.0`, `AFL-2.1`, `AFL-3.0` | the List names each member `Academic Free License vN` | — |
+| `License :: OSI Approved :: Apache Software License` | `Apache-1.0`, `Apache-1.1`, `Apache-2.0` | the List names each member `Apache License N` | 360 |
+| `License :: OSI Approved :: Apple Public Source License` | `APSL-1.0`, `APSL-1.1`, `APSL-1.2`, `APSL-2.0` | the List names each member `Apple Public Source License N` | — |
+| `License :: OSI Approved :: Artistic License` | `Artistic-1.0`, `Artistic-1.0-Perl`, `Artistic-1.0-cl8`, `Artistic-2.0`, `Artistic-dist` | the List names each member `Artistic License N` (and its variants) | 2 |
+| `License :: OSI Approved :: BSD License` | `BSD-1-Clause`, `BSD-2-Clause`, `BSD-2-Clause-Darwin`, `BSD-2-Clause-FreeBSD`, `BSD-2-Clause-NetBSD`, `BSD-2-Clause-Patent`, `BSD-2-Clause-Views`, `BSD-2-Clause-first-lines`, `BSD-2-Clause-pkgconf-disclaimer`, `BSD-2-Clause-pos-unchanged`, `BSD-3-Clause`, `BSD-3-Clause-Attribution`, `BSD-3-Clause-Clear`, `BSD-3-Clause-HP`, `BSD-3-Clause-LBNL`, `BSD-3-Clause-Modification`, `BSD-3-Clause-No-Military-License`, `BSD-3-Clause-No-Nuclear-License`, `BSD-3-Clause-No-Nuclear-License-2014`, `BSD-3-Clause-No-Nuclear-Warranty`, `BSD-3-Clause-Open-MPI`, `BSD-3-Clause-OpenWebUI`, `BSD-3-Clause-Sun`, `BSD-3-Clause-Tso`, `BSD-3-Clause-acpica`, `BSD-3-Clause-flex`, `BSD-4-Clause`, `BSD-4-Clause-Shortened`, `BSD-4-Clause-UC`, `BSD-4.3RENO`, `BSD-4.3TAHOE`, `BSD-Advertising-Acknowledgement`, `BSD-Attribution-HPND-disclaimer`, `BSD-Inferno-Nettverk`, `BSD-Mark-Modifications`, `BSD-Source-Code`, `BSD-Source-Code-no-disclaimer`, `BSD-Source-beginning-file`, `BSD-Systemics`, `BSD-Systemics-W3Works`, `BSD-ask-to-endorse` | the List names each member `BSD ...` or a `BSD` variant; not `BSD-Protection` (a licence of its own, no BSD clauses) nor `BSD-Source-alt-GPL` (an alternative to the GPL) | 271 |
+| `License :: OSI Approved :: Common Public License` | `CPL-1.0` | the List names each member `Common Public License 1.0` | — |
+| `License :: OSI Approved :: Eiffel Forum License` | `EFL-1.0`, `EFL-2.0` | the List names each member `Eiffel Forum License vN` | — |
+| `License :: Eiffel Forum License (EFL)` | `EFL-1.0`, `EFL-2.0` | the List names each member `Eiffel Forum License vN` | — |
+| `License :: OSI Approved :: GNU Free Documentation License (FDL)` | `GFDL-1.1`, `GFDL-1.1-invariants`, `GFDL-1.1-no-invariants`, `GFDL-1.2`, `GFDL-1.2-invariants`, `GFDL-1.2-no-invariants`, `GFDL-1.3`, `GFDL-1.3-invariants`, `GFDL-1.3-no-invariants` | the List names each member `GNU Free Documentation License vN` | — |
+| `License :: OSI Approved :: GNU General Public License (GPL)` | `GPL-1.0`, `GPL-2.0`, `GPL-3.0` | the List names each member `GNU General Public License vN`; not the deprecated IDs with an exception (`GPL-2.0-with-GCC-exception`): `WITH` is read as no one licence | 3 |
+| `License :: OSI Approved :: GNU Library or Lesser General Public License (LGPL)` | `LGPL-2.0`, `LGPL-2.1`, `LGPL-3.0` | the List names each member `GNU Library` or `Lesser General Public License vN`; not `LGPLLR` (for linguistic resources, another licence) | 7 |
+| `License :: OSI Approved :: IBM Public License` | `IPL-1.0` | the List names each member `IBM Public License v1.0` | — |
+| `License :: Netscape Public License (NPL)` | `NPL-1.0`, `NPL-1.1` | the List names each member `Netscape Public License vN` | — |
+| `License :: OSI Approved :: Python Software Foundation License` | `PSF-2.0` | the List names each member `Python Software Foundation License 2.0`; not `Python-2.0` (open: its name is `Python License`) | 21 |
+| `License :: OSI Approved :: Sun Public License` | `SPL-1.0` | the List names each member `Sun Public License v1.0` | — |
+| `License :: OSI Approved :: W3C License` | `W3C`, `W3C-19980720`, `W3C-20150513` | the List names each member `W3C Software Notice and ...` | 1 |
+| `License :: OSI Approved :: zlib/libpng License` | `Zlib`, `zlib-acknowledgement` | `Zlib` is OSI's `The zlib/libpng License`; the List names `zlib-acknowledgement` `zlib/libpng License with Acknowledgement` | 1 |
+| `License :: OSI Approved :: Zope Public License` | `ZPL-1.1`, `ZPL-2.0`, `ZPL-2.1` | the List names each member `Zope Public License N` | — |
 
 ## Licence URLs
 

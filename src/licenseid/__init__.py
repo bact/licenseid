@@ -35,6 +35,7 @@ if typing.TYPE_CHECKING:  # the names below load at use: see __getattr__
         Trust,
     )
     from licenseid.result import json_line
+    from licenseid.trovefamilies import family_of, in_family
     from licenseid.types import Detection, DetectOptions, Method, Variant
     from licenseid.warning import LicenseIdWarning
 
@@ -62,7 +63,9 @@ _HOME = {
     "Trust": "resolvertypes",
     "Variant": "types",
     "detect": "keptdetector",
+    "family_of": "trovefamilies",
     "get_default_db_path": "datadir",
+    "in_family": "trovefamilies",
     "json_line": "result",
     "resolve": "resolver",
     "texts": "keptdetector",
@@ -114,7 +117,9 @@ __all__ = [
     "Trust",
     "Variant",
     "detect",
+    "family_of",
     "get_default_db_path",
+    "in_family",
     "json_line",
     "resolve",
     "texts",

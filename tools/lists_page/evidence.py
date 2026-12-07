@@ -194,3 +194,47 @@ URL_SOURCE_NOTES: Final[dict[str, str]] = {
         "the List's `seeAlso`"
     ),
 }
+
+_NAMED = "the List names each member"
+#: ``trovefamilies.FAMILY_MEMBERS``: why each member is in its family. The
+#: List has no family field: a member is a List ID whose List name carries
+#: the classifier's words, checked by hand.
+FAMILY_SOURCES: Final[dict[str, str]] = {
+    "Academic Free License (AFL)": f"{_NAMED} `Academic Free License vN`",
+    "Apache Software License": f"{_NAMED} `Apache License N`",
+    "Apple Public Source License": f"{_NAMED} `Apple Public Source License N`",
+    "Artistic License": f"{_NAMED} `Artistic License N` (and its variants)",
+    "BSD License": (
+        f"{_NAMED} `BSD ...` or a `BSD` variant; not `BSD-Protection` (a "
+        "licence of its own, no BSD clauses) nor `BSD-Source-alt-GPL` (an "
+        "alternative to the GPL)"
+    ),
+    "Common Public License": f"{_NAMED} `Common Public License 1.0`",
+    "Eiffel Forum License": f"{_NAMED} `Eiffel Forum License vN`",
+    "Eiffel Forum License (EFL)": f"{_NAMED} `Eiffel Forum License vN`",
+    "GNU Free Documentation License (FDL)": (
+        f"{_NAMED} `GNU Free Documentation License vN`"
+    ),
+    "GNU General Public License (GPL)": (
+        f"{_NAMED} `GNU General Public License vN`; not the deprecated IDs "
+        "with an exception (`GPL-2.0-with-GCC-exception`): `WITH` is read as "
+        "no one licence"
+    ),
+    "GNU Library or Lesser General Public License (LGPL)": (
+        f"{_NAMED} `GNU Library` or `Lesser General Public License vN`; not "
+        "`LGPLLR` (for linguistic resources, another licence)"
+    ),
+    "IBM Public License": f"{_NAMED} `IBM Public License v1.0`",
+    "Netscape Public License (NPL)": f"{_NAMED} `Netscape Public License vN`",
+    "Python Software Foundation License": (
+        f"{_NAMED} `Python Software Foundation License 2.0`; not `Python-2.0` "
+        "(open: its name is `Python License`)"
+    ),
+    "Sun Public License": f"{_NAMED} `Sun Public License v1.0`",
+    "W3C License": f"{_NAMED} `W3C Software Notice and ...`",
+    "Zope Public License": f"{_NAMED} `Zope Public License N`",
+    "zlib/libpng License": (
+        "`Zlib` is OSI's `The zlib/libpng License`; the List names "
+        "`zlib-acknowledgement` `zlib/libpng License with Acknowledgement`"
+    ),
+}

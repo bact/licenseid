@@ -1,6 +1,6 @@
 ---
 Created: 2026-12-06
-Last-Modified: 2026-12-06
+Last-Modified: 2026-12-07
 SPDX-FileContributor: Arthit Suriyawongkul
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
@@ -28,7 +28,7 @@ This file is the one place for what licenseid tells Pitloom back.
 | C5, D4: exception texts (numpy, GCC exception) | 70 | open; tell Pitloom when the design is written |
 | C6, D3: certifi's MPL-2.0 notice | 69 | PR #320, unreleased; note of 2026-12-06 |
 | D1, D2: the first whole text of a file | 82 | closed, 0.10.1; note of 2026-12-06 |
-| Licence families (2026-11-28) | 79 | open (`tech-debt-roadmap-reading.md`) |
+| Licence families (2026-11-28) | 79 | built on branch `licence-families`, no PR yet; no note until merged |
 | Findings 2 to 10 on the contract | 80 | resolved; `tech-debt-resolved-0-10.md` |
 | A file of one `SPDX-License-Identifier` line | 81 | resolved; `tech-debt-resolved-0-10.md` |
 
