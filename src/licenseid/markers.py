@@ -485,7 +485,7 @@ class MarkerDetector:
         mpl = mpl_notice(text)
         if mpl is None:
             return [self._detect_gpl_headers(text)]
-        if mpl.shared or next(header_grants(text), None):
+        if mpl.shared:
             return []
         return [self._mpl_candidates(mpl)]
 

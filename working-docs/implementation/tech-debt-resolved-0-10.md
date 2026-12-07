@@ -509,6 +509,17 @@ no answer, as on `main` (Pitloom is told: note of 2026-12-07). Against
 `main` the corpus moves only to no answer, all half answers (21 windows,
 17 files). The reader costs about 1 ms of a `detect()` call of 200 ms.
 
+A thirteenth review, of the cut, found two inputs. Mozilla's MPL-1.1, GPL-2.0
+and LGPL-2.1 block (NSS, NSPR) answered `MPL-1.1` at 0.864 by text: the
+notice held back only the markers. Now an MPL notice beside another
+licence's notice (a GNU one, or another MPL version) gives no answer in any
+tier (`MplNotice.other`, `markerfloor.notice_beside_texts`); on `main` the
+block answered `GPL-2.0-or-later`, a third of it. And Exhibit B wrapped in
+`--` comments answered `MPL-2.0`: the gap between a notice's words now takes
+the line marks `mplblock` strips (`-`, `;`, `%`, `'`, `!`). On the corpus
+three more half answers go (libgraphite2's tri-licence `copyright`, two
+windows of Chromium's bundled licences).
+
 ## Item 73: a GNU notice without "or later" gives no answer (2026-12-06)
 
 `markers` read the `GPL-3.0-only` and `AGPL-3.0-only` headers right, but

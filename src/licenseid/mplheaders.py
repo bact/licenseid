@@ -15,11 +15,13 @@ readers (``tests/test_readers_case.py``).
 import re
 from typing import NamedTuple
 
+from licenseid.gplheaders import header_grants
 from licenseid.mplblock import notice_alone
 
 # White space between two words of a notice, with the comment marks of a
-# wrapped line ("Public\n * License"); not \s+[\s*#/]*, which backtracks.
-_GAP = r"\s[\s*#/]*"
+# wrapped line ("Public\n * License", "Incompatible With\n-- Secondary"): the
+# line marks ``mplblock`` takes off. Not \s+[...]*, which backtracks.
+_GAP = r"\s[\s*#/;%'!-]*"
 
 
 def _words(*words: str) -> str:
@@ -71,6 +73,7 @@ class MplNotice(NamedTuple):
 
     license_id: str
     shared: bool
+    other: bool = False
 
 
 # A version line of MPL-1.1's frame or an MPL SPDX tag: one of another
@@ -95,5 +98,8 @@ def mpl_notice(text: str) -> MplNotice | None:
             return None  # Exhibit B in words the reader does not know
         ids.add("MPL-2.0-no-copyleft-exception" if no_copyleft else "MPL-2.0")
     stated = {m[1] for m in _RE_STATED_VERSION.finditer(text)}
-    shared = len(ids) > 1 or bool(stated - {min(ids)[4:7]}) or not notice_alone(text)
-    return MplNotice(min(ids), shared)
+    # Another licence's notice beside it: a GNU one (Mozilla's tri-licence)
+    # or another MPL version. Two licences, neither the answer.
+    other = len(ids) > 1 or next(header_grants(text), None) is not None
+    shared = other or bool(stated - {min(ids)[4:7]}) or not notice_alone(text)
+    return MplNotice(min(ids), shared, other)
