@@ -322,6 +322,75 @@ Review: an "only" read where other words may grant more stays at 0.88
 "dual licensed" input (the MIT text beside a GPL-3.0 notice gave
 `GPL-3.0-only` alone). The 3,019 real blocks and the golden do not move.
 
+## Item 47, short GNU notices (2026-12-06)
+
+A short input (under 30 words) ran no notice reader, only the declared
+ones, and one under 10 words no text match: `Licensed under the GNU Lesser
+General Public License v2.1` and `GNU General Public License, either version
+2.0 or later` gave no answer. The GNU notice reader read the right grant in
+most of them.
+
+Now a short input that is one GNU notice and nothing else
+(`gplheaders.sole_grant`) gets that notice's candidate
+(`MarkerDetector.detect_short`): one licence of a version published under
+that name (no "Lesser" 2.0), every number its version, no "+" and no grant
+that PR #319 doubts ("and later"), every other word one of a few notice words
+("licensed", "under", "released", "terms", "version"...) or its short name
+(`(LGPL)`). Under 10
+words only the notice answers (`noticegrants.short_notice`): the text match
+of one sentence finds it inside other texts (`3D-Slicer-1.0` 0.9 for
+`Licensed under the GNU General Public License v2.0`).
+
+A first version, which read any GNU grant of a short input, answered 9 of
+30 made-up values wrongly: a negation ("Not licensed under"), "Compatible
+with", "with the Classpath exception", a second licence ("or the Artistic
+License"), "v2.1+" as `-only`. The rule of the notice alone answers none of
+them.
+
+Measured on the branch of #319 and this one (List 3.29.0, answer at 0.85):
+
+| Set | Moved | Right |
+| --- | --- | --- |
+| PyPI values (462) | 4, from no answer | 4 |
+| sbomminbench declared values (199) | 1, from no answer | 1 |
+| Real header blocks under 40 words (374) | 0 | - |
+| Made-up values (30) | 1, from no answer | 1 |
+| Item 47's GNU cases (15) | 8, from no answer | 8 |
+
+The golden moves 4 `value` rows from no answer to their grant
+(`tests/harness_changes_shortnotice.py`). The tests of the name tier showed
+three rules the first version broke: a "Lesser" 2.0 names no licence, "only"
+beside "or later" is no grant, and `Licensed under the GNU Affero General
+Public License v3.0` (no answer, pinned) now answers `AGPL-3.0-only`.
+Left: `GNU Lesser General Public License version 2.0 or later` still gives
+`OSET-PL-2.1` by text (0.86), a GNU name in other words (`GNU General Public
+License (Lesser) v2.0 or later` answers `GPL-2.0-only` by name), "v3+", and
+the other leftovers of item 47.
+
+Review: a second GNU name without a version (`GNU General Public License v3
+and GNU Lesser General Public License`) gave half an answer, and "either
+version 2" alone, the long notice cut short, `GPL-2.0-or-later`; both give
+none now. "v2 or later" and "(GPLv2 or later)" were not read (the phrase ate
+the version's digit) and now are. A word lowers to a notice word in ASCII
+only. Left: "Library" as a word beside the GPL's name reads as a notice word
+("GNU General Public License, Library, version 2" gives `GPL-2.0-only`). The
+measured sets above do not move.
+
+A second review found joiners read as notice words: "or any free software
+license", "or any version", "or the later version", "v2.0-or-later" and "and
+an option of your license" gave `-only`. "or", "and", "any", "at", "later",
+"option", "your" and "license" are no notice words now: the grant phrases are
+read off before the words are judged, so one left joins another licence or a
+grant no reader reads.
+
+A third review found an "or later" before the GNU name (`GPLv3 or later (GNU
+General Public License v3)`) read off with the other phrases while the grant,
+which reads only after the name, stayed `-only`; `GPL 2 or later (GNU General
+Public License version 2)` answered `GPL-2.0-only` where #319 gave the
+`-or-later` text match. A notice whose grant and phrases disagree gives no
+answer now. Left: words inside the brackets of a phrase ("or (at your option,
+the Artistic License) any later version") are not judged.
+
 ## Item 82: the first whole text of a file (2026-12-06)
 
 Built in 0.10.1 (PRs #282, #290, #298): the floor on the score of the first

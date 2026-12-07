@@ -28,6 +28,7 @@ from harness_changes_notice import NOTICE_CHANGES
 from harness_changes_region import REGION_CHANGES
 from harness_changes_resolvefirst import RESOLVE_FIRST_CHANGES
 from harness_changes_review090 import REVIEW090_CHANGES
+from harness_changes_shortnotice import SHORT_NOTICE_CHANGES
 from harness_changes_slash import SLASH_CHANGES
 from harness_changes_urls import URL_CHANGES
 from harness_changes_variant import VARIANT_CHANGES, VARIANT_CLI_CHANGES
@@ -55,6 +56,7 @@ DETECT_CHANGES: dict[str, tuple[str, str]] = {
     **REGION_CHANGES,  # last: Tier 2 on the word region moves rows of GRAM's
     **FLOOR_CHANGES,  # last: the floor of a first text moves a row of GRAM's
     **NOTICE_CHANGES,  # a GNU notice without "or later" answers
+    **SHORT_NOTICE_CHANGES,  # a short input that is one GNU notice
 }
 CLI_CHANGES: dict[str, tuple[str, str]] = {
     "detect-name#text": ("bea927311e33", _FIRST),

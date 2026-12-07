@@ -117,6 +117,97 @@ def header_grants(text: str) -> Iterator[HeaderGrant]:
         )
 
 
+# The words a notice of one sentence holds besides the licence's name, its
+# version, its grant and its short name: "This program is released under the
+# terms of the GNU General Public License (GPL), version 2" (item 47).
+# Not "or", "and", "any", "later", "license": the grant phrases are read
+# off first, so one left joins or names another licence ("or any free
+# software license", "or the later version").
+_NOTICE_WORDS = frozenset(
+    {
+        "a",
+        "an",
+        "are",
+        "as",
+        "available",
+        "by",
+        "code",
+        "distributed",
+        "either",
+        "foundation",
+        "free",
+        "is",
+        "it",
+        "its",
+        "library",
+        "licenced",
+        "licensed",
+        "of",
+        "package",
+        "program",
+        "project",
+        "published",
+        "released",
+        "software",
+        "terms",
+        "the",
+        "this",
+        "under",
+        "version",
+    }
+)
+# The versions the FSF published under each name: the Library GPL is 2.0,
+# the Lesser GPL 2.1 and 3.0, so "GNU Lesser General Public License v2.0"
+# names no licence.
+_NAMED_VERSIONS = {
+    "": ("1.0", "2.0", "3.0"),
+    "library": ("2.0",),
+    "lesser": ("2.1", "3.0"),
+    "affero": ("3.0",),
+}
+# The short name of a GNU licence after a version was read off it ("GPLv3").
+_SHORT_NAMES = {"gpl": "GPL", "lgpl": "LGPL", "agpl": "AGPL"}
+_NUMBER = re.compile(r"\d+(?:\.\d+)*")
+_LETTERS = re.compile(r"[^\W\d_]+")
+
+
+def sole_grant(text: str) -> HeaderGrant | None:
+    """The grant of *text* where *text* is one GNU notice and nothing else:
+    one licence, every number its version, every other word a notice word or
+    its short name. None for a "+" ("v3+": a grant no reader here reads), a
+    second licence, or a word that changes the grant ("not", "with")."""
+    grants = set(header_grants(text))
+    if "+" in text or len(grants) != 1:
+        return None
+    grant = grants.pop()
+    # "version 3 and later": a grant no reader here reads; "either version
+    # 2" alone grants "or later" only in the long notice; a phrase before
+    # the name ("GPLv3 or later (GNU ...)") is one the grant did not read.
+    if grant.doubted or grant.or_later != bool(OR_LATER_PHRASE.search(text)):
+        return None
+    version = grant.license_id.split("-")[1]
+    for m in _RE_GPL_FAMILY.finditer(text):
+        name = (m[1] or "").strip(" *#/\t\n").lower()
+        if _family(name) != grant.family or version not in _NAMED_VERSIONS[name]:
+            return None
+    if any(_version(n) != version for n in _NUMBER.findall(text)):
+        return None
+    # The phrase keeps the digit it starts with ("v2 or later"), so the
+    # version is read off as a whole.
+    rest = _RE_GPL_OR_LATER.sub(_digit_left, _RE_GPL_FAMILY.sub(" ", text))
+    for word in _LETTERS.findall(_RE_GPL_VERSION.sub(" ", rest)):
+        # ASCII only: the Kelvin sign lowers to "k".
+        word = word.lower() if word.isascii() else word
+        if word not in _NOTICE_WORDS and _SHORT_NAMES.get(word) != grant.family:
+            return None
+    return grant
+
+
+def _digit_left(match: re.Match[str]) -> str:
+    """The digit an "or later" phrase starts with, else a space."""
+    return match[0][0] if match[0][0].isdigit() else " "
+
+
 def has_font_exception(text: str) -> bool:
     """Whether *text* holds the font exception of the GPL ("As a special
     exception...embed this font")."""

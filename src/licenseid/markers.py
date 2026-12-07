@@ -28,7 +28,12 @@ from licenseid.exprflags import (
     with_judged_flags,
 )
 from licenseid.exprtokens import PLAIN_SPACES, cut_inside_word
-from licenseid.gplheaders import HeaderGrant, has_font_exception, header_grants
+from licenseid.gplheaders import (
+    HeaderGrant,
+    has_font_exception,
+    header_grants,
+    sole_grant,
+)
 from licenseid.grantchain import chain_read
 from licenseid.hiddenchars import space_out_hidden, strip_hidden
 from licenseid.identifiers import (
@@ -184,6 +189,20 @@ class MarkerDetector:
             self._structured_candidates(manifest),
             self._detect_explicit_identifiers(text, read_fields=False),
         )
+
+    def detect_short(
+        self, text: str, manifest: list[list[str]]
+    ) -> list[CandidateMatch]:
+        """What a short *text* declares (:meth:`detect_declared`) and, if it
+        is one GNU notice and nothing else (``gplheaders.sole_grant``), its
+        grant: "Licensed under the GNU Lesser General Public License v2.1"
+        grants a licence as a whole header does."""
+        notice: list[CandidateMatch] = []
+        grant = sole_grant(text)
+        details = grant and self.db.get_license_details(grant.license_id)
+        if grant and details:
+            notice.append(self.to_candidate(details, _header_score(grant)))
+        return first_per_license(self.detect_declared(text, manifest), notice)
 
     def _structured_candidates(self, groups: list[list[str]]) -> list[CandidateMatch]:
         """The first value of each format that resolves, one candidate per

@@ -18,9 +18,10 @@ import re
 from collections.abc import Sequence
 
 from licenseid.gplheaders import header_grants
-from licenseid.types import InternalMatch
+from licenseid.resolvefirst import MIN_TEXT_WORDS
+from licenseid.types import CandidateMatch, InternalMatch
 
-__all__ = ["held_to_notice"]
+__all__ = ["held_to_notice", "short_notice"]
 
 # The GNU licence an ID names: "LGPL-2.1-or-later" is ("LGPL", "2.1").
 _GNU_ID = re.compile(r"((?:A|L)?GPL)-(\d+\.\d+)", re.ASCII)
@@ -49,11 +50,17 @@ def _gnu_licence(license_id: str) -> tuple[str, str] | None:
 
 
 def held_to_notice(
-    ranked: Sequence[InternalMatch], text: str, is_pure: bool
+    ranked: Sequence[InternalMatch],
+    text: str,
+    is_pure: bool,
+    short: frozenset[str] = frozenset(),
 ) -> list[InternalMatch]:
     """*ranked* without the GNU licences that the GNU notices of *text* do
     not grant; an exact match stays. A licence text (*is_pure*) names other
-    versions in its own terms: left as it is."""
+    versions in its own terms: left as it is. Where a short input's notice
+    grants *short* (:func:`short_notice`), only those stay."""
+    if short:
+        return [match for match in ranked if match["license_id"] in short]
     if is_pure:
         return list(ranked)
     granted = {_gnu_licence(grant.license_id) for grant in header_grants(text)}
@@ -65,3 +72,16 @@ def held_to_notice(
         for match in ranked
         if match["exact"] or _gnu_licence(match["license_id"]) in granted | {None}
     ]
+
+
+def short_notice(
+    candidates: Sequence[CandidateMatch], norm_input: str
+) -> frozenset[str]:
+    """The licences the notice *candidates* of an input under
+    :data:`~licenseid.resolvefirst.MIN_TEXT_WORDS` words (*norm_input*)
+    grant: only they may answer it. A text match of one sentence finds it in
+    other licences' texts (``3D-Slicer-1.0`` 0.9 for "Licensed under the GNU
+    General Public License v2.0"). Empty from that count on."""
+    if len(norm_input.split()) >= MIN_TEXT_WORDS:
+        return frozenset()
+    return frozenset(c["license_id"] for c in candidates)
