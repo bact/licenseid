@@ -18,7 +18,7 @@ from conftest import GivenWarnings
 from long_text_db import long_text_detector
 from timing import slack
 
-from licenseid.gplheaders import _RE_UNREAD_GRANT, header_grants
+from licenseid.gplheaders import _RE_CHOICE, _RE_UNREAD_GRANT, header_grants
 
 # The List's GPL-3.0-only header.
 GPL3 = """Copyright (C) <year> <name of author>
@@ -64,6 +64,17 @@ GNU Lesser General Public License for more details.
 
 You should have received a copy of the GNU Lesser General Public License
 along with this program.  If not, see <http://www.gnu.org/licenses/>."""
+# Debian's copyright file of cairo; the second, a cairo header (cairo.h).
+CAIRO = """Every source file in the implementation of cairo is available to be
+redistributed and/or modified under the terms of either the GNU Lesser
+General Public License (LGPL) version 2.1 or the Mozilla Public
+License (MPL) version 1.1."""
+CAIRO_H = """ * This library is free software; you can redistribute it and/or
+ * modify it either under the terms of the GNU Lesser General Public
+ * License version 2.1 as published by the Free Software Foundation
+ * (the "LGPL") or, at your option, under the terms of the Mozilla
+ * Public License Version 1.1 (the "MPL")."""
+_MPL = "or the Mozilla Public\nLicense (MPL) version 1.1."
 
 
 @pytest.mark.parametrize(
@@ -82,6 +93,13 @@ def test_an_only_notice_answers(text: str, answer: str, given: GivenWarnings) ->
     assert given.conditions() == {"variant not stated"}
 
 
+def test_an_or_later_grant_where_a_choice_stands_answers(given: GivenWarnings) -> None:
+    text = CAIRO.replace(_MPL, "or (at your option) any later version.")
+    top = long_text_detector().detect(text=text)[0]
+    assert (top["expression"], top["score"]) == ("LGPL-2.1-or-later", 0.874)
+    assert not given.conditions()
+
+
 _V3 = "Foundation, version 3."
 
 
@@ -96,8 +114,11 @@ _V3 = "Foundation, version 3."
         GPL3.replace(
             "This program is", "This file is dual licensed under the MIT"
         ).replace("modify it under", "license and, or modify it under"),
+        CAIRO,
+        GPL3.replace(_V3, "Foundation, version 3, or the MIT license."),
     ],
-    ids=["greater", "above", "and-later", "higher", "plus", "dual"],
+    ids=["greater", "above", "and-later", "higher", "plus", "dual", "cairo"]
+    + ["or-mit"],
 )
 def test_a_doubted_only_notice_gives_no_answer(text: str, given: GivenWarnings) -> None:
     assert [g.doubted for g in header_grants(text)] == [True]
@@ -111,4 +132,57 @@ def test_the_unread_grant_regex_does_not_backtrack() -> None:
     start = time.monotonic()
     for at in range(0, len(text), 1_000):
         _RE_UNREAD_GRANT.match(text, at)
+    assert time.monotonic() - start < slack(1)
+
+
+@pytest.mark.parametrize(
+    ("text", "grants"),
+    [
+        (CAIRO_H, [("LGPL-2.1-only", True)]),
+        (
+            CAIRO.replace(_MPL, "or the GNU Free Documentation License 1.3."),
+            [("LGPL-2.1-only", True)],
+        ),
+        (
+            CAIRO.replace(_MPL, "or a Creative Commons Attribution 4.0 License."),
+            [("LGPL-2.1-only", True)],
+        ),
+        (
+            CAIRO.replace(_MPL, "or the GNU General Public License version 2."),
+            [("LGPL-2.1-only", False), ("GPL-2.0-only", False)],
+        ),
+        (
+            CAIRO.replace(_MPL, "or the LGPL version 3 license."),
+            [("LGPL-2.1-only", False)],
+        ),
+        (
+            CAIRO.replace(_MPL, ". Other files are under the MIT License."),
+            [("LGPL-2.1-only", False)],
+        ),
+        (
+            CAIRO.replace(_MPL, "or, at your option, any later version."),
+            [("LGPL-2.1-or-later", False)],
+        ),
+    ],
+    ids=[
+        "cairo-h",
+        "gfdl",
+        "cc-by",
+        "gnu-choice",
+        "short-name",
+        "after-sentence",
+        "or-later",
+    ],
+)
+def test_another_licence_after_the_version(
+    text: str, grants: list[tuple[str, bool]]
+) -> None:
+    assert [(g.license_id, g.doubted) for g in header_grants(text)] == grants
+
+
+def test_the_choice_regex_does_not_backtrack() -> None:
+    text = "x" + " " * 50_000 + " or the" + " " * 50_000
+    start = time.monotonic()
+    for at in range(0, len(text), 1_000):
+        _RE_CHOICE.match(text, at)
     assert time.monotonic() - start < slack(1)

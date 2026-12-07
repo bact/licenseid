@@ -51,13 +51,41 @@ _RE_GPL_OR_LATER = re.compile(
 )
 
 # After a version, a grant no reader here reads ("version 3 or greater",
-# "and later", "3+"), and anywhere, a second licence ("dual licensed"): the
-# notice is no sure "-only" (item 73's review).
+# "and later", "3+") or another licence (_RE_CHOICE), and anywhere, a second
+# licence ("dual licensed"): the notice is no sure "-only" (item 73's
+# review).
 _RE_UNREAD_GRANT = re.compile(
     rf"\s*\+|,?{_GAP}(?a:or|and){_GAP}(?a:greater|above|higher|later)\b",
     re.IGNORECASE,
 )
 _RE_DUAL = re.compile(r"\b(?a:dual(?:ly)?)[- ](?a:licen[cs]ed)\b", re.IGNORECASE)
+
+
+def _words(phrase: str) -> str:
+    """*phrase* as a pattern: each word in ASCII case, a gap between."""
+    return _GAP.join(f"(?ai:{word})" for word in phrase.split())
+
+
+# After a version, another licence offered as the choice: "version 2.1 or
+# the Mozilla Public License", "version 2.1 as published by the Free Software
+# Foundation (the "LGPL") or, at your option, under the terms of the Mozilla
+# Public License". The other name starts with a capital and ends in
+# "License" within seven words. A GPL, LGPL or AGPL name is none: each is
+# read as a grant of its own ("or the GNU General Public License version 3");
+# the GNU Free Documentation License is another. "or (at your option) any later
+# version" is none: its first word is lower case, and an "or later" grant is
+# never doubted.
+_NOT_OTHER = r"(?!(?ai:the|lesser|library|affero|general)\b|(?ai:[al]?gpl))"
+_RE_CHOICE = re.compile(
+    rf"(?:,?{_GAP}{_words('as published by the Free Software Foundation')})?"
+    rf"(?:,?{_GAP}\([^()]{{0,40}}\))?"
+    rf",?{_GAP}(?ai:or)\b,?"
+    rf"(?:{_GAP}\(?{_words('at your option')}\)?,?)?"
+    rf"(?:{_GAP}{_words('under the terms of')})?"
+    rf"(?:{_GAP}(?ai:the|an?)\b)?"
+    rf"{_GAP}{_NOT_OTHER}[A-Z][\w.-]*"
+    rf"(?:{_GAP}{_NOT_OTHER}[\w.-]+){{0,5}}?{_GAP}(?ai:licen[cs]e)\b"
+)
 
 # Where the licence text, not a notice, speaks of the "or later" wording.
 _APPENDIX = "How to Apply These Terms to Your New Programs"
@@ -110,6 +138,7 @@ def header_grants(text: str) -> Iterator[HeaderGrant]:
         suffix = "-or-later" if or_later else "-only"
         doubted = not or_later and (
             _RE_UNREAD_GRANT.match(text, m.start() + version.end()) is not None
+            or _RE_CHOICE.match(text, m.start() + version.end()) is not None
             or _RE_DUAL.search(text) is not None
         )
         yield HeaderGrant(
