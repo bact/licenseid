@@ -472,6 +472,24 @@ corpus does not move (704 windows, 1,113 files). Left, as on `main`: an
 MPL-1.1 frame in a file with no code answers `MPL-1.0`, and a two-paragraph
 MPL-1.1 notice ties.
 
+An eleventh review found time quadratic in the input: a pattern that starts
+with the frame's stars restarted at each star of a long run (40,000 stars,
+8 s), and one that takes off the marks at a line's end backtracked (16 s).
+The frame's words are now found first and their stars checked beside them;
+the marks go with `str.strip`. Both run in linear time (160 KB in 0.03 s).
+It also found names that were prose: a sentence in a script with no
+capitals, or in lower-case Cyrillic or Greek, and title-case words of a grant
+("No Rights Reserved", "Free To Use"). A name's word now starts with a
+capital that is no grant word, is a particle, or is a word of four
+characters or fewer in a script with no capitals; a work names one thing.
+Beside a frame, words not in ASCII, an assignment, a call, `cc by`, `SIL`,
+"Apache Two" (not certifi's "Apache+mod_ssl") and a name with its version
+now give no answer. An interpreter line is read only at the top, a version
+line or MPL SPDX tag must name the notice's version, and the notice's address
+must be Mozilla's or the MPL's. The corpus does not move. Left, as on `main`:
+a copyright line above the whole MPL-1.1 notice answers `MPL-1.0` by text;
+"(NSPR)" after "The Original Code is" gives no answer.
+
 ## Item 73: a GNU notice without "or later" gives no answer (2026-12-06)
 
 `markers` read the `GPL-3.0-only` and `AGPL-3.0-only` headers right, but

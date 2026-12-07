@@ -143,6 +143,14 @@ class MplNotice(NamedTuple):
     shared: bool
 
 
+# A version line of MPL-1.1's frame or an MPL SPDX tag: one of another
+# version than the notice's is a second licence.
+_RE_STATED_VERSION = re.compile(
+    r"(?a:Version:\s*MPL\s*|SPDX-License-Identifier:\s*MPL-)(\d\.\d)",
+    re.IGNORECASE,
+)
+
+
 def mpl_notice(text: str) -> MplNotice | None:
     """The MPL notice of *text*, or None: none, or the licence text itself."""
     if _RE_EXHIBIT_A.search(text):
@@ -159,8 +167,10 @@ def mpl_notice(text: str) -> MplNotice | None:
         found += [no_copyleft] if no_copyleft else []  # its own paragraph
     start = min(m.start() for m in found)
     end = max(m.end() for m in found)
+    stated = {m[1] for m in _RE_STATED_VERSION.finditer(text)}
     shared = (
         len(ids) > 1
+        or bool(stated - {min(ids)[4:7]})
         or _RE_OTHER.search(text) is not None
         or not notice_alone(text, start, end)
     )

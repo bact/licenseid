@@ -16,6 +16,7 @@ readers (``tests/test_readers_case.py``).
 """
 
 import re
+import string
 import unicodedata
 from typing import Final
 
@@ -34,8 +35,9 @@ _CLOSER_OF: Final = {
 _RE_BLOCK_MARK = re.compile(
     "|".join(re.escape(mark) for mark in sorted({*_CLOSER_OF, *_CLOSER_OF.values()}))
 )
-# The comment marks round a line's words.
-_RE_MARKS = re.compile(r"^[\s#/*;%!<>\-\"'(){}=]+|[\s#/*;%!<>\-\"'(){}=]+$")
+# The comment marks round a line's words, taken off with ``str.strip`` (a
+# pattern anchored at the end backtracks over a long run of them).
+_MARKS: Final = "#/*;%!<>-\"'(){}=" + string.whitespace
 
 
 def _sentence(words: str) -> str:
@@ -45,7 +47,8 @@ def _sentence(words: str) -> str:
     )
 
 
-_URL = r"\S+?"
+# The notice's address: Mozilla's or the MPL's, not another licence's.
+_URL = r"\S*?(?:mozilla\.org|mpl)\S*?"
 # Exhibit A of MPL-2.0 and Exhibit B, and Exhibit A of MPL-1.0 and MPL-1.1
 # with its blanks (the original code, its developer, the contributors) left to
 # the line rules below.
@@ -151,12 +154,30 @@ _RE_WORK_LABEL = re.compile(
     r"(?a:This\s+file\s+is\s+(?:a\s+)?part\s+of|The\s+Original\s+Code\s+is)",
     re.IGNORECASE,
 )
-# A word of a name: a capital first ("Jane", "O'Brien", "Jean-Pierre"), or a
-# particle of one ("van", "de", "von"); "or", "also", "not" are no names.
-_RE_NAME_WORD = re.compile(
-    r"[^\W\d_a-z](?:\w|['.&-])*|(?a:van|von|der|den|de|del|della|da|di|du|la|le"
-    r"|dos|das|bin|ibn|al|y|zu|ter|ten)"
-)
+# A particle of a name ("van", "de", "von"): no capital, still a name.
+# fmt: off
+_PARTICLES: Final = frozenset({
+    "van", "von", "der", "den", "de", "del", "della", "da", "di", "du", "la", "le",
+    "dos", "das", "bin", "ibn", "al", "y", "zu", "ter", "ten",
+})
+# fmt: on
+# Words in capitals that name no one: a grant or a denial in title case
+# ("No Rights Reserved", "Free To Use", "Also Available As").
+# fmt: off
+_NO_NAMES: Final = frozenset({
+    "No", "Not", "Free", "To", "Use", "Also", "Available", "As", "Or", "If", "You",
+    "Any", "See", "Same", "Dual", "Two", "Rights", "Reserved", "Public",
+})
+# fmt: on
+# The longest word of a name in a script without capitals (a Japanese name
+# of four characters): a
+# longer run is a sentence without spaces.
+_MAX_CASELESS: Final = 4
+# The interpreter line at the top of a script: a path and at most two words
+# ("#!/usr/bin/env python3 -u").
+_RE_INTERPRETER = re.compile(r"#![ \t]*/[\w./-]+(?:[ \t]+[\w./=-]+){0,2}[ \t]*")
+# "All rights reserved" at the end of a line of names.
+_RE_RESERVED = re.compile(r"(?a:[.,;]?\s*All\s+rights\s+reserved\.?)$", re.IGNORECASE)
 # The words of one name ("Software in the Public Interest, Inc.").
 _MAX_NAME_WORDS: Final = 6
 
@@ -170,10 +191,23 @@ def _one_script(word: str) -> bool:
     return all(unicodedata.name(c, "").startswith("LATIN") for c in letters)
 
 
+def _name_word(word: str) -> bool:
+    """Whether *word* can be a word of a person's name: a capital first
+    ("Jane", "O'Brien", a Cyrillic "Ivan"), a short word of a script without
+    capitals, or a particle; "or", "also", a Cyrillic "also" are no names."""
+    first = word[0]
+    if first.isupper():
+        return word not in _NO_NAMES
+    if first.islower():
+        return word in _PARTICLES
+    return len(word) <= _MAX_CASELESS
+
+
 def _names(text: str, people: bool = True) -> tuple[bool, bool]:
     """Whether *text* is a list of names, and whether it has an address.
     Names of *people* start with a capital; the name of a project or of the
-    original code need not ("the LibreOffice project", "mozilla.org code")."""
+    original code need not ("the LibreOffice project", "mozilla.org code"),
+    but it is one name: no separator."""
     at = words = 0
     address = False
     while at < len(text):
@@ -182,29 +216,36 @@ def _names(text: str, people: bool = True) -> tuple[bool, bool]:
             return text[at:].strip() == "", address
         at = item.end()
         if item["separator"]:
+            if not people:
+                return False, address
             words = 0
         elif item["word"]:
             words += 1
             if (
                 words > _MAX_NAME_WORDS
                 or not _one_script(item["word"])
-                or (people and not _RE_NAME_WORD.fullmatch(item["word"]))
+                or (people and not _name_word(item["word"]))
             ):
                 return False, address
         address = address or bool(item["address"])
     return True, address
 
 
-# MPL-1.1's frame of a licence block, and the frame of certifi's notice.
-_RE_BEGIN = re.compile(r"\*{3,}[ \t]*(?a:BEGIN[ \t]+LICENSE[ \t]+BLOCK)[ \t]*\*{3,}")
-_RE_END = re.compile(r"\*{3,}[ \t]*(?a:END[ \t]+LICENSE[ \t]+BLOCK)[ \t]*\*{3,}")
+# MPL-1.1's frame of a licence block, and the frame of certifi's notice:
+# the words found first, their stars checked beside them (a pattern starting
+# with the stars restarts at each star of a long run).
+_RE_BEGIN = re.compile(r"(?a:BEGIN[ \t]+LICENSE[ \t]+BLOCK)")
+_RE_END = re.compile(r"(?a:END[ \t]+LICENSE[ \t]+BLOCK)")
+_STARS: Final = "***"
 # A line of source code: a statement's end, a brace, or a line that starts
 # with a keyword of a declaration or an import.
 _RE_CODE = re.compile(
     r".*[;{}][ \t]*$|[ \t]*(?a:#include|#define|import|from|def|class|function"
     r"|package|using|var|let|const|public|static|int|void)\b"
-    # Markup, a key and its value (YAML, a Makefile target), a tabbed line.
+    # Markup, a key and its value (YAML, a Makefile target), a tabbed line,
+    # an assignment, a call.
     r"|.*<[A-Za-z/!]|[ \t]*[\w.-]+:(?:[ \t]|$)|\t"
+    r"|[ \t]*[\w.\[\]]+[ \t]*[-+*/%]?=(?!=)|.*\w\([^()]*\)[ \t]*$"
 )
 # Words beside a frame that speak of a licence, in any case: a grant, a
 # disclaimer, or the head of an ID or a short name.
@@ -213,7 +254,12 @@ _RE_BESIDE = re.compile(
     r"|distribut|freely|domain|propriet|\bfree\b|any\s+purpose|\bunder\b|copyleft"
     r"|\b(?:[al]?gpl\w*|mit|isc|bsd\w*|wtfpl|eupl|upl|expat|zlib|x11|cc0|cc-\w+"
     r"|cddl|epl|ofl|psf|ncsa|w3c|mpl|beerware|unlicense|artistic|sleepycat"
-    r"|boost|openssl|cecill\w*|lppl)\b)",
+    r"|boost|openssl|cecill\w*|lppl|sil|creative\s+commons|cc\s+by"
+    # Apache's licence, not its web server ("Apache+mod_ssl", certifi's).
+    r"|apache\s+(?:two|v?\d|software|style)"
+    r"|open\s+font)\b"
+    # A name and its version ("Open Font 1.1").
+    r"|[A-Za-z]\s+v?\d+\.\d)",
     re.IGNORECASE,
 )
 # A blank of MPL-1.1's filled on the next line ("The Initial Developer of the
@@ -277,12 +323,22 @@ def _frame(text: str, start: int, end: int) -> tuple[int, int] | None:
     *end* of *text* ("***** BEGIN LICENSE BLOCK *****" to its END line), or
     None."""
     begin = None
-    for begin in _RE_BEGIN.finditer(text, 0, start):
-        pass
-    close = _RE_END.search(text, end)
+    for words in _RE_BEGIN.finditer(text, 0, start):
+        begin = words if _framed(text, words) else begin
+    close = next((w for w in _RE_END.finditer(text, end) if _framed(text, w)), None)
     if begin is None or close is None:
         return None
     return _line_start(text, begin.start()), _line_end(text, close.end())
+
+
+def _framed(text: str, words: re.Match[str]) -> bool:
+    """Whether stars stand on both sides of *words* in *text*, only spaces
+    between."""
+    before = text[max(0, words.start() - _MAX_LINE) : words.start()]
+    after = text[words.end() : words.end() + _MAX_LINE]
+    return before.rstrip(" \t").endswith(_STARS) and after.lstrip(" \t").startswith(
+        _STARS
+    )
 
 
 def _no_code(text: str) -> bool:
@@ -323,6 +379,15 @@ def _kept_lines(lines: list[str]) -> bool:
     return True
 
 
+def _line_words(line: str) -> str:
+    """The words of *line*: its marks taken off, and a short line's "All
+    rights reserved" (a long line is no header line; no pattern runs on it)."""
+    words = line.strip(_MARKS)
+    if len(words) > _MAX_LINE or _RE_FIXED.fullmatch(words):
+        return words
+    return _RE_RESERVED.sub("", words)
+
+
 def notice_alone(text: str, start: int, end: int) -> bool:
     """Whether *text* is the notice at *start* to *end* of it and lines a
     notice header is known to carry, and nothing else: its comment block is
@@ -334,16 +399,15 @@ def notice_alone(text: str, start: int, end: int) -> bool:
     if frame is not None:
         top, bottom = frame
         beside = text[:top] + text[bottom:]
-        if not _no_code(beside) or _RE_BESIDE.search(beside):
+        if not beside.isascii() or not _no_code(beside) or _RE_BESIDE.search(beside):
             return False
     else:
         top, bottom = _block(text, start, end)
         if text[:top].strip() or text[bottom:].strip():
             return False
-    words = "\n".join(
-        _RE_MARKS.sub("", line)
-        for line in text[top:bottom].split("\n")
-        if not line.startswith("#!")  # the interpreter line
-    )
+    lines = text[top:bottom].split("\n")
+    if top == 0 and _RE_INTERPRETER.fullmatch(lines[0][:_MAX_LINE]):
+        lines = lines[1:]  # the interpreter line
+    words = "\n".join(_line_words(line) for line in lines)
     rest = _RE_WRAPPED_IS.sub(" ", _RE_NOTICE.sub("\n", words))
     return _kept_lines(rest.split("\n"))

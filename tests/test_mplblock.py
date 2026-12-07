@@ -60,6 +60,8 @@ def _shared(text: str) -> bool:
         "-*- coding: utf-8 -*-",
         "SPDX-License-Identifier: MPL-2.0",
         "SPDX-FileCopyrightText: 2024 Foo",
+        "Copyright 2020 \u5c71\u7530\u592a\u90ce. All Rights Reserved.",
+        "Contributor(s): \u0418\u0432\u0430\u043d \u041f\u0435\u0442\u0440\u043e\u0432",
         "",
     ],
     ids=[
@@ -76,6 +78,8 @@ def _shared(text: str) -> bool:
         "coding",
         "spdx-mpl",
         "spdx-copyright",
+        "caseless-name",
+        "cyrillic-name",
         "blank",
     ],
 )
@@ -125,6 +129,24 @@ def test_a_line_a_header_carries_leaves_the_notice_alone(line: str) -> None:
         "Copyright 2020 Foo\n# Read Me First",
         "Copyright 2020 Bob https://example.org/x",
         "Copyright 2020 Bob, ask the team",
+        # A sentence in a script with or without capitals; title-case words of
+        # a grant; a work with more than one name.
+        (
+            "Copyright 2020 \u5c71\u7530 "
+            "\u307e\u305f\u306f\u30a2\u30d1\u30c3\u30c1\u3067\u3082"
+        ),
+        (
+            "Copyright 2020 \u0399\u03ac\u03bd\u03bd\u03b7\u03c2, "
+            "\u03b5\u03c0\u03af\u03c3\u03b7\u03c2"
+        ),
+        (
+            "Contributor(s):\n#   \u0418\u0432\u0430\u043d\n"
+            "#   \u0442\u0430\u043a\u0436\u0435"
+        ),
+        "Copyright (C) 2020 Jane Doe, No Rights Reserved",
+        "Copyright 2020 Jane Doe; Free To Use",
+        "This file is part of Foo, or the Hippocratic one",
+        "jane@example.org, Also Available As Eclipse",
     ],
     ids=[
         "ruby",
@@ -161,6 +183,13 @@ def test_a_line_a_header_carries_leaves_the_notice_alone(line: str) -> None:
         "continued",
         "web-address",
         "lower-case-name",
+        "caseless-sentence",
+        "greek-lower-case",
+        "cyrillic-listed",
+        "no-rights",
+        "free-to-use",
+        "two-works",
+        "address-prose",
     ],
 )
 def test_other_words_in_the_block_share_the_notice(line: str) -> None:
@@ -236,8 +265,33 @@ def test_a_plain_notice_is_read_by_its_paragraph() -> None:
     assert _shared(f"{NOTICE}\nParts are Expat code.")
 
 
-def test_the_interpreter_line_is_kept() -> None:
-    assert not _shared("#!/bin/sh\n" + _hashed(*NOTICE.split("\n")))
+@pytest.mark.parametrize(
+    ("line", "shared"),
+    [
+        ("#!/bin/sh\n", False),
+        ("#!/usr/bin/env python3 -u\n", False),
+        ("#! also beerware too\n", True),
+    ],
+    ids=["path", "env", "prose"],
+)
+def test_the_interpreter_line_is_kept(line: str, shared: bool) -> None:
+    assert _shared(line + _hashed(*NOTICE.split("\n"))) is shared
+    # Only at the top of the input.
+    assert _shared(_hashed(*NOTICE.split("\n")) + line)
+
+
+@pytest.mark.parametrize(
+    "line",
+    ["Version: MPL 1.1", "SPDX-License-Identifier: MPL-1.1"],
+    ids=["version", "spdx"],
+)
+def test_a_line_of_another_mpl_version_shares_the_notice(line: str) -> None:
+    assert _shared(_hashed(line, *NOTICE.split("\n")))
+
+
+def test_the_address_of_another_licence_shares_the_notice() -> None:
+    lines = NOTICE.replace("http://mozilla.org/MPL/2.0/", "https://x.org/l/mit/")
+    assert _shared(_hashed(*lines.split("\n")))
 
 
 @pytest.mark.parametrize(
@@ -296,11 +350,18 @@ def test_a_licence_word_is_no_name(name: str) -> None:
 
 @pytest.mark.parametrize(
     "tail",
-    ["A-" * 20_000, "# " + "a" * 80_000],
-    ids=["one-long-word", "one-long-comment"],
+    [
+        "A-" * 20_000,
+        "# " + "a" * 80_000,
+        "*" * 40_000,
+        "# A" + " *" * 40_000 + " b",
+        "# Jane " + "-" * 40_000 + " Doe",
+    ],
+    ids=["one-long-word", "one-long-comment", "stars", "marks", "dashes"],
 )
 def test_a_long_input_is_read_in_linear_time(tail: str) -> None:
-    # Was 4 s and 11 s: a backtracking capital word, an e-mail line.
+    # Was 4 s, 11 s, 8 s, 16 s and 4 s: a backtracking capital word, an e-mail
+    # line, stars before a frame, marks at the end of a line.
     text = _hashed(*NOTICE.split("\n")) + "\n" + tail + "\n"
     start = time.monotonic()
     mpl_notice(text)
@@ -329,6 +390,13 @@ FRAMED = f"""***** BEGIN LICENSE BLOCK *****
         ("name: foo\n{}", True),
         ("all:\n\tmake\n{}", True),
         ("<p>About</p>\n{}", True),
+        ("{}\nx = 1", True),
+        ("{}\nprint(x)", True),
+        ("Icons are cc by-sa.\n{}", True),
+        ("Scripts are Apache Two.\n{}", True),
+        ("Fonts come from SIL.\n{}", True),
+        ("Data is ODbL 1.0.\n{}", True),
+        ("\u30a2\u30d1\u30c3\u30c1\n{}", True),
         ("About\n\tit\n{}", True),
     ],
     ids=[
@@ -343,6 +411,13 @@ FRAMED = f"""***** BEGIN LICENSE BLOCK *****
         "makefile",
         "html",
         "tab",
+        "assignment",
+        "call",
+        "cc-by",
+        "apache-two",
+        "sil",
+        "name-version",
+        "not-ascii",
     ],
 )
 def test_a_framed_block_answers_in_a_licence_file_only(
@@ -354,3 +429,9 @@ def test_a_framed_block_answers_in_a_licence_file_only(
 def test_a_frame_holds_header_lines_only() -> None:
     inside = FRAMED.replace(NOTICE, NOTICE + "\nParts are Expat code.")
     assert _shared(f"About the bundle.\n\n{inside}\n")
+
+
+def test_a_frame_has_its_stars() -> None:
+    bare = FRAMED.replace("*****", "").replace("BLOCK ", "BLOCK")
+    assert not _shared(f"About the bundle.\n\n{FRAMED}\n")
+    assert _shared(f"About the bundle.\n\n{bare}\n")
