@@ -237,8 +237,9 @@ The members of a family that a trove classifier names without naming one
 licence: `licenseid.trovefamilies.FAMILY_MEMBERS`, read by `family_of()` and
 `in_family()` (see [the Python API](python-api.md#licence-families)), never by
 `resolve()`. A classifier the table above reads as one licence is the family
-of that licence alone. A member is the stem of an ID: its `-only`,
-`-or-later` and `+` forms are in the family too. A classifier in neither
+of that licence alone. A member is the stem of an ID: its `+` form, and the
+`-only` and `-or-later` forms of a GNU licence, are in the family too (a
+`GFDL` invariants stem only in those forms). A classifier in neither
 table, and every family no classifier names (Creative Commons, EUPL,
 CeCILL), has no members. Projects counts the values that are the classifier
 or its name alone.

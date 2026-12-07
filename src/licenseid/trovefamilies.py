@@ -18,15 +18,22 @@ one licence is a family only where :data:`FAMILY_MEMBERS` lists its members;
 a category (``OSI Approved``) or a licence with no SPDX ID has none. A
 licence is read as its stem (:func:`licenseid.plusoperator.grant_stem`):
 ``GPL-2.0-only``, ``GPL-2.0-or-later`` and ``GPL-2.0+`` are all ``GPL-2.0``.
+Only a GNU licence has an ``-only`` or ``-or-later`` form on the List, so
+``MIT-only`` is in no family; ``MIT+`` is ``MIT`` or later, in ``MIT``'s.
 Standard library only, no database: the members are SPDX IDs as written.
 """
 
 import functools
+import re
 from collections.abc import Mapping
 from typing import Final
 
 from licenseid.listlookup import fold_case
-from licenseid.plusoperator import grant_stem
+from licenseid.plusoperator import (
+    grant_stem,
+    plus_after_qualifier,
+    strip_plus_operator,
+)
 from licenseid.trovenames import TROVE_NAMES, strip_trove_path
 
 # fmt: off
@@ -54,6 +61,14 @@ _GFDL: Final = tuple(
     for kind in ("", "-invariants", "-no-invariants")
 )
 # fmt: on
+# A stem of the GNU invariants forms: the List has only its "-only" and
+# "-or-later" IDs, never the stem alone.
+_NO_BARE: Final = frozenset(fold_case(m) for m in _GFDL if "invariants" in m)
+# The characters of one SPDX ID or ``LicenseRef-`` with its "+": a bracket,
+# a ":" (``DocumentRef-``), a "/" or white space is no one licence.
+_RE_ONE_ID: Final = re.compile(r"[A-Za-z0-9.+-]+")
+# The licences whose IDs take "-only" and "-or-later" on the List.
+_RE_GRANTED: Final = re.compile(r"(?:A|L)?GPL-|GFDL-", re.ASCII | re.IGNORECASE)
 
 #: The members of each family that a classifier names without naming one
 #: licence: key a classifier name of ``TROVE_NAMES`` read as ``none``, value
@@ -113,12 +128,21 @@ def _families() -> dict[str, tuple[str, ...]]:
 
 
 def _stem(licence: str) -> str | None:
-    """The folded stem of *licence* if it is one licence (no white space in
-    it once trimmed), else ``None``."""
+    """The folded stem of *licence* if it is one licence, else ``None``; an
+    empty stem for a form no List ID takes (``MIT-only``, ``GPL-2.0-only+``),
+    which is in no family."""
     value = licence.strip()
-    if not value or any(char.isspace() for char in value):
+    if not _RE_ONE_ID.fullmatch(value):
         return None
-    return fold_case(grant_stem(value))
+    if plus_after_qualifier(value):
+        return ""
+    bare = strip_plus_operator(value)
+    stem = grant_stem(bare)
+    if stem != bare and not _RE_GRANTED.match(stem):
+        return ""
+    if stem == bare and fold_case(stem) in _NO_BARE:
+        return ""
+    return fold_case(stem)
 
 
 def family_of(licence: str) -> tuple[str, ...] | None:
@@ -136,8 +160,9 @@ def family_of(licence: str) -> tuple[str, ...] | None:
 
     Returns:
         The classifier names, sorted; empty for a licence in no family (an
-        unknown ID, ``LicenseRef-``); ``None`` for an expression (``AND``,
-        ``OR``, ``WITH``) or an empty value.
+        unknown ID, ``LicenseRef-``, a form no ID takes such as
+        ``MIT-only``); ``None`` for an expression (``AND``, ``OR``,
+        ``WITH``, brackets) or an empty value.
     """
     stem = _stem(licence)
     if stem is None:

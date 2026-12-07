@@ -41,7 +41,10 @@ in `docs/lists.md`.
    members (`OSI Approved`, `Public Domain`, a name that is no classifier).
 5. **`-only`, `-or-later`, `AND`, `OR`.** A licence is read as its stem
    (`plusoperator.grant_stem`): the `-only`, `-or-later` and `+` forms are
-   the licence (maintainer, input rule). So `GPL-2.0-only` is in `GNU
+   the licence (maintainer, input rule). Only GNU licences take `-only` and
+   `-or-later` on the List, so `MIT-only` and `GPL-2.0-only+` are in no
+   family; a value with a bracket, `:` or `/` is `None` (review of
+   2026-12-07). So `GPL-2.0-only` is in `GNU
    General Public License v2 or later (GPLv2+)`; whether that classifier
    should hold the `-only` form is a question of `relation()`, which
    waits. An input with white space once trimmed (`AND`, `OR`, `WITH`) is
@@ -62,6 +65,7 @@ Each needs a count before it joins a family; the PyPI sample of October
 | `ClArtistic` under `Artistic License` | another licence, "Clarified" |
 | `BSD-Source-alt-GPL` under `BSD License` | an alternative to the GPL |
 | `BSD-Protection` under `BSD License` | a licence of its own, no BSD clauses |
+| `Libpng`, `libpng-2.0` under `zlib/libpng License` | the libpng licences, not the zlib licence the classifier names |
 
 The deprecated `GPL-2.0-with-GCC-exception` IDs and `LGPLLR` are no
 members: the first are a licence `WITH` an exception, the second another
