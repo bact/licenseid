@@ -16,12 +16,20 @@ and this project adheres to
 - **Behaviour change:** a GNU notice answers the version it grants: a text of
   another GNU licence (`GPL-1.0-only` for a notice of version 2 or later) is
   no answer, and a notice wrapped in comment marks is read ([#317])
+- **Behaviour change:** a GNU notice that grants one version without "or
+  later" (the List's `GPL-3.0-only` header) answers its ID at 0.855 or more, where
+  it gave no answer ([#319])
 - **Behaviour change:** a Mozilla Public License notice answers its licence
   (certifi's `LICENSE`: `MPL-2.0`); one with another licence beside it, and
   the GNU notice beside it, give no answer ([#320])
+- **Behaviour change:** a short value that is one GNU notice and nothing else
+  answers its grant (`Licensed under the GNU Lesser General Public License
+  v2.1`: `LGPL-2.1-only`), where it gave none ([#322])
 
 [#317]: https://github.com/bact/licenseid/pull/317
+[#319]: https://github.com/bact/licenseid/pull/319
 [#320]: https://github.com/bact/licenseid/pull/320
+[#322]: https://github.com/bact/licenseid/pull/322
 
 ## [0.10.1] - 2026-12-03
 

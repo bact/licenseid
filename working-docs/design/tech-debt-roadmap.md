@@ -313,20 +313,6 @@ at "either version". Hence item 71 first. Also measured:
 
 Impact 3, Risk 3, Effort 3.
 
-## 73. A GNU header that `markers` reads right gets another answer — Priority 20
-
-Found 2026-11-27 with item 71's headers. `markers` reads all 12 GNU standard
-headers as their own ID, yet `detect()` answers `LGPL-2.0-only` (0.88) for
-the `LGPL-2.1-only` header and `LGPL-2.1-only` (0.89) for the `LGPL-2.0-only`
-one, and gives no answer for the `GPL-3.0-only` and `AGPL-3.0-only` headers
-(their own ID at 0.84): the text match outranks the marker's reading. Same in
-0.9.4. Find where the marker candidate loses (the floor, the merge, the
-ranking) before a fix; it belongs with item 7. Since item 86 the two LGPL
-headers answer their own ID and the cut `GPL-3.0-only` header no longer
-answers `AGPL-3.0-only`; the two 3.0 headers still get no answer (0.84).
-
-Impact 3, Risk 2, Effort 2.
-
 ## 74. Filters of `detect()`: names under `only_common`, markers — Priority 12
 
 Left by the filter rule of 0.10.0 (2026-11-27; `gramselect.beyond_bar`,
