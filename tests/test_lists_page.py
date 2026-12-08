@@ -26,6 +26,7 @@ from licenseid.resolveurl import (
     URL_ALIASES,
     UrlAlias,
 )
+from licenseid.trovefamilies import FAMILY_MEMBERS
 from licenseid.trovenames import TROVE_NAMES
 from tools.lists_page import __main__ as generator
 from tools.lists_page import evidence
@@ -88,6 +89,7 @@ def test_the_evidence_covers_each_row_and_nothing_else() -> None:
     assert set(evidence.TROVE_REFUSALS) == unread
     assert not set(evidence.TROVE_NOTES) & unread
     assert set(evidence.TROVE_NOTES) <= set(TROVE_NAMES)
+    assert set(evidence.FAMILY_SOURCES) == set(FAMILY_MEMBERS)
     assert set(evidence.URL_PACKAGES) | evidence.LIST_PAGES == set(URL_ALIASES)
     assert not set(evidence.URL_PACKAGES) & evidence.LIST_PAGES
 

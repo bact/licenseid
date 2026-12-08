@@ -64,7 +64,8 @@ module is split, moved or given a new job.
 - Resolver: `resolver` (value to expression and steps; types in
   `resolvertypes`), `resolveleaf` (one licence), `resolvecompound`,
   `resolvesemicolon` (`;`: listed, no operator), `resolveslash`,
-  `resolvetrove` with `trovenames` (data), `resolveprose` (`BSD 3-Clause
+  `resolvetrove` with `trovenames` (data; `trovefamilies` reads it for
+  `family_of()` and `in_family()`, no database), `resolveprose` (`BSD 3-Clause
   License`), `resolvetitle` and `resolvealias` (data, read through
   `resolvetable`), `resolveurl` with `nugetpath` and `urlkey` (standard
   library and `listlookup.fold_case` only),

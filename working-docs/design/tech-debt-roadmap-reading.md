@@ -1,6 +1,6 @@
 ---
 Created: 2026-11-24
-Last-Modified: 2026-12-06
+Last-Modified: 2026-12-07
 SPDX-FileContributor: Arthit Suriyawongkul
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
@@ -526,6 +526,9 @@ Of the 35 classifiers that name no ID today, 10 are not licences
 (`Freeware`, `OSI Approved`, `Public Domain`, ...) and 25 name a licence or
 a family (`BSD License`, `Artistic License`, `GUST Font License 1.0`):
 which of the 25 are families is the table's first job.
+
+Built in PR #323 (2026-12-07): the note is
+`working-docs/implementation/licence-families.md`, with the rows left open.
 
 Done when: the note is agreed, the functions answer Pitloom's cases with
 tests, `docs/python-api.md` describes them, and Pitloom can drop its table.

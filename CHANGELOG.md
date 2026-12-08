@@ -11,6 +11,12 @@ and this project adheres to
 
 ## [Unreleased]
 
+### Added
+
+- `family_of()` and `in_family()`: the families of one licence by trove
+  classifier (`BSD-3-Clause` is in `BSD License`); the members are on the
+  lists page ([#323])
+
 ### Changed
 
 - **Behaviour change:** a GNU notice answers the version it grants: a text of
@@ -30,6 +36,7 @@ and this project adheres to
 [#319]: https://github.com/bact/licenseid/pull/319
 [#320]: https://github.com/bact/licenseid/pull/320
 [#322]: https://github.com/bact/licenseid/pull/322
+[#323]: https://github.com/bact/licenseid/pull/323
 
 ## [0.10.1] - 2026-12-03
 
