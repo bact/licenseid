@@ -28,7 +28,7 @@ This file is the one place for what licenseid tells Pitloom back.
 | C5, D4: exception texts (numpy, GCC exception) | 70 | PRs #325 to #327, merged, unreleased; note of 2026-12-08 |
 | C6, D3: certifi's MPL-2.0 notice | 69 | PR #320, merged, unreleased; certifi not answered; note of 2026-12-07 |
 | D1, D2: the first whole text of a file | 82 | closed, 0.10.1; note of 2026-12-06 |
-| Licence families (2026-11-28) | 79 | PR #323, merged, unreleased; note of 2026-12-08; `relation()` open |
+| Licence families (2026-11-28) | 79 | PR #323, merged, unreleased; note of 2026-12-08; members change by item 87 before the release; `relation()` open |
 | Findings 2 to 10 on the contract | 80 | resolved; `tech-debt-resolved-0-10.md` |
 | A file of one `SPDX-License-Identifier` line | 81 | resolved; `tech-debt-resolved-0-10.md` |
 

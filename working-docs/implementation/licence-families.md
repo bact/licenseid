@@ -69,6 +69,15 @@ field and `License ::` classifiers; 14,996 read, 8,212 with a licence
 classifier): no project pairs any row below. The maintainer decided
 (2026-12-08) that all stay out; a row is reopened when a package pairs it.
 
+Replaced the same day: the decisions of 2026-12-04 and 2026-12-05 stand
+(the name and the steward decide, the count is evidence only). Under them
+`0BSD`, `BSD-Protection`, `BSD-Source-alt-GPL`, `QPL-1.0` and
+`CNRI-Python` join by name and `Python-2.0` joins the Python Software
+Foundation by steward; `ClArtistic`, `Libpng`, `libpng-2.0` and
+`Python-2.0` under the CNRI classifier stay out. Roadmap item 87 builds it
+([`licence-families-plan.md`](../design/licence-families-plan.md)); the
+tables below stay as evidence.
+
 | Row | Projects with the classifier | Projects declaring the ID | Both |
 | --- | ---: | ---: | ---: |
 | `0BSD` under `BSD License` | 1,160 | 8 | 0 |
