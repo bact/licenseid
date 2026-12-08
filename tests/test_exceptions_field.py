@@ -26,13 +26,15 @@ from texts_db import A
 import licenseid
 from licenseid import exceptiontexts, keptdetector
 from licenseid.cli import cli
+from licenseid.clidetect import _no_answer_reason
 from licenseid.detector import LicenseDetector
 from licenseid.errors import DatabaseNotReadyError
-from licenseid.exceptiontexts import held_exceptions, read_exceptions
+from licenseid.exceptiontexts import beside, held_exceptions, read_exceptions
 from licenseid.normalize import normalize_text
 from licenseid.spdxdata import SpdxData, to_bundle
 from licenseid.textcorpus import TextCorpus
 from licenseid.textnames import skipped
+from licenseid.wholetexts import Found, TextSpan
 
 pytestmark = pytest.mark.terse_cli
 
@@ -53,6 +55,7 @@ EXCEPTIONS = {
     "Other-exception": OTHER,
 }
 FILLER = " ".join(f"note{i}" for i in range(40))
+APART = f"{A}\n\n{FILLER}\n\n{LONG}"  # 40 words between: not beside
 
 
 def _corpus() -> TextCorpus:
@@ -118,7 +121,7 @@ def db_path(tmp_path: Path) -> str:
 
 
 def test_a_text_answer_lists_the_exception_and_never_joins_it(db_path: str) -> None:
-    results = LicenseDetector(db_path).detect(text=f"{A}\n\n{LONG}")
+    results = LicenseDetector(db_path).detect(text=APART)
     assert results
     assert {r["expression"] for r in results} == {"A-1.0"}
     assert all(r["exceptions"] == ["Long-exception"] for r in results)
@@ -166,7 +169,7 @@ def test_no_search_where_nothing_prints_it(
 
     monkeypatch.setattr(exceptiontexts, "held_exceptions", held)
     with skipped():
-        results = LicenseDetector(db_path).detect(text=f"{A} {LONG}")
+        results = LicenseDetector(db_path).detect(text=APART)
     assert results[0]["exceptions"] is None
     assert not calls
     assert not LicenseDetector(db_path).detect(text=f"{FILLER} {OTHER}")
@@ -177,7 +180,7 @@ def test_a_row_that_is_not_text_is_an_empty_database(db_path: str) -> None:
     with sqlite3.connect(db_path) as conn:
         conn.execute("UPDATE exception_texts SET search_text = NULL WHERE text_id = 1")
     with pytest.raises(DatabaseNotReadyError, match="^database: empty: "):
-        LicenseDetector(db_path).detect(text=f"{A} {LONG}")
+        LicenseDetector(db_path).detect(text=APART)
 
 
 def test_the_corpus_is_built_once_per_database(
@@ -193,7 +196,7 @@ def test_the_corpus_is_built_once_per_database(
     monkeypatch.setattr(TextCorpus, "of_texts", classmethod(counted))
     detector = LicenseDetector(db_path)
     for _ in range(3):
-        detector.detect(text=f"{A} {LONG}")
+        detector.detect(text=APART)
     assert len(builds) == 1
 
 
@@ -229,7 +232,7 @@ def _fields(line: str) -> dict[str, str]:
 
 
 def test_the_record_lists_them_before_the_texts(db_path: str) -> None:
-    result = _run(db_path, "-v", "--text", f"{A}\n\n{LONG}")
+    result = _run(db_path, "-v", "--text", APART)
     assert result.exit_code == 0, result.output
     line = result.stdout.splitlines()[0]
     assert line.split("\t")[-2:][0] == "EXCEPTIONS=Long-exception"
@@ -248,5 +251,108 @@ def test_a_record_of_no_answer_lists_them(db_path: str) -> None:
 
 
 def test_the_terse_output_prints_the_expression_alone(db_path: str) -> None:
-    result = _run(db_path, "--text", f"{A}\n\n{LONG}")
+    result = _run(db_path, "--text", APART)
     assert result.stdout == "A-1.0\n"
+
+
+# --- D3: an exception text right beside the answered text ---
+
+
+def _gap(count: int) -> str:
+    return " ".join(f"gap{i}" for i in range(count))
+
+
+@pytest.mark.parametrize(
+    ("span", "expected"),
+    [
+        ((100, 150), True),  # right after
+        ((110, 150), True),  # 10 words between
+        ((111, 150), False),  # 11
+        ((0, 40), True),  # 10 words before
+        ((0, 39), False),  # 11 before
+        ((95, 120), True),  # overlapping the end
+        ((60, 90), False),  # inside the text: part of it
+        ((350, 400), False),  # beside a later copy only
+    ],
+    ids=[
+        "after",
+        "10-after",
+        "11-after",
+        "10-before",
+        "11-before",
+        "overlap",
+        "in",
+        "copy",
+    ],
+)
+def test_beside_reads_the_words_between(span: tuple[int, int], expected: bool) -> None:
+    spans = (TextSpan(50, 100, "A-1.0"), TextSpan(300, 350, "A-1.0"))
+    texts = Found(["A-1.0", "B-1.0"], "A-1.0", 1.0, spans)
+    assert beside(texts, "A-1.0", [TextSpan(*span, "E")]) is expected
+    assert not beside(texts, "B-1.0", [TextSpan(*span, "E")])  # another text's
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        f"{A}\n\n{LONG}",
+        f"{SHORT}\n\n{_gap(10)}\n\n{A}",
+        f"{A}\n{_gap(10)}\n{LONG}",
+    ],
+    ids=["after", "heading-before", "10-words-after"],
+)
+def test_a_text_answer_beside_an_exception_text_is_none(
+    db_path: str, text: str
+) -> None:
+    detector = LicenseDetector(db_path)
+    assert detector.detect(text=text) == []
+    with skipped():  # terse output, is-*: the same answer
+        assert detector.detect(text=text) == []
+
+
+def test_only_the_first_copy_of_the_text_counts(db_path: str) -> None:
+    text = f"{A}\n\n{FILLER}\n\n{A}\n\n{LONG}"
+    (result, *_) = LicenseDetector(db_path).detect(text=text)
+    assert result["expression"] == "A-1.0"
+
+
+def test_eleven_words_between_keep_the_answer(db_path: str) -> None:
+    (result, *_) = LicenseDetector(db_path).detect(text=f"{A}\n{_gap(11)}\n{LONG}")
+    assert (result["expression"], result["exceptions"]) == ("A-1.0", ["Long-exception"])
+
+
+def test_a_declared_value_beside_an_exception_text_stands(db_path: str) -> None:
+    text = f"SPDX-License-Identifier: A-1.0\n\n{A}\n\n{LONG}\n"
+    (result,) = LicenseDetector(db_path).detect(text=text)
+    assert (result["expression"], result["method"]) == ("A-1.0", "tag")
+
+
+@pytest.mark.parametrize(
+    ("texts", "is_beside", "reason"),
+    [
+        (["A-1.0", "B-1.0"], True, "exception text"),  # read before several
+        (["A-1.0", "B-1.0"], False, "several texts"),
+        (["A-1.0"], False, "no match"),
+        (None, True, "no match"),  # no text: beside is not asked
+    ],
+)
+def test_the_reason_of_no_result(
+    texts: list[str] | None, is_beside: bool, reason: str
+) -> None:
+    assert _no_answer_reason([], 0.85, texts, lambda: is_beside) == reason
+
+
+def test_the_record_says_exception_text(db_path: str) -> None:
+    text = f"{A}\n\n{LONG}"
+    result = _run(db_path, "--text", text)
+    assert (result.exit_code, result.stdout) == (1, "\n")
+    result = _run(db_path, "-v", "--text", text)
+    fields = _fields(result.stdout.splitlines()[0])
+    assert (fields["REASON"], fields["EXCEPTIONS"], fields["TEXTS"]) == (
+        "exception text",
+        "Long-exception",
+        "A-1.0",
+    )
+    assert json.loads(_run(db_path, "--json", "--text", text).stdout)["reason"] == (
+        "exception text"
+    )

@@ -122,7 +122,7 @@ def json_line(result: Detection | Resolution | Mapping[str, object]) -> str:
 
 #: The REASON of a no-answer record of ``detect``.
 NoAnswerReason: TypeAlias = Literal[
-    "below threshold", "not exact", "no match", "several texts"
+    "below threshold", "not exact", "no match", "several texts", "exception text"
 ]
 NO_ANSWER_REASONS: Final[tuple[NoAnswerReason, ...]] = get_args(NoAnswerReason)
 

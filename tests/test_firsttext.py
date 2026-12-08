@@ -192,7 +192,12 @@ def test_the_texts_are_in_file_order(text: str, rows: list[str]) -> None:
     """``Found.rows`` follows the input, not the IDs; ``first`` is its head
     (``found_rows`` stays sorted)."""
     found = found_texts(text, CORPUS, "A")
-    assert found == Found(rows, rows[0], 1.0)  # a verbatim copy fits at 1
+    assert found is not None
+    assert found[:3] == (rows, rows[0], 1.0)  # a verbatim copy fits at 1
+    # a span per copy, in file order, each ending where the next may start
+    assert list(dict.fromkeys(span.row for span in found.spans)) == rows
+    ends = [edge for span in found.spans for edge in (span.start, span.end)]
+    assert ends == sorted(ends) and ends[0] < ends[-1]
     assert found_rows(text, CORPUS, "A") == sorted(rows)
 
 

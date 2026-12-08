@@ -24,14 +24,25 @@ coded as a corpus of their own (``TextCorpus.of_texts``) and searched as
 - each ID as the List gives it, a deprecated one too: no variant rule.
 
 ``EXCEPTIONS`` is a fact about the input, beside the answer: nothing joins
-an exception to a licence, and no answer changes (the plan:
-``working-docs/design/exception-texts.md``, D2). :func:`input_exceptions`
-reads the corpus of a database (``dbcache.ListTexts.exception_corpus``),
-built once per rebuild; none is searched within ``textnames.skipped``, where
-nothing prints it.
+an exception to a licence (the plan: ``working-docs/design/exception-texts.md``,
+D2). :func:`input_exceptions` reads the corpus of a database
+(``dbcache.ListTexts.exception_corpus``), built once per rebuild; none is
+searched within ``textnames.skipped``, where nothing prints it.
+
+One answer changes (D3): a text answer whose licence text has an exception
+text right beside it (:func:`beside`: at most :data:`BESIDE_WORDS`
+normalised words between them, before or after) is no answer
+(``licenseid.firsttext.settle_texts``; ``REASON=exception text`` on the CLI
+record). The text then grants the licence with the exception, which the
+text answer would leave out; joining them with ``WITH`` would be a
+conclusion neither the List nor the file states. An exception text
+elsewhere in the file leaves the answer. That search runs whatever
+``textnames.skipped`` says, so every output gives one answer. Counted in
+``working-docs/design/exception-texts-evidence.md``.
 """
 
 from collections.abc import Sequence
+from typing import Final
 
 from licenseid.database import LicenseDatabase, list_texts
 from licenseid.detectrequest import PathInput, check_request, target_text_of
@@ -39,9 +50,22 @@ from licenseid.normalize import normalize_text
 from licenseid.textcorpus import TextCorpus
 from licenseid.textnames import skipping
 from licenseid.types import InternalMatch, RawMatch
-from licenseid.wholetexts import found_texts
+from licenseid.wholetexts import Found, TextSpan, found_texts
 
-__all__ = ["held_exceptions", "input_exceptions", "read_exceptions", "with_exceptions"]
+__all__ = [
+    "BESIDE_WORDS",
+    "beside",
+    "exception_beside",
+    "held_exceptions",
+    "input_exceptions",
+    "read_exceptions",
+    "with_exceptions",
+]
+
+#: The most normalised words between a licence text and an exception text
+#: right beside it: a heading ("GNU General Public License version 3", 6
+#: words; with its date, 10), never a paragraph of its own.
+BESIDE_WORDS: Final = 10
 
 
 def held_exceptions(corpus: TextCorpus, norm_input: str) -> list[str] | None:
@@ -95,3 +119,30 @@ def with_exceptions(
         for match in results:
             match["exceptions"] = held
     return results
+
+
+def beside(texts: Found, row: str, exceptions: Sequence[TextSpan]) -> bool:
+    """Whether one of the spans *exceptions* lies right beside the first
+    span of the text *row* in *texts* (a later copy is another part of the
+    file): :data:`BESIDE_WORDS` words or fewer between them (an overlap
+    too), before or after. A span inside the text's is part of it (a List
+    text that holds an exception), never beside it."""
+    text = next((span for span in texts.spans if span.row == row), None)
+    if text is None:
+        return False
+    for exception in exceptions:
+        if text.start <= exception.start and exception.end <= text.end:
+            continue
+        if max(exception.start - text.end, text.start - exception.end) <= BESIDE_WORDS:
+            return True
+    return False
+
+
+def exception_beside(
+    db: LicenseDatabase, texts: Found, row: str, norm_input: str
+) -> bool:
+    """Whether the input *norm_input* (normalised), whose List texts are
+    *texts*, holds an exception text of *db* right beside the text *row*
+    (:func:`beside`)."""
+    found = found_texts(norm_input, list_texts(db).exception_corpus(), "")
+    return found is not None and beside(texts, row, found.spans)

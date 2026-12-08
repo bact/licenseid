@@ -51,6 +51,7 @@ from collections.abc import Iterable, Mapping, Sequence
 from typing import TYPE_CHECKING, Final, NamedTuple
 
 from licenseid.database import LicenseDatabase
+from licenseid.exceptiontexts import exception_beside
 from licenseid.gramselect import guarded
 from licenseid.listlookup import fold_case
 from licenseid.markerfloor import found_in
@@ -225,8 +226,10 @@ def first_stands(
 def settle_texts(
     settled: list[RawMatch | InternalMatch], texts: TextCandidates, db: LicenseDatabase
 ) -> tuple[list[RawMatch | InternalMatch], Found | None]:
-    """*settled*, or no results where :func:`first_stands` refuses its top,
-    and the search of *texts* made (None: none made, or nothing found). Only
+    """*settled*, or no results where :func:`first_stands` refuses its top
+    or an exception text lies right beside the first text found
+    (``exceptiontexts.exception_beside``), and the search of *texts* made
+    (None: none made, or nothing found). Only
     a top that is a text match, not exact, of an input of ``MIN_TOKENS``
     tokens or more is searched."""
     top = settled[0] if settled else None
@@ -236,5 +239,8 @@ def settle_texts(
     found = texts.found(search_id(answer))
     if found is None:
         return settled, None
-    stands = first_stands(found, answer, text_groups(db, [found.first]))
+    groups = text_groups(db, [found.first])
+    stands = first_stands(found, answer, groups) and not exception_beside(
+        db, found, found.first, texts.norm_input
+    )
     return (settled if stands else []), found
