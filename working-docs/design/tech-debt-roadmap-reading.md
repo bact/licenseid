@@ -482,17 +482,14 @@ From Pitloom (2026-11-28; its brief is
   `-only` licence against an "or later" classifier of its line
   (`GPL-2.0-only` and `GPLv2+`): that pair is the first rule to decide.
 
-Which licences a family holds is item 87, not this one: the rows that
-PR #331 left out by count are reopened there under the rule of name and
-steward.
+Which licences a family holds is item 87.
 
-Seen in the PyPI sample of 2026-12-04 (top 5,000 projects; table in
-[`licence-families-plan.md`](licence-families-plan.md)): real
-disagreements, `MIT` beside `Apache Software License` (9 projects), `MIT`,
-`ISC` or `Apache-2.0` beside `BSD License` (4), `MIT` beside `Academic Free
-License (AFL)` (2); and an `OR` beside one family, `Apache-2.0 OR MIT` with
-`Apache Software License` (12), which is common. A rule for `relation()`
-answers these first.
+Seen in the top 5,000 PyPI projects: real disagreements, `MIT` beside
+`Apache Software License` (9 projects), `MIT`, `ISC` or `Apache-2.0`
+beside `BSD License` (4), `MIT` beside `Academic Free License (AFL)` (2);
+and an `OR` beside one family, `Apache-2.0 OR MIT` with `Apache Software
+License` (12), which is common. A rule for `relation()` answers these
+first.
 
 Waits for Pitloom to ask, with the packages that need it.
 
@@ -609,20 +606,12 @@ Impact 2, Risk 1, Effort 3.
 
 ## 87. Licence families by name and steward — Priority 15
 
-From the maintainer's decisions of 2026-12-04 and 2026-12-05, confirmed on
-2026-12-08 after PR #331. A family holds the licences whose List name
-starts with one of its stems, and those its steward publishes; a package
-count is evidence, never the gate. Creative Commons gets a family of its
-own, named by the List's prefix. The plan, the members it adds on List
-3.29.0 (`0BSD`, `BSD-Protection`, `BSD-Source-alt-GPL`, `QPL-1.0`,
-`QPL-1.0-INRIA-2004`, `CNRI-Python`; `Python-2.0` and `Python-2.0.1` by
-steward; 56 Creative Commons IDs), four open questions and the work items
-are in [`licence-families-plan.md`](licence-families-plan.md).
-
-To do, in order: rename `variants.family_of`; rows with stems, steward and
-source; the lists page; `docs/python-api.md` (a family says nothing about
-obligations); the records, a CHANGELOG line and a note to Pitloom. Before
-the next release: `family_of()` and `in_family()` are not released, so the
-answers and the order may still change without a breaking change.
+A family holds the licences whose List name starts with one of its stems,
+and those its steward publishes; a package count is evidence only.
+Creative Commons gets a family named by the List prefix. Members it adds,
+open questions and work items:
+[`licence-families-plan.md`](licence-families-plan.md). Before the next
+release: `family_of()` and `in_family()` are unreleased, so their answers
+may still change.
 
 Impact 3, Risk 2, Effort 3.
