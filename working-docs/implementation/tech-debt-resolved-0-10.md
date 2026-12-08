@@ -1,6 +1,6 @@
 ---
 Created: 2026-11-26
-Last-Modified: 2026-12-07
+Last-Modified: 2026-12-08
 SPDX-FileContributor: Arthit Suriyawongkul
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
@@ -205,6 +205,21 @@ MIT OR Apache-2.0` gives `Apache-2.0 OR MIT`, method `tag`, `exact` true, and
 Pitloom can take a `tag` answer as the stated expression. The example is in
 `docs/python-api.md`, run by `tests/test_docs_examples.py`. Nothing left for
 licenseid.
+
+## Item 79: licence families by trove classifier (2026-12-08)
+
+Pitloom asked for `family_of(licence)` and `in_family(licence, family)`, so
+that no caller keeps a family table (PR #323). Built in `trovefamilies`, a
+pure module beside `trovenames`, on the maintainer's decisions of
+2026-11-28: a family is named by its trove classifier; `FAMILY_MEMBERS`
+holds the members of the classifiers that name a family, and of the three
+GNU classifiers that widen to a line of versions; each row has its source
+and PyPI count on the lists page. Three independent reviews found and fixed:
+`-only` and `-or-later` are read only on GNU stems; a bracket, `:` or `/` is
+no one licence; an `-only` licence is in no "or later" classifier and
+`in_family()` gives `None` for that pair. Record:
+[`licence-families.md`](licence-families.md). `relation()` and the open rows
+stay as item 79 in the roadmap.
 
 ## Item 46: closed leftovers (2026-12-02)
 
