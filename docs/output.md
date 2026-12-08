@@ -148,12 +148,11 @@ EXPRESSION=Apache-2.0	METHOD=text	EXACT=true	SCORE=1.0000	SIMILARITY=1.0000	COVE
   holds the texts of two licences or more: the top result was a text match whose
   text is not the first text in the file, or every candidate was held back
   because none of the texts found was a candidate), `exception text` (no
-  result at all: the top result was a text match whose licence text has the
-  whole text of an exception right beside it, before or after, with at most 10
-  words between them, such as a heading; the file grants the licence with the
-  exception, which the text match alone would leave out; read before `several
-  texts`: the first licence text found has it) or `no match`
-  (nothing was a
+  result at all, and the first licence text found in the input has the whole
+  text of an exception right beside it, before or after, with at most 10 words
+  between them, such as a heading: the file grants that licence with the
+  exception, which a text match alone would leave out; it is read before
+  `several texts`, which it may hide) or `no match` (nothing was a
   candidate: no List text shares enough runs of three words with the input, and
   no heading, title or hint named a licence; a `WARNING` on standard error may
   say why, such as `too few words for text`). It names no licence, as an ID in a

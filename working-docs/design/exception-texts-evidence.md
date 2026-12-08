@@ -87,6 +87,15 @@ and date).
 (pypdfium2's `icu.txt` of the design). The rule that keeps such an answer
 is still needed; the corpus does not exercise it.
 
+**Not caught: a text the search does not name.** The rule reads the
+spans of the `TEXTS` search, so a licence text it does not find whole (an
+edited copy, or one a look-alike doubts) keeps its text answer even with an
+exception text right after it. In a sweep of 413 List texts, each with
+words dropped and the `LLVM-exception` text added after it, 25 kept their
+answer that way (OLDAP-1.1, MS-PL, Vim, IJG among them). The corpus above
+holds no such file. Widening the rule to every text answer would refuse on
+a text match of any quality: left for a measured need.
+
 ## Bound on "right beside"
 
 The answered gaps are all 0 words; the headings seen are 6 and 10 words.
