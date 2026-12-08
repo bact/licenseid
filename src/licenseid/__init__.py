@@ -21,7 +21,7 @@ if typing.TYPE_CHECKING:  # the names below load at use: see __getattr__
         InvalidInputError,
         LicenseIdError,
     )
-    from licenseid.keptdetector import detect, texts
+    from licenseid.keptdetector import detect, exceptions, texts
     from licenseid.resolver import resolve
     from licenseid.resolvertypes import (
         Category,
@@ -63,6 +63,7 @@ _HOME = {
     "Trust": "resolvertypes",
     "Variant": "types",
     "detect": "keptdetector",
+    "exceptions": "keptdetector",
     "family_of": "trovefamilies",
     "get_default_db_path": "datadir",
     "in_family": "trovefamilies",
@@ -117,6 +118,7 @@ __all__ = [
     "Trust",
     "Variant",
     "detect",
+    "exceptions",
     "family_of",
     "get_default_db_path",
     "in_family",

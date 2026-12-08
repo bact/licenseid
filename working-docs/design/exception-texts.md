@@ -15,8 +15,10 @@ holds the whole GCC Runtime Library Exception 3.1 beside the GPL-3.0 text,
 and `TEXTS` names no exception. Can licenseid find exception texts and name
 them, or at least flag them? The maintainer decided D1 to D4 on
 2026-12-08. D1 is built (`exception_texts`, build 12; see
-`working-docs/implementation/data-fetching-and-caching.md`); D2 and D3 are
-not.
+`working-docs/implementation/data-fetching-and-caching.md`), and D2
+(`EXCEPTIONS`, `exceptiontexts`); D3 is not. An exception text under 40
+words (`GNOME-examples-exception`, `GStreamer-exception-2005`) is never
+listed: the `TEXTS` search names no shorter text.
 
 ## What licenseid has today
 

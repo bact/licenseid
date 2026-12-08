@@ -1,0 +1,97 @@
+# SPDX-FileContributor: Arthit Suriyawongkul
+# SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
+# SPDX-FileType: SOURCE
+# SPDX-License-Identifier: Apache-2.0
+
+"""``EXCEPTIONS`` of a ``detect()`` result: the licence exceptions whose
+whole text the input holds.
+
+The texts are the rows of ``exception_texts`` (normalised by ``update``),
+coded as a corpus of their own (``TextCorpus.of_texts``) and searched as
+``TEXTS`` searches the licence texts (``licenseid.wholetexts.found_texts``):
+
+- in the order the input gives them, each text named once;
+- a text that lies inside a longer one the input also holds is not named:
+  the longer text claims the span (``Autoconf-exception-generic`` inside
+  ``Autoconf-exception-generic-3.0``), as a shorter licence text inside a
+  longer one is not;
+- the IDs of one text are all named, sorted, as ``SAME_TEXT`` names the
+  licences of one text;
+- None when the input is under 40 tokens, holds no exception text, or is
+  too long to search (never a partial list);
+- an exception text under 40 tokens is never named, even as the whole input
+  (``wholetexts.MIN_WORDS``), unlike a List text under 40 words;
+- each ID as the List gives it, a deprecated one too: no variant rule.
+
+``EXCEPTIONS`` is a fact about the input, beside the answer: nothing joins
+an exception to a licence, and no answer changes (the plan:
+``working-docs/design/exception-texts.md``, D2). :func:`input_exceptions`
+reads the corpus of a database (``dbcache.ListTexts.exception_corpus``),
+built once per rebuild; none is searched within ``textnames.skipped``, where
+nothing prints it.
+"""
+
+from collections.abc import Sequence
+
+from licenseid.database import LicenseDatabase, list_texts
+from licenseid.detectrequest import PathInput, check_request, target_text_of
+from licenseid.normalize import normalize_text
+from licenseid.textcorpus import TextCorpus
+from licenseid.textnames import skipping
+from licenseid.types import InternalMatch, RawMatch
+from licenseid.wholetexts import found_texts
+
+__all__ = ["held_exceptions", "input_exceptions", "read_exceptions", "with_exceptions"]
+
+
+def held_exceptions(corpus: TextCorpus, norm_input: str) -> list[str] | None:
+    """The exception IDs whose whole text *norm_input* (normalised) holds,
+    in the order the input gives them, every ID of one text, or None."""
+    found = found_texts(norm_input, corpus, "")
+    if found is None:
+        return None
+    members: dict[str, list[str]] = {}
+    for exception_id, name in corpus.representatives.items():
+        members.setdefault(name, []).append(exception_id)
+    return [ident for row in found.rows for ident in sorted(members[row])]
+
+
+def input_exceptions(db: LicenseDatabase, target_text: str) -> list[str] | None:
+    """:func:`held_exceptions` of the input *target_text* (as read, not yet
+    normalised) in the exception texts of *db*; None within
+    ``textnames.skipped``."""
+    if skipping():
+        return None
+    corpus = list_texts(db).exception_corpus()
+    return held_exceptions(corpus, normalize_text(target_text))
+
+
+def read_exceptions(
+    db: LicenseDatabase,
+    text: str | None = None,
+    *,
+    file_path: PathInput | None = None,
+) -> list[str] | None:
+    """The licence exceptions whose whole text the input holds, in the order
+    it holds them: ``EXCEPTIONS`` of a record of no answer. None when none
+    is found, the input has under 40 tokens, or it is too large to search.
+    Give one of *text* and *file_path*; raises what ``detect()`` raises for
+    them."""
+    path = check_request(text, None, file_path, {})
+    target_text = target_text_of(text, path)
+    with db.reading():
+        return input_exceptions(db, target_text)
+
+
+def with_exceptions(
+    db: LicenseDatabase,
+    target_text: str,
+    results: Sequence[RawMatch | InternalMatch],
+) -> Sequence[RawMatch | InternalMatch]:
+    """*results*, each given the exceptions the input *target_text* holds
+    whole (:func:`input_exceptions`): a fact about the input, so every
+    result has it, whatever answered."""
+    if results and (held := input_exceptions(db, target_text)):
+        for match in results:
+            match["exceptions"] = held
+    return results

@@ -75,7 +75,13 @@ class Detection(TypedDict):
     (the first is the text it gives first); the same list on every result
     of one call, None for an answer that is not a text match, an input of
     fewer than 40 tokens without an exact answer, and when no text is found
-    or the input is too long to search.
+    or the input is too long to search. ``exceptions`` lists the licence
+    exceptions whose whole text the input holds, in the order it holds them
+    (a text inside a longer one it also holds is not listed; every ID of one
+    text is), whatever the answer: the same list on every result of one
+    call, None for a declared ``license_id``, an input of fewer than 40
+    tokens, and when no exception text is found or the input is too long to
+    search. No answer joins an exception it lists.
     """
 
     expression: str
@@ -90,6 +96,7 @@ class Detection(TypedDict):
     lists: list[ListInfo]
     variant_stated: bool | None
     same_text: list[str] | None
+    exceptions: list[str] | None
     texts: list[str] | None
 
 
@@ -127,6 +134,9 @@ class RawMatch(TypedDict, total=False):
     # The List texts the input holds whole (``textnames.held_texts``), the
     # same list on each result of a call; absent when none was searched.
     texts: list[str]
+    # The exceptions the input holds whole (``exceptiontexts``), the same
+    # list on each result of a call; absent when none was found.
+    exceptions: list[str]
 
 
 class LicenseFlags(TypedDict):
@@ -181,6 +191,7 @@ class InternalMatch(TypedDict, total=False):
     is_fsf_libre: bool | None
     evidence: Evidence
     texts: list[str]
+    exceptions: list[str]
     # What a marker's confidence floor added to the score above its additive
     # boost (``licenseid.similarity.floor_lift``); absent when none.
     floor_lift: float

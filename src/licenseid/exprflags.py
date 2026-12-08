@@ -31,7 +31,7 @@ from licenseid.deprecatedids import DEPRECATED_BARE_LICENSE_IDS, DEPRECATED_WITH
 from licenseid.exprparse import parse_declared
 from licenseid.exprtokens import without_addition_refs
 from licenseid.listlookup import fold_case
-from licenseid.types import LicenseDetails, LicenseFlags
+from licenseid.types import LicenseDetails, LicenseFlags, RawMatch
 
 if TYPE_CHECKING:
     import py_spdx_license
@@ -50,6 +50,13 @@ _TWIN_OF: Final[dict[str, str]] = {
 # The two flags an operand carries, (OSI, FSF); None: cannot be judged.
 Flags = tuple[bool | None, bool | None]
 _UNJUDGED: Flags = (None, None)
+
+
+def set_flags(match: RawMatch, flags: LicenseFlags) -> None:
+    """Give *match* the SPDX, OSI and FSF *flags*."""
+    match["is_spdx"] = flags["is_spdx"]
+    match["is_osi_approved"] = flags["is_osi_approved"]
+    match["is_fsf_libre"] = flags["is_fsf_libre"]
 
 
 def declared_flags(value: str, db: "LicenseDatabase") -> LicenseFlags | None:

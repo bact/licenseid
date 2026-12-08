@@ -243,7 +243,7 @@ def test_the_text_line_ends_with_the_texts_after_the_reason(
     lines = result.stdout.splitlines()
     assert len(lines) == 2
     # In the order of the rows the search gives (the file's), not by ID.
-    assert all(x.endswith("\tREASON=\tTEXTS=B-1.0 A-1.0") for x in lines)
+    assert all(x.endswith("\tREASON=\tEXCEPTIONS=\tTEXTS=B-1.0 A-1.0") for x in lines)
 
 
 def test_the_json_has_a_list_and_null_for_none(
@@ -255,15 +255,17 @@ def test_the_json_has_a_list_and_null_for_none(
     result = _invoke(db_path, "--json", "--id", "A-1.0")
     assert json.loads(result.stdout.splitlines()[0])["texts"] is None
     result = _invoke(db_path, "-v", "--id", "A-1.0")
-    assert result.stdout.endswith("\tREASON=\tTEXTS=\n")
+    assert result.stdout.endswith("\tREASON=\tEXCEPTIONS=\tTEXTS=\n")
 
 
 def test_a_record_of_no_answer_has_texts_only_when_found(db_path: str) -> None:
-    assert no_detection_line("no match").endswith("\tREASON=no match\tTEXTS=")
-    assert no_detection_line("several texts", ["A-1.0", "MIT"]).endswith(
-        "\tREASON=several texts\tTEXTS=A-1.0 MIT"
+    assert no_detection_line("no match").endswith(
+        "\tREASON=no match\tEXCEPTIONS=\tTEXTS="
     )
-    assert NO_DETECTION.endswith("\tREASON=no match\tTEXTS=\n")
+    assert no_detection_line("several texts", ["A-1.0", "MIT"]).endswith(
+        "\tREASON=several texts\tEXCEPTIONS=\tTEXTS=A-1.0 MIT"
+    )
+    assert NO_DETECTION.endswith("\tREASON=no match\tEXCEPTIONS=\tTEXTS=\n")
     result = _invoke(db_path, "--json", "--id", "No-Such-1.0")
     assert json.loads(result.stdout)["texts"] is None
 
@@ -272,9 +274,11 @@ def test_the_line_and_the_json_of_a_result_agree() -> None:
     from conftest import public_match
 
     result = public_match("A-1.0", method="text", texts=["A-1.0", "GPL-3.0-only"])
-    assert text_line(result).endswith("\tREASON=\tTEXTS=A-1.0 GPL-3.0-only")
+    assert text_line(result).endswith(
+        "\tREASON=\tEXCEPTIONS=\tTEXTS=A-1.0 GPL-3.0-only"
+    )
     assert json.loads(json_line(result))["texts"] == ["A-1.0", "GPL-3.0-only"]
-    assert text_line(public_match()).endswith("\tREASON=\tTEXTS=")
+    assert text_line(public_match()).endswith("\tREASON=\tEXCEPTIONS=\tTEXTS=")
     assert json.loads(json_line(public_match()))["texts"] is None
     assert text_line(public_match(texts=[])).endswith("\tTEXTS=")
 

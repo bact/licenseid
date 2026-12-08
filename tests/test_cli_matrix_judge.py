@@ -35,7 +35,7 @@ CLEAN_MATCH = {"rc": 0, "out": "MIT\n", "err": "", "files": []}
 #: What detect prints for no answer, and the list update installs.
 NO_ANSWER = (
     "EXPRESSION=\tMETHOD=\tEXACT=\tSCORE=\tSIMILARITY=\tCOVERAGE=\t"
-    "VARIANT_STATED=\tSAME_TEXT=\tREASON=no match\tTEXTS=\n"
+    "VARIANT_STATED=\tSAME_TEXT=\tREASON=no match\tEXCEPTIONS=\tTEXTS=\n"
 )
 L = "spdx-license-list"
 
@@ -651,7 +651,10 @@ def test_the_shells_own_lines_are_not_the_clis(err: str, flagged: bool) -> None:
         ("verbose", NO_ANSWER, True),
         (
             "verbose",
-            NO_ANSWER.replace("no match\tTEXTS=", "several texts\tTEXTS=A B"),
+            NO_ANSWER.replace(
+                "no match\tEXCEPTIONS=\tTEXTS=",
+                "several texts\tEXCEPTIONS=E-exception\tTEXTS=A B",
+            ),
             True,
         ),
         ("verbose", NO_ANSWER.replace("no match", "no reason"), False),

@@ -8,13 +8,13 @@
 the corpus a lookup builds when no stored codes are used, and a count of the
 builds and of the entries read."""
 
-from collections.abc import Collection, Sequence
+from collections.abc import Collection, Iterable, Sequence
 from typing import Any
 
 import pytest
 
 from licenseid import textentries
-from licenseid.database import LicenseDatabase, snapshot, text_source
+from licenseid.database import LicenseDatabase, list_texts, snapshot
 from licenseid.textcorpus import TextCorpus, TextRow
 from licenseid.textstore import RawEntry
 
@@ -25,7 +25,7 @@ def all_texts(db: LicenseDatabase, ids: Collection[str] | None = None) -> TextCo
     with snapshot(db):
         if ids is None:
             ids = list(db._tables.index_rows())  # pylint: disable=protected-access
-        return text_source(db).corpus(ids)
+        return list_texts(db).source().corpus(ids)
 
 
 def no_stored_codes(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -44,19 +44,24 @@ class Counts:
 
 
 def counting(monkeypatch: pytest.MonkeyPatch) -> Counts:
-    """Count the builds of a corpus in memory and the entries read."""
+    """Count the builds of the List texts' corpus in memory (by
+    ``textentries``, not the corpus of the exception texts) and the entries
+    read."""
     seen = Counts()
-    real_build = TextCorpus.build  # bound to the class: taken before the patch
     real_read = textentries.read_raw_entries
 
-    def build(rows: Sequence[TextRow]) -> TextCorpus:
-        seen.builds += 1
-        return real_build(rows)
+    class Counted(TextCorpus):
+        """The corpus class ``textentries`` builds with."""
+
+        @classmethod
+        def build(cls, rows: Iterable[TextRow]) -> TextCorpus:
+            seen.builds += 1
+            return TextCorpus.build(rows)
 
     def read(conn: Any, names: Sequence[str], *rest: Any) -> list[RawEntry]:
         seen.read.extend(names)
         return real_read(conn, names, *rest)
 
-    monkeypatch.setattr(TextCorpus, "build", staticmethod(build))
+    monkeypatch.setattr(textentries, "TextCorpus", Counted)
     monkeypatch.setattr(textentries, "read_raw_entries", read)
     return seen

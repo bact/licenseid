@@ -1,6 +1,6 @@
 ---
 Created: 2026-11-09
-Last-Modified: 2026-12-03
+Last-Modified: 2026-12-08
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
 SPDX-License-Identifier: Apache-2.0
@@ -33,7 +33,7 @@ of this text, and this file names neither):
 <!-- markdownlint-disable MD013 -->
 
 ```text
-EXPRESSION=Apache-2.0	METHOD=text	EXACT=true	SCORE=1.0000	SIMILARITY=1.0000	COVERAGE=1.0000	VARIANT_STATED=	SAME_TEXT=	REASON=	TEXTS=Apache-2.0
+EXPRESSION=Apache-2.0	METHOD=text	EXACT=true	SCORE=1.0000	SIMILARITY=1.0000	COVERAGE=1.0000	VARIANT_STATED=	SAME_TEXT=	REASON=	EXCEPTIONS=	TEXTS=Apache-2.0
 ```
 
 <!-- markdownlint-enable MD013 -->
@@ -141,22 +141,39 @@ EXPRESSION=Apache-2.0	METHOD=text	EXACT=true	SCORE=1.0000	SIMILARITY=1.0000	COVE
   any `METHOD` but `text` (a tag, a field, an ID and a name say nothing of a
   text), and for a compound answer. The `is-*` commands have no such field.
 - `REASON` (JSON `reason`) is empty (JSON `null`) on an answer. On the record of
-  no answer it is never empty, and `TEXTS` is the only other field that may
-  hold a value: `below threshold` (a candidate was found, but none scored
-  `--threshold`), `not exact` (`--exact` removed every result; the threshold is
-  read first), `several texts` (no result at all, and the input holds the texts
-  of two licences or more: the top result was a text match whose text is not
-  the first text in the file, or every candidate was held back because none of
-  the texts found was a candidate) or `no match` (nothing was a candidate: no
-  List text shares enough runs of three words with the input, and no heading,
-  title or hint named a licence; a `WARNING` on standard error may say why,
-  such as `too few words for text`).
-  It names no licence, as an ID in a record of no answer invites a guess; to
-  see the nearest candidate run `licenseid detect --threshold 0 --top 1 -v`
-  (under `several texts` there is none: read `TEXTS`). The API `detect()`
-  returns an empty list and has no such field. The key is a field of a
-  `detect` line, never its kind: a line starting with `REASON=` is a refusal of
-  `resolve`.
+  no answer it is never empty, and `EXCEPTIONS` and `TEXTS` are the only other
+  fields that may hold a value: `below threshold` (a candidate was found, but
+  none scored `--threshold`), `not exact` (`--exact` removed every result; the
+  threshold is read first), `several texts` (no result at all, and the input
+  holds the texts of two licences or more: the top result was a text match whose
+  text is not the first text in the file, or every candidate was held back
+  because none of the texts found was a candidate) or `no match` (nothing was a
+  candidate: no List text shares enough runs of three words with the input, and
+  no heading, title or hint named a licence; a `WARNING` on standard error may
+  say why, such as `too few words for text`). It names no licence, as an ID in a
+  record of no answer invites a guess; to see the nearest candidate run
+  `licenseid detect --threshold 0 --top 1 -v` (under `several texts` there is
+  none: read `TEXTS`). The API `detect()` returns an empty list and has no such
+  field. The key is a field of a `detect` line, never its kind: a line starting
+  with `REASON=` is a refusal of `resolve`.
+- `EXCEPTIONS` (JSON `exceptions`, a list of strings) lists the licence
+  exceptions whose whole text the input holds, in the order the input first
+  gives each, separated by one space in the record: numpy's `LICENSE.txt`
+  gives `EXCEPTIONS=GCC-exception-3.1` beside its `TEXTS`. It is a fact about
+  the input, whatever the answer: an answer never joins an exception it lists
+  (a file of the Apache License 2.0 text and the LLVM exception answers
+  `Apache-2.0`, with `EXCEPTIONS=LLVM-exception`), and a declared value keeps
+  its own `WITH`. An exception text inside a longer one the input also holds
+  is not listed (`Autoconf-exception-generic` inside
+  `Autoconf-exception-generic-3.0`); exceptions that share one text are all
+  listed. The same list is on every `--top` line and on the record of no
+  answer. It is empty (JSON `null`) when no exception text is found, for a
+  declared `--id`, when the input has under 40 words, and when the input is
+  too large to search (no partial list). An exception text under 40 words is
+  never listed, even as the whole input (`GNOME-examples-exception`,
+  `GStreamer-exception-2005`). Each ID is the List's, a deprecated one too
+  (`Nokia-Qt-exception-1.1`). The IDs are printed by `-v`, `--json` and the
+  API, as `TEXTS` is.
 - `TEXTS` (JSON `texts`, a list of strings; the last field) lists the List IDs
   whose whole licence text, or its core (the text without its optional parts),
   the input holds, one per text, in the order the input first gives each,
@@ -192,8 +209,8 @@ EXPRESSION=Apache-2.0	METHOD=text	EXACT=true	SCORE=1.0000	SIMILARITY=1.0000	COVE
   `EXPRESSION`; any other text is named as `detect` names a text whose variant
   is not stated under `--variant`: `-or-later` under `or-later`, else `-only`; a
   group of licences with the same text and neither form shows its shortest ID. A
-  text of an exception (the GCC exception) is not in the database, so it is
-  never listed. A notice or a pointer, such as Apache's "Licensed under the
+  text of an exception (the GCC exception) is never listed here: `EXCEPTIONS`
+  lists it. A notice or a pointer, such as Apache's "Licensed under the
   Apache License" header, is not a whole text: `TEXTS` does not hold the answer,
   and `COVERAGE` is under 0.8 where the input is the notice alone. A text that
   is a close look-alike of another (two BSD-3-Clause variants that differ in a
@@ -204,7 +221,7 @@ EXPRESSION=Apache-2.0	METHOD=text	EXACT=true	SCORE=1.0000	SIMILARITY=1.0000	COVE
 
 ```text
 $ licenseid detect -v --text "lorem ipsum dolor sit amet consectetur elit"
-EXPRESSION=	METHOD=	EXACT=	SCORE=	SIMILARITY=	COVERAGE=	VARIANT_STATED=	SAME_TEXT=	REASON=no match	TEXTS=
+EXPRESSION=	METHOD=	EXACT=	SCORE=	SIMILARITY=	COVERAGE=	VARIANT_STATED=	SAME_TEXT=	REASON=no match	EXCEPTIONS=	TEXTS=
 ```
 
 <!-- markdownlint-enable MD013 -->
@@ -215,8 +232,8 @@ EXPRESSION=	METHOD=	EXACT=	SCORE=	SIMILARITY=	COVERAGE=	VARIANT_STATED=	SAME_TEX
 
 ```text
 $ licenseid detect -v --top 2 LICENSE
-EXPRESSION=MPL-2.0	METHOD=text	EXACT=true	SCORE=1.0000	SIMILARITY=1.0000	COVERAGE=1.0000	VARIANT_STATED=	SAME_TEXT=MPL-2.0-no-copyleft-exception	REASON=	TEXTS=MPL-2.0
-EXPRESSION=MPL-2.0-no-copyleft-exception	METHOD=text	EXACT=true	SCORE=1.0000	SIMILARITY=1.0000	COVERAGE=1.0000	VARIANT_STATED=	SAME_TEXT=MPL-2.0	REASON=	TEXTS=MPL-2.0
+EXPRESSION=MPL-2.0	METHOD=text	EXACT=true	SCORE=1.0000	SIMILARITY=1.0000	COVERAGE=1.0000	VARIANT_STATED=	SAME_TEXT=MPL-2.0-no-copyleft-exception	REASON=	EXCEPTIONS=	TEXTS=MPL-2.0
+EXPRESSION=MPL-2.0-no-copyleft-exception	METHOD=text	EXACT=true	SCORE=1.0000	SIMILARITY=1.0000	COVERAGE=1.0000	VARIANT_STATED=	SAME_TEXT=MPL-2.0	REASON=	EXCEPTIONS=	TEXTS=MPL-2.0
 ```
 
 <!-- markdownlint-enable MD013 -->
@@ -230,6 +247,7 @@ EXPRESSION=MPL-2.0-no-copyleft-exception	METHOD=text	EXACT=true	SCORE=1.0000	SIM
   or a pointer alone; from 0.95 an input about as long as the text, or
   longer (the value is capped at 1). A long input need not hold the text.
 - Which whole texts does the file hold? `TEXTS`.
+- Which licence exceptions does it hold? `EXCEPTIONS`.
 
 A caller that declares one licence for a file can use this rule: declare
 `EXPRESSION` when `METHOD` is not `text`, or when `TEXTS` is exactly
@@ -254,7 +272,10 @@ Record `TEXTS` as the licences found in the file, each on its own (SPDX 2.3
 "License information in file", section 8.6; in SPDX 3 one
 `hasDeclaredLicense` relationship to each), never joined with `AND`: an `AND`
 of them is a concluded licence, which needs what LicenseID cannot see (texts
-that are alternatives, exceptions, licences that are no whole text).
+that are alternatives, exceptions, licences that are no whole text). Record
+`EXCEPTIONS` beside them the same way, never joined to a licence with
+`WITH`: neither the List nor the file says which licence an exception
+amends.
 
 Under `below threshold` the nearest candidate is not named on
 purpose: no answer beats a doubtful guess. `licenseid detect --threshold 0
@@ -277,7 +298,7 @@ JSON Canonicalization Scheme (RFC 8785), so equal results print equal bytes
 <!-- markdownlint-disable MD013 -->
 
 ```json
-{"coverage":1,"exact":true,"expression":"Apache-2.0","is_fsf_libre":true,"is_osi_approved":true,"is_spdx":true,"lists":[{"id":"spdx-license-list","id_authority":true,"license":"CC0-1.0","name":"SPDX License List","provides":["deprecation","ids","names","texts"],"source":"database","url":"https://github.com/spdx/license-list-data/releases/tag/v3.29.0","version":"3.29.0"}],"method":"text","reason":null,"same_text":null,"score":1,"similarity":1,"texts":["Apache-2.0"],"variant_stated":null}
+{"coverage":1,"exact":true,"exceptions":null,"expression":"Apache-2.0","is_fsf_libre":true,"is_osi_approved":true,"is_spdx":true,"lists":[{"id":"spdx-license-list","id_authority":true,"license":"CC0-1.0","name":"SPDX License List","provides":["deprecation","ids","names","texts"],"source":"database","url":"https://github.com/spdx/license-list-data/releases/tag/v3.29.0","version":"3.29.0"}],"method":"text","reason":null,"same_text":null,"score":1,"similarity":1,"texts":["Apache-2.0"],"variant_stated":null}
 ```
 
 <!-- markdownlint-enable MD013 -->
@@ -303,7 +324,7 @@ filled: 2024 Jane Doe -->
 <!-- markdownlint-disable MD013 -->
 
 ```diff
-EXPRESSION=Apache-2.0	METHOD=text	EXACT=false	SCORE=1.0000	SIMILARITY=0.9978	COVERAGE=0.9987	VARIANT_STATED=	SAME_TEXT=	REASON=	TEXTS=Apache-2.0
+EXPRESSION=Apache-2.0	METHOD=text	EXACT=false	SCORE=1.0000	SIMILARITY=0.9978	COVERAGE=0.9987	VARIANT_STATED=	SAME_TEXT=	REASON=	EXCEPTIONS=	TEXTS=Apache-2.0
 
 WORD DIFF:
 --- DATABASE
@@ -341,12 +362,14 @@ all:
   `STATUS` what `clear-cache` did.
 - The answer is the first line. A command with no answer still prints its
   record: `detect` on exit 1 prints `EXPRESSION=` and the other keys with
-  nothing after the `=`, but `REASON=` with why (`no match`) and `TEXTS`;
+  nothing after the `=`, but `REASON=` with why (`no match`), `EXCEPTIONS`
+  and `TEXTS`;
   `resolve` prints `EXPRESSION=`, `CATEGORY=unresolved` and `TRUST=none`,
   then a `REASON` line; an `is-*` command its keys with nothing after the
   `=`.
-- Fields are only ever appended to a line in a later release, never
-  removed, renamed or moved: read a field by its key, not its place.
+- From the first stable release on, fields are only appended to a line,
+  never removed, renamed or moved; until then a field may also be inserted
+  (`EXCEPTIONS`, before `TEXTS`). Read a field by its key, not its place.
 - `--json` prints the same record as one RFC 8785 JSON object per line,
   with every text key in lower case (`EXPRESSION` is `expression`).
   `null` means nothing: where the text line has an empty value, and in a

@@ -49,6 +49,7 @@ __all__ = [
     "named_texts",
     "search_id",
     "skipped",
+    "skipping",
     "text_groups",
     "without_exception",
 ]
@@ -58,9 +59,10 @@ __all__ = [
 #: only as an exact answer, which needs no search.
 MIN_TOKENS: Final = 40
 
-#: Set while the caller never prints ``TEXTS`` (``is-*``, ``is_*()``, the
-#: terse ``detect``): the texts are then not named. The search still runs,
-#: for ``licenseid.firsttext``.
+#: Set while the caller never prints ``TEXTS`` or ``EXCEPTIONS`` (``is-*``,
+#: ``is_*()``, the terse ``detect``): the texts are then not named, and no
+#: exception text is searched. The search of the List texts still runs, for
+#: ``licenseid.firsttext``.
 _SKIPPED: contextvars.ContextVar[bool] = contextvars.ContextVar(
     "licenseid_texts_skipped", default=False
 )
@@ -79,6 +81,11 @@ def skipped() -> Iterator[None]:
         yield
     finally:
         _SKIPPED.reset(token)
+
+
+def skipping() -> bool:
+    """Whether the call is within :func:`skipped`."""
+    return _SKIPPED.get()
 
 
 def has_tokens(norm_input: str, least: int = MIN_TOKENS) -> bool:
@@ -161,7 +168,7 @@ def held_texts(
     its length (a List text may be under 40 words). The caller gives the list
     to every result. Within :func:`skipped` it is None."""
     top = results[0] if results else None
-    if _SKIPPED.get() or top is None or top["method"] != "text":
+    if skipping() or top is None or top["method"] != "text":
         return None
     answer = without_exception(top["license_id"])
     if top["exact"]:

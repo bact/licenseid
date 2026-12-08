@@ -105,13 +105,19 @@ or `file_path`, and `variant`:
 <!-- docs-example: skip: needs a database holding the whole List texts -->
 
 ```python
+import licenseid
 from licenseid import LicenseDetector
 
 detector = LicenseDetector()
 detector.detect(file_path="LICENSE.txt")  # numpy's: [], several texts
 detector.texts(file_path="LICENSE.txt")
 # ["BSD-3-Clause", "BSD-3-Clause-Open-MPI", "GPL-3.0-only"]
+licenseid.exceptions(file_path="LICENSE.txt")  # ["GCC-exception-3.1"]
 ```
+
+`licenseid.exceptions()` lists the licence exceptions whose whole text an
+input holds, as the record of no answer prints them (`EXCEPTIONS`), or
+`None`. It takes one `text` or `file_path`.
 
 `detect()` takes the keyword options `enable_popularity`, `exclude`,
 `hint`, `only_common`, `only_spdx` and `variant`, and raises
@@ -329,7 +335,8 @@ LicenseID runs `licenseid update` (or
 Each result is a `licenseid.Detection` with the same keys, `expression`,
 `method` (a `licenseid.Method`), `exact`, `score`, `similarity`, `coverage`,
 `is_spdx`, `is_osi_approved`, `is_fsf_libre`, `lists`, `variant_stated`,
-`same_text` and `texts`, as in the CLI's JSON ([output.md](output.md#json)),
+`same_text`, `exceptions` and `texts`, as in the CLI's JSON
+([output.md](output.md#json)),
 which adds `reason`;
 `similarity` and `coverage` are `None` where nothing was measured. `coverage`
 is from 0 to 1, capped as `score` is: an input longer than the licence's text
@@ -340,7 +347,12 @@ is none, for any other `method`, and for a compound. `texts` is a list of the
 List IDs whose whole licence text the input holds, in the order the input
 gives them (`None` when none was
 found, the top result is not a text match, the input has under 40 words and no
-exact answer, or is too large to search; `is_*()` does not search); see
+exact answer, or is too large to search; `is_*()` does not search).
+`exceptions` is a list of the licence exceptions whose whole text the input
+holds, in the order it gives them, the same whatever the answer (`None` when
+none was found, for a `license_id`, an input under 40 words, or one too large
+to search; an exception text under 40 words is never listed); no answer joins
+one with `WITH`. See
 [output.md](output.md#default-and-verbose-text). `lists` names the list the
 answer rests on, in the shape of `resolve()`'s `lists` (a `licenseid.ListInfo`):
 the database's SPDX License List, its `version`, `source` `"database"`. For
@@ -363,6 +375,7 @@ the database's SPDX License List, its `version`, `source` `"database"`. For
         "lists": [...],  # one ListInfo: the database's SPDX License List
         "variant_stated": None,  # True, False, or None: no variant to judge
         "same_text": None,  # other List IDs of the same text, or None
+        "exceptions": None,  # exceptions whose whole text the input holds
         "texts": None,  # List IDs whose whole text the input holds, or None
     }
 ]

@@ -18,6 +18,7 @@ from harness_changes_aliases import ALIAS_CHANGES
 from harness_changes_contract import CONTRACT_CLI_CHANGES
 from harness_changes_cutversion import CUTVERSION_CHANGES
 from harness_changes_exact import EXACT_CHANGES
+from harness_changes_exceptions import EXCEPTION_CLI_CHANGES
 from harness_changes_fields import FIELDS_CHANGES
 from harness_changes_firsttext import FIRSTTEXT_CHANGES, FIRSTTEXT_CLI_CHANGES
 from harness_changes_floor import FLOOR_CHANGES
@@ -69,4 +70,5 @@ CLI_CHANGES: dict[str, tuple[str, str]] = {
     **FIELDS_CHANGES,  # and another after it
     **FIRSTTEXT_CLI_CHANGES,  # last: several texts, no answer
     **CONTRACT_CLI_CHANGES,  # the action of a database that is not ready
+    **EXCEPTION_CLI_CHANGES,  # last: EXCEPTIONS before TEXTS
 }

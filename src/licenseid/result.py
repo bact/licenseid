@@ -76,7 +76,8 @@ def public_result(
         lists=copy.deepcopy(lists),
         variant_stated=stated_of(raw["license_id"], evidence),
         same_text=_same_text(raw["license_id"], raw["method"], twins),
-        # Each result its own list, as it has its own ``lists``.
+        # Each result its own lists, as it has its own ``lists``.
+        exceptions=list(held) if (held := raw.get("exceptions")) else None,
         texts=list(texts) if (texts := raw.get("texts")) else None,
     )
 
@@ -150,17 +151,21 @@ def text_line(result: Detection) -> str:
         VARIANT_STATED=result["variant_stated"],
         SAME_TEXT=" ".join(same) if (same := result["same_text"]) else None,
         REASON=None,
+        EXCEPTIONS=" ".join(found) if (found := result["exceptions"]) else None,
         TEXTS=" ".join(held) if (held := result["texts"]) else None,
     )
 
 
 def no_detection_line(
-    reason: NoAnswerReason, texts: Sequence[str] | None = None
+    reason: NoAnswerReason,
+    texts: Sequence[str] | None = None,
+    exceptions: Sequence[str] | None = None,
 ) -> str:
     """The line ``detect`` prints when nothing matches (exit 1): every field
     of :func:`text_line` empty but ``REASON``, one of
-    :data:`NO_ANSWER_REASONS`, and ``TEXTS``, the List texts the input holds
-    (empty for none), so a reader finds the same keys."""
+    :data:`NO_ANSWER_REASONS`, ``EXCEPTIONS`` and ``TEXTS``, the exception
+    texts and the List texts the input holds (empty for none), so a reader
+    finds the same keys."""
     return fields_line(
         EXPRESSION=None,
         METHOD=None,
@@ -171,20 +176,25 @@ def no_detection_line(
         VARIANT_STATED=None,
         SAME_TEXT=None,
         REASON=reason,
+        EXCEPTIONS=" ".join(exceptions) if exceptions else None,
         TEXTS=" ".join(texts) if texts else None,
     )
 
 
 def no_detection_json(
-    reason: NoAnswerReason, texts: Sequence[str] | None = None
+    reason: NoAnswerReason,
+    texts: Sequence[str] | None = None,
+    exceptions: Sequence[str] | None = None,
 ) -> str:
     """The object ``detect --json`` prints when nothing matches: every key of
     a :class:`licenseid.types.Detection`, each ``null``, ``lists`` too (no
-    answer rests on a list), but ``texts`` (the List texts the input holds,
-    ``null`` for none), and a ``reason``, one of :data:`NO_ANSWER_REASONS`."""
+    answer rests on a list), but ``exceptions`` and ``texts`` (the exception
+    texts and the List texts the input holds, ``null`` for none), and a
+    ``reason``, one of :data:`NO_ANSWER_REASONS`."""
     return json_line(
         {
             **dict.fromkeys(Detection.__annotations__),
+            "exceptions": list(exceptions) if exceptions else None,
             "texts": list(texts) if texts else None,
             "reason": reason,
         }
