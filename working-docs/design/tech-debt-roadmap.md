@@ -1,6 +1,6 @@
 ---
 Created: 2026-08-19
-Last-Modified: 2026-12-06
+Last-Modified: 2026-12-08
 SPDX-FileContributor: Arthit Suriyawongkul
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
@@ -215,7 +215,8 @@ read apart from this run.
 
 ## 70. Exception texts in a file — Priority 12
 
-Next: design first.
+Next: the maintainer's decisions D1 to D4 in
+[`exception-texts.md`](exception-texts.md) (design of 2026-12-08).
 
 Pitloom (handoff of 2026-11-26, item C5): numpy's `LICENSE.txt` holds the
 whole GCC Runtime Library Exception 3.1 after the GPL-3.0 text; `TEXTS` names

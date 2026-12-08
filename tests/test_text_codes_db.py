@@ -107,8 +107,8 @@ def _built(build_now: Path, monkeypatch: pytest.MonkeyPatch) -> TextCorpus:
     return corpus
 
 
-def test_the_build_is_11() -> None:
-    assert BUILD_VERSION == "11"
+def test_the_build_is_12() -> None:
+    assert BUILD_VERSION == "12"
 
 
 def test_update_stores_the_head_each_text_and_core_and_their_checks(

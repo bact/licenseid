@@ -131,6 +131,22 @@ NOT_OF_THIS_BUILD: dict[str, tuple[str, str]] = {
     ),
     "no-text_postings": ("DROP TABLE text_postings", EMPTY),
     "no-license_texts": ("DROP TABLE license_texts", EMPTY),
+    # A file of build 11: no exception texts, and its stamp.
+    "build-11": (
+        (
+            "DROP TABLE exception_texts;"
+            " UPDATE db_metadata SET value = '11' WHERE key = 'build_version'"
+        ),
+        OUTDATED.format("build v11", BUILD_VERSION),
+    ),
+    "no-exception_texts": ("DROP TABLE exception_texts", EMPTY),
+    "exception-texts-no-key": (
+        (
+            "DROP TABLE exception_texts; CREATE TABLE exception_texts"
+            " (text_id TEXT, exception_id TEXT, search_text TEXT)"
+        ),
+        EMPTY,
+    ),
     "texts-emptied": ("DELETE FROM license_texts", EMPTY),
     # The table of the texts in another shape: a missing one.
     "texts-view": (

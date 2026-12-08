@@ -13,7 +13,9 @@ Sources (``update --source``):
   ``spdx_source.BUNDLE_BASE_URL`` (raw.githubusercontent.com, about 1.3 MB),
   cached as ``spdx-bundle-v<version>.json.gz``. Version from our
   ``latest.json``. A bundle with no templates (built before 0.9.2) is
-  ``download unusable`` (``no templates``): ``auto`` falls back to upstream.
+  ``download unusable`` (``no templates``), one with no exception texts
+  (built before build 12) the same (``no exception texts``): ``auto`` falls
+  back to upstream.
 - ``upstream``: SPDX's own release tarball from GitHub (about 49 MB), cached as
   ``spdx-data-v<version>.tar.gz``. Version from spdx.org's ``licenses.json``.
 - ``packaged``: the bundle shipped in the wheel, called the snapshot

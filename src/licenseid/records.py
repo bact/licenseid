@@ -3,12 +3,14 @@
 # SPDX-FileType: SOURCE
 # SPDX-License-Identifier: Apache-2.0
 
-"""The rows of the ``licenses``, ``license_texts``, ``exceptions`` and
-``license_urls`` tables, built in memory from one :class:`licenseid.spdxdata.SpdxData`.
+"""The rows of the ``licenses``, ``license_texts``, ``exceptions``,
+``exception_texts`` and ``license_urls`` tables, built in memory from one
+:class:`licenseid.spdxdata.SpdxData`.
 
 No database access and no network: whatever the source of the data (an
 upstream tarball, a bundle), the same input gives the same rows. The text of
-every licence is normalised once, here, into the search text that is indexed.
+every licence and exception is normalised once, here, into the search text
+that is stored.
 """
 
 from collections.abc import Iterable, Mapping, Sequence
@@ -72,6 +74,8 @@ class LicenseInsertRecord(NamedTuple):
 IndexInsertRecord = tuple[str, str]
 # (exception_id, name, is_deprecated, superseded_by)
 ExceptionInsertRecord = tuple[str, str, bool, str | None]
+# (exception_id, search_text): the normalised text of an exception.
+ExceptionTextRecord = tuple[str, str]
 # (owner_id, is_exception, url): one page of a licence or an exception, the
 # URL as the List writes it (a key of it is made at lookup, so a change of
 # the key needs no rebuild).
@@ -82,13 +86,15 @@ _Kept = list[tuple[SpdxLicenseEntry, str | None]]
 
 class Records(NamedTuple):
     """The record lists of one release, ready to insert. *texts* are the
-    rows of ``text_codes`` (``textstore.StoredRow``)."""
+    rows of ``text_codes`` (``textstore.StoredRow``), *exception_texts* those
+    of ``exception_texts``."""
 
     licenses: list[LicenseInsertRecord]
     index_entries: list[IndexInsertRecord]
     exceptions: list[ExceptionInsertRecord]
     urls: list[UrlInsertRecord]
     texts: Sequence[StoredRow] = ()
+    exception_texts: Sequence[ExceptionTextRecord] = ()
 
 
 def build_records(data: SpdxData, popularity_map: dict[str, int]) -> Records:
@@ -107,7 +113,18 @@ def build_records(data: SpdxData, popularity_map: dict[str, int]) -> Records:
         _exception_records(data.exceptions),
         _url_records(kept, data.exceptions),
         text_rows(licenses, index, data.templates),
+        exception_text_records(data),
     )
+
+
+def exception_text_records(data: SpdxData) -> list[ExceptionTextRecord]:
+    """The normalised text of each exception of *data* that has one, in List
+    order: normalised as a licence text is, so that a file's words compare."""
+    return [
+        (exc["licenseExceptionId"], normalize_text(text))
+        for exc in data.exceptions
+        if (text := data.exception_texts.get(exc["licenseExceptionId"])) is not None
+    ]
 
 
 def text_rows(

@@ -56,7 +56,9 @@ NORMALIZATION_VERSION = "2"
 # table ``license_index``, whose trigram index nothing read, is gone.
 # Version 11: ``licenses`` loses ``xml_template``, ``legacy_template`` and
 # ``ignorable_metadata``, which no build filled and nothing read.
-BUILD_VERSION = "11"
+# Version 12: ``exception_texts`` holds the normalised text of each exception
+# that has one, in List order.
+BUILD_VERSION = "12"
 
 # The flags of a licence: BOOLEAN columns, which SQLite stores as integers.
 LICENSE_FLAGS = (
@@ -85,6 +87,7 @@ TABLES: Mapping[str, tuple[str, ...]] = {
     ),
     "exceptions": ("exception_id", "name", "is_deprecated", "superseded_by"),
     "license_texts": ("text_id", "license_id", "search_text"),
+    "exception_texts": ("text_id", "exception_id", "search_text"),
     "db_metadata": ("key", "value"),
     "license_fingerprints": ("license_id", "ngram", "idf_norm"),
     "license_urls": ("owner_id", "is_exception", "url"),
@@ -106,7 +109,7 @@ RETIRED_TABLES = ("license_index",)
 #: ``\``): SQLite drops them with their table, a damaged file may hold one alone.
 RETIRED_SHADOWS = "license\\_index\\_%"
 #: The column that names the rowid of a table whose row order readers keep.
-ROWID_KEYS: Mapping[str, str] = {TEXT_TABLE: "text_id"}
+ROWID_KEYS: Mapping[str, str] = {TEXT_TABLE: "text_id", "exception_texts": "text_id"}
 # The tables made WITHOUT ROWID; every other one has a rowid.
 WITHOUT_ROWID = frozenset({"text_codes", "text_code_checks"})
 _WITHOUT_ROWID_SQL = re.compile(r"\bWITHOUT\s+ROWID\s*\Z", re.ASCII | re.IGNORECASE)
@@ -282,6 +285,15 @@ def _create_objects(conn: sqlite3.Connection) -> None:
             text_id     INTEGER PRIMARY KEY,
             license_id  TEXT,
             search_text TEXT
+        )
+    """)
+    # The normalised text of each exception that has one, in List order
+    # (text_id), as license_texts holds the licences'.
+    conn.execute("""
+        CREATE TABLE IF NOT EXISTS exception_texts (
+            text_id      INTEGER PRIMARY KEY,
+            exception_id TEXT,
+            search_text  TEXT
         )
     """)
     # Metadata table for version tracking
