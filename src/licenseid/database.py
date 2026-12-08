@@ -16,7 +16,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING, cast
 
 from licenseid.console import end_line, status
-from licenseid.dbcache import TableCache, cast_license_details, flag
+from licenseid.dbcache import ListTexts, TableCache, cast_license_details, flag
 from licenseid.dbcheck import (
     absolute_path,
     is_absent,
@@ -68,7 +68,6 @@ from licenseid.warning import warn
 if TYPE_CHECKING:
     from licenseid.nameindex import NameIndex
     from licenseid.releasesource import UpdateRequest
-    from licenseid.textentries import StoredTexts
 
 
 def is_current_build(metadata: DatabaseMetadata) -> bool:
@@ -685,11 +684,11 @@ def candidate_rows(db: LicenseDatabase, ids: Sequence[str]) -> list[CandidateMat
     return [found[i] for i in dict.fromkeys(ids) if i in found]
 
 
-def text_source(db: LicenseDatabase) -> "StoredTexts":
-    """The coded texts of the List one call reads for the search of the
-    texts an input holds whole and for Tier 2, entry by entry (see
-    ``licenseid.textentries``)."""
-    return db._tables.texts().source()  # pylint: disable=protected-access
+def list_texts(db: LicenseDatabase) -> ListTexts:
+    """The List texts and the exception texts one call reads, coded, for the
+    search of the texts an input holds whole and for Tier 2 (see
+    ``dbcache.ListTexts``)."""
+    return db._tables.texts()  # pylint: disable=protected-access
 
 
 def snapshot(db: LicenseDatabase) -> contextlib.AbstractContextManager[None]:

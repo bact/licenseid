@@ -75,9 +75,9 @@ def test_a_block_opens_lazily_and_a_query_outside_closes_its_own(
         pass
     assert not opened
     _lookups(db)
-    # Five lookups; the two by ID (details, candidate rows) read the rebuild
-    # stamp first.
-    assert len(opened) == 7 and all(is_closed(c) for c in opened)
+    # Five lookups; the two by ID (details, candidate rows) and the gram
+    # scores read the rebuild stamp first.
+    assert len(opened) == 8 and all(is_closed(c) for c in opened)
 
 
 _READ_KEY = "SELECT value FROM db_metadata WHERE key = ?"

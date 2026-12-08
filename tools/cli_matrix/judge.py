@@ -38,6 +38,7 @@ PLAIN = re.compile(
     r"\tSCORE=(0\.\d{4}|1\.0000)\tSIMILARITY=(\d\.\d{4})?"
     r"\tCOVERAGE=(0\.\d{4}|1\.0000)?\tVARIANT_STATED=(true|false)?"
     r"\tSAME_TEXT=([A-Za-z0-9.+-]+( [A-Za-z0-9.+-]+)*)?\tREASON="
+    r"\tEXCEPTIONS=([A-Za-z0-9.+-]+( [A-Za-z0-9.+-]+)*)?"
     r"\tTEXTS=([A-Za-z0-9.+-]+( [A-Za-z0-9.+-]+)*)?"
 )
 
@@ -69,14 +70,15 @@ ID_ONLY = re.compile(r"\S+( (WITH|AND|OR) \S+)*")
 #: oracle and imports no licenseid (tests/test_cli_matrix_judge.py holds the set).
 NO_ANSWER_REASONS = ("below threshold", "not exact", "no match", "several texts")
 #: What ``detect`` prints for no answer (exit 1): one record, every field
-#: empty but REASON and TEXTS (the texts the input holds, if any); with
-#: ``--json`` every value null but ``reason`` and ``texts``; without
-#: ``--verbose`` an empty line.
+#: empty but REASON, EXCEPTIONS and TEXTS (the exception texts and the
+#: texts the input holds, if any); with ``--json`` every value null but
+#: ``reason``, ``exceptions`` and ``texts``; without ``--verbose`` an empty
+#: line.
 NO_ANSWER = re.compile(
     r"EXPRESSION=\tMETHOD=\tEXACT=\tSCORE=\tSIMILARITY=\tCOVERAGE="
     r"\tVARIANT_STATED=\tSAME_TEXT=\tREASON=("
     + "|".join(NO_ANSWER_REASONS)
-    + r")\tTEXTS=[^\t\n]*\n"
+    + r")\tEXCEPTIONS=[^\t\n]*\tTEXTS=[^\t\n]*\n"
 )
 
 #: What :func:`predicate_answer` gives for an output that is not one record.
@@ -315,7 +317,12 @@ def is_no_answer(cell: Cell, out: str) -> bool:
         and isinstance(as_json[0], dict)
         and as_json[0]
         and as_json[0].get("reason") in NO_ANSWER_REASONS
-        and {v for k, v in as_json[0].items() if k not in ("reason", "texts")} == {None}
+        and {
+            v
+            for k, v in as_json[0].items()
+            if k not in ("reason", "exceptions", "texts")
+        }
+        == {None}
     )
     if "json" in flags:
         return json_ok

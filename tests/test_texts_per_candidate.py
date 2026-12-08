@@ -27,7 +27,7 @@ from stored_texts import Counts, all_texts, counting
 from template_texts import long_text, template_texts_db
 
 from licenseid import textentries
-from licenseid.database import snapshot, text_source
+from licenseid.database import list_texts, snapshot
 from licenseid.detector import LicenseDetector
 from licenseid.gramselect import searched
 from licenseid.retrieval import text_candidates
@@ -73,7 +73,7 @@ def _searched(detector: LicenseDetector, text: str) -> list[str]:
     """The texts the whole-text search of *text* reads."""
     with snapshot(detector.db):
         texts = text_candidates(detector.db, text)
-        return searched(texts.table.rows, text_source(detector.db).core_grams)
+        return searched(texts.table.rows, list_texts(detector.db).source().core_grams)
 
 
 def test_a_call_reads_its_candidates_once_in_one_connection(

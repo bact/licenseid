@@ -37,6 +37,7 @@ from licenseid.cliinput import (
 )
 from licenseid.detector import LicenseDetector
 from licenseid.errors import one_line
+from licenseid.exceptiontexts import read_exceptions
 from licenseid.output import echo, echo_json
 from licenseid.result import (
     NoAnswerReason,
@@ -67,23 +68,27 @@ def _no_answer_reason(
 def _echo_no_answer(
     candidates: list[Detection],
     threshold: float,
-    input_texts: Callable[[], list[str] | None],
+    searches: tuple[Callable[[], list[str] | None], Callable[[], list[str] | None]],
     verbose: bool,
     json_output: bool,
 ) -> None:
     """Print what ``detect`` prints for no answer: an empty line, or with
-    ``--verbose`` or ``--json`` the record, whose ``TEXTS`` are the first
-    candidate's, else the input's (*input_texts*, a search of its own, made
-    only for a record: ``LicenseDetector.texts``)."""
+    ``--verbose`` or ``--json`` the record, whose ``TEXTS`` and
+    ``EXCEPTIONS`` are the first candidate's, else the input's (*searches*,
+    of the List texts and of the exception texts, each made only for a
+    record: ``LicenseDetector.texts`` and ``exceptiontexts.read_exceptions``)."""
     if not (verbose or json_output):
         echo("")  # the expression alone: an empty line for none
         return
-    texts = candidates[0]["texts"] if candidates else input_texts()
+    if candidates:
+        texts, exceptions = candidates[0]["texts"], candidates[0]["exceptions"]
+    else:
+        texts, exceptions = searches[0](), searches[1]()
     reason = _no_answer_reason(candidates, threshold, texts)
     if json_output:
-        echo_json(no_detection_json(reason, texts))
+        echo_json(no_detection_json(reason, texts, exceptions))
     else:
-        echo(no_detection_line(reason, texts))
+        echo(no_detection_line(reason, texts, exceptions))
 
 
 def show_diff(norm_input: str, best_window: str) -> None:
@@ -280,8 +285,15 @@ def detect_command(  # pylint: disable=too-many-arguments,too-many-positional-ar
         _echo_no_answer(
             candidates,
             threshold,
-            lambda: (
-                detector.texts(license_text, variant=chosen) if license_text else None
+            (
+                lambda: (
+                    detector.texts(license_text, variant=chosen)
+                    if license_text
+                    else None
+                ),
+                lambda: (
+                    read_exceptions(detector.db, license_text) if license_text else None
+                ),
             ),
             verbose,
             json_output,

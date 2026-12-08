@@ -19,6 +19,9 @@ and this project adheres to
 - The database and the compact bundle keep the text of each licence
   exception; a database of an older build is `build v11 outdated` until
   `licenseid update`
+- `detect`'s record has `EXCEPTIONS` before `TEXTS` (JSON `exceptions`) and the
+  API `exceptions()`: the licence exceptions whose whole text the input holds,
+  never joined into the answer
 
 ### Changed
 

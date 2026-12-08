@@ -336,6 +336,20 @@ class TextCorpus:
             representatives=MappingProxyType(representatives),
         )
 
+    @classmethod
+    def of_texts(cls, rows: Iterable[tuple[str, str]]) -> "TextCorpus":
+        """The corpus of plain texts *rows* (``(ID, normalised text)``, in
+        table order): no core, no variable part, and the IDs of one text in
+        one group, as ``same_text`` groups the licences of one text."""
+        rows = list(rows)
+        groups: dict[str, list[str]] = {}
+        for row_id, text in rows:
+            groups.setdefault(text, []).append(row_id)
+        return cls.build(
+            TextRow(row_id, text, None, tuple(sorted(groups[text])))
+            for row_id, text in rows
+        )
+
     def representative(self, license_id: str) -> str | None:
         """The ID that names *license_id*'s same-text group, or None when
         the corpus has no text of it."""

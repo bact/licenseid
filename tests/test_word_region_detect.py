@@ -29,6 +29,7 @@ from list_entries import lic_entry
 from long_text_db import LONG_TEXTS, long_text_detector
 from packaged_list import database_of
 from rapidfuzz import fuzz
+from stored_texts import counting
 from timing import slack
 
 from licenseid import similarity, wordregion
@@ -37,7 +38,6 @@ from licenseid.detector import LicenseDetector
 from licenseid.normalize import normalize_text
 from licenseid.retrieval import text_candidates
 from licenseid.spdxdata import SpdxData, to_bundle
-from licenseid.textcorpus import TextCorpus
 from licenseid.textgrams import split_words
 from licenseid.textstore import TEXT
 from licenseid.types import CandidateMatch, DetectOptions
@@ -211,7 +211,9 @@ def _answers(path: Path) -> list[list[tuple[str, float]]]:
     return [[(r["expression"], r["score"]) for r in detector.detect(t)] for t in texts]
 
 
-def test_damaged_stored_codes_answer_as_an_intact_build(built: Path) -> None:
+def test_damaged_stored_codes_answer_as_an_intact_build(
+    built: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
     intact = _answers(built)
     with writer(built) as conn:  # two texts' codes swapped: the check fails
         conn.execute(
@@ -222,11 +224,9 @@ def test_damaged_stored_codes_answer_as_an_intact_build(built: Path) -> None:
             " AND owner_id = 'Apache-2.0') END"
             f" WHERE kind = '{TEXT}' AND owner_id IN ('Apache-2.0', 'MIT')"
         )
-    with mock.patch.object(
-        TextCorpus, "build", autospec=True, wraps=TextCorpus.build
-    ) as build:
-        assert _answers(built) == intact
-    build.assert_called_once()  # coded again in memory, as update codes them
+    seen = counting(monkeypatch)
+    assert _answers(built) == intact
+    assert seen.builds == 1  # coded again in memory, as update codes them
 
 
 # -- Adversarial ---------------------------------------------------------------

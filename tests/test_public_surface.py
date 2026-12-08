@@ -162,7 +162,8 @@ def test_detect_prints_an_empty_record_on_exit_1(db: str, flags: list[str]) -> N
     """Was: nothing on exit 1; now one record, every field empty."""
     result = run(db, "detect", *flags, "--id", "No-Such-1.0")
     line = (
-        '{"coverage":null,"exact":null,"expression":null,"is_fsf_libre":null,'
+        '{"coverage":null,"exact":null,"exceptions":null,"expression":null,'
+        '"is_fsf_libre":null,'
         '"is_osi_approved":null,"is_spdx":null,"lists":null,"method":null,'
         '"reason":"no match","same_text":null,"score":null,"similarity":null,'
         '"texts":null,"variant_stated":null}'

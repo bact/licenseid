@@ -3,8 +3,8 @@
 # SPDX-FileType: SOURCE
 # SPDX-License-Identifier: Apache-2.0
 
-"""``licenseid.detect()`` and ``licenseid.texts()``: one call on the
-database at the default path.
+"""``licenseid.detect()``, ``licenseid.texts()`` and
+``licenseid.exceptions()``: one call on the database at the default path.
 
 A :class:`licenseid.detector.LicenseDetector` costs a handful of connections
 to build, and a database of a newer build warns when it is opened. So the
@@ -27,6 +27,7 @@ from typing_extensions import Unpack
 from licenseid.datadir import get_default_db_path
 from licenseid.detector import LicenseDetector
 from licenseid.detectrequest import PathInput, check_request
+from licenseid.exceptiontexts import read_exceptions
 from licenseid.listsource import file_stamp
 from licenseid.types import Detection, DetectOptions, Variant
 from licenseid.variants import DEFAULT
@@ -75,6 +76,17 @@ def texts(
     raises."""
     check_request(text, None, file_path, {"variant": variant})
     return _detector().texts(text, file_path=file_path, variant=variant)
+
+
+def exceptions(
+    text: str | None = None, *, file_path: PathInput | None = None
+) -> list[str] | None:
+    """The licence exceptions whose whole text the input holds:
+    ``licenseid.exceptiontexts.read_exceptions`` on the database at the
+    default path, with the detector :func:`detect` keeps. Raises what
+    :func:`detect` raises."""
+    check_request(text, None, file_path, {})
+    return read_exceptions(_detector().db, text, file_path=file_path)
 
 
 def _detector() -> LicenseDetector:

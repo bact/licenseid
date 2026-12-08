@@ -28,6 +28,7 @@ from licenseid.gramstore import GramCache
 from licenseid.listlookup import ListedUrl, UrlRow, fold_case, index_urls
 from licenseid.nameindex import NameIndex, build_name_index
 from licenseid.normalize import normalize_text
+from licenseid.textcorpus import TextCorpus
 from licenseid.textentries import StoredTexts, TextStore, read_text_parts
 from licenseid.textgrams import GramTable
 from licenseid.types import LicenseDetails, LicenseNameId, TextParts
@@ -59,10 +60,12 @@ class _Keyed:
     tables: names_and_ids() by a key of each ID, and the rows of
     ``license_urls`` with their index by a key of each URL. One key of each
     is kept; a call with another builds its index again. The words of the
-    exceptions, the text parts, the store of coded texts and the index of
-    names are here too: they are read for one generation as well."""
+    exceptions, the corpus of their texts, the text parts, the store of
+    coded texts and the index of names are here too: they are read for one
+    generation as well."""
 
     __slots__ = (
+        "exception_corpus",
         "exception_words",
         "flags",
         "grams",
@@ -79,6 +82,7 @@ class _Keyed:
         self.names = None
         self.url_rows: list[UrlRow] | None = None
         self.exception_words: list[frozenset[str]] | None = None
+        self.exception_corpus: TextCorpus | None = None
         self.flags: dict[str, ListFlags] | None = None
         self.name_index: NameIndex | None = None
         self.text_parts: dict[str, TextParts] | None = None
@@ -144,6 +148,7 @@ class TableCache:
         """The postings and the coded texts of this generation, for the
         whole-text search and Tier 2 of one call. Each keeps its reads for the
         ``last_update_datetime`` it reads in the call's transaction."""
+        self._check_stamp()
         return ListTexts(self, self._keyed, self._transaction)
 
     def list_flags(self) -> dict[str, ListFlags]:
@@ -432,6 +437,7 @@ class ListTexts:
         self._tables = tables
         self._keyed = keyed
         self._transaction = transaction
+        self._label = tables._connections.label  # pylint: disable=protected-access
 
     def connection(self) -> contextlib.AbstractContextManager[sqlite3.Connection]:
         """A connection for one query, in the read transaction of the
@@ -458,3 +464,21 @@ class ListTexts:
     def text_parts(self) -> Mapping[str, TextParts]:
         """The core and the same-text group of each licence with one."""
         return self._tables.text_parts()
+
+    def exception_corpus(self) -> TextCorpus:
+        """The texts of the exceptions, coded (``licenseid.exceptiontexts``),
+        read once per rebuild. A row whose ID or text is not text is
+        ``database: empty``: ``update`` always writes both."""
+        keyed = self._keyed
+        if keyed.exception_corpus is None:
+            with self.connection() as conn:
+                rows: list[tuple[object, object]] = conn.execute(
+                    "SELECT exception_id, search_text FROM exception_texts"
+                    " ORDER BY text_id"
+                ).fetchall()
+            if not all(isinstance(a, str) and isinstance(b, str) for a, b in rows):
+                raise empty_refusal(self._label)[1]
+            keyed.exception_corpus = TextCorpus.of_texts(
+                cast(list[tuple[str, str]], rows)
+            )
+        return keyed.exception_corpus

@@ -78,7 +78,9 @@ def test_variant_matrix(
         assert first.startswith("EXPRESSION=MIT\t")
         # An exact text holds its own text, short as it is; a value, none.
         texts = "MIT" if "\tMETHOD=text\t" in first else ""
-        assert first.endswith(f"VARIANT_STATED=\tSAME_TEXT=\tREASON=\tTEXTS={texts}")
+        assert first.endswith(
+            f"VARIANT_STATED=\tSAME_TEXT=\tREASON=\tEXCEPTIONS=\tTEXTS={texts}"
+        )
 
 
 @pytest.fixture(scope="module")
@@ -127,7 +129,9 @@ def test_variant_matrix_gpl_family(
     assert result.exit_code == 0, result.stderr
     first = result.stdout.splitlines()[0]
     assert first.startswith(f"EXPRESSION={expression}\t")
-    assert first.endswith(f"VARIANT_STATED={stated}\tSAME_TEXT=\tREASON=\tTEXTS=")
+    assert first.endswith(
+        f"VARIANT_STATED={stated}\tSAME_TEXT=\tREASON=\tEXCEPTIONS=\tTEXTS="
+    )
     warned = [x for x in result.stderr.splitlines() if "days old" not in x]
     assert bool(warned) is said, warned
 

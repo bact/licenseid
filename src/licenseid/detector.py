@@ -14,11 +14,13 @@ from typing_extensions import Unpack
 
 from licenseid.candidates import as_matches
 from licenseid.classify import is_pure_license_text
-from licenseid.database import judged_database, snapshot, text_parts, text_source
+from licenseid.database import judged_database, list_texts, snapshot, text_parts
 from licenseid.datadir import get_default_db_path
 from licenseid.dbcheck import check_database_ready, reject_blank_path, require_path
 from licenseid.detectrequest import PathInput, check_request, target_text_of
 from licenseid.errors import invalid_id_error
+from licenseid.exceptiontexts import with_exceptions
+from licenseid.exprflags import set_flags
 from licenseid.firsttext import Stated, settle_texts, with_floor
 from licenseid.identifiers import (
     is_qualified_plus,
@@ -71,7 +73,6 @@ from licenseid.types import (
     Detection,
     DetectOptions,
     InternalMatch,
-    LicenseFlags,
     RawMatch,
     Variant,
 )
@@ -95,13 +96,6 @@ class _MatchContext:
     norm_input: str
     word_count: int
     manifest: list[list[str]]  # license_value_groups(): parsed once per call
-
-
-def _set_flags(match: RawMatch, flags: LicenseFlags) -> None:
-    """Give *match* the SPDX, OSI and FSF *flags*."""
-    match["is_spdx"] = flags["is_spdx"]
-    match["is_osi_approved"] = flags["is_osi_approved"]
-    match["is_fsf_libre"] = flags["is_fsf_libre"]
 
 
 class LicenseDetector:
@@ -154,7 +148,7 @@ class LicenseDetector:
         (an ID hit that answers another ID, see shorttext)."""
         for match in matches:
             if "is_spdx" not in match:
-                _set_flags(match, self.markers.license_flags(match["license_id"]))
+                set_flags(match, self.markers.license_flags(match["license_id"]))
         return matches
 
     def _resolve_declared(self, val: str, *, resolved: bool = False) -> list[RawMatch]:
@@ -270,7 +264,7 @@ class LicenseDetector:
             return []  # resolve() refuses it ("GPL-2.0; or later"): no reading
         if disambiguated:
             match = read_from([exact_id_match(disambiguated)], ctx.target_text)[0]
-            _set_flags(match, self.markers.license_flags(disambiguated))
+            set_flags(match, self.markers.license_flags(disambiguated))
             return [match]
         if refuses_text_match(reason, ctx.target_text):
             return no_text_answer(self.db, ctx.target_text, ctx.word_count)
@@ -460,13 +454,14 @@ class LicenseDetector:
         # The whole input as one declared value first, so detect() and
         # resolve() answer it alike (resolvefirst).
         whole = detect_read(self.db, target_text)
-        if whole["expression"] is not None:
-            return self._answer_of(whole)
         if unread_url(whole, target_text):  # a page is no text to match
             return []
-        return self._match_text(
-            self._build_match_context(target_text, file_path, options), whole
-        )
+        if whole["expression"] is not None:
+            found: Sequence[RawMatch | InternalMatch] = self._answer_of(whole)
+        else:
+            context = self._build_match_context(target_text, file_path, options)
+            found = self._match_text(context, whole)
+        return with_exceptions(self.db, target_text, found)
 
     def _as_resolve_reads(self, value: str) -> list[RawMatch]:
         """*value* as resolve() reads it, or nothing if it refuses it."""
@@ -631,7 +626,7 @@ class LicenseDetector:
             )
             norm_input = self._without_tags(ctx).norm_input
             # Read here, in the one transaction.
-            corpus = text_source(self.db).corpus([details["license_id"]])
+            corpus = list_texts(self.db).source().corpus([details["license_id"]])
         regions = WordRegions(norm_input, lambda: corpus)
         query = query_of(norm_input, regions, snap=True)
         return norm_input, calculate_base_similarity(query, candidate)[2]

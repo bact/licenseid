@@ -36,6 +36,7 @@ from licenseid import (
     listsource,
     spdxdata,
     textcandidates,
+    textentries,
     warning,
 )
 from licenseid.cli import cli
@@ -146,16 +147,19 @@ class FoundRows:
 def found_rows(monkeypatch: pytest.MonkeyPatch) -> FoundRows:
     """Stand in for ``wholetexts.found_texts`` (as ``textcandidates`` calls
     it for ``textnames``, ``markerfloor`` and ``firsttext``) and for the corpus the
-    database builds (a real one, which Tier 2's word regions read): the
-    test sets ``rows`` (and ``first``), and reads ``calls`` and ``built``. A
-    detector made before the test would keep a corpus of its own: use a new
-    one."""
+    database builds of the List texts (``textentries``; a real one, which
+    Tier 2's word regions read): the test sets ``rows`` (and ``first``), and
+    reads ``calls`` and ``built``. A detector made before the test would keep
+    a corpus of its own: use a new one."""
     fake = FoundRows()
-    real_build = TextCorpus.build
 
-    def build(rows: Iterable[Any]) -> TextCorpus:
-        fake.built.append(list(rows))
-        return real_build(fake.built[-1])
+    class Recorded(TextCorpus):
+        """The corpus class ``textentries`` builds with."""
+
+        @classmethod
+        def build(cls, rows: Iterable[Any]) -> TextCorpus:
+            fake.built.append(list(rows))
+            return TextCorpus.build(fake.built[-1])
 
     def search(norm_input: str, corpus: object, answer_id: str) -> Found | None:
         assert corpus is not None
@@ -165,7 +169,7 @@ def found_rows(monkeypatch: pytest.MonkeyPatch) -> FoundRows:
         return Found(list(fake.rows), fake.first or answer_id)
 
     monkeypatch.setattr(textcandidates, "found_texts", search)
-    monkeypatch.setattr(TextCorpus, "build", staticmethod(build))
+    monkeypatch.setattr(textentries, "TextCorpus", Recorded)
     return fake
 
 
@@ -374,6 +378,7 @@ RESULT_KEYS = frozenset(
         "coverage",
         "variant_stated",
         "same_text",
+        "exceptions",
         "texts",
         "is_spdx",
         "is_osi_approved",
@@ -408,6 +413,7 @@ def public_match(  # pylint: disable=too-many-arguments
     variant_stated: bool | None = None,
     same_text: list[str] | None = None,
     texts: list[str] | None = None,
+    exceptions: list[str] | None = None,
 ) -> Detection:
     """A result as detect() returns it, for the code that prints one."""
     return Detection(
@@ -419,6 +425,7 @@ def public_match(  # pylint: disable=too-many-arguments
         coverage=coverage,
         variant_stated=variant_stated,
         same_text=same_text,
+        exceptions=exceptions,
         texts=texts,
         is_spdx=True,
         is_osi_approved=True,
@@ -436,7 +443,7 @@ def invoke_match(db: str, *args: str, color: bool = False) -> Result:
 # empty but REASON, here "no match" (nothing was a candidate).
 NO_DETECTION = (
     "EXPRESSION=\tMETHOD=\tEXACT=\tSCORE=\tSIMILARITY=\tCOVERAGE=\t"
-    "VARIANT_STATED=\tSAME_TEXT=\tREASON=no match\tTEXTS=\n"
+    "VARIANT_STATED=\tSAME_TEXT=\tREASON=no match\tEXCEPTIONS=\tTEXTS=\n"
 )
 
 # The flag each is-* command prints after EXPRESSION.

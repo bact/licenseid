@@ -1,6 +1,6 @@
 ---
 Created: 2026-12-02
-Last-Modified: 2026-12-07
+Last-Modified: 2026-12-08
 SPDX-FileContributor: Arthit Suriyawongkul
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
@@ -32,7 +32,9 @@ module is split, moved or given a new job.
   `textgrams` (the tokens, the word 3-grams and their hashes, the critical
   words, the gram score) and `gramstore` (their postings: stored, checked, or
   built in memory), `textlocate` (5-gram votes, windows, count limits),
-  `wholetexts` (key, overlap), `textdoubt` (look-alike doubt), `textmask` and
+  `wholetexts` (key, overlap), `exceptiontexts` (`EXCEPTIONS`: the same search
+  over the exception texts, a corpus of their own,
+  `ListTexts.exception_corpus`), `textdoubt` (look-alike doubt), `textmask` and
   `templatevars` (fit without template vars), `firsttext` (1st text: its floor,
   the refusal), `textnames`, `idoptions` (`exclude`, `hint`: API only, free text
   only, case-folded, a bare deprecated ID stands for both twins, kept under
