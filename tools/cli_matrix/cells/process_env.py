@@ -73,10 +73,13 @@ def _add_home(cells: CellSet) -> None:
 
 def _add_input_size(cells: CellSet) -> None:
     """E8: inputs that are very large, very odd, or not files at all."""
-    big = "python3 -c \"import sys; sys.stdout.write('x'*300000)\""
+    # 120 KB: under Linux's cap on one argument (MAX_ARG_STRLEN, 128 KiB),
+    # which a 300 KB one hit (bash: Argument list too long, exit 126), and
+    # under macOS's ARG_MAX; the next cell goes over both.
+    big = "python3 -c \"import sys; sys.stdout.write('x'*120000)\""
     cells.add(
         "E8",
-        "300 KB --text argument",
+        "120 KB --text argument",
         licenseid('detect --text "$(' + big + ')"'),
         kind="detect",
     )
