@@ -247,8 +247,8 @@ def _load_packaged() -> tuple[ListIndex | str, tuple[Said, ...]]:
     if raw is None:
         return "not found", ()
     try:
-        # The list reads no templates: only a database build needs them.
-        data = SpdxData.from_bundle(raw, None, require_templates=False)
+        # The list reads no texts: only a database build needs them.
+        data = SpdxData.from_bundle(raw, None, require_texts=False)
     except spdxdata.BundleError as exc:
         said: Said = (spdxdata.PACKAGED_NAME, "invalid", str(exc), None)
         return f"invalid: {exc}", (said,)

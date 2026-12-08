@@ -155,7 +155,7 @@ def test_a_template_that_is_not_a_string_is_refused(template: object) -> None:
 def test_an_exception_needs_no_template_and_keeps_none() -> None:
     doc = good_doc()
     doc["exceptions"] = [
-        {"licenseExceptionId": "A-exception", "name": "A"},
+        {"licenseExceptionId": "A-exception", "name": "A", "text": None},
         {"licenseExceptionId": "B-exception", "name": "B", "template": "x"},
     ]
     data = SpdxData.from_bundle(bundle_of(doc), None)
@@ -283,7 +283,7 @@ def test_the_packaged_list_reads_a_bundle_with_no_templates(
 
 def test_a_bundle_with_no_templates_is_read_when_they_are_not_required() -> None:
     raw = pre_templates(release_bundle())
-    data = SpdxData.from_bundle(raw, None, require_templates=False)
+    data = SpdxData.from_bundle(raw, None, require_texts=False)
     assert not data.templates
     assert data.texts == release_data().texts
 

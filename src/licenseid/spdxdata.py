@@ -14,6 +14,12 @@ key is additive, so the format stays 1 and licenseid 0.9.1 reads these bundles
 too. A bundle where no entry has the key, built before templates, is refused:
 no source can build a database without them.
 
+An exception entry carries a ``text`` key the same way: the exception's text
+(``text/<id>.txt``), a string or null, additive too. A bundle with exceptions
+where no exception entry has the key, built before exception texts, is
+refused as well: a database built from it could not tell an exception text
+in a file from none.
+
 No ``requests``, ``click`` or ``rapidfuzz`` (the standard library,
 ``licenseid.errors`` and ``licenseid.types`` only), so the match path stays
 light. It reads bytes and files; it never touches the network
@@ -67,22 +73,28 @@ class SpdxData:
     # licenseId -> template (SPDX matching guidelines, B.3); an ID that is
     # absent has no template file.
     templates: Mapping[str, str] = field(default_factory=dict)
+    # licenseExceptionId -> text; an ID that is absent has no text file.
+    exception_texts: Mapping[str, str] = field(default_factory=dict)
 
     @classmethod
     def from_bundle(
-        cls, raw: bytes, expected: str | None, require_templates: bool = True
+        cls, raw: bytes, expected: str | None, require_texts: bool = True
     ) -> "SpdxData":
         """Parse and validate a bundle.
 
-        *expected* is the version the caller asked for (``None``: any).
-        Raises :class:`BundleError` for anything unusable.
+        *expected* is the version the caller asked for (``None``: any). With
+        *require_texts*, a bundle built before templates or exception texts
+        is refused (:func:`_require_texts`). Raises :class:`BundleError` for
+        anything unusable.
         """
         doc = _load_document(raw)
         version, release_date = _release(doc, expected)
         licenses, texts = _entries(doc, "licenses", "licenseId", _LICENSE_PARTS)
-        if require_templates:
-            _require_templates(doc)
-        exceptions, _ = _entries(doc, "exceptions", "licenseExceptionId")
+        exceptions, exception_parts = _entries(
+            doc, "exceptions", "licenseExceptionId", _EXCEPTION_PARTS
+        )
+        if require_texts:
+            _require_texts(doc)
         return cls(
             version=version,
             release_date=release_date,
@@ -90,6 +102,7 @@ class SpdxData:
             exceptions=tuple(exceptions),  # type: ignore[arg-type]
             texts=texts["text"],
             templates=texts["template"],
+            exception_texts=exception_parts["text"],
         )
 
     @classmethod
@@ -121,13 +134,16 @@ class SpdxData:
         except BundleError as exc:
             raise tarfile.ReadError(str(exc)) from exc
         ids = [lic["licenseId"] for lic in licenses]
+        exception_ids = [exc["licenseExceptionId"] for exc in exceptions]
+        found = files.get((root, "text"), {})
         return cls(
             version=version,
             release_date=release_date,
             licenses=tuple(licenses),  # type: ignore[arg-type]
             exceptions=tuple(exceptions),  # type: ignore[arg-type]
-            texts=_of_licenses(files.get((root, "text"), {}), ids),
-            templates=_of_licenses(files.get((root, "template"), {}), ids),
+            texts=_of_ids(found, ids),
+            templates=_of_ids(files.get((root, "template"), {}), ids),
+            exception_texts=_of_ids(found, exception_ids),
         )
 
 
@@ -167,8 +183,10 @@ def _release(doc: dict[str, Any], expected: str | None) -> tuple[str, str | None
     return version, release_date
 
 
-# The text parts of a licence entry in a bundle: each may be null or left out.
+# The text parts of a licence entry, and of an exception entry, in a bundle:
+# each may be null or left out.
 _LICENSE_PARTS: Final = ("text", "template")
+_EXCEPTION_PARTS: Final = ("text",)
 # Never kept in an entry: they are in ``texts`` and ``templates``.
 _PART_KEYS: Final = frozenset(("text", "template"))
 
@@ -215,13 +233,19 @@ def _part(item: dict[str, Any], key: str, part: str) -> str | None:
     return value
 
 
-def _require_templates(doc: dict[str, Any]) -> None:
+def _require_texts(doc: dict[str, Any]) -> None:
     """Refuse a bundle with licences where no entry has a ``template`` key (a
-    null one is a licence with no template). Fail closed: by the key, so a
-    bundle built before templates cannot become a database with no cores."""
-    licenses = doc["licenses"]
-    if licenses and not any("template" in item for item in licenses):
-        raise BundleError("no templates")
+    null one is a licence with no template), or with exceptions where no
+    entry has a ``text`` key. Fail closed: by the key, so a bundle built
+    before templates cannot become a database with no cores, nor one built
+    before exception texts a database with none."""
+    for key, part, condition in (
+        ("licenses", "template", "no templates"),
+        ("exceptions", "text", "no exception texts"),
+    ):
+        items = doc[key]
+        if items and not any(part in item for item in items):
+            raise BundleError(condition)
 
 
 def _numbers(version: str) -> tuple[int, ...] | None:
@@ -253,12 +277,16 @@ def to_bundle(data: SpdxData) -> bytes:
         }
         for lic in data.licenses
     ]
+    exceptions = [
+        {**exc, "text": data.exception_texts.get(exc["licenseExceptionId"])}
+        for exc in data.exceptions
+    ]
     doc = {
         "format": BUNDLE_FORMAT,
         "licenseListVersion": data.version,
         "releaseDate": data.release_date,
         "licenses": licenses,
-        "exceptions": list(data.exceptions),
+        "exceptions": exceptions,
     }
     payload = json.dumps(
         doc, sort_keys=True, separators=(",", ":"), ensure_ascii=False
@@ -311,8 +339,9 @@ def _scan_tarball(
     return documents, files
 
 
-def _of_licenses(found: Mapping[str, str], ids: list[str]) -> dict[str, str]:
-    """The files in *found* whose ID is a licence of *ids*, in list order."""
+def _of_ids(found: Mapping[str, str], ids: list[str]) -> dict[str, str]:
+    """The files in *found* whose ID is one of *ids* (the licences, or the
+    exceptions), in list order."""
     return {ident: found[ident] for ident in ids if ident in found}
 
 

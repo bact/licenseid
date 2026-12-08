@@ -13,8 +13,10 @@ Item 70 of [`tech-debt-roadmap.md`](tech-debt-roadmap.md), asked by Pitloom
 (handoffs of 2026-11-26, C5, and 2026-11-28, D4): numpy's `LICENSE.txt`
 holds the whole GCC Runtime Library Exception 3.1 beside the GPL-3.0 text,
 and `TEXTS` names no exception. Can licenseid find exception texts and name
-them, or at least flag them? Nothing is built yet; the maintainer decided
-D1 to D4 on 2026-12-08.
+them, or at least flag them? The maintainer decided D1 to D4 on
+2026-12-08. D1 is built (`exception_texts`, build 12; see
+`working-docs/implementation/data-fetching-and-caching.md`); D2 and D3 are
+not.
 
 ## What licenseid has today
 

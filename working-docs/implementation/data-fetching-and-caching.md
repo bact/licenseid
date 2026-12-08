@@ -1,6 +1,6 @@
 ---
 Created: 2026-09-18
-Last-Modified: 2026-12-03
+Last-Modified: 2026-12-08
 SPDX-FileContributor: Arthit Suriyawongkul
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
@@ -20,6 +20,7 @@ the traps found on the way.
 - Publishing the bundle: `spdx-bundle.yml`, `tools/build_bundle.py`
 - The snapshot in the wheel: `hatch_build.py`
 - The licence templates in the bundle: section "Templates in the bundle"
+- The exception texts in the bundle: section "Exception texts in the bundle"
 
 The caller is `LicenseDatabase.update_from_remote` in `database.py`.
 
@@ -32,7 +33,8 @@ wheel, which are the same format and the same bytes, so the name did not say
 which was meant.
 
 - **compact**: our bundle of about 1.3 MB (JSON, licence texts and templates,
-  no XML), from the `data` branch via `raw.githubusercontent.com`.
+  exception texts, no XML), from the `data` branch via
+  `raw.githubusercontent.com`.
 - **upstream**: SPDX's own release tarball from `license-list-data` (about 49
   MB).
 - **packaged**: the bundle shipped in the wheel and the sdist (also called
@@ -104,7 +106,8 @@ under `Data sources:` (the data line reads `compact (remote)`, `compact
 ## Store path (PR #85)
 
 - One object feeds the store: `SpdxData` (version, release date, licence and
-  exception entries, `texts` and `templates` by licence ID). `ReleaseChain`
+  exception entries, `texts` and `templates` by licence ID,
+  `exception_texts` by exception ID). `ReleaseChain`
   builds it from the bundle, the tarball or the snapshot; `database._store`
   stores it.
 - `records.build_records` is pure: no file or database access. A licence
@@ -323,6 +326,42 @@ matching guidelines). The bundle carries every licence template.
 - **A database built before** has no templates in it: the change that stores
   what the matcher takes from them raises `dbschema.BUILD_VERSION`, so
   `update` rebuilds it.
+
+## Exception texts in the bundle
+
+Since build 12 the database keeps the text of each exception (table
+`exception_texts`, normalised as `license_texts` is, in List order), so that
+a later change can name an exception text that a file holds (roadmap item
+70; the plan is `working-docs/design/exception-texts.md`). Nothing reads the
+table yet.
+
+- **Additive key, no format bump**, as for templates: each exception entry
+  of the bundle has a `text` key, a string or null. The format stays 1;
+  licenseid 0.10.x drops the key, as it drops a licence's `text` from the
+  entry it keeps. `SpdxData.exception_texts` maps exception ID to text; the
+  tarball gives them from `text/<ID>.txt`, the folder of the licence texts
+  (`_of_ids` keeps each file under the list it belongs to).
+- **Fail closed, by key presence**: `SpdxData.from_bundle` refuses a bundle
+  with exceptions where no exception entry has a `text` key (`BundleError:
+  no exception texts`), with the same diagnostics, fallbacks and cache
+  removal as `no templates` above (one check, `_require_texts`).
+  `resolve()`'s packaged list reads none and refuses none
+  (`require_texts=False`). The tarball is not checked: SPDX ships a text
+  for every exception.
+- **Size**: 3.29.0 has 86 exceptions, every one with a text (87,264
+  characters). A bundle built from the published 3.29.0 bundle with the
+  texts from spdx.org's exception pages is 1,350,612 bytes (22,831 more)
+  and 10,304,714 unzipped, and reads in 0.07 s; the database grows by
+  110 KB (17,879,040 to 17,989,632 bytes).
+- **Rebuild and pin, before the merge**: the published
+  `format-1/v3.29.0.json.gz` has no exception texts, so `auto` warns and
+  falls back to upstream, and a packaged snapshot of it is `invalid`. Run
+  `spdx-bundle.yml` by hand on the branch, with `version` 3.29.0 and
+  `rebuild` ticked; then raise `BUNDLE_SHA256` in `hatch_build.py` to the
+  `sha256` of the new `latest.json`, in the same pull request. Clients
+  before the change read the new file as before.
+- **A database built before** has no `exception_texts`: build 12 makes it
+  `build v11 outdated`, and `update` rebuilds it.
 
 ## Traps and surprises
 

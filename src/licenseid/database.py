@@ -386,8 +386,8 @@ class LicenseDatabase(DatabaseHandle):
             warn("database", "compact failed", typed(exc))
 
     def _write_db_records(self, records: Records, release_date: str | None) -> None:
-        """Replace every table, and all licence, exception, URL, metadata
-        and postings rows, in a single transaction.
+        """Replace every table, and all licence, exception, text, URL,
+        metadata and postings rows, in a single transaction.
 
         ``update`` stamps ``license_list_version`` after the fingerprints: a
         run that fails before leaves a database it does not skip."""
@@ -433,6 +433,11 @@ class LicenseDatabase(DatabaseHandle):
                     "(exception_id, name, is_deprecated, superseded_by) "
                     "VALUES (?, ?, ?, ?)",
                     records.exceptions,
+                )
+                conn.executemany(  # text_id: 1, 2, ... in List order
+                    "INSERT INTO exception_texts (exception_id, search_text)"
+                    " VALUES (?, ?)",
+                    records.exception_texts,
                 )
                 conn.executemany(
                     "INSERT INTO license_urls (owner_id, is_exception, url)"
