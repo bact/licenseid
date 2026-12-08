@@ -6,21 +6,23 @@
 """Licence families, named by trove classifier (roadmap item 79).
 
 A package often states a family (``License :: OSI Approved :: BSD License``)
-where its licence file names one member (``BSD-3-Clause``): a narrowing, not
-a conflict. :func:`family_of` names the families of a licence and
-:func:`in_family` asks whether a licence is in one, so that no caller keeps a
-family table of its own.
+where its licence file names one member (``BSD-3-Clause``). :func:`family_of`
+names the families of a licence and :func:`in_family` asks whether a licence
+is in one, so that no caller keeps a family table of its own. Whether a pair
+is a narrowing or a conflict is the caller's to judge.
 
 A family is named by a classifier of :data:`licenseid.trovenames.TROVE_NAMES`,
-never by a name of ours. A classifier that reads as a licence (``stated`` or
-``assumed``) is the family of that licence alone. A classifier that names no
-one licence is a family only where :data:`FAMILY_MEMBERS` lists its members;
-a category (``OSI Approved``) or a licence with no SPDX ID has none. A
-licence is read as its stem (:func:`licenseid.plusoperator.grant_stem`):
-``GPL-2.0-only``, ``GPL-2.0-or-later`` and ``GPL-2.0+`` are all ``GPL-2.0``.
-Only a GNU licence has an ``-only`` or ``-or-later`` form on the List, so
-``MIT-only`` is in no family; ``MIT+`` is ``MIT`` or later, in ``MIT``'s.
-Standard library only, no database: the members are SPDX IDs as written.
+never by a name of ours. Where :data:`FAMILY_MEMBERS` has a row for a
+classifier, the row is its family; otherwise a classifier that reads as a
+licence (``stated`` or ``assumed``) is the family of that licence alone, and
+any other (a category such as ``OSI Approved``, a licence with no SPDX ID)
+has no members. A licence is read as its stem
+(:func:`licenseid.plusoperator.grant_stem`): ``GPL-2.0-only``,
+``GPL-2.0-or-later`` and ``GPL-2.0+`` are all ``GPL-2.0``, but an ``-only``
+form is in no classifier that grants "or later". Only a GNU licence has an
+``-only`` or ``-or-later`` form on the List, so ``MIT-only`` is in no family;
+``MIT+`` is ``MIT`` or later, in ``MIT``'s. Standard library only, no
+database: a member is the stem of an SPDX ID, as the List writes it.
 """
 
 import functools
@@ -176,11 +178,12 @@ def family_of(licence: str) -> tuple[str, ...] | None:
 
     ``family_of("BSD-3-Clause")`` is ``("BSD License",)``. A licence has as
     many families as classifiers that hold it: ``GPL-3.0-only`` is in ``GNU
-    General Public License (GPL)``, ``GNU General Public License v3
+    General Public License (GPL)`` and ``GNU General Public License v3
     (GPLv3)``; ``GPL-3.0-or-later`` also in the ``v2 or later`` and ``v3 or
     later`` ones. Its ``+`` form, and the ``-only`` and ``-or-later`` forms
     of a GNU licence, are read as the licence, but an ``-only`` form is in
-    no "or later" classifier. An ID is matched in ASCII case folded.
+    no "or later" classifier. White space round the value is left off; an
+    ID is matched in ASCII case folded.
 
     Args:
         licence: One SPDX ID, as a declared value gives it.
@@ -201,14 +204,17 @@ def in_family(licence: str, family: str) -> bool | None:
     Args:
         licence: One SPDX ID, as :func:`family_of` takes it.
         family: A classifier name (``BSD License``) or a whole ``License ::``
-            classifier.
+            classifier, in its exact case; spaces and tabs round it are left
+            off.
 
     Returns:
-        Whether it is; ``None`` for a family that is no classifier, or one
-        with no members (``OSI Approved``, ``Public Domain``), a licence
-        :func:`family_of` gives ``None`` for, or an ``-only`` form of a
-        licence in an "or later" classifier (``GPL-2.0-only`` in ``GNU
-        General Public License v2 or later (GPLv2+)``: undecided).
+        Whether it is; ``None`` for a family that is no classifier (in
+        another case, or a path in the wrong form) or one with no members
+        (``OSI Approved``, ``Public Domain``), for a licence
+        :func:`family_of` gives ``None`` for, and for an ``-only`` form of a
+        licence of an "or later" classifier's line (``GPL-2.0-only`` and
+        ``GNU General Public License v2 or later (GPLv2+)``): the caller
+        judges that pair.
     """
     name = strip_trove_path(family) or family.strip(" \t")
     if not members(name):

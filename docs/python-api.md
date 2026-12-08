@@ -1,6 +1,6 @@
 ---
 Created: 2026-11-03
-Last-Modified: 2026-12-07
+Last-Modified: 2026-12-08
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
 SPDX-License-Identifier: Apache-2.0
@@ -410,10 +410,11 @@ Every other method and attribute of `LicenseDatabase` serves `detect()` and
 ## Licence families
 
 A package may state a family (`License :: OSI Approved :: BSD License`) where
-its licence file names one licence of it (`BSD-3-Clause`): a narrowing, not a
-conflict. `family_of()` names the families of one licence, `in_family()` asks
-whether a licence is in one. A family is named by its trove classifier, never
-by a name of LicenseID's own. Neither needs a database:
+its licence file names one licence of it (`BSD-3-Clause`). `family_of()`
+names the families of one licence, `in_family()` asks whether a licence is in
+one; whether a pair is a narrowing or a conflict is yours to judge. A family
+is named by its trove classifier, never by a name of LicenseID's own. Neither
+needs a database:
 
 ```python
 from licenseid import family_of, in_family
@@ -428,23 +429,25 @@ in_family("MIT-0", "MIT License")  # False
 in_family("MIT", "Public Domain")  # None
 ```
 
-`family_of()` gives the classifier names, sorted: one for each classifier
+`family_of()` gives the classifier names, sorted, one for each classifier
 that holds the licence: `GPL-3.0-or-later` is in four, `GNU General Public
 License (GPL)`, the `v2 or later` one, the `v3` one and the `v3 or later`
-one. It takes
-one SPDX ID, in any ASCII case, and reads its `+` form, and the `-only` and
-`-or-later` forms of a GNU licence, as the licence, but an `-only` form is
-in no "or later" classifier: `GPL-3.0-only` is in the GPL and the `v3`
+one. It takes one SPDX ID, white space round it left off, in any ASCII case.
+It reads the `+` form of an ID, and the `-only` and `-or-later` forms of a
+GNU licence, as the licence, with one exception: an `-only` form is in no
+"or later" classifier, so `GPL-3.0-only` is in the GPL and the `v3`
 classifiers alone. An `-or-later` or `+` form is in the classifier of its
 version too (`GPL-2.0-or-later` in `GNU General Public License v2 (GPLv2)`).
-An empty tuple is a licence in no family or a form no ID
-takes (`MIT-only`), `None` an expression, a bracket or an empty value.
+An empty tuple is an ID in no family, an ID LicenseID does not know, or a
+form no ID takes (`MIT-only`); `None` is an expression, a value with a
+bracket, `:` or `/`, or an empty value.
+
 `in_family()` takes the family as a classifier name or a whole `License ::`
-classifier, and gives `None` for a family with no members (a category such
-as `OSI Approved`, a name that is no classifier), for an input
-`family_of()` gives `None` for, and for an `-only` form against an "or
-later" classifier of its line (`GPL-2.0-only` and `v2 or later`): whether
-that is a narrowing or a conflict is left to the caller. The members of each
+classifier, in its exact case. It gives `None` for a family with no members
+(a category such as `OSI Approved`, a name that is no classifier), for an
+input `family_of()` gives `None` for, and for an `-only` form against an "or
+later" classifier of its line (`GPL-2.0-only` and `v2 or later`), whose
+reading is left to you. The members of each
 family, with their source, are in [the lists page](lists.md#licence-families).
 
 ## Warnings

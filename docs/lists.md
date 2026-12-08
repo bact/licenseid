@@ -1,7 +1,7 @@
 ---
 # Generated from the code by `python -m tools.lists_page`: never edit by hand.
 Created: 2026-11-16
-Last-Modified: 2026-12-07
+Last-Modified: 2026-12-08
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
 SPDX-License-Identifier: Apache-2.0
@@ -233,19 +233,19 @@ These names state no one licence, and no rule guesses at them:
 
 ## Licence families
 
-The members of a family that a trove classifier names, where the table above
-reads it as no licence or as one version of a GNU line (`v2 or later` holds
-2 and 3, Lesser `v2` holds 2.0 and 2.1):
+The members of each family a trove classifier names, where the table above
+reads it as no licence, or as one version of a GNU line that the classifier
+widens (`v2 or later` holds 2 and 3, Lesser `v2` holds 2.0 and 2.1):
 `licenseid.trovefamilies.FAMILY_MEMBERS`, read by `family_of()` and
 `in_family()` (see [the Python API](python-api.md#licence-families)), never by
 `resolve()`. Any other classifier the table above reads as one licence is
-the family of that licence alone. An `-only` form is in no "or later"
-classifier. A member is the stem of an ID: its `+` form, and the
-`-only` and `-or-later` forms of a GNU licence, are in the family too (a
-`GFDL` invariants stem only in those forms). A classifier in neither
-table, and every family no classifier names (Creative Commons, EUPL,
-CeCILL), has no members. Projects counts the values that are the classifier
-or its name alone.
+the family of that licence alone, and one it reads as no licence has no
+members. A member is the stem of an ID: its `+` form, and the `-only` and
+`-or-later` forms of a GNU licence, are in the family too (a `GFDL`
+invariants stem only in those forms), but an `-only` form is in no "or
+later" classifier. No classifier names Creative Commons, EUPL or CeCILL as a
+whole: a version with a classifier of its own is in that one alone. Projects
+counts the values that are the classifier or its name alone.
 
 | Classifier | Members | Source | Projects |
 | --- | --- | --- | --- |
