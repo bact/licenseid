@@ -31,6 +31,7 @@ import functools
 import re
 from typing import Final, NamedTuple
 
+from licenseid.exprtokens import PLAIN_SPACES
 from licenseid.familyrows import FAMILIES, GFDL, WITH_EXCEPTION
 from licenseid.listlookup import fold_case
 from licenseid.plusoperator import (
@@ -46,11 +47,14 @@ _NO_BARE: Final = frozenset(fold_case(m) for m in GFDL if "invariants" in m)
 # The characters of one SPDX ID or ``LicenseRef-`` with its "+": a bracket,
 # a ":" (``DocumentRef-``), a "/" or white space is no one licence.
 _RE_ONE_ID: Final = re.compile(r"[A-Za-z0-9.+-]+")
-# A licence WITH one exception, on the List or an ``AdditionRef-``: the
-# licence part is read. The two parts are disjoint from the gap, so the match
+# A licence WITH one exception: the licence part is read. The exception is
+# an ``AdditionRef-`` or an ID shaped as one, not checked against the List
+# (any exception leaves the licence part). Read after ``PLAIN_SPACES``, so
+# white space is a space; the parts are disjoint from the gap, so the match
 # is linear.
 _RE_WITH: Final = re.compile(
-    r"(\S+)[ \t]+WITH[ \t]+(?:DocumentRef-[A-Za-z0-9.-]+:)?[A-Za-z0-9.-]+",
+    r"(\S+) +WITH +(?:(?:DocumentRef-[A-Za-z0-9.-]+:)?AdditionRef-[A-Za-z0-9.-]+"
+    r"|(?!(?:LicenseRef|DocumentRef|AdditionRef)-)[A-Za-z0-9.-]+)",
     re.ASCII,
 )
 # The licences whose IDs take "-only" and "-or-later" on the List.
@@ -107,17 +111,26 @@ def _read(licence: str) -> _Read | None:
     """*licence* read as one licence, else ``None``. A form no List ID takes
     (``MIT-only``, ``GPL-2.0-only+``) has an empty stem: no family."""
     value = licence.strip()
-    with_exception = _RE_WITH.fullmatch(value)
+    with_exception = _RE_WITH.fullmatch(value.translate(PLAIN_SPACES))
     if with_exception:
         value = with_exception.group(1)
     if not _RE_ONE_ID.fullmatch(value):
         return None
-    if plus_after_qualifier(value):
-        return _Read("", False)
     bare = strip_plus_operator(value)
     licence_part = WITH_EXCEPTION.get(fold_case(bare))
-    if licence_part is not None:  # its exception ends it: no "+" after it
-        return _Read(fold_case(licence_part) if bare == value else "", False)
+    if licence_part is None:
+        return _stem_read(value, bare)
+    if with_exception:  # a second exception: an expression not read
+        return None
+    # Its exception ends it: no "+" after it.
+    return _Read(fold_case(licence_part) if bare == value else "", False)
+
+
+def _stem_read(value: str, bare: str) -> _Read:
+    """*value*, one ID, and *bare*, the same without its "+", read as its
+    stem; an empty stem for a form no List ID takes."""
+    if plus_after_qualifier(value):
+        return _Read("", False)
     stem = grant_stem(bare)
     if stem != bare and not _RE_GRANTED.match(stem):
         return _Read("", False)

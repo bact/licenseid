@@ -34,9 +34,11 @@ required" (`0BSD` asks for none). A grouping by obligations (`Unlicense`,
   Software Foundation publishes the GPL and the LGPL, and the BSD licences
   have no one steward. `Python-2.0` and `Python-2.0.1` join `Python Software
   Foundation License` this way.
-- **Typed.** Each member is typed by hand and checked against its List name
-  (`tests/test_familyrows.py`); a tool's stem test is not accurate enough to
-  write them. A package count is evidence, never the gate.
+- **Typed.** Each member is typed by hand, not written by a tool. A test
+  checks both ways against the pinned List (`tests/test_familyrows.py`): each
+  member's name starts with a stem, and each List name that starts with one
+  is typed, so a List release that adds one shows in review. A package
+  count is evidence, never the gate.
 
 The name test keeps out the false friends: `AMPAS` ("Academy of Motion
 Picture Arts and Sciences BSD"), `FreeBSD-DOC`, `ClArtistic` ("Clarified
@@ -74,9 +76,11 @@ in `BSD-Protection` and `BSD-Source-alt-GPL`, whatever their terms.
    `GPL-2.0-only+` are in no family. An `-only` form is in no "or later"
    classifier, and `in_family()` gives `None` for that pair (`GPL-2.0-only`
    and `v2 or later`): narrowing or conflict is `relation()`'s question. A
-   licence `WITH` one exception (on the List or an `AdditionRef-`; `WITH` in
-   upper case) is read as its licence part, as are the seven deprecated GPL
-   IDs with an exception (`familyrows.WITH_EXCEPTION`). An `AND` or `OR`
+   licence `WITH` one exception is read as its licence part, whatever the
+   exception (an `AdditionRef-` or an ID, not checked against the List;
+   `WITH` in upper case; white space read as a space), as are the seven
+   deprecated GPL IDs with an exception (`familyrows.WITH_EXCEPTION`); one
+   of those `WITH` another exception is `None`. An `AND` or `OR`
    expression, a bracket, a `/` or a `DocumentRef-` licence is `None`.
 9. **Order.** The generic family first: a name with no version, then a line
    of versions, then the classifier of one licence; by name within each.

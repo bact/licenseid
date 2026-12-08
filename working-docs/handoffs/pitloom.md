@@ -43,11 +43,11 @@ release:
 
 A family is a line of licences by name and steward, never by
 obligations. A licence is in a family when its SPDX License List name
-starts with the family's name, or when the family's steward publishes
-it. So these join: 0BSD, BSD-Protection, BSD-Source-alt-GPL (BSD
-License); QPL-1.0, QPL-1.0-INRIA-2004 (Qt Public License (QPL));
-CNRI-Python (Python License (CNRI Python License)); Python-2.0,
-Python-2.0.1 (Python Software Foundation License). ClArtistic and
+starts with one of the family's stems (BSD, Q Public License), or when
+the family's steward publishes it. So these join: 0BSD, BSD-Protection,
+BSD-Source-alt-GPL (BSD License); QPL-1.0, QPL-1.0-INRIA-2004 (Qt Public
+License (QPL)); CNRI-Python (Python License (CNRI Python License));
+Python-2.0, Python-2.0.1 (Python Software Foundation License). ClArtistic and
 Libpng stay out: their names are another licence's.
 
 New family "Creative Commons", named by the List prefix: no classifier
@@ -59,7 +59,9 @@ names it. 56 IDs; CC0-1.0 is in it and in its own classifier.
           "GNU General Public License v2 (GPLv2)")
   in_family("CC-BY-4.0", "Creative Commons")  -> True
 
-A licence WITH an exception is read as its licence (it was None). The
+A licence WITH an exception is read as its licence (it was None), and
+so are the seven deprecated GPL IDs with an exception, such as
+GPL-2.0-with-GCC-exception (they were in no family). The
 generic family comes first: a name with no version, then a line of
 versions, then the classifier of one licence (it was sorted by name).
 Rules: docs/python-api.md, section "Licence families".

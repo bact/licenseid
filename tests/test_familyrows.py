@@ -45,6 +45,21 @@ def test_each_member_is_named_by_a_stem(family: str) -> None:
     assert not unsupported(FAMILIES[family], _names())
 
 
+@pytest.mark.parametrize("family", sorted(FAMILIES))
+def test_each_list_id_a_stem_names_is_typed(family: str) -> None:
+    """The other way: no List ID whose name starts with a stem is left out,
+    but for the deprecated IDs with an exception, read through
+    ``WITH_EXCEPTION``. A List release that adds a name fails here."""
+    row = FAMILIES[family]
+    named = {
+        member
+        for member, names in _names().items()
+        if fold_case(member) not in WITH_EXCEPTION
+        and any(name.startswith(row.stems) for name in names)
+    }
+    assert sorted(named - set(row.members)) == []
+
+
 @pytest.mark.parametrize(
     ("row", "left"),
     [

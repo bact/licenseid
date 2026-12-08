@@ -428,13 +428,13 @@ its licence file names one licence of it (`BSD-3-Clause`). `family_of()`
 names the families of one licence, `in_family()` asks whether a licence is in
 one; whether a pair is a narrowing or a conflict is yours to judge. A family
 is a line of licences by name and steward: the licences whose SPDX License
-List name starts with the family's name (`BSD License` holds `0BSD`, "BSD
-Zero Clause License"), and those the family's steward publishes (the Python
-Software Foundation publishes `Python-2.0`). It says nothing about
-obligations: `0BSD` asks for no attribution. A family is named by its trove
-classifier, or, where no classifier names it, by the prefix its members' List
-names share (`Creative Commons`); never by a name of LicenseID's own. Neither
-function needs a database:
+List name starts with one of the family's stems (`BSD License` holds `0BSD`,
+"BSD Zero Clause License", by the stem `BSD`), and those the family's
+steward publishes (the Python Software Foundation publishes `Python-2.0`).
+It says nothing about obligations: `0BSD` asks for no attribution. A family
+is named by its trove classifier, or, where no classifier names it, by the
+prefix its members' List names share (`Creative Commons`); never by a name
+of LicenseID's own. Neither function needs a database:
 
 ```python
 from licenseid import family_of, in_family
@@ -463,8 +463,9 @@ forms of a GNU licence, as the licence, with one exception: an `-only` form
 is in no "or later" classifier, so `GPL-3.0-only` is in the GPL and the `v3`
 classifiers alone. An `-or-later` or `+` form is in the classifier of its
 version too (`GPL-2.0-or-later` in `GNU General Public License v2 (GPLv2)`).
-An ID `WITH` one exception, on the List or an `AdditionRef-`, is read as the
-ID (`WITH` in upper case), and so is a deprecated ID with an exception
+An ID `WITH` one exception is read as the ID, whatever the exception (an
+`AdditionRef-`, or an ID that is not checked against the List; `WITH` in
+upper case), and so is a deprecated ID with an exception
 (`GPL-2.0-with-classpath-exception`). An empty tuple is an ID in no family,
 an ID LicenseID does not know, or a form no ID takes (`MIT-only`); `None` is
 an `AND` or `OR` expression, a value with a bracket or `/`, a `DocumentRef-`
