@@ -204,16 +204,16 @@ def test_a_rebuild_drops_the_corpus(db_path: str) -> None:
     text = f"{FILLER} {OTHER}"
     assert read_exceptions(detector.db, text) == ["Other-exception"]
     with contextlib.closing(sqlite3.connect(db_path)) as conn:
-        with conn:
-            conn.execute(
-                "UPDATE exception_texts SET search_text = ?"
-                " WHERE exception_id = 'Other-exception'",
-                (normalize_text(f"{LONG} and more"),),
-            )
-            conn.execute(
-                "UPDATE db_metadata SET value = '2030-01-01T00:00:00Z'"
-                " WHERE key = 'last_update_datetime'"
-            )
+        conn.execute(
+            "UPDATE exception_texts SET search_text = ?"
+            " WHERE exception_id = 'Other-exception'",
+            (normalize_text(f"{LONG} and more"),),
+        )
+        conn.execute(
+            "UPDATE db_metadata SET value = '2030-01-01T00:00:00Z'"
+            " WHERE key = 'last_update_datetime'"
+        )
+        conn.commit()
     assert read_exceptions(detector.db, text) is None
 
 
