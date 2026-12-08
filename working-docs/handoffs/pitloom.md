@@ -25,7 +25,7 @@ This file is the one place for what licenseid tells Pitloom back.
 
 | Pitloom | Roadmap item | State |
 | --- | --- | --- |
-| C5, D4: exception texts (numpy, GCC exception) | 70 | open; tell Pitloom when the design is written |
+| C5, D4: exception texts (numpy, GCC exception) | 70 | PRs #325 to #327, merged, unreleased; note of 2026-12-08 |
 | C6, D3: certifi's MPL-2.0 notice | 69 | PR #320, merged, unreleased; certifi not answered; note of 2026-12-07 |
 | D1, D2: the first whole text of a file | 82 | closed, 0.10.1; note of 2026-12-06 |
 | Licence families (2026-11-28) | 79 | PR #323, merged, unreleased; note of 2026-12-08; `relation()` open |
@@ -33,6 +33,40 @@ This file is the one place for what licenseid tells Pitloom back.
 | A file of one `SPDX-License-Identifier` line | 81 | resolved; `tech-debt-resolved-0-10.md` |
 
 ## Notes
+
+### 2026-12-08: exception texts (PRs #325 to #327)
+
+```text
+licenseid, on C5 of your handoff of 2026-11-26 and D4 of 2026-11-28
+(exception texts: numpy's LICENSE.txt and the GCC exception):
+
+Built, on main and in the next release (PRs #325, #326, #327). The
+database keeps the text of each licence exception, so a database of an
+older build reports "build v11 outdated" until you run licenseid update.
+
+EXCEPTIONS (JSON "exceptions", API licenseid.exceptions()): the licence
+exceptions whose whole text the input holds, in file order. In the
+record it is the field before TEXTS. numpy's LICENSE.txt gives
+EXCEPTIONS=GCC-exception-3.1 beside TEXTS; it still gives no answer
+(REASON=several texts). An exception text under 40 words is never listed.
+
+A new refusal, REASON=exception text: a licence text with an exception
+text right beside it (at most 10 words between them, such as a heading)
+gives no answer, where it answered the licence alone. A file holding the
+Apache-2.0 text followed by the LLVM exception used to answer Apache-2.0;
+it now gives no answer, with EXCEPTIONS=LLVM-exception and
+TEXTS=Apache-2.0. Among 4,539 licence files of popular packages this
+changed 12 answers, all Apache-2.0 beside LLVM-exception. An exception
+text elsewhere in the file leaves the answer as it is.
+
+licenseid never joins an exception to a licence with WITH: neither the
+SPDX List nor the file says which licence an exception amends. A declared
+value keeps its own WITH (a tag "GPL-2.0-only WITH Font-exception-2.0"
+answers that). Record EXCEPTIONS beside TEXTS, each on its own, as you
+record TEXTS; if the package declares "Apache-2.0 WITH LLVM-exception",
+TEXTS and EXCEPTIONS back it. Rules: docs/output.md, the EXCEPTIONS and
+REASON fields.
+```
 
 ### 2026-12-08: licence families (PR #323)
 
