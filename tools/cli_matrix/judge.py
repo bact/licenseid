@@ -68,7 +68,13 @@ UPDATE_LINE = re.compile(
 ID_ONLY = re.compile(r"\S+( (WITH|AND|OR) \S+)*")
 #: The REASON of a no-answer record. Typed again, not imported: the judge is an
 #: oracle and imports no licenseid (tests/test_cli_matrix_judge.py holds the set).
-NO_ANSWER_REASONS = ("below threshold", "not exact", "no match", "several texts")
+NO_ANSWER_REASONS = (
+    "below threshold",
+    "not exact",
+    "no match",
+    "several texts",
+    "exception text",
+)
 #: What ``detect`` prints for no answer (exit 1): one record, every field
 #: empty but REASON, EXCEPTIONS and TEXTS (the exception texts and the
 #: texts the input holds, if any); with ``--json`` every value null but

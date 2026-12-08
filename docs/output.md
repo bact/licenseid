@@ -147,7 +147,12 @@ EXPRESSION=Apache-2.0	METHOD=text	EXACT=true	SCORE=1.0000	SIMILARITY=1.0000	COVE
   threshold is read first), `several texts` (no result at all, and the input
   holds the texts of two licences or more: the top result was a text match whose
   text is not the first text in the file, or every candidate was held back
-  because none of the texts found was a candidate) or `no match` (nothing was a
+  because none of the texts found was a candidate), `exception text` (no
+  result at all, and the first licence text found in the input has the whole
+  text of an exception right beside it, before or after, with at most 10 words
+  between them, such as a heading: the file grants that licence with the
+  exception, which a text match alone would leave out; it is read before
+  `several texts`, which it may hide) or `no match` (nothing was a
   candidate: no List text shares enough runs of three words with the input, and
   no heading, title or hint named a licence; a `WARNING` on standard error may
   say why, such as `too few words for text`). It names no licence, as an ID in a
@@ -158,22 +163,24 @@ EXPRESSION=Apache-2.0	METHOD=text	EXACT=true	SCORE=1.0000	SIMILARITY=1.0000	COVE
   with `REASON=` is a refusal of `resolve`.
 - `EXCEPTIONS` (JSON `exceptions`, a list of strings) lists the licence
   exceptions whose whole text the input holds, in the order the input first
-  gives each, separated by one space in the record: numpy's `LICENSE.txt`
-  gives `EXCEPTIONS=GCC-exception-3.1` beside its `TEXTS`. It is a fact about
-  the input, whatever the answer: an answer never joins an exception it lists
-  (a file of the Apache License 2.0 text and the LLVM exception answers
-  `Apache-2.0`, with `EXCEPTIONS=LLVM-exception`), and a declared value keeps
-  its own `WITH`. An exception text inside a longer one the input also holds
-  is not listed (`Autoconf-exception-generic` inside
-  `Autoconf-exception-generic-3.0`); exceptions that share one text are all
-  listed. The same list is on every `--top` line and on the record of no
+  gives each, separated by one space in the record: numpy's `LICENSE.txt` gives
+  `EXCEPTIONS=GCC-exception-3.1` beside its `TEXTS`. It is a fact about the
+  input: an answer never joins an exception it lists, and a declared value keeps
+  its own `WITH`. A text answer whose licence text has an exception text right
+  beside it is no answer (`REASON=exception text`): a file of the Apache License
+  2.0 text followed by the LLVM exception gives no answer, with
+  `EXCEPTIONS=LLVM-exception` and `TEXTS=Apache-2.0`. An exception text
+  elsewhere in the file leaves the answer as it is. An exception text inside a
+  longer one the input also holds is not listed (`Autoconf-exception-generic`
+  inside `Autoconf-exception-generic-3.0`); exceptions that share one text are
+  all listed. The same list is on every `--top` line and on the record of no
   answer. It is empty (JSON `null`) when no exception text is found, for a
-  declared `--id`, when the input has under 40 words, and when the input is
-  too large to search (no partial list). An exception text under 40 words is
-  never listed, even as the whole input (`GNOME-examples-exception`,
+  declared `--id`, when the input has under 40 words, and when the input is too
+  large to search (no partial list). An exception text under 40 words is never
+  listed, even as the whole input (`GNOME-examples-exception`,
   `GStreamer-exception-2005`). Each ID is the List's, a deprecated one too
-  (`Nokia-Qt-exception-1.1`). The IDs are printed by `-v`, `--json` and the
-  API, as `TEXTS` is.
+  (`Nokia-Qt-exception-1.1`). The IDs are printed by `-v`, `--json` and the API,
+  as `TEXTS` is.
 - `TEXTS` (JSON `texts`, a list of strings; the last field) lists the List IDs
   whose whole licence text, or its core (the text without its optional parts),
   the input holds, one per text, in the order the input first gives each,

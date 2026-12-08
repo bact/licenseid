@@ -300,10 +300,10 @@ def test_a_span_that_names_nothing_before_the_first_text_gives_no_fit() -> None:
     found, which is then not known to be the first. After it, the fit."""
     later = fake(1)
     corpus = corpus_of({"P": HOLDERS, "Q": AUTHOR, "A": later})
-    assert found_texts(f"{FILLED} {NOTICE} {later}", corpus, "") == Found(["A"], "A")
-    assert found_texts(f"{later} {NOTICE} {FILLED}", corpus, "") == Found(
-        ["A"], "A", 1.0
-    )
+    first = found_texts(f"{FILLED} {NOTICE} {later}", corpus, "")
+    assert first is not None and first[:3] == (["A"], "A", 0.0)
+    second = found_texts(f"{later} {NOTICE} {FILLED}", corpus, "")
+    assert second is not None and second[:3] == (["A"], "A", 1.0)
 
 
 # -- Through detect() ----------------------------------------------------------

@@ -398,6 +398,15 @@ def _similarity(fit: Fit | None) -> float:
     return 1 - fit.distance / fit.total
 
 
+class TextSpan(NamedTuple):
+    """A named span kept: tokens [*start*, *end*) of the normalised input
+    hold the text of the representative row *row*."""
+
+    start: int
+    end: int
+    row: str
+
+
 class Found(NamedTuple):
     """The whole texts an input holds: *rows*, the representative row IDs,
     deduped, in the order of the first kept span of each in the input,
@@ -410,12 +419,15 @@ class Found(NamedTuple):
     rows: list[str]
     first: str
     fit: float = 0.0
+    spans: tuple[TextSpan, ...] = ()
 
 
-def _kept(heap: list[_Item], search: _Search) -> list[tuple[int, str | None, float]]:
-    """``(start, row ID, fit)`` of the hits kept, greedy by key, one per
-    copy; a doubted hit claims its span and names nothing (no row ID)."""
-    kept: list[tuple[int, str | None, float]] = []
+def _kept(
+    heap: list[_Item], search: _Search
+) -> list[tuple[int, int, str | None, float]]:
+    """``(start, end, row ID, fit)`` of the hits kept, greedy by key, one
+    per copy; a doubted hit claims its span and names nothing (no row ID)."""
+    kept: list[tuple[int, int, str | None, float]] = []
     while heap:
         item = heapq.heappop(heap)
         if not item.scored:
@@ -425,7 +437,7 @@ def _kept(heap: list[_Item], search: _Search) -> list[tuple[int, str | None, flo
         elif not search.taken.overlaps(item.start, item.end):
             search.taken.add(item.start, item.end)
             row = None if doubted(search, item) else item.row_id
-            kept.append((item.start, row, _similarity(item.fit)))
+            kept.append((item.start, item.end, row, _similarity(item.fit)))
     return kept
 
 
@@ -446,12 +458,14 @@ def found_texts(norm_input: str, corpus: TextCorpus, answer_id: str) -> Found | 
     except LimitReached:
         return None
     kept.sort(key=lambda hit: hit[0])
-    rows = list(dict.fromkeys(row for _, row, _ in kept if row is not None))
-    if not rows:
+    spans = tuple(TextSpan(a, b, row) for a, b, row, _ in kept if row is not None)
+    if not spans:
         return None
+    rows = list(dict.fromkeys(span.row for span in spans))
     # A doubted span before the first named one: a text the search cannot
     # name comes first, so the named one has no fit to give as a floor.
-    return Found(rows, rows[0], kept[0][2] if kept[0][1] is not None else 0.0)
+    fit = kept[0][3] if kept[0][2] is not None else 0.0
+    return Found(rows, rows[0], fit, spans)
 
 
 def found_rows(norm_input: str, corpus: TextCorpus, answer_id: str) -> list[str] | None:

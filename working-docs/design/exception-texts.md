@@ -15,9 +15,12 @@ holds the whole GCC Runtime Library Exception 3.1 beside the GPL-3.0 text,
 and `TEXTS` names no exception. Can licenseid find exception texts and name
 them, or at least flag them? The maintainer decided D1 to D4 on
 2026-12-08. D1 is built (`exception_texts`, build 12; see
-`working-docs/implementation/data-fetching-and-caching.md`), and D2
-(`EXCEPTIONS`, `exceptiontexts`); D3 is not. An exception text under 40
-words (`GNOME-examples-exception`, `GStreamer-exception-2005`) is never
+`working-docs/implementation/data-fetching-and-caching.md`), D2
+(`EXCEPTIONS`, `exceptiontexts`) and D3 (`exceptiontexts.beside`, after the
+count in
+[`exception-texts-evidence.md`](exception-texts-evidence.md)). An exception
+text under 40 words (`GNOME-examples-exception`,
+`GStreamer-exception-2005`) is never
 listed: the `TEXTS` search names no shorter text.
 
 ## What licenseid has today
@@ -123,7 +126,10 @@ text elsewhere in the file leaves the answer as it is and is listed.
 
 Before the rule: count on the licence files of the 1,000 most downloaded
 PyPI wheels, base against branch, and read each answer that turns to none;
-if 2b refuses right answers, fall back to listing only (option 1).
+if 2b refuses right answers, fall back to listing only (option 1). Counted
+in [`exception-texts-evidence.md`](exception-texts-evidence.md): 12 text
+answers turn to none, all `Apache-2.0` beside `LLVM-exception`, none of
+them right; "right beside" is a gap of at most 10 normalised words.
 Rejected: refusing on any exception text in the file (it refuses
 `icu.txt`'s right answer); answering `Apache-2.0 WITH LLVM-exception` (a
 conclusion: neither the List nor the file states the pairing, and the

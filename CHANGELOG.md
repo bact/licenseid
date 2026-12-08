@@ -37,6 +37,9 @@ and this project adheres to
 - **Behaviour change:** a short value that is one GNU notice and nothing else
   answers its grant (`Licensed under the GNU Lesser General Public License
   v2.1`: `LGPL-2.1-only`), where it gave none ([#322])
+- **Behaviour change:** a licence text with an exception text right beside it
+  (the Apache License 2.0, then the LLVM exception) gives no answer,
+  `REASON=exception text`, where it answered the licence alone ([#327])
 
 [#317]: https://github.com/bact/licenseid/pull/317
 [#319]: https://github.com/bact/licenseid/pull/319
@@ -45,6 +48,7 @@ and this project adheres to
 [#323]: https://github.com/bact/licenseid/pull/323
 [#325]: https://github.com/bact/licenseid/pull/325
 [#326]: https://github.com/bact/licenseid/pull/326
+[#327]: https://github.com/bact/licenseid/pull/327
 
 ## [0.10.1] - 2026-12-03
 

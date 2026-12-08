@@ -32,9 +32,10 @@ module is split, moved or given a new job.
   `textgrams` (the tokens, the word 3-grams and their hashes, the critical
   words, the gram score) and `gramstore` (their postings: stored, checked, or
   built in memory), `textlocate` (5-gram votes, windows, count limits),
-  `wholetexts` (key, overlap), `exceptiontexts` (`EXCEPTIONS`: the same search
-  over the exception texts, a corpus of their own,
-  `ListTexts.exception_corpus`), `textdoubt` (look-alike doubt), `textmask` and
+  `wholetexts` (key, overlap, spans kept), `exceptiontexts` (`EXCEPTIONS`:
+  the same search over the exception texts, a corpus of their own,
+  `ListTexts.exception_corpus`; one beside a licence text, the refusal of
+  `firsttext`), `textdoubt` (look-alike doubt), `textmask` and
   `templatevars` (fit without template vars), `firsttext` (1st text: its floor,
   the refusal), `textnames`, `idoptions` (`exclude`, `hint`: API only, free text
   only, case-folded, a bare deprecated ID stands for both twins, kept under

@@ -17,7 +17,7 @@ result (an empty line for none).
 import contextlib
 import sys
 from collections.abc import Callable
-from typing import Any
+from typing import Any, TypeAlias
 
 import click
 
@@ -35,9 +35,10 @@ from licenseid.cliinput import (
     exit_no_input,
     get_input_content,
 )
+from licenseid.database import snapshot
 from licenseid.detector import LicenseDetector
 from licenseid.errors import one_line
-from licenseid.exceptiontexts import read_exceptions
+from licenseid.exceptiontexts import exception_beside, read_exceptions
 from licenseid.output import echo, echo_json
 from licenseid.result import (
     NoAnswerReason,
@@ -46,29 +47,68 @@ from licenseid.result import (
     no_detection_line,
     text_line,
 )
+from licenseid.retrieval import text_candidates
 from licenseid.textnames import skipped
 from licenseid.types import Detection, Variant
 from licenseid.variants import VARIANTS, output_bar
 
 
 def _no_answer_reason(
-    candidates: list[Detection], threshold: float, texts: list[str] | None
+    candidates: list[Detection],
+    threshold: float,
+    texts: list[str] | None,
+    beside: Callable[[], bool],
 ) -> NoAnswerReason:
-    """Why *candidates* gave no answer: none, where the input holds *texts*
-    of several licences (``licenseid.firsttext``, or every candidate held back,
+    """Why *candidates* gave no answer: none, where the first text the input
+    holds has an exception text right *beside* it (``exceptiontexts.beside``,
+    asked only where it holds a text), or where it holds *texts* of several
+    licences (``licenseid.firsttext``, or every candidate held back,
     ``licenseid.markerfloor``); none at all; none at *threshold*; or (so
     ``--exact`` removed them) none exact."""
     if not candidates:
+        if texts and beside():
+            return "exception text"
         return "several texts" if texts and len(texts) > 1 else "no match"
     if all(r["score"] < threshold for r in candidates):
         return "below threshold"
     return "not exact"
 
 
+_Searches: TypeAlias = tuple[
+    Callable[[], list[str] | None],
+    Callable[[], list[str] | None],
+    Callable[[], bool],
+]
+
+
+def _exception_beside(detector: LicenseDetector, text: str) -> bool:
+    """Whether the first List text *text* holds has an exception text right
+    beside it, as ``firsttext.settle_texts`` refuses it."""
+    with snapshot(detector.db):
+        texts = text_candidates(detector.db, text)
+        found = texts.found("")
+        return found is not None and exception_beside(
+            detector.db, found, found.first, texts.norm_input
+        )
+
+
+def _input_searches(
+    detector: LicenseDetector, text: str, variant: Variant
+) -> _Searches:
+    """The searches of a record of no answer of the input *text* (none for
+    a declared ID, ""): its List texts, its exception texts, and whether one
+    of these lies right beside the first of those."""
+    return (
+        lambda: detector.texts(text, variant=variant) if text else None,
+        lambda: read_exceptions(detector.db, text) if text else None,
+        lambda: bool(text) and _exception_beside(detector, text),
+    )
+
+
 def _echo_no_answer(
     candidates: list[Detection],
     threshold: float,
-    searches: tuple[Callable[[], list[str] | None], Callable[[], list[str] | None]],
+    searches: _Searches,
     verbose: bool,
     json_output: bool,
 ) -> None:
@@ -76,7 +116,8 @@ def _echo_no_answer(
     ``--verbose`` or ``--json`` the record, whose ``TEXTS`` and
     ``EXCEPTIONS`` are the first candidate's, else the input's (*searches*,
     of the List texts and of the exception texts, each made only for a
-    record: ``LicenseDetector.texts`` and ``exceptiontexts.read_exceptions``)."""
+    record: ``LicenseDetector.texts`` and ``exceptiontexts.read_exceptions``,
+    and whether one lies beside the other, made only for a reason)."""
     if not (verbose or json_output):
         echo("")  # the expression alone: an empty line for none
         return
@@ -84,7 +125,9 @@ def _echo_no_answer(
         texts, exceptions = candidates[0]["texts"], candidates[0]["exceptions"]
     else:
         texts, exceptions = searches[0](), searches[1]()
-    reason = _no_answer_reason(candidates, threshold, texts)
+    reason = _no_answer_reason(
+        candidates, threshold, texts, lambda: bool(exceptions) and searches[2]()
+    )
     if json_output:
         echo_json(no_detection_json(reason, texts, exceptions))
     else:
@@ -285,16 +328,7 @@ def detect_command(  # pylint: disable=too-many-arguments,too-many-positional-ar
         _echo_no_answer(
             candidates,
             threshold,
-            (
-                lambda: (
-                    detector.texts(license_text, variant=chosen)
-                    if license_text
-                    else None
-                ),
-                lambda: (
-                    read_exceptions(detector.db, license_text) if license_text else None
-                ),
-            ),
+            _input_searches(detector, license_text, chosen),
             verbose,
             json_output,
         )
