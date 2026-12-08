@@ -1,11 +1,11 @@
 ---
 Created: 2026-11-28
-Last-Modified: 2026-12-06
+Last-Modified: 2026-12-08
 SPDX-FileContributor: Arthit Suriyawongkul
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
 SPDX-License-Identifier: Apache-2.0
-status: the floor of section 5.3 built 2026-12-02 (section 12), not merged
+status: the floor of section 5.3 built 2026-12-02 (section 12), in 0.10.1
 ---
 
 # Plan: the first whole text of a file gives no answer
@@ -13,8 +13,8 @@ status: the floor of section 5.3 built 2026-12-02 (section 12), not merged
 Roadmap item 82 (built for 0.10.1 and closed:
 [tech-debt-resolved-0-10.md](../implementation/tech-debt-resolved-0-10.md)), with
 question 5 of
-[texts-ranking-evidence-plan.md](texts-ranking-evidence-plan.md). Nothing
-here is built. The measures come from a prototype kept outside the
+[texts-ranking-evidence-plan.md](texts-ranking-evidence-plan.md). Section 12
+says what was built. The measures come from a prototype kept outside the
 repository (section 10).
 
 Short answer: on 500 real licence files, 38 have no answer though the
@@ -382,7 +382,8 @@ changes no field's meaning and costs nothing. Scope: the first text, named
 by the first row (12 files); the narrower scope saves 7 made-up wrong
 answers and loses sympy and four more real files. Never an answer for (c).
 
-**What to tell Pitloom** (with 0.10.1):
+**What to tell Pitloom** (with 0.10.1; a draft: the note sent on
+2026-12-06 is in [`../handoffs/pitloom.md`](../handoffs/pitloom.md)):
 
 - D1: when the first result of `detect()` is under your threshold, its
   `method` is `text` and `texts[0]` is its `expression`, the file holds
@@ -476,6 +477,7 @@ Not as planned:
   be given another meaning (the text at the start of the file, not any
   one text held whole): measure on labelled real files before a change.
 
-Still open: questions 8 and 9, and what to tell Pitloom. With the floor,
+Still open: questions 8 and 9. Pitloom was told on 2026-12-06
+([`../handoffs/pitloom.md`](../handoffs/pitloom.md)). With the floor,
 D1 needs no rule of the caller's: the four files answer (`score` 1.0, a
 low `similarity`). D2 stands as section 9 says.

@@ -116,6 +116,8 @@ licences out of such prose.
 
 ### 2026-12-06: D1 to D3 (handoff of 2026-11-28)
 
+Its D3 is replaced by the note of 2026-12-07.
+
 ```text
 licenseid, on your handoff of 2026-11-28 (D1 to D3):
 
