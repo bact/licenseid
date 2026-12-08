@@ -1,6 +1,6 @@
 ---
 Created: 2026-12-06
-Last-Modified: 2026-12-07
+Last-Modified: 2026-12-08
 SPDX-FileContributor: Arthit Suriyawongkul
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
@@ -28,11 +28,43 @@ This file is the one place for what licenseid tells Pitloom back.
 | C5, D4: exception texts (numpy, GCC exception) | 70 | open; tell Pitloom when the design is written |
 | C6, D3: certifi's MPL-2.0 notice | 69 | PR #320, merged, unreleased; certifi not answered; note of 2026-12-07 |
 | D1, D2: the first whole text of a file | 82 | closed, 0.10.1; note of 2026-12-06 |
-| Licence families (2026-11-28) | 79 | PR #323, open; no note until merged |
+| Licence families (2026-11-28) | 79 | PR #323, merged, unreleased; note of 2026-12-08; `relation()` open |
 | Findings 2 to 10 on the contract | 80 | resolved; `tech-debt-resolved-0-10.md` |
 | A file of one `SPDX-License-Identifier` line | 81 | resolved; `tech-debt-resolved-0-10.md` |
 
 ## Notes
+
+### 2026-12-08: licence families (PR #323)
+
+```text
+licenseid, on your licence-families brief of 2026-11-28:
+
+Built, on main and in the next release (PR #323): licenseid.family_of()
+and licenseid.in_family(). No database. A family is named by its trove
+classifier name.
+
+  family_of("BSD-3-Clause")      -> ("BSD License",)
+  family_of("LicenseRef-Mine")   -> ()      no family
+  family_of("MIT OR Apache-2.0") -> None    not one licence
+  in_family("Apache-2.0", "Apache Software License")  -> True
+  in_family("MIT", "Apache Software License")         -> False
+  in_family("MIT-0", "MIT License")                   -> False
+
+in_family() takes the classifier name in its exact case, or the whole
+"License :: ..." classifier. It gives None for a classifier with no
+members (OSI Approved, Public Domain) and for an -only licence against an
+"or later" classifier of its line (GPL-2.0-only and GPLv2+): whether that
+pair narrows or conflicts is yours to judge until relation() exists.
+GNU classifiers hold their line: "v2 or later" holds GPL 2.0 and 3.0,
+Lesser "v2" holds LGPL 2.0 and 2.1.
+
+Your family table can go once you depend on that release. Not in any
+family yet, waiting for packages that need them: 0BSD under BSD License,
+Python-2.0 under either Python classifier, QPL-1.0, ClArtistic, Libpng.
+relation() is not built; ask with the packages that need it. Full rules:
+docs/python-api.md, section "Licence families"; members and sources:
+docs/lists.md, section "Licence families".
+```
 
 ### 2026-12-07: D3 revised (PR #320)
 

@@ -1,6 +1,6 @@
 ---
 Created: 2026-11-24
-Last-Modified: 2026-12-07
+Last-Modified: 2026-12-08
 SPDX-FileContributor: Arthit Suriyawongkul
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
@@ -19,7 +19,7 @@ Items 79 to 81 are what Pitloom, which reads licences through licenseid,
 reported on 2026-11-28 (its notes are in the repository `bact/pitloom`,
 under `working-docs/`). They run beside items 82, 69 and 70 of that file;
 Pitloom's own order was 79, item 13 there (resolved, PR #256), 80, 81; items
-80 and 81 are resolved (see
+80 and 81 are resolved, and item 79's `family_of()` and `in_family()` (see
 [`tech-debt-resolved-0-10.md`](../implementation/tech-debt-resolved-0-10.md)).
 Rules for all of them: run each reproducer again on the current release first
 and drop what no longer shows, saying which release Pitloom last checked; ask
@@ -468,72 +468,26 @@ stays open as that measurement.
 
 Impact 2, Risk 2, Effort 3.
 
-## 79. Licence families and the relation of two licences — Priority 14
+## 79. The relation of two licences, and the open family rows — Priority 15
 
 From Pitloom (2026-11-28; its brief is
-`working-docs/implementation/licenseid/licence-families-handoff.md`, last
-checked on 0.9.4). Pitloom compares the licence a package states, often a
-trove classifier such as `BSD License` or `Apache Software License`, with
-the ID detected from its licence file. A generic name and a specific ID of
-one family is a narrowing, not a conflict, and no licence tool should keep
-its own family table.
+`working-docs/implementation/licenseid/licence-families-handoff.md`).
+`family_of()` and `in_family()` are built (PR #323, resolved, see
+`tech-debt-resolved-0-10.md`); what remains of the brief:
 
-Asked for, as additions: `in_family(licence, family)` and
-`family_of(licence)`; richer and optional, `relation(stated, detected)`
-giving `same`, `narrowing`, `widening`, `disagree` or `unknown` with its
-basis. Start from `trovenames` (`TROVE_NAMES` reads the generic names as
-none; its docstring defers "reading by usage").
+- `relation(stated, detected)`, giving `same`, `narrowing`, `widening`,
+  `disagree` or `unknown` with its basis, and with it the rules for `-only`,
+  `-or-later`, `AND` and `OR`. Today `in_family()` gives `None` for an
+  `-only` licence against an "or later" classifier of its line
+  (`GPL-2.0-only` and `GPLv2+`): that pair is the first rule to decide.
+- The rows left open, each to decide by a count of packages that pair the
+  classifier with the licence (`working-docs/implementation/licence-families.md`,
+  "Left out"): `0BSD`, `Python-2.0` and `CNRI-Python`, `QPL-1.0`,
+  `ClArtistic`, `BSD-Source-alt-GPL`, `BSD-Protection`, `Libpng`.
 
-Before any code, answer the brief's seven questions in a working note, and
-stop for the maintainer where one is a product decision: how a family is
-named; whether a licence has more than one (`MIT-0`, `0BSD`); where the
-data comes from (the classifier list, the List, a table of ours) and
-whether it follows `TROVE_CLASSIFIERS_VERSION`; what a licence with no
-family answers; how `-only`, `-or-later`, `AND` and `OR` map onto narrowing
-and widening; whether free-text short names (`BSD`, `Expat license`) are
-read; how a narrowing is reported.
+Waits for Pitloom to ask, with the packages that need it.
 
-Decided by the maintainer, 2026-11-28 (the working note starts here):
-
-- **Name.** A family is named by its trove classifier (`BSD License`); no
-  names of ours. `family_of("BSD-3-Clause")` gives that name.
-- **Data.** A table of ours beside `TROVE_NAMES`: each row with its source
-  and a measured count of real packages, on the generated lists page,
-  pinned to `TROVE_CLASSIFIERS_VERSION`. The List has no family field. Its
-  ID prefixes (`BSD-` 43 IDs, `GPL-` 19, `LGPL-` 12, `Artistic-` 5,
-  `Apache-` 3, `ZPL-` 3) and names may propose rows and never answer alone:
-  they take in `GPL-2.0-with-GCC-exception` and `BSD-Protection`, miss
-  `0BSD`, and `AMPAS` has "BSD" in its name.
-- **No classifier.** A family that no classifier names (Creative Commons,
-  EUPL, CeCILL) answers nothing until a consumer shows packages that need
-  it, with a count.
-- **Scope.** `in_family()` and `family_of()` first; `relation()` waits, and
-  with it the rules for narrowing and widening of `-only`, `-or-later`,
-  `AND` and `OR`, and how a narrowing is reported.
-- **Many or none.** `family_of()` gives a tuple, empty for none. Several is
-  real: `GPL-3.0-only` is under `GNU General Public License (GPL)` and
-  under `GNU General Public License v3 (GPLv3)`, as is every GPL and LGPL
-  version. Still to decide by a count, row by row: `0BSD` under `BSD
-  License` (it has a classifier of its own), `Python-2.0` under which
-  Python classifier. `MIT-0` has its own and is not `MIT License`.
-- **Short names.** Free-text names of a `License` header (`BSD`, `Expat
-  license`, `PSFL`) are not read: classifiers only. In Pitloom's 15
-  packages each such header has a classifier that answers.
-- **Input.** One licence only: an ID, its `-only`, `-or-later` or `+` form
-  read as that licence's family. An `AND` or `OR` expression answers None.
-
-Of the 35 classifiers that name no ID today, 10 are not licences
-(`Freeware`, `OSI Approved`, `Public Domain`, ...) and 25 name a licence or
-a family (`BSD License`, `Artistic License`, `GUST Font License 1.0`):
-which of the 25 are families is the table's first job.
-
-Built in PR #323 (2026-12-07): the note is
-`working-docs/implementation/licence-families.md`, with the rows left open.
-
-Done when: the note is agreed, the functions answer Pitloom's cases with
-tests, `docs/python-api.md` describes them, and Pitloom can drop its table.
-
-Impact 4, Risk 3, Effort 4.
+Impact 2, Risk 3, Effort 3.
 
 ## 83. `EXACT` of a field that is a List name with an end mark — Priority 16
 
