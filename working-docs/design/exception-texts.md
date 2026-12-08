@@ -123,7 +123,10 @@ text elsewhere in the file leaves the answer as it is and is listed.
 
 Before the rule: count on the licence files of the 1,000 most downloaded
 PyPI wheels, base against branch, and read each answer that turns to none;
-if 2b refuses right answers, fall back to listing only (option 1).
+if 2b refuses right answers, fall back to listing only (option 1). Counted
+in [`exception-texts-evidence.md`](exception-texts-evidence.md): 12 text
+answers turn to none, all `Apache-2.0` beside `LLVM-exception`, none of
+them right; "right beside" is a gap of at most 10 normalised words.
 Rejected: refusing on any exception text in the file (it refuses
 `icu.txt`'s right answer); answering `Apache-2.0 WITH LLVM-exception` (a
 conclusion: neither the List nor the file states the pairing, and the
