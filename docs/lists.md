@@ -233,43 +233,52 @@ These names state no one licence, and no rule guesses at them:
 
 ## Licence families
 
-The members of each family a trove classifier names, where the table above
-reads it as no licence, or as one version of a GNU line that the classifier
-widens (`v2 or later` holds 2 and 3, Lesser `v2` holds 2.0 and 2.1):
-`licenseid.trovefamilies.FAMILY_MEMBERS`, read by `family_of()` and
+The rows of `licenseid.familyrows.FAMILIES`, read by `family_of()` and
 `in_family()` (see [the Python API](python-api.md#licence-families)), never by
-`resolve()`. Any other classifier the table above reads as one licence is
-the family of that licence alone, and one it reads as no licence has no
-members. A member is the stem of an ID: its `+` form, and the `-only` and
-`-or-later` forms of a GNU licence, are in the family too (a `GFDL`
-invariants stem only in those forms), but an `-only` form is in no "or
-later" classifier. No classifier names Creative Commons, EUPL or CeCILL as a
-whole: a version with a classifier of its own is in that one alone. Projects
-counts the values that are the classifier or its name alone.
+`resolve()`. A family is a line of licences by name and steward; it says
+nothing about obligations (`0BSD` asks for no attribution). A licence is a
+member when its List name, white space folded, starts with one of the
+family's stems, or when the family's steward publishes it; each member is
+typed by hand and checked against its List name. A family is named by its
+trove classifier (Source `classifier`), where the table above reads it as no
+licence or as one version of a GNU line the classifier widens (`v2 or later`
+holds 2 and 3, Lesser `v2` holds 2.0 and 2.1), or by the prefix its members'
+List names share where no classifier names it (Source `list-prefix`). Any
+other classifier the table above reads as one licence is the family of that
+licence alone, and one it reads as no licence has no members. A member is
+the stem of an ID: its `+` form, and the `-only` and `-or-later` forms of a
+GNU licence, are in the family too (a `GFDL` invariants stem only in those
+forms), but an `-only` form is in no "or later" classifier. A licence `WITH`
+an exception, and a deprecated GPL ID with an exception, are in the families
+of the licence. Projects counts the values that are the classifier or its
+name alone; it is evidence, not the gate.
 
-| Classifier | Members | Source | Projects |
-| --- | --- | --- | --- |
-| `License :: OSI Approved :: Academic Free License (AFL)` | `AFL-1.1`, `AFL-1.2`, `AFL-2.0`, `AFL-2.1`, `AFL-3.0` | the List names each member `Academic Free License vN` | — |
-| `License :: OSI Approved :: Apache Software License` | `Apache-1.0`, `Apache-1.1`, `Apache-2.0` | the List names each member `Apache License N` | 360 |
-| `License :: OSI Approved :: Apple Public Source License` | `APSL-1.0`, `APSL-1.1`, `APSL-1.2`, `APSL-2.0` | the List names each member `Apple Public Source License N` | — |
-| `License :: OSI Approved :: Artistic License` | `Artistic-1.0`, `Artistic-1.0-Perl`, `Artistic-1.0-cl8`, `Artistic-2.0`, `Artistic-dist` | the List names each member `Artistic License N` (and its variants) | 2 |
-| `License :: OSI Approved :: BSD License` | `BSD-1-Clause`, `BSD-2-Clause`, `BSD-2-Clause-Darwin`, `BSD-2-Clause-FreeBSD`, `BSD-2-Clause-NetBSD`, `BSD-2-Clause-Patent`, `BSD-2-Clause-Views`, `BSD-2-Clause-first-lines`, `BSD-2-Clause-pkgconf-disclaimer`, `BSD-2-Clause-pos-unchanged`, `BSD-3-Clause`, `BSD-3-Clause-Attribution`, `BSD-3-Clause-Clear`, `BSD-3-Clause-HP`, `BSD-3-Clause-LBNL`, `BSD-3-Clause-Modification`, `BSD-3-Clause-No-Military-License`, `BSD-3-Clause-No-Nuclear-License`, `BSD-3-Clause-No-Nuclear-License-2014`, `BSD-3-Clause-No-Nuclear-Warranty`, `BSD-3-Clause-Open-MPI`, `BSD-3-Clause-OpenWebUI`, `BSD-3-Clause-Sun`, `BSD-3-Clause-Tso`, `BSD-3-Clause-acpica`, `BSD-3-Clause-flex`, `BSD-4-Clause`, `BSD-4-Clause-Shortened`, `BSD-4-Clause-UC`, `BSD-4.3RENO`, `BSD-4.3TAHOE`, `BSD-Advertising-Acknowledgement`, `BSD-Attribution-HPND-disclaimer`, `BSD-Inferno-Nettverk`, `BSD-Mark-Modifications`, `BSD-Source-Code`, `BSD-Source-Code-no-disclaimer`, `BSD-Source-beginning-file`, `BSD-Systemics`, `BSD-Systemics-W3Works`, `BSD-ask-to-endorse` | the List names each member `BSD ...` or a `BSD` variant; not `BSD-Protection` (a licence of its own, no BSD clauses) nor `BSD-Source-alt-GPL` (an alternative to the GPL) | 271 |
-| `License :: OSI Approved :: Common Public License` | `CPL-1.0` | the List names each member `Common Public License 1.0` | — |
-| `License :: OSI Approved :: Eiffel Forum License` | `EFL-1.0`, `EFL-2.0` | the List names each member `Eiffel Forum License vN` | — |
-| `License :: Eiffel Forum License (EFL)` | `EFL-1.0`, `EFL-2.0` | the List names each member `Eiffel Forum License vN` | — |
-| `License :: OSI Approved :: GNU Free Documentation License (FDL)` | `GFDL-1.1`, `GFDL-1.1-invariants`, `GFDL-1.1-no-invariants`, `GFDL-1.2`, `GFDL-1.2-invariants`, `GFDL-1.2-no-invariants`, `GFDL-1.3`, `GFDL-1.3-invariants`, `GFDL-1.3-no-invariants` | the List names each member `GNU Free Documentation License vN` | — |
-| `License :: OSI Approved :: GNU General Public License (GPL)` | `GPL-1.0`, `GPL-2.0`, `GPL-3.0` | the List names each member `GNU General Public License vN`; not the deprecated IDs with an exception (`GPL-2.0-with-GCC-exception`): `WITH` is read as no one licence | 3 |
-| `License :: OSI Approved :: GNU General Public License v2 or later (GPLv2+)` | `GPL-2.0`, `GPL-3.0` | the classifier grants version 2 or any later: the List's `GNU General Public License v2.0` and `v3.0` | 3 |
-| `License :: OSI Approved :: GNU Lesser General Public License v2 (LGPLv2)` | `LGPL-2.0`, `LGPL-2.1` | version 2 of the line: the List's `GNU Library General Public License v2` and `GNU Lesser General Public License v2.1` | 1 |
-| `License :: OSI Approved :: GNU Lesser General Public License v2 or later (LGPLv2+)` | `LGPL-2.0`, `LGPL-2.1`, `LGPL-3.0` | the classifier grants version 2 or any later: the List's `LGPL-2.0`, `LGPL-2.1` and `LGPL-3.0` | 2 |
-| `License :: OSI Approved :: GNU Library or Lesser General Public License (LGPL)` | `LGPL-2.0`, `LGPL-2.1`, `LGPL-3.0` | the List names each member `GNU Library` or `Lesser General Public License vN`; not `LGPLLR` (for linguistic resources, another licence) | 7 |
-| `License :: OSI Approved :: IBM Public License` | `IPL-1.0` | the List names each member `IBM Public License v1.0` | — |
-| `License :: Netscape Public License (NPL)` | `NPL-1.0`, `NPL-1.1` | the List names each member `Netscape Public License vN` | — |
-| `License :: OSI Approved :: Python Software Foundation License` | `PSF-2.0` | the List names each member `Python Software Foundation License 2.0`; not `Python-2.0` (open: its name is `Python License`) | 21 |
-| `License :: OSI Approved :: Sun Public License` | `SPL-1.0` | the List names each member `Sun Public License v1.0` | — |
-| `License :: OSI Approved :: W3C License` | `W3C`, `W3C-19980720`, `W3C-20150513` | the List names each member `W3C Software Notice and ...` | 1 |
-| `License :: OSI Approved :: zlib/libpng License` | `Zlib`, `zlib-acknowledgement` | `Zlib` is OSI's `The zlib/libpng License`; the List names `zlib-acknowledgement` `zlib/libpng License with Acknowledgement` | 1 |
-| `License :: OSI Approved :: Zope Public License` | `ZPL-1.1`, `ZPL-2.0`, `ZPL-2.1` | the List names each member `Zope Public License N` | — |
+| Family | Source | Stems | Members | Evidence | Projects |
+| --- | --- | --- | --- | --- | --- |
+| `License :: OSI Approved :: Academic Free License (AFL)` | classifier | `Academic Free License` | `AFL-1.1`, `AFL-1.2`, `AFL-2.0`, `AFL-2.1`, `AFL-3.0` | the List names each member `Academic Free License vN` | — |
+| `License :: OSI Approved :: Apache Software License` | classifier | `Apache License` | `Apache-1.0`, `Apache-1.1`, `Apache-2.0` | the List names each member `Apache License N` | 360 |
+| `License :: OSI Approved :: Apple Public Source License` | classifier | `Apple Public Source License` | `APSL-1.0`, `APSL-1.1`, `APSL-1.2`, `APSL-2.0` | the List names each member `Apple Public Source License N` | — |
+| `License :: OSI Approved :: Artistic License` | classifier | `Artistic License` | `Artistic-1.0`, `Artistic-1.0-Perl`, `Artistic-1.0-cl8`, `Artistic-2.0`, `Artistic-dist` | the List names each member `Artistic License N` (and its variants) | 2 |
+| `License :: OSI Approved :: BSD License` | classifier | `BSD`, `Hewlett-Packard BSD variant`, `Lawrence Berkeley National Labs BSD variant`, `Systemics BSD variant`, `Systemics W3Works BSD variant` | `0BSD`, `BSD-1-Clause`, `BSD-2-Clause`, `BSD-2-Clause-Darwin`, `BSD-2-Clause-FreeBSD`, `BSD-2-Clause-NetBSD`, `BSD-2-Clause-Patent`, `BSD-2-Clause-Views`, `BSD-2-Clause-first-lines`, `BSD-2-Clause-pkgconf-disclaimer`, `BSD-2-Clause-pos-unchanged`, `BSD-3-Clause`, `BSD-3-Clause-Attribution`, `BSD-3-Clause-Clear`, `BSD-3-Clause-HP`, `BSD-3-Clause-LBNL`, `BSD-3-Clause-Modification`, `BSD-3-Clause-No-Military-License`, `BSD-3-Clause-No-Nuclear-License`, `BSD-3-Clause-No-Nuclear-License-2014`, `BSD-3-Clause-No-Nuclear-Warranty`, `BSD-3-Clause-Open-MPI`, `BSD-3-Clause-OpenWebUI`, `BSD-3-Clause-Sun`, `BSD-3-Clause-Tso`, `BSD-3-Clause-acpica`, `BSD-3-Clause-flex`, `BSD-4-Clause`, `BSD-4-Clause-Shortened`, `BSD-4-Clause-UC`, `BSD-4.3RENO`, `BSD-4.3TAHOE`, `BSD-Advertising-Acknowledgement`, `BSD-Attribution-HPND-disclaimer`, `BSD-Inferno-Nettverk`, `BSD-Mark-Modifications`, `BSD-Protection`, `BSD-Source-Code`, `BSD-Source-Code-no-disclaimer`, `BSD-Source-alt-GPL`, `BSD-Source-beginning-file`, `BSD-Systemics`, `BSD-Systemics-W3Works`, `BSD-ask-to-endorse` | the List names each member `BSD ...`, or `<steward> BSD variant` (`BSD-3-Clause-HP`, `-LBNL`, `BSD-Systemics`, `-W3Works`); `0BSD` is also under its own classifier; `BSD-Protection` and `BSD-Source-alt-GPL` by name, whatever their terms | 271 |
+| `License :: OSI Approved :: Common Public License` | classifier | `Common Public License` | `CPL-1.0` | the List names each member `Common Public License 1.0` | — |
+| `Creative Commons` | list-prefix | `Creative Commons` | `CC-BY-1.0`, `CC-BY-2.0`, `CC-BY-2.5`, `CC-BY-2.5-AU`, `CC-BY-3.0`, `CC-BY-3.0-AT`, `CC-BY-3.0-AU`, `CC-BY-3.0-DE`, `CC-BY-3.0-IGO`, `CC-BY-3.0-NL`, `CC-BY-3.0-US`, `CC-BY-4.0`, `CC-BY-NC-1.0`, `CC-BY-NC-2.0`, `CC-BY-NC-2.5`, `CC-BY-NC-3.0`, `CC-BY-NC-3.0-DE`, `CC-BY-NC-3.0-IGO`, `CC-BY-NC-4.0`, `CC-BY-NC-ND-1.0`, `CC-BY-NC-ND-2.0`, `CC-BY-NC-ND-2.5`, `CC-BY-NC-ND-3.0`, `CC-BY-NC-ND-3.0-DE`, `CC-BY-NC-ND-3.0-IGO`, `CC-BY-NC-ND-4.0`, `CC-BY-NC-SA-1.0`, `CC-BY-NC-SA-2.0`, `CC-BY-NC-SA-2.0-DE`, `CC-BY-NC-SA-2.0-FR`, `CC-BY-NC-SA-2.0-UK`, `CC-BY-NC-SA-2.5`, `CC-BY-NC-SA-3.0`, `CC-BY-NC-SA-3.0-DE`, `CC-BY-NC-SA-3.0-IGO`, `CC-BY-NC-SA-4.0`, `CC-BY-ND-1.0`, `CC-BY-ND-2.0`, `CC-BY-ND-2.5`, `CC-BY-ND-3.0`, `CC-BY-ND-3.0-DE`, `CC-BY-ND-4.0`, `CC-BY-SA-1.0`, `CC-BY-SA-2.0`, `CC-BY-SA-2.0-UK`, `CC-BY-SA-2.1-JP`, `CC-BY-SA-2.5`, `CC-BY-SA-3.0`, `CC-BY-SA-3.0-AT`, `CC-BY-SA-3.0-DE`, `CC-BY-SA-3.0-IGO`, `CC-BY-SA-4.0`, `CC-PDDC`, `CC-PDM-1.0`, `CC-SA-1.0`, `CC0-1.0` | no classifier names it: the List names each member `Creative Commons ...`; `CC0-1.0` is also under its own classifier | — |
+| `License :: OSI Approved :: Eiffel Forum License` | classifier | `Eiffel Forum License` | `EFL-1.0`, `EFL-2.0` | the List names each member `Eiffel Forum License vN` | — |
+| `License :: Eiffel Forum License (EFL)` | classifier | `Eiffel Forum License` | `EFL-1.0`, `EFL-2.0` | the List names each member `Eiffel Forum License vN` | — |
+| `License :: OSI Approved :: GNU Free Documentation License (FDL)` | classifier | `GNU Free Documentation License` | `GFDL-1.1`, `GFDL-1.1-invariants`, `GFDL-1.1-no-invariants`, `GFDL-1.2`, `GFDL-1.2-invariants`, `GFDL-1.2-no-invariants`, `GFDL-1.3`, `GFDL-1.3-invariants`, `GFDL-1.3-no-invariants` | the List names each member `GNU Free Documentation License vN` | — |
+| `License :: OSI Approved :: GNU General Public License (GPL)` | classifier | `GNU General Public License` | `GPL-1.0`, `GPL-2.0`, `GPL-3.0` | the List names each member `GNU General Public License vN`; a deprecated ID with an exception (`GPL-2.0-with-GCC-exception`) is read as its licence, as `WITH` is | 3 |
+| `License :: OSI Approved :: GNU General Public License v2 or later (GPLv2+)` | classifier | `GNU General Public License v2.0`, `GNU General Public License v3.0` | `GPL-2.0`, `GPL-3.0` | the classifier grants version 2 or any later: the List's `GNU General Public License v2.0` and `v3.0` | 3 |
+| `License :: OSI Approved :: GNU Lesser General Public License v2 (LGPLv2)` | classifier | `GNU Library General Public License v2`, `GNU Lesser General Public License v2.1` | `LGPL-2.0`, `LGPL-2.1` | version 2 of the line: the List's `GNU Library General Public License v2` and `GNU Lesser General Public License v2.1` | 1 |
+| `License :: OSI Approved :: GNU Lesser General Public License v2 or later (LGPLv2+)` | classifier | `GNU Library General Public License v2`, `GNU Lesser General Public License v2.1`, `GNU Lesser General Public License v3.0` | `LGPL-2.0`, `LGPL-2.1`, `LGPL-3.0` | the classifier grants version 2 or any later: the List's `LGPL-2.0`, `LGPL-2.1` and `LGPL-3.0` | 2 |
+| `License :: OSI Approved :: GNU Library or Lesser General Public License (LGPL)` | classifier | `GNU Library General Public License`, `GNU Lesser General Public License` | `LGPL-2.0`, `LGPL-2.1`, `LGPL-3.0` | the List names each member `GNU Library` or `Lesser General Public License vN`; not `LGPLLR` (for linguistic resources, another licence) | 7 |
+| `License :: OSI Approved :: IBM Public License` | classifier | `IBM Public License` | `IPL-1.0` | the List names each member `IBM Public License v1.0` | — |
+| `License :: Netscape Public License (NPL)` | classifier | `Netscape Public License` | `NPL-1.0`, `NPL-1.1` | the List names each member `Netscape Public License vN` | — |
+| `License :: OSI Approved :: Python License (CNRI Python License)` | classifier | `CNRI Python License` | `CNRI-Python` | the List names each member `CNRI Python License` | — |
+| `License :: OSI Approved :: Python Software Foundation License` | classifier | `Python Software Foundation License` | `PSF-2.0`, `Python-2.0` (steward), `Python-2.0.1` (steward) | the List names `PSF-2.0` `Python Software Foundation License 2.0`; the Python Software Foundation publishes `Python-2.0` and `Python-2.0.1`: each text opens `This License Agreement is between the Python Software Foundation`, and the List's URLs of `Python-2.0.1` are on python.org | 21 |
+| `License :: OSI Approved :: Qt Public License (QPL)` | classifier | `Q Public License` | `QPL-1.0`, `QPL-1.0-INRIA-2004` | the List names each member `Q Public License 1.0` | — |
+| `License :: OSI Approved :: Sun Public License` | classifier | `Sun Public License` | `SPL-1.0` | the List names each member `Sun Public License v1.0` | — |
+| `License :: OSI Approved :: W3C License` | classifier | `W3C` | `W3C`, `W3C-19980720`, `W3C-20150513` | the List names each member `W3C Software Notice and ...` | 1 |
+| `License :: OSI Approved :: zlib/libpng License` | classifier | `zlib` | `Zlib`, `zlib-acknowledgement` | `Zlib` is OSI's `The zlib/libpng License`; the List names `zlib-acknowledgement` `zlib/libpng License with Acknowledgement` | 1 |
+| `License :: OSI Approved :: Zope Public License` | classifier | `Zope Public License` | `ZPL-1.1`, `ZPL-2.0`, `ZPL-2.1` | the List names each member `Zope Public License N` | — |
 
 ## Licence URLs
 

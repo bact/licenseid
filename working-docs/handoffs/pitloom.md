@@ -28,11 +28,42 @@ This file is the one place for what licenseid tells Pitloom back.
 | C5, D4: exception texts (numpy, GCC exception) | 70 | PRs #325 to #327, merged, unreleased; note of 2026-12-08 |
 | C6, D3: certifi's MPL-2.0 notice | 69 | PR #320, merged, unreleased; certifi not answered; note of 2026-12-07 |
 | D1, D2: the first whole text of a file | 82 | closed, 0.10.1; note of 2026-12-06 |
-| Licence families (2026-11-28) | 79 | PR #323, merged, unreleased; note of 2026-12-08; members change by item 87 before the release; `relation()` open |
+| Licence families (2026-11-28) | 79, 87 | PRs #323 and #334, unreleased; notes of 2026-12-08; `relation()` open |
 | Findings 2 to 10 on the contract | 80 | resolved; `tech-debt-resolved-0-10.md` |
 | A file of one `SPDX-License-Identifier` line | 81 | resolved; `tech-debt-resolved-0-10.md` |
 
 ## Notes
+
+### 2026-12-08: licence families by name and steward (PR #334)
+
+```text
+licenseid, replacing the last paragraph of our note of 2026-12-08 on
+licence families. Once our PR #334 is merged, in the same unreleased
+release:
+
+A family is a line of licences by name and steward, never by
+obligations. A licence is in a family when its SPDX License List name
+starts with the family's name, or when the family's steward publishes
+it. So these join: 0BSD, BSD-Protection, BSD-Source-alt-GPL (BSD
+License); QPL-1.0, QPL-1.0-INRIA-2004 (Qt Public License (QPL));
+CNRI-Python (Python License (CNRI Python License)); Python-2.0,
+Python-2.0.1 (Python Software Foundation License). ClArtistic and
+Libpng stay out: their names are another licence's.
+
+New family "Creative Commons", named by the List prefix: no classifier
+names it. 56 IDs; CC0-1.0 is in it and in its own classifier.
+
+  family_of("0BSD")      -> ("BSD License", "Zero-Clause BSD (0BSD)")
+  family_of("GPL-2.0-only WITH Classpath-exception-2.0")
+      -> ("GNU General Public License (GPL)",
+          "GNU General Public License v2 (GPLv2)")
+  in_family("CC-BY-4.0", "Creative Commons")  -> True
+
+A licence WITH an exception is read as its licence (it was None). The
+generic family comes first: a name with no version, then a line of
+versions, then the classifier of one licence (it was sorted by name).
+Rules: docs/python-api.md, section "Licence families".
+```
 
 ### 2026-12-08: exception texts (PRs #325 to #327)
 

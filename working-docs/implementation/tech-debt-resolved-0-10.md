@@ -221,6 +221,19 @@ no one licence; an `-only` licence is in no "or later" classifier and
 [`licence-families.md`](licence-families.md). `relation()` stays as item 79
 in the roadmap; membership by name and steward is item 87.
 
+## Item 87: licence families by name and steward (2026-12-08)
+
+The maintainer's rule for a family, which PR #323 had not seen: a family
+holds the licences whose List name starts with one of its stems and those
+its steward publishes, typed by hand and checked against the List names; a
+package count is evidence only (PR #334). Built: the rows moved to
+`familyrows` with stems, source and steward; `0BSD`, `BSD-Protection`,
+`BSD-Source-alt-GPL`, `QPL-1.0`, `QPL-1.0-INRIA-2004` and `CNRI-Python`
+joined by name, `Python-2.0` and `Python-2.0.1` by steward; a `Creative
+Commons` family of 56 IDs named by the List prefix; a licence `WITH` an
+exception read as its licence; the generic family first. Record:
+[`licence-families.md`](licence-families.md).
+
 ## Item 70: exception texts in a file (2026-12-08)
 
 Pitloom (C5 of 2026-11-26, D4 of 2026-11-28): numpy's `LICENSE.txt` holds

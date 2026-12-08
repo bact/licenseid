@@ -16,6 +16,7 @@ from db_asserts import safe_home  # noqa: F401  # pylint: disable=unused-import
 from resolver_corpus import sample_rows
 
 from licenseid import LicenseDatabase
+from licenseid.familyrows import FAMILIES
 from licenseid.listlookup import fold_case
 from licenseid.resolvealias import ALIASES
 from licenseid.resolveslash import REFUSED_PAIRS
@@ -26,7 +27,6 @@ from licenseid.resolveurl import (
     URL_ALIASES,
     UrlAlias,
 )
-from licenseid.trovefamilies import FAMILY_MEMBERS
 from licenseid.trovenames import TROVE_NAMES
 from tools.lists_page import __main__ as generator
 from tools.lists_page import evidence
@@ -89,7 +89,7 @@ def test_the_evidence_covers_each_row_and_nothing_else() -> None:
     assert set(evidence.TROVE_REFUSALS) == unread
     assert not set(evidence.TROVE_NOTES) & unread
     assert set(evidence.TROVE_NOTES) <= set(TROVE_NAMES)
-    assert set(evidence.FAMILY_SOURCES) == set(FAMILY_MEMBERS)
+    assert set(evidence.FAMILY_SOURCES) == set(FAMILIES)
     assert set(evidence.URL_PACKAGES) | evidence.LIST_PAGES == set(URL_ALIASES)
     assert not set(evidence.URL_PACKAGES) & evidence.LIST_PAGES
 

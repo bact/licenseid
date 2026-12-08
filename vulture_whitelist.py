@@ -42,6 +42,10 @@ components  # resolvertypes
 # NamedTuple field compared by sort order, never read by name.
 negative_key  # wholetexts
 
+# NamedTuple fields read by tools.lists_page and tests/test_familyrows.py.
+steward  # familyrows
+by_steward  # familyrows
+
 # Called by Python, click or sqlite3, not by name.
 __getattr__  # __init__: lazy public names
 __dir__  # __init__

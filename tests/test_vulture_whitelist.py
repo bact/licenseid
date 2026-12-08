@@ -75,7 +75,7 @@ def _wrong(listed: dict[str, set[str]], package: Path) -> dict[str, set[str]]:
 
 def test_each_name_is_defined_only_where_its_line_says() -> None:
     listed = entries((ROOT / "vulture_whitelist.py").read_text(encoding="utf-8"))
-    assert len(listed) == 38
+    assert len(listed) == 40
     assert _wrong(listed, ROOT / "src" / "licenseid") == {}
 
 

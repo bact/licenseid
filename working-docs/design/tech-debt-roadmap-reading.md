@@ -473,8 +473,8 @@ Impact 2, Risk 2, Effort 3.
 
 From Pitloom (2026-11-28; its brief is
 `working-docs/implementation/licenseid/licence-families-handoff.md`).
-`family_of()` and `in_family()` are built (PR #323, resolved, see
-`tech-debt-resolved-0-10.md`); what remains of the brief:
+`family_of()` and `in_family()` are built (PRs #323 and #334, resolved,
+see `tech-debt-resolved-0-10.md`); what remains of the brief:
 
 - `relation(stated, detected)`, giving `same`, `narrowing`, `widening`,
   `disagree` or `unknown` with its basis, and with it the rules for `-only`,
@@ -482,14 +482,13 @@ From Pitloom (2026-11-28; its brief is
   `-only` licence against an "or later" classifier of its line
   (`GPL-2.0-only` and `GPLv2+`): that pair is the first rule to decide.
 
-Which licences a family holds is item 87.
-
-Seen in the top 5,000 PyPI projects: real disagreements, `MIT` beside
-`Apache Software License` (9 projects), `MIT`, `ISC` or `Apache-2.0`
-beside `BSD License` (4), `MIT` beside `Academic Free License (AFL)` (2);
-and an `OR` beside one family, `Apache-2.0 OR MIT` with `Apache Software
-License` (12), which is common. A rule for `relation()` answers these
-first.
+Seen in the top 5,000 PyPI projects
+([`licence-families.md`](../implementation/licence-families.md)): real
+disagreements, `MIT` beside `Apache Software License` (9 projects), `MIT`,
+`ISC` or `Apache-2.0` beside `BSD License` (4), `MIT` beside `Academic Free
+License (AFL)` (2); and an `OR` beside one family, `Apache-2.0 OR MIT` with
+`Apache Software License` (12), which is common. A rule for `relation()`
+answers these first.
 
 Waits for Pitloom to ask, with the packages that need it.
 
@@ -603,15 +602,3 @@ text is `detect()`'s own. Left, each an exception written as data in
 Done when: each cell is equal to `resolve()`'s or decided to stay.
 
 Impact 2, Risk 1, Effort 3.
-
-## 87. Licence families by name and steward — Priority 15
-
-A family holds the licences whose List name starts with one of its stems,
-and those its steward publishes; a package count is evidence only.
-Creative Commons gets a family named by the List prefix. Members it adds
-and work items:
-[`licence-families-plan.md`](licence-families-plan.md). Before the next
-release: `family_of()` and `in_family()` are unreleased, so their answers
-may still change.
-
-Impact 3, Risk 2, Effort 3.
