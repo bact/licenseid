@@ -30,7 +30,7 @@ from licenseid.listlookup import fold_case
 from licenseid.normalize import normalize_text
 from licenseid.shorttext import match_name_tier
 from licenseid.types import Method, RawMatch, Variant
-from licenseid.variants import family_of, reading, settle_text
+from licenseid.variants import reading, settle_text, warned_licence
 from licenseid.warning import LicenseIdWarning
 
 #: The deprecated IDs a text match never answers (``variants._REPLACED_BY``).
@@ -138,7 +138,7 @@ def test_as_written_cuts_the_bare_id_under_the_excluded_twin() -> None:
 
 
 @pytest.mark.parametrize(
-    ("resolved", "written", "family"),
+    ("resolved", "written", "licence"),
     [
         ("GPL-2.0-only", "GPL-2.0-only OR GPL-2.0", "GPL-2.0"),
         ("GPL-2.0-or-later", "GPL-2.0-or-later OR GPL-2.0", "GPL-2.0"),
@@ -148,9 +148,9 @@ def test_as_written_cuts_the_bare_id_under_the_excluded_twin() -> None:
     ],
 )
 def test_every_form_written_still_names_the_licence(
-    resolved: str, written: str, family: str
+    resolved: str, written: str, licence: str
 ) -> None:
-    assert family_of(resolved, written) == family
+    assert warned_licence(resolved, written) == licence
 
 
 @pytest.mark.parametrize("variant", ["only", "or-later"])

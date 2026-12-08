@@ -28,11 +28,11 @@ from licenseid.ranking import only_signal, or_later_signal
 from licenseid.types import Evidence, InternalMatch, Method, RawMatch, Variant
 from licenseid.variants import (
     _states,
-    family_of,
     qualify_trailing_only,
     read_as,
     settle_text,
     warn_guess,
+    warned_licence,
 )
 
 GPL_TEXT = (
@@ -445,7 +445,7 @@ def test_as_written_keeps_the_better_score_and_exactness_of_the_twins(
 
 
 @pytest.mark.parametrize(
-    ("resolved", "written", "family"),
+    ("resolved", "written", "licence"),
     [
         ("GPL-2.0-only", "GPL-2.0", "GPL-2.0"),
         ("GPL-2.0-only OR LGPL-2.1-only", "GPL-2.0-only OR LGPL-2.1", "LGPL-2.1"),
@@ -453,9 +453,9 @@ def test_as_written_keeps_the_better_score_and_exactness_of_the_twins(
     ],
 )
 def test_the_warning_names_the_licence_that_was_decided(
-    resolved: str, written: str, family: str
+    resolved: str, written: str, licence: str
 ) -> None:
-    assert family_of(resolved, written) == family
+    assert warned_licence(resolved, written) == licence
 
 
 @pytest.mark.parametrize(
