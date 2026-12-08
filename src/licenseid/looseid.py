@@ -42,7 +42,7 @@ from licenseid.listlookup import ListedName, ListLookup, fold_case
 from licenseid.normalize import DASHES
 from licenseid.plusoperator import PLUS_OPERATOR
 from licenseid.types import CandidateMatch, Evidence, RawMatch
-from licenseid.variants import ONLY_WORD, decided, family_of, warn_guess
+from licenseid.variants import ONLY_WORD, decided, warn_guess, warned_licence
 from licenseid.versionkey import (
     MAX_KEY_INPUT,
     ambiguous_ids,
@@ -486,7 +486,7 @@ def mark_guessed(match: CandidateMatch | RawMatch, written: str) -> None:
     if "decided" not in evidence:
         evidence["decided"] = variant_forms(match["license_id"])
     resolved = match["license_id"]
-    warn_guess(family_of(resolved, written), resolved)
+    warn_guess(warned_licence(resolved, written), resolved)
 
 
 def loose_with(db: ListLookup, text: str) -> tuple[str, str | None] | None:

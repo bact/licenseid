@@ -217,7 +217,7 @@ def only_by_name(row: LicenseDetails, normalized: str) -> tuple[str, bool]:
     return (decided_id, True) if decided_id else (normalized, False)
 
 
-def family_of(resolved: str, written: str = "") -> str:
+def warned_licence(resolved: str, written: str = "") -> str:
     """The licence of the first ``-only`` or ``-or-later`` ID of *resolved*
     that *written*, the value as it was, does not state (``LGPL-2.1`` of
     ``GPL-2.0-only OR LGPL-2.1-only`` read from ``GPL-2.0-only OR LGPL-2.1``),

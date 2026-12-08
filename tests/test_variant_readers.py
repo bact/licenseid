@@ -20,11 +20,11 @@ from licenseid.variants import (
     _chosen_by,
     _is_only,
     _prefer_or_later,
-    family_of,
     settle_free_text,
     settle_text,
     stated_of,
     warn_overridden,
+    warned_licence,
 )
 
 
@@ -276,7 +276,7 @@ def test_an_operand_the_option_decided_is_not_stated_by_another(
 
 
 @pytest.mark.parametrize(
-    ("resolved", "written", "family"),
+    ("resolved", "written", "licence"),
     [
         ("GPL-2.0-or-later OR LGPL-2.1-or-later", "GPL-2.0+ OR LGPL-2.1", "LGPL-2.1"),
         ("LGPL-2.1-or-later OR GPL-2.0-only", "LGPL-2.1+ OR GPL-2.0", "GPL-2.0"),
@@ -284,10 +284,10 @@ def test_an_operand_the_option_decided_is_not_stated_by_another(
     ],
 )
 def test_the_warning_names_the_licence_the_option_decided(
-    resolved: str, written: str, family: str
+    resolved: str, written: str, licence: str
 ) -> None:
     """A "+" states its licence: the warning names the other one."""
-    assert family_of(resolved, written) == family
+    assert warned_licence(resolved, written) == licence
 
 
 @pytest.mark.parametrize(
