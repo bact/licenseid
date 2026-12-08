@@ -58,42 +58,11 @@ in `docs/lists.md`.
 6. **Free-text short names.** Not read: classifiers only (maintainer).
 7. **How a narrowing is reported.** Not yet: `relation()` waits.
 
-## Left out, decided
+## Not members yet
 
-Each needed a count of packages that pair the classifier with the licence
-before it joins a family. The PyPI sample of October 2026 holds one value
-for each project, so it cannot show a pairing. Counted on 2026-12-08 on the
-15,000 most downloaded PyPI projects (Hugo van Kemenade's list of
-2026-12-01; the latest release's `license_expression`, short `license`
-field and `License ::` classifiers; 14,996 read, 8,212 with a licence
-classifier): no project pairs any row below. The maintainer decided
-(2026-12-08) that all stay out; a row is reopened when a package pairs it.
-
-| Row | Projects with the classifier | Projects declaring the ID | Both |
-| --- | ---: | ---: | ---: |
-| `0BSD` under `BSD License` | 1,160 | 8 | 0 |
-| `Python-2.0`, `CNRI-Python` under `Python License (CNRI Python License)` | 1 | 2, 1 | 0 |
-| `Python-2.0` under `Python Software Foundation License` | 58 | 2 | 0 |
-| `QPL-1.0` under `Qt Public License (QPL)` | 0 | 0 | 0 |
-| `ClArtistic` under `Artistic License` | 4 | 0 | 0 |
-| `BSD-Source-alt-GPL` under `BSD License` | 1,160 | 0 | 0 |
-| `BSD-Protection` under `BSD License` | 1,160 | 0 | 0 |
-| `Libpng`, `libpng-2.0` under `zlib/libpng License` | 7 | 0, 1 | 0 |
-
-Of the eight projects declaring `0BSD`, the one with a licence classifier
-uses `Zero-Clause BSD (0BSD)`, its own. Why each was out to begin with:
-
-| Row | Why it waits |
-| --- | --- |
-| `0BSD` under `BSD License` | it has its own classifier; no BSD clauses |
-| `Python-2.0`, `CNRI-Python` | `Python License (CNRI Python License)` names two licences |
-| `Python-2.0` under `Python Software Foundation License` | its text holds the PSF agreement among others; 1 project in the sample declares `Python-2.0` |
-| `QPL-1.0` under `Qt Public License (QPL)` | the List calls it "Q Public License" |
-| `ClArtistic` under `Artistic License` | another licence, "Clarified" |
-| `BSD-Source-alt-GPL` under `BSD License` | an alternative to the GPL |
-| `BSD-Protection` under `BSD License` | a licence of its own, no BSD clauses |
-| `Libpng`, `libpng-2.0` under `zlib/libpng License` | the libpng licences, not the zlib licence the classifier names |
-
-The deprecated `GPL-2.0-with-GCC-exception` IDs and `LGPLLR` are no
-members: the first are a licence `WITH` an exception, the second another
-licence.
+Membership is by List name and steward, built by roadmap item 87
+([`licence-families-plan.md`](../design/licence-families-plan.md)). Until
+then these are out of the rows: `0BSD`, `BSD-Protection`,
+`BSD-Source-alt-GPL`, `QPL-1.0`, `QPL-1.0-INRIA-2004`, `CNRI-Python`,
+`Python-2.0` and `Python-2.0.1`; and a licence `WITH` an exception, which
+item 87 reads as its licence part (`family_of()` gives `None` today).

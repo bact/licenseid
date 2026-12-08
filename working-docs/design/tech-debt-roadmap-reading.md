@@ -482,11 +482,14 @@ From Pitloom (2026-11-28; its brief is
   `-only` licence against an "or later" classifier of its line
   (`GPL-2.0-only` and `GPLv2+`): that pair is the first rule to decide.
 
-The rows left open (`0BSD`, `Python-2.0` and `CNRI-Python`, `QPL-1.0`,
-`ClArtistic`, `BSD-Source-alt-GPL`, `BSD-Protection`, `Libpng`) are
-decided: none is paired by any of the 15,000 most downloaded PyPI
-projects, and all stay out (maintainer, 2026-12-08;
-`working-docs/implementation/licence-families.md`, "Left out, decided").
+Which licences a family holds is item 87.
+
+Seen in the top 5,000 PyPI projects: real disagreements, `MIT` beside
+`Apache Software License` (9 projects), `MIT`, `ISC` or `Apache-2.0`
+beside `BSD License` (4), `MIT` beside `Academic Free License (AFL)` (2);
+and an `OR` beside one family, `Apache-2.0 OR MIT` with `Apache Software
+License` (12), which is common. A rule for `relation()` answers these
+first.
 
 Waits for Pitloom to ask, with the packages that need it.
 
@@ -600,3 +603,15 @@ text is `detect()`'s own. Left, each an exception written as data in
 Done when: each cell is equal to `resolve()`'s or decided to stay.
 
 Impact 2, Risk 1, Effort 3.
+
+## 87. Licence families by name and steward — Priority 15
+
+A family holds the licences whose List name starts with one of its stems,
+and those its steward publishes; a package count is evidence only.
+Creative Commons gets a family named by the List prefix. Members it adds
+and work items:
+[`licence-families-plan.md`](licence-families-plan.md). Before the next
+release: `family_of()` and `in_family()` are unreleased, so their answers
+may still change.
+
+Impact 3, Risk 2, Effort 3.
