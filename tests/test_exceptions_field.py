@@ -9,6 +9,7 @@ answer. The texts are made up; the database is a real build of them
 (``exception_texts``)."""
 # pylint: disable=missing-function-docstring,redefined-outer-name
 
+import contextlib
 import json
 import sqlite3
 from pathlib import Path
@@ -194,6 +195,26 @@ def test_the_corpus_is_built_once_per_database(
     for _ in range(3):
         detector.detect(text=f"{A} {LONG}")
     assert len(builds) == 1
+
+
+def test_a_rebuild_drops_the_corpus(db_path: str) -> None:
+    """A new stamp, from another process's update, drops the corpus that
+    one detector kept."""
+    detector = LicenseDetector(db_path)
+    text = f"{FILLER} {OTHER}"
+    assert read_exceptions(detector.db, text) == ["Other-exception"]
+    with contextlib.closing(sqlite3.connect(db_path)) as conn:
+        with conn:
+            conn.execute(
+                "UPDATE exception_texts SET search_text = ?"
+                " WHERE exception_id = 'Other-exception'",
+                (normalize_text(f"{LONG} and more"),),
+            )
+            conn.execute(
+                "UPDATE db_metadata SET value = '2030-01-01T00:00:00Z'"
+                " WHERE key = 'last_update_datetime'"
+            )
+    assert read_exceptions(detector.db, text) is None
 
 
 # --- the CLI ---

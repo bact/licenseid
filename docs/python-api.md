@@ -351,7 +351,8 @@ exact answer, or is too large to search; `is_*()` does not search).
 `exceptions` is a list of the licence exceptions whose whole text the input
 holds, in the order it gives them, the same whatever the answer (`None` when
 none was found, for a `license_id`, an input under 40 words, or one too large
-to search); no answer joins one with `WITH`. See
+to search; an exception text under 40 words is never listed); no answer joins
+one with `WITH`. See
 [output.md](output.md#default-and-verbose-text). `lists` names the list the
 answer rests on, in the shape of `resolve()`'s `lists` (a `licenseid.ListInfo`):
 the database's SPDX License List, its `version`, `source` `"database"`. For

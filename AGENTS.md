@@ -107,7 +107,8 @@ and `--json`) against these rules and checks the default output against the
   `--version`. `--id-only` is gone.
 - The record: one record per line. The first key names its kind (`EXPRESSION`
   the answer, first; `STEP`, `REASON`, `OPERAND`, `LIST`, `STATUS`). No answer
-  still prints the record, every field empty but `REASON` and `TEXTS`.
+  still prints the record, every field empty but `REASON`, `EXCEPTIONS` and
+  `TEXTS`.
   `detect`'s last fields: `SAME_TEXT` (after `VARIANT_STATED`; the other List
   IDs of a text answer's normalised text), `REASON` (CLI only: empty on an
   answer, else `below threshold`, `not exact`, `several texts` or `no

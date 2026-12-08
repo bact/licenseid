@@ -18,7 +18,10 @@ coded as a corpus of their own (``TextCorpus.of_texts``) and searched as
 - the IDs of one text are all named, sorted, as ``SAME_TEXT`` names the
   licences of one text;
 - None when the input is under 40 tokens, holds no exception text, or is
-  too long to search (never a partial list).
+  too long to search (never a partial list);
+- an exception text under 40 tokens is never named, even as the whole input
+  (``wholetexts.MIN_WORDS``), unlike a List text under 40 words;
+- each ID as the List gives it, a deprecated one too: no variant rule.
 
 ``EXCEPTIONS`` is a fact about the input, beside the answer: nothing joins
 an exception to a licence, and no answer changes (the plan:

@@ -169,8 +169,11 @@ EXPRESSION=Apache-2.0	METHOD=text	EXACT=true	SCORE=1.0000	SIMILARITY=1.0000	COVE
   listed. The same list is on every `--top` line and on the record of no
   answer. It is empty (JSON `null`) when no exception text is found, for a
   declared `--id`, when the input has under 40 words, and when the input is
-  too large to search (no partial list). The IDs are printed by `-v`,
-  `--json` and the API, as `TEXTS` is.
+  too large to search (no partial list). An exception text under 40 words is
+  never listed, even as the whole input (`GNOME-examples-exception`,
+  `GStreamer-exception-2005`). Each ID is the List's, a deprecated one too
+  (`Nokia-Qt-exception-1.1`). The IDs are printed by `-v`, `--json` and the
+  API, as `TEXTS` is.
 - `TEXTS` (JSON `texts`, a list of strings; the last field) lists the List IDs
   whose whole licence text, or its core (the text without its optional parts),
   the input holds, one per text, in the order the input first gives each,
