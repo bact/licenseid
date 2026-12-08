@@ -24,7 +24,10 @@ docs of both functions say so.
 - **Name.** A licence is a member when its List name, with white space
   folded, starts with one of the family's stems. A stem is a prefix of List
   names, written in the row (`Apache License` for the classifier `Apache
-  Software License`).
+  Software License`). The BSD row also takes the form "`<steward>` BSD
+  variant", which the List uses for four IDs whose names put the steward
+  first (`BSD-3-Clause-HP`, "Hewlett-Packard BSD variant license";
+  `BSD-3-Clause-LBNL`; `BSD-Systemics`; `BSD-Systemics-W3Works`).
 - **Steward.** A row with one steward may add a licence that this steward
   publishes, if the licence's List name carries no stem of another family.
   The row cites where the steward is read (the licence text or the
@@ -89,14 +92,9 @@ Out by the name test: `AMPAS`, `FreeBSD-DOC`, `ClArtistic`, the AGPL,
 
 ## Open questions for the maintainer
 
-1. **Four `BSD-` IDs whose List names put the steward first**
-   (`BSD-3-Clause-HP`, "Hewlett-Packard BSD variant license";
-   `BSD-3-Clause-LBNL`; `BSD-Systemics`; `BSD-Systemics-W3Works`). The
-   build holds them; the name test misses them. Proposed: a second stem
-   form, "`<steward>` BSD variant".
-2. **Order.** Generic family first (`GNU General Public License (GPL)`
+1. **Order.** Generic family first (`GNU General Public License (GPL)`
    before `... v3 (GPLv3)`), or sorted as built? Proposed: generic first.
-3. **Typed or generated members.** Proposed: stems and stewards in the
+2. **Typed or generated members.** Proposed: stems and stewards in the
    rows; a tool generates the member tuples from the pinned List, as
    `tools.lists_page` writes `docs/lists.md`, and a test fails when they
    differ. `trovefamilies` stays pure.
