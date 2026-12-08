@@ -339,9 +339,10 @@ table yet.
   of the bundle has a `text` key, a string or null. The format stays 1;
   licenseid 0.10.1 drops the key, as it drops a licence's `text` from the
   entry it keeps (checked: it reads the bundle with exception texts as the
-  same `SpdxData` as the published one). `SpdxData.exception_texts` maps exception ID to text; the
-  tarball gives them from `text/<ID>.txt`, the folder of the licence texts
-  (`_of_ids` keeps each file under the list it belongs to).
+  same `SpdxData` as the published one). `SpdxData.exception_texts` maps
+  exception ID to text; the tarball gives them from `text/<ID>.txt`, the
+  folder of the licence texts (`_of_ids` keeps each file under the list it
+  belongs to).
 - **Fail closed, by key presence**: `SpdxData.from_bundle` refuses a bundle
   with exceptions where no exception entry has a `text` key (`BundleError:
   no exception texts`), with the same diagnostics, fallbacks and cache
