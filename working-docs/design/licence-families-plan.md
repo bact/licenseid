@@ -103,9 +103,9 @@ before `... v3 (GPLv3)`), or sorted as built? Proposed: generic first.
    it is not mixed with the public `licenseid.family_of`.
 2. Rows by stem, steward and source; the members of the table above,
    typed; the `Creative Commons` row; the answer to the open question.
-   Tests: Pitloom's 15 packages, one made-up row per kind (name, second stem form, steward,
-   list prefix, false friend), each row of the table above, and `WITH`
-   with an exception on and off the List.
+   Tests: Pitloom's 15 packages, one made-up row per kind (name, second
+   stem form, steward, list prefix, false friend), each row of the table
+   above, and `WITH` with an exception on and off the List.
 3. Lists page: source, stems, steward with its citation; PyPI counts as
    evidence (`tools/lists_page/evidence.py`).
 4. `docs/python-api.md`, "Licence families": obligations, `Creative
