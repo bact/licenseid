@@ -62,9 +62,16 @@ docs of both functions say so.
    read as that licence's family. A licence `WITH` an exception is read as
    the licence part: `GPL-2.0-only WITH Classpath-exception-2.0` is in the
    GPL families, whatever the exception (on the List or an
-   `AdditionRef-`). So are the deprecated IDs with an
-   exception (`GPL-2.0-with-classpath-exception`). An `AND` or `OR`
-   expression gives `None`.
+   `AdditionRef-`). So are the deprecated IDs with an exception
+   (`GPL-2.0-with-classpath-exception`). An `AND` or `OR` expression gives
+   `None`.
+10. **Order.** `family_of()` lists the generic family first: a family
+    whose name holds no version (`GNU General Public License (GPL)`,
+    `BSD License`, `Creative Commons`), then a line of versions (`GNU
+    General Public License v2 or later (GPLv2+)`), then the classifier of
+    one licence (`... v3 (GPLv3)`, `Zero-Clause BSD (0BSD)`); by name
+    within each. `LGPL-2.1-or-later` then starts with `GNU Library or
+    Lesser General Public License (LGPL)`, which sorts last today.
 
 ## Changes to the build
 
@@ -76,6 +83,7 @@ classifier. To change:
 - `WITH` read as its licence part (decision 9); the build gives `None`.
 - A `Creative Commons` row with source `list-prefix`; `in_family()` takes
   it as a family name.
+- The order (decision 10); the build sorts by name.
 - The obligations sentence in the docs.
 
 Members added on List 3.29.0 (`tests/fixtures/license-list/`); every
@@ -92,17 +100,12 @@ member of today's rows stays.
 Out by the name test: `AMPAS`, `FreeBSD-DOC`, `ClArtistic`, the AGPL,
 `LGPLLR`, `Libpng` and `libpng-2.0` (no `zlib` stem).
 
-## Open question for the maintainer
-
-**Order.** Generic family first (`GNU General Public License (GPL)`
-before `... v3 (GPLv3)`), or sorted as built? Proposed: generic first.
-
 ## Work items
 
 1. Rename `variants.family_of` (the licence a variant warning names), so
    it is not mixed with the public `licenseid.family_of`.
 2. Rows by stem, steward and source; the members of the table above,
-   typed; the `Creative Commons` row; the answer to the open question.
+   typed; the `Creative Commons` row; `WITH`; the order.
    Tests: Pitloom's 15 packages, one made-up row per kind (name, second
    stem form, steward, list prefix, false friend), each row of the table
    above, and `WITH` with an exception on and off the List.
