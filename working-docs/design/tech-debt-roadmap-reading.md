@@ -17,9 +17,10 @@ the size limit; that file explains the priority score and the item numbers
 
 Items 79 to 81 are what Pitloom, which reads licences through licenseid,
 reported on 2026-11-28 (its notes are in the repository `bact/pitloom`,
-under `working-docs/`). They run beside items 82, 69 and 70 of that file;
-Pitloom's own order was 79, item 13 there (resolved, PR #256), 80, 81; items
-80 and 81 are resolved, and item 79's `family_of()` and `in_family()` (see
+under `working-docs/`). Items 82, 69 and 70 of that file, from the same
+handoffs, are resolved. Pitloom's own order was 79, item 13 there
+(resolved, PR #256), 80, 81; items 80 and 81 are resolved, and item 79's
+`family_of()` and `in_family()` are built (see
 [`tech-debt-resolved-0-10.md`](../implementation/tech-debt-resolved-0-10.md)).
 Rules for all of them: run each reproducer again on the current release first
 and drop what no longer shows, saying which release Pitloom last checked; ask

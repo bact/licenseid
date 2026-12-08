@@ -30,8 +30,8 @@ is the new detection engine (PR #249). Items 13 and 68 are resolved for 0.10.1
 (PR #256, 2026-11-28: no look-alike that nothing names beside a text found
 whole). Item 82 is resolved (PRs #282, #290, #298). Items 80 and 81 are
 resolved (PRs #257, #284, #286, #287; they left items 83 to 85). Item 69 is
-resolved (PR #320). Next: item 70 (Pitloom's order, from its second handoff of
-2026-11-28, on 0.10.0), beside it 79 and 83 to 85. Items 71 to 75 were found
+resolved (PR #320). Item 70 is resolved (PRs #325 to #327, 2026-12-08). Next:
+items 79 and 83 to 85. Items 71 to 75 were found
 while that engine was built; 72 waits on 71. Items 76 to 78 (2026-11-28) are
 for after
 0.10.0. The open items that need a rule or a decision before a fix are grouped
@@ -212,24 +212,6 @@ gone: the nine inputs of `roadmap:61` take 3.76 s to 0.11 s
 0BSD, HPND, RHeCos-1.1 and others under copyright lines) it is the same on
 both sides. Open: cores alike (OLDAP) is untouched; the recall cases are not
 read apart from this run.
-
-## 70. Exception texts in a file — Priority 12
-
-Next: the maintainer's decisions D1 to D4 in
-[`exception-texts.md`](exception-texts.md) (design of 2026-12-08).
-
-Pitloom (handoff of 2026-11-26, item C5): numpy's `LICENSE.txt` holds the
-whole GCC Runtime Library Exception 3.1 after the GPL-3.0 text; `TEXTS` names
-`GPL-3.0-only` and no exception (documented in `docs/output.md`). Pitloom asks
-whether exception texts can be found and named, or at least flagged. Design
-first: `TEXTS` holds licences only, and a `WITH` expression would be a
-conclusion, not a finding.
-
-No change on 0.10.0 (Pitloom's second handoff of 2026-11-28, item D4;
-numpy 2.2.6 run here: `TEXTS` ends in `GPL-3.0-only` and names no
-exception). Pitloom asks only to be told when the design is written.
-
-Impact 2, Risk 2, Effort 3.
 
 ## 71. Store the List's standard licence headers — Priority 14
 
