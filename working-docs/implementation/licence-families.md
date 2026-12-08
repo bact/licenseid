@@ -64,5 +64,5 @@ Membership is by List name and steward, built by roadmap item 87
 ([`licence-families-plan.md`](../design/licence-families-plan.md)). Until
 then these are out of the rows: `0BSD`, `BSD-Protection`,
 `BSD-Source-alt-GPL`, `QPL-1.0`, `QPL-1.0-INRIA-2004`, `CNRI-Python`,
-`Python-2.0` and `Python-2.0.1`. The deprecated GPL IDs with an exception
-wait on the `WITH` question there.
+`Python-2.0` and `Python-2.0.1`; and a licence `WITH` an exception, which
+item 87 reads as its licence part (`family_of()` gives `None` today).

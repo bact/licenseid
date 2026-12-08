@@ -54,14 +54,21 @@ docs of both functions say so.
 8. **Short names.** Free-text names (`BSD`, `Expat license`, `PSFL`) are
    not read: classifiers only.
 9. **Input.** One licence: an ID, or its `-only`, `-or-later` or `+` form,
-   read as that licence's family. An expression gives `None`.
+   read as that licence's family. A licence `WITH` an exception is read as
+   the licence part: `GPL-2.0-only WITH Classpath-exception-2.0` is in the
+   GPL families, whatever the exception (on the List or an
+   `AdditionRef-`). So are the deprecated IDs with an
+   exception (`GPL-2.0-with-classpath-exception`). An `AND` or `OR`
+   expression gives `None`.
 
 ## Changes to the build
 
 `family_of()` and `in_family()` (PR #323, unreleased) already follow
-decisions 4, 7, 8 and 9 and name families by classifier. To change:
+decisions 4, 7 and 8, and 9 but for `WITH`, and name families by
+classifier. To change:
 
 - Members come from stems and stewards, not from a typed list.
+- `WITH` read as its licence part (decision 9); the build gives `None`.
 - A `Creative Commons` row with source `list-prefix`; `in_family()` takes
   it as a family name.
 - The obligations sentence in the docs.
@@ -87,12 +94,9 @@ Out by the name test: `AMPAS`, `FreeBSD-DOC`, `ClArtistic`, the AGPL,
    `BSD-3-Clause-LBNL`; `BSD-Systemics`; `BSD-Systemics-W3Works`). The
    build holds them; the name test misses them. Proposed: a second stem
    form, "`<steward>` BSD variant".
-2. **`WITH`.** Is `GPL-2.0-only WITH Classpath-exception-2.0` in the GPL
-   family? Proposed: yes (the exception adds a permission), and the seven
-   deprecated GPL IDs with an exception follow. The build gives `None`.
-3. **Order.** Generic family first (`GNU General Public License (GPL)`
+2. **Order.** Generic family first (`GNU General Public License (GPL)`
    before `... v3 (GPLv3)`), or sorted as built? Proposed: generic first.
-4. **Typed or generated members.** Proposed: stems and stewards in the
+3. **Typed or generated members.** Proposed: stems and stewards in the
    rows; a tool generates the member tuples from the pinned List, as
    `tools.lists_page` writes `docs/lists.md`, and a test fails when they
    differ. `trovefamilies` stays pure.
@@ -104,7 +108,8 @@ Out by the name test: `AMPAS`, `FreeBSD-DOC`, `ClArtistic`, the AGPL,
 2. Rows by stem, steward and source; generated members; the `Creative
    Commons` row; the answers to the open questions. Tests: Pitloom's 15
    packages, one made-up row per kind (name, second stem form, steward,
-   list prefix, false friend), each row of the table above.
+   list prefix, false friend), each row of the table above, and `WITH`
+   with an exception on and off the List.
 3. Lists page: source, stems, steward with its citation; PyPI counts as
    evidence (`tools/lists_page/evidence.py`).
 4. `docs/python-api.md`, "Licence families": obligations, `Creative
