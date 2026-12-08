@@ -44,7 +44,9 @@ docs of both functions say so.
 3. **Data.** The table is ours, beside `TROVE_NAMES` and on the generated
    lists page, pinned to `TROVE_CLASSIFIERS_VERSION` and the List release.
    Each row holds its stems and a measured count of real packages. The
-   name decides membership; the count is evidence only.
+   name decides membership; the count is evidence only. Members are typed
+   by hand, each checked against its List name: a stem test run by a tool
+   is not accurate enough to write them.
 4. **Many or none.** `family_of()` gives a tuple, empty for none. A GPL or
    LGPL version sits under the generic classifier and the versioned one.
 5. **No classifier.** Creative Commons gets a row of ours. Other families
@@ -70,7 +72,7 @@ docs of both functions say so.
 decisions 4, 7 and 8, and 9 but for `WITH`, and name families by
 classifier. To change:
 
-- Members come from stems and stewards, not from a typed list.
+- Rows add their stems, steward and source; members stay typed.
 - `WITH` read as its licence part (decision 9); the build gives `None`.
 - A `Creative Commons` row with source `list-prefix`; `in_family()` takes
   it as a family name.
@@ -90,22 +92,18 @@ member of today's rows stays.
 Out by the name test: `AMPAS`, `FreeBSD-DOC`, `ClArtistic`, the AGPL,
 `LGPLLR`, `Libpng` and `libpng-2.0` (no `zlib` stem).
 
-## Open questions for the maintainer
+## Open question for the maintainer
 
-1. **Order.** Generic family first (`GNU General Public License (GPL)`
-   before `... v3 (GPLv3)`), or sorted as built? Proposed: generic first.
-2. **Typed or generated members.** Proposed: stems and stewards in the
-   rows; a tool generates the member tuples from the pinned List, as
-   `tools.lists_page` writes `docs/lists.md`, and a test fails when they
-   differ. `trovefamilies` stays pure.
+**Order.** Generic family first (`GNU General Public License (GPL)`
+before `... v3 (GPLv3)`), or sorted as built? Proposed: generic first.
 
 ## Work items
 
 1. Rename `variants.family_of` (the licence a variant warning names), so
    it is not mixed with the public `licenseid.family_of`.
-2. Rows by stem, steward and source; generated members; the `Creative
-   Commons` row; the answers to the open questions. Tests: Pitloom's 15
-   packages, one made-up row per kind (name, second stem form, steward,
+2. Rows by stem, steward and source; the members of the table above,
+   typed; the `Creative Commons` row; the answer to the open question.
+   Tests: Pitloom's 15 packages, one made-up row per kind (name, second stem form, steward,
    list prefix, false friend), each row of the table above, and `WITH`
    with an exception on and off the List.
 3. Lists page: source, stems, steward with its citation; PyPI counts as

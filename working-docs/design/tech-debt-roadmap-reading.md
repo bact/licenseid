@@ -609,7 +609,7 @@ Impact 2, Risk 1, Effort 3.
 A family holds the licences whose List name starts with one of its stems,
 and those its steward publishes; a package count is evidence only.
 Creative Commons gets a family named by the List prefix. Members it adds,
-open questions and work items:
+the open question and work items:
 [`licence-families-plan.md`](licence-families-plan.md). Before the next
 release: `family_of()` and `in_family()` are unreleased, so their answers
 may still change.
