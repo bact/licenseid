@@ -58,12 +58,30 @@ in `docs/lists.md`.
 6. **Free-text short names.** Not read: classifiers only (maintainer).
 7. **How a narrowing is reported.** Not yet: `relation()` waits.
 
-## Left out, open for the maintainer
+## Left out, decided
 
-Each needs a count of packages that pair the classifier with the licence
-before it joins a family. Of these classifiers, the PyPI sample of October
-2026 has only `Python Software Foundation License` (21 projects); it holds
-one value for each project, so it cannot show a pairing:
+Each needed a count of packages that pair the classifier with the licence
+before it joins a family. The PyPI sample of October 2026 holds one value
+for each project, so it cannot show a pairing. Counted on 2026-12-08 on the
+15,000 most downloaded PyPI projects (Hugo van Kemenade's list of
+2026-12-01; the latest release's `license_expression`, short `license`
+field and `License ::` classifiers; 14,996 read, 8,212 with a licence
+classifier): no project pairs any row below. The maintainer decided
+(2026-12-08) that all stay out; a row is reopened when a package pairs it.
+
+| Row | Projects with the classifier | Projects declaring the ID | Both |
+| --- | ---: | ---: | ---: |
+| `0BSD` under `BSD License` | 1,160 | 8 | 0 |
+| `Python-2.0`, `CNRI-Python` under `Python License (CNRI Python License)` | 1 | 2, 1 | 0 |
+| `Python-2.0` under `Python Software Foundation License` | 58 | 2 | 0 |
+| `QPL-1.0` under `Qt Public License (QPL)` | 0 | 0 | 0 |
+| `ClArtistic` under `Artistic License` | 4 | 0 | 0 |
+| `BSD-Source-alt-GPL` under `BSD License` | 1,160 | 0 | 0 |
+| `BSD-Protection` under `BSD License` | 1,160 | 0 | 0 |
+| `Libpng`, `libpng-2.0` under `zlib/libpng License` | 7 | 0, 1 | 0 |
+
+Of the eight projects declaring `0BSD`, the one with a licence classifier
+uses `Zero-Clause BSD (0BSD)`, its own. Why each was out to begin with:
 
 | Row | Why it waits |
 | --- | --- |

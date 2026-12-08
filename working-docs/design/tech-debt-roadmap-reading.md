@@ -469,7 +469,7 @@ stays open as that measurement.
 
 Impact 2, Risk 2, Effort 3.
 
-## 79. The relation of two licences, and the open family rows — Priority 15
+## 79. The relation of two licences — Priority 15
 
 From Pitloom (2026-11-28; its brief is
 `working-docs/implementation/licenseid/licence-families-handoff.md`).
@@ -481,10 +481,12 @@ From Pitloom (2026-11-28; its brief is
   `-or-later`, `AND` and `OR`. Today `in_family()` gives `None` for an
   `-only` licence against an "or later" classifier of its line
   (`GPL-2.0-only` and `GPLv2+`): that pair is the first rule to decide.
-- The rows left open, each to decide by a count of packages that pair the
-  classifier with the licence (`working-docs/implementation/licence-families.md`,
-  "Left out"): `0BSD`, `Python-2.0` and `CNRI-Python`, `QPL-1.0`,
-  `ClArtistic`, `BSD-Source-alt-GPL`, `BSD-Protection`, `Libpng`.
+
+The rows left open (`0BSD`, `Python-2.0` and `CNRI-Python`, `QPL-1.0`,
+`ClArtistic`, `BSD-Source-alt-GPL`, `BSD-Protection`, `Libpng`) are
+decided: none is paired by any of the 15,000 most downloaded PyPI
+projects, and all stay out (maintainer, 2026-12-08;
+`working-docs/implementation/licence-families.md`, "Left out, decided").
 
 Waits for Pitloom to ask, with the packages that need it.
 

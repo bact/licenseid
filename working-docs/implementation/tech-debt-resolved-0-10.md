@@ -218,8 +218,9 @@ and PyPI count on the lists page. Three independent reviews found and fixed:
 `-only` and `-or-later` are read only on GNU stems; a bracket, `:` or `/` is
 no one licence; an `-only` licence is in no "or later" classifier and
 `in_family()` gives `None` for that pair. Record:
-[`licence-families.md`](licence-families.md). `relation()` and the open rows
-stay as item 79 in the roadmap.
+[`licence-families.md`](licence-families.md). `relation()` stays as item 79
+in the roadmap; the open rows were decided on 2026-12-08 (none paired by a
+top PyPI project: all stay out).
 
 ## Item 70: exception texts in a file (2026-12-08)
 
