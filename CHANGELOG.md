@@ -18,10 +18,10 @@ and this project adheres to
   lists page ([#323])
 - The database and the compact bundle keep the text of each licence
   exception; a database of an older build is `build v11 outdated` until
-  `licenseid update`
+  `licenseid update` ([#325])
 - `detect`'s record has `EXCEPTIONS` before `TEXTS` (JSON `exceptions`) and the
   API `exceptions()`: the licence exceptions whose whole text the input holds,
-  never joined into the answer
+  never joined into the answer ([#326])
 
 ### Changed
 
@@ -43,6 +43,8 @@ and this project adheres to
 [#320]: https://github.com/bact/licenseid/pull/320
 [#322]: https://github.com/bact/licenseid/pull/322
 [#323]: https://github.com/bact/licenseid/pull/323
+[#325]: https://github.com/bact/licenseid/pull/325
+[#326]: https://github.com/bact/licenseid/pull/326
 
 ## [0.10.1] - 2026-12-03
 
