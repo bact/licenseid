@@ -187,7 +187,8 @@ def _release(doc: dict[str, Any], expected: str | None) -> tuple[str, str | None
 # each may be null or left out.
 _LICENSE_PARTS: Final = ("text", "template")
 _EXCEPTION_PARTS: Final = ("text",)
-# Never kept in an entry: they are in ``texts`` and ``templates``.
+# Never kept in an entry: they are in ``texts``, ``templates`` and
+# ``exception_texts``.
 _PART_KEYS: Final = frozenset(("text", "template"))
 
 
