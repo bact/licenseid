@@ -69,7 +69,7 @@ TIMEOUT: Final = 30
 # tests, which move with it.
 BUNDLE_VERSION: Final = "3.29.0"
 BUNDLE_SHA256: Final = (
-    "e081c34add9e956357bd71cd2094a4110815a603234ef017775d6307ea271876"
+    "a7b024dcaab3cbd36c749aa24a0c9f56362596ecaada49ca1d9864b96ef1f43f"
 )
 
 

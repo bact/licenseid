@@ -361,7 +361,10 @@ table yet.
   `spdx-bundle.yml` by hand on the branch, with `version` 3.29.0 and
   `rebuild` ticked; then raise `BUNDLE_SHA256` in `hatch_build.py` to the
   `sha256` of the new `latest.json`, in the same pull request. Clients
-  before the change read the new file as before.
+  before the change read the new file as before. Done on 2026-12-08 (run
+  47991963474, from the tarball): 1,350,608 bytes, SHA-256
+  `a7b024dcaab3cbd36c749aa24a0c9f56362596ecaada49ca1d9864b96ef1f43f`, 86 of
+  86 exception texts.
 - **A database built before** has no `exception_texts`: build 12 makes it
   `build v11 outdated`, and `update` rebuilds it.
 
