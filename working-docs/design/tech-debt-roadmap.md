@@ -33,8 +33,9 @@ resolved (PRs #257, #284, #286, #287; they left items 83 to 85). Item 69 is
 resolved (PR #320). Item 70 is resolved (PRs #325 to #327, 2026-12-08). Next:
 item 87 (before the next release), then items 79 and 83 to 85. Items 71 to
 75 were found while that engine was built; 72 waits on 71. Items 76 to 78
-(2026-11-28) are for after 0.10.0. The open items that need a rule or a decision before a fix are grouped
-in [`matching-rules-redesign.md`](matching-rules-redesign.md) (2026-10-02);
+(2026-11-28) are for after 0.10.0. The open items that need a rule or a
+decision before a fix are grouped in
+[`matching-rules-redesign.md`](matching-rules-redesign.md) (2026-10-02);
 item 31 is that revision.
 
 The open items on reading a declared value or a name (`resolve()`, the
