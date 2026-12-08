@@ -53,8 +53,8 @@ _RE_ONE_ID: Final = re.compile(r"[A-Za-z0-9.+-]+")
 # white space is a space; the parts are disjoint from the gap, so the match
 # is linear.
 _RE_WITH: Final = re.compile(
-    r"(\S+) +WITH +(?:(?:DocumentRef-[A-Za-z0-9.-]+:)?AdditionRef-[A-Za-z0-9.-]+"
-    r"|(?!(?:LicenseRef|DocumentRef|AdditionRef)-)[A-Za-z0-9.-]+)",
+    r"(\S+) +WITH +(?:(?i:(?:DocumentRef-[A-Za-z0-9.-]+:)?AdditionRef-)[A-Za-z0-9.-]+"
+    r"|(?!(?i:LicenseRef|DocumentRef|AdditionRef)-)[A-Za-z0-9.-]+)",
     re.ASCII,
 )
 # The licences whose IDs take "-only" and "-or-later" on the List.
