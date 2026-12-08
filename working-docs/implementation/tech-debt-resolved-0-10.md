@@ -221,6 +221,35 @@ no one licence; an `-only` licence is in no "or later" classifier and
 [`licence-families.md`](licence-families.md). `relation()` and the open rows
 stay as item 79 in the roadmap.
 
+## Item 70: exception texts in a file (2026-12-08)
+
+Pitloom (C5 of 2026-11-26, D4 of 2026-11-28): numpy's `LICENSE.txt` holds
+the whole GCC Runtime Library Exception 3.1 beside the GPL-3.0 text, and
+`TEXTS` named no exception. Built on the maintainer's decisions D1 to D4 of
+[`../design/exception-texts.md`](../design/exception-texts.md):
+
+- D1 (PR #325): the database (build 12) and the compact bundle keep the text
+  of each exception, `exception_texts`; the 3.29.0 bundle was rebuilt and
+  published with all 86.
+- D2 (PR #326): `EXCEPTIONS` (JSON `exceptions`, API `exceptions()`), the
+  exceptions whose whole text the input holds, in file order, the field
+  before `TEXTS` (`exceptiontexts`). Never joined to a licence by `WITH`.
+- D3 (PR #327): a text answer with an exception text at most 10 words from
+  the first licence text found gives no answer, `REASON=exception text`.
+  Counted first on 4,539 licence files (a private benchmark's packages and
+  the 1,000 most downloaded PyPI projects): 12 answers move, all
+  `Apache-2.0` beside `LLVM-exception`, none of them right
+  ([`../design/exception-texts-evidence.md`](../design/exception-texts-evidence.md)).
+  Two independent reviews; the second found no correctness bug.
+- D4: a declared value keeps its answer and its own `WITH`.
+
+Pitloom was told on 2026-12-08 (PR #329). Left open, both recorded in the
+evidence note: an edited licence text the search does not find whole keeps
+its answer beside an exception text (25 of 413 in a sweep of edited List
+texts, none in the corpus); and answering `WITH` where the exception text
+follows the licence text with no gap (12 of 12 right in the corpus), which
+stays rejected until a need is measured.
+
 ## Item 46: closed leftovers (2026-12-02)
 
 The two `test_db_ready` failures that depended on the SQLite version

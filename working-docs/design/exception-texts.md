@@ -9,6 +9,10 @@ SPDX-License-Identifier: Apache-2.0
 
 # Exception texts in a file: design for item 70
 
+Built: D1 to D4 are merged (PRs #325 to #327) and item 70 is resolved; the
+record is in
+[`../implementation/tech-debt-resolved-0-10.md`](../implementation/tech-debt-resolved-0-10.md).
+
 Item 70 of [`tech-debt-roadmap.md`](tech-debt-roadmap.md), asked by Pitloom
 (handoffs of 2026-11-26, C5, and 2026-11-28, D4): numpy's `LICENSE.txt`
 holds the whole GCC Runtime Library Exception 3.1 beside the GPL-3.0 text,
