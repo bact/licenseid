@@ -1,6 +1,6 @@
 ---
 Created: 2026-12-07
-Last-Modified: 2026-12-08
+Last-Modified: 2026-12-09
 SPDX-FileContributor: Arthit Suriyawongkul
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
@@ -73,9 +73,12 @@ in `BSD-Protection` and `BSD-Source-alt-GPL`, whatever their terms.
 8. **Input.** One licence, read as its stem (`plusoperator.grant_stem`): the
    `-only`, `-or-later` and `+` forms are the licence. Only GNU licences
    take `-only` and `-or-later` on the List, so `MIT-only` and
-   `GPL-2.0-only+` are in no family. An `-only` form is in no "or later"
-   classifier, and `in_family()` gives `None` for that pair (`GPL-2.0-only`
-   and `v2 or later`): narrowing or conflict is `relation()`'s question. A
+   `GPL-2.0-only+` are in no family. A GNU licence that states no "or
+   later" (its `-only` form, or the bare deprecated ID, which stands for
+   both its twins, as `resolve()` reads it) is in no "or later" classifier,
+   and `in_family()` gives `None` for that pair (`GPL-2.0-only` or
+   `GPL-2.0` and `v2 or later`): narrowing or conflict is `relation()`'s
+   question. A
    licence `WITH` one exception is read as its licence part, whatever the
    exception (an `AdditionRef-` or an ID, not checked against the List;
    `WITH` in upper case; white space read as a space), as are the seven

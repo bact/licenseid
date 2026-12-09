@@ -20,8 +20,10 @@ otherwise a classifier that reads as a licence (``stated`` or ``assumed``) is
 the family of that licence alone, and any other (a category such as ``OSI
 Approved``, a licence with no SPDX ID) has no members. A licence is read as
 its stem (:func:`licenseid.plusoperator.grant_stem`): ``GPL-2.0-only``,
-``GPL-2.0-or-later`` and ``GPL-2.0+`` are all ``GPL-2.0``, but an ``-only``
-form is in no classifier that grants "or later". Only a GNU licence has an
+``GPL-2.0-or-later`` and ``GPL-2.0+`` are all ``GPL-2.0``, but a GNU
+licence that states no "or later" (its ``-only`` form, or the bare deprecated
+ID, which stands for both its twins) is in no classifier that grants "or
+later". Only a GNU licence has an
 ``-only`` or ``-or-later`` form on the List, so ``MIT-only`` is in no family;
 ``MIT+`` is ``MIT`` or later, in ``MIT``'s. A licence ``WITH`` an exception is
 read as its licence part. Standard library only, no database: a member is the
@@ -54,7 +56,7 @@ _RE_ONE_ID: Final = re.compile(r"[A-Za-z0-9.+-]+")
 # is linear.
 _RE_WITH: Final = re.compile(
     r"(\S+) +WITH +(?:(?i:(?:DocumentRef-[A-Za-z0-9.-]+:)?AdditionRef-)[A-Za-z0-9.-]+"
-    r"|(?!(?i:LicenseRef|DocumentRef|AdditionRef)-)[A-Za-z0-9.-]+)",
+    r"|(?!(?i:LicenseRef|DocumentRef|AdditionRef)-)[A-Za-z][A-Za-z0-9.-]*)",
     re.ASCII,
 )
 # The licences whose IDs take "-only" and "-or-later" on the List.
@@ -81,8 +83,8 @@ def _or_later(family: str) -> bool:
 
 
 def _rank(name: str) -> tuple[int, str]:
-    """The order of the families of a licence: the generic family first (a
-    row whose name holds no version), then a line of versions, then the
+    """The order of the families of a licence: a row that is no line of
+    versions first (the generic family), then a line of versions, then the
     classifier of one licence; by name within each."""
     row = FAMILIES.get(name)
     if row is None:
@@ -104,7 +106,7 @@ class _Read(NamedTuple):
     """One licence as the families read it."""
 
     stem: str  # folded; empty for a form no List ID takes
-    only: bool  # an "-only" form
+    no_grant: bool  # states no "or later" (only a GNU classifier grants it)
 
 
 def _read(licence: str) -> _Read | None:
@@ -122,8 +124,9 @@ def _read(licence: str) -> _Read | None:
         return _stem_read(value, bare)
     if with_exception:  # a second exception: an expression not read
         return None
-    # Its exception ends it: no "+" after it.
-    return _Read(fold_case(licence_part) if bare == value else "", False)
+    # Its exception ends it: no "+" after it. A bare deprecated ID, it
+    # states no "or later".
+    return _Read(fold_case(licence_part) if bare == value else "", True)
 
 
 def _stem_read(value: str, bare: str) -> _Read:
@@ -136,14 +139,15 @@ def _stem_read(value: str, bare: str) -> _Read:
         return _Read("", False)
     if stem == bare and fold_case(stem) in _NO_BARE:
         return _Read("", False)
-    return _Read(fold_case(stem), fold_case(bare).endswith("-only"))
+    granted = value != bare or fold_case(bare).endswith("-or-later")
+    return _Read(fold_case(stem), not granted)
 
 
 def _holding(read: _Read) -> tuple[str, ...]:
-    """The families that hold *read*: an "-only" form is in no "or later"
-    classifier (whether it narrows one waits for ``relation()``)."""
+    """The families that hold *read*: a GNU licence that states no "or later"
+    is in no "or later" classifier (whether it narrows one waits for ``relation()``)."""
     names = _families().get(read.stem, ())
-    if read.only:
+    if read.no_grant:
         return tuple(name for name in names if not _or_later(name))
     return names
 
@@ -157,9 +161,11 @@ def family_of(licence: str) -> tuple[str, ...] | None:
     v3 (GPLv3)``; ``GPL-3.0-or-later`` also in the ``v2 or later`` and ``v3
     or later`` ones; ``CC0-1.0`` in ``Creative Commons`` and its own
     classifier. Its ``+`` form, and the ``-only`` and ``-or-later`` forms of
-    a GNU licence, are read as the licence, but an ``-only`` form is in no
-    "or later" classifier. A licence ``WITH`` one exception (``GPL-2.0-only
-    WITH Classpath-exception-2.0``), and a deprecated ID with an exception
+    a GNU licence, are read as the licence, but a GNU licence that states no
+    "or later" (``GPL-2.0-only``, or the bare deprecated ``GPL-2.0``, which
+    stands for both its twins) is in no "or later" classifier. A licence
+    ``WITH`` one exception (``GPL-2.0-only WITH Classpath-exception-2.0``),
+    and a deprecated ID with an exception
     (``GPL-2.0-with-classpath-exception``), are read as the licence. White
     space round the value is left off; an ID is matched in ASCII case
     folded, ``WITH`` only in upper case.
@@ -192,8 +198,9 @@ def in_family(licence: str, family: str) -> bool | None:
         Whether it is; ``None`` for a name that is no family (in another
         case, or a path in the wrong form) or one with no members
         (``OSI Approved``, ``Public Domain``), for a licence
-        :func:`family_of` gives ``None`` for, and for an ``-only`` form of a
-        licence of an "or later" classifier's line (``GPL-2.0-only`` and
+        :func:`family_of` gives ``None`` for, and for a GNU licence that
+        states no "or later" against an "or later" classifier of its line
+        (``GPL-2.0-only`` or ``GPL-2.0`` and
         ``GNU General Public License v2 or later (GPLv2+)``): the caller
         judges that pair.
     """
@@ -205,6 +212,6 @@ def in_family(licence: str, family: str) -> bool | None:
         return None
     if name in _holding(read):
         return True
-    if read.only and name in _families().get(read.stem, ()):
+    if read.no_grant and name in _families().get(read.stem, ()):
         return None
     return False

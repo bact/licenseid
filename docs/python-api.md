@@ -1,6 +1,6 @@
 ---
 Created: 2026-11-03
-Last-Modified: 2026-12-08
+Last-Modified: 2026-12-09
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
 SPDX-License-Identifier: Apache-2.0
@@ -459,10 +459,12 @@ four, `GNU General Public License (GPL)`, the `v2 or later` one, the `v3`
 one and the `v3 or later` one; `CC0-1.0` is in `Creative Commons` and its
 own classifier. It takes one SPDX ID, white space round it left off, in any
 ASCII case. It reads the `+` form of an ID, and the `-only` and `-or-later`
-forms of a GNU licence, as the licence, with one exception: an `-only` form
-is in no "or later" classifier, so `GPL-3.0-only` is in the GPL and the `v3`
-classifiers alone. An `-or-later` or `+` form is in the classifier of its
-version too (`GPL-2.0-or-later` in `GNU General Public License v2 (GPLv2)`).
+forms of a GNU licence, as the licence, with one exception: a GNU licence
+that states no "or later" is in no "or later" classifier, so `GPL-3.0-only`
+is in the GPL and the `v3` classifiers alone. So is the bare deprecated
+`GPL-3.0`, which stands for both its twins. An `-or-later` or `+` form is in
+the classifier of its version too (`GPL-2.0-or-later` in `GNU General Public
+License v2 (GPLv2)`).
 An ID `WITH` one exception is read as the ID, whatever the exception (an
 `AdditionRef-`, or an ID that is not checked against the List; `WITH` in
 upper case), and so is a deprecated ID with an exception
@@ -474,9 +476,10 @@ licence, or an empty value.
 `in_family()` takes the family as a name `family_of()` gives or a whole
 `License ::` classifier, in its exact case. It gives `None` for a family with
 no members (a category such as `OSI Approved`, a name that is no family),
-for an input `family_of()` gives `None` for, and for an `-only` form against
-an "or later" classifier of its line (`GPL-2.0-only` and `v2 or later`),
-whose reading is left to you. The members of each family, with their
+for an input `family_of()` gives `None` for, and for a GNU licence that
+states no "or later" against an "or later" classifier of its line
+(`GPL-2.0-only` or `GPL-2.0` and `v2 or later`), whose reading is left to
+you. The members of each family, with their
 evidence, are in [the lists page](lists.md#licence-families).
 
 ## Warnings

@@ -14,9 +14,8 @@ and this project adheres to
 ### Added
 
 - `family_of()` and `in_family()`: the families of one licence by name and
-  steward, named by trove classifier or List prefix (`BSD-3-Clause` is in `BSD
-  License`, `CC-BY-4.0` in `Creative Commons`); the members are on the lists
-  page ([#323], [#334])
+  steward (`BSD-3-Clause` is in `BSD License`); members on the lists page
+  ([#323], [#334])
 - The database and the compact bundle keep the text of each licence
   exception; a database of an older build is `build v11 outdated` until
   `licenseid update` ([#325])

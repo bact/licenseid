@@ -60,7 +60,7 @@ def _list_stems() -> set[str]:
         ("gpl-3.0-ONLY", (GPL, GPL3)),
         ("GPL-3.0-or-later", (GPL, GPL2_PLUS, GPL3, GPL3_PLUS)),
         ("GPL-3.0+", (GPL, GPL2_PLUS, GPL3, GPL3_PLUS)),
-        ("GPL-2.0", (GPL, GPL2_PLUS, GPL2)),
+        ("GPL-2.0", (GPL, GPL2)),
         ("LGPL-2.1+", (LGPL, LGPL2, LGPL2_PLUS)),
         ("LGPL-2.1-only", (LGPL, LGPL2)),
         ("GFDL-1.3", ("GNU Free Documentation License (FDL)",)),
@@ -71,8 +71,8 @@ def _list_stems() -> set[str]:
         ("GFDL-1.3-no-invariants-only", ("GNU Free Documentation License (FDL)",)),
         ("EFL-2.0", ("Eiffel Forum License", "Eiffel Forum License (EFL)")),
         ("UPL-1.0", ("Universal Permissive License (UPL)",)),
-        ("GPL-2.0-with-GCC-exception", (GPL, GPL2_PLUS, GPL2)),
-        ("gpl-3.0-WITH-gcc-exception", (GPL, GPL2_PLUS, GPL3, GPL3_PLUS)),
+        ("GPL-2.0-with-GCC-exception", (GPL, GPL2)),
+        ("gpl-3.0-WITH-gcc-exception", (GPL, GPL3)),
         ("GPL-3.0-with-GCC-exception+", ()),
         ("BSD-Protection", ("BSD License",)),
         ("BSD-Source-alt-GPL", ("BSD License",)),
@@ -113,6 +113,8 @@ def _list_stems() -> set[str]:
         ("GPL-2.0-only WITH", None),
         ("GPL-2.0-only WITH a WITH b", None),
         ("GPL-2.0-only WITH a+", None),
+        ("MIT WITH -", None),
+        ("MIT WITH 1", None),
         ("GPL-2.0-with-GCC-exception WITH GCC-exception-2.0", None),
         ("MIT\u00a0WITH\u2003Classpath-exception-2.0", ("MIT License",)),
         ("MIT WITH\x1cx", None),
@@ -155,6 +157,11 @@ def test_family_of(licence: str, families: tuple[str, ...] | None) -> None:
         ("GPL-2.0-or-later", GPL2, True),
         ("GPL-2.0+", GPL2, True),
         ("GPL-1.0+", GPL2_PLUS, False),
+        ("GPL-2.0", GPL2_PLUS, None),
+        ("LGPL-2.1", LGPL2_PLUS, None),
+        ("GPL-3.0-with-GCC-exception", GPL3_PLUS, None),
+        ("GPL-3.0 WITH GCC-exception-3.1", GPL3_PLUS, None),
+        ("GPL-3.0+ WITH GCC-exception-3.1", GPL3_PLUS, True),
         ("LGPL-3.0-only", LGPL2_PLUS, None),
         ("AGPL-3.0+", "GNU Affero General Public License v3 or later (AGPLv3+)", True),
         ("AGPL-3.0-only", "GNU Affero General Public License v3 or later (AGPLv3+)",
@@ -209,7 +216,7 @@ def test_in_family_agrees_with_family_of(form: str) -> None:
             if name in families:
                 assert answer is True, (member + form, name)
             elif answer is None:
-                assert form == "-only" or not members(name), (member + form, name)
+                assert form in ("", "-only") or not members(name), (member + form, name)
             else:
                 assert answer is False, (member + form, name)
 

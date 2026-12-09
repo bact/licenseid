@@ -32,10 +32,11 @@ other classifier the table above reads as one licence is the family of that
 licence alone, and one it reads as no licence has no members. A member is
 the stem of an ID: its `+` form, and the `-only` and `-or-later` forms of a
 GNU licence, are in the family too (a `GFDL` invariants stem only in those
-forms), but an `-only` form is in no "or later" classifier. A licence `WITH`
-an exception, and a deprecated GPL ID with an exception, are in the families
-of the licence. Projects counts the values that are the classifier or its
-name alone; it is evidence, not the gate.
+forms), but a GNU licence that states no "or later" (its `-only` form, or
+the bare deprecated ID, which stands for both its twins) is in no "or later"
+classifier. A licence `WITH` an exception, and a deprecated GPL ID with an
+exception, are in the families of the licence. Projects counts the values
+that are the classifier or its name alone; it is evidence, not the gate.
 """
 
 

@@ -1,6 +1,6 @@
 ---
 Created: 2026-12-06
-Last-Modified: 2026-12-08
+Last-Modified: 2026-12-09
 SPDX-FileContributor: Arthit Suriyawongkul
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
@@ -63,7 +63,10 @@ A licence WITH an exception is read as its licence (it was None), and
 so are the seven deprecated GPL IDs with an exception, such as
 GPL-2.0-with-GCC-exception (they were in no family). The
 generic family comes first: a name with no version, then a line of
-versions, then the classifier of one licence (it was sorted by name).
+versions, then the classifier of one licence (it was sorted by name). A
+bare deprecated GNU ID stands for both its twins, as for -only: GPL-2.0
+is in no "or later" classifier, and in_family("GPL-2.0", "GNU General
+Public License v2 or later (GPLv2+)") is None (it was True).
 Rules: docs/python-api.md, section "Licence families".
 ```
 

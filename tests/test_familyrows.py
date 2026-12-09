@@ -87,6 +87,16 @@ def test_a_steward_row_names_its_steward() -> None:
         assert (row.steward is None) == (not row.by_steward), name
 
 
+def test_a_steward_adds_no_licence_another_family_names() -> None:
+    names = _names()
+    for name, row in FAMILIES.items():
+        others = tuple(
+            stem for other, o in FAMILIES.items() if other != name for stem in o.stems
+        )
+        for member in row.by_steward:
+            assert not any(n.startswith(others) for n in names[member]), member
+
+
 def test_a_family_name_is_a_classifier_or_a_list_prefix() -> None:
     for name, row in FAMILIES.items():
         if row.source == "classifier":
