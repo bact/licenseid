@@ -470,8 +470,10 @@ An ID `WITH` one exception is read as the ID, whatever the exception (an
 upper case), and so is a deprecated ID with an exception
 (`GPL-2.0-with-classpath-exception`). An empty tuple is an ID in no family,
 an ID LicenseID does not know, or a form no ID takes (`MIT-only`); `None` is
-an `AND` or `OR` expression, a value with a bracket or `/`, a `DocumentRef-`
-licence, or an empty value.
+anything else: an `AND` or `OR` expression, a value with a bracket or `/`,
+a `DocumentRef-` licence, a `LicenseRef-` or malformed exception (an
+operator word), a lower-case `with`, or an empty value. An exception may
+start with a digit (`389-exception`).
 
 `in_family()` takes the family as a name `family_of()` gives or a whole
 `License ::` classifier, in its exact case. It gives `None` for a family with

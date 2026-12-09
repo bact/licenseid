@@ -114,7 +114,12 @@ def _list_stems() -> set[str]:
         ("GPL-2.0-only WITH a WITH b", None),
         ("GPL-2.0-only WITH a+", None),
         ("MIT WITH -", None),
-        ("MIT WITH 1", None),
+        ("MIT WITH 1", ("MIT License",)),
+        ("GPL-2.0-or-later WITH 389-exception", (GPL, GPL2_PLUS, GPL2)),
+        ("MIT WITH AND", None),
+        ("MIT WITH OR", None),
+        ("MIT WITH WITH", None),
+        ("MIT WITH ANDx", ("MIT License",)),
         ("GPL-2.0-with-GCC-exception WITH GCC-exception-2.0", None),
         ("MIT\u00a0WITH\u2003Classpath-exception-2.0", ("MIT License",)),
         ("MIT WITH\x1cx", None),
@@ -216,7 +221,11 @@ def test_in_family_agrees_with_family_of(form: str) -> None:
             if name in families:
                 assert answer is True, (member + form, name)
             elif answer is None:
-                assert form in ("", "-only") or not members(name), (member + form, name)
+                assert not members(name) or (
+                    form in ("", "-only")
+                    and "or later" in name
+                    and member in members(name)
+                ), (member + form, name)
             else:
                 assert answer is False, (member + form, name)
 

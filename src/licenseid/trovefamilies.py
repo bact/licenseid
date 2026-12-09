@@ -50,13 +50,15 @@ _NO_BARE: Final = frozenset(fold_case(m) for m in GFDL if "invariants" in m)
 # a ":" (``DocumentRef-``), a "/" or white space is no one licence.
 _RE_ONE_ID: Final = re.compile(r"[A-Za-z0-9.+-]+")
 # A licence WITH one exception: the licence part is read. The exception is
-# an ``AdditionRef-`` or an ID shaped as one, not checked against the List
-# (any exception leaves the licence part). Read after ``PLAIN_SPACES``, so
+# an ``AdditionRef-`` or an ID shaped as one (``389-exception`` starts with
+# a digit; an operator word is none), not checked against the List (any
+# exception leaves the licence part). Read after ``PLAIN_SPACES``, so
 # white space is a space; the parts are disjoint from the gap, so the match
 # is linear.
 _RE_WITH: Final = re.compile(
     r"(\S+) +WITH +(?:(?i:(?:DocumentRef-[A-Za-z0-9.-]+:)?AdditionRef-)[A-Za-z0-9.-]+"
-    r"|(?!(?i:LicenseRef|DocumentRef|AdditionRef)-)[A-Za-z][A-Za-z0-9.-]*)",
+    r"|(?!(?i:LicenseRef|DocumentRef|AdditionRef)-|(?:AND|OR|WITH)$)"
+    r"[A-Za-z0-9][A-Za-z0-9.-]*)",
     re.ASCII,
 )
 # The licences whose IDs take "-only" and "-or-later" on the List.
@@ -179,7 +181,9 @@ def family_of(licence: str) -> tuple[str, ...] | None:
         then a line of versions, then the classifier of one licence), by name
         within each; empty for a licence in no family (an unknown ID,
         ``LicenseRef-``, a form no ID takes such as ``MIT-only``); ``None``
-        for an ``AND`` or ``OR`` expression, brackets, or an empty value.
+        for anything else: an ``AND`` or ``OR`` expression, brackets, a
+        ``/``, a ``LicenseRef-`` or malformed exception, a lower-case
+        ``with``, any other character, or an empty value.
     """
     read = _read(licence)
     return None if read is None else _holding(read)
