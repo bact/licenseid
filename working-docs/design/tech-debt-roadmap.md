@@ -32,8 +32,8 @@ whole). Item 82 is resolved (PRs #282, #290, #298). Items 80 and 81 are
 resolved (PRs #257, #284, #286, #287; they left items 83 to 85). Item 69 is
 resolved (PR #320). Item 70 is resolved (PRs #325 to #327, 2026-12-08). Next:
 items 79 and 83 to 85; item 87 is resolved (PR #334). Item 88 (2026-12-10)
-is a leftover of item 73. Items 71 to 75 were found while that engine was
-built; 72 waits on 71. Items 76 to 78
+is a leftover of item 73; item 89 is next, for 0.10.3. Items 71 to 75
+were found while that engine was built; 72 waits on 71. Items 76 to 78
 (2026-11-28) are for after 0.10.0. The open items that need a rule or a
 decision before a fix are grouped in
 [`matching-rules-redesign.md`](matching-rules-redesign.md) (2026-10-02);
@@ -445,6 +445,40 @@ Done when: none of the four rows answers one licence, with a measurement
 base against branch on real notices that loses no answer.
 
 Impact 2, Risk 2, Effort 3.
+
+## 89. A GNU notice "-only" needs a grant sentence — Priority 20
+
+For 0.10.3. PR #319 scored a GNU notice without "or later" 0.90 (answer
+0.855); the 0.10.2 review found that `gplheaders.header_grants` pairs any
+GNU name with any "version N" within 1,000 characters, so prose answered:
+"NOT licensed under the GNU General Public License ... Python version 3",
+"install CMake version 3", an FAQ on GPL version 3 code, an exception text
+alone (`Qt-LGPL-exception-1.1` gave `LGPL-2.1-only`; 15 exceptions so), and
+a notice beside an exception text took the exception's version
+(`GPL-1.0-only`). 0.10.2 puts the score back to 0.88 (0.836, no answer);
+PR #319 had gained 28 right answers of 304 tagged real blocks.
+
+Fix: score 0.90 only where one grant sentence ties the name to its version
+("under the terms of", "licensed under", "redistribute it and/or modify it
+under"), with no negation, and never inside an exception text
+(`exceptiontexts`). Measure base against branch on the real header blocks,
+on prose that names the GPL (READMEs, FAQs), and on the List's exception
+texts alone and beside a notice: no wrong answer added. Item 88 is the same
+reader.
+
+Smaller findings of the same review, also for 0.10.3:
+
+- An MPL notice beside a whole GPL-2.0 text prints `REASON=no match` with
+  `TEXTS=GPL-2.0-only`, against `docs/output.md` (`clidetect.py`, the
+  one-text case).
+- `in_family("MPL-2.0-no-copyleft-exception", "License :: OSI Approved ::
+  Mozilla Public License 2.0 (MPL 2.0)")` is `False`, as for `OFL-1.1-RFN`:
+  a variant of a one-licence classifier's licence reads as a conflict;
+  `None` would leave it to the caller.
+- `docs/how-it-works.md` ("Tags and markers") does not describe the GNU and
+  MPL notice readers.
+
+Impact 4, Risk 4, Effort 3.
 
 ## Already resolved
 

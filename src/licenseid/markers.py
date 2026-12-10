@@ -62,11 +62,10 @@ def _cut_by_non_ascii(value: str) -> bool:
 
 
 def _header_score(grant: HeaderGrant) -> float:
-    """The score of a GNU header's candidate: an "or later" grant is surer;
-    a doubted "-only" (``HeaderGrant.doubted``) stays under the bar."""
-    if grant.or_later:
-        return 0.92
-    return 0.88 if grant.doubted else 0.90
+    """The score of a GNU header's candidate: an "or later" grant is surer.
+    An "-only" one stays under the bar: the reader pairs a GNU name with a
+    version near it, and that is no grant sentence (roadmap item 89)."""
+    return 0.92 if grant.or_later else 0.88
 
 
 class MarkerDetector:

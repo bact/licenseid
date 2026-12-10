@@ -116,11 +116,11 @@ def test_only_the_notice_answers_under_ten_words() -> None:
     ("text", "answer", "score"),
     [
         # Under ten words the text match found 3D-Slicer-1.0 at 0.9.
-        ("Licensed under the GNU General Public License v2.0", "GPL-2.0-only", 0.855),
+        ("Licensed under the GNU General Public License v2.0", "GPL-2.0-only", 0.836),
         (
             "Licensed under the GNU Lesser General Public License v2.1",
             "LGPL-2.1-only",
-            0.855,
+            0.836,
         ),
         # Was EPL-2.0 0.827 by text.
         (
@@ -135,8 +135,9 @@ def test_a_short_notice_answers(
 ) -> None:
     top = long_text_detector().detect(text=text)[0]
     assert (top["expression"], top["score"]) == (answer, score)
-    stated = answer.endswith("-or-later")
-    assert given.conditions() == (set() if stated else {"variant not stated"})
+    # An "-only" under the bar is no printed answer: no warning (item 89).
+    quiet = answer.endswith("-or-later") or score < 0.85
+    assert given.conditions() == (set() if quiet else {"variant not stated"})
 
 
 @pytest.mark.parametrize(

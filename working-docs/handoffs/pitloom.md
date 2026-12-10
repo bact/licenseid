@@ -43,7 +43,8 @@ requirement is licenseid >=0.10, <0.11: no public name is removed or
 renamed. Run licenseid update once after the upgrade: a database of
 0.10.1 reports "build v11 outdated". Some answers move (GNU and MPL
 notices, a licence text beside an exception text): CHANGELOG.md,
-section 0.10.2.
+section 0.10.2. A GNU notice without "or later" still gives no answer,
+as in 0.10.1.
 ```
 
 ### 2026-12-08: licence families by name and steward (PR #334)

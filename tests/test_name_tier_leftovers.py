@@ -105,11 +105,9 @@ DECIDED = [
     ("zlib/libpng License", None),
     # A name hit under 1.0 for 10 words falls through to Tier 1, where a
     # text of another licence answered (MPL-2.0-no-copyleft-exception, 0.86);
-    # now the input is one GNU notice and answers its grant (item 47).
-    (
-        "Licensed under the GNU Affero General Public License v3.0",
-        Top("AGPL-3.0-only", "text", False),
-    ),
+    # now the input is one GNU notice, whose "-only" stays under the bar
+    # (item 89).
+    ("Licensed under the GNU Affero General Public License v3.0", None),
     # Review of 0.9.0: a tied name written apart from the winner's is a
     # second licence, a one-word one where it is joined to the name.
     ("Apache License 2.0 or Zlib", None),
