@@ -196,29 +196,34 @@ URL_SOURCE_NOTES: Final[dict[str, str]] = {
 }
 
 _NAMED = "the List names each member"
-#: ``trovefamilies.FAMILY_MEMBERS``: why each member is in its family. The
-#: List has no family field: a member is a List ID whose List name carries
-#: the classifier's words, checked by hand.
+#: ``familyrows.FAMILIES``: why each member is in its family. The List has no
+#: family field: a member is a List ID whose List name starts with a stem of
+#: the row, or one its steward publishes, checked by hand.
 FAMILY_SOURCES: Final[dict[str, str]] = {
     "Academic Free License (AFL)": f"{_NAMED} `Academic Free License vN`",
     "Apache Software License": f"{_NAMED} `Apache License N`",
     "Apple Public Source License": f"{_NAMED} `Apple Public Source License N`",
     "Artistic License": f"{_NAMED} `Artistic License N` (and its variants)",
     "BSD License": (
-        f"{_NAMED} `BSD ...` or a `BSD` variant; not `BSD-Protection` (a "
-        "licence of its own, no BSD clauses) nor `BSD-Source-alt-GPL` (an "
-        "alternative to the GPL)"
+        f"{_NAMED} `BSD ...`, or `<steward> BSD variant` (`BSD-3-Clause-HP`, "
+        "`-LBNL`, `BSD-Systemics`, `-W3Works`); `0BSD` is also under its own "
+        "classifier; `BSD-Protection` and `BSD-Source-alt-GPL` by name, "
+        "whatever their terms"
     ),
     "Common Public License": f"{_NAMED} `Common Public License 1.0`",
+    "Creative Commons": (
+        "no classifier names it: the List names each member `Creative "
+        "Commons ...`; `CC0-1.0` is also under its own classifier"
+    ),
     "Eiffel Forum License": f"{_NAMED} `Eiffel Forum License vN`",
     "Eiffel Forum License (EFL)": f"{_NAMED} `Eiffel Forum License vN`",
     "GNU Free Documentation License (FDL)": (
         f"{_NAMED} `GNU Free Documentation License vN`"
     ),
     "GNU General Public License (GPL)": (
-        f"{_NAMED} `GNU General Public License vN`; not the deprecated IDs "
-        "with an exception (`GPL-2.0-with-GCC-exception`): `WITH` is read as "
-        "no one licence"
+        f"{_NAMED} `GNU General Public License vN`; a deprecated ID with an "
+        "exception (`GPL-2.0-with-GCC-exception`) is read as its licence, as "
+        "`WITH` is"
     ),
     "GNU General Public License v2 or later (GPLv2+)": (
         "the classifier grants version 2 or any later: the List's "
@@ -238,10 +243,15 @@ FAMILY_SOURCES: Final[dict[str, str]] = {
     ),
     "IBM Public License": f"{_NAMED} `IBM Public License v1.0`",
     "Netscape Public License (NPL)": f"{_NAMED} `Netscape Public License vN`",
+    "Python License (CNRI Python License)": f"{_NAMED} `CNRI Python License`",
     "Python Software Foundation License": (
-        f"{_NAMED} `Python Software Foundation License 2.0`; not `Python-2.0` "
-        "(open: its name is `Python License`)"
+        "the List names `PSF-2.0` `Python Software Foundation License 2.0`; "
+        "the Python "
+        "Software Foundation publishes `Python-2.0` and `Python-2.0.1`: each "
+        "text opens `This License Agreement is between the Python Software "
+        "Foundation`, and the List's URLs of `Python-2.0.1` are on python.org"
     ),
+    "Qt Public License (QPL)": f"{_NAMED} `Q Public License 1.0`",
     "Sun Public License": f"{_NAMED} `Sun Public License v1.0`",
     "W3C License": f"{_NAMED} `W3C Software Notice and ...`",
     "Zope Public License": f"{_NAMED} `Zope Public License N`",

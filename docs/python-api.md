@@ -1,6 +1,6 @@
 ---
 Created: 2026-11-03
-Last-Modified: 2026-12-08
+Last-Modified: 2026-12-09
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
 SPDX-License-Identifier: Apache-2.0
@@ -427,42 +427,62 @@ A package may state a family (`License :: OSI Approved :: BSD License`) where
 its licence file names one licence of it (`BSD-3-Clause`). `family_of()`
 names the families of one licence, `in_family()` asks whether a licence is in
 one; whether a pair is a narrowing or a conflict is yours to judge. A family
-is named by its trove classifier, never by a name of LicenseID's own. Neither
-needs a database:
+is a line of licences by name and steward: the licences whose SPDX License
+List name starts with one of the family's stems (`BSD License` holds `0BSD`,
+"BSD Zero Clause License", by the stem `BSD`), and those the family's
+steward publishes (the Python Software Foundation publishes `Python-2.0`).
+It says nothing about obligations: `0BSD` asks for no attribution. A family
+is named by its trove classifier, or, where no classifier names it, by the
+prefix its members' List names share (`Creative Commons`); never by a name
+of LicenseID's own. Neither function needs a database:
 
 ```python
 from licenseid import family_of, in_family
 
 family_of("BSD-3-Clause")  # ("BSD License",)
 family_of("GPL-3.0-or-later")[0]  # "GNU General Public License (GPL)"
+family_of("CC0-1.0")[0]  # "Creative Commons"
 family_of("MIT-0")  # ("MIT No Attribution License (MIT-0)",)
+family_of("Apache-2.0 WITH LLVM-exception")  # ("Apache Software License",)
 family_of("LicenseRef-Mine")  # ()
 family_of("MIT OR Apache-2.0")  # None
 in_family("BSD-2-Clause", "License :: OSI Approved :: BSD License")  # True
+in_family("CC-BY-4.0", "Creative Commons")  # True
 in_family("MIT-0", "MIT License")  # False
 in_family("MIT", "Public Domain")  # None
 ```
 
-`family_of()` gives the classifier names, sorted, one for each classifier
-that holds the licence: `GPL-3.0-or-later` is in four, `GNU General Public
-License (GPL)`, the `v2 or later` one, the `v3` one and the `v3 or later`
-one. It takes one SPDX ID, white space round it left off, in any ASCII case.
-It reads the `+` form of an ID, and the `-only` and `-or-later` forms of a
-GNU licence, as the licence, with one exception: an `-only` form is in no
-"or later" classifier, so `GPL-3.0-only` is in the GPL and the `v3`
-classifiers alone. An `-or-later` or `+` form is in the classifier of its
-version too (`GPL-2.0-or-later` in `GNU General Public License v2 (GPLv2)`).
-An empty tuple is an ID in no family, an ID LicenseID does not know, or a
-form no ID takes (`MIT-only`); `None` is an expression, a value with a
-bracket, `:` or `/`, or an empty value.
+`family_of()` gives one name for each family that holds the licence, the
+generic family first: a name with no version, then a line of versions, then
+the classifier of one licence, by name within each. `GPL-3.0-or-later` is in
+four, `GNU General Public License (GPL)`, the `v2 or later` one, the `v3`
+one and the `v3 or later` one; `CC0-1.0` is in `Creative Commons` and its
+own classifier. It takes one SPDX ID, white space round it left off, in any
+ASCII case. It reads the `+` form of an ID, and the `-only` and `-or-later`
+forms of a GNU licence, as the licence, with one exception: a GNU licence
+that states no "or later" is in no "or later" classifier, so `GPL-3.0-only`
+is in the GPL and the `v3` classifiers alone. So is the bare deprecated
+`GPL-3.0`, which stands for both its twins. An `-or-later` or `+` form is in
+the classifier of its version too (`GPL-2.0-or-later` in `GNU General Public
+License v2 (GPLv2)`).
+An ID `WITH` one exception is read as the ID, whatever the exception (an
+`AdditionRef-`, or an ID that is not checked against the List; `WITH` in
+upper case), and so is a deprecated ID with an exception
+(`GPL-2.0-with-classpath-exception`). An empty tuple is an ID in no family,
+an ID LicenseID does not know, or a form no ID takes (`MIT-only`); `None` is
+anything else: an `AND` or `OR` expression, a value with a bracket or `/`,
+a `DocumentRef-` licence, a `LicenseRef-` or malformed exception (an
+operator word), a lower-case `with`, or an empty value. An exception may
+start with a digit (`389-exception`).
 
-`in_family()` takes the family as a classifier name or a whole `License ::`
-classifier, in its exact case. It gives `None` for a family with no members
-(a category such as `OSI Approved`, a name that is no classifier), for an
-input `family_of()` gives `None` for, and for an `-only` form against an "or
-later" classifier of its line (`GPL-2.0-only` and `v2 or later`), whose
-reading is left to you. The members of each
-family, with their source, are in [the lists page](lists.md#licence-families).
+`in_family()` takes the family as a name `family_of()` gives or a whole
+`License ::` classifier, in its exact case. It gives `None` for a family with
+no members (a category such as `OSI Approved`, a name that is no family),
+for an input `family_of()` gives `None` for, and for a GNU licence that
+states no "or later" against an "or later" classifier of its line
+(`GPL-2.0-only` or `GPL-2.0` and `v2 or later`), whose reading is left to
+you. The members of each family, with their
+evidence, are in [the lists page](lists.md#licence-families).
 
 ## Warnings
 

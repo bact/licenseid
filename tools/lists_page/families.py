@@ -10,26 +10,33 @@ from collections import Counter
 from collections.abc import Callable, Iterable, Sequence
 from typing import Final
 
-from licenseid.trovefamilies import FAMILY_MEMBERS
+from licenseid.familyrows import FAMILIES, Family
 from licenseid.trovenames import TROVE_NAMES
 from tools.lists_page import evidence
 
 FAMILY_TEXT: Final = """\
 ## Licence families
 
-The members of each family a trove classifier names, where the table above
-reads it as no licence, or as one version of a GNU line that the classifier
-widens (`v2 or later` holds 2 and 3, Lesser `v2` holds 2.0 and 2.1):
-`licenseid.trovefamilies.FAMILY_MEMBERS`, read by `family_of()` and
+The rows of `licenseid.familyrows.FAMILIES`, read by `family_of()` and
 `in_family()` (see [the Python API](python-api.md#licence-families)), never by
-`resolve()`. Any other classifier the table above reads as one licence is
-the family of that licence alone, and one it reads as no licence has no
-members. A member is the stem of an ID: its `+` form, and the `-only` and
-`-or-later` forms of a GNU licence, are in the family too (a `GFDL`
-invariants stem only in those forms), but an `-only` form is in no "or
-later" classifier. No classifier names Creative Commons, EUPL or CeCILL as a
-whole: a version with a classifier of its own is in that one alone. Projects
-counts the values that are the classifier or its name alone.
+`resolve()`. A family is a line of licences by name and steward; it says
+nothing about obligations (`0BSD` asks for no attribution). A licence is a
+member when its List name, white space folded, starts with one of the
+family's stems, or when the family's steward publishes it; each member is
+typed by hand and checked against its List name. A family is named by its
+trove classifier (Source `classifier`), where the table above reads it as no
+licence or as one version of a GNU line the classifier widens (`v2 or later`
+holds 2 and 3, Lesser `v2` holds 2.0 and 2.1), or by the prefix its members'
+List names share where no classifier names it (Source `list-prefix`). Any
+other classifier the table above reads as one licence is the family of that
+licence alone, and one it reads as no licence has no members. A member is
+the stem of an ID: its `+` form, and the `-only` and `-or-later` forms of a
+GNU licence, are in the family too (a `GFDL` invariants stem only in those
+forms), but a GNU licence that states no "or later" (its `-only` form, or
+the bare deprecated ID, which stands for both its twins) is in no "or later"
+classifier. A licence `WITH` an exception, and a deprecated GPL ID with an
+exception, are in the families of the licence. Projects counts the values
+that are the classifier or its name alone; it is evidence, not the gate.
 """
 
 
@@ -42,18 +49,27 @@ def families(counts: Counter[str], table: Table) -> str:
     rows = [
         (
             f"`{_path(name)}`",
-            ", ".join(f"`{member}`" for member in members),
+            row.source,
+            ", ".join(f"`{stem}`" for stem in row.stems),
+            _members(row),
             evidence.FAMILY_SOURCES[name],
             f"{counts[name]:,}" if counts.get(name) else "—",
         )
-        for name, members in sorted(
-            FAMILY_MEMBERS.items(), key=lambda kv: kv[0].casefold()
-        )
+        for name, row in sorted(FAMILIES.items(), key=lambda kv: kv[0].casefold())
     ]
-    headers = ["Classifier", "Members", "Source", "Projects"]
+    headers = ["Family", "Source", "Stems", "Members", "Evidence", "Projects"]
     return FAMILY_TEXT + "\n" + table(headers, rows)
 
 
+def _members(row: Family) -> str:
+    return ", ".join(
+        f"`{member}`" + (" (steward)" if member in row.by_steward else "")
+        for member in row.members
+    )
+
+
 def _path(name: str) -> str:
-    entry = TROVE_NAMES[name]
+    entry = TROVE_NAMES.get(name)
+    if entry is None:
+        return name
     return f"License :: OSI Approved :: {name}" if entry.osi else f"License :: {name}"
