@@ -9,7 +9,7 @@ The format is based on
 and this project adheres to
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [0.10.2] - 2026-12-10
 
 ### Added
 
@@ -28,15 +28,12 @@ and this project adheres to
 - **Behaviour change:** a GNU notice answers the version it grants: a text of
   another GNU licence (`GPL-1.0-only` for a notice of version 2 or later) is
   no answer, and a notice wrapped in comment marks is read ([#317])
-- **Behaviour change:** a GNU notice that grants one version without "or
-  later" (the List's `GPL-3.0-only` header) answers its ID at 0.855 or more, where
-  it gave no answer ([#319])
-- **Behaviour change:** an input that is a Mozilla Public License notice alone
-  answers its licence (Exhibit B: `MPL-2.0-no-copyleft-exception`); an MPL
-  notice beside another licence's notice or text gives no answer ([#320])
+- **Behaviour change:** an input that is an Exhibit B Mozilla Public License
+  notice alone answers `MPL-2.0-no-copyleft-exception`; an MPL notice beside
+  another licence's notice or text gives no answer ([#320])
 - **Behaviour change:** a short value that is one GNU notice and nothing else
-  answers its grant (`Licensed under the GNU Lesser General Public License
-  v2.1`: `LGPL-2.1-only`), where it gave none ([#322])
+  answers an "or later" grant (`GNU General Public License, either version 2.0
+  or later`: `GPL-2.0-or-later`), where it gave none ([#319], [#322])
 - **Behaviour change:** a licence text with an exception text right beside it
   (the Apache License 2.0, then the LLVM exception) gives no answer,
   `REASON=exception text`, where it answered the licence alone ([#327])
@@ -1383,6 +1380,7 @@ materials (SBOM) embedded in the wheel.
 
 [#3]: https://github.com/bact/licenseid/pull/3
 
+[0.10.2]: https://github.com/bact/licenseid/compare/v0.10.1...v0.10.2
 [0.10.1]: https://github.com/bact/licenseid/compare/v0.10.0...v0.10.1
 [0.10.0]: https://github.com/bact/licenseid/compare/v0.9.4...v0.10.0
 [0.9.4]: https://github.com/bact/licenseid/compare/v0.9.3...v0.9.4

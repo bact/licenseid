@@ -76,10 +76,13 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>."""
     ],
     ids=["gpl-3", "agpl-3", "kernel", "lgpl-v3"],
 )
-def test_an_only_notice_answers(text: str, answer: str, given: GivenWarnings) -> None:
+def test_an_only_notice_stays_under_the_bar(
+    text: str, answer: str, given: GivenWarnings
+) -> None:
+    # 0.88 floored to 0.836: the reader is no grant sentence yet (item 89).
     top = long_text_detector().detect(text=text)[0]
-    assert (top["expression"], top["score"]) == (answer, 0.855)
-    assert given.conditions() == {"variant not stated"}
+    assert top["expression"] == answer and top["score"] < 0.85
+    assert not given.conditions()
 
 
 _V3 = "Foundation, version 3."

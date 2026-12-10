@@ -1,6 +1,6 @@
 ---
 Created: 2026-12-06
-Last-Modified: 2026-12-09
+Last-Modified: 2026-12-10
 SPDX-FileContributor: Arthit Suriyawongkul
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
@@ -25,14 +25,27 @@ This file is the one place for what licenseid tells Pitloom back.
 
 | Pitloom | Roadmap item | State |
 | --- | --- | --- |
-| C5, D4: exception texts (numpy, GCC exception) | 70 | PRs #325 to #327, merged, unreleased; note of 2026-12-08 |
-| C6, D3: certifi's MPL-2.0 notice | 69 | PR #320, merged, unreleased; certifi not answered; note of 2026-12-07 |
+| C5, D4: exception texts (numpy, GCC exception) | 70 | PRs #325 to #327, 0.10.2; note of 2026-12-08 |
+| C6, D3: certifi's MPL-2.0 notice | 69 | PR #320, 0.10.2; certifi not answered; note of 2026-12-07 |
 | D1, D2: the first whole text of a file | 82 | closed, 0.10.1; note of 2026-12-06 |
-| Licence families (2026-11-28) | 79, 87 | PRs #323 and #334, unreleased; notes of 2026-12-08; `relation()` open |
+| Licence families (2026-11-28) | 79, 87 | PRs #323 and #334, 0.10.2; notes of 2026-12-08; `relation()` open |
 | Findings 2 to 10 on the contract | 80 | resolved; `tech-debt-resolved-0-10.md` |
 | A file of one `SPDX-License-Identifier` line | 81 | resolved; `tech-debt-resolved-0-10.md` |
 
 ## Notes
+
+### 2026-12-10: release 0.10.2
+
+```text
+licenseid 0.10.2 holds the changes of our notes of 2026-12-07 and
+2026-12-08 (PRs #317 to #334). It fits Pitloom 0.25.1 and 0.25.2, whose
+requirement is licenseid >=0.10, <0.11: no public name is removed or
+renamed. Run licenseid update once after the upgrade: a database of
+0.10.1 reports "build v11 outdated". Some answers move (GNU and MPL
+notices, a licence text beside an exception text): CHANGELOG.md,
+section 0.10.2. A GNU notice without "or later" still gives no answer,
+as in 0.10.1.
+```
 
 ### 2026-12-08: licence families by name and steward (PR #334)
 
