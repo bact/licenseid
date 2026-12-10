@@ -1,6 +1,6 @@
 ---
 Created: 2026-08-19
-Last-Modified: 2026-12-08
+Last-Modified: 2026-12-10
 SPDX-FileContributor: Arthit Suriyawongkul
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
@@ -31,8 +31,9 @@ is the new detection engine (PR #249). Items 13 and 68 are resolved for 0.10.1
 whole). Item 82 is resolved (PRs #282, #290, #298). Items 80 and 81 are
 resolved (PRs #257, #284, #286, #287; they left items 83 to 85). Item 69 is
 resolved (PR #320). Item 70 is resolved (PRs #325 to #327, 2026-12-08). Next:
-items 79 and 83 to 85; item 87 is resolved (PR #334). Items 71 to
-75 were found while that engine was built; 72 waits on 71. Items 76 to 78
+items 79 and 83 to 85; item 87 is resolved (PR #334). Item 88 (2026-12-10)
+is a leftover of item 73. Items 71 to 75 were found while that engine was
+built; 72 waits on 71. Items 76 to 78
 (2026-11-28) are for after 0.10.0. The open items that need a rule or a
 decision before a fix are grouped in
 [`matching-rules-redesign.md`](matching-rules-redesign.md) (2026-10-02);
@@ -416,6 +417,32 @@ figures are CPU time of one call, measured on 0.10.0 and 0.9.4.
   answers above a text found, with these as fixtures.
 
 Done when: each is fixed or decided not to be, with its number measured again.
+
+Impact 2, Risk 2, Effort 3.
+
+## 88. A short GNU notice beside another licence answers `-only` — Priority 12
+
+From item 73 (a GNU notice without "or later" answers `-only` at 0.855,
+PR #319). A short notice that grants one GNU version, then offers another
+licence as the choice, answers that GNU licence alone, half of a dual
+licence (found 2026-12-10):
+
+| Input (one sentence) | Answer on `main` |
+| --- | --- |
+| LGPL version 2.1 or the Mozilla Public License (MPL) version 1.1 | `LGPL-2.1-only` 0.855 |
+| LGPL version 2.1 (the "LGPL") or, at your option, under the terms of the Mozilla Public License | `LGPL-2.1-only` 0.8966 |
+| GPL version 2 as published by the FSF, or the MIT License | `GPL-2.0-only` 0.867 |
+| GPL version 2 as published by the FSF, or the Mozilla Public License version 1.1 | `GPL-2.0-only` 0.9431 |
+
+Real files do not: of 791 distinct GNU notice blocks (C headers, Python
+files, Debian `copyright` files), none moves under a fix, and the real cairo
+headers give no answer, as the MPL notice reader (PR #320) refuses a GNU
+notice beside an MPL one. Doubting the grant in `gplheaders.header_grants`
+alone is not enough: the text tier still answers from the List's header text
+(the second and later rows above).
+
+Done when: none of the four rows answers one licence, with a measurement
+base against branch on real notices that loses no answer.
 
 Impact 2, Risk 2, Effort 3.
 
