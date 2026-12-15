@@ -186,19 +186,36 @@ include_external_packages = true
 exclude_type_checking_imports = true
 
 [[tool.importlinter.contracts]]
-name = "spdxdata reads data with no network, CLI or matcher"
+name = "spdxdata needs no third-party package (typing_extensions aside)"
 type = "forbidden"
 source_modules = ["licenseid.spdxdata"]
-forbidden_modules = ["click", "rapidfuzz", "requests"]
+forbidden_modules = [
+    "bs4",
+    "click",
+    "py_spdx_license",
+    "rapidfuzz",
+    "requests",
+    "rfc8785",
+]
 
 [[tool.importlinter.contracts]]
-name = "The URL readers need no third-party package"
+name = "The URL readers import no third-party package themselves"
 type = "forbidden"
 source_modules = ["licenseid.nugetpath", "licenseid.resolveurl", "licenseid.urlkey"]
-forbidden_modules = ["click", "rapidfuzz", "requests"]
+# Direct imports only: resolveurl and nugetpath read through the resolver,
+# which uses py-spdx-license and BeautifulSoup.
+allow_indirect_imports = true
+forbidden_modules = [
+    "bs4",
+    "click",
+    "py_spdx_license",
+    "rapidfuzz",
+    "requests",
+    "rfc8785",
+]
 
 [[tool.importlinter.contracts]]
-name = "urlkey needs only listlookup.fold_case"
+name = "urlkey imports no licenseid module but listlookup"
 type = "forbidden"
 source_modules = ["licenseid.urlkey"]
 forbidden_modules = ["licenseid.*"]
@@ -212,21 +229,58 @@ source_modules = ["licenseid.gplheaders", "licenseid.mplheaders", "licenseid.tex
 forbidden_modules = [
     "click",
     "licenseid.database",
+    "licenseid.dbcache",
+    "licenseid.dbcheck",
+    "licenseid.dbclear",
     "licenseid.dbconnection",
+    "licenseid.dbschema",
+    "licenseid.dbverdict",
     "requests",
+    "sqlite3",
 ]
 
 [[tool.importlinter.contracts]]
 name = "dbhandle imports no database module"
 type = "forbidden"
 source_modules = ["licenseid.dbhandle"]
-forbidden_modules = ["licenseid.database", "licenseid.dbconnection"]
+forbidden_modules = [
+    "licenseid.database",
+    "licenseid.dbcache",
+    "licenseid.dbcheck",
+    "licenseid.dbclear",
+    "licenseid.dbconnection",
+    "licenseid.dbschema",
+    "licenseid.dbverdict",
+    "sqlite3",
+]
 
 [[tool.importlinter.contracts]]
 name = "Only the CLI imports the CLI and click"
 type = "protected"
-protected_modules = ["licenseid.cli", "licenseid.clicommands", "licenseid.clicommon", "licenseid.clidetect", "licenseid.cliinput", "licenseid.cliresolve", "licenseid.cliupdate", "licenseid.output", "licenseid.usage", "click"]
-allowed_importers = ["licenseid.cli", "licenseid.clicommands", "licenseid.clicommon", "licenseid.clidetect", "licenseid.cliinput", "licenseid.cliresolve", "licenseid.cliupdate", "licenseid.output", "licenseid.usage"]
+# The CLI modules: tests/test_import_contracts.py checks this list.
+protected_modules = [
+    "licenseid.cli",
+    "licenseid.clicommands",
+    "licenseid.clicommon",
+    "licenseid.clidetect",
+    "licenseid.cliinput",
+    "licenseid.cliresolve",
+    "licenseid.cliupdate",
+    "licenseid.output",
+    "licenseid.usage",
+    "click",
+]
+allowed_importers = [
+    "licenseid.cli",
+    "licenseid.clicommands",
+    "licenseid.clicommon",
+    "licenseid.clidetect",
+    "licenseid.cliinput",
+    "licenseid.cliresolve",
+    "licenseid.cliupdate",
+    "licenseid.output",
+    "licenseid.usage",
+]
 
 [[tool.importlinter.contracts]]
 name = "No import cycle between modules"

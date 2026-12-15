@@ -80,9 +80,10 @@ bind:
   (`ruleread.detect_read`), never `resolve_with` in a detect path.
 - Imports: the contracts in `[tool.importlinter]` (`pyproject.toml`), checked
   by `lint-imports`: no cycle; only the CLI imports the CLI and `click`;
-  `spdxdata` and the URL readers no third-party package; `urlkey` only
-  `listlookup`; `dbhandle` and the pure readers no database. A new rule of
-  this kind is a contract, not a line here.
+  `spdxdata` no third-party package but `typing_extensions`, the URL readers
+  none of their own; `urlkey` only `listlookup`; `dbhandle` and the pure
+  readers no `db*` module or `sqlite3`. A new rule of this kind is a
+  contract, not a line here.
 
 ## SPDX matching
 
