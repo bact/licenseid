@@ -64,6 +64,10 @@ jobs:
         run: |
           flake8 src/ tests/ scripts/ benchmarks/ tools/
 
+      - name: Import contracts ([tool.importlinter] in pyproject.toml)
+        run: |
+          lint-imports
+
       - name: Vulture (dead code in src/)
         run: |
           vulture

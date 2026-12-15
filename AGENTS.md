@@ -78,9 +78,11 @@ bind:
 
 - `detect()` resolves through `listlookup.NamesInUse`
   (`ruleread.detect_read`), never `resolve_with` in a detect path.
-- Imports: `spdxdata` no `requests`, `click` or `rapidfuzz`; `resolveurl`,
-  `nugetpath` and `urlkey` the standard library and `listlookup.fold_case` only;
-  `dbhandle` no database import; `textstore`, `gplheaders`, `mplheaders` pure.
+- Imports: the contracts in `[tool.importlinter]` (`pyproject.toml`), checked
+  by `lint-imports`: no cycle; only the CLI imports the CLI and `click`;
+  `spdxdata` and the URL readers no third-party package; `urlkey` only
+  `listlookup`; `dbhandle` and the pure readers no database. A new rule of
+  this kind is a contract, not a line here.
 
 ## SPDX matching
 
@@ -583,9 +585,10 @@ and `--json`) against these rules and checks the default output against the
 
 Run and fix before committing, with CI's own commands: `ruff check`, `ruff check
 --select I` (CI's ruff is newer), `mypy`, `pylint`, `flake8`, `ruff format`,
-`vulture` (`src/`, `vulture_whitelist.py`). Ruff, flake8 and pylint cover `src/
-tests/ scripts/ benchmarks/ tools/`; pylint runs twice (`src/ tests/`, then the
-rest: R0801 compares files within one run). Max line length 88.
+`vulture` (`src/`, `vulture_whitelist.py`), `lint-imports`. Ruff, flake8 and
+pylint cover `src/ tests/ scripts/ benchmarks/ tools/`; pylint runs twice (`src/
+tests/`, then the rest: R0801 compares files within one run). Max line length
+88.
 
 - Judge `pylint` by its exit code (`pylint src/ tests/ >/dev/null; echo
   $?`): it can print `10.00/10` and exit 16.
