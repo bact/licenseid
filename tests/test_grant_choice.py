@@ -11,8 +11,11 @@ later" or not; an "or" further on, or before no licence, is no choice."""
 import time
 
 import pytest
+from conftest import GivenWarnings
+from matcher_db import GPL2_ROWS, Lic, seeded_db
 from timing import slack
 
+from licenseid.detector import LicenseDetector
 from licenseid.gplheaders import header_grants
 
 GPL = "GNU General Public License"
@@ -254,3 +257,24 @@ def test_version_only_runs_read_in_linear_time() -> None:
     start = time.monotonic()
     header_grants(text)
     assert time.monotonic() - start < slack(0.05)
+
+
+@pytest.mark.parametrize(
+    ("text", "answer"),
+    [
+        (f"Licensed under the {GPL} v2.0 only, or a commercial license.", []),
+        (f"Licensed under the {GPL} v2.0 or later, or the MIT License.", []),
+        (f"Licensed under the {GPL} v2.0 only.", ["GPL-2.0-only"]),
+        ("Licensed under the MIT License.", ["MIT"]),
+    ],
+)
+def test_a_short_input_of_a_choice_answers_nothing(
+    text: str, answer: list[str], given: GivenWarnings
+) -> None:
+    # Roadmap item 91: a name the name tier holds whole (under 30 words) is
+    # one half of the choice the grant shares, as in the text tier.
+    rows = [*GPL2_ROWS, Lic("MIT", "MIT License")]
+    for path in seeded_db("test_grant_choice", rows):
+        found = LicenseDetector(path).detect(text=text)
+        assert [r["expression"] for r in found][:1] == answer
+    given.take()

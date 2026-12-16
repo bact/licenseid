@@ -32,9 +32,8 @@ whole). Item 82 is resolved (PRs #282, #290, #298). Items 80 and 81 are
 resolved (PRs #257, #284, #286, #287; they left items 83 to 85). Item 69 is
 resolved (PR #320). Item 70 is resolved (PRs #325 to #327, 2026-12-08). Next:
 items 79 and 83 to 85; item 87 is resolved (PR #334). Items 88 to 90 are
-resolved (2026-12-16) but for their leftovers, item 91 and two findings of
-item 89, which stay open for 0.10.3. Items 71 to 75 were found while that
-engine was built; 72 waits on 71. Items 76 to 78
+resolved (2026-12-16) but for their leftovers, item 91. Items 71 to 75
+were found while that engine was built; 72 waits on 71. Items 76 to 78
 (2026-11-28) are for after 0.10.0. The open items that need a rule or a
 decision before a fix are grouped in
 [`matching-rules-redesign.md`](matching-rules-redesign.md) (2026-10-02);
@@ -421,21 +420,6 @@ Done when: each is fixed or decided not to be, with its number measured again.
 
 Impact 2, Risk 2, Effort 3.
 
-## 89. Leftovers of the 0.10.2 review of GNU notices — Priority 12
-
-The grant sentence is built (resolved, 2026-12-16). Two smaller findings of
-the same review stay open, for 0.10.3:
-
-- An MPL notice beside a whole GPL-2.0 text prints `REASON=no match` with
-  `TEXTS=GPL-2.0-only`, against `docs/output.md` (`clidetect.py`, the
-  one-text case).
-- `in_family("MPL-2.0-no-copyleft-exception", "License :: OSI Approved ::
-  Mozilla Public License 2.0 (MPL 2.0)")` is `False`, as for `OFL-1.1-RFN`:
-  a variant of a one-licence classifier's licence reads as a conflict;
-  `None` would leave it to the caller.
-
-Impact 2, Risk 2, Effort 3.
-
 ## 91. Leftovers of item 88: a choice of licences in prose — Priority 12
 
 Item 88 is resolved (2026-12-16): no half of a choice answers from a GNU
@@ -456,17 +440,14 @@ notice or a name joined to a GNU licence. Found while it was built, open:
 - Choices item 88 does not read still answer one half: a "dual licensed"
   line before a full MIT text (no GNU version, so no grant to share), a
   choice past a blank line (Perl's "either: a) the GNU General Public
-  License ..., or\n\nb) the Artistic License"), "alternatively" or "at
-  your option" with no joining word ("MIT License, at your option GPL
-  version 2"), a bullet list, "+", and GNU names the rule does not see
-  ("GNU-GPL", "GNU's", "the General Public License").
+  License ..., or\n\nb) the Artistic License"), a bullet list, "+", and
+  GNU names the rule does not see ("GNU-GPL", "GNU's", "the General Public
+  License").
 - A choice over two sentences: the Linux kernel's "Alternatively, this
   software may be distributed under the terms of BSD license", OpenIB's
   "available to you under a choice of one of two licenses"; "with a
   commercial license available on request" after an AGPL notice. The
   `-only` or `-or-later` half answers.
-- Inputs under 30 words return from Tier 0 before `offers_a_choice` is
-  asked; only `namegnu` guards them.
 
 Impact 2, Risk 2, Effort 3.
 

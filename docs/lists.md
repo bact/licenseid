@@ -254,6 +254,11 @@ classifier. A licence `WITH` an exception, and a deprecated GPL ID with an
 exception, are in the families of the licence. Projects counts the values
 that are the classifier or its name alone; it is evidence, not the gate.
 
+A licence the List gives the text and the page of another, with a notice added,
+is in no family of that licence: `MPL-2.0-no-copyleft-exception` (`MPL-2.0`),
+`OFL-1.1-RFN` (`OFL-1.1`), `OFL-1.1-no-RFN` (`OFL-1.1`). For such a pair
+`in_family()` gives `None`, whose reading is left to the caller.
+
 | Family | Source | Stems | Members | Evidence | Projects |
 | --- | --- | --- | --- | --- | --- |
 | `License :: OSI Approved :: Academic Free License (AFL)` | classifier | `Academic Free License` | `AFL-1.1`, `AFL-1.2`, `AFL-2.0`, `AFL-2.1`, `AFL-3.0` | the List names each member `Academic Free License vN` | — |

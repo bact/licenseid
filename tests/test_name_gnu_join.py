@@ -134,6 +134,16 @@ def test_a_name_joined_to_a_gnu_licence(
         ("MIT License or, at your discretion, the GPL.", "MIT", True),
         ("MIT License or, if you wish, the GPL.", "MIT", True),
         ("MIT License or under GPL", "MIT", True),
+        # The wording of a choice with no joining word joins too (item 91).
+        ("MIT License, at your option GPL version 2", "MIT", True),
+        ("GPL version 2, at your choice the MIT License", "MIT", True),
+        ("MIT License, at your discretion under the GPL", "MIT", True),
+        ("MIT License, if you prefer the LGPL v2.1", "MIT", True),
+        ("MIT License, if you wish GPL", "MIT", True),
+        ("MIT License, optionally the GPL", "MIT", True),
+        ("MIT License, if you wish to keep GPL code out", "MIT", False),
+        ("MIT License at your option. GPL code lives elsewhere", "MIT", False),
+        ("MIT License, at your own risk; GPL tools", "MIT", False),
     ],
 )
 def test_the_rule_alone(raw: str, license_id: str, joined: bool) -> None:

@@ -333,7 +333,7 @@ def test_a_declared_value_beside_an_exception_text_stands(db_path: str) -> None:
     [
         (["A-1.0", "B-1.0"], True, "exception text"),  # read before several
         (["A-1.0", "B-1.0"], False, "several texts"),
-        (["A-1.0"], False, "no match"),
+        (["A-1.0"], False, "several texts"),
         (None, True, "no match"),  # no text: beside is not asked
     ],
 )

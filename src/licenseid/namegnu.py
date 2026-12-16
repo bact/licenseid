@@ -83,6 +83,17 @@ _CHOICE_WORDS: Final = (
     }
 )
 _CHOICES: Final = frozenset({"or", "alternatively"})
+#: The wordings of a choice that join two licences with no joining word
+#: ("MIT License, at your option GPL version 2"); after a joining word they
+#: are its wording, skipped (``_CHOICE_WORDS``).
+_OPTIONS: Final = (
+    ("at", "your", "option"),
+    ("at", "your", "choice"),
+    ("at", "your", "discretion"),
+    ("if", "you", "prefer"),
+    ("if", "you", "wish"),
+    ("optionally",),
+)
 #: A version number ("2", "v2.1", "2.0+").
 _VERSION: Final = re.compile(r"(?a:v?\d+(?:\.\d+)*\+?)", re.IGNORECASE)
 #: A word, or a "/" or "&" that stands as one.
@@ -108,12 +119,13 @@ _GNU_IDS: Final = ("gpl", "lgpl", "agpl")
 
 def joins_a_gnu_licence(raw: str, license_id: str, name: frozenset[str]) -> bool:
     """Whether a sentence of *raw* joins the hit to a GNU licence by "or",
-    "and", "&" or "/": a word of the hit's *name* and a GNU licence (its
-    short name, or "GNU" and a word of its name), the joining word between
-    them. An "or later" grant is read off first: its "or" joins nothing. A
-    hit that is a GNU licence itself, its name a mention too, is joined to a
-    second GNU licence (``GNU Lesser General Public License v2.1 or GNU
-    General Public License v2``)."""
+    "and", "&", "/" or the wording of a choice ("at your option"): a word of
+    the hit's *name* and a GNU licence (its short name, or "GNU" and a word
+    of its name), the joining word between them. An "or later" grant is
+    read off first: its "or" joins nothing. A hit that is a GNU licence
+    itself, its name a mention too, is joined to a second GNU licence
+    (``GNU Lesser General Public License v2.1 or GNU General Public License
+    v2``)."""
     gnu_hit = _fold(license_id).startswith(_GNU_IDS)
     # "GNU" of a GNU hit's own name is read as a mention ("GNU readline" is
     # none).
@@ -179,13 +191,25 @@ def _joined(words: list[str], mine: set[int], gnu: set[int]) -> bool:
     join that touches one name alone joins it to nothing ("MIT License and
     is GPL compatible", "Apache License 2.0 / not GPL")."""
     for join, word in enumerate(words):
-        if _fold(word) not in _JOINS:
+        option = _option(words, join)
+        if _fold(word) not in _JOINS and not option:
             continue
         before = _name_before(words, join)
-        after = _name_after(words, join)
+        after = _name_after(words, join + option - 1 if option else join)
         if (before in mine and after in gnu) or (before in gnu and after in mine):
             return True
     return False
+
+
+def _option(words: list[str], at: int) -> int:
+    """The number of words of a choice's wording (``_OPTIONS``) at *at*,
+    which stands for a joining word; 0 where none starts there. After a
+    joining word ("or, at your option") the name before is that word: no
+    second join."""
+    for option in _OPTIONS:
+        if tuple(_fold(w) for w in words[at : at + len(option)]) == option:
+            return len(option)
+    return 0
 
 
 def _name_before(words: list[str], join: int) -> int:

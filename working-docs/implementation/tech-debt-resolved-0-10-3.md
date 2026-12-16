@@ -196,3 +196,36 @@ is.
 Leftovers (a choice read as `X OR Y`, the tie nudge over the bar, a short
 input that names two GNU licences answering `MPL-2.0`, a choice split over
 sentences) are item 91 of the roadmap.
+
+## Items 89 and 91: leftovers of the notice reviews (2026-12-16)
+
+Four findings that items 88 and 89 left open:
+
+- An MPL notice beside the whole GPL-2.0 text printed `REASON=no match`
+  with `TEXTS=GPL-2.0-only`: every candidate was held back
+  (`markerfloor.notice_beside_texts`), and only one text was found.
+  `clidetect._no_answer_reason` now gives `several texts` wherever no
+  candidate stands and the input holds a text: a text found and no
+  candidate means another licence beside it (a second text, a notice, a
+  choice). `docs/output.md` says so.
+- `in_family("MPL-2.0-no-copyleft-exception", "... Mozilla Public License
+  2.0 (MPL 2.0)")` was `False`, a conflict. The List gives the variant the
+  licence's text and page with a notice added, as for `OFL-1.1-RFN` and
+  `OFL-1.1-no-RFN`: `familyrows.NOTICE_VARIANTS` pairs each with its
+  licence (a test checks the shared page and the List name), and
+  `in_family()` gives `None` for such a pair. `MIT-0` against `MIT License`
+  stays `False`: the List gives it its own text.
+- A short input (under 30 words) whose name the name tier holds whole
+  answered one half of a choice: "GNU General Public License v2.0 only, or
+  a commercial license" gave `GPL-2.0-only`. Tier 0 returned before
+  `offers_a_choice` was asked; it is now asked there too (`detector`).
+- `namegnu` read no join in the wording of a choice alone ("MIT License,
+  at your option GPL version 2" gave `MIT`): "at your option", "choice" or
+  "discretion", "if you prefer" or "wish" and "optionally" now join as
+  "or" does (`_OPTIONS`).
+
+Measured base (`main`) against branch: the PyPI values (462), the files
+naming a GNU licence in full (101), the GNU notice blocks (791), the List
+texts (708 licences, 86 exceptions), the real header blocks with an SPDX
+tag (474) and the golden do not move; of item 88's probes only "MIT
+License, at your option GPL version 2" moves, to no answer.

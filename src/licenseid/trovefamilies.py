@@ -34,7 +34,7 @@ import re
 from typing import Final, NamedTuple
 
 from licenseid.exprtokens import PLAIN_SPACES
-from licenseid.familyrows import FAMILIES, GFDL, WITH_EXCEPTION
+from licenseid.familyrows import FAMILIES, GFDL, NOTICE_VARIANTS, WITH_EXCEPTION
 from licenseid.listlookup import fold_case
 from licenseid.plusoperator import (
     grant_stem,
@@ -61,6 +61,8 @@ _RE_WITH: Final = re.compile(
     r"[A-Za-z0-9][A-Za-z0-9.-]*)",
     re.ASCII,
 )
+# A licence with a notice added, folded, to its licence.
+_NOTICE_VARIANTS: Final = {fold_case(k): v for k, v in NOTICE_VARIANTS.items()}
 # The licences whose IDs take "-only" and "-or-later" on the List.
 _RE_GRANTED: Final = re.compile(r"(?:A|L)?GPL-|GFDL-", re.ASCII | re.IGNORECASE)
 
@@ -205,8 +207,11 @@ def in_family(licence: str, family: str) -> bool | None:
         :func:`family_of` gives ``None`` for, and for a GNU licence that
         states no "or later" against an "or later" classifier of its line
         (``GPL-2.0-only`` or ``GPL-2.0`` and
-        ``GNU General Public License v2 or later (GPLv2+)``): the caller
-        judges that pair.
+        ``GNU General Public License v2 or later (GPLv2+)``), or for a
+        licence with a notice added against a family of the licence alone
+        (``MPL-2.0-no-copyleft-exception`` and ``Mozilla Public License
+        2.0 (MPL 2.0)``, ``familyrows.NOTICE_VARIANTS``): the caller judges
+        that pair.
     """
     name = strip_trove_path(family) or family.strip(" \t")
     if not members(name):
@@ -217,5 +222,8 @@ def in_family(licence: str, family: str) -> bool | None:
     if name in _holding(read):
         return True
     if read.no_grant and name in _families().get(read.stem, ()):
+        return None
+    base = _NOTICE_VARIANTS.get(read.stem)
+    if base is not None and base in members(name):
         return None
     return False

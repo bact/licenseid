@@ -29,6 +29,7 @@ LGPL = "GNU Library or Lesser General Public License (LGPL)"
 CC0 = "CC0 1.0 Universal (CC0 1.0) Public Domain Dedication"
 CC = "Creative Commons"
 PSF = "Python Software Foundation License"
+OFL = "SIL Open Font License 1.1 (OFL-1.1)"
 ALL_FAMILIES = TROVE_NAMES.keys() | FAMILIES.keys()
 
 
@@ -185,6 +186,12 @@ def test_family_of(licence: str, families: tuple[str, ...] | None) -> None:
         ("MIT", "License :: BSD License", None),
         ("MIT OR BSD-3-Clause", "BSD License", None),
         ("MIT-only", "MIT License", False),
+        # A licence with a notice added: its licence's family judges nothing.
+        ("MPL-2.0-no-copyleft-exception", "Mozilla Public License 2.0 (MPL 2.0)",
+         None),
+        ("OFL-1.1-RFN", f"License :: OSI Approved :: {OFL}", None),
+        ("ofl-1.1-no-rfn+", OFL, None),
+        ("OFL-1.1-RFN", "MIT License", False),
         ("(BSD-3-Clause)", "BSD License", None),
     ],
 )  # fmt: skip

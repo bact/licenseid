@@ -1,6 +1,6 @@
 ---
 Created: 2026-11-09
-Last-Modified: 2026-12-08
+Last-Modified: 2026-12-16
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
 SPDX-License-Identifier: Apache-2.0
@@ -145,9 +145,11 @@ EXPRESSION=Apache-2.0	METHOD=text	EXACT=true	SCORE=1.0000	SIMILARITY=1.0000	COVE
   fields that may hold a value: `below threshold` (a candidate was found, but
   none scored `--threshold`), `not exact` (`--exact` removed every result; the
   threshold is read first), `several texts` (no result at all, and the input
-  holds the texts of two licences or more: the top result was a text match whose
-  text is not the first text in the file, or every candidate was held back
-  because none of the texts found was a candidate), `exception text` (no
+  holds a licence text beside another licence: the top result was a text match
+  whose text is not the first text in the file, or every candidate was held
+  back, because none of the texts found was a candidate or because the text
+  stands beside another licence's notice or a choice of licences),
+  `exception text` (no
   result at all, and the first licence text found in the input has the whole
   text of an exception right beside it, before or after, with at most 10 words
   between them, such as a heading: the file grants that licence with the

@@ -524,6 +524,8 @@ class LicenseDetector:
         if short_text_result:  # a name hit is free text: exclude drops it
             excluded = excluded_ids(ctx.request.get("exclude", []))
             short_text_result = free_text_hits(short_text_result, excluded) or None
+        if short_text_result and offers_a_choice(ctx.target_text):
+            short_text_result = []  # one half of a choice: none, as in Tier 2
         pop = ctx.request.get("enable_popularity", self.enable_popularity)
         if short_text_result is not None:
             return settle_free_text(
