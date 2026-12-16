@@ -443,6 +443,12 @@ notice or a name joined to a GNU licence. Found while it was built, open:
   License ..., or\n\nb) the Artistic License"), a bullet list, "+", and
   GNU names the rule does not see ("GNU-GPL", "GNU's", "the General Public
   License").
+- Short values whose choice the readers miss (review of PR #342): a short
+  name in brackets before it ("v3.0 or later (GPLv3+), or a commercial
+  license"), "or LicenseRef-Commercial", "and a commercial license", "/
+  commercial", "at your sole option", "at the option of the user"; and
+  "or version 3 of the License" or "or same license" read as a choice,
+  where they restate the licence.
 - A choice over two sentences: the Linux kernel's "Alternatively, this
   software may be distributed under the terms of BSD license", OpenIB's
   "available to you under a choice of one of two licenses"; "with a

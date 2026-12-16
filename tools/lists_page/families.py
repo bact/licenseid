@@ -73,7 +73,7 @@ def _text_variants() -> str:
         " For such a pair `in_family()` gives `None`, whose reading is left to"
         " the caller."
     )
-    return "\n" + textwrap.fill(paragraph, width=80) + "\n"
+    return "\n" + textwrap.fill(paragraph, width=80, break_on_hyphens=False) + "\n"
 
 
 def _members(row: Family) -> str:

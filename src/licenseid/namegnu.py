@@ -91,9 +91,9 @@ _CHOICE_WORDS: Final = (
 _CHOICES: Final = frozenset({"or", "alternatively"})
 #: The wordings of a choice, but "at ... option", that join two licences
 #: with no joining word ("MIT License, if you prefer GPL version 2").
-#: "Optionally" and "if you wish" are none: "MIT License, optionally GPL
-#: plugins" lists a part.
-_PREFER: Final = (("if", "you", "prefer"), ("if", "you", "like"))
+#: "Optionally", "if you wish" and "if you like" are none: "MIT License,
+#: optionally GPL plugins" lists a part.
+_PREFER: Final = (("if", "you", "prefer"),)
 #: A version number ("2", "v2.1", "2.0+").
 _VERSION: Final = re.compile(r"(?a:v?\d+(?:\.\d+)*\+?)", re.IGNORECASE)
 #: A word, or a "/" or "&" that stands as one.
@@ -203,10 +203,11 @@ def _joined(words: list[str], mine: set[int], gnu: set[int]) -> bool:
 
 def _option(words: list[str], at: int) -> int:
     """The number of words of a choice's wording at *at* ("at your option",
-    "at the user's own choice", ``_PREFER``), which stands for a joining
+    "at the user's own choice", "if you prefer"), which stands for a joining
     word; 0 where none starts there. After a joining word ("or, at your
     option") the name before is that word: no second join."""
-    folded = [_fold(w) for w in words[at : at + 5]]
+    # A typographic apostrophe is an apostrophe ("user\u2019s").
+    folded = [_fold(w).replace("\u2019", "'") for w in words[at : at + 5]]
     for prefer in _PREFER:
         if tuple(folded[: len(prefer)]) == prefer:
             return len(prefer)

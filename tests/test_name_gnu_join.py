@@ -142,7 +142,8 @@ def test_a_name_joined_to_a_gnu_licence(
         ("MIT License, at the user's option GPL version 2", "MIT", True),
         ("MIT License, at the licensee's own choice the GPL", "MIT", True),
         ("MIT License, at their option GPL", "MIT", True),
-        ("MIT License, if you like the GPL", "MIT", True),
+        ("MIT License, at the user\u2019s option GPL version 2", "MIT", True),
+        ("MIT License, if you like the GPL tools, see contrib", "MIT", False),
         ("MIT License or, at the user's option, the GPL", "MIT", True),
         # "Optionally" and "if you wish" list a part, not a licence.
         ("MIT License, optionally GPL plugins are supported", "MIT", False),

@@ -227,8 +227,9 @@ Four findings that items 88 and 89 left open:
 - `namegnu` read no join in the wording of a choice alone ("MIT License,
   at your option GPL version 2" gave `MIT`): "at your option", "choice" or
   "discretion" (also "at the user's own option", "at their option") and
-  "if you prefer" or "like" now join as "or" does. "Optionally" and "if
-  you wish" do not: "MIT License, optionally GPL plugins" lists a part.
+  "if you prefer" now join as "or" does. "Optionally", "if you wish" and
+  "if you like" do not: "MIT License, optionally GPL plugins" lists a
+  part.
 
 Measured base (`main`) against branch: the PyPI values (462), the files
 naming a GNU licence in full (101), the GNU notice blocks (791), the List
