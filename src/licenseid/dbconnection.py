@@ -76,7 +76,9 @@ class Connections:
         )
         self._state = _ThreadState()
 
-    def connect(self, write: bool = False) -> sqlite3.Connection:
+    def connect(
+        self, write: bool = False, any_thread: bool = False
+    ) -> sqlite3.Connection:
         """Open a new connection.
 
         Read-only unless *write*: a plain read-write open creates a missing
@@ -86,24 +88,32 @@ class Connections:
         otherwise the file must be there. No ``PRAGMA mmap_size``: a mapped
         page past the end of a file another program truncated kills the
         process with SIGBUS (tech-debt item 40), and the mapping gains
-        nothing measurable.
+        nothing measurable. One opened for *any_thread* may be used, and
+        closed, from a thread other than its own.
         """
+        same = not any_thread
         if self._uris is None:
-            conn = sqlite3.connect(self.path, uri=self.use_uri)
+            conn = sqlite3.connect(self.path, uri=self.use_uri, check_same_thread=same)
         else:
             reject_blocking_file(self.path)
             if write and self.create:
-                conn = sqlite3.connect(self.path, uri=self.use_uri)
+                conn = sqlite3.connect(
+                    self.path, uri=self.use_uri, check_same_thread=same
+                )
             else:
-                conn = sqlite3.connect(self._uris[write], uri=True)
+                conn = sqlite3.connect(
+                    self._uris[write], uri=True, check_same_thread=same
+                )
         return conn
 
     def keep_alive(self, owner: object) -> sqlite3.Connection:
         """A write connection that keeps an in-memory database alive for as
         long as *owner* lives. It is closed with its owner, not left to the
         garbage collector, which warns (``ResourceWarning``, Python 3.13 and
-        later) for a connection it finds open."""
-        conn = self.connect(write=True)
+        later) for a connection it finds open. The handle may go in another
+        thread than the one that made it: the connection is opened for any
+        thread, or closing it there fails and leaves it to the collector."""
+        conn = self.connect(write=True, any_thread=True)
         weakref.finalize(owner, conn.close)
         return conn
 
