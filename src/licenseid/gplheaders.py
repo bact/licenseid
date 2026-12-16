@@ -27,9 +27,10 @@ from licenseid.otherterms import names_other_terms
 # "embed this font".
 _RE_FONT_PARAGRAPH = re.compile(
     r"(?a:as)\s+a\s+(?a:special)\s+(?a:exception)"
-    r"(?:(?!(?a:special)\s+(?a:exception)|(?a:additional)\s+(?a:permission))"
-    r".)"
-    r"{0,400}?embed\s+(?a:this)\s+font.{0,600}?(?:(?a:from)\s+(?a:your)\s+(?a:version)\.|\n[ \t\r*#/]*\n|$"
+    r"(?:(?!(?a:special)\s+(?a:exception)|(?a:additional)\s+"
+    r"(?a:permission)).)"
+    r"{0,400}?embed\s+(?a:this)\s+font.{0,600}?"
+    r"(?:(?a:from)\s+(?a:your)\s+(?a:version)\.|\n[ \t\r*#/]*\n|$"
     r"|(?=\b(?a:special|additional)\s+(?a:exception|permission)))",
     re.IGNORECASE | re.DOTALL,
 )
