@@ -15,7 +15,9 @@ and this project adheres to
 
 - `LicenseDatabase` closes the connection it keeps open for an in-memory
   database when the handle goes, not at garbage collection (`ResourceWarning`
-  on Python 3.13 and later)
+  on Python 3.13 and later) ([#339])
+
+[#339]: https://github.com/bact/licenseid/pull/339
 
 ## [0.10.2] - 2026-12-10
 
