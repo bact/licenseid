@@ -486,9 +486,10 @@ For 0.10.3. On Python 3.14 (CI, `pytest -n`, PR #336's first run),
 `test_resolve_reads_the_bundle_instead_as_for_an_empty_file[no-column]`
 (`tests/test_older_database.py`) failed: its `pytest.warns` block also
 caught four `unclosed database` `ResourceWarning`s, from connections an
-earlier test on the same worker left for the garbage collector. The file alone passes; a rerun passed. Not yet
-known whether a test or the library leaves them open (`AGENTS.md`: one
-connection per `detect()` call).
+earlier test on the same worker left for the garbage collector.
+The file alone passes; a rerun passed.
+Not yet known whether a test or the library leaves them open
+(`AGENTS.md`: one connection per `detect()` call).
 
 Fix: find the owner (run the suite on 3.14 with `-W
 error::ResourceWarning`, or a `PYTHONTRACEMALLOC` run per file, too slow
