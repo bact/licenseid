@@ -46,8 +46,11 @@ licence (`HeaderGrant.granted`, `gplheaders._grant_sentence`):
   an added permission ("As a special exception", "the Classpath exception",
   "Additional permission under GNU GPL version 3 section 7"; the whole font
   exception paragraph aside, read into the answer), or another licence ("a
-  commercial license", "the MIT License", "a dual BSD/GPLv2 license",
-  "public domain", "the same terms as Perl itself", "Alternatively").
+  commercial license", "the MIT License", "a dual BSD/GPLv2 license", a
+  name with its version or after "under the" or "licensed" ("Apache-2.0",
+  "MPL 2.0", "under the CDDL", "licensed MIT"), "placed in the public
+  domain", "the same terms as Perl itself", "Alternatively," at the start of
+  a sentence). The font exception paragraph ends before a second exception.
 
 A licence noun is the notice's own after "the", "this", "a", "General
 Public" or a GPL name, and names nothing as a file name in upper case
@@ -105,7 +108,11 @@ under", a migration note, "install CMake version 3") gives none. A third
 review found the "name again" piece of the tail backtracking exponentially,
 and the word list of other terms doubting code ("Exception", "BSD") and
 missing a licence in lower case; both were replaced by `otherterms`, and a
-bracket after the version ("(GPLv3)") is no longer read. The 176 probes of
+bracket after the version ("(GPLv3)") is no longer read. A fourth review
+found names without the noun ("Apache-2.0", "licensed MIT") and "any
+license approved by the OSI" read as no other term, a second exception cut
+with the font paragraph, and a name pattern quadratic on "A.A.A.": each is
+fixed with a test row. The 176 probes of
 the reviews answer as before. In the golden, two mixed-content READMEs and
 four short values go from 0.836 to 0.855 (`tests/harness_changes_notice.py`,
 `harness_changes_shortnotice.py`).

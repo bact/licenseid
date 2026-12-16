@@ -21,10 +21,13 @@ from licenseid.otherterms import names_other_terms
 
 # Font-exception-2.0: "As a special exception...embed this font..."
 # The font exception's whole paragraph, read off before other terms are
-# looked for (``otherterms``): ``markers`` reads it into the answer.
+# looked for (``otherterms``): ``markers`` reads it into the answer. It ends
+# before another exception or permission ("As a special exception, you may
+# also link this font with OpenSSL").
 _RE_FONT_PARAGRAPH = re.compile(
     r"(?a:as)\s+a\s+(?a:special)\s+(?a:exception).{0,400}?embed\s+(?a:this)\s+font"
-    r".{0,600}?(?:(?a:from)\s+(?a:your)\s+(?a:version)\.|\n[ \t\r*#/]*\n|$)",
+    r".{0,600}?(?:(?a:from)\s+(?a:your)\s+(?a:version)\.|\n[ \t\r*#/]*\n|$"
+    r"|(?=\b(?a:special|additional)\s+(?a:exception|permission)))",
     re.IGNORECASE | re.DOTALL,
 )
 _RE_FONT_EXCEPTION = re.compile(
