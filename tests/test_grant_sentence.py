@@ -17,8 +17,9 @@ from timing import slack
 
 from licenseid import variants
 from licenseid.gplheaders import (
+    _RE_CHOICE,
+    _RE_CLEAN_TAIL,
     _RE_GRANT_LEAD,
-    _RE_MORE_TERMS,
     _RE_NAME_TO_VERSION,
     _RE_REDISTRIBUTE,
     _RE_SENTENCE_END,
@@ -286,10 +287,11 @@ def test_a_notice_id_is_bare_only_as_written(
         (_RE_GRANT_LEAD, "fullmatch"),
         (_RE_NAME_TO_VERSION, "fullmatch"),
         (_RE_REDISTRIBUTE, "search"),
-        (_RE_MORE_TERMS, "search"),
+        (_RE_CLEAN_TAIL, "fullmatch"),
+        (_RE_CHOICE, "match"),
         (_RE_SENTENCE_END, "search"),
     ],
-    ids=["lead", "gap", "redistribute", "more", "end"],
+    ids=["lead", "gap", "redistribute", "tail", "choice", "end"],
 )
 def test_the_grant_regexes_do_not_backtrack(pattern: re.Pattern[str], how: str) -> None:
     # Each as the reader calls it.
@@ -299,6 +301,7 @@ def test_the_grant_regexes_do_not_backtrack(pattern: re.Pattern[str], how: str) 
         "under" + " *" * 5_000,
         "this program is" + " \t" * 5_000,
         "as published by" + " \r\n" * 5_000,
+        " " * 10_000 + "1",
     ):
         start = time.monotonic()
         call(text)
@@ -330,3 +333,115 @@ def test_the_gpl_appendix_sample_notice_grants_nothing() -> None:
         "License, or (at your option) any later version."
     )
     assert _granted(text) == [("GPL-3.0-only", False)]
+
+
+@pytest.mark.parametrize(
+    "tail",
+    [
+        " and newer",
+        " and all later versions",
+        " onwards",
+        " & later",
+        " (and any later one)",
+        " until the next release",
+    ],
+)
+def test_only_the_known_words_may_follow_the_version(tail: str) -> None:
+    # A grant no reader knows is no sure "-only" grant (an allowlist).
+    assert _granted(f"This program is licensed under the {GPL} version 2{tail}.") == [
+        ("GPL-2.0-only", False)
+    ]
+
+
+@pytest.mark.parametrize(
+    "tail",
+    [
+        " of the License",
+        " only",
+        " only, version only",
+        " (only)",
+        " as published by the Free Software Foundation",
+        ", dated June, 2007",
+        " (GPLv2)",
+        ' (the "GPL")',
+    ],
+)
+def test_the_known_words_after_the_version_keep_the_grant(tail: str) -> None:
+    assert _granted(f"This program is licensed under the {GPL} version 2{tail}.") == [
+        ("GPL-2.0-only", True)
+    ]
+
+
+@pytest.mark.parametrize(
+    "rest",
+    [
+        "As a special exception, you may link this library with OpenSSL.",
+        "Additional permission under GNU GPL version 3 section 7 applies.",
+        "This file is provided under a dual BSD/GPLv2 license.",
+        "Everything else is MIT licensed.",
+    ],
+    ids=["exception", "permission", "bsd", "mit"],
+)
+def test_other_terms_anywhere_doubt_the_only_grant(rest: str) -> None:
+    notice = f"This program is licensed under the {GPL} version 2."
+    grants = list(header_grants(f"{notice}\n\n{rest}"))
+    assert [(g.granted, g.doubted) for g in grants][:1] == [(True, True)]
+    # Lower-case words are no licence's name: "mit" in German, "isc".
+    assert [g.doubted for g in header_grants(f"{notice} Fragen mit uns.")] == [False]
+
+
+P = (
+    "This program is free software; you can redistribute it and/or modify it "
+    f"under the terms of the {GPL} as published by the Free Software "
+    "Foundation; "
+)
+
+
+@pytest.mark.parametrize(
+    ("text", "shared"),
+    [
+        # A choice right after the grant, past a dash, "at your option",
+        # "under the terms of the".
+        (f"{P}version 2 - or the MIT License.", True),
+        (f"{P}version 2 and/or the Apache License 2.0.", True),
+        (f"{P}version 2, alternatively under the Apache License 2.0.", True),
+        (f"{P}version 2; or, at your option, the MIT License.", True),
+        (f"{P}version 2 or version 3.", True),
+        (
+            (
+                "This library is free software; you can redistribute it and/or modify "
+                f"it under the terms of either the {LGPL} version 2.1 or the Mozilla "
+                "Public License version 1.1."
+            ),
+            True,
+        ),
+        # An "or" that joins something else, or no licence after it.
+        (f"{P}version 2 or greater.", False),
+        (f"{P}version 2 (see COPYING or LICENSE for details).", False),
+        (
+            (
+                f"{P}version 2 of the License, or (at your option) any later version; "
+                "see the file COPYING or http://www.gnu.org/licenses/."
+            ),
+            False,
+        ),
+        (f"{P}version 2 or later, but WITHOUT ANY WARRANTY.", False),
+        (f"{P}version 2, which you can find at https://gnu.org or in COPYING.", False),
+    ],
+    ids=[
+        "dash",
+        "and-or",
+        "alternatively",
+        "option",
+        "version",
+        "either",
+        "greater",
+        "see",
+        "or-later-see",
+        "warranty",
+        "find",
+    ],
+)
+def test_a_choice_touches_the_grant(text: str, shared: bool) -> None:
+    # Roadmap item 88's review: an "or" further on is no choice.
+    assert [g.shared for g in header_grants(text)][:1] == [shared]

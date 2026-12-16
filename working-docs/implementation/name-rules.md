@@ -47,8 +47,10 @@ Only the words that touch the name count, never the whole input.
   "alternatively" (`LGPL version 2.1 or the Mozilla Public License`). The
   join touches both: only the rest of a name and its version before it,
   only an article after it ("MIT License and is GPL compatible" joins
-  nothing). The "or" of an "or later" grant joins nothing; a comma does not
-  join ("the GNU GPL, version 2"); ";" ends the sentence. A GNU hit is
+  nothing; "and/or" is one word). "GPL compatible" names no licence of the
+  input. The "or" of an "or later" grant joins nothing; a comma does not
+  join ("the GNU GPL, version 2"); ";" ends no sentence ("; or, at your
+  option, the MIT License"). A GNU hit is
   joined to a second GNU licence. The GNU short names name no ID of the
   List, so **Another ID** does not see them.
 

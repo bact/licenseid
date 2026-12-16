@@ -14,7 +14,7 @@ readers (``tests/test_readers_case.py``).
 
 import re
 from collections.abc import Iterator
-from typing import NamedTuple
+from typing import Final, NamedTuple
 
 from licenseid.classify import OR_LATER_PHRASE
 
@@ -64,6 +64,16 @@ _RE_LICENSE_FIELD = re.compile(r"^(?a:License):", re.MULTILINE)
 _RE_DUAL = re.compile(
     r"\b(?a:dual(?:ly)?)[- ](?a:licen[cs](?:ed|e|ing))\b", re.IGNORECASE
 )
+# Anywhere, an exception or an added permission ("As a special exception",
+# "Additional permission under GNU GPL version 3 section 7"), or another
+# licence by name ("a dual BSD/GPLv2 license", "Everything else is MIT
+# licensed"): the "-only" grant is then no sure answer, though its sentence
+# grants it alone (the font exception aside: ``markers`` reads it into the
+# answer). Names in their own case only: "isc" or "mit" may be words.
+_RE_OTHER_TERMS = re.compile(
+    r"\b(?i:(?a:exceptions?|additional\s+permissions?))\b|\b(?a:MIT|BSD|Apache|"
+    r"Mozilla|MPL|Artistic|ISC|Zlib|CDDL|EPL|Eclipse|CC0|Unlicense|WTFPL)\b"
+)
 
 # A grant sentence: what stands between the start of the sentence and the
 # GNU name when the sentence grants that licence to the text it is in
@@ -86,7 +96,8 @@ _REDISTRIBUTE = (
 )
 _UNDER = (
     rf"(?:{_GAP}(?a:either))?{_GAP}(?a:under)(?:{_GAP}(?a:the){_GAP}(?a:terms){_GAP}"
-    rf"(?:(?a:and){_GAP}(?a:conditions){_GAP})?(?a:of))?(?:{_GAP}(?a:the))?{_GAP}$"
+    rf"(?:(?a:and){_GAP}(?a:conditions){_GAP})?(?a:of))?(?:{_GAP}(?a:either))?"
+    rf"(?:{_GAP}(?a:the))?{_GAP}$"
 )
 # Matched at the start of the sentence, comment marks aside; the verb alone
 # is the sentence's first word ("Licensed under the GNU ...").
@@ -99,22 +110,58 @@ _RE_REDISTRIBUTE = re.compile(rf"{_REDISTRIBUTE}{_UNDER}", re.IGNORECASE)
 # comma, the short name ("(the "GPL")"), or "as published by the Free
 # Software Foundation" ("; only", "in"). Any other words may be another
 # sentence's version ("..., and requires Python version 3").
+# One class of marks before and after the words (not two runs side by side:
+# quadratic on a run of spaces).
+_SHORT_NAME = rf"\((?:(?a:the){_GAP})?\"(?a:[A-Z]+)\"\)"
+_PUBLISHED = (
+    rf"(?a:as){_GAP}(?a:published){_GAP}(?a:by){_GAP}(?a:the){_GAP}(?a:Free)"
+    rf"{_GAP}(?a:Software){_GAP}(?a:Foundation)"
+)
 _RE_NAME_TO_VERSION = re.compile(
-    rf"[\s*#/]*(?:,|\((?:(?a:the){_GAP})?\"(?a:[A-Z]+)\"\)|(?a:as){_GAP}"
-    rf"(?a:published){_GAP}(?a:by){_GAP}(?a:the){_GAP}(?a:Free){_GAP}"
-    rf"(?a:Software){_GAP}(?a:Foundation)[,;]?(?:{_GAP}(?a:only|in))?)?[\s*#/]*",
+    rf"[\s*#/]*(?:(?:,|{_SHORT_NAME}|{_PUBLISHED}[,;]?(?:{_GAP}(?a:only|in))?)"
+    r"[\s*#/]*)?",
     re.IGNORECASE,
 )
-# After the version and its grant, in the same sentence: more terms than the
-# licence, an exception ("with", "except") included. The sentence then
-# grants no sure ID.
-_RE_MORE_TERMS = re.compile(r"\b(?a:or|with|except|but|plus)\b", re.IGNORECASE)
-# Of those, a choice of another licence ("or the Mozilla Public License", "or
-# commercial terms") or a second grant ("but the documentation is ...",
-# "plus"): the notice is one half of what the sentence grants, and no
-# licence answers, "or later" or not (roadmap item 88). An exception is not
-# a choice: the notice's licence, read without it, is doubted, not dropped.
-_RE_CHOICE = re.compile(r"\b(?a:or|but|plus)\b", re.IGNORECASE)
+# What may follow the version to the end of its sentence in a sure grant:
+# "of the License", "(version) only", the short name, "as published by the Free
+# Software Foundation", and marks (the full stop that ends the input
+# too). Any other words may grant more: a choice
+# ("or the Mozilla Public License"), an exception ("with"), or a grant no
+# reader knows ("and newer", "onwards"). The "-only" grant is then no sure
+# one.
+# "dated June, 2007"; the licence's name again, in brackets, with its
+# version ("(GNU General Public License version 2)", "(GPLv2)").
+_DATED = rf"(?a:dated){_GAP}(?a:[A-Za-z]+),?{_GAP}(?a:\d+)"
+_NAME_AGAIN = (
+    rf"\((?:(?a:the){_GAP})?(?:(?a:GNU)(?:{_GAP}(?a:[A-Za-z]+)){{1,5}}|"
+    rf"(?a:[AL]?GPL)),?(?:{_GAP})?(?:(?a:v|version)(?:{_GAP})?)?\d+(?:\.\d+)?\)"
+)
+_CLEAN = (
+    rf"[\s*#/]*(?:(?:[,;:.!]|(?a:of){_GAP}(?a:the){_GAP}(?a:License)"
+    rf"|(?:(?a:version){_GAP})?(?a:only)"
+    rf"|\((?a:only)\)|{_SHORT_NAME}|{_PUBLISHED}|{_DATED}|{_NAME_AGAIN})[\s*#/]*)*"
+)
+_RE_CLEAN_TAIL = re.compile(_CLEAN, re.IGNORECASE)
+# The version a sentence's rest starts with, or what an "or later" phrase
+# left of it ("version 3 or later" leaves "version").
+_RE_LEAD_VERSION = re.compile(
+    r"^[\s*#/]*(?:(?a:version)\b|(?a:v)(?=\d))?[\s*#/]*(?:\d+(?:\.\d+)*)?",
+    re.IGNORECASE,
+)
+# Right after the version and what may follow it, a choice of another
+# licence: "or", "and/or" or "alternatively" (a dash before it, "at your
+# option" and "under the terms of the" after it), then a name, "commercial"
+# or another version ("or the Mozilla Public License", "or commercial
+# terms", "or version 3"). The notice is one half of what the sentence
+# grants, and no licence answers, "or later" or not (roadmap item 88). An
+# "or" further on joins something else ("see COPYING or LICENSE"); an
+# exception ("with") is a doubt, not a choice.
+_RE_CHOICE = re.compile(
+    rf"(?i:{_CLEAN})(?:[-\u2013\u2014][\s*#/]*)?(?i:(?a:and/or|or|alternatively))"
+    rf",?{_GAP}(?i:\(?(?a:at){_GAP}(?a:your){_GAP}(?a:option)\)?,?{_GAP})?"
+    rf"(?i:(?a:under){_GAP})?(?i:(?a:the){_GAP}(?a:terms){_GAP}(?a:of){_GAP})?"
+    rf"(?i:(?a:the){_GAP})?(?:[A-Z]|(?i:(?a:commercial|version))\b)"
+)
 # Where the rest of a sentence stops for a header with no full stop: a line
 # that starts with a capital ("Foundation\n * Contributions welcome, but
 # ..."), not "Or" (a grant may go on: "Foundation;\n * Or, at your option").
@@ -122,7 +169,8 @@ _RE_NEW_LINE = re.compile(r"\r?\n[ \t\r*#/]*(?=[A-Z])(?!(?:Or|OR)\b)")
 # Where a sentence ends: a full stop, "!" or "?" before white space, or a
 # blank line (comment marks aside; "\r\n" too). Not ";" or ",":
 # "Foundation; version 2".
-_RE_SENTENCE_END = re.compile(r"[.!?](?=\s)|\r?\n[ \t\r*#/]*\n")
+SENTENCE_END: Final = r"[.!?](?=\s)|\r?\n[ \t\r*#/]*\n"
+_RE_SENTENCE_END = re.compile(SENTENCE_END)
 # How far back from the GNU name its sentence is read.
 _LEAD_SPAN = 300
 
@@ -166,6 +214,8 @@ def header_grants(text: str) -> Iterator[HeaderGrant]:
     grants it. Repeats are left to the caller."""
     anchors = _anchors(text)
     dual = _RE_DUAL.search(text) is not None
+    # The font exception is read into the answer ("WITH Font-exception-2.0").
+    other = _RE_OTHER_TERMS.search(_RE_FONT_EXCEPTION.sub(" ", text)) is not None
     several = len(_RE_LICENSE_FIELD.findall(text)) > 1
     matches = list(_RE_GPL_FAMILY.finditer(text))
     for i, m in enumerate(matches):
@@ -182,7 +232,10 @@ def header_grants(text: str) -> Iterator[HeaderGrant]:
         # "Dual licensed" doubts an "or later" grant too: one half (item 88).
         doubted = dual or (
             not or_later
-            and _RE_UNREAD_GRANT.match(text, m.start() + version.end()) is not None
+            and (
+                _RE_UNREAD_GRANT.match(text, m.start() + version.end()) is not None
+                or other
+            )
         )
         stated, shared = _read_sentence(
             text, m, m.start() + version.start(), m.start() + version.end()
@@ -233,9 +286,11 @@ def _read_sentence(
     if not _grant_sentence(text, name, version_start):
         return False, False
     tail, asked = _rest_of_sentence(text, version_start, version_end)
-    tail = _RE_GPL_OR_LATER.sub(" ", tail)
-    more = _RE_MORE_TERMS.search(tail) is not None
-    return not (more or asked), _RE_CHOICE.search(tail) is not None
+    # The version and an "or later" phrase read off ("v3.0 or later"), what
+    # follows them.
+    rest = _RE_LEAD_VERSION.sub("", _RE_GPL_OR_LATER.sub(" ", tail), count=1)
+    clean = _RE_CLEAN_TAIL.fullmatch(rest) is not None
+    return clean and not asked, _RE_CHOICE.match(rest) is not None
 
 
 def _rest_of_sentence(

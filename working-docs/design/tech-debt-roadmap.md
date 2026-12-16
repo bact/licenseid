@@ -481,6 +481,13 @@ notice or a name joined to a GNU licence. Found while it was built, open:
   your option" with no joining word ("MIT License, at your option GPL
   version 2"), a bullet list, "+", and GNU names the rule does not see
   ("GNU-GPL", "GNU's", "the General Public License").
+- A choice over two sentences: the Linux kernel's "Alternatively, this
+  software may be distributed under the terms of BSD license", OpenIB's
+  "available to you under a choice of one of two licenses"; "with a
+  commercial license available on request" after an AGPL notice. The
+  `-only` or `-or-later` half answers.
+- Inputs under 30 words return from Tier 0 before `offers_a_choice` is
+  asked; only `namegnu` guards them.
 
 Impact 2, Risk 2, Effort 3.
 

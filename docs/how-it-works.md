@@ -163,9 +163,10 @@ in comment marks:
   licensed under", "you can redistribute it and/or modify it under the
   terms of the GNU ...", with the version in that sentence): a GNU name
   near a version number in other prose is no answer. Words that may grant
-  more ("version 3 or greater", "dual licensed") leave no answer, and so
-  does a choice in the grant sentence ("version 2, or the MIT License"):
-  no licence answers for one half of it.
+  more ("version 3 or greater", "and newer", "dual licensed"), an exception
+  or another licence named anywhere in the input leave no answer, and a
+  choice in the grant sentence ("version 2, or the MIT License") leaves no
+  answer for either half.
 - A Mozilla Public License 2.0 notice alone answers `MPL-2.0`, its Exhibit
   B form `MPL-2.0-no-copyleft-exception`; beside another licence's notice
   or text it gives no answer.

@@ -11,14 +11,15 @@ so ``namerules.names_another_id`` does not see it, and a version written
 otherwise than the List's name ("version 2", not "v2.0") hides a full name
 from ``namehits``.
 
-Standard library, ``classify`` (the one "or later" reader) and ``normalize``
-only.
+Standard library, ``classify`` (the one "or later" reader), ``gplheaders``
+(where a sentence ends) and ``normalize`` only.
 """
 
 import re
 from typing import Final
 
 from licenseid.classify import OR_LATER_PHRASE
+from licenseid.gplheaders import SENTENCE_END
 from licenseid.normalize import normalize_text
 
 #: A GNU licence by its short name, its version glued or not ("GPL",
@@ -35,6 +36,9 @@ _AFTER_GNU: Final = frozenset(
 #: License"): no evidence of the hit's own name.
 _SHARED_WORDS = ("general", "public", "lesser", "library", "affero")
 _SHARED: Final = frozenset(_SHARED_WORDS)
+#: Dashes, which may stand on either side of a joining word ("version 2 -
+#: or the MIT License").
+_DASHES = ("-", "\u2013", "\u2014")
 #: The words that join two licences: a choice or a list. Not ",": "the GNU
 #: GPL, version 2" is one licence.
 _JOINS: Final = frozenset({"or", "and", "&", "/", "alternatively"})
@@ -42,17 +46,39 @@ _JOINS: Final = frozenset({"or", "and", "&", "/", "alternatively"})
 #: the rest of a licence's name and its version ("MIT License, version 2.0
 #: or").
 _NAME_TAIL: Final = frozenset(
-    {"license", "licence", "licenses", "licences", "version", "v", *_SHARED_WORDS}
+    {
+        "license",
+        "licence",
+        "licenses",
+        "licences",
+        "version",
+        "v",
+        *_SHARED_WORDS,
+        *_DASHES,
+    }
 )
-#: The words that may stand between a joining word and the name after it.
-_ARTICLES: Final = frozenset({"a", "an", "the"})
+#: The words that may stand between a joining word and the name after it
+#: ("alternatively under the terms of the Apache License", "or, at your
+#: option, the MIT License").
+_ARTICLES: Final = frozenset(
+    {"a", "an", "the", "under", "terms", "of", "at", "your", "option", *_DASHES}
+)
 #: A version number ("2", "v2.1", "2.0+").
 _VERSION: Final = re.compile(r"(?a:v?\d+(?:\.\d+)*\+?)", re.IGNORECASE)
 #: A word, or a "/" or "&" that stands as one.
 _WORD: Final = re.compile(r"[/&]|[^\s/&,;()\[\]]+")
-#: Where a sentence ends, as the notice reader reads one (``gplheaders``),
-#: and ";".
-_SENTENCE_END: Final = re.compile(r"[.!?;](?=\s|$)|\n[ \t\r*#/]*\n")
+#: Where a sentence ends, as the notice reader reads one (``gplheaders``):
+#: not ";" ("version 2; or, at your option, the MIT License"), and a join
+#: must touch both names anyway.
+_SENTENCE_END: Final = re.compile(SENTENCE_END)
+#: "and/or", one joining word ("or").
+_AND_OR: Final = re.compile(r"\b(?a:and)/(?a:or)\b", re.IGNORECASE)
+#: The word after a GNU short name that makes it no licence of the input
+#: ("Apache License 2.0 and GPLv3 compatible").
+_COMPATIBLE: Final = ("compatib", "incompatib")
+_ASCII_LOWER: Final = str.maketrans(
+    "ABCDEFGHIJKLMNOPQRSTUVWXYZ", "abcdefghijklmnopqrstuvwxyz"
+)
 
 #: The function words of a name ("The Unlicense"): no evidence either.
 _FUNCTION: Final = frozenset({"a", "an", "and", "of", "or", "the", "to"})
@@ -68,11 +94,12 @@ def joins_a_gnu_licence(raw: str, license_id: str, name: frozenset[str]) -> bool
     hit that is a GNU licence itself, its name a mention too, is joined to a
     second GNU licence (``GNU Lesser General Public License v2.1 or GNU
     General Public License v2``)."""
-    gnu_hit = license_id.lower().startswith(_GNU_IDS)
+    gnu_hit = _fold(license_id).startswith(_GNU_IDS)
     # "GNU" of a GNU hit's own name is read as a mention ("GNU readline" is
     # none).
     named = name - _FUNCTION - _SHARED - {"license", "licence", "gnu"}
-    for sentence in _SENTENCE_END.split(OR_LATER_PHRASE.sub(_digit_left, raw)):
+    raw = _AND_OR.sub("or", OR_LATER_PHRASE.sub(_digit_left, raw))
+    for sentence in _SENTENCE_END.split(raw):
         words = [w.strip(".:\"'") for w in _WORD.findall(sentence)]
         gnu = _gnu_mentions(words)
         if not gnu:
@@ -97,13 +124,25 @@ def _gnu_mentions(words: list[str]) -> list[int]:
     return [
         i
         for i, word in enumerate(words)
-        if _SHORT_NAME.fullmatch(word)
+        if (_SHORT_NAME.fullmatch(word) and not _compatible(words, i))
         or (
-            word.lower() == "gnu"
+            _fold(word) == "gnu"
             and i + 1 < len(words)
-            and words[i + 1].lower() in _AFTER_GNU
+            and _fold(words[i + 1]) in _AFTER_GNU
         )
     ]
+
+
+def _compatible(words: list[str], i: int) -> bool:
+    """Whether the short name at *i* only says what the input works with
+    ("GPL compatible")."""
+    return i + 1 < len(words) and _fold(words[i + 1]).startswith(_COMPATIBLE)
+
+
+def _fold(word: str) -> str:
+    """*word* in lower case, ASCII letters only: keywords match in ASCII
+    case (the Kelvin sign is no "k")."""
+    return word.translate(_ASCII_LOWER)
 
 
 def _mentions(words: list[str], named: frozenset[str]) -> list[int]:
@@ -120,7 +159,7 @@ def _joined(words: list[str], mine: set[int], gnu: set[int]) -> bool:
     join that touches one name alone joins it to nothing ("MIT License and
     is GPL compatible", "Apache License 2.0 / not GPL")."""
     for join, word in enumerate(words):
-        if word.lower() not in _JOINS:
+        if _fold(word) not in _JOINS:
             continue
         before = _name_before(words, join)
         after = _name_after(words, join)
@@ -134,7 +173,7 @@ def _name_before(words: list[str], join: int) -> int:
     its version; -1 where none does."""
     i = join - 1
     while i >= 0 and (
-        words[i].lower() in _NAME_TAIL or _VERSION.fullmatch(words[i]) is not None
+        _fold(words[i]) in _NAME_TAIL or _VERSION.fullmatch(words[i]) is not None
     ):
         i -= 1
     return i
@@ -143,6 +182,6 @@ def _name_before(words: list[str], join: int) -> int:
 def _name_after(words: list[str], join: int) -> int:
     """The word that starts the name after *join*, past an article."""
     i = join + 1
-    while i < len(words) and words[i].lower() in _ARTICLES:
+    while i < len(words) and _fold(words[i]) in _ARTICLES:
         i += 1
     return i

@@ -17,7 +17,7 @@ from matcher_db import Lic, seeded_db
 from timing import slack
 
 from licenseid.database import LicenseDatabase
-from licenseid.namegnu import joins_a_gnu_licence
+from licenseid.namegnu import _fold, joins_a_gnu_licence
 from licenseid.normalize import normalize_text
 from licenseid.shorttext import match_name_tier
 
@@ -109,9 +109,20 @@ def test_a_name_joined_to_a_gnu_licence(
         ("GNU Free Software Foundation and MIT License", "MIT", False),
         ("MIT License, compatible with GPL and LGPL", "MIT", False),
         ("GNU Library or Lesser General Public License", "LGPL-2.0-only", False),
-        # ";" ends a sentence; "GNU" before a word of no licence names none.
-        ("MIT License; or GPL", "MIT", False),
+        # ";" ends a sentence but before a join; "GNU" before a word of no
+        # licence names none.
+        ("MIT License; or GPL", "MIT", True),
         ("MIT License or GNU make", "MIT", False),
+        # "GPL compatible" says what the input works with.
+        ("MIT License and GPLv3 compatible", "MIT", False),
+        ("MIT License & GPL incompatible", "MIT", False),
+        # A dash, "and/or", "under the terms of", ";" before a join.
+        ("GPL version 2 \u2013 or the MIT License", "MIT", True),
+        ("GPL version 2 and/or the MIT License", "MIT", True),
+        ("GPL v2, alternatively under the terms of the MIT License", "MIT", True),
+        ("GPL version 2; or, at your option, the MIT License", "MIT", True),
+        ("GPL version 2; MIT License elsewhere", "MIT", False),
+        ("GPL version 2. MIT License elsewhere", "MIT", False),
     ],
 )
 def test_the_rule_alone(raw: str, license_id: str, joined: bool) -> None:
@@ -136,3 +147,8 @@ def test_words_other_names_share_are_no_mention_of_the_hit() -> None:
     assert not joins_a_gnu_licence(
         "GNU GPL or GNU tools", "Glue-1.0", frozenset({"gnu", "glue"})
     )
+
+
+def test_keywords_fold_in_ascii_case_only() -> None:
+    # The Kelvin sign is no "k" (AGENTS.md: keywords match in ASCII case).
+    assert _fold("GNU Or \u212a") == "gnu or \u212a"
