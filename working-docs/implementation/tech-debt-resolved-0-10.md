@@ -743,4 +743,3 @@ Two owners:
 raised while a connection is finalised). A connection left open fails the
 test that makes it, on Python 3.13 and later (3.10 to 3.12 do not warn, so CI's
 3.14 job is the guard). Regression tests: `tests/test_memory_keep_alive.py`.
-
