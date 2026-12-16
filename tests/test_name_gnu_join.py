@@ -123,6 +123,11 @@ def test_a_name_joined_to_a_gnu_licence(
         ("GPL version 2; or, at your option, the MIT License", "MIT", True),
         ("GPL version 2; MIT License elsewhere", "MIT", False),
         ("GPL version 2. MIT License elsewhere", "MIT", False),
+        # Only an article after "and": the wording of a choice lists nothing.
+        ("GPL and the MIT License", "MIT", True),
+        ("MIT License and terms of the GPL apply", "MIT", False),
+        ("MIT License and under GPL", "MIT", False),
+        ("MIT License or under GPL", "MIT", True),
     ],
 )
 def test_the_rule_alone(raw: str, license_id: str, joined: bool) -> None:

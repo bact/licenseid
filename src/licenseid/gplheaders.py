@@ -134,7 +134,7 @@ _DATED = (
 )
 _CLEAN = (
     rf"[\s*#/]*(?:(?:[,;:.!]|(?a:of){_GAP}(?a:the){_GAP}(?a:License)"
-    rf"|(?:(?a:version){_GAP})?(?a:only)"
+    rf"|(?:(?a:version){_GAP})?(?a:only)|(?a:versions?)\b"
     rf"|\((?a:only)\)|{_SHORT_NAME}|{_PUBLISHED}|{_DATED})[\s*#/]*)*"
 )
 _RE_CLEAN_TAIL = re.compile(_CLEAN, re.IGNORECASE)
@@ -145,18 +145,32 @@ _RE_LEAD_VERSION = re.compile(
     re.IGNORECASE,
 )
 # Right after the version and what may follow it, a choice of another
-# licence: "or", "and/or" or "alternatively" (a dash before it, "at your
-# option" and "under the terms of the" after it), then a name, "commercial"
-# or another version ("or the Mozilla Public License", "or commercial
-# terms", "or version 3"). The notice is one half of what the sentence
-# grants, and no licence answers, "or later" or not (roadmap item 88). An
-# "or" further on joins something else ("see COPYING or LICENSE"); an
-# exception ("with") is a doubt, not a choice.
+# licence: "or", "and/or" or "alternatively" (a dash before it; "at your
+# option", "if you prefer", "alternatively", "else", "optionally", "under
+# the terms of the" after it), then a licence: a name that ends in
+# "License", an ID ("Apache-2.0"), an acronym ("MIT", "MPL"), "commercial",
+# "proprietary" or another version ("or the Mozilla Public License", "or a
+# commercial license", "or version 3", "or 3"). The notice is one half of
+# what the sentence grants, and no licence answers, "or later" or not
+# (roadmap item 88). An "or" further on joins something else ("see COPYING
+# or LICENSE"), as does one before a word that names no licence ("or
+# GitHub", "or LICENSE file"); an exception ("with") is a doubt, not a
+# choice.
+_OPTION = (
+    r"(?a:at){_GAP}(?a:your){_GAP}(?a:option)|(?a:if){_GAP}(?a:you){_GAP}"
+    r"(?a:prefer)|(?a:alternatively|else|optionally)"
+).format(_GAP=_GAP)
+_CHOICE_LICENCE = (
+    r"(?:(?a:[A-Z][\w.+-]*)[\s*#/]+){1,5}(?i:(?a:licen[cs]e))\b"
+    r"|(?a:[A-Z][A-Za-z0-9.+]*-\d)"
+    r"|(?!(?a:LICEN[CS]E|COPYING)\b)(?a:[A-Z][A-Z0-9]+)\b"
+    r"|(?i:(?a:commercial|proprietary|version))\b|(?i:v)?\d"
+)
 _RE_CHOICE = re.compile(
     rf"(?i:{_CLEAN})(?:[-\u2013\u2014][\s*#/]*)?(?i:(?a:and/or|or|alternatively))"
-    rf",?{_GAP}(?i:\(?(?a:at){_GAP}(?a:your){_GAP}(?a:option)\)?,?{_GAP})?"
+    rf",?{_GAP}(?i:\(?(?:{_OPTION})\)?,?{_GAP})?"
     rf"(?i:(?a:under){_GAP})?(?i:(?a:the){_GAP}(?a:terms){_GAP}(?a:of){_GAP})?"
-    rf"(?i:(?a:the){_GAP})?(?:[A-Z]|(?i:(?a:commercial|version))\b)"
+    rf"(?i:(?a:the|an?){_GAP})?(?:{_CHOICE_LICENCE})"
 )
 # Where the rest of a sentence stops for a header with no full stop: a line
 # that starts with a capital ("Foundation\n * Contributions welcome, but

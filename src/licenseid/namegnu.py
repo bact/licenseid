@@ -58,11 +58,12 @@ _NAME_TAIL: Final = frozenset(
     }
 )
 #: The words that may stand between a joining word and the name after it
-#: ("alternatively under the terms of the Apache License", "or, at your
-#: option, the MIT License").
-_ARTICLES: Final = frozenset(
-    {"a", "an", "the", "under", "terms", "of", "at", "your", "option", *_DASHES}
-)
+#: ("and the GPL"); after a choice also its wording ("alternatively under
+#: the terms of the Apache License", "or, at your option, the MIT License").
+#: Not after "and": "MIT License and terms of the GPL" lists no licence.
+_ARTICLES: Final = frozenset({"a", "an", "the", *_DASHES})
+_CHOICE_WORDS: Final = _ARTICLES | {"under", "terms", "of", "at", "your", "option"}
+_CHOICES: Final = frozenset({"or", "alternatively"})
 #: A version number ("2", "v2.1", "2.0+").
 _VERSION: Final = re.compile(r"(?a:v?\d+(?:\.\d+)*\+?)", re.IGNORECASE)
 #: A word, or a "/" or "&" that stands as one.
@@ -180,8 +181,10 @@ def _name_before(words: list[str], join: int) -> int:
 
 
 def _name_after(words: list[str], join: int) -> int:
-    """The word that starts the name after *join*, past an article."""
+    """The word that starts the name after *join*, past an article (and a
+    choice's wording after a choice)."""
+    skipped = _CHOICE_WORDS if _fold(words[join]) in _CHOICES else _ARTICLES
     i = join + 1
-    while i < len(words) and _fold(words[i]) in _ARTICLES:
+    while i < len(words) and _fold(words[i]) in skipped:
         i += 1
     return i

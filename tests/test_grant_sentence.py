@@ -305,6 +305,8 @@ def test_the_grant_regexes_do_not_backtrack(pattern: re.Pattern[str], how: str) 
         "as published by" + " \r\n" * 5_000,
         " " * 10_000 + "1",
         " (GNU GPL v2)" * 40 + "x",
+        "or the " + "Foo " * 3_000 + "x",
+        " only" * 3_000 + " or x",
         " (GNU General Public License version 2)" * 25 + "x",
     ):
         start = time.monotonic()
@@ -444,6 +446,22 @@ P = (
         (f"{P}version 2, alternatively under the Apache License 2.0.", True),
         (f"{P}version 2; or, at your option, the MIT License.", True),
         (f"{P}version 2 or version 3.", True),
+        (f"{P}version 2 or 3.", True),
+        (f"{P}version 2 or v3.", True),
+        (f"{P}version 2 or a commercial license.", True),
+        (f"{P}version 2 or proprietary terms.", True),
+        (f"{P}version 2, or, if you prefer, the MIT License.", True),
+        (f"{P}version 2, or alternatively the MIT License.", True),
+        (f"{P}version 2 or else the MIT License.", True),
+        (f"{P}version 2 or optionally the MIT License.", True),
+        (f"{P}version 2 or Apache-2.0.", True),
+        (f"{P}version 2 or MPL.", True),
+        (f"{P}version 2 or the Artistic License.", True),
+        (
+            f"{P}version 2 of the License, or (at your option) any later version, "
+            "or the MIT License.",
+            True,
+        ),
         (
             (
                 "This library is free software; you can redistribute it and/or modify "
@@ -464,6 +482,10 @@ P = (
         ),
         (f"{P}version 2 or later, but WITHOUT ANY WARRANTY.", False),
         (f"{P}version 2, which you can find at https://gnu.org or in COPYING.", False),
+        (f"{P}version 2 or LICENSE file.", False),
+        (f"{P}version 2 or COPYING.", False),
+        (f"{P}version 2 or GitHub.", False),
+        (f"{P}version 2 or Foo Inc.", False),
     ],
     ids=[
         "dash",
@@ -471,12 +493,28 @@ P = (
         "alternatively",
         "option",
         "version",
+        "number",
+        "v-number",
+        "commercial",
+        "proprietary",
+        "prefer",
+        "or-alternatively",
+        "else",
+        "optionally",
+        "id",
+        "acronym",
+        "named",
+        "or-later-then-choice",
         "either",
         "greater",
         "see",
         "or-later-see",
         "warranty",
         "find",
+        "file",
+        "copying",
+        "capital",
+        "company",
     ],
 )
 def test_a_choice_touches_the_grant(text: str, shared: bool) -> None:
