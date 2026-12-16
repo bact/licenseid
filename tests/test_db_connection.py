@@ -146,10 +146,12 @@ def test_two_threads_match_on_one_matcher(db_path: str) -> None:
     errors: list[BaseException] = []
     connects: list[int] = []
 
-    def connect_together(self: Connections) -> sqlite3.Connection:
+    def connect_together(
+        self: Connections, write: bool = False, any_thread: bool = False
+    ) -> sqlite3.Connection:
         connects.append(threading.get_ident())
         barrier.wait()
-        return real(self)
+        return real(self, write=write, any_thread=any_thread)
 
     def run(index: int) -> None:
         try:
