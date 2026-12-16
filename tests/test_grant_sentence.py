@@ -285,9 +285,12 @@ def test_other_terms_read_in_linear_time() -> None:
         "A." * 5_000,
         "\n" * 10_000 + "x",
         "under the " * 2_000 + "x",
+        "as a special exception embed this font" + " special" * 2_000,
+        "as a special exception " * 1_000,
     ):
         start = time.monotonic()
         names_other_terms(text)
+        header_grants(text)
         assert time.monotonic() - start < slack(0.05)
 
 
@@ -463,6 +466,15 @@ def test_the_whole_font_exception_doubts_nothing() -> None:
         ("constants taken from a public domain source", False),
         ("We could, alternatively, cache this.", False),
         ("#ifdef BSD\n#include <X11/extensions/MIT-SHM.h>", False),
+        ("or the 3-clause BSD", True),
+        ("under the EUPL-1.2", True),
+        ("under the same terms as perl itself", True),
+        ("This file is in the public domain.", True),
+        ("it comes from the public domain reference code", False),
+        ("see the notes in the public domain section", False),
+        ("#ifdef BSD4_4\nZlib 1.2.11 required; Apache 2.4 config", False),
+        ("use Apache2::RequestRec; Boost 1.75; MIT 6.001; BSD 2.11", False),
+        ("under the BSD sockets API, under the Boost library", False),
     ],
 )
 def test_names_other_terms(text: str, other: bool) -> None:
@@ -484,3 +496,10 @@ def test_the_font_paragraph_ends_at_a_blank_line() -> None:
         "As a special exception, you may also link it with OpenSSL.",
     ).replace(".\n\nAs a special exception, you", ". As a special exception, you")
     assert [g.doubted for g in header_grants(second)][:1] == [True]
+    # So does one before it.
+    first = notice.replace(
+        "As a special exception, if you embed",
+        "As a special exception, you may link this font with OpenSSL. "
+        "As a special exception, if you embed",
+    ).replace("\n\nThe manual is under a commercial license.", "")
+    assert [g.doubted for g in header_grants(first)][:1] == [True]
