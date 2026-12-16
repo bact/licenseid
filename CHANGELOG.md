@@ -16,8 +16,11 @@ and this project adheres to
 - **Behaviour change:** a GNU notice that grants one version without "or
   later" answers its `-only` ID where one sentence grants it ("This program
   is free software; you can redistribute it ... version 2"); prose that names
-  a GNU licence near a version gives none
+  a GNU licence near a version gives none ([#338])
 - `--variant as-written` answers such a notice by its bare ID (`GPL-2.0`)
+  ([#338])
+
+[#338]: https://github.com/bact/licenseid/pull/338
 
 ## [0.10.2] - 2026-12-10
 
