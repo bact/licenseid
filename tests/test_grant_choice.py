@@ -8,7 +8,10 @@
 later" or not; an "or" further on, or before no licence, is no choice."""
 # pylint: disable=missing-function-docstring
 
+import time
+
 import pytest
+from timing import slack
 
 from licenseid.gplheaders import header_grants
 
@@ -190,3 +193,50 @@ P = (
 def test_a_choice_touches_the_grant(text: str, shared: bool) -> None:
     # Roadmap item 88's review: an "or" further on is no choice.
     assert [g.shared for g in header_grants(text)][:1] == [shared]
+
+
+OL = f"{P}either version 2 of the License, or (at your option) any later version"
+
+
+@pytest.mark.parametrize(
+    ("tail", "shared"),
+    [
+        (", or the mit license.", True),
+        (", or the three-clause BSD license.", True),
+        (", or the new BSD license.", True),
+        (", or Apache 2.0.", True),
+        (", or the Apache 2.0 License.", True),
+        (', or the "MIT License".', True),
+        (", or the Lesser GPL.", True),
+        (", or CeCILL 2.1.", True),
+        (', or "MIT".', True),
+        (", or Expat.", True),
+        (", or zlib.", True),
+        (", or, at your choice, the MIT License.", True),
+        (", or, at your discretion, the MIT License.", True),
+        (", or, if you wish, the MIT License.", True),
+        (", or a separate commercial licence.", True),
+        (", or any commercial license.", True),
+        (" (or the MIT License).", True),
+        (" -- or the MIT License.", True),
+        # An acronym or a licence noun that names no other licence.
+        (", or US law.", False),
+        (", or FSF.", False),
+        ("\n * OR CONTACT us\n", False),
+        (", or see the license file.", False),
+        (", or view license terms in COPYING.", False),
+        (", or the License text.", False),
+    ],
+)
+def test_more_wordings_of_a_choice(tail: str, shared: bool) -> None:
+    # Roadmap item 88's third review: the "or later" form and the "-only" one.
+    assert [g.shared for g in header_grants(OL + tail)][:1] == [shared]
+    only = f"{P}version 2{tail}"
+    assert [g.shared for g in header_grants(only)][:1] == [shared]
+
+
+def test_version_only_runs_read_in_linear_time() -> None:
+    text = f"Licensed under the {GPL} version 2" + " version only" * 70 + " x"
+    start = time.monotonic()
+    header_grants(text)
+    assert time.monotonic() - start < slack(0.05)

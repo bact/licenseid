@@ -58,11 +58,30 @@ _NAME_TAIL: Final = frozenset(
     }
 )
 #: The words that may stand between a joining word and the name after it
-#: ("and the GPL"); after a choice also its wording ("alternatively under
-#: the terms of the Apache License", "or, at your option, the MIT License").
-#: Not after "and": "MIT License and terms of the GPL" lists no licence.
-_ARTICLES: Final = frozenset({"a", "an", "the", *_DASHES})
-_CHOICE_WORDS: Final = _ARTICLES | {"under", "terms", "of", "at", "your", "option"}
+#: ("and the GPL", "and under the terms of the GPL"); "terms of" only after
+#: "under" or a choice: "MIT License and terms of the GPL" lists no licence.
+#: After a choice also its wording ("or, at your option, the MIT License",
+#: "or, if you prefer, the GPL").
+_ARTICLES: Final = frozenset({"a", "an", "the", "under", *_DASHES})
+_TERMS_OF: Final = frozenset({"terms", "of"})
+_CHOICE_WORDS: Final = (
+    _ARTICLES
+    | _TERMS_OF
+    | {
+        "at",
+        "your",
+        "option",
+        "choice",
+        "discretion",
+        "if",
+        "you",
+        "prefer",
+        "wish",
+        "else",
+        "optionally",
+        "alternatively",
+    }
+)
 _CHOICES: Final = frozenset({"or", "alternatively"})
 #: A version number ("2", "v2.1", "2.0+").
 _VERSION: Final = re.compile(r"(?a:v?\d+(?:\.\d+)*\+?)", re.IGNORECASE)
@@ -186,5 +205,7 @@ def _name_after(words: list[str], join: int) -> int:
     skipped = _CHOICE_WORDS if _fold(words[join]) in _CHOICES else _ARTICLES
     i = join + 1
     while i < len(words) and _fold(words[i]) in skipped:
+        if _fold(words[i]) == "under":
+            skipped = skipped | _TERMS_OF
         i += 1
     return i

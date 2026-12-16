@@ -130,10 +130,13 @@ answers, wherever the half came from:
 - The notice reader (`gplheaders`): a grant sentence whose rest, right after
   its version, "or later" phrase and the words a sure grant may hold
   (`_RE_CLEAN_TAIL`), goes on with "or", "and/or" or "alternatively" (a dash
-  before it; "at your option", "if you prefer", "alternatively", "else",
-  "optionally", "under the terms of the", "a" after it) and then a licence
-  (a name ending in "License", an ID, an acronym, "commercial",
-  "proprietary", "version", a number) is `HeaderGrant.shared`
+  or "(" before it; "at your option", "choice" or "discretion", "if you
+  prefer" or "wish", "alternatively", "else", "optionally", "under the
+  terms of the", "a" after it) and then a licence (words that end in
+  "License", in any case; an ID or a name and its version, "Apache 2.0"; a
+  name of a known list, "MIT", "zlib", "the Lesser GPL", not any acronym:
+  "or US law"; "commercial", "proprietary", "version", a number) is
+  `HeaderGrant.shared`
   (`_RE_CHOICE`), "or later" or not. An "or" further on joins something
   else ("see COPYING or LICENSE", "or greater", "but WITHOUT ANY
   WARRANTY"), as does one before a word that names no licence ("or GitHub",
@@ -180,7 +183,12 @@ drops, fixed the same way: an "or" anywhere in the rest of the sentence
 "and/or", "alternatively under". A third review found more of both, fixed
 the same way: a choice after an "or later" phrase, "or a commercial
 license", "or, if you prefer,", "or 3"; and "or GitHub", "and terms of the
-GPL" (after "and" only an article stands before a name).
+GPL" (after "and" only an article or "under (the terms of)" stands before
+a name). A fourth review found "version only" runs backtracking
+exponentially in the clean tail, "MIT License and under the GPL" answered
+`MIT`, wordings still answered (lower case, "Apache 2.0", quoted, "or
+Expat", "at your discretion", "(or the MIT License)"), and an acronym that
+names no licence read as one ("or US law"): each is fixed with a test row.
 
 Leftovers (a choice read as `X OR Y`, the tie nudge over the bar, a short
 input that names two GNU licences answering `MPL-2.0`, a choice split over

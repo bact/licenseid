@@ -141,7 +141,7 @@ _DATED = (
 )
 _CLEAN = (
     rf"[\s*#/]*(?:(?:[,;:.!]|(?a:of){_GAP}(?a:the){_GAP}(?a:License)"
-    rf"|(?:(?a:version){_GAP})?(?a:only)|(?a:versions?)\b"
+    rf"|(?a:only)|(?a:versions?)\b"
     rf"|\((?a:only)\)|{_SHORT_NAME}|{_PUBLISHED}|{_DATED})[\s*#/]*)*"
 )
 _RE_CLEAN_TAIL = re.compile(_CLEAN, re.IGNORECASE)
@@ -164,20 +164,29 @@ _RE_LEAD_VERSION = re.compile(
 # GitHub", "or LICENSE file"); an exception ("with") is a doubt, not a
 # choice.
 _OPTION = (
-    rf"(?a:at){_GAP}(?a:your){_GAP}(?a:option)|(?a:if){_GAP}(?a:you){_GAP}"
-    r"(?a:prefer)|(?a:alternatively|else|optionally)"
+    rf"(?a:at){_GAP}(?a:your){_GAP}(?a:option|choice|discretion)"
+    rf"|(?a:if){_GAP}(?a:you){_GAP}(?a:prefer|wish)"
+    r"|(?a:alternatively|else|optionally)"
+)
+# The names of licences a choice may offer without "License" ("or MIT", "or
+# the Lesser GPL", "or zlib"): not any word in capitals ("or US law").
+_CHOICE_NAMES = (
+    r"(?a:MIT|BSD|Apache|MPL|Mozilla|L?GPL|AGPL|CDDL|EPL|EUPL|ISC|Expat|zlib|"
+    r"Artistic|PSF|CC0|Unlicense|WTFPL|Boost|Perl|Lesser\s+GPL)"
 )
 _CHOICE_LICENCE = (
-    r"(?:(?a:[A-Z][\w.+-]*)[\s*#/]+){1,5}(?i:(?a:licen[cs]e))\b"
-    r"|(?a:[A-Z][A-Za-z0-9.+]*-\d)"
-    r"|(?!(?a:LICEN[CS]E|COPYING)\b)(?a:[A-Z][A-Z0-9]+)\b"
-    r"|(?i:(?a:commercial|proprietary|version))\b|(?i:v)?\d"
+    r"(?:(?!(?a:see|read|check|consult|view|in|at|the|this|that|an?|your)\b)"
+    r"(?a:[\w.+'\"-]+)[\s*#/]+){1,5}(?a:licen[cs]e)\b"
+    r"|(?a:[A-Z][A-Za-z0-9.+]*[- ]v?\d)"
+    rf"|{_CHOICE_NAMES}\b"
+    r"|(?a:commercial|proprietary|version)\b|v?\d"
 )
 _RE_CHOICE = re.compile(
-    rf"(?i:{_CLEAN})(?:[-\u2013\u2014][\s*#/]*)?(?i:(?a:and/or|or|alternatively))"
-    rf",?{_GAP}(?i:\(?(?:{_OPTION})\)?,?{_GAP})?"
-    rf"(?i:(?a:under){_GAP})?(?i:(?a:the){_GAP}(?a:terms){_GAP}(?a:of){_GAP})?"
-    rf"(?i:(?a:the|an?){_GAP})?(?:{_CHOICE_LICENCE})"
+    rf"{_CLEAN}(?:(?:[-\u2013\u2014]+|\()[\s*#/]*)?(?a:and/or|or|alternatively)"
+    rf",?{_GAP}(?:\(?(?:{_OPTION})\)?,?{_GAP})?"
+    rf"(?:(?a:under){_GAP})?(?:(?a:the){_GAP}(?a:terms){_GAP}(?a:of){_GAP})?"
+    rf"(?:(?a:the|an?){_GAP})?[\"'(]?(?:{_CHOICE_LICENCE})",
+    re.IGNORECASE,
 )
 # Where the rest of a sentence stops for a header with no full stop: a line
 # that starts with a capital ("Foundation\n * Contributions welcome, but

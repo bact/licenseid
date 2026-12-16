@@ -126,7 +126,13 @@ def test_a_name_joined_to_a_gnu_licence(
         # Only an article after "and": the wording of a choice lists nothing.
         ("GPL and the MIT License", "MIT", True),
         ("MIT License and terms of the GPL apply", "MIT", False),
-        ("MIT License and under GPL", "MIT", False),
+        ("MIT License and under GPL", "MIT", True),
+        ("MIT License and under the terms of the GPL.", "MIT", True),
+        ("MIT License & under the GPL", "MIT", True),
+        ("MIT License / under GPL", "MIT", True),
+        ("MIT License or, if you prefer, the GPL.", "MIT", True),
+        ("MIT License or, at your discretion, the GPL.", "MIT", True),
+        ("MIT License or, if you wish, the GPL.", "MIT", True),
         ("MIT License or under GPL", "MIT", True),
     ],
 )
