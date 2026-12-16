@@ -16,7 +16,7 @@ from matcher_db import GPL2_ROWS, Lic, seeded_db
 from timing import slack
 
 from licenseid.detector import LicenseDetector
-from licenseid.gplheaders import header_grants
+from licenseid.gplheaders import declares_a_choice, header_grants
 
 GPL = "GNU General Public License"
 LGPL = "GNU Lesser General Public License"
@@ -264,7 +264,10 @@ def test_version_only_runs_read_in_linear_time() -> None:
     [
         (f"Licensed under the {GPL} v2.0 only, or a commercial license.", []),
         (f"Licensed under the {GPL} v2.0 or later, or the MIT License.", []),
+        (f"{GPL} v2.0 only, or a commercial license.", []),
+        (f"License: {GPL} v2.0 or later or the MIT License", []),
         (f"Licensed under the {GPL} v2.0 only.", ["GPL-2.0-only"]),
+        (f"{GPL} v2.0 only (see COPYING or LICENSE)", ["GPL-2.0-only"]),
         ("Licensed under the MIT License.", ["MIT"]),
     ],
 )
@@ -278,3 +281,21 @@ def test_a_short_input_of_a_choice_answers_nothing(
         found = LicenseDetector(path).detect(text=text)
         assert [r["expression"] for r in found][:1] == answer
     given.take()
+
+
+@pytest.mark.parametrize(
+    ("text", "choice"),
+    [
+        (f"{GPL} v2.0 only, or a commercial license", True),
+        (f"{GPL} version 3 or later, or the MIT License", True),
+        (f"Licensed under the {GPL} version 3, or the MIT License.", True),
+        (f"{GPL} v2.0 only", False),
+        (f"{GPL} v2.0 or later; see COPYING or LICENSE", False),
+        (f"{GPL} v2.0 only, see the website or the MIT License page", False),
+        (f"{GPL}. Version 2 or the MIT License", False),
+        (f"{GPL} and the MIT License, version 2 or 3", False),
+    ],
+)
+def test_a_declared_value_needs_no_grant_lead(text: str, choice: bool) -> None:
+    # Roadmap item 91: a value read whole is a declaration.
+    assert declares_a_choice(text) is choice

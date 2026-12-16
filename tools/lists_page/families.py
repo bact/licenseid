@@ -11,7 +11,7 @@ from collections import Counter
 from collections.abc import Callable, Iterable, Sequence
 from typing import Final
 
-from licenseid.familyrows import FAMILIES, NOTICE_VARIANTS, Family
+from licenseid.familyrows import FAMILIES, TEXT_VARIANTS, Family
 from licenseid.trovenames import TROVE_NAMES
 from tools.lists_page import evidence
 
@@ -59,18 +59,19 @@ def families(counts: Counter[str], table: Table) -> str:
         for name, row in sorted(FAMILIES.items(), key=lambda kv: kv[0].casefold())
     ]
     headers = ["Family", "Source", "Stems", "Members", "Evidence", "Projects"]
-    return FAMILY_TEXT + _notice_variants() + "\n" + table(headers, rows)
+    return FAMILY_TEXT + _text_variants() + "\n" + table(headers, rows)
 
 
-def _notice_variants() -> str:
-    """The paragraph of ``familyrows.NOTICE_VARIANTS``."""
+def _text_variants() -> str:
+    """The paragraph of ``familyrows.TEXT_VARIANTS``."""
     pairs = ", ".join(
-        f"`{variant}` (`{licence}`)" for variant, licence in NOTICE_VARIANTS.items()
+        f"`{variant}` (`{licence}`)" for variant, licence in TEXT_VARIANTS.items()
     )
     paragraph = (
-        "A licence the List gives the text and the page of another, with a"
-        f" notice added, is in no family of that licence: {pairs}. For such a"
-        " pair `in_family()` gives `None`, whose reading is left to the caller."
+        "A variant that the List gives the text and the page of another licence"
+        f" is neither held nor refused by a family of that licence: {pairs}."
+        " For such a pair `in_family()` gives `None`, whose reading is left to"
+        " the caller."
     )
     return "\n" + textwrap.fill(paragraph, width=80) + "\n"
 

@@ -480,9 +480,10 @@ start with a digit (`389-exception`).
 no members (a category such as `OSI Approved`, a name that is no family),
 for an input `family_of()` gives `None` for, and for a GNU licence that
 states no "or later" against an "or later" classifier of its line
-(`GPL-2.0-only` or `GPL-2.0` and `v2 or later`), or for a licence with a
-notice added against a family of its licence (`MPL-2.0-no-copyleft-exception`
-and `Mozilla Public License 2.0 (MPL 2.0)`), whose reading is left to you.
+(`GPL-2.0-only` or `GPL-2.0` and `v2 or later`), or for a variant the List
+gives another licence's text and page against a family of that licence
+(`MPL-2.0-no-copyleft-exception` and `Mozilla Public License 2.0 (MPL 2.0)`),
+whose reading is left to you.
 The members of each family, with their
 evidence, are in [the lists page](lists.md#licence-families).
 

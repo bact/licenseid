@@ -25,9 +25,9 @@ and this project adheres to
   name joined to a GNU licence ("LGPL version 2.1 or the Mozilla Public
   License"; "MIT License, at your option GPL version 2"), also in a short
   input ([#340], [#342])
-- `in_family()` gives `None` for a licence with a notice added against its
-  licence's classifier (`MPL-2.0-no-copyleft-exception` and `Mozilla Public
-  License 2.0 (MPL 2.0)`), not `False` ([#342])
+- `in_family()` gives `None` for a variant against the classifier of the
+  licence whose text it shares (`MPL-2.0-no-copyleft-exception` and `Mozilla
+  Public License 2.0 (MPL 2.0)`), not `False` ([#342])
 
 ### Fixed
 

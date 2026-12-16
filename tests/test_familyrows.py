@@ -12,7 +12,7 @@ from pathlib import Path
 
 import pytest
 
-from licenseid.familyrows import FAMILIES, NOTICE_VARIANTS, WITH_EXCEPTION, Family
+from licenseid.familyrows import FAMILIES, TEXT_VARIANTS, WITH_EXCEPTION, Family
 from licenseid.listlookup import fold_case
 from licenseid.plusoperator import grant_stem
 from licenseid.trovenames import TROVE_NAMES
@@ -138,9 +138,9 @@ def _pages() -> dict[str, set[str]]:
     return pages
 
 
-@pytest.mark.parametrize("variant", sorted(NOTICE_VARIANTS))
-def test_a_notice_variant_shares_its_licences_page_and_name(variant: str) -> None:
-    licence = NOTICE_VARIANTS[variant]
+@pytest.mark.parametrize("variant", sorted(TEXT_VARIANTS))
+def test_a_text_variant_shares_its_licences_page_and_name(variant: str) -> None:
+    licence = TEXT_VARIANTS[variant]
     assert _pages()[fold_case(variant)] & _pages()[fold_case(licence)]
     names = _names()
     assert names[variant][0].startswith(names[licence][0])

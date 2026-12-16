@@ -207,25 +207,34 @@ Four findings that items 88 and 89 left open:
   `clidetect._no_answer_reason` now gives `several texts` wherever no
   candidate stands and the input holds a text: a text found and no
   candidate means another licence beside it (a second text, a notice, a
-  choice). `docs/output.md` says so.
+  choice), which `docs/output.md` names. A sweep of every List text of 200
+  words or fewer, bare and wrapped, found no other path to one text and no
+  candidate.
 - `in_family("MPL-2.0-no-copyleft-exception", "... Mozilla Public License
-  2.0 (MPL 2.0)")` was `False`, a conflict. The List gives the variant the
-  licence's text and page with a notice added, as for `OFL-1.1-RFN` and
-  `OFL-1.1-no-RFN`: `familyrows.NOTICE_VARIANTS` pairs each with its
-  licence (a test checks the shared page and the List name), and
-  `in_family()` gives `None` for such a pair. `MIT-0` against `MIT License`
-  stays `False`: the List gives it its own text.
+  2.0 (MPL 2.0)")` was `False`, a conflict. The List gives that variant the
+  licence's text and page, as `OFL-1.1-RFN` and `OFL-1.1-no-RFN` OFL-1.1's:
+  `familyrows.TEXT_VARIANTS` pairs each with its licence (a test checks the
+  shared page and the List name), and `in_family()` gives `None` for such a
+  pair. `MIT-0` against `MIT License` stays `False`: the List gives it its
+  own text.
 - A short input (under 30 words) whose name the name tier holds whole
   answered one half of a choice: "GNU General Public License v2.0 only, or
   a commercial license" gave `GPL-2.0-only`. Tier 0 returned before
-  `offers_a_choice` was asked; it is now asked there too (`detector`).
+  `offers_a_choice` was asked, and that check needs a grant sentence. Tier 0
+  now asks `gplheaders.declares_a_choice`: a GNU name and its version in
+  one sentence, then a choice, with no grant lead (a value read whole is a
+  declaration).
 - `namegnu` read no join in the wording of a choice alone ("MIT License,
   at your option GPL version 2" gave `MIT`): "at your option", "choice" or
-  "discretion", "if you prefer" or "wish" and "optionally" now join as
-  "or" does (`_OPTIONS`).
+  "discretion" (also "at the user's own option", "at their option") and
+  "if you prefer" or "like" now join as "or" does. "Optionally" and "if
+  you wish" do not: "MIT License, optionally GPL plugins" lists a part.
 
 Measured base (`main`) against branch: the PyPI values (462), the files
 naming a GNU licence in full (101), the GNU notice blocks (791), the List
 texts (708 licences, 86 exceptions), the real header blocks with an SPDX
 tag (474) and the golden do not move; of item 88's probes only "MIT
-License, at your option GPL version 2" moves, to no answer.
+License, at your option GPL version 2" moves, to no answer. An independent
+review found the bare value above still answered and "optionally" dropping
+a listed part; both are fixed with test rows. A choice over a full stop
+("... version 2. Or the MIT License if you prefer.") stays in item 91.

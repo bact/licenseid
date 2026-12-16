@@ -289,6 +289,23 @@ def offers_a_choice(text: str) -> bool:
     return any(grant.shared for grant in header_grants(text))
 
 
+def declares_a_choice(text: str) -> bool:
+    """Whether a GNU name and its version in *text*, a value read whole (an
+    input of Tier 0), go on with a choice in their sentence ("GNU General
+    Public License v2.0 only, or a commercial license"): a declaration needs
+    no grant lead, so this holds wherever :func:`offers_a_choice` does
+    (roadmap item 91)."""
+    for name in _RE_GPL_FAMILY.finditer(text):
+        window_end = min(len(text), name.end() + _WINDOW)
+        version = _RE_GPL_VERSION.search(text, name.start(), window_end)
+        if version is None or not _version_follows(text, name, version.start()):
+            continue
+        _, whole, _ = _rest_of_sentence(text, version.start(), version.end())
+        if _RE_CHOICE.match(_after_version(whole)):
+            return True
+    return False
+
+
 def licence_grants(text: str) -> list[HeaderGrant]:
     """Each licence :func:`header_grants` reads in *text* once, in order of
     its first grant, by its surest grant: one a grant sentence states and
@@ -347,9 +364,7 @@ def _grant_sentence(text: str, name: re.Match[str], version_start: int) -> bool:
     with a grant (``_RE_GRANT_LEAD``) or holds the notice's
     (``_RE_REDISTRIBUTE``), and its version follows the name
     (``_RE_NAME_TO_VERSION``)."""
-    if _RE_SENTENCE_END.search(
-        text, name.end(), version_start
-    ) or not _RE_NAME_TO_VERSION.fullmatch(text, name.end(), version_start):
+    if not _version_follows(text, name, version_start):
         return False
     head = max(0, name.start() - _LEAD_SPAN)
     ends = list(_RE_SENTENCE_END.finditer(text, head, name.start()))
@@ -360,6 +375,14 @@ def _grant_sentence(text: str, name: re.Match[str], version_start: int) -> bool:
     return bool(
         _RE_GRANT_LEAD.fullmatch(text, start, name.start())
         or _RE_REDISTRIBUTE.search(text, start, name.start())
+    )
+
+
+def _version_follows(text: str, name: re.Match[str], version_start: int) -> bool:
+    """Whether the version at *version_start* follows the GNU *name* in its
+    sentence (``_RE_NAME_TO_VERSION``)."""
+    return not _RE_SENTENCE_END.search(text, name.end(), version_start) and bool(
+        _RE_NAME_TO_VERSION.fullmatch(text, name.end(), version_start)
     )
 
 

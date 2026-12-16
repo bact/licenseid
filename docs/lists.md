@@ -254,10 +254,10 @@ classifier. A licence `WITH` an exception, and a deprecated GPL ID with an
 exception, are in the families of the licence. Projects counts the values
 that are the classifier or its name alone; it is evidence, not the gate.
 
-A licence the List gives the text and the page of another, with a notice added,
-is in no family of that licence: `MPL-2.0-no-copyleft-exception` (`MPL-2.0`),
-`OFL-1.1-RFN` (`OFL-1.1`), `OFL-1.1-no-RFN` (`OFL-1.1`). For such a pair
-`in_family()` gives `None`, whose reading is left to the caller.
+A variant that the List gives the text and the page of another licence is
+neither held nor refused by a family of that licence: `MPL-2.0-no-copyleft-
+exception` (`MPL-2.0`), `OFL-1.1-RFN` (`OFL-1.1`), `OFL-1.1-no-RFN` (`OFL-1.1`).
+For such a pair `in_family()` gives `None`, whose reading is left to the caller.
 
 | Family | Source | Stems | Members | Evidence | Projects |
 | --- | --- | --- | --- | --- | --- |

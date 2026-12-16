@@ -172,11 +172,12 @@ WITH_EXCEPTION: Final[Mapping[str, str]] = {
     "gpl-3.0-with-gcc-exception": "GPL-3.0",
 }
 
-#: The List IDs that are a licence with a notice added, and that licence:
-#: the List gives each the licence's text and its page
-#: (``spdx-see-also.json``, as ``resolveurl.URL_ALIASES`` reads them). A
-#: family of the licence neither holds nor refuses them: the caller judges.
-NOTICE_VARIANTS: Final[Mapping[str, str]] = {
+#: The List IDs that are variants of a licence, and that licence: the List
+#: gives each the licence's text and its page (``spdx-see-also.json``, as
+#: ``resolveurl.URL_ALIASES`` reads them), its copyright notice or name
+#: telling them apart. A family of the licence neither holds nor refuses
+#: them: the caller judges.
+TEXT_VARIANTS: Final[Mapping[str, str]] = {
     "MPL-2.0-no-copyleft-exception": "MPL-2.0",
     "OFL-1.1-RFN": "OFL-1.1",
     "OFL-1.1-no-RFN": "OFL-1.1",

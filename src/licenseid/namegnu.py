@@ -57,6 +57,12 @@ _NAME_TAIL: Final = frozenset(
         *_DASHES,
     }
 )
+#: Who chooses, in "at your option" ("at the user's option").
+_CHOOSERS: Final = frozenset(
+    {"your", "their", "user's", "users", "licensee's", "recipient's"}
+)
+#: What is chosen ("at your discretion").
+_CHOSEN: Final = frozenset({"option", "choice", "discretion"})
 #: The words that may stand between a joining word and the name after it
 #: ("and the GPL", "and under the terms of the GPL"); "terms of" only after
 #: "under" or a choice: "MIT License and terms of the GPL" lists no licence.
@@ -69,13 +75,13 @@ _CHOICE_WORDS: Final = (
     | _TERMS_OF
     | {
         "at",
-        "your",
-        "option",
-        "choice",
-        "discretion",
+        "own",
+        *_CHOOSERS,
+        *_CHOSEN,
         "if",
         "you",
         "prefer",
+        "like",
         "wish",
         "else",
         "optionally",
@@ -83,17 +89,11 @@ _CHOICE_WORDS: Final = (
     }
 )
 _CHOICES: Final = frozenset({"or", "alternatively"})
-#: The wordings of a choice that join two licences with no joining word
-#: ("MIT License, at your option GPL version 2"); after a joining word they
-#: are its wording, skipped (``_CHOICE_WORDS``).
-_OPTIONS: Final = (
-    ("at", "your", "option"),
-    ("at", "your", "choice"),
-    ("at", "your", "discretion"),
-    ("if", "you", "prefer"),
-    ("if", "you", "wish"),
-    ("optionally",),
-)
+#: The wordings of a choice, but "at ... option", that join two licences
+#: with no joining word ("MIT License, if you prefer GPL version 2").
+#: "Optionally" and "if you wish" are none: "MIT License, optionally GPL
+#: plugins" lists a part.
+_PREFER: Final = (("if", "you", "prefer"), ("if", "you", "like"))
 #: A version number ("2", "v2.1", "2.0+").
 _VERSION: Final = re.compile(r"(?a:v?\d+(?:\.\d+)*\+?)", re.IGNORECASE)
 #: A word, or a "/" or "&" that stands as one.
@@ -202,13 +202,21 @@ def _joined(words: list[str], mine: set[int], gnu: set[int]) -> bool:
 
 
 def _option(words: list[str], at: int) -> int:
-    """The number of words of a choice's wording (``_OPTIONS``) at *at*,
-    which stands for a joining word; 0 where none starts there. After a
-    joining word ("or, at your option") the name before is that word: no
-    second join."""
-    for option in _OPTIONS:
-        if tuple(_fold(w) for w in words[at : at + len(option)]) == option:
-            return len(option)
+    """The number of words of a choice's wording at *at* ("at your option",
+    "at the user's own choice", ``_PREFER``), which stands for a joining
+    word; 0 where none starts there. After a joining word ("or, at your
+    option") the name before is that word: no second join."""
+    folded = [_fold(w) for w in words[at : at + 5]]
+    for prefer in _PREFER:
+        if tuple(folded[: len(prefer)]) == prefer:
+            return len(prefer)
+    if folded[:1] != ["at"]:
+        return 0
+    i = 2 if folded[1:2] == ["the"] else 1
+    if folded[i : i + 1] and folded[i] in _CHOOSERS:
+        i += 2 if folded[i + 1 : i + 2] == ["own"] else 1
+        if folded[i : i + 1] and folded[i] in _CHOSEN:
+            return i + 1
     return 0
 
 

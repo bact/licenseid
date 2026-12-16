@@ -45,8 +45,9 @@ Only the words that touch the name count, never the whole input.
   GNU licence (its short name, `GPL`, `LGPLv2.1`, or "GNU" and a word of its
   name; not "GNU make") joined to the name by "or", "and", "&", "/",
   "alternatively" (`LGPL version 2.1 or the Mozilla Public License`) or the
-  wording of a choice alone ("at your option", "if you prefer",
-  "optionally": `MIT License, at your option GPL version 2`). The
+  wording of a choice alone ("at your option", "at the user's own choice",
+  "if you prefer": `MIT License, at your option GPL version 2`; not
+  "optionally" or "if you wish", which list a part). The
   join touches both: only the rest of a name and its version before it,
   only an article after it, and after "or" also the wording of a choice
   ("at your option, under the terms of the"; "MIT License and is GPL
