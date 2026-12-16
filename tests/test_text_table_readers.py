@@ -12,12 +12,12 @@ reader keeps (the first row of an ID wins) is the order of the records."""
 
 # pylint: disable=missing-function-docstring,protected-access
 
-import sqlite3
 from pathlib import Path
 
 import pytest
 from db_asserts import safe_home  # noqa: F401  # pylint: disable=unused-import
 from packaged_list import database_of, fixture_bundle, fixture_data
+from sqlite_closing import committing
 
 from licenseid.database import LicenseDatabase, candidate_rows
 from licenseid.fingerprint import compute_idf_fingerprints
@@ -81,7 +81,7 @@ def test_the_fingerprints_are_those_of_the_texts(
     built: tuple[LicenseDatabase, list[tuple[str, str]]],
 ) -> None:
     db, texts = built
-    with sqlite3.connect(Path(db.db_path)) as conn:
+    with committing(Path(db.db_path)) as conn:
         stored = conn.execute(
             "SELECT license_id, ngram, idf_norm FROM license_fingerprints"
         ).fetchall()

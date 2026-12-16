@@ -21,6 +21,7 @@ from click.testing import CliRunner
 from db_asserts import safe_home  # noqa: F401  # pylint: disable=unused-import
 from list_entries import exc_entry, lic_entry
 from packaged_list import database_of
+from sqlite_closing import committing
 from texts_db import A
 
 import licenseid
@@ -177,7 +178,7 @@ def test_no_search_where_nothing_prints_it(
 
 
 def test_a_row_that_is_not_text_is_an_empty_database(db_path: str) -> None:
-    with sqlite3.connect(db_path) as conn:
+    with committing(db_path) as conn:
         conn.execute("UPDATE exception_texts SET search_text = NULL WHERE text_id = 1")
     with pytest.raises(DatabaseNotReadyError, match="^database: empty: "):
         LicenseDetector(db_path).detect(text=APART)

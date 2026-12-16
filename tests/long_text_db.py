@@ -7,12 +7,12 @@
 (``test_accuracy.matcher``) and the detector goldens (``harness_db``)."""
 
 import json
-import sqlite3
 from functools import lru_cache
 from pathlib import Path
 
 from conftest import seed_ready_metadata
 from seed_sql import INSERT_INDEX, fill_norm_columns
+from sqlite_closing import committing
 
 from licenseid.database import LicenseDatabase
 from licenseid.detector import LicenseDetector
@@ -114,7 +114,7 @@ def _detector(db_path: str, extra: Path | None) -> LicenseDetector:
     manager = LicenseDatabase(db_path)  # opened first: it keeps the DB alive
     _KEEP_ALIVE.append(manager)
     licenses, index = long_text_rows(extra)
-    with sqlite3.connect(db_path, uri=True) as conn:
+    with committing(db_path, uri=True) as conn:
         conn.executemany(_LICENSE_SQL, licenses)
         conn.executemany(INSERT_INDEX, index)
         fill_norm_columns(conn)

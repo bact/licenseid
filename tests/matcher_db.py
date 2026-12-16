@@ -10,7 +10,6 @@ Import as ``from matcher_db import Lic, seeded_db`` (tests have no
 from it so the in-memory database is torn down with the test.
 """
 
-import sqlite3
 from collections.abc import Generator, Sequence
 from typing import NamedTuple
 
@@ -23,6 +22,7 @@ from seed_sql import (
     INSERT_URL,
     fill_norm_columns,
 )
+from sqlite_closing import committing
 
 # Prose long enough to push an input over the 30-word threshold, so
 # Tier 0.5 (marker detection) runs instead of Tier 0 (short text).
@@ -72,23 +72,29 @@ def seeded_db(
     exceptions *exception_ids* and the pages *urls* (``(owner ID,
     is_exception, URL)``, as ``license_urls`` holds them).
 
-    Closes the keep-alive connection afterwards, which drops the
-    shared-cache database.
+    Closes the keep-alive connection afterwards (also when the caller stops
+    early), which drops the shared-cache database.
     """
     db_path, keep_alive = make_memory_db_path(prefix)
-    with sqlite3.connect(db_path, uri=True) as conn:
-        for row in rows:
-            conn.execute(INSERT_LICENSE, tuple(row)[:7])
-            if row.search_text:
-                conn.execute(INSERT_INDEX, (row.license_id, row.search_text))
-        if rows and not any(row.search_text for row in rows):
-            # A database with an empty search index is not ready; this text
-            # matches nothing the tests search for.
-            conn.execute(INSERT_INDEX, (rows[0].license_id, "unmatchable filler"))
-        for exception_id in exception_ids:
-            conn.execute(INSERT_EXCEPTION, (exception_id, exception_id, False, None))
-        conn.executemany(INSERT_URL, urls)
-        fill_norm_columns(conn)
-        conn.execute(INSERT_METADATA, ("last_check_datetime", "2026-01-01T00:00:00"))
-    yield db_path
-    keep_alive.close()
+    try:
+        with committing(db_path, uri=True) as conn:
+            for row in rows:
+                conn.execute(INSERT_LICENSE, tuple(row)[:7])
+                if row.search_text:
+                    conn.execute(INSERT_INDEX, (row.license_id, row.search_text))
+            if rows and not any(row.search_text for row in rows):
+                # A database with an empty search index is not ready; this text
+                # matches nothing the tests search for.
+                conn.execute(INSERT_INDEX, (rows[0].license_id, "unmatchable filler"))
+            for exception_id in exception_ids:
+                conn.execute(
+                    INSERT_EXCEPTION, (exception_id, exception_id, False, None)
+                )
+            conn.executemany(INSERT_URL, urls)
+            fill_norm_columns(conn)
+            conn.execute(
+                INSERT_METADATA, ("last_check_datetime", "2026-01-01T00:00:00")
+            )
+        yield db_path
+    finally:
+        keep_alive.close()

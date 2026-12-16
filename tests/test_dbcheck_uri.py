@@ -34,6 +34,7 @@ from db_variants import (
     create_database,
     make_ready_file_db,
 )
+from sqlite_closing import committing
 
 from licenseid import detector
 from licenseid.cli import cli
@@ -237,7 +238,7 @@ def test_required_columns_exist_in_the_schema_licenseid_writes(
     """A column named in the readiness probe but missing from the schema would
     make every database look unreadable."""
     path = create_database(tmp_path / "schema.db")
-    with sqlite3.connect(str(path)) as conn:
+    with committing(str(path)) as conn:
         columns = {row[1] for row in conn.execute("PRAGMA table_info(licenses)")}
     assert set(_REQUIRED_COLUMNS) <= columns
 

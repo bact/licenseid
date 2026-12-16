@@ -9,6 +9,7 @@ import contextlib
 import os
 import sqlite3
 import threading
+import weakref
 from collections.abc import Iterator
 
 from licenseid.dbcheck import (
@@ -95,6 +96,15 @@ class Connections:
                 conn = sqlite3.connect(self.path, uri=self.use_uri)
             else:
                 conn = sqlite3.connect(self._uris[write], uri=True)
+        return conn
+
+    def keep_alive(self, owner: object) -> sqlite3.Connection:
+        """A write connection that keeps an in-memory database alive for as
+        long as *owner* lives. It is closed with its owner, not left to the
+        garbage collector, which warns (``ResourceWarning``, Python 3.13 and
+        later) for a connection it finds open."""
+        conn = self.connect(write=True)
+        weakref.finalize(owner, conn.close)
         return conn
 
     @contextlib.contextmanager

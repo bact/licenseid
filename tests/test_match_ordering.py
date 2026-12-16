@@ -9,7 +9,6 @@ sort. Roadmap item 8."""
 # pylint: disable=redefined-outer-name,missing-function-docstring
 # pylint: disable=protected-access,too-many-arguments,too-many-positional-arguments
 
-import sqlite3
 from collections.abc import Generator
 from pathlib import Path
 
@@ -17,6 +16,7 @@ import pytest
 from conftest import MIT_SEARCH_TEXT
 from matcher_db import Lic, seeded_db
 from ordering_helpers import HEADER_OR_LATER, PHRASES, ids, im
+from sqlite_closing import committing
 
 from licenseid import detector as detector_module
 from licenseid import similarity
@@ -360,7 +360,7 @@ def test_a_free_text_tie_is_settled_by_popularity_when_it_counts(
     passes the flag to the settling of the variant, which sorts again:
     without it the popular twin goes back by ID. (A Tier 0 result carries
     no ``pop_score``, so the flag changes nothing there.)"""
-    with sqlite3.connect(twin_texts_db, uri=True) as conn:
+    with committing(twin_texts_db, uri=True) as conn:
         for lid, count in popularity.items():
             conn.execute(
                 "UPDATE licenses SET pop_score = ? WHERE license_id = ?", (count, lid)

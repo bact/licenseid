@@ -14,7 +14,6 @@ are in ``test_option_matrix_resolve``; the field escape in ``test_text_field``.
 
 import json
 import os
-import sqlite3
 import subprocess
 import sys
 from pathlib import Path
@@ -30,6 +29,7 @@ from db_asserts import (  # noqa: F401  # pylint: disable=unused-import
 from db_variants import create_database
 from packaged_list import fixture_bundle
 from release_fakes import ship
+from sqlite_closing import committing
 
 from licenseid import console, output, resolve
 from licenseid.cli import cli
@@ -436,7 +436,7 @@ def test_a_database_given_that_is_not_ready_is_exit_2(
     elif state == "no-rows":  # licenseid's tables, nothing in them
         create_database(path)
     elif state == "invalid":
-        with sqlite3.connect(path) as conn:
+        with committing(path) as conn:
             conn.execute("CREATE TABLE notes (body TEXT)")
         conn.close()
     result = CliRunner().invoke(cli, ["--db", str(path), "resolve", "MIT"])

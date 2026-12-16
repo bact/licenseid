@@ -18,6 +18,7 @@ import pytest
 from db_variants import stamp_rebuild
 from matcher_db import Lic, seeded_db
 from seed_sql import fill_norm_columns
+from sqlite_closing import committing
 
 from licenseid.database import LicenseDatabase, exception_words
 from licenseid.dbcache import TableCache
@@ -119,7 +120,7 @@ def test_lookups_scan_each_table_once(
 
 def _rebuild(db: LicenseDatabase, stamp: str | None) -> None:
     """Rewrite the index in another order, as another process's update."""
-    with sqlite3.connect(db.db_path, uri=True) as conn:
+    with committing(db.db_path, uri=True) as conn:
         conn.execute("DELETE FROM license_texts")
         conn.executemany(
             "INSERT INTO license_texts (rowid, license_id, search_text)"
@@ -186,7 +187,7 @@ def test_a_rebuild_during_a_match_never_gives_another_text(
 def test_a_row_with_no_id_is_skipped() -> None:
     """A primary key that is not INTEGER may be NULL in SQLite."""
     for path in seeded_db("test_db_lookup_null", ROWS):
-        with sqlite3.connect(path, uri=True) as conn:
+        with committing(path, uri=True) as conn:
             conn.execute("INSERT INTO licenses (license_id, name) VALUES (NULL, 'x')")
             conn.execute("INSERT INTO licenses (license_id, name) VALUES ('Y', NULL)")
             conn.execute(
@@ -274,7 +275,7 @@ def test_the_words_of_the_exceptions_are_read_once_per_rebuild(
 
 def _renamed(db: LicenseDatabase, stamp: str | None) -> None:
     """Rewrite the names of the rows, as another process's update."""
-    with sqlite3.connect(db.db_path, uri=True) as conn:
+    with committing(db.db_path, uri=True) as conn:
         conn.execute("UPDATE licenses SET name = 'Zed License' WHERE license_id='MIT'")
         conn.execute("UPDATE licenses SET norm_name = 'zed license'")
         conn.execute("UPDATE licenses SET norm_license_id = 'zed'")
@@ -342,7 +343,7 @@ def test_eight_threads_using_the_name_index_first_get_one_answer(
 
 def test_a_database_seeded_by_sql_has_a_name_index() -> None:
     for path in seeded_db("test_db_lookup_sql", ROWS):
-        with sqlite3.connect(path, uri=True) as conn:
+        with committing(path, uri=True) as conn:
             conn.execute("INSERT INTO licenses (license_id, name) VALUES ('Q-1', 'Q')")
             fill_norm_columns(conn)
         index = LicenseDatabase(path)._tables.name_index()

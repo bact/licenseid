@@ -12,7 +12,6 @@ Used by ``test_cli_matrix`` and ``test_cli_matrix_judge``. Import as
 from __future__ import annotations
 
 import shutil
-import sqlite3
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
@@ -20,6 +19,7 @@ from typing import Any
 
 from db_variants import create_database
 from seed_sql import fill_norm_columns
+from sqlite_closing import committing
 
 from licenseid.dbschema import BUILD_VERSION, NORMALIZATION_VERSION
 from licenseid.normalize import normalize_text
@@ -46,7 +46,7 @@ def make_file_db(path: Path) -> Path:
     path.parent.mkdir(parents=True, exist_ok=True)
     # A handle makes the file at its first write: make it, then seed it.
     create_database(path)
-    with sqlite3.connect(path) as conn:
+    with committing(path) as conn:
         conn.execute(_INSERT_LICENSE, ("MIT", "MIT License", True, True, True))
         conn.execute(_INSERT_INDEX, ("MIT", normalize_text(MIT)))
         fill_norm_columns(conn)

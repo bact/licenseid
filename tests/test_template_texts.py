@@ -11,7 +11,6 @@ stores the regions and a lookup reads them back, or builds without them."""
 # pylint: disable=missing-function-docstring,protected-access
 
 import hashlib
-import sqlite3
 from pathlib import Path
 from types import MappingProxyType
 
@@ -19,6 +18,7 @@ import pytest
 from db_asserts import safe_home  # noqa: F401  # pylint: disable=unused-import
 from list_entries import lic_entry
 from packaged_list import database_of
+from sqlite_closing import committing
 from stored_texts import all_texts, no_stored_codes
 from template_texts import Case, template_cases, template_texts_db
 
@@ -130,7 +130,7 @@ def test_no_answer_at_085_moves(
 
 
 def test_the_build_stores_the_regions(db_path: Path) -> None:
-    with sqlite3.connect(db_path) as conn:
+    with committing(db_path) as conn:
         kinds = {
             kind for (kind,) in conn.execute("SELECT DISTINCT kind FROM text_codes")
         }
@@ -176,7 +176,7 @@ def test_damaged_regions_code_in_memory_without_regions(
 ) -> None:
     copy = tmp_path / "copy.db"
     copy.write_bytes(db_path.read_bytes())
-    with sqlite3.connect(copy) as conn:
+    with committing(copy) as conn:
         conn.execute(
             "UPDATE text_codes SET body = ? WHERE kind = ? AND owner_id = ?",
             (body, TEXT_VARS, "BSD-3-Clause"),

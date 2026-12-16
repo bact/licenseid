@@ -11,7 +11,6 @@ REAL and 2 read as SQL reads them."""
 # pylint: disable=missing-function-docstring
 
 import shutil
-import sqlite3
 import warnings
 from pathlib import Path
 
@@ -26,6 +25,7 @@ from db_variants import writer
 from list_entries import exc_entry, lic_entry
 from packaged_list import database_of, synthetic_bundle
 from release_fakes import ship
+from sqlite_closing import committing
 
 import licenseid
 from licenseid.cli import cli
@@ -110,7 +110,7 @@ def test_the_fresh_file_answers(fresh: Path, tmp_path: Path) -> None:
     assert _cli(path, "detect", "--text", _MIT_TEXT)[0] == 0
     assert _cli(path, "resolve", "MIT WITH LLVM-exception")[0] == 0
     assert _cli(path, "resolve", URL)[0] == 0
-    with sqlite3.connect(path) as conn:
+    with committing(path) as conn:
         assert rebuild_refusal(conn, str(path)) is None
 
 
@@ -200,7 +200,7 @@ def test_a_fingerprint_weight_written_as_text_is_an_empty_database(
         tmp_path / "licenses.db",
         "UPDATE license_fingerprints SET idf_norm = 'x'",
     )
-    with sqlite3.connect(path) as conn:
+    with committing(path) as conn:
         (rows,) = conn.execute("SELECT count(*) FROM license_fingerprints").fetchone()
     assert rows > 0  # else the case tests nothing
     assert _cli(path, "detect", "--text", _MIT_TEXT) == (2, _empty(path))
@@ -220,7 +220,7 @@ def test_a_flag_sql_reads_is_read_as_sql_reads_it(
     )
     path = _edited(fresh, tmp_path / "licenses.db", statement)
     assert _cli(path, "is-osi", "--id", "MIT")[0] == exit_code
-    with sqlite3.connect(path) as conn:
+    with committing(path) as conn:
         assert rebuild_refusal(conn, str(path)) is None
 
 
@@ -241,7 +241,7 @@ def test_update_rebuilds_a_file_with_a_text_flag(
     table, name = column.split(".")
     statement = f"UPDATE {table} SET {name} = {value}"
     path = _edited(fresh, tmp_path / "licenses.db", statement)
-    with sqlite3.connect(path) as conn:
+    with committing(path) as conn:
         refusal = rebuild_refusal(conn, str(path))
     assert refusal is not None and refusal[0] == "empty"
     assert _update(path) is True

@@ -11,13 +11,13 @@ candidates. The rules over the score table: test_gramselect.
 # pylint: disable=redefined-outer-name,duplicate-code,missing-function-docstring
 # pylint: disable=protected-access
 
-import sqlite3
 from collections.abc import Generator
 from typing import Any
 
 import pytest
 from conftest import make_memory_db_path
 from seed_sql import fill_norm_columns
+from sqlite_closing import committing
 
 from licenseid import database, retrieval
 from licenseid.detector import LicenseDetector
@@ -52,7 +52,7 @@ def _seed(db_path: str, license_id: str, search_text: str, **flags: bool) -> Non
     """Insert a license + license_texts row. Recognized **flags: is_spdx
     (default True), is_high_usage, is_osi_approved, is_fsf_libre
     (default False)."""
-    with sqlite3.connect(db_path, uri=True) as conn:
+    with committing(db_path, uri=True) as conn:
         conn.execute(
             "INSERT INTO licenses "
             "(license_id, name, is_spdx, is_high_usage, is_osi_approved, "
