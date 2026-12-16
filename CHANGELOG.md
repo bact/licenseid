@@ -23,9 +23,10 @@ and this project adheres to
   GNU notice whose grant sentence offers another licence ("version 2, or
   the MIT License"), a "dual licensed" input's GNU notice, and a licence
   name joined to a GNU licence ("LGPL version 2.1 or the Mozilla Public
-  License")
+  License") ([#340])
 
 [#338]: https://github.com/bact/licenseid/pull/338
+[#340]: https://github.com/bact/licenseid/pull/340
 
 ## [0.10.2] - 2026-12-10
 
