@@ -160,9 +160,9 @@ _RE_LEAD_VERSION = re.compile(
 # GitHub", "or LICENSE file"); an exception ("with") is a doubt, not a
 # choice.
 _OPTION = (
-    r"(?a:at){_GAP}(?a:your){_GAP}(?a:option)|(?a:if){_GAP}(?a:you){_GAP}"
+    rf"(?a:at){_GAP}(?a:your){_GAP}(?a:option)|(?a:if){_GAP}(?a:you){_GAP}"
     r"(?a:prefer)|(?a:alternatively|else|optionally)"
-).format(_GAP=_GAP)
+)
 _CHOICE_LICENCE = (
     r"(?:(?a:[A-Z][\w.+-]*)[\s*#/]+){1,5}(?i:(?a:licen[cs]e))\b"
     r"|(?a:[A-Z][A-Za-z0-9.+]*-\d)"
