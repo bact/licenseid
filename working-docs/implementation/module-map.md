@@ -49,8 +49,9 @@ module is split, moved or given a new job.
   table), `ranking` (sort order, `-only`/`-or-later` tie-breaker), `markers` and
   `candidates` (its helpers), `gplheaders` (GNU notice headers, each licence
   once by its surest grant, `licence_grants`; a grant sentence, `granted`; a
-  short input that is one: `sole_grant`), `mplheaders` (MPL notices; `mplblock`,
-  whether an input is one alone), `noticegrants` (a text
+  short input that is one: `sole_grant`), `otherterms` (an exception or
+  another licence in licence wording anywhere in an input), `mplheaders` (MPL
+  notices; `mplblock`, whether an input is one alone), `noticegrants` (a text
   match a GNU notice contradicts), `markerfloor` (when a marker's floor
   speaks for a whole input; an MPL notice beside half of another licence's
   text), `classify` (prose "or later"), `grantsubject` (whose grant),

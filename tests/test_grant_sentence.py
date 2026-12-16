@@ -26,6 +26,7 @@ from licenseid.gplheaders import (
     licence_grants,
     sole_grant,
 )
+from licenseid.otherterms import names_other_terms
 from licenseid.types import Variant
 
 GPL = "GNU General Public License"
@@ -207,7 +208,8 @@ def test_each_licence_is_given_once_by_its_surest_grant() -> None:
 def test_a_whole_input_that_is_one_notice_states_its_grant() -> None:
     # The second name reads no grant sentence; the input is still one notice.
     text = f"Licensed under the {GPL} version 2 ({GPL} version 2)"
-    assert [g.granted for g in header_grants(text)] == [True, False]
+    # A bracket after the version is not read ("(GPLv3)" may name another).
+    assert [g.granted for g in header_grants(text)] == [False, False]
     grant = sole_grant(text)
     assert grant is not None and (grant.license_id, grant.granted) == (
         "GPL-2.0-only",
@@ -261,9 +263,24 @@ def test_the_grant_regexes_do_not_backtrack(pattern: re.Pattern[str], how: str) 
         "this program is" + " \t" * 5_000,
         "as published by" + " \r\n" * 5_000,
         " " * 10_000 + "1",
+        " (GNU GPL v2)" * 40 + "x",
+        " (GNU General Public License version 2)" * 25 + "x",
     ):
         start = time.monotonic()
         call(text)
+        assert time.monotonic() - start < slack(0.05)
+
+
+def test_other_terms_read_in_linear_time() -> None:
+    for text in (
+        "x" + " " * 10_000,
+        "license " * 5_000,
+        "with " * 5_000 + "exception",
+        "## " + " " * 10_000 + "License",
+        "GPL/" * 5_000,
+    ):
+        start = time.monotonic()
+        names_other_terms(text)
         assert time.monotonic() - start < slack(0.05)
 
 
@@ -276,6 +293,10 @@ def test_the_grant_regexes_do_not_backtrack(pattern: re.Pattern[str], how: str) 
         " & later",
         " (and any later one)",
         " until the next release",
+        " (GPLv3)",
+        " (LGPL v2.1)",
+        " (GNU or the PSF License version 2)",
+        " dated or 3",
     ],
 )
 def test_only_the_known_words_may_follow_the_version(tail: str) -> None:
@@ -294,7 +315,6 @@ def test_only_the_known_words_may_follow_the_version(tail: str) -> None:
         " (only)",
         " as published by the Free Software Foundation",
         ", dated June, 2007",
-        " (GPLv2)",
         ' (the "GPL")',
     ],
 )
@@ -311,8 +331,25 @@ def test_the_known_words_after_the_version_keep_the_grant(tail: str) -> None:
         "Additional permission under GNU GPL version 3 section 7 applies.",
         "This file is provided under a dual BSD/GPLv2 license.",
         "Everything else is MIT licensed.",
+        "Alternatively, licensees holding a valid commercial license may use it.",
+        "Docs are under the Creative Commons Attribution license.",
+        "Some tests are in the public domain.",
+        "You may use it under the same terms as Perl itself.",
+        "The bundled zlib is under the mit license.",
+        "Linking this library is covered by the Classpath exception.",
     ],
-    ids=["exception", "permission", "bsd", "mit"],
+    ids=[
+        "exception",
+        "permission",
+        "bsd",
+        "mit",
+        "commercial",
+        "creative-commons",
+        "public-domain",
+        "perl",
+        "lower-case",
+        "classpath",
+    ],
 )
 def test_other_terms_anywhere_doubt_the_only_grant(rest: str) -> None:
     notice = f"This program is licensed under the {GPL} version 2."
@@ -320,3 +357,105 @@ def test_other_terms_anywhere_doubt_the_only_grant(rest: str) -> None:
     assert [(g.granted, g.doubted) for g in grants][:1] == [(True, True)]
     # Lower-case words are no licence's name: "mit" in German, "isc".
     assert [g.doubted for g in header_grants(f"{notice} Fragen mit uns.")] == [False]
+
+
+@pytest.mark.parametrize(
+    "code",
+    [
+        "try { run(); } catch (Exception e) { log(e); }",
+        "#include <exception>\nthrow std::exception();",
+        "except Exception:\n    pass",
+        "/* handle the page fault exception, with the exception of NMI */",
+        "#if defined(BSD)\n#include <sys/param.h>\n#endif",
+        "/* Apache module hooks; MIT-SHM extension; ISC DHCP client glue */",
+        (
+            "See the GNU General Public License for more details. A copy of the\n"
+            " * GNU General Public\n * License is in COPYING or LICENSE, or see\n"
+            " * <https://www.gnu.org/licenses/>; the license header is above."
+        ),
+        "The full text is in `/usr/share/common-licenses/GPL-2'.",
+        "Classifier: License :: OSI Approved\nLicense-File: COPYING.txt",
+        "## License\nThis program is free software.",
+        "license: see the header",
+    ],
+    ids=[
+        "java",
+        "cpp",
+        "python",
+        "comment",
+        "ifdef",
+        "names",
+        "own",
+        "debian",
+        "fields",
+        "heading",
+        "field",
+    ],
+)
+def test_words_of_code_doubt_nothing(code: str) -> None:
+    # Only licence wording is another term: a GPL header on code keeps it.
+    notice = (
+        "/* This program is free software; you can redistribute it and/or "
+        f"modify it under the terms of the {GPL} version 2 as published by the "
+        "Free Software Foundation. */\n"
+    )
+    assert [(g.granted, g.doubted) for g in header_grants(notice + code)][:1] == [
+        (True, False)
+    ]
+
+
+def test_the_whole_font_exception_doubts_nothing() -> None:
+    # The List's full text: its "extend this exception to" is read off with
+    # it, as ``markers`` reads the exception into the answer.
+    notice = (
+        f"This font is free software; you can redistribute it and/or modify it "
+        f"under the terms of the {GPL} version 2 as published by the Free "
+        "Software Foundation.\n\n"
+    )
+    font = (
+        "As a special exception, if you create a document which uses this font, "
+        "and embed this font or unaltered portions of this font into the "
+        "document, this font does not by itself cause the resulting document to "
+        f"be covered by the {GPL}. This exception does not however invalidate "
+        "any other reasons why the document might be covered by the "
+        f"{GPL}. If you modify this font, you may extend this exception to your "
+        "version of the font, but you are not obligated to do so. If you do not "
+        "wish to do so, delete this exception statement from your version."
+    )
+    assert [g.doubted for g in header_grants(notice + font)][:1] == [False]
+    assert [g.doubted for g in header_grants(notice + font + "\n\nMIT License")][
+        :1
+    ] == [True]
+
+
+@pytest.mark.parametrize(
+    ("text", "other"),
+    [
+        ("This is an exception to the GPL.", True),
+        ("Use it with the following exception: none.", True),
+        ("under the GPL license", False),
+        ("a GPLv2/MIT choice", True),
+        ("Alternatively, use it under X.", True),
+        ("This is GPL-licensed code.", False),
+        ("Foo-licensed code.", True),
+        ("see path/license here", False),
+        ("see file.license here", False),
+        ("see common-license here", False),
+        ("see licenses/GPL-2 here", False),
+        ("## License\n", False),
+        ("## License for the docs is X\n", True),
+    ],
+)
+def test_names_other_terms(text: str, other: bool) -> None:
+    assert names_other_terms(text) is other
+
+
+def test_the_font_paragraph_ends_at_a_blank_line() -> None:
+    notice = (
+        f"This font is free software; you can redistribute it and/or modify it "
+        f"under the terms of the {GPL} version 2 as published by the Free "
+        "Software Foundation.\n\n"
+        "As a special exception, if you embed this font in a document, the "
+        "document is not covered.\n\nThe manual is under a commercial license."
+    )
+    assert [g.doubted for g in header_grants(notice)][:1] == [True]

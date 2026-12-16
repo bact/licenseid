@@ -1,0 +1,84 @@
+# SPDX-FileContributor: Arthit Suriyawongkul
+# SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
+# SPDX-FileType: SOURCE
+# SPDX-License-Identifier: Apache-2.0
+
+"""Whether an input that holds a GNU notice grants more than that licence
+anywhere else (roadmap item 89's review): an exception or an added
+permission in licence wording, or another licence. The notice's own
+"-only" grant is then no sure answer, though its sentence grants it alone.
+
+Licence wording only: "exception" and "BSD" are words of source code
+(``catch (Exception e)``, ``#ifdef BSD``), and a file of code with a GPL
+header keeps its answer. Standard library only.
+"""
+
+import re
+from typing import Final
+
+# An exception or an added permission as a licence words one ("As a special
+# exception", "the Classpath exception", "an exception to the GPL",
+# "Additional permission under GNU GPL version 3 section 7", "with the
+# following exception"); not "with the exception of".
+_RE_EXCEPTION: Final = re.compile(
+    r"\b(?a:special)\s(?a:exceptions?)\b"
+    r"|\b(?a:additional)\s(?a:permissions?)\b"
+    r"|\b(?a:exceptions?)\s(?a:to|as)\b"
+    r"|\b(?a:linking|classpath|runtime|bison|autoconf|syscall|gcc|openssl)"
+    r"(?:\s(?a:library))?\s(?a:exceptions?)\b"
+    r"|\b(?a:with)\s(?:(?a:the)\s)?(?!(?a:the|an?)\b)(?a:\w+)\s(?a:exceptions?)\b",
+    re.IGNORECASE,
+)
+# A licence as a noun ("the MIT License", "a commercial license", "X11
+# license"). The words before it decide whose it is.
+_RE_LICENCE_NOUN: Final = re.compile(r"\b(?a:licen[cs]es?)\b", re.IGNORECASE)
+# The words before a licence noun that make it the GNU licence's own ("the
+# GNU General Public License", "GPL license") or the notice's ("the
+# License", "this License", "a copy of the License"); a file name in upper
+# case ("see LICENSE") is no licence either.
+_RE_OWN_LICENCE: Final = re.compile(
+    r"(?:(?a:general)[\s*#/]+(?a:public)|(?a:[al]?gpl)(?:-?v?\d+(?:\.\d+)?\+?)?|"
+    r"\b(?a:the|this|that|a|such|its|your|each|any|which|same))[\s*#/]*$",
+    re.IGNORECASE,
+)
+# How far before a licence noun its words are read.
+_OWN_SPAN: Final = 40
+# A licence noun that names no licence: a heading alone on its line ("##
+# License"), a field ("License: GPL-2", "License :: OSI Approved"), a
+# part of a name or path ("License-File", "common-licenses/GPL-2",
+# "gnu.org/licenses/").
+_RE_HEADING_BEFORE: Final = re.compile(r"(?:^|\n)[ \t#*=-]*$")
+_RE_HEADING_AFTER: Final = re.compile(r"[ \t]*(?:\n|$)")
+_RE_FIELD_AFTER: Final = re.compile(r"[ \t]*:|[-/]")
+# Another licence in other words: a pair with a GNU licence ("BSD/GPL",
+# "GPL/MIT"; not a path, "common-licenses/GPL-2"), "public domain", "the
+# same terms as Perl itself", "MIT licensed", and the head of a second
+# grant ("Alternatively, ...").
+_RE_OTHER_LICENCE: Final = re.compile(
+    r"\b(?a:[A-Z][A-Za-z0-9]*)/(?a:[AL]?GPL)"
+    r"|\b(?a:[AL]?GPL)(?a:v?\d*(?:\.\d+)?)/(?a:[A-Z][A-Za-z0-9]*)"
+    r"|\b(?a:public)\s(?a:domain)\b|\b(?a:same)\s(?a:terms)\s(?a:as)\s(?a:Perl)\b"
+    r"|\b(?a:Alternatively)\b"
+    r"|\b(?!(?a:GPL|LGPL|AGPL|GNU)\b)(?a:[A-Z][A-Za-z0-9.]*)[- ](?a:licen[cs]ed)\b"
+)
+
+
+def names_other_terms(text: str) -> bool:
+    """Whether *text* holds an exception or another licence (see the module
+    note)."""
+    if _RE_EXCEPTION.search(text) or _RE_OTHER_LICENCE.search(text):
+        return True
+    return any(_names_another(text, m) for m in _RE_LICENCE_NOUN.finditer(text))
+
+
+def _names_another(text: str, noun: re.Match[str]) -> bool:
+    """Whether the licence noun *noun* in *text* names another licence."""
+    start, end = noun.span()
+    if noun[0].isupper() or text[start - 1 : start] in ("/", ".", "-"):
+        return False  # a file name ("see LICENSE") or part of a path or name
+    if _RE_FIELD_AFTER.match(text, end):
+        return False
+    before = text[max(0, start - _OWN_SPAN) : start]
+    if _RE_HEADING_BEFORE.search(before) and _RE_HEADING_AFTER.match(text, end):
+        return False
+    return _RE_OWN_LICENCE.search(before) is None
