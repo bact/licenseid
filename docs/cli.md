@@ -1,6 +1,6 @@
 ---
 Created: 2026-11-09
-Last-Modified: 2026-12-08
+Last-Modified: 2026-12-16
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
 SPDX-License-Identifier: Apache-2.0
@@ -193,8 +193,9 @@ Common options:
     not stated: GPL-2.0; using GPL-2.0-only`. `-only` understates a
     licensor's "or later" grant: it is the licensee's careful reading.
   - `as-written` never decides: a bare deprecated ID stays, a text match
-    too when the bare row is among its candidates (else the text is
-    settled as under `auto`).
+    too when the bare row is among its candidates, and a GNU notice that
+    grants one version without saying "only" answers the bare ID
+    (`GPL-2.0`); else the text is settled as under `auto`.
   - `only` and `or-later` always decide, a declared value too (for a CI
     that bans deprecated IDs): `--variant only GPL-2.0` is `GPL-2.0-only`,
     with the warning. The List name of a deprecated ID in a field or tag is

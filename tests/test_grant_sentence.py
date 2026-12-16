@@ -1,0 +1,198 @@
+# SPDX-FileContributor: Arthit Suriyawongkul
+# SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
+# SPDX-FileType: SOURCE
+# SPDX-License-Identifier: Apache-2.0
+
+"""A GNU notice's "-only" grant is sure only where one grant sentence ties
+the licence's name to its version (``gplheaders.HeaderGrant.granted``,
+roadmap item 89): prose that names a GNU licence near a version number, an
+FAQ, a negation, an exception text, is none."""
+# pylint: disable=missing-function-docstring
+
+import re
+import time
+
+import pytest
+from timing import slack
+
+from licenseid import variants
+from licenseid.gplheaders import (
+    _RE_GRANT_FIRST,
+    _RE_GRANT_LEAD,
+    header_grants,
+    licence_grants,
+    sole_grant,
+)
+from licenseid.types import Variant
+
+GPL = "GNU General Public License"
+LGPL = "GNU Lesser General Public License"
+# The first paragraph of the List's Qt-LGPL-exception-1.1: no grant.
+QT_EXCEPTION = f"""As an additional permission to the {LGPL} version
+2.1, the object code form of a "work that uses the Library" may incorporate
+material from a header file that is part of the Library."""
+
+
+def _granted(text: str) -> list[tuple[str, bool]]:
+    return [(g.license_id, g.granted) for g in header_grants(text)]
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        (
+            "This program is free software: you can redistribute it and/or modify "
+            f"it under the terms of the {GPL} as published by the Free Software "
+            "Foundation, version 3."
+        ),
+        (
+            "/*\n * This program is free software; you can redistribute it and/or\n"
+            f" * modify it under the terms of the {GPL} version 3 as\n"
+            " * published by the Free Software Foundation.\n */"
+        ),
+        (
+            "This library is free software; you may redistribute it and/or modify "
+            f"it under the terms of the {GPL} as "
+            "published by the Free Software Foundation; version 3 of the License."
+        ),
+        f"# Licensed under the {GPL} v3",
+        f"Copyright 2020 Foo. Released under the {GPL}, version 3.",
+        f"This file is licensed under the {GPL} version 3.",
+        f"The software is distributed under the terms and conditions of the {GPL} v3.",
+        f"This project is free software, made available under the {GPL} v3.",
+    ],
+    ids=[
+        "notice",
+        "comment",
+        "semicolon",
+        "first-word",
+        "after-sentence",
+        "this-file",
+        "conditions",
+        "made-available",
+    ],
+)
+def test_a_grant_sentence_states_the_grant(text: str) -> None:
+    assert _granted(text) == [("GPL-3.0-only", True)]
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        # An FAQ: the subject is another work.
+        (
+            "Q: Can I use FooLib in a project that is distributed under the "
+            f"{GPL} version 3?"
+        ),
+        # A negation, the version in another sentence.
+        (
+            f"This file is NOT licensed under the {GPL}. It was tested with Python "
+            "version 3 on Linux."
+        ),
+        f"Nothing here is covered by the {GPL} any more. Install CMake version 3.",
+        # A word between the verb and the name.
+        f"This program is licensed under the MIT licence, unlike the {GPL} version 3.",
+        f"It can be combined with code under the {GPL} version 3.",
+        # The version is in the next sentence.
+        f"This program is licensed under the {GPL}. Version 3 is attached.",
+        f"This program is licensed under the {GPL}\n\nversion 3 is attached.",
+    ],
+    ids=[
+        "faq",
+        "negation",
+        "cmake",
+        "word-between",
+        "no-subject",
+        "next-sentence",
+        "blank-line",
+    ],
+)
+def test_prose_near_a_gnu_name_states_no_grant(text: str) -> None:
+    assert _granted(text) == [("GPL-3.0-only", False)]
+
+
+def test_an_exception_text_states_no_grant() -> None:
+    assert {granted for _, granted in _granted(QT_EXCEPTION)} == {False}
+
+
+def test_an_exception_text_that_holds_a_notice_states_its_grant() -> None:
+    # 389-exception and CLISP-exception-2.0 open with the GPL's notice: a
+    # file that holds one is GPL-2.0-only beside the exception.
+    text = (
+        "This Program is free software; you can redistribute it and/or modify "
+        f"it under the terms of the {GPL} as published by the Free Software "
+        "Foundation; version 2 of the License.\n\nIn addition, as a special "
+        "exception, Red Hat, Inc. gives You the additional right to link."
+    )
+    assert _granted(text) == [("GPL-2.0-only", True)]
+
+
+def test_a_sentence_start_out_of_reach_is_no_first_word() -> None:
+    # 300 characters back and no sentence end: the sentence's head, "is
+    # not", is out of reach, so "licensed" is no first word.
+    gap = " " * 300
+    assert _granted(f"This file is not{gap}licensed under the {GPL} v3") == [
+        ("GPL-3.0-only", False)
+    ]
+    assert _granted(f"This file is not. {gap[:250]}Licensed under the {GPL} v3") == [
+        ("GPL-3.0-only", True)
+    ]
+
+
+def test_each_licence_is_given_once_by_its_surest_grant() -> None:
+    text = (
+        f"Unlike the {GPL} version 2, this is a notice. This program is free "
+        f"software; you can redistribute it and/or modify it under the terms of "
+        f"the {GPL} version 2."
+    )
+    assert [g.granted for g in header_grants(text)] == [False, True]
+    assert [(g.license_id, g.granted) for g in licence_grants(text)] == [
+        ("GPL-2.0-only", True)
+    ]
+    doubted = text.replace("version 2.", "version 2 or greater.")
+    assert [(g.license_id, g.granted) for g in licence_grants(doubted)] == [
+        ("GPL-2.0-only", False)
+    ]
+
+
+def test_a_whole_input_that_is_one_notice_states_its_grant() -> None:
+    # The second name reads no grant sentence; the input is still one notice.
+    text = f"Licensed under the {GPL} version 2 ({GPL} version 2)"
+    assert [g.granted for g in header_grants(text)] == [True, False]
+    grant = sole_grant(text)
+    assert grant is not None and (grant.license_id, grant.granted) == (
+        "GPL-2.0-only",
+        True,
+    )
+    bare = sole_grant(f"{GPL} v2")
+    assert bare is not None and bare.granted
+
+
+@pytest.mark.parametrize(
+    ("variant", "text", "answer"),
+    [
+        ("as-written", "Foundation, version 2.", "GPL-2.0"),
+        ("as-written", "Foundation, version 2 only.", "GPL-2.0-only"),
+        ("as-written", "", "LGPL-2.1"),
+        ("auto", "", "LGPL-2.1-only"),
+        ("only", "", "LGPL-2.1-only"),
+        ("or-later", "", "LGPL-2.1-only"),
+    ],
+)
+def test_a_notice_id_is_bare_only_as_written(
+    variant: Variant, text: str, answer: str
+) -> None:
+    lic_id = "GPL-2.0-only" if text else "LGPL-2.1-only"
+    with variants.reading(variant):
+        assert variants.notice_id(lic_id, text) == answer
+        assert variants.notice_id("MIT", text) == "MIT"
+
+
+@pytest.mark.parametrize(
+    "pattern", [_RE_GRANT_LEAD, _RE_GRANT_FIRST], ids=["lead", "first"]
+)
+def test_the_grant_regexes_do_not_backtrack(pattern: re.Pattern[str]) -> None:
+    for text in ("x" + " " * 300, "under" + " *" * 150, "this file is" + " " * 290):
+        start = time.monotonic()
+        pattern.search(text)
+        assert time.monotonic() - start < slack(0.05)

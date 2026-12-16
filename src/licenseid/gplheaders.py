@@ -59,6 +59,38 @@ _RE_UNREAD_GRANT = re.compile(
 )
 _RE_DUAL = re.compile(r"\b(?a:dual(?:ly)?)[- ](?a:licen[cs]ed)\b", re.IGNORECASE)
 
+# A grant sentence: what stands between the start of the sentence and the
+# GNU name when the sentence grants that licence to the text it is in
+# (roadmap item 89). The subject is the text itself ("This program is
+# licensed under", "you can redistribute it and/or modify it under") or
+# none ("Licensed under", the sentence's first word); a word between verb
+# and name ("is NOT licensed under", "code under") is no grant.
+_SUBJECT = (
+    rf"\b(?a:this|the){_GAP}(?a:(?:source{_GAP})?code|application|component|"
+    r"driver|file|header|library|module|package|plugin|program|project|script|"
+    rf"software|tool|work){_GAP}(?a:is|are)"
+    rf"(?:{_GAP}(?a:free){_GAP}(?a:software)[,;:]?)?(?:{_GAP}(?a:made))?{_GAP}"
+)
+_VERB = r"(?a:licen[cs]ed|released|distributed|available|provided)"
+_REDISTRIBUTE = (
+    rf"(?a:you){_GAP}(?a:can|may){_GAP}(?a:redistribute){_GAP}(?a:it){_GAP}"
+    rf"(?a:and/or){_GAP}(?a:modify){_GAP}(?a:it)"
+)
+_UNDER = (
+    rf"{_GAP}(?a:under)(?:{_GAP}(?a:the){_GAP}(?a:terms){_GAP}"
+    rf"(?:(?a:and){_GAP}(?a:conditions){_GAP})?(?a:of))?(?:{_GAP}(?a:the))?{_GAP}$"
+)
+_RE_GRANT_LEAD = re.compile(
+    rf"(?:{_SUBJECT}{_VERB}|{_REDISTRIBUTE}){_UNDER}", re.IGNORECASE
+)
+# The sentence's first word is the verb ("Licensed under the GNU ...").
+_RE_GRANT_FIRST = re.compile(rf"[\s*#/]*{_VERB}{_UNDER}", re.IGNORECASE)
+# Where a sentence ends: a full stop, "!" or "?" before white space, or a
+# blank line (comment marks aside). Not ";" or ",": "Foundation; version 2".
+_RE_SENTENCE_END = re.compile(r"[.!?](?=\s)|\n[ \t*#/]*\n")
+# How far back from the GNU name its sentence is read.
+_LEAD_SPAN = 300
+
 # Where the licence text, not a notice, speaks of the "or later" wording.
 _APPENDIX = "How to Apply These Terms to Your New Programs"
 # Section 9 (GPL-2.0) or Section 14 (GPL-3.0) explains "or later" without
@@ -82,6 +114,7 @@ class HeaderGrant(NamedTuple):
     family: str  # "GPL", "LGPL" or "AGPL"
     or_later: bool
     doubted: bool = False  # "-only" read, but other words may grant more
+    granted: bool = False  # one grant sentence ties the name to its version
 
 
 class _Anchors(NamedTuple):
@@ -112,9 +145,45 @@ def header_grants(text: str) -> Iterator[HeaderGrant]:
             _RE_UNREAD_GRANT.match(text, m.start() + version.end()) is not None
             or _RE_DUAL.search(text) is not None
         )
+        granted = _grant_sentence(text, m, m.start() + version.start())
         yield HeaderGrant(
-            f"{family}-{_version(version.group(1))}{suffix}", family, or_later, doubted
+            f"{family}-{_version(version.group(1))}{suffix}",
+            family,
+            or_later,
+            doubted,
+            granted,
         )
+
+
+def licence_grants(text: str) -> list[HeaderGrant]:
+    """Each licence :func:`header_grants` reads in *text* once, in order of
+    its first grant, by its surest grant: one a grant sentence states and
+    nothing doubts, else the first."""
+    best: dict[str, HeaderGrant] = {}
+    for grant in header_grants(text):
+        kept = best.setdefault(grant.license_id, grant)
+        if _sure(grant) and not _sure(kept):
+            best[grant.license_id] = grant
+    return list(best.values())
+
+
+def _sure(grant: HeaderGrant) -> bool:
+    return grant.granted and not grant.doubted
+
+
+def _grant_sentence(text: str, name: re.Match[str], version_start: int) -> bool:
+    """Whether the sentence of the GNU *name* grants that licence, its
+    version in the same sentence after the name (``_RE_GRANT_LEAD``)."""
+    if _RE_SENTENCE_END.search(text, name.end(), version_start):
+        return False
+    head = max(0, name.start() - _LEAD_SPAN)
+    ends = list(_RE_SENTENCE_END.finditer(text, head, name.start()))
+    start = ends[-1].end() if ends else head
+    lead = text[start : name.start()]
+    if _RE_GRANT_LEAD.search(lead):
+        return True
+    # A sentence's first word only where its start is in reach.
+    return (bool(ends) or head == 0) and _RE_GRANT_FIRST.match(lead) is not None
 
 
 # The words a notice of one sentence holds besides the licence's name, its
@@ -176,7 +245,8 @@ def sole_grant(text: str) -> HeaderGrant | None:
     one licence, every number its version, every other word a notice word or
     its short name. None for a "+" ("v3+": a grant no reader here reads), a
     second licence, or a word that changes the grant ("not", "with")."""
-    grants = set(header_grants(text))
+    # Whether a sentence grants it is decided below, for the whole input.
+    grants = {grant._replace(granted=False) for grant in header_grants(text)}
     if "+" in text or len(grants) != 1:
         return None
     grant = grants.pop()
@@ -200,7 +270,9 @@ def sole_grant(text: str) -> HeaderGrant | None:
         word = word.lower() if word.isascii() else word
         if word not in _NOTICE_WORDS and _SHORT_NAMES.get(word) != grant.family:
             return None
-    return grant
+    # The whole input is the name and its version: a declaration, as a
+    # grant sentence is.
+    return grant._replace(granted=True)
 
 
 def _digit_left(match: re.Match[str]) -> str:

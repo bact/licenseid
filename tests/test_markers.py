@@ -534,7 +534,7 @@ def test_gpl_headers_font_exception_synthetic(gpl_detector: MarkerDetector) -> N
     candidates = gpl_detector._detect_gpl_headers(text)
     assert len(candidates) == 1
     assert candidates[0]["license_id"] == "GPL-2.0-only WITH Font-exception-2.0"
-    assert candidates[0]["score"] == pytest.approx(0.88)
+    assert candidates[0]["score"] == pytest.approx(0.90)
 
 
 def test_gpl_headers_font_exception_db_backed(
@@ -546,7 +546,7 @@ def test_gpl_headers_font_exception_db_backed(
     candidates = gpl_detector_with_font_exception_row._detect_gpl_headers(text)
     assert len(candidates) == 1
     assert candidates[0]["license_id"] == "GPL-2.0-only WITH Font-exception-2.0"
-    assert candidates[0]["score"] == pytest.approx(0.88)
+    assert candidates[0]["score"] == pytest.approx(0.90)
 
 
 def test_gpl_headers_font_exception_not_applied_to_lgpl(

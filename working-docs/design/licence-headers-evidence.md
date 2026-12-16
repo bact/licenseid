@@ -1,6 +1,6 @@
 ---
 Created: 2026-12-03
-Last-Modified: 2026-12-03
+Last-Modified: 2026-12-16
 SPDX-FileContributor: Arthit Suriyawongkul
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
@@ -122,6 +122,9 @@ version either: the words that differ are the numbers.
 Item 86 (2026-12-03) built suggestion 1, and read notices across comment
 marks: 122 of the 304 tagged blocks right, 3 wrong
 ([`tech-debt-resolved-0-10.md`](../implementation/tech-debt-resolved-0-10.md)).
+Item 89 (2026-12-16) answers a notice's "-only" grant where a grant sentence
+states it: 150 right, 3 wrong
+([`tech-debt-resolved-0-10-3.md`](../implementation/tech-debt-resolved-0-10-3.md)).
 
 ## Limits
 

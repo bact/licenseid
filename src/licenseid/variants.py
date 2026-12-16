@@ -81,6 +81,9 @@ _BARE: Final = {fold_case(k): v for k, v in DEPRECATED_BARE_LICENSE_IDS.items()}
 _WITH: Final = {fold_case(k): v for k, v in DEPRECATED_WITH_IDS.items()}
 _OR_LATER_OF: Final = {fold_case(k): v for k, v in BARE_TO_OR_LATER.items()}
 _OR_LATER_TWIN: Final = {fold_case(only): _OR_LATER_OF[k] for k, only in _BARE.items()}
+_BARE_OF_ONLY: Final = {
+    fold_case(only): bare for bare, only in DEPRECATED_BARE_LICENSE_IDS.items()
+}
 _PLUS: Final = {fold_case(k): v for k, v in DEPRECATED_SPDX_LICENSE_IDS.items()}
 #: A deprecated ID a text match never answers, and the ID that replaces it
 #: (a ``-with-`` ID has no ID twin: it is an expression, decided alone).
@@ -186,6 +189,15 @@ def _decide(lic_id: str, variant: Variant) -> str | None:
     if bare is None:
         return None
     return bare if variant == "only" else _OR_LATER_OF.get(key)
+
+
+def notice_id(only_id: str, text: str) -> str:
+    """The ID a GNU notice in *text* that grants *only_id* answers: under
+    ``as-written`` the bare deprecated ID where *text* never says "only", as
+    it says no more than that; else *only_id*."""
+    if _CURRENT.get() != "as-written" or ONLY_WORD.search(text):
+        return only_id
+    return _BARE_OF_ONLY.get(fold_case(only_id), only_id)
 
 
 def replacement_of(deprecated_id: str) -> str | None:

@@ -1,6 +1,6 @@
 ---
 Created: 2026-12-02
-Last-Modified: 2026-12-15
+Last-Modified: 2026-12-16
 SPDX-FileContributor: Arthit Suriyawongkul
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
@@ -47,8 +47,9 @@ module is split, moved or given a new job.
   (its characters aligned there, walls at the cut ends), `coretext` (a template
   without its optional parts), `fingerprint` (maths) and `fingerprintstore` (its
   table), `ranking` (sort order, `-only`/`-or-later` tie-breaker), `markers` and
-  `candidates` (its helpers), `gplheaders` (GNU notice headers, and a short
-  input that is one: `sole_grant`), `mplheaders` (MPL notices; `mplblock`,
+  `candidates` (its helpers), `gplheaders` (GNU notice headers, each licence
+  once by its surest grant, `licence_grants`; a grant sentence, `granted`; a
+  short input that is one: `sole_grant`), `mplheaders` (MPL notices; `mplblock`,
   whether an input is one alone), `noticegrants` (a text
   match a GNU notice contradicts), `markerfloor` (when a marker's floor
   speaks for a whole input; an MPL notice beside half of another licence's

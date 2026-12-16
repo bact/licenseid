@@ -31,7 +31,7 @@ from licenseid.exprtokens import PLAIN_SPACES, cut_inside_word
 from licenseid.gplheaders import (
     HeaderGrant,
     has_font_exception,
-    header_grants,
+    licence_grants,
     sole_grant,
 )
 from licenseid.grantchain import chain_read
@@ -51,6 +51,7 @@ from licenseid.resolveurl import urls_as_ids
 from licenseid.ruleread import declared_values, hidden_cut, tag_inexact
 from licenseid.textinput import has_lone_surrogate
 from licenseid.types import CandidateMatch, LicenseDetails, LicenseFlags
+from licenseid.variants import notice_id as variant_notice_id
 from licenseid.variants import only_by_name, qualify_trailing_only, read_from
 from licenseid.warning import warn
 
@@ -61,11 +62,24 @@ def _cut_by_non_ascii(value: str) -> bool:
     return not expression and not value.isascii() and cut_inside_word(value, end)
 
 
+def notice_id(grant: HeaderGrant, text: str) -> str:
+    """The ID the *grant* of a GNU notice in *text* answers: an "-only" one
+    as ``variants.notice_id`` reads it."""
+    return (
+        grant.license_id
+        if grant.or_later
+        else variant_notice_id(grant.license_id, text)
+    )
+
+
 def _header_score(grant: HeaderGrant) -> float:
     """The score of a GNU header's candidate: an "or later" grant is surer.
-    An "-only" one stays under the bar: the reader pairs a GNU name with a
-    version near it, and that is no grant sentence (roadmap item 89)."""
-    return 0.92 if grant.or_later else 0.88
+    An "-only" one answers only where a grant sentence ties the name to its
+    version and no other words may grant more; else the reader paired a
+    GNU name with a version near it, under the bar (roadmap item 89)."""
+    if grant.or_later:
+        return 0.92
+    return 0.90 if grant.granted and not grant.doubted else 0.88
 
 
 class MarkerDetector:
@@ -199,9 +213,9 @@ class MarkerDetector:
         grants a licence as a whole header does."""
         notice: list[CandidateMatch] = []
         grant = sole_grant(text)
-        details = grant and self.db.get_license_details(grant.license_id)
-        if grant and details:
-            notice.append(self.to_candidate(details, _header_score(grant)))
+        candidate = grant and self._notice_candidate(grant, text)
+        if candidate:
+            notice.append(candidate)
         return first_per_license(self.detect_declared(text, manifest), notice)
 
     def _structured_candidates(self, groups: list[list[str]]) -> list[CandidateMatch]:
@@ -457,25 +471,35 @@ class MarkerDetector:
 
     def _detect_gpl_headers(self, text: str) -> list[CandidateMatch]:
         """Detect GPL/LGPL/AGPL standard copyright notice headers
-        (:func:`licenseid.gplheaders.header_grants`), one candidate a
+        (:func:`licenseid.gplheaders.licence_grants`), one candidate a
         licence."""
         candidates: list[CandidateMatch] = []
-        seen: set[str] = set()
-        for grant in header_grants(text):
-            if grant.license_id in seen:
-                continue
+        for grant in licence_grants(text):
             font_candidate = self._build_font_exception_candidate(grant, text)
             if font_candidate is not None:
                 candidates.append(font_candidate)
-                seen.add(font_candidate["license_id"])
-                seen.add(grant.license_id)
                 continue
-            details = self.db.get_license_details(grant.license_id)
-            if details:
-                score = _header_score(grant)
-                candidates.append(self.to_candidate(details, score))
-                seen.add(grant.license_id)
+            candidate = self._notice_candidate(grant, text)
+            if candidate is not None:
+                candidates.append(candidate)
         return candidates
+
+    def _notice_candidate(self, grant: HeaderGrant, text: str) -> CandidateMatch | None:
+        """The candidate of the *grant* of a GNU notice in *text*, by the ID
+        :func:`notice_id` gives; a bare deprecated ID, which has no text,
+        reads its ``-only`` twin's."""
+        details = self.db.get_license_details(grant.license_id)
+        if details is None:
+            return None
+        score = _header_score(grant)
+        answer = notice_id(grant, text)
+        shown = answer != grant.license_id and self.db.get_license_details(answer)
+        if not shown:
+            return self.to_candidate(details, score)
+        candidate = self.to_candidate(shown, score)
+        candidate["search_text"] = self.db.get_search_text(grant.license_id)
+        candidate["word_count"] = details.get("word_count", 0)
+        return candidate
 
     def _detect_notices(self, text: str) -> list[list[CandidateMatch]]:
         """The GNU and MPL notices: an MPL notice with another licence beside

@@ -9,6 +9,16 @@ The format is based on
 and this project adheres to
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Changed
+
+- **Behaviour change:** a GNU notice that grants one version without "or
+  later" answers its `-only` ID where one sentence grants it ("This program
+  is free software; you can redistribute it ... version 2"); prose that names
+  a GNU licence near a version gives none
+- `--variant as-written` answers such a notice by its bare ID (`GPL-2.0`)
+
 ## [0.10.2] - 2026-12-10
 
 ### Added

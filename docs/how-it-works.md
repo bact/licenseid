@@ -1,6 +1,6 @@
 ---
 Created: 2026-11-09
-Last-Modified: 2026-12-03
+Last-Modified: 2026-12-16
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
 SPDX-License-Identifier: Apache-2.0
@@ -153,6 +153,20 @@ ID as written (see the deprecated IDs above). What a value
 Detects `SPDX-License-Identifier` tags and
 structured markers (name fields, headings). An exact SPDX tag returns
 immediately with full confidence.
+
+Two readers find the standard notice of a licence, also when it is wrapped
+in comment marks:
+
+- A GNU GPL, LGPL or AGPL notice answers the version it grants. An "or
+  later" grant answers `-or-later`. A grant of one version answers `-only`
+  only where one sentence grants the licence to the text ("This program is
+  licensed under", "you can redistribute it and/or modify it under the
+  terms of the GNU ...", with the version in that sentence): a GNU name
+  near a version number in other prose is no answer. Words that may grant
+  more ("version 3 or greater", "dual licensed") leave no answer.
+- A Mozilla Public License 2.0 notice alone answers `MPL-2.0`, its Exhibit
+  B form `MPL-2.0-no-copyleft-exception`; beside another licence's notice
+  or text it gives no answer.
 
 ### Names and IDs
 
