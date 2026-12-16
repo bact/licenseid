@@ -61,6 +61,16 @@ _RE_UNREAD_GRANT = re.compile(
 # licence to some files only: none of its grant sentences is the input's.
 _RE_LICENSE_FIELD = re.compile(r"^(?a:License):", re.MULTILINE)
 _RE_DUAL = re.compile(r"\b(?a:dual(?:ly)?)[- ](?a:licen[cs]ed)\b", re.IGNORECASE)
+# Anywhere, an exception or an added permission ("As a special exception",
+# "Additional permission under GNU GPL version 3 section 7"), or another
+# licence by name ("a dual BSD/GPLv2 license", "Everything else is MIT
+# licensed"): the "-only" grant is then no sure answer, though its sentence
+# grants it alone (the font exception aside: ``markers`` reads it into the
+# answer). Names in their own case only: "isc" or "mit" may be words.
+_RE_OTHER_TERMS = re.compile(
+    r"\b(?i:(?a:exceptions?|additional\s+permissions?))\b|\b(?a:MIT|BSD|Apache|"
+    r"Mozilla|MPL|Artistic|ISC|Zlib|CDDL|EPL|Eclipse|CC0|Unlicense|WTFPL)\b"
+)
 
 # A grant sentence: what stands between the start of the sentence and the
 # GNU name when the sentence grants that licence to the text it is in
@@ -96,17 +106,38 @@ _RE_REDISTRIBUTE = re.compile(rf"{_REDISTRIBUTE}{_UNDER}", re.IGNORECASE)
 # comma, the short name ("(the "GPL")"), or "as published by the Free
 # Software Foundation" ("; only", "in"). Any other words may be another
 # sentence's version ("..., and requires Python version 3").
+# One class of marks before and after the words (not two runs side by side:
+# quadratic on a run of spaces).
+_SHORT_NAME = rf"\((?:(?a:the){_GAP})?\"(?a:[A-Z]+)\"\)"
+_PUBLISHED = (
+    rf"(?a:as){_GAP}(?a:published){_GAP}(?a:by){_GAP}(?a:the){_GAP}(?a:Free)"
+    rf"{_GAP}(?a:Software){_GAP}(?a:Foundation)"
+)
 _RE_NAME_TO_VERSION = re.compile(
-    rf"[\s*#/]*(?:,|\((?:(?a:the){_GAP})?\"(?a:[A-Z]+)\"\)|(?a:as){_GAP}"
-    rf"(?a:published){_GAP}(?a:by){_GAP}(?a:the){_GAP}(?a:Free){_GAP}"
-    rf"(?a:Software){_GAP}(?a:Foundation)[,;]?(?:{_GAP}(?a:only|in))?)?[\s*#/]*",
+    rf"[\s*#/]*(?:(?:,|{_SHORT_NAME}|{_PUBLISHED}[,;]?(?:{_GAP}(?a:only|in))?)"
+    r"[\s*#/]*)?",
     re.IGNORECASE,
 )
-# After the version, in the same sentence: a choice of another licence
-# ("or the Mozilla Public License"), an exception ("with", "except") or a
-# second grant ("but the documentation is ...", "plus"). The "-only" grant
-# is then no sure one.
-_RE_MORE_TERMS = re.compile(r"\b(?a:or|with|except|but|plus)\b", re.IGNORECASE)
+# What may follow the version to the end of its sentence in a sure grant:
+# "of the License", "(version) only", the short name, "as published by the Free
+# Software Foundation", and marks (the full stop that ends the input
+# too). Any other words may grant more: a choice
+# ("or the Mozilla Public License"), an exception ("with"), or a grant no
+# reader knows ("and newer", "onwards"). The "-only" grant is then no sure
+# one.
+# "dated June, 2007"; the licence's name again, in brackets, with its
+# version ("(GNU General Public License version 2)", "(GPLv2)").
+_DATED = rf"(?a:dated){_GAP}(?a:[A-Za-z]+),?{_GAP}(?a:\d+)"
+_NAME_AGAIN = (
+    rf"\((?:(?a:the){_GAP})?(?:(?a:GNU)(?:{_GAP}(?a:[A-Za-z]+)){{1,5}}|"
+    rf"(?a:[AL]?GPL)),?(?:{_GAP})?(?:(?a:v|version)(?:{_GAP})?)?\d+(?:\.\d+)?\)"
+)
+_RE_CLEAN_TAIL = re.compile(
+    rf"[\s*#/]*(?:(?:[,;:.!]|(?a:of){_GAP}(?a:the){_GAP}(?a:License)"
+    rf"|(?:(?a:version){_GAP})?(?a:only)"
+    rf"|\((?a:only)\)|{_SHORT_NAME}|{_PUBLISHED}|{_DATED}|{_NAME_AGAIN})[\s*#/]*)*",
+    re.IGNORECASE,
+)
 # Where a sentence ends: a full stop, "!" or "?" before white space, or a
 # blank line (comment marks aside; "\r\n" too). Not ";" or ",":
 # "Foundation; version 2".
@@ -153,6 +184,8 @@ def header_grants(text: str) -> Iterator[HeaderGrant]:
     grants it. Repeats are left to the caller."""
     anchors = _anchors(text)
     dual = _RE_DUAL.search(text) is not None
+    # The font exception is read into the answer ("WITH Font-exception-2.0").
+    other = _RE_OTHER_TERMS.search(_RE_FONT_EXCEPTION.sub(" ", text)) is not None
     several = len(_RE_LICENSE_FIELD.findall(text)) > 1
     matches = list(_RE_GPL_FAMILY.finditer(text))
     for i, m in enumerate(matches):
@@ -167,7 +200,9 @@ def header_grants(text: str) -> Iterator[HeaderGrant]:
         family = _family((m.group(1) or "").strip().lower())
         suffix = "-or-later" if or_later else "-only"
         doubted = not or_later and (
-            _RE_UNREAD_GRANT.match(text, m.start() + version.end()) is not None or dual
+            _RE_UNREAD_GRANT.match(text, m.start() + version.end()) is not None
+            or dual
+            or other
         )
         granted = not several and _grant_sentence(
             text, m, m.start() + version.start(), m.start() + version.end()
@@ -204,7 +239,7 @@ def _grant_sentence(
     other terms: it starts with a grant (``_RE_GRANT_LEAD``) or holds the
     notice's (``_RE_REDISTRIBUTE``), its version
     follows the name (``_RE_NAME_TO_VERSION``), and the rest of it offers
-    nothing more (``_RE_MORE_TERMS``) and asks no question."""
+    nothing more (``_RE_CLEAN_TAIL``) and asks no question."""
     if _RE_SENTENCE_END.search(
         text, name.end(), version_start
     ) or not _RE_NAME_TO_VERSION.fullmatch(text, name.end(), version_start):
@@ -223,7 +258,7 @@ def _grant_sentence(
     end = _RE_SENTENCE_END.search(text, version_end)
     tail = text[version_end : end.start() if end else len(text)]
     asked = end is not None and text[end.start()] == "?"
-    return not asked and _RE_MORE_TERMS.search(tail) is None
+    return not asked and _RE_CLEAN_TAIL.fullmatch(tail) is not None
 
 
 # The words a notice of one sentence holds besides the licence's name, its

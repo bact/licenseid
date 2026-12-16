@@ -33,12 +33,19 @@ licence (`HeaderGrant.granted`, `gplheaders._grant_sentence`):
   ",", ";", "only" or "in"): the only gaps of the measured notices; any other
   words may be another thing's version ("..., and requires Python version
   3");
-- the rest of the sentence after the version offers no more terms ("or",
-  "with", "except", "but", "plus": "or the Mozilla Public License", "with
-  this exception") and asks no question;
+- the rest of the sentence after the version holds only "of the License",
+  "only", the short name, "as published by the Free Software Foundation",
+  "dated June, 2007", the name again in brackets ("(GPLv2)"), and marks; any
+  other words may grant more ("or the Mozilla Public License", "with this
+  exception", "and newer", "onwards"), and the sentence asks no question;
 - the input is no Debian `copyright` file of several `License:` stanzas,
   each of which covers some files only;
-- nothing doubts it (`HeaderGrant.doubted`, item 73).
+- nothing doubts it (`HeaderGrant.doubted`, item 73): a grant no reader
+  reads ("or greater"), "dual licensed", and anywhere in the input an
+  exception or an added permission ("As a special exception", "Additional
+  permission under GNU GPL version 3 section 7"; the font exception aside,
+  read into the answer) or another licence by name, in its own case ("a dual
+  BSD/GPLv2 license", "Everything else is MIT licensed").
 
 A word before the subject ("None of the code is", "If this library is") or
 between verb and name ("is NOT licensed under", "code under") is no grant,
@@ -53,26 +60,34 @@ declaration, granted as a sentence is, unless it holds a "?". Under
 `GPL-2.0 WITH Font-exception-2.0`), with its `-only` twin's text (the bare
 row has none; `variants.notice_id`, `MarkerDetector._notice_candidate`).
 
-Known risk: the notice's "it" is not read. A notice quoted for a dependency
+Known risks: the notice's "it" is not read. A notice quoted for a dependency
 ("It uses the readline library. The readline library is free software; you
-can redistribute it ...") is read as the input's.
+can redistribute it ...") is read as the input's. An "or later" past the
+1,000 characters read after the name is not seen.
 
 Measured on `main` and the branch (List 3.29.0; answer at 0.85):
 
 | Set | Base | Branch |
 | --- | --- | --- |
-| Real header blocks with an SPDX tag (304): right / wrong | 122 / 3 | 150 / 3 |
+| Real header blocks with an SPDX tag (474): licence part right / wrong | 151 / 123 | 176 / 123 |
 | GNU notice blocks (791): answered | 665 | 669 |
-| Files naming a GNU licence in full (101): answered | 86 | 94 |
-| The List's 86 exceptions alone: answered | 0 | 2 |
+| Files naming a GNU licence in full (101): answered | 86 | 90 |
+| PyPI licence values (462): answered | | 3 more |
+| The List's 86 exceptions alone: answered | 3 | 3 |
 
 Every moved answer was read by hand: each is a grant sentence of the licence
 answered (lazr, launchpadlib, wadllib, zscheduler's "LGPL V3"; Debian
 `copyright` files of netbase, hostname, linux-libc-dev; the Linux kernel's
-Ubuntu copyright). The two exceptions are `389-exception` and
-`CLISP-exception-2.0`, whose List texts open with a GPL-2.0 notice:
-`GPL-2.0-only`, with the exception in `EXCEPTIONS`. The 15 exceptions that
-answered under PR #319 (`Qt-LGPL-exception-1.1` gave `LGPL-2.1-only`) give none.
+Ubuntu copyright; 25 Linux `uapi` headers tagged `GPL-2.0 WITH
+Linux-syscall-note`, whose text holds the notice only; PyPI's "GNU Lesser
+General Public License (LGPL), Version 3"). The 15 exceptions that answered
+under PR #319 (`Qt-LGPL-exception-1.1` gave `LGPL-2.1-only`) give none.
+
+A second, independent review found wrong `-only` answers in the first
+draft, now refused, each with a test row: a grant worded as no reader reads
+("and newer", "onwards"), an exception or a second licence in another
+paragraph, "a dual BSD/GPLv2 license". It also found the gap between name
+and version quadratic on a run of spaces (two classes side by side).
 Beside a GPL-2.0, GPL-3.0 or LGPL-2.1 notice, each exception text answers the
 notice's own version. The prose of the 0.10.2 review (an FAQ, "NOT licensed
 under", a migration note, "install CMake version 3") gives none. In the golden,

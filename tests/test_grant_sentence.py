@@ -17,8 +17,8 @@ from timing import slack
 
 from licenseid import variants
 from licenseid.gplheaders import (
+    _RE_CLEAN_TAIL,
     _RE_GRANT_LEAD,
-    _RE_MORE_TERMS,
     _RE_NAME_TO_VERSION,
     _RE_REDISTRIBUTE,
     _RE_SENTENCE_END,
@@ -247,10 +247,10 @@ def test_a_notice_id_is_bare_only_as_written(
         (_RE_GRANT_LEAD, "fullmatch"),
         (_RE_NAME_TO_VERSION, "fullmatch"),
         (_RE_REDISTRIBUTE, "search"),
-        (_RE_MORE_TERMS, "search"),
+        (_RE_CLEAN_TAIL, "fullmatch"),
         (_RE_SENTENCE_END, "search"),
     ],
-    ids=["lead", "gap", "redistribute", "more", "end"],
+    ids=["lead", "gap", "redistribute", "tail", "end"],
 )
 def test_the_grant_regexes_do_not_backtrack(pattern: re.Pattern[str], how: str) -> None:
     # Each as the reader calls it.
@@ -260,7 +260,63 @@ def test_the_grant_regexes_do_not_backtrack(pattern: re.Pattern[str], how: str) 
         "under" + " *" * 5_000,
         "this program is" + " \t" * 5_000,
         "as published by" + " \r\n" * 5_000,
+        " " * 10_000 + "1",
     ):
         start = time.monotonic()
         call(text)
         assert time.monotonic() - start < slack(0.05)
+
+
+@pytest.mark.parametrize(
+    "tail",
+    [
+        " and newer",
+        " and all later versions",
+        " onwards",
+        " & later",
+        " (and any later one)",
+        " until the next release",
+    ],
+)
+def test_only_the_known_words_may_follow_the_version(tail: str) -> None:
+    # A grant no reader knows is no sure "-only" grant (an allowlist).
+    assert _granted(f"This program is licensed under the {GPL} version 2{tail}.") == [
+        ("GPL-2.0-only", False)
+    ]
+
+
+@pytest.mark.parametrize(
+    "tail",
+    [
+        " of the License",
+        " only",
+        " only, version only",
+        " (only)",
+        " as published by the Free Software Foundation",
+        ", dated June, 2007",
+        " (GPLv2)",
+        ' (the "GPL")',
+    ],
+)
+def test_the_known_words_after_the_version_keep_the_grant(tail: str) -> None:
+    assert _granted(f"This program is licensed under the {GPL} version 2{tail}.") == [
+        ("GPL-2.0-only", True)
+    ]
+
+
+@pytest.mark.parametrize(
+    "rest",
+    [
+        "As a special exception, you may link this library with OpenSSL.",
+        "Additional permission under GNU GPL version 3 section 7 applies.",
+        "This file is provided under a dual BSD/GPLv2 license.",
+        "Everything else is MIT licensed.",
+    ],
+    ids=["exception", "permission", "bsd", "mit"],
+)
+def test_other_terms_anywhere_doubt_the_only_grant(rest: str) -> None:
+    notice = f"This program is licensed under the {GPL} version 2."
+    grants = list(header_grants(f"{notice}\n\n{rest}"))
+    assert [(g.granted, g.doubted) for g in grants][:1] == [(True, True)]
+    # Lower-case words are no licence's name: "mit" in German, "isc".
+    assert [g.doubted for g in header_grants(f"{notice} Fragen mit uns.")] == [False]
