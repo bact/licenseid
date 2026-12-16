@@ -31,10 +31,10 @@ is the new detection engine (PR #249). Items 13 and 68 are resolved for 0.10.1
 whole). Item 82 is resolved (PRs #282, #290, #298). Items 80 and 81 are
 resolved (PRs #257, #284, #286, #287; they left items 83 to 85). Item 69 is
 resolved (PR #320). Item 70 is resolved (PRs #325 to #327, 2026-12-08). Next:
-items 79 and 83 to 85; item 87 is resolved (PR #334). Item 88 (2026-12-10)
-is a leftover of item 73; items 89 and 90 are resolved (2026-12-16), item 89
-but for two findings, which stay open for 0.10.3. Items 71 to 75 were found
-while that engine was built; 72 waits on 71. Items 76 to 78
+items 79 and 83 to 85; item 87 is resolved (PR #334). Items 88 to 90 are
+resolved (2026-12-16) but for their leftovers, item 91 and two findings of
+item 89, which stay open for 0.10.3. Items 71 to 75 were found while that
+engine was built; 72 waits on 71. Items 76 to 78
 (2026-11-28) are for after 0.10.0. The open items that need a rule or a
 decision before a fix are grouped in
 [`matching-rules-redesign.md`](matching-rules-redesign.md) (2026-10-02);
@@ -421,32 +421,6 @@ Done when: each is fixed or decided not to be, with its number measured again.
 
 Impact 2, Risk 2, Effort 3.
 
-## 88. A short GNU notice beside another licence answers `-only` — Priority 12
-
-From item 73 (a GNU notice without "or later" answers `-only` at 0.855,
-PR #319). A short notice that grants one GNU version, then offers another
-licence as the choice, answers that GNU licence alone, half of a dual
-licence (found 2026-12-10):
-
-| Input (one sentence) | Answer on `main` |
-| --- | --- |
-| LGPL version 2.1 or the Mozilla Public License (MPL) version 1.1 | `LGPL-2.1-only` 0.855 |
-| LGPL version 2.1 (the "LGPL") or, at your option, under the terms of the Mozilla Public License | `LGPL-2.1-only` 0.8966 |
-| GPL version 2 as published by the FSF, or the MIT License | `GPL-2.0-only` 0.867 |
-| GPL version 2 as published by the FSF, or the Mozilla Public License version 1.1 | `GPL-2.0-only` 0.9431 |
-
-Real files do not: of 791 distinct GNU notice blocks (C headers, Python
-files, Debian `copyright` files), none moves under a fix, and the real cairo
-headers give no answer, as the MPL notice reader (PR #320) refuses a GNU
-notice beside an MPL one. Doubting the grant in `gplheaders.header_grants`
-alone is not enough: the text tier still answers from the List's header text
-(the second and later rows above).
-
-Done when: none of the four rows answers one licence, with a measurement
-base against branch on real notices that loses no answer.
-
-Impact 2, Risk 2, Effort 3.
-
 ## 89. Leftovers of the 0.10.2 review of GNU notices — Priority 12
 
 The grant sentence is built (resolved, 2026-12-16). Two smaller findings of
@@ -459,6 +433,40 @@ the same review stay open, for 0.10.3:
   Mozilla Public License 2.0 (MPL 2.0)")` is `False`, as for `OFL-1.1-RFN`:
   a variant of a one-licence classifier's licence reads as a conflict;
   `None` would leave it to the caller.
+
+Impact 2, Risk 2, Effort 3.
+
+## 91. Leftovers of item 88: a choice of licences in prose — Priority 12
+
+Item 88 is resolved (2026-12-16): no half of a choice answers from a GNU
+notice or a name joined to a GNU licence. Found while it was built, open:
+
+- A choice of two licences in prose is never read as `X OR Y`: the name
+  tier, the notice reader and the text tier each give none. A reader of the
+  choice (`MIT License or GNU General Public License version 2`) would give
+  the expression, as `resolve()` does for `MIT OR GPL-2.0-only`.
+- The `-only`/`-or-later` tie nudge (`ranking.TIE_NUDGE`) can lift a text
+  match under the bar over it: the GPL-3.0 notice of the List with ", or
+  the MIT License" after its grant matched the List's header at 0.8326 and
+  answered `GPL-3.0-or-later` at 0.8766 before item 88's veto.
+- "GNU General Public License v2.0 or GNU Lesser General Public License
+  v2.1" (14 words) answers `MPL-2.0` at 0.8552 by text: the MPL 2.0 text
+  names both in its "Secondary License" definition. A short input that holds
+  a few words of a long text answers it.
+- Choices item 88 does not read still answer one half: a "dual licensed"
+  line before a full MIT text (no GNU version, so no grant to share), a
+  choice past a blank line (Perl's "either: a) the GNU General Public
+  License ..., or\n\nb) the Artistic License"), "alternatively" or "at
+  your option" with no joining word ("MIT License, at your option GPL
+  version 2"), a bullet list, "+", and GNU names the rule does not see
+  ("GNU-GPL", "GNU's", "the General Public License").
+- A choice over two sentences: the Linux kernel's "Alternatively, this
+  software may be distributed under the terms of BSD license", OpenIB's
+  "available to you under a choice of one of two licenses"; "with a
+  commercial license available on request" after an AGPL notice. The
+  `-only` or `-or-later` half answers.
+- Inputs under 30 words return from Tier 0 before `offers_a_choice` is
+  asked; only `namegnu` guards them.
 
 Impact 2, Risk 2, Effort 3.
 

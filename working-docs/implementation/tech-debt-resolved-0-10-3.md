@@ -120,3 +120,79 @@ its paragraph. The 176 probes of
 the reviews answer as before. In the golden, two mixed-content READMEs and
 four short values go from 0.836 to 0.855 (`tests/harness_changes_notice.py`,
 `harness_changes_shortnotice.py`).
+
+## Item 88: no half of a choice of licences answers (2026-12-16)
+
+A GNU notice or a licence name that is one half of a choice ("LGPL version
+2.1 or the Mozilla Public License version 1.1") answered that half. Now none
+answers, wherever the half came from:
+
+- The notice reader (`gplheaders`): a grant sentence whose rest, right after
+  its version, "or later" phrase and the words a sure grant may hold
+  (`_RE_CLEAN_TAIL`), goes on with "or", "and/or" or "alternatively" (a dash
+  or "(" before it; "at your option", "choice" or "discretion", "if you
+  prefer" or "wish", "alternatively", "else", "optionally", "under the
+  terms of the", "a" after it) and then a licence (words that end in
+  "License", in any case; an ID with a dash, "CeCILL-2.1"; a name of a known
+  list, its version glued or not, "MIT", "zlib", "GPLv3", "Apache 2.0", "the
+  Lesser GPL", not any acronym: "or US law"; "commercial", "proprietary",
+  "version", a number) is `HeaderGrant.shared` (`_RE_CHOICE`), "or later" or
+  not. An "or" further on joins something
+  else ("see COPYING or LICENSE", "or greater", "but WITHOUT ANY
+  WARRANTY"), as does one before a word that names no licence ("or GitHub",
+  "or LICENSE file"); "with" (an exception) is a doubt, not a choice. A
+  header with no full stop ends its sentence at a new line that starts
+  with a capital, not "Or". A "dual licensed" input (also "dual-license")
+  doubts an "or later" grant too.
+- The text tier: it matched the notice's own words in the List's header
+  texts (`GPL-2.0-only` 0.9421 for "GPL version 2 ..., or the Mozilla
+  Public License version 1.1"). Where a grant sentence is shared
+  (`offers_a_choice`), no Tier 1 or 2 result answers (`detector`), as an
+  MPL notice beside another licence gives none (`markerfloor`).
+- The name tier (`namegnu.joins_a_gnu_licence`, a rule of
+  [`name-rules.md`](name-rules.md)): a name joined to a GNU licence in its
+  sentence, the joining word touching both names ("and/or" one word; ";"
+  ends no sentence, as in the notice reader). "GPL compatible" names no
+  licence of the input. Keywords match in ASCII case. A GNU short name ("GPL
+  version 2") names no ID of the List, so the "another ID" rule did not see
+  it.
+
+A grant sentence also accepts "modify it either under" (cairo's header) and
+"under the terms of either the", and
+the "or later" phrase that the GPL's appendix holds is no grant of the input
+(`sample`). Measured base (item 89's branch) against branch:
+
+| Set | Moved |
+| --- | --- |
+| PyPI licence values (462) | none |
+| Files naming a GNU licence in full (101) | CKEditor's "dual-license model" (`GPL-2.0-or-later`) gives none |
+| GNU notice blocks (791) | none |
+| Real header blocks with an SPDX tag (474) | none (item 89 already gives none for the Xen `... OR MIT` headers: MIT is named) |
+| List texts (708 licences, 86 exceptions) | none |
+| Golden | none |
+
+An independent adversarial review found two false drops in the first
+draft, both fixed with a test row each: a join anywhere in the sentence
+("MIT License and is GPL compatible", "Apache License 2.0 / not GPL") and a
+header with no full stop whose next line held "but" or "with" (base and
+branch now both answer `GPL-2.0-only`). A second review found more false
+drops, fixed the same way: an "or" anywhere in the rest of the sentence
+("see COPYING or LICENSE", "or greater"; now it must touch the grant), and
+"Apache License 2.0 and GPLv3 compatible"; and choices still answered:
+"under the terms of either the", "; or, at your option, the", a dash,
+"and/or", "alternatively under". A third review found more of both, fixed
+the same way: a choice after an "or later" phrase, "or a commercial
+license", "or, if you prefer,", "or 3"; and "or GitHub", "and terms of the
+GPL" (after "and" only an article or "under (the terms of)" stands before
+a name). A fourth review found "version only" runs backtracking
+exponentially in the clean tail, "MIT License and under the GPL" answered
+`MIT`, wordings still answered (lower case, "Apache 2.0", quoted, "or
+Expat", "at your discretion", "(or the MIT License)"), and an acronym that
+names no licence read as one ("or US law"): each is fixed with a test row.
+A fifth review found no wrong answer; a glued version ("or GPLv3") is now
+read, and a capital word and a number ("or Python 3 compatible") no longer
+is.
+
+Leftovers (a choice read as `X OR Y`, the tie nudge over the bar, a short
+input that names two GNU licences answering `MPL-2.0`, a choice split over
+sentences) are item 91 of the roadmap.

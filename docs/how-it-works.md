@@ -164,7 +164,9 @@ in comment marks:
   terms of the GNU ...", with the version in that sentence): a GNU name
   near a version number in other prose is no answer. Words that may grant
   more ("version 3 or greater", "and newer", "dual licensed"), an exception
-  or another licence named anywhere in the input leave no answer.
+  or another licence named anywhere in the input leave no answer, and a
+  choice in the grant sentence ("version 2, or the MIT License") leaves no
+  answer for either half.
 - A Mozilla Public License 2.0 notice alone answers `MPL-2.0`, its Exhibit
   B form `MPL-2.0-no-copyleft-exception`; beside another licence's notice
   or text it gives no answer.
@@ -182,7 +184,9 @@ A fast path for inputs under 30 words (names, IDs, brief expressions):
   something else: a tie of two licences, a cut version, an exception, a
   fragment of a longer name, another ID or another licence's name written
   whole (its grant aside), a dash glued to a word end, the LGPL's or
-  AGPL's name for the GPL's. Of tied names the one written
+  AGPL's name for the GPL's, a GNU licence joined to it by "or" or "and"
+  in its sentence ("LGPL version 2.1 or the Mozilla Public License"). Of
+  tied names the one written
   whole (its words in order) beats one put together from scattered words,
   and the most specific of nested names wins. A dropped name that scored
   above 1 gives no text answer from 10 words on; under 10 words the input

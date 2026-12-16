@@ -18,8 +18,9 @@ module is split, moved or given a new job.
   no database), `resolvefirst` (input `resolve()` reads whole; the cut of a
   short refused one), `shorttext` (Tier 0) and `nameindex` (what it reads from
   the names, once per database: `TableCache.name_index`), `namehits` (which name
-  hits of Tier 0 stand: tied names) and `namerules` (what beside one name doubts
-  it), `retrieval` (Tier 1: one gram lookup a call, filters, markers and hints)
+  hits of Tier 0 stand: tied names), `namerules` (what beside one name doubts
+  it) and `namegnu` (its rule of a GNU licence joined to the name),
+  `retrieval` (Tier 1: one gram lookup a call, filters, markers and hints)
   with `gramselect` (which texts Tier 2 scores: filters first, none under 0.1,
   the first 3 and those within 0.05, at most 20; the bound on grams read; whole
   text first: the texts searched, the guard, one text found narrows to its group
@@ -49,9 +50,10 @@ module is split, moved or given a new job.
   table), `ranking` (sort order, `-only`/`-or-later` tie-breaker), `markers` and
   `candidates` (its helpers), `gplheaders` (GNU notice headers, each licence
   once by its surest grant, `licence_grants`; a grant sentence, `granted`; a
-  short input that is one: `sole_grant`), `otherterms` (an exception or
-  another licence in licence wording anywhere in an input), `mplheaders` (MPL
-  notices; `mplblock`, whether an input is one alone), `noticegrants` (a text
+  short input that is one: `sole_grant`; one half of a choice,
+  `offers_a_choice`), `otherterms` (an exception or another licence in
+  licence wording anywhere in an input), `mplheaders` (MPL notices;
+  `mplblock`, whether an input is one alone), `noticegrants` (a text
   match a GNU notice contradicts), `markerfloor` (when a marker's floor
   speaks for a whole input; an MPL notice beside half of another licence's
   text), `classify` (prose "or later"), `grantsubject` (whose grant),

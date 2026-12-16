@@ -377,7 +377,8 @@ and `--json`) against these rules and checks the default output against the
 - Token set reads a name held whole in an input as the input's name:
   `namehits.settle` drops that hit where the rest of the input names
   something else. `namerules` judges the words that touch the name, never the
-  whole input; `namerules.GENERIC` words are no evidence. A dropped hit that
+  whole input (`namegnu`: a GNU licence joined to it in its sentence);
+  `namerules.GENERIC` words are no evidence. A dropped hit that
   scored above 1 is final from 10 words on; below 1, Tier 1 runs. Add a rule
   there, with a made-up row in `tests/test_namehits.py`. The rules:
   `working-docs/implementation/name-rules.md`.

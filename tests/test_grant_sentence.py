@@ -17,6 +17,7 @@ from timing import slack
 
 from licenseid import variants
 from licenseid.gplheaders import (
+    _RE_CHOICE,
     _RE_CLEAN_TAIL,
     _RE_GRANT_LEAD,
     _RE_NAME_TO_VERSION,
@@ -250,9 +251,10 @@ def test_a_notice_id_is_bare_only_as_written(
         (_RE_NAME_TO_VERSION, "fullmatch"),
         (_RE_REDISTRIBUTE, "search"),
         (_RE_CLEAN_TAIL, "fullmatch"),
+        (_RE_CHOICE, "match"),
         (_RE_SENTENCE_END, "search"),
     ],
-    ids=["lead", "gap", "redistribute", "tail", "end"],
+    ids=["lead", "gap", "redistribute", "tail", "choice", "end"],
 )
 def test_the_grant_regexes_do_not_backtrack(pattern: re.Pattern[str], how: str) -> None:
     # Each as the reader calls it.
@@ -264,6 +266,8 @@ def test_the_grant_regexes_do_not_backtrack(pattern: re.Pattern[str], how: str) 
         "as published by" + " \r\n" * 5_000,
         " " * 10_000 + "1",
         " (GNU GPL v2)" * 40 + "x",
+        "or the " + "Foo " * 3_000 + "x",
+        " only" * 3_000 + " or x",
         " (GNU General Public License version 2)" * 25 + "x",
     ):
         start = time.monotonic()
