@@ -512,8 +512,10 @@ def opened() -> Generator[list[sqlite3.Connection], None, None]:
     conns: list[sqlite3.Connection] = []
     real = Connections.connect
 
-    def track(self: Connections, write: bool = False) -> sqlite3.Connection:
-        conn = real(self, write)
+    def track(
+        self: Connections, write: bool = False, any_thread: bool = False
+    ) -> sqlite3.Connection:
+        conn = real(self, write=write, any_thread=any_thread)
         conns.append(conn)
         return conn
 
@@ -527,9 +529,11 @@ def connects() -> Generator[list[bool], None, None]:
     flags: list[bool] = []
     real = Connections.connect
 
-    def record(self: Connections, write: bool = False) -> sqlite3.Connection:
+    def record(
+        self: Connections, write: bool = False, any_thread: bool = False
+    ) -> sqlite3.Connection:
         flags.append(write)
-        return real(self, write)
+        return real(self, write=write, any_thread=any_thread)
 
     with mock.patch.object(Connections, "connect", autospec=True, side_effect=record):
         yield flags
