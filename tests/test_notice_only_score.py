@@ -12,14 +12,24 @@ On the long-text fixtures' database (every licence of the List), so the
 # pylint: disable=missing-function-docstring
 
 import time
+from collections.abc import Generator
 
 import pytest
-from conftest import GivenWarnings
+from conftest import GivenWarnings, make_memory_db_path
 from long_text_db import long_text_detector
+from resolver_corpus import corpus_db_path
 from timing import slack
 
+from licenseid.detector import LicenseDetector
 from licenseid.gplheaders import _RE_UNREAD_GRANT, header_grants
 
+# The font exception of the GPL, as a notice states it.
+FONT = (
+    "As a special exception, if you create a document which uses this font, "
+    "and embed this font or unaltered portions of this font into the "
+    "document, this font does not by itself cause the resulting document to "
+    "be covered by the GNU General Public License."
+)
 # The List's GPL-3.0-only header.
 GPL3 = """Copyright (C) <year> <name of author>
 This program is free software: you can redistribute it and/or modify it under \
@@ -76,13 +86,73 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>."""
     ],
     ids=["gpl-3", "agpl-3", "kernel", "lgpl-v3"],
 )
-def test_an_only_notice_stays_under_the_bar(
-    text: str, answer: str, given: GivenWarnings
-) -> None:
-    # 0.88 floored to 0.836: the reader is no grant sentence yet (item 89).
+def test_an_only_notice_answers(text: str, answer: str, given: GivenWarnings) -> None:
     top = long_text_detector().detect(text=text)[0]
-    assert top["expression"] == answer and top["score"] < 0.85
+    assert (top["expression"], top["score"]) == (answer, 0.855)
+    assert given.conditions() == {"variant not stated"}
+
+
+@pytest.fixture(name="listed", scope="module")
+def _listed() -> Generator[LicenseDetector, None, None]:
+    """Every licence of the List, the deprecated bare IDs too."""
+    for path in corpus_db_path("notice_only", make_memory_db_path):
+        yield LicenseDetector(path)
+
+
+def test_an_only_notice_as_written_answers_the_bare_id(
+    listed: LicenseDetector, given: GivenWarnings
+) -> None:
+    # The notice says no more than "version 3": its bare ID, with the text
+    # and similarity of its "-only" twin (the bare row has no text).
+    detector = listed
+    auto = detector.detect(text=GPL3)[0]
+    given.take()
+    top = detector.detect(text=GPL3, variant="as-written")[0]
+    assert top["expression"] == "GPL-3.0" and top["score"] == auto["score"]
+    assert top["similarity"] == auto["similarity"] and top["similarity"]
     assert not given.conditions()
+    later = GPL3.replace(
+        _V3, "Foundation, either version 3 of the License, or any later version."
+    )
+    assert detector.detect(text=later, variant="as-written")[0]["expression"] == (
+        "GPL-3.0-or-later"
+    )
+    # A short notice has no twin beside it: the bare ID reads its twin's text.
+    short = detector.detect(
+        text="Licensed under the GNU General Public License v3", variant="as-written"
+    )[0]
+    assert short["expression"] == "GPL-3.0" and short["similarity"]
+    # The font exception keeps the licence as written too.
+    font = detector.detect(text=f"{GPL3}\n\n{FONT}", variant="as-written")[0]
+    assert font["expression"] == "GPL-3.0 WITH Font-exception-2.0"
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        (
+            "Q: Can I use FooLib in a project that is distributed under the GNU "
+            "General Public License version 3?\nA: Yes. FooLib is permissively "
+            "licensed, so it can be combined with code under the GNU General Public "
+            "License version 3 without any problem."
+        ),
+        (
+            "Copyright 2024 Example Corp. This file is NOT licensed under the GNU "
+            "General Public License. It was tested with Python version 3 on Linux "
+            "and macOS and needs no other packages to run."
+        ),
+        (
+            "Version 4 of this tool drops the bundled copy of readline, which was "
+            "distributed under the GNU General Public License version 3. Users who "
+            "need line editing should install it separately."
+        ),
+    ],
+    ids=["faq", "negation", "migration"],
+)
+def test_prose_near_a_gnu_name_gives_no_answer(text: str, given: GivenWarnings) -> None:
+    found = long_text_detector().detect(text=text)
+    assert not [r for r in found if r["score"] >= 0.85]
+    given.take()
 
 
 _V3 = "Foundation, version 3."

@@ -122,7 +122,8 @@ def timed(side: Side, job: Job, args: list[str]) -> dict[str, Any]:
 def run_stress(side: Side, job: Job) -> dict[str, Any]:
     """The stress set: one process per case, each with a time limit."""
     cases = json.loads(job.inputs.read_text("utf-8"))["sets"]["stress"]
-    start_load, merged = load_now(), {}
+    start_load = load_now()
+    merged: dict[str, Any] = {}
     first: dict[str, Any] = {}
     for case in cases:
         key = case["key"]
