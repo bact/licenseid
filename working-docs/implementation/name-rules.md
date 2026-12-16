@@ -1,6 +1,6 @@
 ---
 Created: 2026-12-03
-Last-Modified: 2026-12-03
+Last-Modified: 2026-12-16
 SPDX-FileContributor: Arthit Suriyawongkul
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
@@ -41,6 +41,13 @@ Only the words that touch the name count, never the whole input.
 - **Another ID**: another ID written whole, joined to the name by a comma,
   slash, "and" or "or"; an acronym only so.
 - **Glued dash**: a dash glued to a word of the name.
+- **GNU licence joined** (`namegnu`, item 88): in the name's sentence, a
+  GNU licence (its short name, `GPL`, `LGPLv2.1`, or "GNU" and a word of its
+  name; not "GNU make") with "or", "and", "&" or "/" between it and a word
+  of the name (`LGPL version 2.1 or the Mozilla Public License`). The "or"
+  of an "or later" grant joins nothing; a comma does not join ("the GNU
+  GPL, version 2"). A GNU hit is joined to a second GNU licence. The GNU
+  short names name no ID of the List, so **Another ID** does not see them.
 
 Generic words (`namerules.GENERIC`) are no evidence.
 

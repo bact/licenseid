@@ -19,6 +19,11 @@ and this project adheres to
   a GNU licence near a version gives none ([#338])
 - `--variant as-written` answers such a notice by its bare ID (`GPL-2.0`)
   ([#338])
+- **Behaviour change:** one half of a choice of licences gives no answer: a
+  GNU notice whose grant sentence offers another licence ("version 2, or
+  the MIT License"), a "dual licensed" input's GNU notice, and a licence
+  name joined to a GNU licence ("LGPL version 2.1 or the Mozilla Public
+  License")
 
 [#338]: https://github.com/bact/licenseid/pull/338
 

@@ -78,3 +78,40 @@ notice's own version. The prose of the 0.10.2 review (an FAQ, "NOT licensed
 under", a migration note, "install CMake version 3") gives none. In the golden,
 two mixed-content READMEs and four short values go from 0.836 to 0.855
 (`tests/harness_changes_notice.py`, `harness_changes_shortnotice.py`).
+
+## Item 88: no half of a choice of licences answers (2026-12-16)
+
+A GNU notice or a licence name that is one half of a choice ("LGPL version
+2.1 or the Mozilla Public License version 1.1") answered that half. Now none
+answers, wherever the half came from:
+
+- The notice reader (`gplheaders`): a grant sentence whose rest, after its
+  version and "or later" phrase, holds "or", "with", "except", "but" or
+  "plus" is `HeaderGrant.shared`, scored under the bar, "or later" or not.
+  A "dual licensed" input (also "dual-license") doubts an "or later" grant
+  too.
+- The text tier: it matched the notice's own words in the List's header
+  texts (`GPL-2.0-only` 0.9421 for "GPL version 2 ..., or the Mozilla
+  Public License version 1.1"). Where a grant sentence is shared
+  (`offers_a_choice`), no Tier 1 or 2 result answers (`detector`), as an
+  MPL notice beside another licence gives none (`markerfloor`).
+- The name tier (`namegnu.joins_a_gnu_licence`, a rule of
+  [`name-rules.md`](name-rules.md)): a name joined by "or", "and", "&" or
+  "/" to a GNU licence in its sentence. A GNU short name ("GPL version 2")
+  names no ID of the List, so the "another ID" rule did not see it.
+
+A grant sentence also accepts "modify it either under" (cairo's header), and
+the "or later" phrase that the GPL's appendix holds is no grant of the input
+(`sample`). Measured base (item 89's branch) against branch:
+
+| Set | Moved |
+| --- | --- |
+| PyPI licence values (462) | none |
+| Files naming a GNU licence in full (101) | CKEditor's "dual-license model" (`GPL-2.0-or-later`) gives none |
+| GNU notice blocks (791) | none |
+| Real header blocks with an SPDX tag (474) | three Xen headers, `(GPL-2.0 WITH Linux-syscall-note) OR MIT`, no longer answer `MIT` |
+| Golden | none |
+
+Leftovers (a choice read as `X OR Y`, the tie nudge over the bar, a short
+input that names two GNU licences answering `MPL-2.0`) are item 91 of the
+roadmap.

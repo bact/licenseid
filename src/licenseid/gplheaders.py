@@ -51,8 +51,9 @@ _RE_GPL_OR_LATER = re.compile(
 )
 
 # After a version, a grant no reader here reads ("version 3 or greater",
-# "and later", "3+"), and anywhere, a second licence ("dual licensed"): the
-# notice is no sure "-only" (item 73's review).
+# "and later", "3+"): the notice is no sure "-only" (item 73's review).
+# Anywhere, a second licence ("dual licensed", "a dual-license model"): no
+# sure grant, "or later" or not (item 88).
 _RE_UNREAD_GRANT = re.compile(
     rf"\s*\+|,?{_GAP}(?a:or|and){_GAP}(?a:greater|above|higher|later)\b",
     re.IGNORECASE,
@@ -60,7 +61,9 @@ _RE_UNREAD_GRANT = re.compile(
 # A Debian copyright file (DEP-5) of several "License:" stanzas grants each
 # licence to some files only: none of its grant sentences is the input's.
 _RE_LICENSE_FIELD = re.compile(r"^(?a:License):", re.MULTILINE)
-_RE_DUAL = re.compile(r"\b(?a:dual(?:ly)?)[- ](?a:licen[cs]ed)\b", re.IGNORECASE)
+_RE_DUAL = re.compile(
+    r"\b(?a:dual(?:ly)?)[- ](?a:licen[cs](?:ed|e|ing))\b", re.IGNORECASE
+)
 
 # A grant sentence: what stands between the start of the sentence and the
 # GNU name when the sentence grants that licence to the text it is in
@@ -82,7 +85,7 @@ _REDISTRIBUTE = (
     rf"(?a:and/or){_GAP}(?a:modify){_GAP}(?a:it)"
 )
 _UNDER = (
-    rf"{_GAP}(?a:under)(?:{_GAP}(?a:the){_GAP}(?a:terms){_GAP}"
+    rf"(?:{_GAP}(?a:either))?{_GAP}(?a:under)(?:{_GAP}(?a:the){_GAP}(?a:terms){_GAP}"
     rf"(?:(?a:and){_GAP}(?a:conditions){_GAP})?(?a:of))?(?:{_GAP}(?a:the))?{_GAP}$"
 )
 # Matched at the start of the sentence, comment marks aside; the verb alone
@@ -102,10 +105,11 @@ _RE_NAME_TO_VERSION = re.compile(
     rf"(?a:Software){_GAP}(?a:Foundation)[,;]?(?:{_GAP}(?a:only|in))?)?[\s*#/]*",
     re.IGNORECASE,
 )
-# After the version, in the same sentence: a choice of another licence
-# ("or the Mozilla Public License"), an exception ("with", "except") or a
-# second grant ("but the documentation is ...", "plus"). The "-only" grant
-# is then no sure one.
+# After the version and its grant, in the same sentence: a choice of another
+# licence ("or the Mozilla Public License", "or commercial terms"), an
+# exception ("with", "except") or a second grant ("but the documentation is
+# ...", "plus"). The notice is then one half of what the sentence grants:
+# no sure answer, "or later" or not (roadmap item 88).
 _RE_MORE_TERMS = re.compile(r"\b(?a:or|with|except|but|plus)\b", re.IGNORECASE)
 # Where a sentence ends: a full stop, "!" or "?" before white space, or a
 # blank line (comment marks aside; "\r\n" too). Not ";" or ",":
@@ -136,7 +140,8 @@ class HeaderGrant(NamedTuple):
     license_id: str  # "GPL-2.0-or-later"
     family: str  # "GPL", "LGPL" or "AGPL"
     or_later: bool
-    doubted: bool = False  # "-only" read, but other words may grant more
+    doubted: bool = False  # other words may grant more, or another licence
+    shared: bool = False  # its grant sentence grants more terms than it
     granted: bool = False  # one grant sentence ties the name to its version
 
 
@@ -166,19 +171,33 @@ def header_grants(text: str) -> Iterator[HeaderGrant]:
         or_later = _or_later(text, window_end, anchors, m.start())
         family = _family((m.group(1) or "").strip().lower())
         suffix = "-or-later" if or_later else "-only"
-        doubted = not or_later and (
-            _RE_UNREAD_GRANT.match(text, m.start() + version.end()) is not None or dual
+        # "Dual licensed" doubts an "or later" grant too: one half (item 88).
+        doubted = dual or (
+            not or_later
+            and _RE_UNREAD_GRANT.match(text, m.start() + version.end()) is not None
         )
-        granted = not several and _grant_sentence(
+        stated, shared = _read_sentence(
             text, m, m.start() + version.start(), m.start() + version.end()
         )
+        # An "or later" phrase read off as the licence text's own (its
+        # appendix, its terms): no grant of the input's.
+        sample = not or_later and _RE_GPL_OR_LATER.search(text, m.start(), window_end)
         yield HeaderGrant(
             f"{family}-{_version(version.group(1))}{suffix}",
             family,
             or_later,
             doubted,
-            granted,
+            shared,
+            stated and not (several or sample),
         )
+
+
+def offers_a_choice(text: str) -> bool:
+    """Whether a grant sentence of a GNU notice in *text* grants more terms
+    than its licence ("... version 2, or the MIT License"): the notice is
+    one half of a choice, and no licence answers for the input (roadmap
+    item 88), the text tier's match of the notice's own words included."""
+    return any(grant.shared for grant in header_grants(text))
 
 
 def licence_grants(text: str) -> list[HeaderGrant]:
@@ -197,14 +216,35 @@ def _sure(grant: HeaderGrant) -> bool:
     return grant.granted and not grant.doubted
 
 
-def _grant_sentence(
+def _read_sentence(
     text: str, name: re.Match[str], version_start: int, version_end: int
-) -> bool:
-    """Whether the sentence of the GNU *name* grants that licence and no
-    other terms: it starts with a grant (``_RE_GRANT_LEAD``) or holds the
-    notice's (``_RE_REDISTRIBUTE``), its version
-    follows the name (``_RE_NAME_TO_VERSION``), and the rest of it offers
-    nothing more (``_RE_MORE_TERMS``) and asks no question."""
+) -> tuple[bool, bool]:
+    """Whether the sentence of the GNU *name* states its grant, and whether
+    it grants more terms than it (one half of a choice); neither where it is
+    no grant sentence (:func:`_grant_sentence`) or asks a question."""
+    if not _grant_sentence(text, name, version_start):
+        return False, False
+    tail, asked = _rest_of_sentence(text, version_start, version_end)
+    shared = _RE_MORE_TERMS.search(_RE_GPL_OR_LATER.sub(" ", tail)) is not None
+    return not (shared or asked), shared
+
+
+def _rest_of_sentence(
+    text: str, version_start: int, version_end: int
+) -> tuple[str, bool]:
+    """The rest of a version's sentence from the version on (its number
+    kept, so an "or later" phrase is read whole: "v3.0 or later"; no further
+    than ``_WINDOW``), and whether the sentence is a question."""
+    end = _RE_SENTENCE_END.search(text, version_end, version_end + _WINDOW)
+    stop = end.start() if end else min(len(text), version_end + _WINDOW)
+    return text[version_start:stop], end is not None and text[end.start()] == "?"
+
+
+def _grant_sentence(text: str, name: re.Match[str], version_start: int) -> bool:
+    """Whether the sentence of the GNU *name* grants that licence: it starts
+    with a grant (``_RE_GRANT_LEAD``) or holds the notice's
+    (``_RE_REDISTRIBUTE``), and its version follows the name
+    (``_RE_NAME_TO_VERSION``)."""
     if _RE_SENTENCE_END.search(
         text, name.end(), version_start
     ) or not _RE_NAME_TO_VERSION.fullmatch(text, name.end(), version_start):
@@ -215,15 +255,10 @@ def _grant_sentence(
     if not ends and head > 0:
         return False
     start = ends[-1].end() if ends else head
-    if not (
+    return bool(
         _RE_GRANT_LEAD.fullmatch(text, start, name.start())
         or _RE_REDISTRIBUTE.search(text, start, name.start())
-    ):
-        return False
-    end = _RE_SENTENCE_END.search(text, version_end)
-    tail = text[version_end : end.start() if end else len(text)]
-    asked = end is not None and text[end.start()] == "?"
-    return not asked and _RE_MORE_TERMS.search(tail) is None
+    )
 
 
 # The words a notice of one sentence holds besides the licence's name, its

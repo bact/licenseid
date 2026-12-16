@@ -164,6 +164,30 @@ def test_an_exception_text_that_holds_a_notice_states_its_grant() -> None:
     assert _granted(text) == [("GPL-2.0-only", True)]
 
 
+@pytest.mark.parametrize(
+    ("text", "shared"),
+    [
+        (f"Licensed under the {GPL} version 3 or later, or the MIT License.", True),
+        (f"Licensed under the {GPL} v3.0 or later, or commercial terms.", True),
+        (f"Licensed under the {LGPL} version 2.1 or the Mozilla Public License.", True),
+        # The "or" of a grant joins nothing.
+        (
+            (
+                f"Licensed under the {GPL}; either version 3 of the License, or (at "
+                "your option) any later version."
+            ),
+            False,
+        ),
+        (f"Licensed under the {GPL} v3.0 or later.", False),
+        (f"Licensed under the {GPL} version 3. Or ask us for MIT terms.", False),
+    ],
+    ids=["or-later-or-mit", "commercial", "lgpl-or-mpl", "notice", "v3", "next"],
+)
+def test_a_grant_shared_with_more_terms_is_one_half(text: str, shared: bool) -> None:
+    # Roadmap item 88: "or later" or not, the sentence grants a choice.
+    assert [g.shared for g in header_grants(text)] == [shared]
+
+
 def test_a_debian_file_of_several_licences_states_no_grant() -> None:
     # Each "License:" stanza of a DEP-5 file covers some files only.
     notice = (

@@ -179,6 +179,53 @@ def test_a_doubted_only_notice_gives_no_answer(text: str, given: GivenWarnings) 
     given.take()
 
 
+#: A README's first paragraph, so that the input is read as a text.
+README = (
+    "A small viewer for foo files, written in Python. It reads the files of a "
+    "folder, draws each one on the screen and keeps the last place you looked "
+    "at, so that you can come back to it later.\n\n"
+)
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        GPL3.replace(_V3, "Foundation, version 3, or the Mozilla Public License."),
+        # cairo's header, and the GPL's notice with a second licence: the text
+        # tier would read the notice's own words.
+        (
+            " * This library is free software; you can redistribute it and/or\n"
+            " * modify it either under the terms of the GNU Lesser General Public\n"
+            " * License version 2.1 as published by the Free Software Foundation\n"
+            ' * (the "LGPL") or, at your option, under the terms of the Mozilla\n'
+            ' * Public License Version 1.1 (the "MPL").'
+        ),
+        GPL3.replace(
+            _V3,
+            "Foundation, version 3 as published by the Free Software "
+            "Foundation, or the MIT License.",
+        ),
+        GPL3.replace(
+            _V3, "Foundation, version 3 or the GNU General Public License version 2."
+        ),
+        README + "This program is licensed under the GNU General Public License "
+        "version 3 or later, or the MIT License, at your option.",
+        README + "This program is licensed under the GNU General Public License "
+        "v3.0 or later, or commercial licence terms from Foo Ltd.",
+        # CKEditor's: no grant sentence, but "a dual-license model".
+        README + "Licensed under a dual-license model, this software is "
+        "available under:\n\n* the GNU General Public License Version 2 or "
+        "later,\n* or commercial license terms from Foo Ltd.",
+    ],
+    ids=["only", "cairo", "or-mit", "or-gpl2", "or-later", "commercial", "dual"],
+)
+def test_one_half_of_a_choice_gives_no_answer(text: str, given: GivenWarnings) -> None:
+    # Roadmap item 88: the notice grants a choice of two licences.
+    found = long_text_detector().detect(text=text)
+    assert not [r for r in found if r["score"] >= 0.85]
+    given.take()
+
+
 def test_the_unread_grant_regex_does_not_backtrack() -> None:
     text = "x" + " " * 50_000
     start = time.monotonic()

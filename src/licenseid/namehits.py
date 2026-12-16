@@ -37,6 +37,7 @@ import re
 from collections.abc import Callable, Collection, Sequence
 from typing import Final, NamedTuple
 
+from licenseid.namegnu import joins_a_gnu_licence
 from licenseid.namerules import (
     GENERIC,
     cut_version,
@@ -145,6 +146,7 @@ def _doubted(
         or names_an_exception(given.words, held, exception_words)
         or names_another_id(given.raw, given.rows, hit["license_id"], held)
         or names_other_gnu_licence(given.words, hit["license_id"])
+        or joins_a_gnu_licence(given.raw, hit["license_id"], held)
     )
 
 
