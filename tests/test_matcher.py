@@ -7,13 +7,13 @@
 # pylint: disable=redefined-outer-name,duplicate-code,missing-function-docstring
 # pylint: disable=protected-access
 
-import sqlite3
 from collections.abc import Generator
 from typing import NamedTuple
 
 import pytest
 from conftest import GivenWarnings, make_memory_db_path
 from seed_sql import fill_norm_columns
+from sqlite_closing import committing
 
 from licenseid.detector import LicenseDetector
 from licenseid.errors import InvalidInputError
@@ -25,7 +25,7 @@ from licenseid.types import InternalMatch
 def test_db() -> Generator[str, None, None]:
     db_path, keep_alive = make_memory_db_path("test_matcher")
 
-    with sqlite3.connect(db_path, uri=True) as conn:
+    with committing(db_path, uri=True) as conn:
         mit_text = (
             "permission is hereby granted free of charge to any person obtaining a copy"
         )

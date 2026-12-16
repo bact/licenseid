@@ -6,13 +6,13 @@
 """``ListLookup``: the resolver reads a list through the protocol alone."""
 
 import contextlib
-import sqlite3
 from collections.abc import Callable, Generator, Iterator, Mapping, Sequence
 from typing import cast
 
 import pytest
 from matcher_db import Lic, seeded_db
 from resolver_helpers import GPL2_PLUS
+from sqlite_closing import committing
 
 from licenseid import LicenseDatabase, shorttext
 from licenseid.idnormalize import normalize_identifier
@@ -154,7 +154,7 @@ def _db() -> Generator[LicenseDatabase, None, None]:
     """A database with the same rows."""
     names = [e["exception_id"] for e in EXCEPTIONS]
     for path in seeded_db("test_listlookup", ROWS, names):
-        with sqlite3.connect(path, uri=True) as conn:
+        with committing(path, uri=True) as conn:
             conn.execute(
                 "UPDATE exceptions SET is_deprecated = 1, superseded_by = ?"
                 " WHERE exception_id = ?",

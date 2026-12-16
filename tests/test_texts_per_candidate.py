@@ -17,6 +17,7 @@ import subprocess
 import sys
 import threading
 from collections.abc import Callable, Sequence
+from contextlib import closing
 from pathlib import Path
 from typing import Any, cast
 
@@ -261,27 +262,27 @@ def test_at_most_900_values_are_bound_to_a_query_of_entries(
     names: int, queries: int
 ) -> None:
     """800 names a query: the codes query binds the four entry kinds too."""
-    conn = sqlite3.connect(":memory:")
-    conn.execute("CREATE TABLE license_texts (search_text TEXT)")
-    conn.execute("CREATE TABLE text_codes (kind TEXT, owner_id TEXT, body TEXT)")
-    conn.execute("CREATE TABLE text_code_checks (owner_id TEXT, digest TEXT)")
-    ids = {f"L{i}": i for i in range(1, names + 1)}
-    conn.executemany(
-        "INSERT INTO license_texts (rowid, search_text) VALUES (?, ?)",
-        [(rowid, f"text {rowid}") for rowid in ids.values()],
-    )
-    conn.executemany(
-        "INSERT INTO text_code_checks VALUES (?, ?)", [(i, "c" + i) for i in ids]
-    )
-    bound = _Bound(conn)
-    groups = textentries.groups_of(ids, {})
-    raws = textentries.read_raw_entries(
-        cast(sqlite3.Connection, bound), list(groups.first), groups
-    )
-    assert len(bound.bound) == queries and max(bound.bound) <= 900
-    assert [(r.name, r.text, r.check) for r in raws] == [
-        (i, f"text {rowid}", "c" + i) for i, rowid in ids.items()
-    ]
+    with closing(sqlite3.connect(":memory:")) as conn:
+        conn.execute("CREATE TABLE license_texts (search_text TEXT)")
+        conn.execute("CREATE TABLE text_codes (kind TEXT, owner_id TEXT, body TEXT)")
+        conn.execute("CREATE TABLE text_code_checks (owner_id TEXT, digest TEXT)")
+        ids = {f"L{i}": i for i in range(1, names + 1)}
+        conn.executemany(
+            "INSERT INTO license_texts (rowid, search_text) VALUES (?, ?)",
+            [(rowid, f"text {rowid}") for rowid in ids.values()],
+        )
+        conn.executemany(
+            "INSERT INTO text_code_checks VALUES (?, ?)", [(i, "c" + i) for i in ids]
+        )
+        bound = _Bound(conn)
+        groups = textentries.groups_of(ids, {})
+        raws = textentries.read_raw_entries(
+            cast(sqlite3.Connection, bound), list(groups.first), groups
+        )
+        assert len(bound.bound) == queries and max(bound.bound) <= 900
+        assert [(r.name, r.text, r.check) for r in raws] == [
+            (i, f"text {rowid}", "c" + i) for i, rowid in ids.items()
+        ]
 
 
 def test_the_store_follows_the_time_read_in_the_call(

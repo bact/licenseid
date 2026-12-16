@@ -25,7 +25,14 @@ and this project adheres to
   name joined to a GNU licence ("LGPL version 2.1 or the Mozilla Public
   License") ([#340])
 
+### Fixed
+
+- `LicenseDatabase` closes the connection it keeps open for an in-memory
+  database when the handle goes, not at garbage collection (`ResourceWarning`
+  on Python 3.13 and later) ([#339])
+
 [#338]: https://github.com/bact/licenseid/pull/338
+[#339]: https://github.com/bact/licenseid/pull/339
 [#340]: https://github.com/bact/licenseid/pull/340
 
 ## [0.10.2] - 2026-12-10

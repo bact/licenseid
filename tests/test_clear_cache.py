@@ -29,6 +29,7 @@ from db_asserts import (
     run_args as run,
 )
 from db_variants import IS_ROOT, make_ready_file_db
+from sqlite_closing import committing
 
 from licenseid.database import LicenseDatabase
 from licenseid.datadir import get_default_db_path
@@ -400,7 +401,7 @@ def test_clear_cache_on_a_dangling_symlink_leaves_nothing_behind(
 
 def _foreign_database(path: Path) -> bytes:
     """Another program's SQLite file that happens to hold a `licenses` table."""
-    with sqlite3.connect(str(path)) as conn:
+    with committing(str(path)) as conn:
         conn.execute("CREATE TABLE licenses (id INTEGER PRIMARY KEY, seats INT)")
         conn.execute("INSERT INTO licenses VALUES (1, 50)")
     return path.read_bytes()
@@ -560,7 +561,7 @@ def test_every_spelling_of_one_path_decides_the_same_way(
     the name is normalised once, a foreign file is checked under one spelling
     and deleted under another."""
     foreign = tmp_path / "notes.db"
-    with sqlite3.connect(str(foreign)) as conn:
+    with committing(str(foreign)) as conn:
         conn.execute("CREATE TABLE notes (a TEXT)")
         conn.execute("INSERT INTO notes VALUES ('precious')")
     before = foreign.read_bytes()

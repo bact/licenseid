@@ -16,6 +16,7 @@ from unittest import mock
 import pytest
 from conftest import is_closed
 from matcher_db import GPL2_ROWS, Lic, seeded_db
+from sqlite_closing import committing
 
 from licenseid.database import LicenseDatabase, candidate_rows, gram_scores
 from licenseid.dbconnection import Connections
@@ -106,7 +107,7 @@ def test_a_write_in_a_block_ends_with_its_own_query(
         assert db.get_license_details("MIT")
         with db._connection() as conn:
             assert conn.execute(_READ_KEY, (key,)).fetchone() == expected
-    with sqlite3.connect(db_path, uri=True) as other:
+    with committing(db_path, uri=True) as other:
         assert other.execute(_READ_KEY, (key,)).fetchone() == expected
 
 
@@ -145,10 +146,12 @@ def test_two_threads_match_on_one_matcher(db_path: str) -> None:
     errors: list[BaseException] = []
     connects: list[int] = []
 
-    def connect_together(self: Connections) -> sqlite3.Connection:
+    def connect_together(
+        self: Connections, write: bool = False, any_thread: bool = False
+    ) -> sqlite3.Connection:
         connects.append(threading.get_ident())
         barrier.wait()
-        return real(self)
+        return real(self, write=write, any_thread=any_thread)
 
     def run(index: int) -> None:
         try:

@@ -11,6 +11,7 @@ import json
 import sqlite3
 import sys
 import tarfile
+from contextlib import closing
 from pathlib import Path
 from typing import Any
 
@@ -164,14 +165,11 @@ def test_each_damage_changes_one_thing_and_the_intact_copy_nothing(
     def body(name: str, kind: str, owner: str) -> str:
         path = copies[name]
         assert path is not None
-        got = (
-            sqlite3.connect(path)
-            .execute(
+        with closing(sqlite3.connect(path)) as conn:
+            got = conn.execute(
                 "SELECT body FROM text_codes WHERE kind = ? AND owner_id = ?",
                 (kind, owner),
-            )
-            .fetchone()
-        )
+            ).fetchone()
         return str(got[0]) if got else "<gone>"
 
     assert body(damage.INTACT, "text", "MIT") == "abcd"

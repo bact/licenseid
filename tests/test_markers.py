@@ -7,13 +7,13 @@
 # pylint: disable=redefined-outer-name,duplicate-code,missing-function-docstring
 # pylint: disable=protected-access
 
-import sqlite3
 import uuid
 from collections.abc import Generator
 
 import pytest
 from conftest import make_memory_db_path
 from seed_sql import fill_norm_columns
+from sqlite_closing import committing
 
 from licenseid.database import LicenseDatabase
 from licenseid.detector import LicenseDetector
@@ -46,7 +46,7 @@ def _make_gpl_detector(extra_ids: tuple[str, ...] = ()) -> MarkerDetector:
     db_manager = LicenseDatabase(db_path)
 
     insert = "INSERT INTO licenses (license_id, name, is_spdx) VALUES (?, ?, ?)"
-    with sqlite3.connect(db_path, uri=True) as conn:
+    with committing(db_path, uri=True) as conn:
         for lic_id in _GPL_FAMILY_IDS + extra_ids:
             conn.execute(insert, (lic_id, lic_id, True))
         conn.commit()
@@ -74,7 +74,7 @@ def gpl_detector_with_font_exception_row() -> MarkerDetector:
 def test_db() -> Generator[str, None, None]:
     db_path, keep_alive = make_memory_db_path("test_markers")
 
-    with sqlite3.connect(db_path, uri=True) as conn:
+    with committing(db_path, uri=True) as conn:
         conn.execute(
             "INSERT INTO licenses (license_id, name, is_spdx, "
             "is_osi_approved, is_fsf_libre) VALUES (?, ?, ?, ?, ?)",

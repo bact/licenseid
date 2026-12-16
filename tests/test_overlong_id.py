@@ -13,7 +13,6 @@ reproduce the old failure, pin what must not change, and guard the fix.
 """
 # pylint: disable=redefined-outer-name,missing-function-docstring
 
-import sqlite3
 import warnings
 from collections.abc import Callable, Generator
 from pathlib import Path
@@ -29,6 +28,7 @@ from db_asserts import (  # noqa: F401  # pylint: disable=unused-import
 from db_variants import BREAKERS, make_ready_file_db, stamp_rebuild
 from matcher_db import Lic, seeded_db
 from seed_sql import fill_norm_columns
+from sqlite_closing import committing
 
 from licenseid.cli import cli
 from licenseid.database import LicenseDatabase
@@ -231,7 +231,7 @@ def test_an_id_before_a_plus_follows_a_rebuild(db_path: str, stamp: str | None) 
     """Another process's update is seen once it stamps the database."""
     db = LicenseDatabase(db_path, create=False)
     assert normalize_identifier("Zlib-1+", db) == "Zlib-1+"  # fills the cache
-    with sqlite3.connect(db_path, uri=True) as conn:
+    with committing(db_path, uri=True) as conn:
         conn.execute("INSERT INTO licenses (license_id, name) VALUES ('Zlib-1.0', 'z')")
         fill_norm_columns(conn)
         stamp_rebuild(conn, stamp)

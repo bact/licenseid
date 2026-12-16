@@ -21,7 +21,6 @@ passes for the wrong reason.
 """
 # pylint: disable=missing-function-docstring,redefined-outer-name
 
-import sqlite3
 import time
 from collections.abc import Generator
 from typing import Any, NamedTuple
@@ -29,6 +28,7 @@ from typing import Any, NamedTuple
 import pytest
 from conftest import GivenWarnings, make_memory_db_path
 from resolver_corpus import _search_text, corpus_db_path
+from sqlite_closing import committing
 from timing import slack
 
 from licenseid.detector import LicenseDetector
@@ -50,7 +50,7 @@ class Top(NamedTuple):
 @pytest.fixture(scope="module")
 def detector() -> Generator[LicenseDetector, None, None]:
     for path in corpus_db_path("name_tier_leftovers", make_memory_db_path):
-        with sqlite3.connect(path, uri=True) as conn:
+        with committing(path, uri=True) as conn:
             conn.execute(
                 "INSERT INTO license_texts (license_id, search_text) VALUES (?, ?)",
                 ("HIDAPI", _search_text("HIDAPI")),

@@ -5,13 +5,13 @@
 
 """Identifier normalization tests."""
 
-import sqlite3
 import time
 import uuid
 from unittest import mock
 
 import pytest
 from seed_sql import fill_norm_columns
+from sqlite_closing import committing
 from timing import slack
 
 # pylint: disable=redefined-outer-name
@@ -44,7 +44,7 @@ def db() -> LicenseDatabase:
         "superseded_by) VALUES (?, ?, ?, ?)"
     )
 
-    with sqlite3.connect(db_path, uri=True) as conn:
+    with committing(db_path, uri=True) as conn:
         conn.execute(
             insert_license,
             ("MIT", "MIT License", True, False, None),

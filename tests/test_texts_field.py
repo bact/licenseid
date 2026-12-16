@@ -22,6 +22,7 @@ import pytest
 from click.testing import CliRunner
 from conftest import NO_DETECTION, FoundRows
 from db_asserts import safe_home  # noqa: F401  # pylint: disable=unused-import
+from sqlite_closing import committing
 from stored_texts import all_texts
 from texts_db import GPL, A, texts_database
 
@@ -220,7 +221,7 @@ def test_the_corpus_is_built_again_after_the_tables_are_rewritten(
     detector.detect(text=MORE)
     detector.detect(text=MORE)
     assert len(found_rows.built) == 1
-    with sqlite3.connect(db_path, uri=True) as conn:
+    with committing(db_path, uri=True) as conn:
         conn.execute(
             "INSERT OR REPLACE INTO db_metadata VALUES ('last_update_datetime', 'x')"
         )
@@ -391,7 +392,7 @@ def test_the_corpus_is_kept_between_calls_outside_a_reading_block_and_rebuilt(
     db = LicenseDetector(db_path).db
     first = all_texts(db)
     assert all_texts(db) == first and len(found_rows.built) == 1
-    with sqlite3.connect(db_path, uri=True) as conn:
+    with committing(db_path, uri=True) as conn:
         conn.execute(
             "INSERT OR REPLACE INTO db_metadata VALUES ('last_update_datetime', 'y')"
         )
@@ -402,7 +403,7 @@ def test_the_corpus_rows_carry_the_core_a_licence_keeps(
     db_path: str, found_rows: FoundRows
 ) -> None:
     core = " ".join(normalize_text(A).split()[:30])
-    with sqlite3.connect(db_path, uri=True) as conn:
+    with committing(db_path, uri=True) as conn:
         conn.execute(
             "UPDATE licenses SET core_text = ?, core_word_count = 30"
             " WHERE license_id = 'A-1.0'",

@@ -8,7 +8,6 @@ after it, the -only guess on every path, the key index, and the key over a
 whole License List."""
 # pylint: disable=redefined-outer-name,missing-function-docstring
 
-import sqlite3
 import time
 from collections.abc import Generator
 from pathlib import Path
@@ -18,6 +17,7 @@ import pytest
 from conftest import GivenWarnings
 from matcher_db import Lic, seeded_db
 from resolver_corpus import LICENSE_LIST, list_rows
+from sqlite_closing import committing
 from timing import slack
 
 from licenseid.database import LicenseDatabase
@@ -258,7 +258,7 @@ def _snapshot_rows() -> list[Lic]:
 def _cache_rows() -> list[Lic]:
     if not REAL_DB.is_file():
         pytest.skip("no License List in the cache")
-    with sqlite3.connect(f"file:{REAL_DB.as_posix()}?mode=ro", uri=True) as conn:
+    with committing(f"file:{REAL_DB.as_posix()}?mode=ro", uri=True) as conn:
         return [
             Lic(lid, name or "", is_deprecated=bool(dep), superseded_by=successor)
             for lid, name, dep, successor in conn.execute(

@@ -347,7 +347,14 @@ markers = [
 ]
 # A test states the warnings licenseid gives (the `given` fixture,
 # pytest.warns, or a filterwarnings mark): one it does not is an error.
-filterwarnings = ["error::licenseid.LicenseIdWarning"]
+filterwarnings = [
+    "error::licenseid.LicenseIdWarning",
+    # A connection left to the garbage collector (item 90). Python 3.13 and
+    # later warn "unclosed database" (ignored by default); raised in the
+    # finaliser, pytest reports it as unraisable, so both are errors.
+    "error:unclosed database:ResourceWarning",
+    "error:Exception ignored while finalizing database connection:pytest.PytestUnraisableExceptionWarning",
+]
 
 [tool.vulture]
 # Dead code in src/; names used where vulture cannot see are listed, with

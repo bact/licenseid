@@ -25,7 +25,6 @@ them.
 
 import itertools
 import json
-import sqlite3
 from collections.abc import Generator
 from pathlib import Path
 from typing import Any
@@ -35,6 +34,7 @@ import pytest
 from conftest import FoundRows, GivenWarnings
 from db_asserts import safe_home  # noqa: F401  # pylint: disable=unused-import
 from matcher_db import PROSE, Lic, seeded_db
+from sqlite_closing import committing
 
 import licenseid
 from licenseid.detector import LicenseDetector
@@ -98,7 +98,7 @@ POPULARITY = {"Acme-MIT": 2000, "MIT-0": 1000, "MIT": 50, "X11": 5, "JSON": 1}
 def _seeded(prefix: str, rows: tuple[Lic, ...]) -> Generator[str, None, None]:
     urls = [("MIT", False, MIT_URL)]
     for path in seeded_db(prefix, rows, urls=urls):
-        with sqlite3.connect(path, uri=True) as conn:
+        with committing(path, uri=True) as conn:
             conn.executemany(
                 "UPDATE licenses SET pop_score = ? WHERE license_id = ?",
                 [(pop, lic) for lic, pop in POPULARITY.items()],

@@ -643,6 +643,9 @@ above them; a change to the file sets `Last-Modified`
   `CliRunner` (not a subprocess). A test of the default output or the exact
   command line carries `@pytest.mark.terse_cli`. The CLI golden and
   `tools/cli_matrix` name `--verbose` themselves.
+- A test closes every SQLite connection it opens: `with sqlite3.connect()`
+  only commits, so use `sqlite_closing.committing` (or `contextlib.closing`).
+  `filterwarnings` makes `unclosed database` (Python 3.13 and later) an error.
 - No network: the autouse `offline` fixture mocks `requests.get`; use
   `conftest.fake_requests_get` and `assert_not_called()` (a second
   `autospec=True` patch over that mock fails on 3.14). Never modify or clear

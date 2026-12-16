@@ -27,6 +27,7 @@ from db_asserts import (  # noqa: F401  # pylint: disable=unused-import
 )
 from db_variants import create_database, make_ready_file_db
 from release_fakes import VERSION, release_bundle, ship
+from sqlite_closing import committing
 from timing import slack
 
 from licenseid import DatabaseNotReadyError, LicenseDatabase
@@ -109,7 +110,7 @@ def test_a_handle_that_must_write_to_a_locked_database_is_still_refused(
     """Writing into a file that cannot be judged is not done: an older
     schema of a database somebody holds locked is refused, not written."""
     path = make_ready_file_db(tmp_path / "licenses.db")
-    with sqlite3.connect(path) as conn:
+    with committing(path) as conn:
         conn.execute("DROP INDEX idx_licenses_name")  # an older schema
     holder = sqlite3.connect(path, isolation_level=None)
     holder.execute("BEGIN EXCLUSIVE")
