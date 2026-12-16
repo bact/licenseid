@@ -302,26 +302,33 @@ def _read_sentence(
     no grant sentence (:func:`_grant_sentence`) or asks a question."""
     if not _grant_sentence(text, name, version_start):
         return False, False
-    tail, asked = _rest_of_sentence(text, version_start, version_end)
-    # The version and an "or later" phrase read off ("v3.0 or later"), what
-    # follows them.
-    rest = _RE_LEAD_VERSION.sub("", _RE_GPL_OR_LATER.sub(" ", tail), count=1)
-    clean = _RE_CLEAN_TAIL.fullmatch(rest) is not None
-    return clean and not asked, _RE_CHOICE.match(rest) is not None
+    tail, whole, asked = _rest_of_sentence(text, version_start, version_end)
+    clean = _RE_CLEAN_TAIL.fullmatch(_after_version(tail)) is not None
+    # A choice is read past a new line: a name may run on ("the Mozilla\n
+    # * Public License").
+    return clean and not asked, _RE_CHOICE.match(_after_version(whole)) is not None
+
+
+def _after_version(tail: str) -> str:
+    """What follows the version and an "or later" phrase in *tail* ("v3.0 or
+    later")."""
+    return _RE_LEAD_VERSION.sub("", _RE_GPL_OR_LATER.sub(" ", tail), count=1)
 
 
 def _rest_of_sentence(
     text: str, version_start: int, version_end: int
-) -> tuple[str, bool]:
+) -> tuple[str, str, bool]:
     """The rest of a version's sentence from the version on (its number
     kept, so an "or later" phrase is read whole: "v3.0 or later"; no further
-    than ``_WINDOW``), and whether the sentence is a question."""
+    than ``_WINDOW``), cut at a new line that starts a capital and not, and
+    whether the sentence is a question."""
     end = _RE_SENTENCE_END.search(text, version_end, version_end + _WINDOW)
     stop = end.start() if end else min(len(text), version_end + _WINDOW)
+    whole = text[version_start:stop]
     line = _RE_NEW_LINE.search(text, version_end, stop)
     if line:
-        return text[version_start : line.start()], False
-    return text[version_start:stop], end is not None and text[end.start()] == "?"
+        return text[version_start : line.start()], whole, False
+    return whole, whole, end is not None and text[end.start()] == "?"
 
 
 def _grant_sentence(text: str, name: re.Match[str], version_start: int) -> bool:

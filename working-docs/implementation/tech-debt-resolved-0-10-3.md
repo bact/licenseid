@@ -130,13 +130,17 @@ answers, wherever the half came from:
 - The notice reader (`gplheaders`): a grant sentence whose rest, right after
   its version, "or later" phrase and the words a sure grant may hold
   (`_RE_CLEAN_TAIL`), goes on with "or", "and/or" or "alternatively" (a dash
-  before it; "at your option", "under the terms of the" after it) and then a
-  name, "commercial" or "version" is `HeaderGrant.shared` (`_RE_CHOICE`),
-  "or later" or not. An "or" further on joins something else ("see COPYING
-  or LICENSE", "or greater", "but WITHOUT ANY WARRANTY"); "with" (an
-  exception) is a doubt, not a choice. A header with no full stop ends its
-  sentence at a new line that starts with a capital, not "Or". A "dual
-  licensed" input (also "dual-license") doubts an "or later" grant too.
+  before it; "at your option", "if you prefer", "alternatively", "else",
+  "optionally", "under the terms of the", "a" after it) and then a licence
+  (a name ending in "License", an ID, an acronym, "commercial",
+  "proprietary", "version", a number) is `HeaderGrant.shared`
+  (`_RE_CHOICE`), "or later" or not. An "or" further on joins something
+  else ("see COPYING or LICENSE", "or greater", "but WITHOUT ANY
+  WARRANTY"), as does one before a word that names no licence ("or GitHub",
+  "or LICENSE file"); "with" (an exception) is a doubt, not a choice. A
+  header with no full stop ends its sentence at a new line that starts
+  with a capital, not "Or". A "dual licensed" input (also "dual-license")
+  doubts an "or later" grant too.
 - The text tier: it matched the notice's own words in the List's header
   texts (`GPL-2.0-only` 0.9421 for "GPL version 2 ..., or the Mozilla
   Public License version 1.1"). Where a grant sentence is shared
@@ -173,7 +177,10 @@ drops, fixed the same way: an "or" anywhere in the rest of the sentence
 ("see COPYING or LICENSE", "or greater"; now it must touch the grant), and
 "Apache License 2.0 and GPLv3 compatible"; and choices still answered:
 "under the terms of either the", "; or, at your option, the", a dash,
-"and/or", "alternatively under".
+"and/or", "alternatively under". A third review found more of both, fixed
+the same way: a choice after an "or later" phrase, "or a commercial
+license", "or, if you prefer,", "or 3"; and "or GitHub", "and terms of the
+GPL" (after "and" only an article stands before a name).
 
 Leftovers (a choice read as `X OR Y`, the tie nudge over the bar, a short
 input that names two GNU licences answering `MPL-2.0`, a choice split over

@@ -46,8 +46,10 @@ Only the words that touch the name count, never the whole input.
   name; not "GNU make") joined to the name by "or", "and", "&", "/" or
   "alternatively" (`LGPL version 2.1 or the Mozilla Public License`). The
   join touches both: only the rest of a name and its version before it,
-  only an article after it ("MIT License and is GPL compatible" joins
-  nothing; "and/or" is one word). "GPL compatible" names no licence of the
+  only an article after it, and after "or" also the wording of a choice
+  ("at your option, under the terms of the"; "MIT License and is GPL
+  compatible", "MIT License and terms of the GPL" join nothing; "and/or" is
+  one word). "GPL compatible" names no licence of the
   input. The "or" of an "or later" grant joins nothing; a comma does not
   join ("the GNU GPL, version 2"); ";" ends no sentence ("; or, at your
   option, the MIT License"). A GNU hit is

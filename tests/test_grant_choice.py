@@ -129,6 +129,16 @@ P = (
             ),
             True,
         ),
+        # A name that runs on to the next line of a comment (cairo).
+        (
+            (
+                " * This library is free software; you can redistribute it and/or\n"
+                " * modify it under the terms of the GNU Lesser General Public\n"
+                ' * License version 2.1 (the "LGPL") or, at your option, under the\n'
+                " * terms of the Mozilla\n * Public License Version 1.1."
+            ),
+            True,
+        ),
         # An "or" that joins something else, or no licence after it.
         (f"{P}version 2 or greater.", False),
         (f"{P}version 2 (see COPYING or LICENSE for details).", False),
@@ -165,6 +175,7 @@ P = (
         "named",
         "or-later-then-choice",
         "either",
+        "next-line",
         "greater",
         "see",
         "or-later-see",
