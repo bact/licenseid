@@ -28,6 +28,7 @@ from packaged_list import database_of, fixture_bundle
 from platform_files import PLATFORM_FILES
 from resolver_corpus import corpus_db_path
 from seed_sql import fill_norm_columns
+from sqlite_closing import committing
 
 from licenseid import (
     console,
@@ -260,7 +261,7 @@ def seed_ready_metadata(db_path: str) -> None:
     normalisation version. With at least one license row the database is then
     ready (see licenseid.dbcheck) and prints no normalisation warning. Safe to
     call on a database that already has these keys."""
-    with sqlite3.connect(db_path, uri=True) as conn:
+    with committing(db_path, uri=True) as conn:
         conn.executemany(
             "INSERT OR REPLACE INTO db_metadata (key, value) VALUES (?, ?)",
             [
@@ -322,7 +323,7 @@ def make_mit_db_path(
     """make_memory_db_path() seeded with one license, MIT (SPDX, OSI- and
     FSF-approved), indexed by MIT_SEARCH_TEXT. Same keep-alive contract."""
     db_path, keep_alive = make_memory_db_path(name_prefix)
-    with sqlite3.connect(db_path, uri=True) as conn:
+    with committing(db_path, uri=True) as conn:
         insert_mit_license(conn)
         conn.execute(
             "INSERT INTO db_metadata (key, value) VALUES (?, ?)",
@@ -511,8 +512,10 @@ def opened() -> Generator[list[sqlite3.Connection], None, None]:
     conns: list[sqlite3.Connection] = []
     real = Connections.connect
 
-    def track(self: Connections, write: bool = False) -> sqlite3.Connection:
-        conn = real(self, write)
+    def track(
+        self: Connections, write: bool = False, any_thread: bool = False
+    ) -> sqlite3.Connection:
+        conn = real(self, write=write, any_thread=any_thread)
         conns.append(conn)
         return conn
 
@@ -526,9 +529,11 @@ def connects() -> Generator[list[bool], None, None]:
     flags: list[bool] = []
     real = Connections.connect
 
-    def record(self: Connections, write: bool = False) -> sqlite3.Connection:
+    def record(
+        self: Connections, write: bool = False, any_thread: bool = False
+    ) -> sqlite3.Connection:
         flags.append(write)
-        return real(self, write)
+        return real(self, write=write, any_thread=any_thread)
 
     with mock.patch.object(Connections, "connect", autospec=True, side_effect=record):
         yield flags

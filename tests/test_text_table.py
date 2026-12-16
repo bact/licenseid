@@ -323,9 +323,9 @@ def test_opening_scans_no_norm_column(fresh: Path, tmp_path: Path) -> None:
 
 
 def test_a_shadow_name_is_quoted_when_it_is_dropped() -> None:
-    conn = sqlite3.connect(":memory:")
-    conn.execute('CREATE TABLE "license_index_x""; DROP TABLE t; --" (a)')
-    conn.execute("CREATE TABLE t (a)")
-    dbschema.replace_schema(conn)
-    names = {name for (name,) in conn.execute("SELECT name FROM sqlite_master")}
-    assert "t" in names and not any(n.startswith("license_index") for n in names)
+    with contextlib.closing(sqlite3.connect(":memory:")) as conn:
+        conn.execute('CREATE TABLE "license_index_x""; DROP TABLE t; --" (a)')
+        conn.execute("CREATE TABLE t (a)")
+        dbschema.replace_schema(conn)
+        names = {name for (name,) in conn.execute("SELECT name FROM sqlite_master")}
+        assert "t" in names and not any(n.startswith("license_index") for n in names)

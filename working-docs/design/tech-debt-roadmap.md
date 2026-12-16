@@ -32,9 +32,9 @@ whole). Item 82 is resolved (PRs #282, #290, #298). Items 80 and 81 are
 resolved (PRs #257, #284, #286, #287; they left items 83 to 85). Item 69 is
 resolved (PR #320). Item 70 is resolved (PRs #325 to #327, 2026-12-08). Next:
 items 79 and 83 to 85; item 87 is resolved (PR #334). Item 88 (2026-12-10)
-is a leftover of item 73; item 89 is resolved (2026-12-16) but for two
-findings, which stay open with item 90, for 0.10.3. Items 71 to 75
-were found while that engine was built; 72 waits on 71. Items 76 to 78
+is a leftover of item 73; items 89 and 90 are resolved (2026-12-16), item 89
+but for two findings, which stay open for 0.10.3. Items 71 to 75 were found
+while that engine was built; 72 waits on 71. Items 76 to 78
 (2026-11-28) are for after 0.10.0. The open items that need a rule or a
 decision before a fix are grouped in
 [`matching-rules-redesign.md`](matching-rules-redesign.md) (2026-10-02);
@@ -461,27 +461,6 @@ the same review stay open, for 0.10.3:
   `None` would leave it to the caller.
 
 Impact 2, Risk 2, Effort 3.
-
-## 90. Unclosed SQLite connections in the test suite — Priority 12
-
-For 0.10.3. On Python 3.14 (CI, `pytest -n`, PR #336's first run),
-`test_resolve_reads_the_bundle_instead_as_for_an_empty_file[no-column]`
-(`tests/test_older_database.py`) failed: its `pytest.warns` block also
-caught four `unclosed database` `ResourceWarning`s, from connections an
-earlier test on the same worker left for the garbage collector.
-The file alone passes; a rerun passed.
-Not yet known whether a test or the library leaves them open
-(`AGENTS.md`: one connection per `detect()` call).
-
-Fix: find the owner (run the suite on 3.14 with `-W
-error::ResourceWarning`, or a `PYTHONTRACEMALLOC` run per file, too slow
-for the whole suite), close it, and make an unclosed connection fail the
-suite (a `filterwarnings` entry in `pyproject.toml`).
-
-Done when: the suite on 3.14 gives no `unclosed database` warning, and a
-new leak fails it.
-
-Impact 2, Risk 1, Effort 2.
 
 ## Already resolved
 

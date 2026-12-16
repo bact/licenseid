@@ -15,6 +15,7 @@ from pathlib import Path
 import pytest
 from conftest import seed_ready_metadata
 from seed_sql import fill_norm_columns
+from sqlite_closing import committing
 
 from licenseid.database import LicenseDatabase
 from licenseid.detector import LicenseDetector
@@ -32,7 +33,7 @@ def test_db() -> Generator[str, None, None]:
     db_manager = LicenseDatabase(db_path)  # noqa: F841
     keep_alive = sqlite3.connect(db_path, uri=True)
 
-    with sqlite3.connect(db_path, uri=True) as conn:
+    with committing(db_path, uri=True) as conn:
         # Populate from fixtures
         fixtures_root = Path(__file__).parent / "fixtures"
         long_text_dir = fixtures_root / "license-text-long"

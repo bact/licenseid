@@ -261,8 +261,10 @@ def traced_statements(monkeypatch: pytest.MonkeyPatch) -> list[str]:
     statements: list[str] = []
     real = Connections.connect
 
-    def traced(self: Connections, write: bool = False) -> sqlite3.Connection:
-        conn = real(self, write)
+    def traced(
+        self: Connections, write: bool = False, any_thread: bool = False
+    ) -> sqlite3.Connection:
+        conn = real(self, write=write, any_thread=any_thread)
         conn.set_trace_callback(statements.append)
         return conn
 

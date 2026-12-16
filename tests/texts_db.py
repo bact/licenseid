@@ -8,10 +8,10 @@ and B-1.0 (A-1.0 with two words changed, so both are candidates of either
 text) and the GPL-3.0 pair, which shares one text and has its deprecated bare
 ID."""
 
-import sqlite3
 from collections.abc import Generator
 
 from matcher_db import Lic, seeded_db
+from sqlite_closing import committing
 
 from licenseid.normalize import normalize_text
 
@@ -37,7 +37,7 @@ def texts_database(prefix: str) -> Generator[str, None, None]:
     """The path of an in-memory database of :data:`ROWS`, the GPL pair
     grouped as a build groups twins."""
     for path in seeded_db(prefix, ROWS):
-        with sqlite3.connect(path, uri=True) as conn:
+        with committing(path, uri=True) as conn:
             conn.execute(
                 "UPDATE licenses SET same_text = ? WHERE license_id LIKE 'GPL-3.0-%'",
                 ("GPL-3.0-only GPL-3.0-or-later",),

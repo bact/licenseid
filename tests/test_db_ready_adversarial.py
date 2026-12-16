@@ -32,6 +32,7 @@ from db_variants import (
     make_ready_file_db,
     writer,
 )
+from sqlite_closing import committing
 
 from licenseid import clidetect
 from licenseid.database import LicenseDatabase
@@ -261,7 +262,7 @@ def test_a_swapped_table_page_never_crashes(tmp_path: Path) -> None:
     whole tables gives ``licenses`` rows from ``db_metadata``, which no cheap
     probe tells apart."""
     source = make_ready_file_db(tmp_path / "source.db")
-    with sqlite3.connect(str(source)) as conn:
+    with committing(str(source)) as conn:
         roots = dict(
             conn.execute(
                 "SELECT name, rootpage FROM sqlite_master WHERE type = 'table'"
@@ -298,7 +299,7 @@ def test_a_table_row_that_disagrees_with_its_key_index_is_refused(
     command then crashes on the NULL id. The row's columns read shifted, so
     its normalised ID is not text: refused where the names are read."""
     path = make_ready_file_db(tmp_path / "licenses.db")
-    with sqlite3.connect(str(path)) as conn:
+    with committing(str(path)) as conn:
         root = conn.execute(
             "SELECT rootpage FROM sqlite_master WHERE name = 'licenses'"
         ).fetchone()[0]
@@ -333,7 +334,7 @@ def test_a_plain_path_with_mode_memory_in_a_directory_name_is_a_file(
 
 
 def _foreign_table(path: Path, ddl: str, insert: str) -> bytes:
-    with sqlite3.connect(str(path)) as conn:
+    with committing(str(path)) as conn:
         conn.execute(ddl)
         conn.execute(insert)
     return path.read_bytes()

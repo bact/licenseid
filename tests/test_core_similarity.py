@@ -14,7 +14,6 @@ the template without its optional parts (``licenseid.coretext``)."""
 # pylint: disable=missing-function-docstring,redefined-outer-name
 
 import json
-import sqlite3
 from collections.abc import Generator
 
 import pytest
@@ -22,6 +21,7 @@ from conftest import GivenWarnings
 from long_text_db import LONG_TEXTS, TEMPLATES, long_text_detector
 from matcher_db import Lic, seeded_db
 from rapidfuzz import fuzz
+from sqlite_closing import committing
 
 from licenseid import similarity
 from licenseid.coretext import core_text
@@ -72,7 +72,7 @@ def apache_family_db() -> Generator[str, None, None]:
     ]
     for db_path in seeded_db("test_core_similarity", rows):
         core, words = core_of(_template("Apache-2.0"), len(apache.split()))
-        with sqlite3.connect(db_path, uri=True) as conn:
+        with committing(db_path, uri=True) as conn:
             conn.execute(
                 "UPDATE licenses SET core_text = ?, core_word_count = ?"
                 " WHERE license_id = 'Apache-2.0'",

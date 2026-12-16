@@ -152,7 +152,7 @@ def test_a_file_uri_keeps_its_query_when_opened(tmp_path: Path) -> None:
     connections = db._connections  # pylint: disable=protected-access
     with (
         pytest.raises(sqlite3.OperationalError, match="readonly"),
-        connections.connect() as conn,
+        contextlib.closing(connections.connect()) as conn,
     ):
         conn.execute("DELETE FROM db_metadata")
 

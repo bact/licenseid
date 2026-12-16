@@ -23,6 +23,7 @@ from db_asserts import (  # noqa: F401  # pylint: disable=unused-import
 )
 from db_variants import NO_RECORDS, create_database, make_ready_file_db, writer
 from release_fakes import VERSION, online, release_bundle, serve, ship
+from sqlite_closing import committing
 
 from licenseid import DatabaseNotReadyError, LicenseDatabase, LicenseIdError
 from licenseid.dbschema import BUILD_VERSION
@@ -45,7 +46,7 @@ def foreign_license_index(path: Path) -> None:
 
 
 def snapshot(path: Path) -> list[tuple[object, ...]]:
-    with sqlite3.connect(path) as conn:
+    with committing(path) as conn:
         return conn.execute("SELECT * FROM license_index").fetchall()
 
 

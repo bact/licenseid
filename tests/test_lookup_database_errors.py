@@ -149,10 +149,12 @@ def test_a_read_failing_during_update_is_an_update_failure(
     db = LicenseDatabase(str(path))
     real = Connections.connect
 
-    def failing_read(self: Connections, write: bool = False) -> Any:
+    def failing_read(
+        self: Connections, write: bool = False, any_thread: bool = False
+    ) -> Any:
         if not write:
             raise sqlite3.OperationalError("disk I/O error")
-        return real(self, write)
+        return real(self, write=write, any_thread=any_thread)
 
     # No network: the version is known, so the first thing update does is read.
     version_info = mock.create_autospec(

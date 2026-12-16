@@ -13,6 +13,7 @@ from collections.abc import Generator
 import pytest
 from conftest import seed_ready_metadata
 from seed_sql import fill_norm_columns
+from sqlite_closing import committing
 
 from licenseid.database import LicenseDatabase
 from licenseid.detector import LicenseDetector
@@ -26,7 +27,7 @@ def test_db() -> Generator[str, None, None]:
     db_manager = LicenseDatabase(db_path)  # noqa: F841
     keep_alive = sqlite3.connect(db_path, uri=True)
 
-    with sqlite3.connect(db_path, uri=True) as conn:
+    with committing(db_path, uri=True) as conn:
         conn.execute(
             "INSERT INTO licenses (license_id, name, is_spdx, is_osi_approved, "
             "is_fsf_libre) VALUES (?, ?, ?, ?, ?)",

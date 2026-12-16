@@ -41,6 +41,7 @@ from seed_sql import (
     SET_METADATA,
     fill_norm_columns,
 )
+from sqlite_closing import committing
 
 from licenseid import LicenseDatabase, resolve
 from licenseid.normalize import normalize_text
@@ -211,31 +212,35 @@ def corpus_db_path(
     is closed after."""
     version, release_date = list_meta(LICENSE_LIST)
     db_path, keep_alive = make_path(prefix)
-    with sqlite3.connect(db_path, uri=True) as conn:
-        conn.executemany(
-            INSERT_LICENSE,
-            [
-                (row[0], row[1], 1, 0, 0, row[2], row[3])
-                for row in list_rows(LICENSE_LIST, "licenses")
-            ],
-        )
-        conn.executemany(
-            INSERT_EXCEPTION,
-            list_rows(EXCEPTION_LIST, "exceptions"),
-        )
-        conn.executemany(INSERT_URL, list_rows(SEE_ALSO_LIST, "urls"))
-        conn.executemany(INSERT_INDEX, [(lid, _search_text(lid)) for lid in NEIGHBOURS])
-        fill_norm_columns(conn)
-        conn.executemany(
-            SET_METADATA,
-            [
-                ("license_list_version", version),
-                ("release_date", release_date),
-                ("last_update_datetime", "2026-10-28T00:00:00+00:00"),
-            ],
-        )
-    yield db_path
-    keep_alive.close()
+    try:
+        with committing(db_path, uri=True) as conn:
+            conn.executemany(
+                INSERT_LICENSE,
+                [
+                    (row[0], row[1], 1, 0, 0, row[2], row[3])
+                    for row in list_rows(LICENSE_LIST, "licenses")
+                ],
+            )
+            conn.executemany(
+                INSERT_EXCEPTION,
+                list_rows(EXCEPTION_LIST, "exceptions"),
+            )
+            conn.executemany(INSERT_URL, list_rows(SEE_ALSO_LIST, "urls"))
+            conn.executemany(
+                INSERT_INDEX, [(lid, _search_text(lid)) for lid in NEIGHBOURS]
+            )
+            fill_norm_columns(conn)
+            conn.executemany(
+                SET_METADATA,
+                [
+                    ("license_list_version", version),
+                    ("release_date", release_date),
+                    ("last_update_datetime", "2026-10-28T00:00:00+00:00"),
+                ],
+            )
+        yield db_path
+    finally:
+        keep_alive.close()
 
 
 # --- fixture files ---------------------------------------------------------

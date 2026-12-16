@@ -40,7 +40,6 @@ The result's ``input`` shows each as U+FFFD, so that
 """
 
 import json
-import sqlite3
 from collections.abc import Generator
 from pathlib import Path
 from typing import Any
@@ -55,6 +54,7 @@ from seed_sql import (
     SET_METADATA,
     fill_norm_columns,
 )
+from sqlite_closing import committing
 
 import licenseid
 from licenseid import LicenseDatabase
@@ -73,7 +73,7 @@ def load_fixture() -> dict[str, Any]:
 
 def seed(db_path: str, spec: dict[str, Any]) -> None:
     """Write the fixture's rows, exceptions and list version to *db_path*."""
-    with sqlite3.connect(db_path, uri=True) as conn:
+    with committing(db_path, uri=True) as conn:
         for lid, name, deprecated, successor in spec["rows"]:
             conn.execute(INSERT_LICENSE, (lid, name, 1, 0, 0, deprecated, successor))
             conn.execute(INSERT_INDEX, (lid, f"stub text of {lid}"))

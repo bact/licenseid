@@ -7,14 +7,15 @@
 (``long_text_db``, shared with ``test_accuracy.matcher``) and the resolver
 corpus with their texts."""
 
+import atexit
 import json
-import sqlite3
 from functools import lru_cache
 
 from conftest import make_memory_db_path
 from long_text_db import LONG_TEXTS, long_text_detector
 from resolver_corpus import NEIGHBOURS, corpus_db_path
 from seed_sql import INSERT_INDEX
+from sqlite_closing import committing
 
 from licenseid.database import LicenseDatabase
 from licenseid.detector import LicenseDetector
@@ -40,7 +41,8 @@ def value_detector() -> LicenseDetector:
     text tiers have what the real List gives them (read only)."""
     paths = corpus_db_path("harness_value", make_memory_db_path)
     path = next(paths)
-    _KEEP_ALIVE.append(paths)  # its keep-alive connection closes at the end
+    _KEEP_ALIVE.append(paths)
+    atexit.register(paths.close)  # its keep-alive connection closes at exit
     manager = LicenseDatabase(path)
     _KEEP_ALIVE.append(manager)
     texts = []
@@ -48,7 +50,7 @@ def value_detector() -> LicenseDetector:
         if text_file.stem not in NEIGHBOURS:
             data = json.loads(text_file.read_text(encoding="utf-8"))
             texts.append((data["license_id"], normalize_text(data["license_text"])))
-    with sqlite3.connect(path, uri=True) as conn:
+    with committing(path, uri=True) as conn:
         conn.executemany(INSERT_INDEX, texts)
     store_fingerprints(manager._connections)  # pylint: disable=protected-access
     return LicenseDetector(path)

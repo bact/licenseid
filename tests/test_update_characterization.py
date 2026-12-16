@@ -20,6 +20,7 @@ import pytest
 from db_asserts import safe_home  # noqa: F401  # pylint: disable=unused-import
 from db_variants import create_database
 from release_fakes import tarball
+from sqlite_closing import committing
 from test_database_update import _serve
 
 from licenseid import dbschema
@@ -237,7 +238,7 @@ def test_update_vacuums_the_space_of_old_rows_away(
     )
     assert db.update_from_remote()
     assert path.stat().st_size < before // 10
-    with sqlite3.connect(path) as conn:
+    with committing(path) as conn:
         assert _rows(conn, "SELECT license_id FROM licenses") == [("A-1",)]
         assert _rows(conn, "PRAGMA freelist_count") == [(0,)]
 

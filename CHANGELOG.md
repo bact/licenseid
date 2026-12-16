@@ -20,7 +20,14 @@ and this project adheres to
 - `--variant as-written` answers such a notice by its bare ID (`GPL-2.0`)
   ([#338])
 
+### Fixed
+
+- `LicenseDatabase` closes the connection it keeps open for an in-memory
+  database when the handle goes, not at garbage collection (`ResourceWarning`
+  on Python 3.13 and later) ([#339])
+
 [#338]: https://github.com/bact/licenseid/pull/338
+[#339]: https://github.com/bact/licenseid/pull/339
 
 ## [0.10.2] - 2026-12-10
 

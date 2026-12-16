@@ -1,6 +1,6 @@
 ---
 Created: 2026-11-26
-Last-Modified: 2026-12-08
+Last-Modified: 2026-12-16
 SPDX-FileContributor: Arthit Suriyawongkul
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
@@ -710,3 +710,36 @@ paste is in [`../handoffs/pitloom.md`](../handoffs/pitloom.md)):
 
 Open: a text that is neither first nor alone (pytype's vendored MIT text
 first) has no rule; a rule must be measured on labelled real files first.
+
+## Item 90: unclosed SQLite connections in the test suite (2026-12-16)
+
+On Python 3.14 (CI, `pytest -n`, PR #336's first run),
+`test_resolve_reads_the_bundle_instead_as_for_an_empty_file[no-column]`
+(`tests/test_older_database.py`) failed: its `pytest.warns` block also caught
+four `unclosed database` `ResourceWarning`s from connections an earlier test on
+the same worker left for the garbage collector. Python 3.13 and later warn when
+a connection is collected open; the default filter hides the warning, so
+nothing had failed before.
+
+Found by a connection factory that records where each connection is made,
+and `-W error::ResourceWarning` with `sys.unraisablehook` printing that site
+for each finalised connection, run per file in about two minutes
+(`PYTHONTRACEMALLOC` over the whole suite did not finish in 20 minutes).
+Two owners:
+
+- Library: `LicenseDatabase` keeps one connection to an in-memory database so
+  the database outlives its queries (`_keep_alive`), and never closed it. It is
+  closed with the handle now (`weakref.finalize`). Every test database made by
+  `make_memory_db_path`, `seeded_db` and the like leaked one, about 1,600
+  warnings in the suite.
+- Tests: `with sqlite3.connect(path) as conn:` only commits or rolls back; it
+  does not close. 62 uses go through `tests/sqlite_closing.committing` (commit,
+  roll back on an exception, always close); `seeded_db` closes its keep-alive
+  connection when the caller stops early; four other spots use
+  `contextlib.closing`.
+
+`filterwarnings` in `pyproject.toml` makes `unclosed database` an error (the
+`ResourceWarning`, and the unraisable-exception warning pytest gives for one
+raised while a connection is finalised). A connection left open fails the
+test that makes it, on Python 3.13 and later (3.10 to 3.12 do not warn, so CI's
+3.14 job is the guard). Regression tests: `tests/test_memory_keep_alive.py`.
