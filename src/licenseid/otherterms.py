@@ -35,10 +35,11 @@ _RE_LICENCE_NOUN: Final = re.compile(r"\b(?a:licen[cs]es?)\b", re.IGNORECASE)
 # The words before a licence noun that make it the GNU licence's own ("the
 # GNU General Public License", "GPL license") or the notice's ("the
 # License", "this License", "a copy of the License"); a file name in upper
-# case ("see LICENSE") is no licence either.
+# case ("see LICENSE") is no licence either. Not "any" or "same": "any
+# license approved by the OSI", "the same license as Perl".
 _RE_OWN_LICENCE: Final = re.compile(
     r"(?:(?a:general)[\s*#/]+(?a:public)|(?a:[al]?gpl)(?:-?v?\d+(?:\.\d+)?\+?)?|"
-    r"\b(?a:the|this|that|a|such|its|your|each|any|which|same))[\s*#/]*$",
+    r"\b(?a:the|this|that|a|such|its|your|each|which))[\s*#/]*$",
     re.IGNORECASE,
 )
 # How far before a licence noun its words are read.
@@ -50,16 +51,29 @@ _OWN_SPAN: Final = 40
 _RE_HEADING_BEFORE: Final = re.compile(r"(?:^|\n)[ \t#*=-]*$")
 _RE_HEADING_AFTER: Final = re.compile(r"[ \t]*(?:\n|$)")
 _RE_FIELD_AFTER: Final = re.compile(r"[ \t]*:|[-/]")
+# The names of other licences, in their own case: "mit" or "isc" may be
+# words, "BSD" or "MIT" a word of code ("#ifdef BSD", "MIT-SHM").
+_NAMES = (
+    r"(?a:MIT|BSD|Apache|Mozilla|MPL|Artistic|ISC|Zlib|CDDL|EPL|Eclipse|CC0|"
+    r"CC-BY(?:-SA|-NC|-ND)*|Unlicense|WTFPL|PSF|BSL|Boost)"
+)
 # Another licence in other words: a pair with a GNU licence ("BSD/GPL",
-# "GPL/MIT"; not a path, "common-licenses/GPL-2"), "public domain", "the
-# same terms as Perl itself", "MIT licensed", and the head of a second
-# grant ("Alternatively, ...").
+# "GPL/MIT"; not a path, "common-licenses/GPL-2"), a name as a licence
+# (with its version, "Apache-2.0", "MPL 2.0", "BSD-3-Clause"; after
+# "under (the terms of) the" or "licensed": "under the CDDL", "licensed
+# MIT"), "placed in the public domain", "the same terms as Perl itself",
+# "MIT licensed", and the head of a second grant ("Alternatively, ...", at
+# the start of a sentence).
 _RE_OTHER_LICENCE: Final = re.compile(
     r"\b(?a:[A-Z][A-Za-z0-9]*)/(?a:[AL]?GPL)"
     r"|\b(?a:[AL]?GPL)(?a:v?\d*(?:\.\d+)?)/(?a:[A-Z][A-Za-z0-9]*)"
-    r"|\b(?a:public)\s(?a:domain)\b|\b(?a:same)\s(?a:terms)\s(?a:as)\s(?a:Perl)\b"
-    r"|\b(?a:Alternatively)\b"
-    r"|\b(?!(?a:GPL|LGPL|AGPL|GNU)\b)(?a:[A-Z][A-Za-z0-9.]*)[- ](?a:licen[cs]ed)\b"
+    rf"|\b{_NAMES}[- ]?(?a:v)?\d"
+    r"|\b(?i:(?a:under)\s(?:(?a:the)\s(?:(?a:terms)\s(?a:of)\s(?:(?a:the)\s)?)?)?"
+    rf"|(?a:licen[cs]ed)\s){_NAMES}\b"
+    r"|\b(?i:(?a:in|into|to|the)\s(?a:public)\s(?a:domain))\b"
+    r"|\b(?a:same)\s(?a:terms)\s(?a:as)\s(?a:Perl)\b"
+    r"|(?:^|[.!?]\s|\n[ \t*#/]*)(?i:(?a:alternatively)),"
+    r"|\b(?!(?a:GPL|LGPL|AGPL|GNU)\b)(?a:[A-Z][A-Za-z0-9]*)[- ](?a:licen[cs]ed)\b"
 )
 
 

@@ -278,6 +278,9 @@ def test_other_terms_read_in_linear_time() -> None:
         "with " * 5_000 + "exception",
         "## " + " " * 10_000 + "License",
         "GPL/" * 5_000,
+        "A." * 5_000,
+        "\n" * 10_000 + "x",
+        "under the " * 2_000 + "x",
     ):
         start = time.monotonic()
         names_other_terms(text)
@@ -444,6 +447,18 @@ def test_the_whole_font_exception_doubts_nothing() -> None:
         ("see licenses/GPL-2 here", False),
         ("## License\n", False),
         ("## License for the docs is X\n", True),
+        ("Or, at your option, under the Apache-2.0.", True),
+        ("It is also available under the terms of the MPL 2.0.", True),
+        ("this code is licensed MIT", True),
+        ("or the BSD-3-Clause", True),
+        ("under the CDDL", True),
+        ("under the terms of any license approved by the OSI", True),
+        ("under the same license as Perl itself", True),
+        ("This file is placed in the public domain.", True),
+        ("x. alternatively, use it under X.", True),
+        ("constants taken from a public domain source", False),
+        ("We could, alternatively, cache this.", False),
+        ("#ifdef BSD\n#include <X11/extensions/MIT-SHM.h>", False),
     ],
 )
 def test_names_other_terms(text: str, other: bool) -> None:
@@ -459,3 +474,9 @@ def test_the_font_paragraph_ends_at_a_blank_line() -> None:
         "document is not covered.\n\nThe manual is under a commercial license."
     )
     assert [g.doubted for g in header_grants(notice)][:1] == [True]
+    # A second exception ends the paragraph.
+    second = notice.replace(
+        "The manual is under a commercial license.",
+        "As a special exception, you may also link it with OpenSSL.",
+    ).replace(".\n\nAs a special exception, you", ". As a special exception, you")
+    assert [g.doubted for g in header_grants(second)][:1] == [True]
