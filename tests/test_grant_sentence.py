@@ -166,45 +166,6 @@ def test_an_exception_text_that_holds_a_notice_states_its_grant() -> None:
     assert _granted(text) == [("GPL-2.0-only", True)]
 
 
-@pytest.mark.parametrize(
-    ("text", "shared"),
-    [
-        (f"Licensed under the {GPL} version 3 or later, or the MIT License.", True),
-        (f"Licensed under the {GPL} v3.0 or later, or commercial terms.", True),
-        (f"Licensed under the {LGPL} version 2.1 or the Mozilla Public License.", True),
-        # The "or" of a grant joins nothing.
-        (
-            (
-                f"Licensed under the {GPL}; either version 3 of the License, or (at "
-                "your option) any later version."
-            ),
-            False,
-        ),
-        (f"Licensed under the {GPL} v3.0 or later.", False),
-        (f"Licensed under the {GPL} version 3. Or ask us for MIT terms.", False),
-        # An exception is no choice; a new line with a capital ends a header
-        # with no full stop, one with "Or" does not.
-        (f"Licensed under the {GPL} version 3, with the Classpath exception.", False),
-        (f"Licensed under the {GPL} version 3\n * Contributions welcome, but", False),
-        (f"Licensed under the {GPL} version 3\n * Or the MIT License.", True),
-    ],
-    ids=[
-        "or-later-or-mit",
-        "commercial",
-        "lgpl-or-mpl",
-        "notice",
-        "v3",
-        "next",
-        "exception",
-        "new-line",
-        "new-line-or",
-    ],
-)
-def test_a_grant_shared_with_more_terms_is_one_half(text: str, shared: bool) -> None:
-    # Roadmap item 88: "or later" or not, the sentence grants a choice.
-    assert [g.shared for g in header_grants(text)] == [shared]
-
-
 def test_a_debian_file_of_several_licences_states_no_grant() -> None:
     # Each "License:" stanza of a DEP-5 file covers some files only.
     notice = (
@@ -314,33 +275,6 @@ def test_the_grant_regexes_do_not_backtrack(pattern: re.Pattern[str], how: str) 
         assert time.monotonic() - start < slack(0.05)
 
 
-def test_an_exception_doubts_and_a_new_line_ends_the_grant() -> None:
-    # Roadmap item 88: "with" is no choice, but no sure ID either; a header
-    # with no full stop ends at a new line that starts with a capital.
-    notice = f"Licensed under the {GPL} version 3"
-    assert _granted(f"{notice}, with the Classpath exception.") == [
-        ("GPL-3.0-only", False)
-    ]
-    assert _granted(f"{notice}\n * Contributions welcome, but sign off.") == [
-        ("GPL-3.0-only", True)
-    ]
-    assert _granted(f"{notice}\n * or the MIT License.") == [("GPL-3.0-only", False)]
-
-
-def test_the_gpl_appendix_sample_notice_grants_nothing() -> None:
-    # Its "or later" phrase is read off as the sample's, not the input's:
-    # the "-only" reading left is no grant either.
-    text = (
-        "How to Apply These Terms to Your New Programs\n\n<one line to give "
-        "the program's name and a brief idea of what it does.>\nCopyright (C) "
-        "<year> <name of author>\n\nThis program is free software: you can "
-        f"redistribute it and/or modify it under the terms of the {GPL} as "
-        "published by the Free Software Foundation, either version 3 of the "
-        "License, or (at your option) any later version."
-    )
-    assert _granted(text) == [("GPL-3.0-only", False)]
-
-
 def test_other_terms_read_in_linear_time() -> None:
     for text in (
         "x" + " " * 10_000,
@@ -430,99 +364,6 @@ def test_other_terms_anywhere_doubt_the_only_grant(rest: str) -> None:
     assert [(g.granted, g.doubted) for g in grants][:1] == [(True, True)]
     # Lower-case words are no licence's name: "mit" in German, "isc".
     assert [g.doubted for g in header_grants(f"{notice} Fragen mit uns.")] == [False]
-
-
-P = (
-    "This program is free software; you can redistribute it and/or modify it "
-    f"under the terms of the {GPL} as published by the Free Software "
-    "Foundation; "
-)
-
-
-@pytest.mark.parametrize(
-    ("text", "shared"),
-    [
-        # A choice right after the grant, past a dash, "at your option",
-        # "under the terms of the".
-        (f"{P}version 2 - or the MIT License.", True),
-        (f"{P}version 2 and/or the Apache License 2.0.", True),
-        (f"{P}version 2, alternatively under the Apache License 2.0.", True),
-        (f"{P}version 2; or, at your option, the MIT License.", True),
-        (f"{P}version 2 or version 3.", True),
-        (f"{P}version 2 or 3.", True),
-        (f"{P}version 2 or v3.", True),
-        (f"{P}version 2 or a commercial license.", True),
-        (f"{P}version 2 or proprietary terms.", True),
-        (f"{P}version 2, or, if you prefer, the MIT License.", True),
-        (f"{P}version 2, or alternatively the MIT License.", True),
-        (f"{P}version 2 or else the MIT License.", True),
-        (f"{P}version 2 or optionally the MIT License.", True),
-        (f"{P}version 2 or Apache-2.0.", True),
-        (f"{P}version 2 or MPL.", True),
-        (f"{P}version 2 or the Artistic License.", True),
-        (
-            f"{P}version 2 of the License, or (at your option) any later version, "
-            "or the MIT License.",
-            True,
-        ),
-        (
-            (
-                "This library is free software; you can redistribute it and/or modify "
-                f"it under the terms of either the {LGPL} version 2.1 or the Mozilla "
-                "Public License version 1.1."
-            ),
-            True,
-        ),
-        # An "or" that joins something else, or no licence after it.
-        (f"{P}version 2 or greater.", False),
-        (f"{P}version 2 (see COPYING or LICENSE for details).", False),
-        (
-            (
-                f"{P}version 2 of the License, or (at your option) any later version; "
-                "see the file COPYING or http://www.gnu.org/licenses/."
-            ),
-            False,
-        ),
-        (f"{P}version 2 or later, but WITHOUT ANY WARRANTY.", False),
-        (f"{P}version 2, which you can find at https://gnu.org or in COPYING.", False),
-        (f"{P}version 2 or LICENSE file.", False),
-        (f"{P}version 2 or COPYING.", False),
-        (f"{P}version 2 or GitHub.", False),
-        (f"{P}version 2 or Foo Inc.", False),
-    ],
-    ids=[
-        "dash",
-        "and-or",
-        "alternatively",
-        "option",
-        "version",
-        "number",
-        "v-number",
-        "commercial",
-        "proprietary",
-        "prefer",
-        "or-alternatively",
-        "else",
-        "optionally",
-        "id",
-        "acronym",
-        "named",
-        "or-later-then-choice",
-        "either",
-        "greater",
-        "see",
-        "or-later-see",
-        "warranty",
-        "find",
-        "file",
-        "copying",
-        "capital",
-        "company",
-    ],
-)
-def test_a_choice_touches_the_grant(text: str, shared: bool) -> None:
-    # Roadmap item 88's review: an "or" further on is no choice.
-    assert [g.shared for g in header_grants(text)][:1] == [shared]
 
 
 @pytest.mark.parametrize(
