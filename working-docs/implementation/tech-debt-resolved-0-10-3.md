@@ -46,11 +46,12 @@ licence (`HeaderGrant.granted`, `gplheaders._grant_sentence`):
   an added permission ("As a special exception", "the Classpath exception",
   "Additional permission under GNU GPL version 3 section 7"; the whole font
   exception paragraph aside, read into the answer), or another licence ("a
-  commercial license", "the MIT License", "a dual BSD/GPLv2 license", a
-  name with its version or after "under the" or "licensed" ("Apache-2.0",
-  "MPL 2.0", "under the CDDL", "licensed MIT"), "placed in the public
-  domain", "the same terms as Perl itself", "Alternatively," at the start of
-  a sentence). The font exception paragraph ends before a second exception.
+  commercial license", "the MIT License", "a dual BSD/GPLv2 license", an
+  ID ("Apache-2.0", "3-clause BSD"), a name after "under the" or "licensed"
+  where the phrase ends or a version follows ("under the CDDL.", "under the
+  MPL 2.0", "licensed MIT"), "placed in the public domain", "the same terms
+  as Perl itself", "Alternatively," at the start of a sentence). The font
+  exception paragraph takes no other exception in.
 
 A licence noun is the notice's own after "the", "this", "a", "General
 Public" or a GPL name, and names nothing as a file name in upper case
@@ -112,7 +113,10 @@ bracket after the version ("(GPLv3)") is no longer read. A fourth review
 found names without the noun ("Apache-2.0", "licensed MIT") and "any
 license approved by the OSI" read as no other term, a second exception cut
 with the font paragraph, and a name pattern quadratic on "A.A.A.": each is
-fixed with a test row. The 176 probes of
+fixed with a test row. A fifth review found the names with a version
+doubting code ("#ifdef BSD4_4", "Apache 2 servers", "under the BSD sockets
+API"), now refused, and an exception before the font exception taken into
+its paragraph. The 176 probes of
 the reviews answer as before. In the golden, two mixed-content READMEs and
 four short values go from 0.836 to 0.855 (`tests/harness_changes_notice.py`,
 `harness_changes_shortnotice.py`).

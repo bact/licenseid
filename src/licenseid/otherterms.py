@@ -55,23 +55,28 @@ _RE_FIELD_AFTER: Final = re.compile(r"[ \t]*:|[-/]")
 # words, "BSD" or "MIT" a word of code ("#ifdef BSD", "MIT-SHM").
 _NAMES = (
     r"(?a:MIT|BSD|Apache|Mozilla|MPL|Artistic|ISC|Zlib|CDDL|EPL|Eclipse|CC0|"
-    r"CC-BY(?:-SA|-NC|-ND)*|Unlicense|WTFPL|PSF|BSL|Boost)"
+    r"CC-BY(?:-SA|-NC|-ND)*|Unlicense|WTFPL|PSF|BSL|Boost|EUPL)"
 )
 # Another licence in other words: a pair with a GNU licence ("BSD/GPL",
-# "GPL/MIT"; not a path, "common-licenses/GPL-2"), a name as a licence
-# (with its version, "Apache-2.0", "MPL 2.0", "BSD-3-Clause"; after
-# "under (the terms of) the" or "licensed": "under the CDDL", "licensed
-# MIT"), "placed in the public domain", "the same terms as Perl itself",
-# "MIT licensed", and the head of a second grant ("Alternatively, ...", at
-# the start of a sentence).
+# "GPL/MIT"; not a path, "common-licenses/GPL-2"), a name as a licence (an
+# ID, "Apache-2.0", "BSD-3-Clause", "3-clause BSD"; after "under (the terms
+# of) the" or "licensed", where the phrase ends or a version or "license"
+# follows: "under the CDDL.", "under the MPL 2.0", "licensed MIT"; not code,
+# "Apache 2 servers", "#ifdef BSD4_4", "under the BSD sockets API"),
+# "placed in the public domain", "the same terms as Perl itself", "MIT
+# licensed", and the head of a second grant ("Alternatively, ...", at the
+# start of a sentence).
 _RE_OTHER_LICENCE: Final = re.compile(
     r"\b(?a:[A-Z][A-Za-z0-9]*)/(?a:[AL]?GPL)"
     r"|\b(?a:[AL]?GPL)(?a:v?\d*(?:\.\d+)?)/(?a:[A-Z][A-Za-z0-9]*)"
-    rf"|\b{_NAMES}[- ]?(?a:v)?\d"
+    rf"|\b{_NAMES}-\d+(?:\.\d+)+\b|\b(?a:BSD)-\d-(?a:Clause)\b"
+    r"|\b\d-(?i:(?a:clause))\s(?a:BSD)\b"
     r"|\b(?i:(?a:under)\s(?:(?a:the)\s(?:(?a:terms)\s(?a:of)\s(?:(?a:the)\s)?)?)?"
     rf"|(?a:licen[cs]ed)\s){_NAMES}\b"
-    r"|\b(?i:(?a:in|into|to|the)\s(?a:public)\s(?a:domain))\b"
-    r"|\b(?a:same)\s(?a:terms)\s(?a:as)\s(?a:Perl)\b"
+    r"(?=[ \t]*(?:-?(?a:v)?\d|[.,;:)\n]|$|(?i:licen[cs]|(?a:terms|or|and)\b)))"
+    r"|\b(?i:(?a:placed|released|dedicated|put|is|are)\s(?a:in|into|to)\s"
+    r"(?:(?a:the)\s)?(?a:public)\s(?a:domain))\b"
+    r"|\b(?i:(?a:same)\s(?a:terms)\s(?a:as)\s(?a:Perl))\b"
     r"|(?:^|[.!?]\s|\n[ \t*#/]*)(?i:(?a:alternatively)),"
     r"|\b(?!(?a:GPL|LGPL|AGPL|GNU)\b)(?a:[A-Z][A-Za-z0-9]*)[- ](?a:licen[cs]ed)\b"
 )
