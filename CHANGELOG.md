@@ -23,13 +23,11 @@ and this project adheres to
   GNU notice whose grant sentence offers another licence ("version 2, or
   the MIT License"), a "dual licensed" input's GNU notice, and a licence
   name joined to a GNU licence ("LGPL version 2.1 or the Mozilla Public
-  License") ([#340])
-- One half of a choice gives no answer also from a short input ("GNU General
-  Public License v2.0 only, or a commercial license") or after "at your
-  option" with no joining word ("MIT License, at your option GPL version 2")
+  License"; "MIT License, at your option GPL version 2"), also in a short
+  input ([#340], [#342])
 - `in_family()` gives `None` for a licence with a notice added against its
   licence's classifier (`MPL-2.0-no-copyleft-exception` and `Mozilla Public
-  License 2.0 (MPL 2.0)`), not `False`
+  License 2.0 (MPL 2.0)`), not `False` ([#342])
 
 ### Fixed
 
@@ -37,11 +35,12 @@ and this project adheres to
   database when the handle goes, not at garbage collection (`ResourceWarning`
   on Python 3.13 and later) ([#339])
 - `detect -v` gives `REASON=several texts`, not `no match`, where one licence
-  text found stands beside another licence's notice
+  text found stands beside another licence's notice ([#342])
 
 [#338]: https://github.com/bact/licenseid/pull/338
 [#339]: https://github.com/bact/licenseid/pull/339
 [#340]: https://github.com/bact/licenseid/pull/340
+[#342]: https://github.com/bact/licenseid/pull/342
 
 ## [0.10.2] - 2026-12-10
 
