@@ -77,9 +77,10 @@ def _header_score(grant: HeaderGrant) -> float:
     An "-only" one answers only where a grant sentence ties the name to its
     version and no other words may grant more; else the reader paired a
     GNU name with a version near it, under the bar (roadmap item 89). A
-    grant whose sentence grants more terms, or of a "dual licensed" input,
-    is one half: under the bar too (item 88)."""
-    if grant.shared or grant.doubted:
+    grant of a "dual licensed" input is doubted: under the bar too (item
+    88); one whose sentence offers a choice gives no answer at all
+    (``detector``, ``gplheaders.offers_a_choice``)."""
+    if grant.doubted:
         return 0.88
     if grant.or_later:
         return 0.92

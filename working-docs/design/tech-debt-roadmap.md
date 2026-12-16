@@ -474,6 +474,13 @@ notice or a name joined to a GNU licence. Found while it was built, open:
   v2.1" (14 words) answers `MPL-2.0` at 0.8552 by text: the MPL 2.0 text
   names both in its "Secondary License" definition. A short input that holds
   a few words of a long text answers it.
+- Choices item 88 does not read still answer one half: a "dual licensed"
+  line before a full MIT text (no GNU version, so no grant to share), a
+  choice past a blank line (Perl's "either: a) the GNU General Public
+  License ..., or\n\nb) the Artistic License"), "alternatively" or "at
+  your option" with no joining word ("MIT License, at your option GPL
+  version 2"), a bullet list, "+", and GNU names the rule does not see
+  ("GNU-GPL", "GNU's", "the General Public License").
 
 Impact 2, Risk 2, Effort 3.
 

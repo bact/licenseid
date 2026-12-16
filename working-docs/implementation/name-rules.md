@@ -43,11 +43,14 @@ Only the words that touch the name count, never the whole input.
 - **Glued dash**: a dash glued to a word of the name.
 - **GNU licence joined** (`namegnu`, item 88): in the name's sentence, a
   GNU licence (its short name, `GPL`, `LGPLv2.1`, or "GNU" and a word of its
-  name; not "GNU make") with "or", "and", "&" or "/" between it and a word
-  of the name (`LGPL version 2.1 or the Mozilla Public License`). The "or"
-  of an "or later" grant joins nothing; a comma does not join ("the GNU
-  GPL, version 2"). A GNU hit is joined to a second GNU licence. The GNU
-  short names name no ID of the List, so **Another ID** does not see them.
+  name; not "GNU make") joined to the name by "or", "and", "&", "/" or
+  "alternatively" (`LGPL version 2.1 or the Mozilla Public License`). The
+  join touches both: only the rest of a name and its version before it,
+  only an article after it ("MIT License and is GPL compatible" joins
+  nothing). The "or" of an "or later" grant joins nothing; a comma does not
+  join ("the GNU GPL, version 2"); ";" ends the sentence. A GNU hit is
+  joined to a second GNU licence. The GNU short names name no ID of the
+  List, so **Another ID** does not see them.
 
 Generic words (`namerules.GENERIC`) are no evidence.
 

@@ -31,17 +31,29 @@ _SHORT_NAME: Final = re.compile(
 _AFTER_GNU: Final = frozenset(
     {"general", "lesser", "library", "affero", "free", "gpl", "lgpl", "agpl"}
 )
+#: The words of a GNU licence's name that other names share ("Mozilla Public
+#: License"): no evidence of the hit's own name.
+_SHARED_WORDS = ("general", "public", "lesser", "library", "affero")
+_SHARED: Final = frozenset(_SHARED_WORDS)
 #: The words that join two licences: a choice or a list. Not ",": "the GNU
 #: GPL, version 2" is one licence.
-_JOINS: Final = frozenset({"or", "and", "&", "/"})
+_JOINS: Final = frozenset({"or", "and", "&", "/", "alternatively"})
+#: The words that may stand between a joining word and the name before it:
+#: the rest of a licence's name and its version ("MIT License, version 2.0
+#: or").
+_NAME_TAIL: Final = frozenset(
+    {"license", "licence", "licenses", "licences", "version", "v", *_SHARED_WORDS}
+)
+#: The words that may stand between a joining word and the name after it.
+_ARTICLES: Final = frozenset({"a", "an", "the"})
+#: A version number ("2", "v2.1", "2.0+").
+_VERSION: Final = re.compile(r"(?a:v?\d+(?:\.\d+)*\+?)", re.IGNORECASE)
 #: A word, or a "/" or "&" that stands as one.
 _WORD: Final = re.compile(r"[/&]|[^\s/&,;()\[\]]+")
 #: Where a sentence ends, as the notice reader reads one (``gplheaders``),
 #: and ";".
 _SENTENCE_END: Final = re.compile(r"[.!?;](?=\s|$)|\n[ \t\r*#/]*\n")
-#: The words of a GNU licence's name that other names share ("Mozilla Public
-#: License"): no evidence of the hit's own name.
-_SHARED: Final = frozenset({"general", "public", "lesser", "library", "affero"})
+
 #: The function words of a name ("The Unlicense"): no evidence either.
 _FUNCTION: Final = frozenset({"a", "an", "and", "of", "or", "the", "to"})
 #: The letters a GNU licence's ID starts with.
@@ -68,8 +80,7 @@ def joins_a_gnu_licence(raw: str, license_id: str, name: frozenset[str]) -> bool
         mine = _mentions(words, named)
         if gnu_hit:
             mine = sorted({*mine, *gnu})
-        joins = [i for i, word in enumerate(words) if word.lower() in _JOINS]
-        if mine and _joined(mine, gnu, joins):
+        if mine and _joined(words, set(mine), set(gnu)):
             return True
     return False
 
@@ -102,11 +113,36 @@ def _mentions(words: list[str], named: frozenset[str]) -> list[int]:
     ]
 
 
-def _joined(mine: list[int], gnu: list[int], joins: list[int]) -> bool:
-    """Whether a joining word stands between a word of *mine* and a GNU
-    mention of *gnu* (two GNU mentions where *mine* is *gnu*), in one scan
-    of the *joins*: one stands between some pair where it lies after the
-    first of one list and before the last of the other."""
-    return any(
-        min(mine) < join < max(gnu) or min(gnu) < join < max(mine) for join in joins
-    )
+def _joined(words: list[str], mine: set[int], gnu: set[int]) -> bool:
+    """Whether a joining word stands right between a word of *mine* and a GNU
+    mention of *gnu* (two GNU mentions where *mine* holds *gnu*): only the
+    rest of a name and its version before it, only an article after it. A
+    join that touches one name alone joins it to nothing ("MIT License and
+    is GPL compatible", "Apache License 2.0 / not GPL")."""
+    for join, word in enumerate(words):
+        if word.lower() not in _JOINS:
+            continue
+        before = _name_before(words, join)
+        after = _name_after(words, join)
+        if (before in mine and after in gnu) or (before in gnu and after in mine):
+            return True
+    return False
+
+
+def _name_before(words: list[str], join: int) -> int:
+    """The word that ends the name before *join*, past the rest of a name and
+    its version; -1 where none does."""
+    i = join - 1
+    while i >= 0 and (
+        words[i].lower() in _NAME_TAIL or _VERSION.fullmatch(words[i]) is not None
+    ):
+        i -= 1
+    return i
+
+
+def _name_after(words: list[str], join: int) -> int:
+    """The word that starts the name after *join*, past an article."""
+    i = join + 1
+    while i < len(words) and words[i].lower() in _ARTICLES:
+        i += 1
+    return i

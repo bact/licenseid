@@ -105,12 +105,20 @@ _RE_NAME_TO_VERSION = re.compile(
     rf"(?a:Software){_GAP}(?a:Foundation)[,;]?(?:{_GAP}(?a:only|in))?)?[\s*#/]*",
     re.IGNORECASE,
 )
-# After the version and its grant, in the same sentence: a choice of another
-# licence ("or the Mozilla Public License", "or commercial terms"), an
-# exception ("with", "except") or a second grant ("but the documentation is
-# ...", "plus"). The notice is then one half of what the sentence grants:
-# no sure answer, "or later" or not (roadmap item 88).
+# After the version and its grant, in the same sentence: more terms than the
+# licence, an exception ("with", "except") included. The sentence then
+# grants no sure ID.
 _RE_MORE_TERMS = re.compile(r"\b(?a:or|with|except|but|plus)\b", re.IGNORECASE)
+# Of those, a choice of another licence ("or the Mozilla Public License", "or
+# commercial terms") or a second grant ("but the documentation is ...",
+# "plus"): the notice is one half of what the sentence grants, and no
+# licence answers, "or later" or not (roadmap item 88). An exception is not
+# a choice: the notice's licence, read without it, is doubted, not dropped.
+_RE_CHOICE = re.compile(r"\b(?a:or|but|plus)\b", re.IGNORECASE)
+# Where the rest of a sentence stops for a header with no full stop: a line
+# that starts with a capital ("Foundation\n * Contributions welcome, but
+# ..."), not "Or" (a grant may go on: "Foundation;\n * Or, at your option").
+_RE_NEW_LINE = re.compile(r"\r?\n[ \t\r*#/]*(?=[A-Z])(?!(?:Or|OR)\b)")
 # Where a sentence ends: a full stop, "!" or "?" before white space, or a
 # blank line (comment marks aside; "\r\n" too). Not ";" or ",":
 # "Foundation; version 2".
@@ -225,8 +233,9 @@ def _read_sentence(
     if not _grant_sentence(text, name, version_start):
         return False, False
     tail, asked = _rest_of_sentence(text, version_start, version_end)
-    shared = _RE_MORE_TERMS.search(_RE_GPL_OR_LATER.sub(" ", tail)) is not None
-    return not (shared or asked), shared
+    tail = _RE_GPL_OR_LATER.sub(" ", tail)
+    more = _RE_MORE_TERMS.search(tail) is not None
+    return not (more or asked), _RE_CHOICE.search(tail) is not None
 
 
 def _rest_of_sentence(
@@ -237,6 +246,9 @@ def _rest_of_sentence(
     than ``_WINDOW``), and whether the sentence is a question."""
     end = _RE_SENTENCE_END.search(text, version_end, version_end + _WINDOW)
     stop = end.start() if end else min(len(text), version_end + _WINDOW)
+    line = _RE_NEW_LINE.search(text, version_end, stop)
+    if line:
+        return text[version_start : line.start()], False
     return text[version_start:stop], end is not None and text[end.start()] == "?"
 
 

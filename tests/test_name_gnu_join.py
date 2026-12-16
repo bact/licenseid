@@ -98,6 +98,20 @@ def test_a_name_joined_to_a_gnu_licence(
         ("GPL or LGPL", "GPL-2.0-only", True),
         ("GPL v2 or later", "GPL-2.0-or-later", False),
         ("GNU GPL v2\n\nor the MIT License", "MIT", False),
+        ("MIT License, alternatively GPL", "MIT", True),
+        ("GNU General Public License version 2 or the MIT License", "MIT", True),
+        # A join that touches one name alone joins it to nothing.
+        ("MIT License and is GPL compatible", "MIT", False),
+        ("MIT License and tested on GPL systems", "MIT", False),
+        ("MIT License, built with GNU make and GPL tools", "MIT", False),
+        ("MIT License for the code and docs, no GPL", "MIT", False),
+        ("MIT License / not GPL", "MIT", False),
+        ("GNU Free Software Foundation and MIT License", "MIT", False),
+        ("MIT License, compatible with GPL and LGPL", "MIT", False),
+        ("GNU Library or Lesser General Public License", "LGPL-2.0-only", False),
+        # ";" ends a sentence; "GNU" before a word of no licence names none.
+        ("MIT License; or GPL", "MIT", False),
+        ("MIT License or GNU make", "MIT", False),
     ],
 )
 def test_the_rule_alone(raw: str, license_id: str, joined: bool) -> None:
@@ -111,3 +125,14 @@ def test_the_rule_is_linear() -> None:
     start = time.monotonic()
     joins_a_gnu_licence(raw, "MIT", frozenset({"mit"}))
     assert time.monotonic() - start < slack(0.5)
+
+
+def test_words_other_names_share_are_no_mention_of_the_hit() -> None:
+    # "Public" is in a GNU name; "GNU" of a hit that is no GNU licence is
+    # no word of its own.
+    assert not joins_a_gnu_licence(
+        "GPL or Public Domain", "Moz-1.1", frozenset({"moz", "public", "license"})
+    )
+    assert not joins_a_gnu_licence(
+        "GNU GPL or GNU tools", "Glue-1.0", frozenset({"gnu", "glue"})
+    )

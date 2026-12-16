@@ -180,8 +180,23 @@ def test_an_exception_text_that_holds_a_notice_states_its_grant() -> None:
         ),
         (f"Licensed under the {GPL} v3.0 or later.", False),
         (f"Licensed under the {GPL} version 3. Or ask us for MIT terms.", False),
+        # An exception is no choice; a new line with a capital ends a header
+        # with no full stop, one with "Or" does not.
+        (f"Licensed under the {GPL} version 3, with the Classpath exception.", False),
+        (f"Licensed under the {GPL} version 3\n * Contributions welcome, but", False),
+        (f"Licensed under the {GPL} version 3\n * Or the MIT License.", True),
     ],
-    ids=["or-later-or-mit", "commercial", "lgpl-or-mpl", "notice", "v3", "next"],
+    ids=[
+        "or-later-or-mit",
+        "commercial",
+        "lgpl-or-mpl",
+        "notice",
+        "v3",
+        "next",
+        "exception",
+        "new-line",
+        "new-line-or",
+    ],
 )
 def test_a_grant_shared_with_more_terms_is_one_half(text: str, shared: bool) -> None:
     # Roadmap item 88: "or later" or not, the sentence grants a choice.
@@ -288,3 +303,30 @@ def test_the_grant_regexes_do_not_backtrack(pattern: re.Pattern[str], how: str) 
         start = time.monotonic()
         call(text)
         assert time.monotonic() - start < slack(0.05)
+
+
+def test_an_exception_doubts_and_a_new_line_ends_the_grant() -> None:
+    # Roadmap item 88: "with" is no choice, but no sure ID either; a header
+    # with no full stop ends at a new line that starts with a capital.
+    notice = f"Licensed under the {GPL} version 3"
+    assert _granted(f"{notice}, with the Classpath exception.") == [
+        ("GPL-3.0-only", False)
+    ]
+    assert _granted(f"{notice}\n * Contributions welcome, but sign off.") == [
+        ("GPL-3.0-only", True)
+    ]
+    assert _granted(f"{notice}\n * or the MIT License.") == [("GPL-3.0-only", False)]
+
+
+def test_the_gpl_appendix_sample_notice_grants_nothing() -> None:
+    # Its "or later" phrase is read off as the sample's, not the input's:
+    # the "-only" reading left is no grant either.
+    text = (
+        "How to Apply These Terms to Your New Programs\n\n<one line to give "
+        "the program's name and a brief idea of what it does.>\nCopyright (C) "
+        "<year> <name of author>\n\nThis program is free software: you can "
+        f"redistribute it and/or modify it under the terms of the {GPL} as "
+        "published by the Free Software Foundation, either version 3 of the "
+        "License, or (at your option) any later version."
+    )
+    assert _granted(text) == [("GPL-3.0-only", False)]

@@ -86,19 +86,22 @@ A GNU notice or a licence name that is one half of a choice ("LGPL version
 answers, wherever the half came from:
 
 - The notice reader (`gplheaders`): a grant sentence whose rest, after its
-  version and "or later" phrase, holds "or", "with", "except", "but" or
-  "plus" is `HeaderGrant.shared`, scored under the bar, "or later" or not.
-  A "dual licensed" input (also "dual-license") doubts an "or later" grant
-  too.
+  version and "or later" phrase, holds "or", "but" or "plus" is
+  `HeaderGrant.shared`, "or later" or not. "With" and "except" (an
+  exception) are no choice: the grant is not sure, as before, but the
+  input still answers. A header with no full stop ends its sentence at a
+  new line that starts with a capital, not "Or". A "dual licensed" input
+  (also "dual-license") doubts an "or later" grant too.
 - The text tier: it matched the notice's own words in the List's header
   texts (`GPL-2.0-only` 0.9421 for "GPL version 2 ..., or the Mozilla
   Public License version 1.1"). Where a grant sentence is shared
   (`offers_a_choice`), no Tier 1 or 2 result answers (`detector`), as an
   MPL notice beside another licence gives none (`markerfloor`).
 - The name tier (`namegnu.joins_a_gnu_licence`, a rule of
-  [`name-rules.md`](name-rules.md)): a name joined by "or", "and", "&" or
-  "/" to a GNU licence in its sentence. A GNU short name ("GPL version 2")
-  names no ID of the List, so the "another ID" rule did not see it.
+  [`name-rules.md`](name-rules.md)): a name joined to a GNU licence in its
+  sentence, the joining word touching both names. A GNU short name ("GPL
+  version 2") names no ID of the List, so the "another ID" rule did not see
+  it.
 
 A grant sentence also accepts "modify it either under" (cairo's header), and
 the "or later" phrase that the GPL's appendix holds is no grant of the input
@@ -111,6 +114,13 @@ the "or later" phrase that the GPL's appendix holds is no grant of the input
 | GNU notice blocks (791) | none |
 | Real header blocks with an SPDX tag (474) | three Xen headers, `(GPL-2.0 WITH Linux-syscall-note) OR MIT`, no longer answer `MIT` |
 | Golden | none |
+
+An independent adversarial review found two false drops in the first
+draft, both fixed with a test row each: a join anywhere in the sentence
+("MIT License and is GPL compatible", "Apache License 2.0 / not GPL") and a
+header with no full stop whose next line held "but" or "with" (base and
+branch now both answer `GPL-2.0-only`). Every List text (708 licences, 86
+exceptions) keeps its answer.
 
 Leftovers (a choice read as `X OR Y`, the tie nudge over the bar, a short
 input that names two GNU licences answering `MPL-2.0`) are item 91 of the
