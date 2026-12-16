@@ -425,8 +425,7 @@ def test_a_gpl_text_and_more_answers_with_the_warning_of_a_guess(
     results = long_text_detector().detect(text)
     assert [(r["expression"], r["score"]) for r in results[:2]] == [
         ("GPL-3.0-only", 1.0),
-        # Under its twin as before the floor (0.9736 with a 0.88 notice).
-        ("GPL-3.0-or-later", 0.973),
+        ("GPL-3.0-or-later", 0.9736),  # under its twin as before the floor
     ]
     assert results[0]["similarity"] is not None and results[0]["similarity"] < 0.85
     assert [str(w) for w in given.take()] == [

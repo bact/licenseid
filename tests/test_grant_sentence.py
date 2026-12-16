@@ -17,8 +17,11 @@ from timing import slack
 
 from licenseid import variants
 from licenseid.gplheaders import (
-    _RE_GRANT_FIRST,
     _RE_GRANT_LEAD,
+    _RE_MORE_TERMS,
+    _RE_NAME_TO_VERSION,
+    _RE_REDISTRIBUTE,
+    _RE_SENTENCE_END,
     header_grants,
     licence_grants,
     sole_grant,
@@ -58,8 +61,14 @@ def _granted(text: str) -> list[tuple[str, bool]]:
         f"# Licensed under the {GPL} v3",
         f"Copyright 2020 Foo. Released under the {GPL}, version 3.",
         f"This file is licensed under the {GPL} version 3.",
-        f"The software is distributed under the terms and conditions of the {GPL} v3.",
+        f"This software is distributed under the terms and conditions of the {GPL} v3.",
         f"This project is free software, made available under the {GPL} v3.",
+        f"README\r\n\r\nLicensed under the {GPL} v3",
+        f'Licensed under the {GPL} ("GPL") version 3 of the License, dated June, 2007.',
+        (
+            f"Licensed under the {GPL} as published by the Free Software Foundation in"
+            " version 3."
+        ),
     ],
     ids=[
         "notice",
@@ -70,6 +79,9 @@ def _granted(text: str) -> list[tuple[str, bool]]:
         "this-file",
         "conditions",
         "made-available",
+        "crlf",
+        "short-name",
+        "foundation-in",
     ],
 )
 def test_a_grant_sentence_states_the_grant(text: str) -> None:
@@ -96,6 +108,21 @@ def test_a_grant_sentence_states_the_grant(text: str) -> None:
         # The version is in the next sentence.
         f"This program is licensed under the {GPL}. Version 3 is attached.",
         f"This program is licensed under the {GPL}\n\nversion 3 is attached.",
+        f"This program is licensed under the {GPL}\r\n\r\nVersion 3 of Python.",
+        # A version of the same sentence that is not the name's.
+        f"This program is licensed under the {GPL}, and requires Python version 3.",
+        # Words before the subject.
+        f"None of the code is licensed under the {GPL} version 3.",
+        f"If this library is licensed under the {GPL} version 3, ship its source.",
+        # Another work: a dependency of a README.
+        f"The library is licensed under the {GPL} version 3, so install it apart.",
+        # More terms after the version.
+        f"This file is licensed under the {GPL} version 3 or the MIT License.",
+        f"This library is distributed under the {GPL} version 3 with this exception.",
+        f"This program is licensed under the {GPL} version 3 except the vendor files.",
+        f"This program is licensed under the {GPL} version 3, but not its manual.",
+        # A question.
+        f"Licensed under the {GPL} version 3? No: this project uses the MIT License.",
     ],
     ids=[
         "faq",
@@ -105,6 +132,16 @@ def test_a_grant_sentence_states_the_grant(text: str) -> None:
         "no-subject",
         "next-sentence",
         "blank-line",
+        "crlf-blank-line",
+        "python-version",
+        "none-of",
+        "if-this",
+        "dependency",
+        "choice",
+        "with",
+        "except",
+        "but",
+        "question",
     ],
 )
 def test_prose_near_a_gnu_name_states_no_grant(text: str) -> None:
@@ -125,6 +162,18 @@ def test_an_exception_text_that_holds_a_notice_states_its_grant() -> None:
         "exception, Red Hat, Inc. gives You the additional right to link."
     )
     assert _granted(text) == [("GPL-2.0-only", True)]
+
+
+def test_a_debian_file_of_several_licences_states_no_grant() -> None:
+    # Each "License:" stanza of a DEP-5 file covers some files only.
+    notice = (
+        "This program is free software; you can redistribute it and/or modify it "
+        f"under the terms of the {GPL} version 3."
+    )
+    one = f"Files: *\nLicense: GPL-3\n {notice}\n"
+    assert _granted(one) == [("GPL-3.0-only", True)]
+    several = one + "\nFiles: lib/*\nLicense: public-domain\n"
+    assert _granted(several) == [("GPL-3.0-only", False)]
 
 
 def test_a_sentence_start_out_of_reach_is_no_first_word() -> None:
@@ -166,13 +215,17 @@ def test_a_whole_input_that_is_one_notice_states_its_grant() -> None:
     )
     bare = sole_grant(f"{GPL} v2")
     assert bare is not None and bare.granted
+    asked = sole_grant(f"{GPL} v2?")
+    assert asked is not None and not asked.granted
 
 
 @pytest.mark.parametrize(
     ("variant", "text", "answer"),
     [
         ("as-written", "Foundation, version 2.", "GPL-2.0"),
-        ("as-written", "Foundation, version 2 only.", "GPL-2.0-only"),
+        ("as-written", f"{GPL} version 2 only.", "GPL-2.0-only"),
+        # An "only" that is not the licence's.
+        ("as-written", f"{GPL} version 2. For internal use only.", "GPL-2.0"),
         ("as-written", "", "LGPL-2.1"),
         ("auto", "", "LGPL-2.1-only"),
         ("only", "", "LGPL-2.1-only"),
@@ -189,10 +242,25 @@ def test_a_notice_id_is_bare_only_as_written(
 
 
 @pytest.mark.parametrize(
-    "pattern", [_RE_GRANT_LEAD, _RE_GRANT_FIRST], ids=["lead", "first"]
+    ("pattern", "how"),
+    [
+        (_RE_GRANT_LEAD, "fullmatch"),
+        (_RE_NAME_TO_VERSION, "fullmatch"),
+        (_RE_REDISTRIBUTE, "search"),
+        (_RE_MORE_TERMS, "search"),
+        (_RE_SENTENCE_END, "search"),
+    ],
+    ids=["lead", "gap", "redistribute", "more", "end"],
 )
-def test_the_grant_regexes_do_not_backtrack(pattern: re.Pattern[str]) -> None:
-    for text in ("x" + " " * 300, "under" + " *" * 150, "this file is" + " " * 290):
+def test_the_grant_regexes_do_not_backtrack(pattern: re.Pattern[str], how: str) -> None:
+    # Each as the reader calls it.
+    call = getattr(pattern, how)
+    for text in (
+        "x" + " " * 10_000,
+        "under" + " *" * 5_000,
+        "this program is" + " \t" * 5_000,
+        "as published by" + " \r\n" * 5_000,
+    ):
         start = time.monotonic()
-        pattern.search(text)
+        call(text)
         assert time.monotonic() - start < slack(0.05)

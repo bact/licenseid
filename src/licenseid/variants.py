@@ -193,9 +193,10 @@ def _decide(lic_id: str, variant: Variant) -> str | None:
 
 def notice_id(only_id: str, text: str) -> str:
     """The ID a GNU notice in *text* that grants *only_id* answers: under
-    ``as-written`` the bare deprecated ID where *text* never says "only", as
-    it says no more than that; else *only_id*."""
-    if _CURRENT.get() != "as-written" or ONLY_WORD.search(text):
+    ``as-written`` the bare deprecated ID where *text* states no "only" of
+    that licence (:func:`licenseid.ranking.only_signal`), as it says no more
+    than that; else *only_id*."""
+    if _CURRENT.get() != "as-written" or only_signal(text, False)(only_id):
         return only_id
     return _BARE_OF_ONLY.get(fold_case(only_id), only_id)
 

@@ -21,47 +21,60 @@ characters, so prose answered; 0.10.2 put the score back to 0.88 (no
 answer). Now an "-only" grant scores 0.90 only where its sentence grants the
 licence (`HeaderGrant.granted`, `gplheaders._grant_sentence`):
 
-- the words between the sentence's start and the GNU name end in a grant
-  lead: a subject that is the text itself ("This program is", "The file
-  is", optionally "free software" and "made") and a verb ("licensed",
-  "released", "distributed", "available", "provided"), or "you can (may)
-  redistribute it and/or modify it", then "under", "the terms (and
-  conditions) of", "the"; or the sentence's first word is the verb
-  ("Licensed under the GNU ...") where its start is within 300 characters;
-- the version is in the same sentence, after the name: no full stop, "!" or
-  "?" before white space, or blank line, between them (";" and "," do not
-  end it: "Foundation; version 2");
+- the sentence starts with a grant: a subject that is the text itself
+  ("This program is", "This file is", optionally "free software" and
+  "made") and a verb ("licensed", "released", "distributed", "available",
+  "provided"), or the verb alone as its first word ("Licensed under the GNU
+  ..."), then "under", "the terms (and conditions) of", "the"; or the
+  sentence holds the notice's "you can (may) redistribute it and/or modify
+  it under"; its start is within 300 characters of the name;
+- between the name and its version stand only a comma, the short name
+  ("(the "GPL")") or "as published by the Free Software Foundation" (then
+  ",", ";", "only" or "in"): the only gaps of the measured notices; any other
+  words may be another thing's version ("..., and requires Python version
+  3");
+- the rest of the sentence after the version offers no more terms ("or",
+  "with", "except", "but", "plus": "or the Mozilla Public License", "with
+  this exception") and asks no question;
+- the input is no Debian `copyright` file of several `License:` stanzas,
+  each of which covers some files only;
 - nothing doubts it (`HeaderGrant.doubted`, item 73).
 
-A word between verb and name ("is NOT licensed under", "code under", "the
-MIT licence, unlike the GNU ...") is no lead. `licence_grants` gives each
-licence once by its surest grant, so a mention before the notice does not
-hide it. A whole input that is one notice (`sole_grant`, item 47) is a
-declaration, granted as a sentence is. Under `--variant as-written` a notice
-that never says "only" answers the bare deprecated ID (`GPL-2.0`), with its
-`-only` twin's text and similarity (the bare row has none;
-`variants.notice_id`, `MarkerDetector._notice_candidate`).
+A word before the subject ("None of the code is", "If this library is") or
+between verb and name ("is NOT licensed under", "code under") is no grant,
+nor is "The library is", in a README often a dependency. A sentence ends at
+a full stop, "!" or "?" before white space, or a blank line (`\r\n` too);
+";" and "," do not end it ("Foundation; version 2"). `licence_grants` gives
+each licence once by its surest grant, so a mention before the notice does
+not hide it. A whole input that is one notice (`sole_grant`, item 47) is a
+declaration, granted as a sentence is, unless it holds a "?". Under
+`--variant as-written` a notice that states no "only" of its licence
+(`ranking.only_signal`) answers the bare deprecated ID (`GPL-2.0`, and
+`GPL-2.0 WITH Font-exception-2.0`), with its `-only` twin's text (the bare
+row has none; `variants.notice_id`, `MarkerDetector._notice_candidate`).
+
+Known risk: the notice's "it" is not read. A notice quoted for a dependency
+("It uses the readline library. The readline library is free software; you
+can redistribute it ...") is read as the input's.
 
 Measured on `main` and the branch (List 3.29.0; answer at 0.85):
 
 | Set | Base | Branch |
 | --- | --- | --- |
 | Real header blocks with an SPDX tag (304): right / wrong | 122 / 3 | 150 / 3 |
-| GNU notice blocks (791): answered | 665 | 673 |
+| GNU notice blocks (791): answered | 665 | 669 |
 | Files naming a GNU licence in full (101): answered | 86 | 94 |
 | The List's 86 exceptions alone: answered | 0 | 2 |
 
 Every moved answer was read by hand: each is a grant sentence of the licence
 answered (lazr, launchpadlib, wadllib, zscheduler's "LGPL V3"; Debian
-`copyright` files of ucf, netbase, hostname, linux-libc-dev). Three Debian
-files that name other licences too (liblqr, libselinux, libaudit-common)
-answer their first granted licence, as their "or later" notices did before.
-The two exceptions are `389-exception` and `CLISP-exception-2.0`, whose
-List texts open with a GPL-2.0 notice: `GPL-2.0-only`, with the exception in
-`EXCEPTIONS`. The 15 exceptions that answered under PR #319
-(`Qt-LGPL-exception-1.1` gave `LGPL-2.1-only`) give none. Beside a GPL-2.0,
-GPL-3.0 or LGPL-2.1 notice, each exception text answers the notice's own
-version. The prose of the 0.10.2 review (an FAQ, "NOT licensed under", a
-migration note, "install CMake version 3") gives none. In the golden, two
-mixed-content READMEs and four short values go from 0.836 to 0.855
+`copyright` files of netbase, hostname, linux-libc-dev; the Linux kernel's
+Ubuntu copyright). The two exceptions are `389-exception` and
+`CLISP-exception-2.0`, whose List texts open with a GPL-2.0 notice:
+`GPL-2.0-only`, with the exception in `EXCEPTIONS`. The 15 exceptions that
+answered under PR #319 (`Qt-LGPL-exception-1.1` gave `LGPL-2.1-only`) give none.
+Beside a GPL-2.0, GPL-3.0 or LGPL-2.1 notice, each exception text answers the
+notice's own version. The prose of the 0.10.2 review (an FAQ, "NOT licensed
+under", a migration note, "install CMake version 3") gives none. In the golden,
+two mixed-content READMEs and four short values go from 0.836 to 0.855
 (`tests/harness_changes_notice.py`, `harness_changes_shortnotice.py`).

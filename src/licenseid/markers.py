@@ -445,7 +445,7 @@ class MarkerDetector:
             return None
 
         license_id = grant.license_id
-        font_id = f"{license_id} WITH Font-exception-2.0"
+        font_id = f"{notice_id(grant, text)} WITH Font-exception-2.0"
         score = _header_score(grant)
         font_details = self.db.get_license_details(font_id)
         if font_details:
@@ -498,7 +498,6 @@ class MarkerDetector:
             return self.to_candidate(details, score)
         candidate = self.to_candidate(shown, score)
         candidate["search_text"] = self.db.get_search_text(grant.license_id)
-        candidate["word_count"] = details.get("word_count", 0)
         return candidate
 
     def _detect_notices(self, text: str) -> list[list[CandidateMatch]]:

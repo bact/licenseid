@@ -23,6 +23,13 @@ from timing import slack
 from licenseid.detector import LicenseDetector
 from licenseid.gplheaders import _RE_UNREAD_GRANT, header_grants
 
+# The font exception of the GPL, as a notice states it.
+FONT = (
+    "As a special exception, if you create a document which uses this font, "
+    "and embed this font or unaltered portions of this font into the "
+    "document, this font does not by itself cause the resulting document to "
+    "be covered by the GNU General Public License."
+)
 # The List's GPL-3.0-only header.
 GPL3 = """Copyright (C) <year> <name of author>
 This program is free software: you can redistribute it and/or modify it under \
@@ -110,6 +117,14 @@ def test_an_only_notice_as_written_answers_the_bare_id(
     assert detector.detect(text=later, variant="as-written")[0]["expression"] == (
         "GPL-3.0-or-later"
     )
+    # A short notice has no twin beside it: the bare ID reads its twin's text.
+    short = detector.detect(
+        text="Licensed under the GNU General Public License v3", variant="as-written"
+    )[0]
+    assert short["expression"] == "GPL-3.0" and short["similarity"]
+    # The font exception keeps the licence as written too.
+    font = detector.detect(text=f"{GPL3}\n\n{FONT}", variant="as-written")[0]
+    assert font["expression"] == "GPL-3.0 WITH Font-exception-2.0"
 
 
 @pytest.mark.parametrize(
