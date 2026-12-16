@@ -133,11 +133,11 @@ answers, wherever the half came from:
   or "(" before it; "at your option", "choice" or "discretion", "if you
   prefer" or "wish", "alternatively", "else", "optionally", "under the
   terms of the", "a" after it) and then a licence (words that end in
-  "License", in any case; an ID or a name and its version, "Apache 2.0"; a
-  name of a known list, "MIT", "zlib", "the Lesser GPL", not any acronym:
-  "or US law"; "commercial", "proprietary", "version", a number) is
-  `HeaderGrant.shared`
-  (`_RE_CHOICE`), "or later" or not. An "or" further on joins something
+  "License", in any case; an ID with a dash, "CeCILL-2.1"; a name of a known
+  list, its version glued or not, "MIT", "zlib", "GPLv3", "Apache 2.0", "the
+  Lesser GPL", not any acronym: "or US law"; "commercial", "proprietary",
+  "version", a number) is `HeaderGrant.shared` (`_RE_CHOICE`), "or later" or
+  not. An "or" further on joins something
   else ("see COPYING or LICENSE", "or greater", "but WITHOUT ANY
   WARRANTY"), as does one before a word that names no licence ("or GitHub",
   "or LICENSE file"); "with" (an exception) is a doubt, not a choice. A
@@ -189,6 +189,9 @@ exponentially in the clean tail, "MIT License and under the GPL" answered
 `MIT`, wordings still answered (lower case, "Apache 2.0", quoted, "or
 Expat", "at your discretion", "(or the MIT License)"), and an acronym that
 names no licence read as one ("or US law"): each is fixed with a test row.
+A fifth review found no wrong answer; a glued version ("or GPLv3") is now
+read, and a capital word and a number ("or Python 3 compatible") no longer
+is.
 
 Leftovers (a choice read as `X OR Y`, the tie nudge over the bar, a short
 input that names two GNU licences answering `MPL-2.0`, a choice split over

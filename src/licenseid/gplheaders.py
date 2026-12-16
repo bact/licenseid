@@ -169,7 +169,9 @@ _OPTION = (
     r"|(?a:alternatively|else|optionally)"
 )
 # The names of licences a choice may offer without "License" ("or MIT", "or
-# the Lesser GPL", "or zlib"): not any word in capitals ("or US law").
+# the Lesser GPL", "or zlib"), a version glued or not ("or GPLv3", "or
+# Apache 2.0"): not any word in capitals ("or US law"); an ID only with a
+# dash ("or CeCILL-2.1", not "or Python 3 compatible").
 _CHOICE_NAMES = (
     r"(?a:MIT|BSD|Apache|MPL|Mozilla|L?GPL|AGPL|CDDL|EPL|EUPL|ISC|Expat|zlib|"
     r"Artistic|PSF|CC0|Unlicense|WTFPL|Boost|Perl|Lesser\s+GPL)"
@@ -177,8 +179,8 @@ _CHOICE_NAMES = (
 _CHOICE_LICENCE = (
     r"(?:(?!(?a:see|read|check|consult|view|in|at|the|this|that|an?|your)\b)"
     r"(?a:[\w.+'\"-]+)[\s*#/]+){1,5}(?a:licen[cs]e)\b"
-    r"|(?a:[A-Z][A-Za-z0-9.+]*[- ]v?\d)"
-    rf"|{_CHOICE_NAMES}\b"
+    r"|(?-i:[A-Z])(?a:[A-Za-z0-9.+]*-v?\d)"
+    rf"|{_CHOICE_NAMES}(?:[ -]?v?\d+(?:\.\d+)*)?\b"
     r"|(?a:commercial|proprietary|version)\b|v?\d"
 )
 _RE_CHOICE = re.compile(
