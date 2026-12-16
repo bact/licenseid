@@ -17,8 +17,16 @@ from collections.abc import Iterator
 from typing import Final, NamedTuple
 
 from licenseid.classify import OR_LATER_PHRASE
+from licenseid.otherterms import names_other_terms
 
 # Font-exception-2.0: "As a special exception...embed this font..."
+# The font exception's whole paragraph, read off before other terms are
+# looked for (``otherterms``): ``markers`` reads it into the answer.
+_RE_FONT_PARAGRAPH = re.compile(
+    r"(?a:as)\s+a\s+(?a:special)\s+(?a:exception).{0,400}?embed\s+(?a:this)\s+font"
+    r".{0,600}?(?:(?a:from)\s+(?a:your)\s+(?a:version)\.|\n[ \t\r*#/]*\n|$)",
+    re.IGNORECASE | re.DOTALL,
+)
 _RE_FONT_EXCEPTION = re.compile(
     r"(?a:as)\s+a\s+(?a:special)\s+(?a:exception).{0,400}embed\s+(?a:this)\s+font",
     re.IGNORECASE | re.DOTALL,
@@ -63,16 +71,6 @@ _RE_UNREAD_GRANT = re.compile(
 _RE_LICENSE_FIELD = re.compile(r"^(?a:License):", re.MULTILINE)
 _RE_DUAL = re.compile(
     r"\b(?a:dual(?:ly)?)[- ](?a:licen[cs](?:ed|e|ing))\b", re.IGNORECASE
-)
-# Anywhere, an exception or an added permission ("As a special exception",
-# "Additional permission under GNU GPL version 3 section 7"), or another
-# licence by name ("a dual BSD/GPLv2 license", "Everything else is MIT
-# licensed"): the "-only" grant is then no sure answer, though its sentence
-# grants it alone (the font exception aside: ``markers`` reads it into the
-# answer). Names in their own case only: "isc" or "mit" may be words.
-_RE_OTHER_TERMS = re.compile(
-    r"\b(?i:(?a:exceptions?|additional\s+permissions?))\b|\b(?a:MIT|BSD|Apache|"
-    r"Mozilla|MPL|Artistic|ISC|Zlib|CDDL|EPL|Eclipse|CC0|Unlicense|WTFPL)\b"
 )
 
 # A grant sentence: what stands between the start of the sentence and the
@@ -129,17 +127,15 @@ _RE_NAME_TO_VERSION = re.compile(
 # ("or the Mozilla Public License"), an exception ("with"), or a grant no
 # reader knows ("and newer", "onwards"). The "-only" grant is then no sure
 # one.
-# "dated June, 2007"; the licence's name again, in brackets, with its
-# version ("(GNU General Public License version 2)", "(GPLv2)").
-_DATED = rf"(?a:dated){_GAP}(?a:[A-Za-z]+),?{_GAP}(?a:\d+)"
-_NAME_AGAIN = (
-    rf"\((?:(?a:the){_GAP})?(?:(?a:GNU)(?:{_GAP}(?a:[A-Za-z]+)){{1,5}}|"
-    rf"(?a:[AL]?GPL)),?(?:{_GAP})?(?:(?a:v|version)(?:{_GAP})?)?\d+(?:\.\d+)?\)"
+# "dated June, 2007".
+_DATED = (
+    rf"(?a:dated){_GAP}(?a:January|February|March|April|May|June|July|August|"
+    rf"September|October|November|December),?{_GAP}(?a:\d{{4}})"
 )
 _CLEAN = (
     rf"[\s*#/]*(?:(?:[,;:.!]|(?a:of){_GAP}(?a:the){_GAP}(?a:License)"
     rf"|(?:(?a:version){_GAP})?(?a:only)"
-    rf"|\((?a:only)\)|{_SHORT_NAME}|{_PUBLISHED}|{_DATED}|{_NAME_AGAIN})[\s*#/]*)*"
+    rf"|\((?a:only)\)|{_SHORT_NAME}|{_PUBLISHED}|{_DATED})[\s*#/]*)*"
 )
 _RE_CLEAN_TAIL = re.compile(_CLEAN, re.IGNORECASE)
 # The version a sentence's rest starts with, or what an "or later" phrase
@@ -215,7 +211,7 @@ def header_grants(text: str) -> Iterator[HeaderGrant]:
     anchors = _anchors(text)
     dual = _RE_DUAL.search(text) is not None
     # The font exception is read into the answer ("WITH Font-exception-2.0").
-    other = _RE_OTHER_TERMS.search(_RE_FONT_EXCEPTION.sub(" ", text)) is not None
+    other = names_other_terms(_RE_FONT_PARAGRAPH.sub(" ", text))
     several = len(_RE_LICENSE_FIELD.findall(text)) > 1
     matches = list(_RE_GPL_FAMILY.finditer(text))
     for i, m in enumerate(matches):

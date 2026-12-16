@@ -51,8 +51,9 @@ module is split, moved or given a new job.
   `candidates` (its helpers), `gplheaders` (GNU notice headers, each licence
   once by its surest grant, `licence_grants`; a grant sentence, `granted`; a
   short input that is one: `sole_grant`; one half of a choice,
-  `offers_a_choice`), `mplheaders` (MPL notices; `mplblock`,
-  whether an input is one alone), `noticegrants` (a text
+  `offers_a_choice`), `otherterms` (an exception or another licence in
+  licence wording anywhere in an input), `mplheaders` (MPL notices;
+  `mplblock`, whether an input is one alone), `noticegrants` (a text
   match a GNU notice contradicts), `markerfloor` (when a marker's floor
   speaks for a whole input; an MPL notice beside half of another licence's
   text), `classify` (prose "or later"), `grantsubject` (whose grant),

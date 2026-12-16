@@ -35,17 +35,27 @@ licence (`HeaderGrant.granted`, `gplheaders._grant_sentence`):
   3");
 - the rest of the sentence after the version holds only "of the License",
   "only", the short name, "as published by the Free Software Foundation",
-  "dated June, 2007", the name again in brackets ("(GPLv2)"), and marks; any
-  other words may grant more ("or the Mozilla Public License", "with this
-  exception", "and newer", "onwards"), and the sentence asks no question;
+  "dated June, 2007", and marks; any other words may grant more ("or the
+  Mozilla Public License", "with this exception", "and newer", "onwards"),
+  and the sentence asks no question;
 - the input is no Debian `copyright` file of several `License:` stanzas,
   each of which covers some files only;
 - nothing doubts it (`HeaderGrant.doubted`, item 73): a grant no reader
-  reads ("or greater"), "dual licensed", and anywhere in the input an
-  exception or an added permission ("As a special exception", "Additional
-  permission under GNU GPL version 3 section 7"; the font exception aside,
-  read into the answer) or another licence by name, in its own case ("a dual
-  BSD/GPLv2 license", "Everything else is MIT licensed").
+  reads ("or greater"), "dual licensed", and anywhere in the input another
+  term in licence wording (`otherterms.names_other_terms`): an exception or
+  an added permission ("As a special exception", "the Classpath exception",
+  "Additional permission under GNU GPL version 3 section 7"; the whole font
+  exception paragraph aside, read into the answer), or another licence ("a
+  commercial license", "the MIT License", "a dual BSD/GPLv2 license",
+  "public domain", "the same terms as Perl itself", "Alternatively").
+
+A licence noun is the notice's own after "the", "this", "a", "General
+Public" or a GPL name, and names nothing as a file name in upper case
+("LICENSE"), in a path or name ("gnu.org/licenses/",
+"common-licenses/GPL-2", "License-File"), as a field ("License: GPL-2",
+"License :: OSI Approved") or as a heading alone on its line. Words of
+source code ("catch (Exception e)", "#ifdef BSD", "with the exception of")
+doubt nothing, so a GPL header on code keeps its answer.
 
 A word before the subject ("None of the code is", "If this library is") or
 between verb and name ("is NOT licensed under", "code under") is no grant,
@@ -69,14 +79,15 @@ Measured on `main` and the branch (List 3.29.0; answer at 0.85):
 
 | Set | Base | Branch |
 | --- | --- | --- |
-| Real header blocks with an SPDX tag (474): licence part right / wrong | 151 / 123 | 176 / 123 |
+| Real header blocks with an SPDX tag (474): licence part right / wrong | 236 / 38 | 261 / 38 |
 | GNU notice blocks (791): answered | 665 | 669 |
-| Files naming a GNU licence in full (101): answered | 86 | 90 |
+| Files naming a GNU licence in full (101): answered | 86 | 94 |
 | PyPI licence values (462): answered | | 3 more |
 | The List's 86 exceptions alone: answered | 3 | 3 |
 
 Every moved answer was read by hand: each is a grant sentence of the licence
-answered (lazr, launchpadlib, wadllib, zscheduler's "LGPL V3"; Debian
+answered (lazr, launchpadlib, wadllib, zscheduler's "LGPL V3", two
+READMEs whose "License" section is the notice; Debian
 `copyright` files of netbase, hostname, linux-libc-dev; the Linux kernel's
 Ubuntu copyright; 25 Linux `uapi` headers tagged `GPL-2.0 WITH
 Linux-syscall-note`, whose text holds the notice only; PyPI's "GNU Lesser
@@ -90,9 +101,14 @@ paragraph, "a dual BSD/GPLv2 license". It also found the gap between name
 and version quadratic on a run of spaces (two classes side by side).
 Beside a GPL-2.0, GPL-3.0 or LGPL-2.1 notice, each exception text answers the
 notice's own version. The prose of the 0.10.2 review (an FAQ, "NOT licensed
-under", a migration note, "install CMake version 3") gives none. In the golden,
-two mixed-content READMEs and four short values go from 0.836 to 0.855
-(`tests/harness_changes_notice.py`, `harness_changes_shortnotice.py`).
+under", a migration note, "install CMake version 3") gives none. A third
+review found the "name again" piece of the tail backtracking exponentially,
+and the word list of other terms doubting code ("Exception", "BSD") and
+missing a licence in lower case; both were replaced by `otherterms`, and a
+bracket after the version ("(GPLv3)") is no longer read. The 176 probes of
+the reviews answer as before. In the golden, two mixed-content READMEs and
+four short values go from 0.836 to 0.855 (`tests/harness_changes_notice.py`,
+`harness_changes_shortnotice.py`).
 
 ## Item 88: no half of a choice of licences answers (2026-12-16)
 
