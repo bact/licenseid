@@ -15,6 +15,7 @@ from pathlib import Path
 
 import pytest
 from db_variants import create_database
+from sqlite_closing import committing
 
 from licenseid.cliinput import check_db_staleness
 from licenseid.database import LicenseDatabase
@@ -31,7 +32,7 @@ def _make_db(last_check_datetime: str) -> Generator[LicenseDatabase, None, None]
     db_manager = LicenseDatabase(db_path)
     keep_alive = sqlite3.connect(db_path, uri=True)
 
-    with sqlite3.connect(db_path, uri=True) as conn:
+    with committing(db_path, uri=True) as conn:
         conn.execute(
             "INSERT INTO db_metadata (key, value) VALUES (?, ?)",
             ("last_check_datetime", last_check_datetime),

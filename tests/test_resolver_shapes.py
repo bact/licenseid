@@ -9,7 +9,6 @@
 # pylint: disable=missing-function-docstring
 
 import re
-import sqlite3
 from collections.abc import Generator
 from pathlib import Path
 from unittest import mock
@@ -18,6 +17,7 @@ import pytest
 from matcher_db import Lic, seeded_db
 from ordering_helpers import PHRASES
 from resolver_helpers import GPL2, summary
+from sqlite_closing import committing
 
 from licenseid import LicenseDatabase
 from licenseid.classify import is_negated
@@ -48,7 +48,7 @@ CP = "Classpath-exception-2.0"
 @pytest.fixture(name="db")
 def _db() -> Generator[LicenseDatabase, None, None]:
     for path in seeded_db("test_resolver_shapes", ROWS):
-        with sqlite3.connect(path, uri=True) as conn:
+        with committing(path, uri=True) as conn:
             conn.executemany(
                 "INSERT INTO exceptions"
                 " (exception_id, name, is_deprecated, superseded_by)"

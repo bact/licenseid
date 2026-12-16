@@ -15,13 +15,13 @@ malformed input degrades.
 # pylint: disable=redefined-outer-name,duplicate-code,missing-function-docstring
 # pylint: disable=protected-access
 
-import sqlite3
 import sys
 from collections.abc import Generator
 
 import pytest
 from conftest import GivenWarnings, make_memory_db_path
 from seed_sql import fill_norm_columns
+from sqlite_closing import committing
 
 from licenseid.database import LicenseDatabase
 from licenseid.manifest import license_value_groups
@@ -36,7 +36,7 @@ def detector() -> Generator[MarkerDetector, None, None]:
         "INSERT INTO licenses (license_id, name, is_spdx, is_osi_approved, "
         "is_fsf_libre) VALUES (?, ?, ?, ?, ?)"
     )
-    with sqlite3.connect(db_path, uri=True) as conn:
+    with committing(db_path, uri=True) as conn:
         conn.execute(insert, ("MIT", "MIT License", True, True, True))
         conn.execute(insert, ("Apache-2.0", "Apache License 2.0", True, True, True))
         fill_norm_columns(conn)

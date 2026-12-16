@@ -14,6 +14,7 @@ import pytest
 from conftest import GivenWarnings
 from db_asserts import safe_home  # noqa: F401  # pylint: disable=unused-import
 from db_variants import make_ready_file_db
+from sqlite_closing import committing
 
 from licenseid import fingerprintstore
 from licenseid.database import LicenseDatabase
@@ -43,7 +44,7 @@ def test_a_failed_fingerprint_write_keeps_the_old_rows(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
     db = LicenseDatabase(str(make_ready_file_db(tmp_path / "l.db")))
-    with sqlite3.connect(db.db_path) as conn:  # a row the DELETE would take
+    with committing(db.db_path) as conn:  # a row the DELETE would take
         conn.execute("INSERT INTO license_fingerprints VALUES ('MIT', 'a b c', 1.0)")
         before = conn.execute("SELECT * FROM license_fingerprints").fetchall()
     monkeypatch.setattr(
@@ -51,6 +52,6 @@ def test_a_failed_fingerprint_write_keeps_the_old_rows(
     )
     with pytest.raises(sqlite3.ProgrammingError):
         fingerprintstore.store_fingerprints(db._connections)
-    with sqlite3.connect(db.db_path) as conn:
+    with committing(db.db_path) as conn:
         assert conn.execute("SELECT * FROM license_fingerprints").fetchall() == before
     capsys.readouterr()

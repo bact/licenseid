@@ -9,6 +9,16 @@ The format is based on
 and this project adheres to
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Fixed
+
+- `LicenseDatabase` closes the connection it keeps open for an in-memory
+  database when the handle goes, not at garbage collection (`ResourceWarning`
+  on Python 3.13 and later) ([#339])
+
+[#339]: https://github.com/bact/licenseid/pull/339
+
 ## [0.10.2] - 2026-12-10
 
 ### Added

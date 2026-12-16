@@ -10,7 +10,6 @@ for a licence alone, and for a database without the column."""
 # pylint: disable=missing-function-docstring,redefined-outer-name
 
 import json
-import sqlite3
 from collections.abc import Generator
 from typing import cast
 from unittest import mock
@@ -20,6 +19,7 @@ from click.testing import CliRunner
 from conftest import GivenWarnings, public_match
 from long_text_db import LONG_TEXTS, long_text_detector
 from matcher_db import Lic, seeded_db
+from sqlite_closing import committing
 
 from licenseid import regionalign, wordregion
 from licenseid.cli import cli
@@ -46,7 +46,7 @@ def mpl_db() -> Generator[str, None, None]:
     rows = [Lic(i, i, search_text=text) for i in MPL_IDS]
     rows.append(Lic("MIT", "MIT License", search_text=normalize_text(_text("MIT"))))
     for db_path in seeded_db("test_same_text", rows):
-        with sqlite3.connect(db_path, uri=True) as conn:
+        with committing(db_path, uri=True) as conn:
             conn.execute(
                 "UPDATE licenses SET same_text = ? WHERE license_id LIKE 'MPL-2.0%'",
                 (" ".join(MPL_IDS),),
@@ -124,12 +124,12 @@ def test_a_tag_and_a_field_have_none(mpl_db: str) -> None:
 
 
 def test_a_database_without_the_column_has_none(mpl_db: str) -> None:
-    with sqlite3.connect(mpl_db, uri=True) as conn:
+    with committing(mpl_db, uri=True) as conn:
         conn.execute("UPDATE licenses SET same_text = NULL")
     try:
         assert _top(mpl_db, MPL)["same_text"] is None
     finally:
-        with sqlite3.connect(mpl_db, uri=True) as conn:
+        with committing(mpl_db, uri=True) as conn:
             conn.execute(
                 "UPDATE licenses SET same_text = ? WHERE license_id LIKE 'MPL-2.0%'",
                 (" ".join(MPL_IDS),),
@@ -228,7 +228,7 @@ def twin_db() -> Generator[str, None, None]:
         Lic("OTHER-C", "C", search_text=" ".join(_OTHER)),
     ]
     for db_path in seeded_db("test_twin_scores", rows):
-        with sqlite3.connect(db_path, uri=True) as conn:
+        with committing(db_path, uri=True) as conn:
             conn.execute(
                 "UPDATE licenses SET same_text = 'TWIN-A TWIN-B'"
                 " WHERE license_id LIKE 'TWIN-%'"

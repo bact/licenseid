@@ -127,7 +127,7 @@ class LicenseDatabase(DatabaseHandle):
 
         if is_memory_database(self._source):
             # An in-memory database goes when its last connection closes.
-            self._keep_alive = self._connections.connect(write=True)
+            self._keep_alive = self._connections.keep_alive(self)
 
         if create:
             self._init_schema()

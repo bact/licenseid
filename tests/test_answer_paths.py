@@ -14,7 +14,6 @@ this file is the before-and-after record of every changed behaviour.
 # pylint: disable=redefined-outer-name,missing-function-docstring
 
 import re
-import sqlite3
 from collections.abc import Generator
 from datetime import datetime, timezone
 from pathlib import Path
@@ -26,6 +25,7 @@ from db_asserts import safe_home  # noqa: F401  # pylint: disable=unused-import
 from db_variants import make_ready_file_db
 from matcher_db import GPL2_ROWS, Lic, seeded_db
 from packaged_list import database_of, synthetic_bundle
+from sqlite_closing import committing
 
 import licenseid
 from licenseid import (
@@ -69,7 +69,7 @@ NOT_A_LICENCE = (
 @pytest.fixture
 def db() -> Generator[str, None, None]:
     for path in seeded_db("answer_paths", ROWS, EXCEPTIONS):
-        with sqlite3.connect(path, uri=True) as conn:  # no staleness warning
+        with committing(path, uri=True) as conn:  # no staleness warning
             conn.execute(FRESH, (datetime.now(timezone.utc).isoformat(),))
         yield path
 
