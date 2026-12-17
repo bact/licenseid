@@ -112,15 +112,20 @@ an argument` or `--id: with an argument` for the others). Standard input
 is read only when nothing else is given, so a pipe beside an argument is not
 read.
 
-An argument names a file when one exists by that name. `detect` and `is-*`
-read a file as `detect(file_path=...)` does, its name included: a file named
-`UNLICENSE`, or `LICENSE`, `LICENCE` or `COPYING` with any extension, is
-read as a licence text, and a manifest by its extension. One that does not,
+An argument names a file when one exists by that name. One that does not,
 but is shaped like a path (one word with `/`, `\` or a file extension, such
 as `LICENSE.txt` or `docs/LICENSE`), exits 2 with
 `ERROR: input: not found: <value>; pass --text`, rather than be matched as
 text. A URL, with or without its scheme, and licence IDs joined by `/`
 (`MIT/Apache-2.0`) are not paths. Use `--text` to match any value as text.
+
+`detect` and `is-*` read a file as `detect(file_path=...)` does, its name
+included, so the same text piped or given by `--text` can answer
+differently. A file named `UNLICENSE`, or `LICENSE`, `LICENCE` or `COPYING`
+with any extension (in any case), is read as a licence text unless it states
+a grant of its own (a GNU notice's "version 3", "or any later version", "v1.0
+only"): a notice in a `LICENSE` file is read as a notice. A manifest is read
+by its extension.
 `detect`, `resolve` and `is-*` read IDs spelt as listed and joined by `/`
 as `OR` (`MIT/Apache-2.0` is `Apache-2.0 OR MIT`); `--id` still takes one
 licence only.

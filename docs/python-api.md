@@ -35,7 +35,9 @@ results = detector.detect(license_id="MIT")
 
 # 3. Detect by File Path (Explicit)
 # The file is read as the CLI reads it: UTF-8, else Latin-1 with a warning;
-# binary data raises licenseid.InvalidInputError.
+# binary data raises licenseid.InvalidInputError. Its name counts, as in
+# the CLI (docs/cli.md): a LICENSE file that states no grant of its own is
+# read as a licence text, which its text alone may not be.
 results = detector.detect(file_path="LICENSE.txt")
 
 # 4. Predicates: the same one input, named as for detect()

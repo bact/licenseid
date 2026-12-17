@@ -289,6 +289,19 @@ distinct licence files of installed packages, only dateutil's answer moves
 (to none), seven others keep theirs a little lower (a licence text gets no
 marker boost). The golden does not move.
 
+The pre-release review found the name rule too strong: any file named
+`LICENSE*` or `COPYING*` was a licence text, which turns off the grant and
+"only" readers, so a GNU notice in such a file answered the wrong licence
+(a GPL-3.0 notice `AGPL-3.0-only`) or lost its answer and its
+`VARIANT_STATED` (`detect(file_path=...)` since before 0.10.2). The name now
+counts only where the text states no grant of its own
+(`matchcontext._is_pure`: `grantsubject.grants`, `onlys`,
+`gplheaders.header_grants`), and the content is asked first, so a full
+licence text, whose appendix holds a sample notice, is still one. On the
+fixtures read as `COPYING`, 3 of 1,406 inputs differ from the text alone
+(15 with the bare name rule): dateutil, a Java file with an Apache header
+(no answer; no such file is named `LICENSE`) and one score.
+
 ## Item 91: the tie nudge stays (2026-12-17)
 
 The tie nudge bullet of item 91 was found to be the marker floor, not the

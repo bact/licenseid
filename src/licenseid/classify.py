@@ -334,30 +334,29 @@ def has_or_later_language(text: str) -> bool:
     return bool(OR_LATER_PHRASE.search(text) or RE_OR_LATER_SHORTHAND.search(text))
 
 
+def names_a_licence_file(file_path: str | None) -> bool:
+    """Whether *file_path* is named as a licence file: ``LICENSE``,
+    ``LICENCE``, ``COPYING`` or ``UNLICENSE``, or one of the first three with
+    an extension, in any case."""
+    if not file_path:
+        return False
+    basename = os.path.basename(file_path).upper()
+    return basename in ("LICENSE", "COPYING", "UNLICENSE", "LICENCE") or any(
+        basename.startswith(p) for p in ("LICENSE.", "COPYING.", "LICENCE.")
+    )
+
+
 def is_pure_license_text(file_path: str | None, text: str) -> bool:
     """Return True if the content appears to be a standalone
     license document.
 
     Uses filename as a strong positive signal, then falls back to
     content heuristics so plain-text license input (no file_path) is
-    also classified correctly.
+    also classified correctly. ``matchcontext.match_context`` asks the
+    content alone first: a licence file that states a grant is a notice.
     """
-    if file_path:
-        basename = os.path.basename(file_path).upper()
-        if basename in (
-            "LICENSE",
-            "COPYING",
-            "UNLICENSE",
-            "LICENCE",
-        ) or any(
-            basename.startswith(p)
-            for p in (
-                "LICENSE.",
-                "COPYING.",
-                "LICENCE.",
-            )
-        ):
-            return True
+    if names_a_licence_file(file_path):
+        return True
 
     if len(text.split()) < 30 or "```" in text or "~~~" in text:
         return False

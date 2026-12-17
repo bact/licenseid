@@ -8,7 +8,9 @@ input and its file name, read by every tier."""
 
 from dataclasses import dataclass
 
-from licenseid.classify import is_pure_license_text
+from licenseid.classify import is_pure_license_text, names_a_licence_file
+from licenseid.gplheaders import header_grants
+from licenseid.grantsubject import grants, onlys
 from licenseid.manifest import extension, license_value_groups
 from licenseid.normalize import normalize_text
 from licenseid.types import DetectOptions
@@ -42,8 +44,23 @@ def match_context(
         target_text=target_text,
         file_path=file_path,
         request=options,
-        is_pure=is_pure_license_text(file_path, target_text),
+        is_pure=_is_pure(file_path, target_text),
         norm_input=norm_input,
         word_count=len(norm_input.split()),
         manifest=license_value_groups(target_text, extension(file_path)),
     )
+
+
+def _is_pure(file_path: str | None, text: str) -> bool:
+    """Whether *text* is read as a whole licence text: by its content, or by
+    a licence file's name (``LICENSE``, ``COPYING``) where the text states no
+    grant of its own. A ``LICENSE`` file that holds a GNU notice ("version
+    3", "or (at your option) any later version", "v1.0 only") is a notice:
+    read as a licence text, its grant and "only" would go unread (roadmap
+    item 78). Content first, so a full licence text, whose appendix shows a
+    sample notice, is never read for one."""
+    if is_pure_license_text(None, text):
+        return True
+    if not names_a_licence_file(file_path):
+        return False
+    return not (grants(text) or onlys(text) or any(header_grants(text)))
