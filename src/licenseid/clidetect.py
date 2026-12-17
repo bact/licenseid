@@ -182,11 +182,12 @@ def detect_license_record(
     if id_val:
         # pylint: disable-next=protected-access
         return detector._resolve_record(license_id=id_val)
-    content = get_input_content(ctx, input_val, text, detector.db)
+    content, file_name = get_input_content(ctx, input_val, text, detector.db)
     if not content:
         exit_no_input(ctx)
     # A lone expression is read as an ID by the detector, whatever brings it.
-    return detector._resolve_record(content)  # pylint: disable=protected-access
+    # pylint: disable-next=protected-access
+    return detector._resolve_record(content, file_name=file_name)
 
 
 def _reject_conflicts(
@@ -312,14 +313,19 @@ def detect_command(  # pylint: disable=too-many-arguments,too-many-positional-ar
             results = detector.detect(license_id=id_val, variant=chosen)
             license_text = ""
         else:
-            content = get_input_content(ctx, input_val, text, detector.db)
-            if not content:
+            license_text, file_name = get_input_content(
+                ctx, input_val, text, detector.db
+            )
+            if not license_text:
                 exit_no_input(ctx)
 
-            license_text = content
             # A lone expression is read as an ID by the detector, whatever
-            # brings it.
-            results = detector.detect(text=content, variant=chosen)
+            # brings it; a file's name says what a name says (a LICENSE file).
+            if file_name is None:
+                results = detector.detect(text=license_text, variant=chosen)
+            else:
+                # pylint: disable-next=protected-access
+                results = detector._detect_file(license_text, file_name, chosen)
 
     # Filter by threshold (and exactness), then limit to top N
     candidates = results

@@ -34,6 +34,9 @@ and this project adheres to
 
 ### Fixed
 
+- `detect` and `is-*` read a file with its name, as `detect(file_path=...)`
+  does: a `LICENSE` file is read as a licence text (python-dateutil's
+  `LICENSE` no longer answers `Apache-2.0`)
 - `LicenseDatabase` closes the connection it keeps open for an in-memory
   database when the handle goes, not at garbage collection (`ResourceWarning`
   on Python 3.13 and later) ([#339])

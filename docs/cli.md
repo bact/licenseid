@@ -1,6 +1,6 @@
 ---
 Created: 2026-11-09
-Last-Modified: 2026-12-16
+Last-Modified: 2026-12-17
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
 SPDX-License-Identifier: Apache-2.0
@@ -112,7 +112,10 @@ an argument` or `--id: with an argument` for the others). Standard input
 is read only when nothing else is given, so a pipe beside an argument is not
 read.
 
-An argument names a file when one exists by that name. One that does not,
+An argument names a file when one exists by that name. `detect` and `is-*`
+read a file as `detect(file_path=...)` does, its name included: a file named
+`LICENSE`, `LICENCE`, `COPYING` or `UNLICENSE` (with any extension) is read
+as a licence text, and a manifest by its extension. One that does not,
 but is shaped like a path (one word with `/`, `\` or a file extension, such
 as `LICENSE.txt` or `docs/LICENSE`), exits 2 with
 `ERROR: input: not found: <value>; pass --text`, rather than be matched as

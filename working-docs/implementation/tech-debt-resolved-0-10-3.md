@@ -273,3 +273,23 @@ carried for it. A popularity of 0 and of 1 give
 the same term: that tie goes by ID. Measured `main` against branch with
 popularity on, on the 1,475 fixture files: no answer and no order moves,
 44 floored scores rise by at most 0.0007; the golden does not move.
+
+## Item 78: the CLI reads a file with its name (2026-12-17)
+
+`licenseid detect <file>` and `is-*` read a file and handed `detect()` its
+text alone, so `classify.is_pure_license_text` and the manifest reader lost
+the file's name: python-dateutil 3.0.0's `LICENSE` (an Apache-2.0 notice
+above the BSD-3-Clause text) answered `Apache-2.0` at 0.9187 through the
+CLI and nothing through `detect(file_path=...)`. The CLI now reads the file
+once and gives the detector its text and name
+(`LicenseDetector._detect_file`, `_resolve_record(file_name=...)`): no
+second read, no warning given twice. Measured: on the 1,475 fixture files,
+`detect(text=...)` and `detect(file_path=...)` answer alike; on 232
+distinct licence files of installed packages, only dateutil's answer moves
+(to none), seven others keep theirs a little lower (a licence text gets no
+marker boost). The golden does not move.
+
+The tie nudge bullet of item 91 was found to be the marker floor, not the
+nudge: lowering only the twin the tie-breaker does not prefer would let a
+lone `-or-later` (its `-only` excluded) tie an `-only` and win by ID, so
+the nudge stays.

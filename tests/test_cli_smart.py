@@ -85,20 +85,23 @@ def test_cli_match_input_newlines_are_normalised(
     test_db: str, tmp_path: Any, via: str
 ) -> None:
     """Characterisation: text-mode reading turned CRLF and CR into LF before
-    matching; reading bytes must keep doing that."""
+    matching; reading bytes must keep doing that. A file goes with its name
+    (``_detect_file``), standard input without one."""
     raw = b"Permission is hereby granted\r\nfree of charge\rto any person\n"
+    method = "_detect_file" if via == "file" else "detect"
     with mock.patch.object(
-        LicenseDetector, "detect", autospec=True, return_value=[]
+        LicenseDetector, method, autospec=True, return_value=[]
     ) as match:
         if via == "file":
             path = tmp_path / "LICENSE"
             path.write_bytes(raw)
             CliRunner().invoke(cli, ["--db", test_db, "detect", str(path)])
+            assert match.call_args.args[2] == str(path)
+            text = match.call_args.args[1]
         else:
             CliRunner().invoke(cli, ["--db", test_db, "detect"], input=raw)
-    assert match.call_args.kwargs["text"] == (
-        "Permission is hereby granted\nfree of charge\nto any person\n"
-    )
+            text = match.call_args.kwargs["text"]
+    assert text == "Permission is hereby granted\nfree of charge\nto any person\n"
 
 
 _LATIN1_MIT = (

@@ -393,14 +393,6 @@ figures are CPU time of one call, measured on 0.10.0 and 0.9.4.
   `MIT` (0.9025) through the name tier (1.8 s now, 49.7 s in 0.9.4); a Han or
   kana text wrapped again every 17 characters scores 0.49 to 0.85; fragments
   of `EUPL-1.2` answer `EUPL-1.1` (0.89).
-- The CLI reads a file and hands `detect()` its text without the file's
-  name, so `classify.is_pure_license_text` loses that signal: on
-  python-dateutil 3.0.0's `LICENSE` (the BSD-3-Clause text, then a line
-  that names Apache 2.0) `licenseid detect <file>` and `detect(text=...)`
-  answer `Apache-2.0` 0.9187, `detect(file_path=...)` puts `BSD-3-Clause`
-  0.733 first and answers nothing. The same on 0.10.0 (found 2026-12-02 by
-  the rerun of Pitloom's cases). Pass the name; it moves answers: golden
-  and real files first.
 - Under the answer bar, on 12 many-text files distorted by 5 %, no text is
   found whole and the rows are what the selection gives; lower thresholds
   (0.8, 0.75) answer 17 and 18 files right and 8 and 9 wrong, about as 0.9.4
@@ -426,10 +418,12 @@ notice or a name joined to a GNU licence. Found while it was built, open:
   tier, the notice reader and the text tier each give none. A reader of the
   choice (`MIT License or GNU General Public License version 2`) would give
   the expression, as `resolve()` does for `MIT OR GPL-2.0-only`.
-- The `-only`/`-or-later` tie nudge (`ranking.TIE_NUDGE`) can lift a text
-  match under the bar over it: the GPL-3.0 notice of the List with ", or
-  the MIT License" after its grant matched the List's header at 0.8326 and
-  answered `GPL-3.0-or-later` at 0.8766 before item 88's veto.
+- A notice marker's confidence floor (0.92 times 0.95, 0.874) lifts a
+  text match under the bar over it: the GPL-3.0 notice of the List with ",
+  or the MIT License" after its grant matched the List's header at 0.8145
+  and answered `GPL-3.0-or-later` at 0.874 before item 88's veto. The
+  `-only`/`-or-later` tie nudge (0.005) lifts no fixture over the bar, and
+  the preference it gives an `-only` over a lone `-or-later` needs it.
 - "GNU General Public License v2.0 or GNU Lesser General Public License
   v2.1" (14 words) answers `MPL-2.0` at 0.8552 by text: the MPL 2.0 text
   names both in its "Secondary License" definition. A short input that holds

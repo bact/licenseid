@@ -425,14 +425,18 @@ OUT.write_text(text, encoding="utf-8")
 
 - **Data Source:** `rfc8785-0.1.4-LICENSE.txt` is the `LICENSE` of the
   Python package rfc8785 0.1.4, copied unchanged: the Apache License 2.0
-  without its appendix. `template-texts/texts/Pixar.txt` (section 21's
+  without its appendix. `python-dateutil-3.0.0-LICENSE` is the `LICENSE`
+  of python-dateutil 3.0.0, copied unchanged: an Apache-2.0 notice above the
+  BSD-3-Clause text. `template-texts/texts/Pixar.txt` (section 21's
   folder) is the text of `Pixar` in the SPDX License List release 3.29.0,
   which has no long-text fixture.
 - **Description:** a verbatim licence file that answered `Apache-2.0` with
   its look-alikes `Pixar` (0.9947) and `ImageMagick` (0.9871) listed beside
   it in 0.10.0 (roadmap items 13 and 68). `tests/test_whole_text_alone.py`
   reads it on a database of `Apache-2.0`, `ECL-2.0`, `ImageMagick`, `Pixar`
-  and `MIT`.
+  and `MIT`. The dateutil file answered `Apache-2.0` through the CLI and
+  nothing through `detect(file_path=...)`, which reads its name (roadmap item
+  78); `tests/test_cli_file_name.py` reads it.
 - **Characteristics:** plain text, as the package ships it.
 
 ### 23. `license-text-docs`

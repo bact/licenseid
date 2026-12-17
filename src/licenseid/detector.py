@@ -8,12 +8,11 @@ Aggregated license matching logic using hybrid search.
 """
 
 from collections.abc import Sequence
-from dataclasses import dataclass, replace
+from dataclasses import replace
 
 from typing_extensions import Unpack
 
 from licenseid.candidates import as_matches
-from licenseid.classify import is_pure_license_text
 from licenseid.database import judged_database, list_texts, snapshot, text_parts
 from licenseid.datadir import get_default_db_path
 from licenseid.dbcheck import check_database_ready, reject_blank_path, require_path
@@ -34,9 +33,9 @@ from licenseid.looseid import (
     loose_with,
     mark_guessed,
 )
-from licenseid.manifest import extension, license_value_groups
 from licenseid.markerfloor import doubt_floors, notice_beside_texts
 from licenseid.markers import MarkerDetector
+from licenseid.matchcontext import MatchContext, match_context
 from licenseid.namehits import refusal_answer
 from licenseid.normalize import normalize_text
 from licenseid.noticegrants import held_to_notice, short_notice
@@ -80,23 +79,6 @@ from licenseid.types import (
 from licenseid.variants import DEFAULT, read_as, read_from, settle_free_text
 from licenseid.wholetexts import Found
 from licenseid.wordregion import WordRegions
-
-
-@dataclass(frozen=True)
-class _MatchContext:
-    """Immutable per-call state threaded through detect()'s tiers. Built
-    once after file/text resolution; read-only afterward. Not part of
-    the public API. marker_candidates/marker_boosts live outside this
-    context as explicit parameters instead, since they're a tier's
-    *output* (Tier 0.5's) rather than a fixed, request-scoped input."""
-
-    target_text: str
-    file_path: str | None
-    request: DetectOptions
-    is_pure: bool
-    norm_input: str
-    word_count: int
-    manifest: list[list[str]]  # license_value_groups(): parsed once per call
 
 
 class LicenseDetector:
@@ -172,24 +154,8 @@ class LicenseDetector:
                 mark_guessed(match, text)
         return declared
 
-    def _build_match_context(
-        self, target_text: str, file_path: str | None, options: DetectOptions
-    ) -> _MatchContext:
-        """Phase 2 (cont.): classify content and build the immutable
-        per-call state shared by the remaining tiers."""
-        norm_input = normalize_text(target_text)
-        return _MatchContext(
-            target_text=target_text,
-            file_path=file_path,
-            request=options,
-            is_pure=is_pure_license_text(file_path, target_text),
-            norm_input=norm_input,
-            word_count=len(norm_input.split()),
-            manifest=license_value_groups(target_text, extension(file_path)),
-        )
-
     def _try_tier0_5_markers(
-        self, ctx: _MatchContext
+        self, ctx: MatchContext
     ) -> tuple[list[CandidateMatch], dict[str, float], list[RawMatch] | None]:
         """Tier 0.5: Marker Detection.
 
@@ -223,7 +189,7 @@ class LicenseDetector:
         return marker_candidates, marker_boosts, None
 
     def _try_tier0_short_text(
-        self, ctx: _MatchContext, read: Resolution | None = None
+        self, ctx: MatchContext, read: Resolution | None = None
     ) -> list[RawMatch] | None:
         """Tier 0: Short-Text Shortcut (Names/IDs).
 
@@ -247,7 +213,7 @@ class LicenseDetector:
         return self._short_text_refused(ctx, resolution["reason"])
 
     def _short_text_refused(
-        self, ctx: _MatchContext, reason: str | None
+        self, ctx: MatchContext, reason: str | None
     ) -> list[RawMatch] | None:
         """Tier 0 for a short value resolve() refused, for *reason*. A "+"
         that is no operator gets no text match: normalize_text() drops it,
@@ -275,7 +241,7 @@ class LicenseDetector:
         # A confident ID or name hit scores above 1; an expression has no flags.
         return self._with_flags(found) if found and found[0]["score"] > 1.0 else None
 
-    def _without_tags(self, ctx: _MatchContext) -> _MatchContext:
+    def _without_tags(self, ctx: MatchContext) -> MatchContext:
         """A short *ctx* without its SPDX-License-Identifier tags. Tier 0.5
         read them, so one left named no license, and is neither a name nor
         text to match: "SPDX-License-Identifier: LicenseRef-MIT+" is not MIT.
@@ -293,7 +259,7 @@ class LicenseDetector:
             word_count=len(norm_input.split()),
         )
 
-    def _try_manifest_value(self, ctx: _MatchContext) -> list[RawMatch] | None:
+    def _try_manifest_value(self, ctx: MatchContext) -> list[RawMatch] | None:
         """Tier 0 on a manifest's license value that did not resolve as an ID,
         name or expression (Tier 0.5): "Apache 2.0" names Apache-2.0.
 
@@ -339,7 +305,7 @@ class LicenseDetector:
 
     def _run_tier1_and_tier2(
         self,
-        ctx: _MatchContext,
+        ctx: MatchContext,
         marker_candidates: list[CandidateMatch],
         marker_boosts: dict[str, float],
     ) -> tuple[list[InternalMatch], TextCandidates]:
@@ -418,8 +384,28 @@ class LicenseDetector:
             raw = self._match_raw(
                 text, license_id=license_id, file_path=file_path, **options
             )
-            lists = [list_info(self.db, "database")]  # resolve()'s builder
-            twins = {i: p.same_text for i, p in text_parts(self.db).items()}
+            return self._public(raw)
+
+    def _detect_file(
+        self, text: str, file_path: str, variant: Variant = DEFAULT
+    ) -> list[Detection]:
+        """:meth:`detect` of a file its caller (the CLI) has read already:
+        its *text*, with its name for what a name says (a ``LICENSE`` file is
+        a licence text, an extension names a manifest), so that the file is
+        not read twice nor its warnings given twice (roadmap item 78)."""
+        check_request(text, None, None, {"variant": variant})
+        target_text = target_text_of(text, None)  # a lone surrogate: refused
+        options = DetectOptions(variant=variant)
+        with self.db.reading():
+            raw = read_as(
+                variant, lambda: self._match_target(target_text, file_path, options)
+            )
+            return self._public(raw)
+
+    def _public(self, raw: Sequence[RawMatch | InternalMatch]) -> list[Detection]:
+        """The public form of *raw*, made inside a ``reading()`` block."""
+        lists = [list_info(self.db, "database")]  # resolve()'s builder
+        twins = {i: p.same_text for i, p in text_parts(self.db).items()}
         return [public_result(r, lists, twins) for r in raw]
 
     def _match_raw(
@@ -449,7 +435,12 @@ class LicenseDetector:
         if license_id is not None:
             return self._try_explicit_id_match(license_id)
 
-        target_text = target_text_of(text, file_path)
+        return self._match_target(target_text_of(text, file_path), file_path, options)
+
+    def _match_target(
+        self, target_text: str, file_path: str | None, options: DetectOptions
+    ) -> Sequence[RawMatch | InternalMatch]:
+        """:meth:`_match_by` of a text already read (*file_path* names it)."""
         if not target_text:
             return []
         # The whole input as one declared value first, so detect() and
@@ -460,7 +451,7 @@ class LicenseDetector:
         if whole["expression"] is not None:
             found: Sequence[RawMatch | InternalMatch] = self._answer_of(whole)
         else:
-            context = self._build_match_context(target_text, file_path, options)
+            context = match_context(target_text, file_path, options)
             found = self._match_text(context, whole)
         return with_exceptions(self.db, target_text, found)
 
@@ -487,7 +478,7 @@ class LicenseDetector:
         return as_resolved(resolution, found)
 
     def _match_text(
-        self, ctx: _MatchContext, whole: Resolution
+        self, ctx: MatchContext, whole: Resolution
     ) -> Sequence[RawMatch | InternalMatch]:
         """The tiers of an input resolve() did not read as a whole (*whole*):
         its markers, a manifest's field, Tier 0's names, then Tiers 1 and 2."""
@@ -555,7 +546,7 @@ class LicenseDetector:
     def _with_texts(
         self,
         settled: list[RawMatch | InternalMatch],
-        ctx: _MatchContext,
+        ctx: MatchContext,
         found: Found | None,
     ) -> list[RawMatch | InternalMatch]:
         """*settled*, each result given the List texts the input holds whole
@@ -593,14 +584,19 @@ class LicenseDetector:
         *,
         license_id: str | None = None,
         file_path: PathInput | None = None,
+        file_name: str | None = None,
     ) -> Detection | None:
         """The top match of the input (score 0.85 or more), or None. The
         is_*() predicates and the CLI's is-* commands both answer from this,
         so they cannot disagree with detect(), and raise what it raises. The
         bar reads the public score, as --threshold does: rounded to 4 places,
-        so a raw 0.84995 passes."""
+        so a raw 0.84995 passes. *file_name* names the file *text* was read
+        from (:meth:`_detect_file`)."""
         with skipped():  # is-* never prints TEXTS
-            results = self.detect(text, license_id=license_id, file_path=file_path)
+            if text is not None and file_name is not None:
+                results = self._detect_file(text, file_name)
+            else:
+                results = self.detect(text, license_id=license_id, file_path=file_path)
         if not results or results[0]["score"] < 0.85:
             return None
         return results[0]
@@ -619,7 +615,7 @@ class LicenseDetector:
             ) or self.db.get_license_details(license_id.split(" WITH ")[0])
             if not details:
                 return "", ""
-            ctx = self._build_match_context(text, None, DetectOptions())
+            ctx = match_context(text, None, DetectOptions())
             candidate = with_core(
                 self.markers.to_candidate(details, 0.0),
                 text_parts(self.db).get(details["license_id"]),
