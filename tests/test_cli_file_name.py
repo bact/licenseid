@@ -9,6 +9,7 @@
 ``LICENSE``, an Apache-2.0 notice above the BSD-3-Clause text, answered
 ``Apache-2.0`` through the CLI and nothing through the API."""
 
+import json
 from pathlib import Path
 
 import pytest
@@ -16,7 +17,9 @@ from click.testing import CliRunner
 from conftest import GivenWarnings
 from long_text_db import DB_PATH, long_text_detector
 
+from licenseid.classify import is_pure_license_text
 from licenseid.cli import cli
+from licenseid.grantsubject import grants
 
 FIXTURES = Path(__file__).parent / "fixtures"
 GPL3_ONLY = (
@@ -98,3 +101,36 @@ def test_a_licence_file_that_states_a_grant_is_a_notice(
     named = long_text_detector().detect(file_path=path)
     assert [(r["expression"], r["score"], r["variant_stated"]) for r in named] == alone
     assert given.lines() == said, "the same warnings"
+
+
+def _markdown(text: str) -> str:
+    """*text* with its title and capitals lines as Markdown headings."""
+    lines = text.splitlines()
+    return "\n".join(
+        f"## {line}"
+        if i == 0 or line.strip() in {"Preamble", "PREAMBLE"} or line.isupper()
+        else line
+        for i, line in enumerate(lines)
+    )
+
+
+@pytest.mark.parametrize(
+    "license_id", ["LGPL-2.1-only", "AGPL-3.0-only", "GPL-3.0-only"]
+)
+def test_a_full_gnu_text_states_no_grant(
+    tmp_path: Path, license_id: str, given: GivenWarnings
+) -> None:
+    """A whole GNU text the content check misses (here as Markdown) is still
+    a licence text in a ``LICENSE.md``: the sample notice of its "How to
+    Apply" appendix, and its terms on later versions, state no grant."""
+    record = json.loads(
+        (FIXTURES / "license-text-long" / f"{license_id}.json").read_text("utf-8")
+    )
+    text = _markdown(record["license_text"])
+    assert not is_pure_license_text(None, text), "the content check misses it"
+    assert grants(text), "its appendix holds an 'or later' phrase"
+    path = tmp_path / "LICENSE.md"
+    path.write_text(text, "utf-8")
+    top = long_text_detector().detect(file_path=path)[0]
+    assert (top["expression"], top["variant_stated"]) == (license_id, False)
+    assert "variant not stated" in given.conditions()

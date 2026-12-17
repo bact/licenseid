@@ -6,7 +6,9 @@
 """The per-call state of ``LicenseDetector.detect()``: built once from the
 input and its file name, read by every tier."""
 
+import re
 from dataclasses import dataclass
+from typing import Final
 
 from licenseid.classify import is_pure_license_text, names_a_licence_file
 from licenseid.gplheaders import header_grants
@@ -14,6 +16,19 @@ from licenseid.grantsubject import grants, onlys
 from licenseid.manifest import extension, license_value_groups
 from licenseid.normalize import normalize_text
 from licenseid.types import DetectOptions
+
+# The headings of a GNU licence's own text (GPL, LGPL, AGPL, GFDL) that stand
+# before any "or later" wording in it: its dated version line ("Version 2,
+# June 1991"), "Preamble" (a copy may run it into one line), the start of the
+# terms, the section on later versions, the "How to Apply" appendix. A copy
+# cut to a part keeps the heading of that part. Capitals where a notice may
+# use the words: "under the terms and conditions of the GNU GPL".
+_RE_TERMS_HEADING: Final = re.compile(
+    r"Version \d+(?:\.\d+)?,\s+(?:\d{1,2}\s+)?[A-Z][a-z]+\s+\d{4}"
+    r"|\b(?:Preamble|PREAMBLE)\b|TERMS AND CONDITIONS|APPLICABILITY AND DEFINITIONS"
+    r"|(?i:revised versions of this license|future revisions of this license"
+    r"|how to apply these terms|how to use this license for your documents)"
+)
 
 
 @dataclass(frozen=True)
@@ -63,4 +78,15 @@ def _is_pure(file_path: str | None, text: str) -> bool:
         return True
     if not names_a_licence_file(file_path):
         return False
-    return not (grants(text) or onlys(text) or any(header_grants(text)))
+    head = _above_terms(text)
+    return not (grants(head) or onlys(head) or any(header_grants(head)))
+
+
+def _above_terms(text: str) -> str:
+    """*text* above the first heading of a GNU licence's own text: its terms
+    and the "How to Apply" appendix speak of "any later version" and show a
+    sample notice, neither the file's grant. A notice stands above them. A
+    copy the content check misses (Markdown, a lost section number) still
+    has its headings."""
+    found = _RE_TERMS_HEADING.search(text)
+    return text[: found.start()] if found else text

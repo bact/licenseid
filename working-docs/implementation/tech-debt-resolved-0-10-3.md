@@ -302,6 +302,18 @@ fixtures read as `COPYING`, 3 of 1,406 inputs differ from the text alone
 (15 with the bare name rule): dateutil, a Java file with an Apache header
 (no answer; no such file is named `LICENSE`) and one score.
 
+A full GNU text the content check misses (Markdown, a lost section number,
+a distorted copy) holds its own "or later" wording: the terms on later
+versions and the sample notice of its "How to Apply" appendix. Read for a
+grant, an `LGPL-2.1-only` text in `LICENSE.md` answered `-or-later` with
+`VARIANT_STATED=true`. So a licence file's text is read for a grant only above
+the first heading of a GNU text (`matchcontext._above_terms`: its dated
+version line, "Preamble", the terms, the section on later versions, the
+appendix), where a notice stands. On the List texts, plain and distorted,
+named `LICENSE`, the answers that move from `main` are notices that now
+keep their stated grant, runner-ups of texts with a GPL clause (Vim,
+ESA-PL), and three 10% distorted GFDL fragments with no heading left.
+
 ## Item 91: the tie nudge stays (2026-12-17)
 
 The tie nudge bullet of item 91 was found to be the marker floor, not the
