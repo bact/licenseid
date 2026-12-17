@@ -185,8 +185,23 @@ def test_floor_lift(
     assert calculate_final_score(match, boosts, is_pure, False, q_len) == (
         pytest.approx(expected[0])
     )
-    lift = floor_lift(match, boosts, is_pure, False, q_len)
+    lift = floor_lift(match, boosts, is_pure, q_len)
     assert lift == pytest.approx(expected[1])
+
+
+@pytest.mark.parametrize(("conf", "base"), [(0.95, 0.5), (0.95, 0.9), (0.5, 0.5)])
+def test_popularity_comes_after_the_floor(conf: float, base: float) -> None:
+    """Two licences under one floor still differ by popularity: the bonus,
+    0.0001 for each power of ten, is added after the marker boost. The
+    floor's lift is the same with it or without (roadmap item 78)."""
+    rare, common = _match("ISC", base=base), _match("MIT", base=base)
+    common["pop_score"] = 1_000_000
+    boosts = {"ISC": conf, "MIT": conf}
+    off = calculate_final_score(common, boosts, False, False, 10)
+    assert calculate_final_score(rare, boosts, False, True, 10) == off
+    on = calculate_final_score(common, boosts, False, True, 10)
+    assert on == pytest.approx(off + 0.0006)
+    assert floor_lift(common, boosts, False, 10) == floor_lift(rare, boosts, False, 10)
 
 
 # -- Taking the floor back (doubt_floors) -----------------------------------

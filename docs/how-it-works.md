@@ -1,6 +1,6 @@
 ---
 Created: 2026-11-09
-Last-Modified: 2026-12-16
+Last-Modified: 2026-12-17
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
 SPDX-License-Identifier: Apache-2.0
@@ -287,8 +287,9 @@ counted over the words of the text that won;
 `EXACT` is still a whole-text match.
 
 The score then adds small terms for
-coverage, for marker confidence (applied only from 0.85), for a
-fingerprint and, with `--pop` (`enable_popularity`), for popularity.
+coverage, for marker confidence (applied only from 0.85) and for a
+fingerprint; with `--pop` (`enable_popularity`), a term for popularity
+comes after the marker's floor, so it still tells floored licences apart.
 A marker's confidence floor stays only where the input is
 no longer than the marker's licence text (coverage up to 1.05) or the
 search of whole texts finds no text but that licence's;

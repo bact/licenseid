@@ -261,10 +261,14 @@ real header blocks and the golden do not move.
 ## Item 78: popularity is no step of the order (2026-12-17)
 
 With `enable_popularity`, a Tier 2 score adds `log10(max(1, n)) * 0.0001`
-for a popularity of `n`, so two candidates of one score have the same
-bonus: a popularity of 0 or 1. The popularity step of `ranking.ranking_key`
-ordered only such a tie (a marker candidate against a listed licence), and
+for a popularity of `n`. The term came before a marker's confidence floor,
+which swallowed it: two licences under one floor (two `License:` fields)
+tied whatever their popularity, and only the popularity step of
+`ranking.ranking_key` told them apart. The term now comes after the floor
+(`similarity.calculate_final_score`; `floor_lift` does not change), so the
+score orders them, and the step is gone, with the flag that
 `firsttext.with_floor`, `ranking.apply_version_suffix_tiebreaker` and
-`variants.settle_free_text` carried the flag only for it. The step and the
-flag are gone: a tie goes by ID, with or without popularity. Measured
-`main` against branch: the golden does not move.
+`variants.settle_free_text` carried for it. A popularity of 0 and of 1 give
+the same term: that tie goes by ID. Measured `main` against branch with
+popularity on, on the 1,475 fixture files: no answer and no order moves,
+44 floored scores rise by at most 0.0007; the golden does not move.

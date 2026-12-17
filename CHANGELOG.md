@@ -29,8 +29,8 @@ and this project adheres to
 - `in_family()` gives `None` for a variant against the classifier of the
   licence whose text it shares (`MPL-2.0-no-copyleft-exception` and `Mozilla
   Public License 2.0 (MPL 2.0)`), not `False` ([#342])
-- `enable_popularity` (`--pop`) acts only through the score: a tie of scores
-  goes by ID ([#344])
+- `enable_popularity` (`--pop`) acts only through the score, its term added
+  after a marker's floor: a tie of scores goes by ID ([#344])
 
 ### Fixed
 

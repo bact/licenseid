@@ -340,8 +340,8 @@ def with_core(cand: CandidateMatch, parts: TextParts | None) -> CandidateMatch:
     return {**cand, "core_text": parts.core, "core_word_count": parts.core_word_count}
 
 
-def _unboosted_score(match: InternalMatch, enable_popularity: bool) -> float:
-    """The score of *match* before its marker boost."""
+def _unboosted_score(match: InternalMatch) -> float:
+    """The score of *match* before its marker boost and popularity."""
     similarity = match["base_score"]
     coverage = match["coverage"]
 
@@ -359,11 +359,16 @@ def _unboosted_score(match: InternalMatch, enable_popularity: bool) -> float:
         coverage_penalty = 0.0
     coverage_bonus = 0.005 if 0.95 <= coverage <= 1.05 else 0.0
 
-    score = similarity - coverage_penalty + coverage_bonus
+    return similarity - coverage_penalty + coverage_bonus
 
-    if enable_popularity:
-        score += math.log10(max(1, match["pop_score"])) * 0.0001
-    return score
+
+def _popularity_bonus(match: InternalMatch, enable_popularity: bool) -> float:
+    """What popularity adds to the score of *match*, after the marker
+    boost: a confidence floor would otherwise swallow it, and two floored
+    candidates would tie whatever their popularity (roadmap item 78)."""
+    if not enable_popularity:
+        return 0.0
+    return math.log10(max(1, match["pop_score"])) * 0.0001
 
 
 def _marker_boosted(
@@ -401,22 +406,23 @@ def calculate_final_score(
     q_len: int = 0,
 ) -> float:
     """Calculate the final adjusted score for a match."""
-    score = _unboosted_score(match, enable_popularity)
+    score = _unboosted_score(match)
     marker_conf = boosts.get(match["license_id"], 0.0)
-    return _marker_boosted(score, marker_conf, is_pure, q_len)[0]
+    boosted = _marker_boosted(score, marker_conf, is_pure, q_len)[0]
+    return boosted + _popularity_bonus(match, enable_popularity)
 
 
 def floor_lift(
     match: InternalMatch,
     boosts: dict[str, float],
     is_pure: bool,
-    enable_popularity: bool,
     q_len: int = 0,
 ) -> float:
     """What the marker's confidence floor adds to the score
     :func:`calculate_final_score` gives *match* above its additive boost:
-    0 where no floor binds."""
-    score = _unboosted_score(match, enable_popularity)
+    0 where no floor binds. Popularity comes after both, so it changes
+    nothing here."""
+    score = _unboosted_score(match)
     marker_conf = boosts.get(match["license_id"], 0.0)
     return _marker_boosted(score, marker_conf, is_pure, q_len)[1]
 
@@ -474,7 +480,7 @@ def score_candidates(
 
     for r in ranked:
         r["score"] = calculate_final_score(r, boosts, is_pure, enable_popularity, q_len)
-        lift = floor_lift(r, boosts, is_pure, enable_popularity, q_len)
+        lift = floor_lift(r, boosts, is_pure, q_len)
         if lift > 0.0:
             r["floor_lift"] = lift
     return ranked

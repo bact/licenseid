@@ -54,9 +54,9 @@ def ranking_key() -> Callable[[InternalMatch], tuple[float, bool, str]]:
     2. Non-deprecated before deprecated.
     3. License ID, so the order is the same whatever order they arrive in.
 
-    Popularity, where enabled, is in the score already
-    (``similarity.calculate_final_score``): no step of its own (roadmap
-    item 78)."""
+    Popularity, where enabled, is in the score already, added after a
+    marker's floor (``similarity.calculate_final_score``): no step of its
+    own (roadmap item 78)."""
 
     def key(match: InternalMatch) -> tuple[float, bool, str]:
         deprecated = match.get("is_deprecated", False)
