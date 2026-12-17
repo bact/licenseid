@@ -1,6 +1,6 @@
 ---
 Created: 2026-05-07
-Last-Modified: 2026-11-24
+Last-Modified: 2026-12-17
 SPDX-FileContributor: Arthit Suriyawongkul
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
@@ -183,8 +183,8 @@ granting language around the text is the only evidence, and
 - **The window is compared after rounding to 9 places.** `abs(a - b) > 0.01`
   let the last bit of a float decide a gap of exactly 0.01.
 - **One order.** `ranking.ranking_key` is the single sort key (score with the
-  deprecated penalty, then non-deprecated, then popularity if enabled, then
-  ID). The re-sort used to omit the penalty.
+  deprecated penalty, then non-deprecated, then ID; popularity, if enabled,
+  is in the score). The re-sort used to omit the penalty.
 - **One reader of "or later".** `classify.OR_LATER_PHRASE` is used by the
   tie-breaker, by `identifiers.disambiguate_deprecated_id` and by
   `markers` (which adds its own `either version` rule). Before, each had a

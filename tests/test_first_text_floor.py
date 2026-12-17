@@ -81,7 +81,7 @@ def _floor(
         texts = text_candidates(detector.db, norm_input, norm_input)
         marks: Any = [{"license_id": license_id} for license_id in named]
         stated = firsttext.Stated(marks)
-        out = firsttext.with_floor(ranked, texts, detector.markers, False, stated)
+        out = firsttext.with_floor(ranked, texts, detector.markers, stated)
     return [(m["license_id"], m["score"]) for m in out], asked
 
 

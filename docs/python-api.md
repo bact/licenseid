@@ -1,6 +1,6 @@
 ---
 Created: 2026-11-03
-Last-Modified: 2026-12-16
+Last-Modified: 2026-12-17
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
 SPDX-License-Identifier: Apache-2.0
@@ -129,9 +129,9 @@ only where licence text is matched: `exclude`,
 `only_common` and `only_spdx` drop candidates, `hint` adds candidates (and
 those three drop them too; a hinted licence not among the texts of a file of
 several licences is dropped where a marker's floor is taken back), and
-`enable_popularity` lets popularity nudge the ranking of every candidate
-whose text is scored and break its ties (not a short text's name or ID
-hit). The CLI has no option for
+`enable_popularity` lets popularity nudge the score of every candidate
+whose text is scored (not a short text's name or ID hit); a tie of scores
+still goes by ID. The CLI has no option for
 `exclude`, `hint`, `only_common` or `only_spdx`.
 
 So these have no effect on a declaration, an input answered whole: an

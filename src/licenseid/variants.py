@@ -368,11 +368,10 @@ def _is_variant_id(license_id: str) -> bool:
 _Order = Callable[[RawMatch | InternalMatch], Any]
 
 
-def _order(popular: bool) -> _Order:
-    """The one ordering of ranked results (``ranking.ranking_key``), by
-    popularity too when *popular*: a result it changed sorts as the detector
-    sorted it."""
-    return cast(_Order, ranking_key(popular))
+def _order() -> _Order:
+    """The one ordering of ranked results (``ranking.ranking_key``): a
+    result it changed sorts as the detector sorted it."""
+    return cast(_Order, ranking_key())
 
 
 def settle_free_text(
@@ -380,14 +379,11 @@ def settle_free_text(
     text: str,
     is_pure: bool,
     options: DetectOptions,
-    *,
-    popular: bool = False,
 ) -> list[RawMatch | InternalMatch]:
     """:func:`settle_text` of the *results* for *text*, the input, as it
     grants later versions or states "only" (:func:`licenseid.ranking.
     or_later_signal`, :func:`licenseid.ranking.only_signal`), read as the
-    ``variant`` of *options* says; sorted again by popularity too when
-    *popular*."""
+    ``variant`` of *options* says."""
     written = {id(r): r["license_id"] for r in results}
     out = settle_text(
         list(results),
@@ -398,7 +394,6 @@ def settle_free_text(
         ),
         options.get("variant", DEFAULT),
         written=text,
-        popular=popular,
     )
     # A form the option chose comes after ``exclude`` ran: it may not be an
     # excluded one. A bare ID it decided is dropped, an ``-only`` it moved to
@@ -423,7 +418,6 @@ def settle_text(
     variant: Variant,
     *,
     written: str = "",
-    popular: bool = False,
 ) -> list[RawMatch | InternalMatch]:
     """The results of a text or name match, settled for *variant*:
     never a deprecated ID unless ``as-written``; a ``-only``/``-or-later``
@@ -434,10 +428,9 @@ def settle_text(
     settled to its ``-only`` twin (not for ``or-later``); the ``or-later``
     option puts that form first where nothing is stated; the answer that is a
     guess is said once, if it is an answer (:data:`ANSWER_SCORE`). A
-    result whose score changed is sorted again by ``ranking.ranking_key``
-    (popularity too when *popular*)."""
+    result whose score changed is sorted again by ``ranking.ranking_key``."""
     signal, only, leave = signals
-    order = _order(popular)
+    order = _order()
     out = _replaced(list(results), variant, written, order)
     if variant == "as-written":  # a licence with nothing stated: the bare ID
         out = _collapsed(out, lambda lid: signal(lid) or only(lid), order)

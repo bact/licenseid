@@ -96,80 +96,47 @@ def test_a_deprecated_id_loses_the_penalty_in_the_ranking(
     assert ranked[-1]["score"] in (0.90, dep_score), "the stored score is untouched"
 
 
-def test_ties_are_broken_by_deprecation_then_popularity_then_id(
+def test_ties_are_broken_by_id_whatever_the_popularity(
     ordering_matcher: LicenseDetector, monkeypatch: pytest.MonkeyPatch
 ) -> None:
+    """Popularity is in the score already (roadmap item 78): with the score
+    fixed, it orders nothing."""
     scores = {"B-1.0": 0.8, "A-1.0": 0.8, "C-1.0": 0.8}
-    off = rank(ordering_matcher, monkeypatch, scores, pop={"B-1.0": 9, "C-1.0": 1})
-    assert ids(off) == ["A-1.0", "B-1.0", "C-1.0"], "popularity is off: id order"
-    on = rank(
-        ordering_matcher,
-        monkeypatch,
-        scores,
-        pop={"B-1.0": 9, "C-1.0": 1},
-        enable_popularity=True,
-    )
-    assert ids(on) == ["B-1.0", "C-1.0", "A-1.0"], "popularity is on: higher first"
-
-
-def test_popularity_is_off_unless_the_matcher_or_the_request_turns_it_on(
-    ordering_matcher: LicenseDetector, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    """A request that says nothing uses the matcher's own setting (off by
-    default); a request that says something overrides it."""
-    scores = {"A-1.0": 0.8, "B-1.0": 0.8}
-    pop = {"B-1.0": 9}
-
-    def order(request_flag: bool | None = None) -> list[str]:
-        return ids(
-            rank(
-                ordering_matcher,
-                monkeypatch,
-                scores,
-                pop=pop,
-                enable_popularity=request_flag,
-            )
+    for flag in (None, True, False):
+        ranked = rank(
+            ordering_matcher,
+            monkeypatch,
+            scores,
+            pop={"B-1.0": 9, "C-1.0": 1},
+            enable_popularity=flag,
         )
-
-    assert order() == ["A-1.0", "B-1.0"], "off by default"
-    ordering_matcher.enable_popularity = True
-    assert order() == ["B-1.0", "A-1.0"], "the matcher's setting applies"
-    assert order(False) == ["A-1.0", "B-1.0"], "the request overrides it"
+        assert ids(ranked) == ["A-1.0", "B-1.0", "C-1.0"]
 
 
-def test_match_hands_the_tiebreaker_the_text_and_the_popularity_setting(
+def test_match_hands_the_tiebreaker_the_text_and_whether_it_is_pure(
     ordering_matcher: LicenseDetector,
     monkeypatch: pytest.MonkeyPatch,
     tmp_path: Path,
 ) -> None:
-    """detect() passes the tie-breaker the raw text, whether it is pure
-    license text (a LICENSE file name says so), and the popularity flag with
-    the same precedence as the ranking (request over matcher over off)."""
-    calls: list[tuple[str, bool, bool]] = []
+    """detect() passes the tie-breaker the raw text and whether it is pure
+    license text (a LICENSE file name says so)."""
+    calls: list[tuple[str, bool]] = []
 
     def spy(
-        ranked: list[InternalMatch], raw_text: str, is_pure: bool, enable_pop: bool
+        ranked: list[InternalMatch], raw_text: str, is_pure: bool
     ) -> list[InternalMatch]:
-        calls.append((raw_text, is_pure, enable_pop))
+        calls.append((raw_text, is_pure))
         return ranked
 
     monkeypatch.setattr(detector_module, "apply_version_suffix_tiebreaker", spy)
     text = (MIT_SEARCH_TEXT + " " + MIT_SEARCH_TEXT).upper()  # not already normal
 
     ordering_matcher.detect(text=text)
-    ordering_matcher.enable_popularity = True
-    ordering_matcher.detect(text=text)
-    ordering_matcher.detect(text=text, enable_popularity=False)
     license_file = tmp_path / "LICENSE"
     license_file.write_text(text, encoding="utf-8")
-    ordering_matcher.detect(file_path=str(license_file), enable_popularity=False)
+    ordering_matcher.detect(file_path=str(license_file))
 
-    assert calls == [
-        (text, False, False),
-        (text, False, True),
-        (text, False, False),
-        (text, True, False),
-    ]
+    assert calls == [(text, False), (text, True)]
 
 
 # -- The tie-breaker: order (roadmap item 8) ------------------------------
@@ -190,25 +157,6 @@ def test_the_tiebreaker_re_sort_does_not_promote_a_deprecated_id() -> None:
     ]
     result = apply_version_suffix_tiebreaker(ranked, HEADER_OR_LATER, is_pure=False)
     assert ids(result)[:2] == ["Canon-1.0", "Old-1.0"]
-
-
-def test_the_popularity_flag_reaches_the_tiebreaker_re_sort() -> None:
-    """Equal scores are ordered by popularity only when it is enabled; the
-    re-sort the tie-breaker makes must follow the same flag."""
-
-    def ranked() -> list[InternalMatch]:
-        return [
-            im("A-1.0", 0.80, pop=1),
-            im("B-1.0", 0.80, pop=9),
-            *only_and_or_later(0.50, 0.50),
-        ]
-
-    off = apply_version_suffix_tiebreaker(ranked(), HEADER_OR_LATER, is_pure=False)
-    on = apply_version_suffix_tiebreaker(
-        ranked(), HEADER_OR_LATER, is_pure=False, enable_pop=True
-    )
-    assert ids(off)[:2] == ["A-1.0", "B-1.0"]
-    assert ids(on)[:2] == ["B-1.0", "A-1.0"]
 
 
 # -- The tie-breaker: nudge (pinned on purpose) ---------------------------
@@ -341,35 +289,39 @@ def _twin_texts_db() -> Generator[str, None, None]:
 
 
 @pytest.mark.parametrize(
-    ("popularity", "popular", "expected"),
+    ("popularity", "matcher", "request_flag", "expected"),
     [
-        ({"A-1.0": 0, "B-1.0": 1}, True, ["B-1.0", "A-1.0"]),
-        ({"A-1.0": 1, "B-1.0": 0}, True, ["A-1.0", "B-1.0"]),
-        ({"A-1.0": 0, "B-1.0": 1}, False, ["A-1.0", "B-1.0"]),
+        ({"A-1.0": 0, "B-1.0": 100}, True, None, ["B-1.0", "A-1.0"]),
+        ({"A-1.0": 100, "B-1.0": 0}, True, None, ["A-1.0", "B-1.0"]),
+        ({"A-1.0": 0, "B-1.0": 100}, False, True, ["B-1.0", "A-1.0"]),
+        ({"A-1.0": 0, "B-1.0": 100}, True, False, ["A-1.0", "B-1.0"]),
+        ({"A-1.0": 0, "B-1.0": 100}, False, None, ["A-1.0", "B-1.0"]),
+        ({"A-1.0": 0, "B-1.0": 1}, True, None, ["A-1.0", "B-1.0"]),
     ],
-    ids=["b-popular", "a-popular", "popularity-off"],
+    ids=["b-popular", "a-popular", "request-on", "request-off", "off", "0-and-1"],
 )
-def test_a_free_text_tie_is_settled_by_popularity_when_it_counts(
+def test_popularity_moves_a_free_text_tie_through_the_score(
     twin_texts_db: str,
     popularity: dict[str, int],
-    popular: bool,
+    matcher: bool,
+    request_flag: bool | None,
     expected: list[str],
 ) -> None:
-    """The popularity of 0 and of 1 give the score the same bonus
-    (``log10(max(1, n))``), so only the sort key tells them apart. Tier 2
-    passes the flag to the settling of the variant, which sorts again:
-    without it the popular twin goes back by ID. (A Tier 0 result carries
-    no ``pop_score``, so the flag changes nothing there.)"""
+    """Popularity adds ``log10(max(1, n))`` to a Tier 2 score: the request's
+    flag overrides the matcher's. Popularity 0 and 1 give the same bonus, and
+    the tie goes by ID (roadmap item 78)."""
     with committing(twin_texts_db, uri=True) as conn:
         for lid, count in popularity.items():
             conn.execute(
                 "UPDATE licenses SET pop_score = ? WHERE license_id = ?", (count, lid)
             )
-    results = LicenseDetector(twin_texts_db, enable_popularity=popular).detect(
-        text=TWIN_TEXT
+    request = DetectOptions()
+    if request_flag is not None:
+        request["enable_popularity"] = request_flag
+    results = LicenseDetector(twin_texts_db, enable_popularity=matcher).detect(
+        text=TWIN_TEXT, **request
     )
     assert [r["expression"] for r in results[:2]] == expected
-    assert results[0]["score"] == results[1]["score"]
 
 
 def test_the_penalty_constant_is_what_the_tests_assume() -> None:

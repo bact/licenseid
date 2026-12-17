@@ -305,17 +305,6 @@ def test_settled_results_sort_by_the_ranking_key() -> None:
     assert [r["license_id"] for r in out] == ["A-1.0", "Z-1.0", "D-1.0"]
 
 
-def test_popularity_breaks_a_tie_when_asked() -> None:
-    hits = [text_hit("A-1.0", 0.9), text_hit("B-1.0", 0.9, pop_score=5)]
-    signals = Signals(constant(False))
-    assert [r["license_id"] for r in settle_text(hits, signals, "auto")] == [
-        "A-1.0",
-        "B-1.0",
-    ]
-    out = settle_text(hits, signals, "auto", popular=True)
-    assert [r["license_id"] for r in out] == ["B-1.0", "A-1.0"]
-
-
 def test_as_written_sorts_by_the_ranking_key_too() -> None:
     hits = [text_hit("Z-1.0", 0.9), text_hit("A-1.0", 0.9)]
     out = settle_text(hits, Signals(constant(False)), "as-written")

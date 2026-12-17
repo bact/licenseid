@@ -66,7 +66,7 @@ def _lifted(
     stated = firsttext.Stated((), text)
     with detector.db.reading():
         texts = text_candidates(detector.db, GPL_AND_MORE, GPL_AND_MORE)
-        out = firsttext.with_floor(ranked, texts, detector.markers, False, stated)
+        out = firsttext.with_floor(ranked, texts, detector.markers, stated)
     return [(m["license_id"], round(m["score"], 4)) for m in out]
 
 
@@ -116,7 +116,7 @@ def test_equal_scores_stay_equal(monkeypatch: pytest.MonkeyPatch, db_path: str) 
     detector = LicenseDetector(db_path)
     with detector.db.reading():
         texts = text_candidates(detector.db, GPL_AND_MORE, GPL_AND_MORE)
-        out = firsttext.with_floor(ranked, texts, detector.markers, False)
+        out = firsttext.with_floor(ranked, texts, detector.markers)
     assert [m["score"] for m in out] == [0.97, 0.97]
 
 

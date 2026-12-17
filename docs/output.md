@@ -1,6 +1,6 @@
 ---
 Created: 2026-11-09
-Last-Modified: 2026-12-16
+Last-Modified: 2026-12-17
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
 SPDX-License-Identifier: Apache-2.0
@@ -73,10 +73,10 @@ EXPRESSION=Apache-2.0	METHOD=text	EXACT=true	SCORE=1.0000	SIMILARITY=1.0000	COVE
   under 40 characters; a wide character, such as Han or kana, counts two). It
   then takes a penalty of up to 0.01 for a `COVERAGE` from 0.5 to 0.8, a
   bonus of 0.005 for one from 0.95 to 1.05, a bonus of up to 0.05 for a
-  phrase that few licences share, and, with `--pop`, a tie-breaking term of
-  0.0001 for each power of ten of the licence's popularity. A marker of
-  confidence 0.85 or more adds to the score, and a short, mixed or structural
-  one (a notice, a heading) sets it to at least 0.95 of its confidence. So a
+  phrase that few licences share. A marker of confidence 0.85 or more adds to
+  the score, and a short, mixed or structural one (a notice, a heading) sets it
+  to at least 0.95 of its confidence. Last, with `--pop`, a tie-breaking term
+  of 0.0001 for each power of ten of the licence's popularity. So a
   short notice or a pointer can score 1 with a `SIMILARITY` well below 1. That
   floor does not hold where the input is longer than that licence's text (a
   coverage above 1.05 before the cap) and holds whole licence texts other than

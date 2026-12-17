@@ -1,6 +1,6 @@
 ---
 Created: 2026-11-27
-Last-Modified: 2026-12-02
+Last-Modified: 2026-12-17
 SPDX-FileContributor: Arthit Suriyawongkul
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
@@ -42,8 +42,7 @@ sets on both trees side by side in one session.
   the filters took every member out.
 - `ranking.under_found`: after the ranking, a runner-up scoring as high as
   the best member of the group or higher is left out (decision Q1).
-- `variants` sorts with `ranking.ranking_key` (plan 3.4), the popularity
-  flag passed down (`settle_free_text(popular=...)`).
+- `variants` sorts with `ranking.ranking_key` (plan 3.4).
 - Otherwise (no text, several, the guard, a filtered text) the selection of
   task T3, unchanged.
 
