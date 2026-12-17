@@ -289,6 +289,8 @@ distinct licence files of installed packages, only dateutil's answer moves
 (to none), seven others keep theirs a little lower (a licence text gets no
 marker boost). The golden does not move.
 
+## Item 91: the tie nudge stays (2026-12-17)
+
 The tie nudge bullet of item 91 was found to be the marker floor, not the
 nudge: lowering only the twin the tie-breaker does not prefer would let a
 lone `-or-later` (its `-only` excluded) tie an `-only` and win by ID, so

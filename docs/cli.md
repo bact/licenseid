@@ -114,8 +114,8 @@ read.
 
 An argument names a file when one exists by that name. `detect` and `is-*`
 read a file as `detect(file_path=...)` does, its name included: a file named
-`LICENSE`, `LICENCE`, `COPYING` or `UNLICENSE` (with any extension) is read
-as a licence text, and a manifest by its extension. One that does not,
+`UNLICENSE`, or `LICENSE`, `LICENCE` or `COPYING` with any extension, is
+read as a licence text, and a manifest by its extension. One that does not,
 but is shaped like a path (one word with `/`, `\` or a file extension, such
 as `LICENSE.txt` or `docs/LICENSE`), exits 2 with
 `ERROR: input: not found: <value>; pass --text`, rather than be matched as
