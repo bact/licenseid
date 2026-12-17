@@ -315,7 +315,9 @@ def test_popularity_moves_a_free_text_tie_through_the_score(
             conn.execute(
                 "UPDATE licenses SET pop_score = ? WHERE license_id = ?", (count, lid)
             )
-    request = {} if request_flag is None else {"enable_popularity": request_flag}
+    request = DetectOptions()
+    if request_flag is not None:
+        request["enable_popularity"] = request_flag
     results = LicenseDetector(twin_texts_db, enable_popularity=matcher).detect(
         text=TWIN_TEXT, **request
     )
