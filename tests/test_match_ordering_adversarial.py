@@ -14,7 +14,7 @@ guard. Attacks the contract, not the implementation."""
 import random
 import time
 from collections.abc import Callable, Generator
-from functools import cmp_to_key, partial
+from functools import cmp_to_key
 from pathlib import Path
 from typing import cast
 
@@ -54,9 +54,7 @@ def fresh(ranked: list[InternalMatch]) -> list[InternalMatch]:
 # -- An independent reference for clause A --------------------------------
 
 
-def _reference_cmp(
-    left: InternalMatch, right: InternalMatch, *, enable_popularity: bool
-) -> int:
+def _reference_cmp(left: InternalMatch, right: InternalMatch) -> int:
     """Clause A written out directly, with no shared code."""
     left_score = left["score"] - (DEP_PENALTY if left.get("is_deprecated") else 0.0)
     right_score = right["score"] - (DEP_PENALTY if right.get("is_deprecated") else 0.0)
@@ -66,23 +64,13 @@ def _reference_cmp(
     right_dep = bool(right.get("is_deprecated"))
     if left_dep != right_dep:
         return 1 if left_dep else -1
-    if enable_popularity:
-        left_pop = left.get("pop_score", 0)
-        right_pop = right.get("pop_score", 0)
-        if left_pop != right_pop:
-            return -1 if left_pop > right_pop else 1
     if left["license_id"] != right["license_id"]:
         return -1 if left["license_id"] < right["license_id"] else 1
     return 0
 
 
-def reference_sort(
-    items: list[InternalMatch], *, enable_popularity: bool
-) -> list[InternalMatch]:
-    return sorted(
-        items,
-        key=cmp_to_key(partial(_reference_cmp, enable_popularity=enable_popularity)),
-    )
+def reference_sort(items: list[InternalMatch]) -> list[InternalMatch]:
+    return sorted(items, key=cmp_to_key(_reference_cmp))
 
 
 _PAIR_IDS = frozenset({ONLY, OR_LATER, "LGPL-2.1-only", "LGPL-2.1-or-later"})
@@ -116,23 +104,17 @@ def describe(items: list[InternalMatch]) -> str:
 # -- Clause A: the ranking key --------------------------------------------
 
 
-@pytest.mark.parametrize("enable_popularity", [False, True])
-def test_theranking_key_agrees_with_an_independent_reference(
-    enable_popularity: bool,
-) -> None:
-    rng = random.Random(20260920 + int(enable_popularity))
-    key = ranking_key(enable_popularity)
+def test_theranking_key_agrees_with_an_independent_reference() -> None:
+    rng = random.Random(20260920)
+    key = ranking_key()
     for _ in range(500):
         items = random_list(rng)
         got = sorted(items, key=key)
-        want = reference_sort(items, enable_popularity=enable_popularity)
+        want = reference_sort(items)
         assert ids(got) == ids(want), describe(items)
 
 
-@pytest.mark.parametrize("enable_popularity", [False, True])
-def test_the_order_does_not_depend_on_the_input_order(
-    enable_popularity: bool,
-) -> None:
+def test_the_order_does_not_depend_on_the_input_order() -> None:
     """A tie-heavy list sorts to one order from every permutation."""
     base = [
         im("MIT", 0.90),
@@ -141,7 +123,7 @@ def test_the_order_does_not_depend_on_the_input_order(
         im("Old-1.0", 0.93, deprecated=True),
         im("Canon-1.0", 0.90, pop=7),
     ]
-    key = ranking_key(enable_popularity)
+    key = ranking_key()
     expected = ids(sorted(base, key=key))
     rng = random.Random(11)
     for _ in range(200):
@@ -159,42 +141,25 @@ def bare(license_id: str, score: float) -> InternalMatch:
     )
 
 
-@pytest.mark.parametrize(
-    ("enable_popularity", "expected"),
-    [
-        (False, ["A-1.0", "B-1.0", "C-1.0"]),
-        (True, ["B-1.0", "A-1.0", "C-1.0"]),
-    ],
-)
-def test_missing_keys_mean_not_deprecated_and_zero_popularity(
-    enable_popularity: bool, expected: list[str]
-) -> None:
-    """A-1.0 carries neither key: it sorts ahead of the deprecated C-1.0,
-    and behind B-1.0 only when popularity counts."""
+def test_a_missing_key_means_not_deprecated() -> None:
+    """A-1.0 carries neither key: it sorts ahead of the deprecated C-1.0."""
     items = [
         bare("A-1.0", 0.9),
         im("B-1.0", 0.9, pop=1),
         im("C-1.0", 0.9, deprecated=True),
     ]
-    assert ids(sorted(items, key=ranking_key(enable_popularity))) == expected
+    assert ids(sorted(items, key=ranking_key())) == ["A-1.0", "B-1.0", "C-1.0"]
 
 
-@pytest.mark.parametrize(
-    ("enable_popularity", "expected"),
-    [
-        (False, ["A-1.0", "B-1.0", "C-1.0"]),
-        (True, ["C-1.0", "A-1.0", "B-1.0"]),
-    ],
-)
-def test_extreme_popularity_values_only_count_when_enabled(
-    enable_popularity: bool, expected: list[str]
-) -> None:
+def test_popularity_is_no_step_of_the_order() -> None:
+    """Popularity is in the score where enabled (roadmap item 78): equal
+    scores sort by ID, whatever their popularity."""
     items = [
         im("A-1.0", 0.5, pop=0),
         im("B-1.0", 0.5, pop=-5),
         im("C-1.0", 0.5, pop=10**18),
     ]
-    assert ids(sorted(items, key=ranking_key(enable_popularity))) == expected
+    assert ids(sorted(items, key=ranking_key())) == ["A-1.0", "B-1.0", "C-1.0"]
 
 
 def test_boundary_scores_still_order_by_score_then_id() -> None:
@@ -205,14 +170,14 @@ def test_boundary_scores_still_order_by_score_then_id() -> None:
         im("C-1.0", 1.05, deprecated=True),
     ]
     order = ["D-1.0", "C-1.0", "A-1.0", "B-1.0"]
-    assert ids(sorted(items, key=ranking_key(False))) == order
+    assert ids(sorted(items, key=ranking_key())) == order
 
 
 # -- Clause B: the tie window ---------------------------------------------
 
 
 def pair_sorted(only: float, or_later: float) -> list[InternalMatch]:
-    return sorted([im(ONLY, only), im(OR_LATER, or_later)], key=ranking_key(False))
+    return sorted([im(ONLY, only), im(OR_LATER, or_later)], key=ranking_key())
 
 
 @pytest.mark.parametrize("raw_text", [HEADER_OR_LATER, NO_GRANT])
@@ -280,22 +245,19 @@ def test_several_pairs_are_nudged_independently() -> None:
 # -- Clause B: properties over random lists -------------------------------
 
 
-def tiebreaker_input(
-    rng: random.Random, *, enable_pop: bool = False
-) -> list[InternalMatch]:
+def tiebreaker_input(rng: random.Random) -> list[InternalMatch]:
     items = random_list(rng, size=rng.randint(2, len(_ID_POOL)))
-    return sorted(items, key=ranking_key(enable_pop))
+    return sorted(items, key=ranking_key())
 
 
-@pytest.mark.parametrize("enable_pop", [False, True])
-def test_the_result_is_always_sorted_and_keeps_outside_scores(enable_pop: bool) -> None:
-    rng = random.Random(4242 + int(enable_pop))
-    key = ranking_key(enable_pop)
+def test_the_result_is_always_sorted_and_keeps_outside_scores() -> None:
+    rng = random.Random(4242)
+    key = ranking_key()
     for _ in range(300):
-        given = tiebreaker_input(rng, enable_pop=enable_pop)
+        given = tiebreaker_input(rng)
         before = scores_of(given)
         result = apply_version_suffix_tiebreaker(
-            fresh(given), HEADER_OR_LATER, is_pure=False, enable_pop=enable_pop
+            fresh(given), HEADER_OR_LATER, is_pure=False
         )
         assert set(ids(result)) == set(ids(given)), describe(given)
         assert ids(result) == ids(sorted(result, key=key)), describe(given)

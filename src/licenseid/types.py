@@ -208,7 +208,7 @@ class DetectOptions(TypedDict, total=False):
     licence text is matched: exclude, hint, only_spdx and only_common on the
     candidates of Tier 1 and the hinted ones (exclude alone also on markers,
     the section names of mixed content and a short text's name hit),
-    enable_popularity on the Tier 2 ranking and its tie-breaker. ``hint``
+    enable_popularity on the Tier 2 scores. ``hint``
     adds its licences as candidates after the rest (see
     ``licenseid.retrieval.hinted_candidates``): the first 50 with their
     text, and the three filters drop one as they drop a Tier 1 candidate. A

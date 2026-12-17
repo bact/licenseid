@@ -257,3 +257,14 @@ before "licensed", was judged right: "dual" says a second licence, as
 `_RE_DUAL` reads it. Measured `main` against branch: the PyPI values, the
 files naming a GNU licence, the GNU notice blocks, the List texts, the
 real header blocks and the golden do not move.
+
+## Item 78: popularity is no step of the order (2026-12-17)
+
+With `enable_popularity`, a Tier 2 score adds `log10(max(1, n)) * 0.0001`
+for a popularity of `n`, so two candidates of one score have the same
+bonus: a popularity of 0 or 1. The popularity step of `ranking.ranking_key`
+ordered only such a tie (a marker candidate against a listed licence), and
+`firsttext.with_floor`, `ranking.apply_version_suffix_tiebreaker` and
+`variants.settle_free_text` carried the flag only for it. The step and the
+flag are gone: a tie goes by ID, with or without popularity. Measured
+`main` against branch: the golden does not move.

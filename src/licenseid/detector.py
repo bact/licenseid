@@ -397,7 +397,7 @@ class LicenseDetector:
         exclude, hint, only_spdx and only_common on the candidates of
         Tier 1, and on the hinted ones (exclude alone also on markers and a
         short text's name hit),
-        enable_popularity on the Tier 2 ranking and its tie-breaker. Raises
+        enable_popularity on the Tier 2 scores. Raises
         :class:`TypeError` for a text or license_id that is no str, a
         file_path that is neither a str nor an os.PathLike of one, or an
         option of the wrong type (a flag that is no bool, an exclude or hint
@@ -526,7 +526,6 @@ class LicenseDetector:
             short_text_result = free_text_hits(short_text_result, excluded) or None
         if short_text_result and declares_a_choice(ctx.target_text):
             short_text_result = []  # one half of a choice: none, as in Tier 2
-        pop = ctx.request.get("enable_popularity", self.enable_popularity)
         if short_text_result is not None:
             return settle_free_text(
                 short_text_result, ctx.target_text, ctx.is_pure, ctx.request
@@ -544,14 +543,10 @@ class LicenseDetector:
         if offers_a_choice(ctx.target_text):  # one half of a choice: none
             ranked = []
         stated = Stated(marker_candidates, ctx.target_text)
-        ranked = with_floor(ranked, texts, self.markers, pop, stated)
+        ranked = with_floor(ranked, texts, self.markers, stated)
         # Tiebreaker: -only vs -or-later when scores are identical
-        ranked = apply_version_suffix_tiebreaker(
-            ranked, ctx.target_text, ctx.is_pure, enable_pop=pop
-        )
-        settled = settle_free_text(
-            ranked, ctx.target_text, ctx.is_pure, ctx.request, popular=pop
-        )
+        ranked = apply_version_suffix_tiebreaker(ranked, ctx.target_text, ctx.is_pure)
+        settled = settle_free_text(ranked, ctx.target_text, ctx.is_pure, ctx.request)
         # A text answer of a file of several licence texts stands only when its
         # text comes first (firsttext); its search gives TEXTS (none past the bound).
         settled, found = settle_texts(settled, texts, self.db)
@@ -703,5 +698,5 @@ class LicenseDetector:
         )
         ranked = doubt_floors(ranked, texts, self.db)
         boost_by_fingerprint(ranked, self.db.find_fingerprint_hits(norm_input))
-        ranked.sort(key=ranking_key(enable_popularity))
+        ranked.sort(key=ranking_key())
         return ranked

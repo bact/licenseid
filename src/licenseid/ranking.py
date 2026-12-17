@@ -46,24 +46,23 @@ def tied(score: float, other: float) -> bool:
     return round(abs(score - other), 9) < TIE_WINDOW
 
 
-def ranking_key(
-    enable_popularity: bool,
-) -> Callable[[InternalMatch], tuple[float, bool, float, str]]:
+def ranking_key() -> Callable[[InternalMatch], tuple[float, bool, str]]:
     """The one ordering of ranked candidates, used wherever they are sorted.
 
     1. Highest score, with DEP_PENALTY taken off a deprecated ID so that it
        ranks below its canonical replacement when the scores are close.
     2. Non-deprecated before deprecated.
-    3. Higher popularity, when enabled.
-    4. License ID, so the order is the same whatever order they arrive in.
-    """
+    3. License ID, so the order is the same whatever order they arrive in.
 
-    def key(match: InternalMatch) -> tuple[float, bool, float, str]:
+    Popularity, where enabled, is in the score already
+    (``similarity.calculate_final_score``): no step of its own (roadmap
+    item 78)."""
+
+    def key(match: InternalMatch) -> tuple[float, bool, str]:
         deprecated = match.get("is_deprecated", False)
         return (
             -(match["score"] - (DEP_PENALTY if deprecated else 0.0)),
             deprecated,
-            -match.get("pop_score", 0) if enable_popularity else 0.0,
             match["license_id"],
         )
 
@@ -126,7 +125,6 @@ def apply_version_suffix_tiebreaker(
     ranked: list[InternalMatch],
     raw_text: str,
     is_pure: bool,
-    enable_pop: bool = False,
 ) -> list[InternalMatch]:
     """Break -only / -or-later ties using granting language in the input.
 
@@ -179,7 +177,7 @@ def apply_version_suffix_tiebreaker(
             if adj:
                 match["score"] += adj
 
-        ranked.sort(key=ranking_key(enable_pop))
+        ranked.sort(key=ranking_key())
 
     return ranked
 

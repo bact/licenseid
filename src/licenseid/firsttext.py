@@ -87,13 +87,12 @@ def with_floor(
     ranked: list[InternalMatch],
     texts: TextCandidates,
     markers: "MarkerDetector",
-    popular: bool,
     stated: Stated = _NOTHING,
 ) -> list[InternalMatch]:
     """*ranked* (best first, changed in place), the licences of the first
     whole text of the input lifted so that the top scores the fit of the
     span found (``Found.fit``), sorted again by
-    ``ranking.ranking_key(popular)``. One lift for all of them, none above
+    ``ranking.ranking_key``. One lift for all of them, none above
     the fit: the order among the licences of one text stays as the tiers
     gave it, so a member the input declares is not replaced by its twin.
 
@@ -135,7 +134,7 @@ def with_floor(
         if match["score"] < found.fit:
             under_top = top_score - match["score"]
             match["score"] = min(found.fit, found.fit - under_top)
-    ranked.sort(key=ranking_key(popular))
+    ranked.sort(key=ranking_key())
     return ranked
 
 
