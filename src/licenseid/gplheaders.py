@@ -347,8 +347,9 @@ def _read_sentence(
 
 def _after_version(tail: str) -> str:
     """What follows the version and an "or later" phrase in *tail* ("v3.0 or
-    later")."""
-    return _RE_LEAD_VERSION.sub("", _RE_GPL_OR_LATER.sub(" ", tail), count=1)
+    later"). The phrase starts at the version's last digit: kept, so "v3 or
+    later" leaves "v3" for the version to strip, not a bare "v"."""
+    return _RE_LEAD_VERSION.sub("", _RE_GPL_OR_LATER.sub(_digit_left, tail), count=1)
 
 
 def _rest_of_sentence(

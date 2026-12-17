@@ -1,6 +1,6 @@
 ---
 Created: 2026-12-03
-Last-Modified: 2026-12-16
+Last-Modified: 2026-12-17
 SPDX-FileContributor: Arthit Suriyawongkul
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
@@ -53,7 +53,8 @@ Only the words that touch the name count, never the whole input.
   ("at your option, under the terms of the"; "MIT License and is GPL
   compatible", "MIT License and terms of the GPL" join nothing; "and/or" is
   one word). "GPL compatible" names no licence of the
-  input. The "or" of an "or later" grant joins nothing; a comma does not
+  input, nor "GPL v3 compatible" or "GNU GPL compatible" (a version, or the
+  "GNU" before the short name, may stand before the word). The "or" of an "or later" grant joins nothing; a comma does not
   join ("the GNU GPL, version 2"); ";" ends no sentence ("; or, at your
   option, the MIT License"). A GNU hit is
   joined to a second GNU licence. The GNU short names name no ID of the

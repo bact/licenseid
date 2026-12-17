@@ -273,3 +273,21 @@ carried for it. A popularity of 0 and of 1 give
 the same term: that tie goes by ID. Measured `main` against branch with
 popularity on, on the 1,475 fixture files: no answer and no order moves,
 44 floored scores rise by at most 0.0007; the golden does not move.
+
+## Pre-release review: two reader fixes (2026-12-17)
+
+- "v3 or later" read no choice after it (`gplheaders._after_version`):
+  the "or later" phrase starts at the version's last digit, and replacing
+  it with a space left a bare "v" that the version reader did not strip.
+  The digit is kept, as `namegnu` and `sole_grant` keep it, so "GNU General
+  Public License v3 or later (GPLv3+), or a commercial license" gives no
+  half.
+- "GPL v3 compatible" and "GNU GPL compatible" counted as a GNU mention
+  (`namegnu._compatible` looked only at the next word), so "MIT License and
+  GNU GPL compatible" lost its answer (0.10.2 answered `MIT`). A version may
+  now stand between, and a "GNU" heading such a short name is no mention.
+
+Measured `main` against branch: the PyPI values, the prose set, the files
+naming a GNU licence, the List texts, the real header blocks and the golden
+do not move.
+
