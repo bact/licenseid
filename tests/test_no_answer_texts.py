@@ -61,7 +61,8 @@ def test_below_threshold_names_the_top_candidates_texts(
 @pytest.mark.parametrize(
     ("rows", "reason", "texts"),
     [
-        (["A-1.0"], "no match", "A-1.0"),
+        # A text found and no candidate: it stands beside another licence.
+        (["A-1.0"], "several texts", "A-1.0"),
         (["A-1.0", "B-1.0"], "several texts", "A-1.0 B-1.0"),
         (["A-1.0", "GPL-3.0-only"], "several texts", "A-1.0 GPL-3.0-only"),
         (None, "no match", ""),

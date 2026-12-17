@@ -182,3 +182,20 @@ def test_prose_then_the_text_answers_the_text() -> None:
         "MIT",
     )
     assert float(fields["SIMILARITY"]) < 0.75
+
+
+def test_a_text_beside_an_mpl_notice_is_several_texts() -> None:
+    """An MPL notice before the whole GPL-2.0 text: every candidate is held
+    back (``markerfloor.notice_beside_texts``), and the one text found is
+    beside another licence, not "no match" (roadmap item 89)."""
+    notice = (
+        "This Source Code Form is subject to the terms of the Mozilla Public\n"
+        "License, v. 2.0. If a copy of the MPL was not distributed with this\n"
+        "file, You can obtain one at http://mozilla.org/MPL/2.0/.\n\n"
+    )
+    code, fields = _record("-v", text=notice + long_text("GPL-2.0-only"))
+    assert (code, fields["REASON"], fields["TEXTS"]) == (
+        1,
+        "several texts",
+        "GPL-2.0-only",
+    )

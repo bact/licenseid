@@ -134,6 +134,27 @@ def test_a_name_joined_to_a_gnu_licence(
         ("MIT License or, at your discretion, the GPL.", "MIT", True),
         ("MIT License or, if you wish, the GPL.", "MIT", True),
         ("MIT License or under GPL", "MIT", True),
+        # The wording of a choice with no joining word joins too (item 91).
+        ("MIT License, at your option GPL version 2", "MIT", True),
+        ("GPL version 2, at your choice the MIT License", "MIT", True),
+        ("MIT License, at your discretion under the GPL", "MIT", True),
+        ("MIT License, if you prefer the LGPL v2.1", "MIT", True),
+        ("MIT License, at the user's option GPL version 2", "MIT", True),
+        ("MIT License, at the licensee's own choice the GPL", "MIT", True),
+        ("MIT License, at their option GPL", "MIT", True),
+        ("MIT License, at the user\u2019s option GPL version 2", "MIT", True),
+        ("MIT License, if you like the GPL tools, see contrib", "MIT", False),
+        ("MIT License or, at the user's option, the GPL", "MIT", True),
+        # "Optionally" and "if you wish" list a part, not a licence.
+        ("MIT License, optionally GPL plugins are supported", "MIT", False),
+        ("MIT License, if you wish GPL extras can be enabled", "MIT", False),
+        ("MIT License or, at your own option, the GPL", "MIT", True),
+        ("MIT License, at the GPL option", "MIT", False),
+        ("MIT License, at any option GPL", "MIT", False),
+        ("MIT License, unlike your choice GPL", "MIT", False),
+        ("MIT License, at your own risk the GPL", "MIT", False),
+        ("MIT License at your option. GPL code lives elsewhere", "MIT", False),
+        ("MIT License, at your own risk; GPL tools", "MIT", False),
     ],
 )
 def test_the_rule_alone(raw: str, license_id: str, joined: bool) -> None:

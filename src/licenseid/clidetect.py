@@ -61,14 +61,16 @@ def _no_answer_reason(
 ) -> NoAnswerReason:
     """Why *candidates* gave no answer: none, where the first text the input
     holds has an exception text right *beside* it (``exceptiontexts.beside``,
-    asked only where it holds a text), or where it holds *texts* of several
-    licences (``licenseid.firsttext``, or every candidate held back,
-    ``licenseid.markerfloor``); none at all; none at *threshold*; or (so
-    ``--exact`` removed them) none exact."""
+    asked only where it holds a text), or where it holds *texts* and no
+    candidate stands: those of several licences (``licenseid.firsttext``),
+    or one beside another licence's notice or a choice, every candidate
+    held back (``licenseid.markerfloor``, ``gplheaders.offers_a_choice``);
+    none at all; none at *threshold*; or (so ``--exact`` removed them) none
+    exact."""
     if not candidates:
         if texts and beside():
             return "exception text"
-        return "several texts" if texts and len(texts) > 1 else "no match"
+        return "several texts" if texts else "no match"
     if all(r["score"] < threshold for r in candidates):
         return "below threshold"
     return "not exact"

@@ -57,6 +57,12 @@ _NAME_TAIL: Final = frozenset(
         *_DASHES,
     }
 )
+#: Who chooses, in "at your option" ("at the user's option").
+_CHOOSERS: Final = frozenset(
+    {"your", "their", "user's", "users", "licensee's", "recipient's"}
+)
+#: What is chosen ("at your discretion").
+_CHOSEN: Final = frozenset({"option", "choice", "discretion"})
 #: The words that may stand between a joining word and the name after it
 #: ("and the GPL", "and under the terms of the GPL"); "terms of" only after
 #: "under" or a choice: "MIT License and terms of the GPL" lists no licence.
@@ -69,13 +75,13 @@ _CHOICE_WORDS: Final = (
     | _TERMS_OF
     | {
         "at",
-        "your",
-        "option",
-        "choice",
-        "discretion",
+        "own",
+        *_CHOOSERS,
+        *_CHOSEN,
         "if",
         "you",
         "prefer",
+        "like",
         "wish",
         "else",
         "optionally",
@@ -83,6 +89,11 @@ _CHOICE_WORDS: Final = (
     }
 )
 _CHOICES: Final = frozenset({"or", "alternatively"})
+#: The wordings of a choice, but "at ... option", that join two licences
+#: with no joining word ("MIT License, if you prefer GPL version 2").
+#: "Optionally", "if you wish" and "if you like" are none: "MIT License,
+#: optionally GPL plugins" lists a part.
+_PREFER: Final = (("if", "you", "prefer"),)
 #: A version number ("2", "v2.1", "2.0+").
 _VERSION: Final = re.compile(r"(?a:v?\d+(?:\.\d+)*\+?)", re.IGNORECASE)
 #: A word, or a "/" or "&" that stands as one.
@@ -108,12 +119,13 @@ _GNU_IDS: Final = ("gpl", "lgpl", "agpl")
 
 def joins_a_gnu_licence(raw: str, license_id: str, name: frozenset[str]) -> bool:
     """Whether a sentence of *raw* joins the hit to a GNU licence by "or",
-    "and", "&" or "/": a word of the hit's *name* and a GNU licence (its
-    short name, or "GNU" and a word of its name), the joining word between
-    them. An "or later" grant is read off first: its "or" joins nothing. A
-    hit that is a GNU licence itself, its name a mention too, is joined to a
-    second GNU licence (``GNU Lesser General Public License v2.1 or GNU
-    General Public License v2``)."""
+    "and", "&", "/" or the wording of a choice ("at your option"): a word of
+    the hit's *name* and a GNU licence (its short name, or "GNU" and a word
+    of its name), the joining word between them. An "or later" grant is
+    read off first: its "or" joins nothing. A hit that is a GNU licence
+    itself, its name a mention too, is joined to a second GNU licence
+    (``GNU Lesser General Public License v2.1 or GNU General Public License
+    v2``)."""
     gnu_hit = _fold(license_id).startswith(_GNU_IDS)
     # "GNU" of a GNU hit's own name is read as a mention ("GNU readline" is
     # none).
@@ -179,13 +191,34 @@ def _joined(words: list[str], mine: set[int], gnu: set[int]) -> bool:
     join that touches one name alone joins it to nothing ("MIT License and
     is GPL compatible", "Apache License 2.0 / not GPL")."""
     for join, word in enumerate(words):
-        if _fold(word) not in _JOINS:
+        option = _option(words, join)
+        if _fold(word) not in _JOINS and not option:
             continue
         before = _name_before(words, join)
-        after = _name_after(words, join)
+        after = _name_after(words, join + option - 1 if option else join)
         if (before in mine and after in gnu) or (before in gnu and after in mine):
             return True
     return False
+
+
+def _option(words: list[str], at: int) -> int:
+    """The number of words of a choice's wording at *at* ("at your option",
+    "at the user's own choice", "if you prefer"), which stands for a joining
+    word; 0 where none starts there. After a joining word ("or, at your
+    option") the name before is that word: no second join."""
+    # A typographic apostrophe is an apostrophe ("user\u2019s").
+    folded = [_fold(w).replace("\u2019", "'") for w in words[at : at + 5]]
+    for prefer in _PREFER:
+        if tuple(folded[: len(prefer)]) == prefer:
+            return len(prefer)
+    if folded[:1] != ["at"]:
+        return 0
+    i = 2 if folded[1:2] == ["the"] else 1
+    if folded[i : i + 1] and folded[i] in _CHOOSERS:
+        i += 2 if folded[i + 1 : i + 2] == ["own"] else 1
+        if folded[i : i + 1] and folded[i] in _CHOSEN:
+            return i + 1
+    return 0
 
 
 def _name_before(words: list[str], join: int) -> int:

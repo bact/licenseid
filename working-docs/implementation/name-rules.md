@@ -43,8 +43,11 @@ Only the words that touch the name count, never the whole input.
 - **Glued dash**: a dash glued to a word of the name.
 - **GNU licence joined** (`namegnu`, item 88): in the name's sentence, a
   GNU licence (its short name, `GPL`, `LGPLv2.1`, or "GNU" and a word of its
-  name; not "GNU make") joined to the name by "or", "and", "&", "/" or
-  "alternatively" (`LGPL version 2.1 or the Mozilla Public License`). The
+  name; not "GNU make") joined to the name by "or", "and", "&", "/",
+  "alternatively" (`LGPL version 2.1 or the Mozilla Public License`) or the
+  wording of a choice alone ("at your option", "at the user's own choice",
+  "if you prefer": `MIT License, at your option GPL version 2`; not
+  "optionally", "if you wish" or "if you like", which list a part). The
   join touches both: only the rest of a name and its version before it,
   only an article after it, and after "or" also the wording of a choice
   ("at your option, under the terms of the"; "MIT License and is GPL

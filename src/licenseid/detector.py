@@ -22,7 +22,7 @@ from licenseid.errors import invalid_id_error
 from licenseid.exceptiontexts import with_exceptions
 from licenseid.exprflags import set_flags
 from licenseid.firsttext import Stated, settle_texts, with_floor
-from licenseid.gplheaders import offers_a_choice
+from licenseid.gplheaders import declares_a_choice, offers_a_choice
 from licenseid.identifiers import (
     is_qualified_plus,
     is_simple_expression,
@@ -524,6 +524,8 @@ class LicenseDetector:
         if short_text_result:  # a name hit is free text: exclude drops it
             excluded = excluded_ids(ctx.request.get("exclude", []))
             short_text_result = free_text_hits(short_text_result, excluded) or None
+        if short_text_result and declares_a_choice(ctx.target_text):
+            short_text_result = []  # one half of a choice: none, as in Tier 2
         pop = ctx.request.get("enable_popularity", self.enable_popularity)
         if short_text_result is not None:
             return settle_free_text(
