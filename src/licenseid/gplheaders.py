@@ -156,13 +156,14 @@ _RE_LEAD_VERSION = re.compile(
 # option", "if you prefer", "alternatively", "else", "optionally", "under
 # the terms of the" after it), then a licence: a name that ends in
 # "License", an ID ("Apache-2.0"), an acronym ("MIT", "MPL"), "commercial",
-# "proprietary" or another version ("or the Mozilla Public License", "or a
-# commercial license", "or version 3", "or 3"). The notice is one half of
-# what the sentence grants, and no licence answers, "or later" or not
-# (roadmap item 88). An "or" further on joins something else ("see COPYING
-# or LICENSE"), as does one before a word that names no licence ("or
-# GitHub", "or LICENSE file"); an exception ("with") is a doubt, not a
-# choice.
+# "proprietary", a ``LicenseRef-`` or another version ("or the Mozilla
+# Public License", "or a commercial license", "or version 3", "or 3"); the
+# licence's own short name in brackets may stand before it. The notice is
+# one half of what the sentence grants, and no licence answers, "or later"
+# or not (roadmap items 88 and 91). An "or" further on joins something
+# else ("see COPYING or LICENSE"), as does one before a word that names no
+# licence ("or GitHub", "or LICENSE file"); an exception ("with") is a
+# doubt, not a choice.
 _OPTION = (
     rf"(?a:at){_GAP}(?a:your){_GAP}(?a:option|choice|discretion)"
     rf"|(?a:if){_GAP}(?a:you){_GAP}(?a:prefer|wish)"
@@ -179,12 +180,19 @@ _CHOICE_NAMES = (
 _CHOICE_LICENCE = (
     r"(?:(?!(?a:see|read|check|consult|view|in|at|the|this|that|an?|your)\b)"
     r"(?a:[\w.+'\"-]+)[\s*#/]+){1,5}(?a:licen[cs]e)\b"
-    r"|(?-i:[A-Z])(?a:[A-Za-z0-9.+]*-v?\d)"
+    r"|(?-i:[A-Z])(?a:[A-Za-z0-9.+]*-v?\d)|(?a:LicenseRef-[A-Za-z0-9.]+)"
     rf"|{_CHOICE_NAMES}(?:[ -]?v?\d+(?:\.\d+)*)?\b"
     r"|(?a:commercial|proprietary|version)\b|v?\d"
 )
+# The licence's own short name in brackets before a choice ("v3.0 or later
+# (GPLv3+), or a commercial license"; "(GPL-3.0-only)"): read past.
+_OWN_SHORT_NAME = (
+    r"(?:\((?a:[AL]?GPL)(?a:[-v.\d+]|only|or|later){0,12}\)"
+    r",?[\s*#/]*)?"
+)
 _RE_CHOICE = re.compile(
-    rf"{_CLEAN}(?:(?:[-\u2013\u2014]+|\()[\s*#/]*)?(?a:and/or|or|alternatively)"
+    rf"{_CLEAN}{_OWN_SHORT_NAME}"
+    r"(?:(?:[-\u2013\u2014]+|\()[\s*#/]*)?(?a:and/or|or|alternatively)"
     rf",?{_GAP}(?:\(?(?:{_OPTION})\)?,?{_GAP})?"
     rf"(?:(?a:under){_GAP})?(?:(?a:the){_GAP}(?a:terms){_GAP}(?a:of){_GAP})?"
     rf"(?:(?a:the|an?){_GAP})?[\"'(]?(?:{_CHOICE_LICENCE})",

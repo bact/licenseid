@@ -475,6 +475,11 @@ def test_the_whole_font_exception_doubts_nothing() -> None:
         ("#ifdef BSD4_4\nZlib 1.2.11 required; Apache 2.4 config", False),
         ("use Apache2::RequestRec; Boost 1.75; MIT 6.001; BSD 2.11", False),
         ("under the BSD sockets API, under the Boost library", False),
+        ("Parts come under the MIT/Apache terms.", True),
+        ("Also under either the MIT or Apache terms.", True),
+        ("The data is in the public domain folder.", False),
+        ("Icons are in the public domain directory.", False),
+        ("Icons are in the public domain, see AUTHORS.", True),
     ],
 )
 def test_names_other_terms(text: str, other: bool) -> None:
