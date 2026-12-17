@@ -36,7 +36,7 @@ and this project adheres to
 
 - `detect` and `is-*` read a file with its name, as `detect(file_path=...)`
   does: a `LICENSE` file is read as a licence text (python-dateutil's
-  `LICENSE` no longer answers `Apache-2.0`)
+  `LICENSE` no longer answers `Apache-2.0`) ([#345])
 - `LicenseDatabase` closes the connection it keeps open for an in-memory
   database when the handle goes, not at garbage collection (`ResourceWarning`
   on Python 3.13 and later) ([#339])
@@ -52,6 +52,7 @@ and this project adheres to
 [#342]: https://github.com/bact/licenseid/pull/342
 [#343]: https://github.com/bact/licenseid/pull/343
 [#344]: https://github.com/bact/licenseid/pull/344
+[#345]: https://github.com/bact/licenseid/pull/345
 
 ## [0.10.2] - 2026-12-10
 
