@@ -1,6 +1,6 @@
 ---
 Created: 2026-12-16
-Last-Modified: 2026-12-16
+Last-Modified: 2026-12-17
 SPDX-FileContributor: Arthit Suriyawongkul
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
@@ -239,3 +239,21 @@ License, at your option GPL version 2" moves, to no answer. An independent
 review found the bare value above still answered and "optionally" dropping
 a listed part; both are fixed with test rows. A choice over a full stop
 ("... version 2. Or the MIT License if you prefer.") stays in item 91.
+
+## Leftovers of the reviews of PRs #338, #340 and #342 (2026-12-17)
+
+- Other terms (`otherterms`): "under either the MIT or Apache" and "under
+  the MIT/Apache" (two names of the list, joined) now name another licence,
+  so they doubt a `-only` grant beside them ("under the Apache/Nginx
+  server" does not); "in the public domain folder" (or directory, tree,
+  repository) no longer does: it names a place, not a dedication.
+- A choice after the licence's own short name in brackets ("v3.0 or later
+  (GPLv3+), or a commercial license", "(GPL-3.0-only) or ...") and a choice
+  of a `LicenseRef-` ("or LicenseRef-Commercial") are read
+  (`gplheaders._RE_CHOICE`): no half answers.
+
+"Dual licensed under the GPL", read as a doubt by the capitalised word
+before "licensed", was judged right: "dual" says a second licence, as
+`_RE_DUAL` reads it. Measured `main` against branch: the PyPI values, the
+files naming a GNU licence, the GNU notice blocks, the List texts, the
+real header blocks and the golden do not move.

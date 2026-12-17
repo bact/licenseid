@@ -24,7 +24,8 @@ and this project adheres to
   the MIT License"), a "dual licensed" input's GNU notice, and a licence
   name joined to a GNU licence ("LGPL version 2.1 or the Mozilla Public
   License"; "MIT License, at your option GPL version 2"), also in a short
-  input ([#340], [#342])
+  input, also after the licence's short name in brackets ("(GPLv3+), or a
+  commercial license") ([#340], [#342], [#343])
 - `in_family()` gives `None` for a variant against the classifier of the
   licence whose text it shares (`MPL-2.0-no-copyleft-exception` and `Mozilla
   Public License 2.0 (MPL 2.0)`), not `False` ([#342])
@@ -34,6 +35,9 @@ and this project adheres to
 - `LicenseDatabase` closes the connection it keeps open for an in-memory
   database when the handle goes, not at garbage collection (`ResourceWarning`
   on Python 3.13 and later) ([#339])
+- Licence wording that names two licences ("under either the MIT or
+  Apache") doubts a GNU notice's `-only` grant beside it; "in the public
+  domain folder" no longer does ([#343])
 - `detect -v` gives `REASON=several texts`, not `no match`, where one licence
   text found stands beside another licence's notice ([#342])
 
@@ -41,6 +45,7 @@ and this project adheres to
 [#339]: https://github.com/bact/licenseid/pull/339
 [#340]: https://github.com/bact/licenseid/pull/340
 [#342]: https://github.com/bact/licenseid/pull/342
+[#343]: https://github.com/bact/licenseid/pull/343
 
 ## [0.10.2] - 2026-12-10
 
