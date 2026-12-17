@@ -35,6 +35,9 @@ and this project adheres to
 - `LicenseDatabase` closes the connection it keeps open for an in-memory
   database when the handle goes, not at garbage collection (`ResourceWarning`
   on Python 3.13 and later) ([#339])
+- Licence wording that names two licences ("under either the MIT or
+  Apache") doubts a GNU notice's `-only` grant beside it; "in the public
+  domain folder" no longer does ([#343])
 - `detect -v` gives `REASON=several texts`, not `no match`, where one licence
   text found stands beside another licence's notice ([#342])
 

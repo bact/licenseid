@@ -243,8 +243,9 @@ a listed part; both are fixed with test rows. A choice over a full stop
 ## Leftovers of the reviews of PRs #338, #340 and #342 (2026-12-17)
 
 - Other terms (`otherterms`): "under either the MIT or Apache" and "under
-  the MIT/Apache" now name another licence, so they doubt a `-only` grant
-  beside them; "in the public domain folder" (or directory, tree,
+  the MIT/Apache" (two names of the list, joined) now name another licence,
+  so they doubt a `-only` grant beside them ("under the Apache/Nginx
+  server" does not); "in the public domain folder" (or directory, tree,
   repository) no longer does: it names a place, not a dedication.
 - A choice after the licence's own short name in brackets ("v3.0 or later
   (GPLv3+), or a commercial license", "(GPL-3.0-only) or ...") and a choice

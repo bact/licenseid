@@ -447,7 +447,11 @@ notice or a name joined to a GNU licence. Found while it was built, open:
   commercial license", "/ commercial", "at your sole option", "at the
   option of the user"; and
   "or version 3 of the License" or "or same license" read as a choice,
-  where they restate the licence.
+  where they restate the licence. A short name with a space ("(GPL v3)")
+  or an expression in brackets ("(GPL-3.0-or-later OR
+  LicenseRef-Commercial)") before a choice; a choice that
+  `declares_a_choice` reads but no Tier 0 hit stands for ("GNU GPL v2
+  (GPLv2), or, if you prefer, version 3": Tiers 1 and 2 answer).
 - A choice over two sentences: the Linux kernel's "Alternatively, this
   software may be distributed under the terms of BSD license", OpenIB's
   "available to you under a choice of one of two licenses"; "with a
