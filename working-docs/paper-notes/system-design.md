@@ -1,6 +1,6 @@
 ---
 Created: 2026-10-05
-Last-Modified: 2026-11-20
+Last-Modified: 2026-12-17
 SPDX-FileContributor: Arthit Suriyawongkul
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
@@ -188,7 +188,8 @@ generator (`README.md` L14).
   alone was rejected because the list would no longer be in score order
   (`ACC` L168-175; `src/licenseid/ranking.py` L22-28; `DEP_PENALTY` = 0.03).
 - One sort key `ranking.ranking_key`: score with deprecated penalty, then
-  non-deprecated, then popularity, then ID (`ACC` L178-180). Three sorts had
+  non-deprecated, then ID; popularity, where enabled, is a term of the score
+  (`ACC` L185-187). Three sorts had
   drifted apart; the tie-breaker's re-sort omitted the penalty and could put a
   deprecated ID above its replacement (`TDR` L414-419).
 - Tie-breaker visits only the `-only` member; a mutation audit showed the old

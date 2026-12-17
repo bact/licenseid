@@ -13,8 +13,7 @@ and ``only_spdx`` filter the score table of Tier 1 before its selection
 (``licenseid.retrieval.get_candidates``, ``licenseid.gramselect``), so the
 rows are the selection among what may answer; ``hint`` adds its IDs last,
 with their text, through the same filters (``retrieval.hinted_candidates``).
-``enable_popularity`` acts in the Tier 2 ranking and its tie-breaker, on every
-candidate (more in ``tests/test_match_ordering.py``).
+``enable_popularity`` acts through the Tier 2 score, on every candidate (more in ``tests/test_match_ordering.py``).
 
 MIT, MIT-0, JSON, X11 and Acme-MIT carry their real text, as AGENTS.md asks:
 a row with no ``search_text`` never reaches Tiers 1 and 2, so a filter test
