@@ -290,4 +290,3 @@ popularity on, on the 1,475 fixture files: no answer and no order moves,
 Measured `main` against branch: the PyPI values, the prose set, the files
 naming a GNU licence, the List texts, the real header blocks and the golden
 do not move.
-
