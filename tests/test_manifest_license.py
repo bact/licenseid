@@ -400,7 +400,7 @@ def test_a_manifest_is_parsed_once_per_match(db: str, tmp_path: Path) -> None:
     path = manifest(tmp_path, "package-json", "Apache 2.0", large=True)
     with (
         mock.patch(
-            "licenseid.detector.license_value_groups",
+            "licenseid.matchcontext.license_value_groups",
             autospec=True,
             wraps=license_value_groups,
         ) as in_matcher,

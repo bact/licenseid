@@ -150,26 +150,27 @@ def names_licences(db: "LicenseDatabase", value: str) -> bool:
 
 def get_input_content(
     ctx: click.Context, input_val: str | None, text: str | None, db: "LicenseDatabase"
-) -> str:
-    """The input to match: --text, else the argument (``-`` for standard
-    input; a file if one exists by that name; a usage error if it is shaped
-    like a path and names no licence; else the value itself), else stdin;
-    "" if there is none."""
+) -> tuple[str, str | None]:
+    """The input to match and the file it was read from (None for any other
+    input): --text, else the argument (``-`` for standard input; a file if
+    one exists by that name; a usage error if it is shaped like a path and
+    names no licence; else the value itself), else stdin; "" if there is
+    none."""
     if text is not None:
-        return read_text_option(ctx, text)
+        return read_text_option(ctx, text), None
     if input_val == STDIN_ARGUMENT:
-        return read_input(ctx, None)  # even from a terminal, as cat - does
+        return read_input(ctx, None), None  # even from a terminal, as cat - does
     if input_val:
         if os.path.exists(input_val):
-            return read_input(ctx, input_val)
+            return read_input(ctx, input_val), input_val
         reject_unencodable(ctx, input_val)
         if looks_like_path(input_val) and not names_licences(db, input_val):
             # a mistyped path is no text to match
             exit_bad_input(ctx, f"not found: {one_line(input_val)}; pass --text")
-        return input_val
+        return input_val, None
     if piped_input():  # a closed one is no input, not a crash
-        return read_input(ctx, None)
-    return ""
+        return read_input(ctx, None), None
+    return "", None
 
 
 def checked_inputs(

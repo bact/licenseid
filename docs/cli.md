@@ -1,6 +1,6 @@
 ---
 Created: 2026-11-09
-Last-Modified: 2026-12-16
+Last-Modified: 2026-12-17
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
 SPDX-License-Identifier: Apache-2.0
@@ -118,6 +118,14 @@ as `LICENSE.txt` or `docs/LICENSE`), exits 2 with
 `ERROR: input: not found: <value>; pass --text`, rather than be matched as
 text. A URL, with or without its scheme, and licence IDs joined by `/`
 (`MIT/Apache-2.0`) are not paths. Use `--text` to match any value as text.
+
+`detect` and `is-*` read a file as `detect(file_path=...)` does, its name
+included, so the same text piped or given by `--text` can answer
+differently. A file named `UNLICENSE`, or `LICENSE`, `LICENCE` or `COPYING`
+with any extension (in any case), is read as a licence text unless it states
+a grant of its own (a GNU notice's "version 3", "or any later version", "v1.0
+only"): a notice in a `LICENSE` file is read as a notice. A manifest is read
+by its extension.
 `detect`, `resolve` and `is-*` read IDs spelt as listed and joined by `/`
 as `OR` (`MIT/Apache-2.0` is `Apache-2.0 OR MIT`); `--id` still takes one
 licence only.

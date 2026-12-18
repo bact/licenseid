@@ -273,3 +273,50 @@ carried for it. A popularity of 0 and of 1 give
 the same term: that tie goes by ID. Measured `main` against branch with
 popularity on, on the 1,475 fixture files: no answer and no order moves,
 44 floored scores rise by at most 0.0007; the golden does not move.
+
+## Item 78: the CLI reads a file with its name (2026-12-17)
+
+`licenseid detect <file>` and `is-*` read a file and handed `detect()` its
+text alone, so `classify.is_pure_license_text` and the manifest reader lost
+the file's name: python-dateutil 3.0.0's `LICENSE` (an Apache-2.0 notice
+above the BSD-3-Clause text) answered `Apache-2.0` at 0.9187 through the
+CLI and nothing through `detect(file_path=...)`. The CLI now reads the file
+once and gives the detector its text and name
+(`LicenseDetector._detect_file`, `_resolve_record(file_name=...)`): no
+second read, no warning given twice. Measured: on the 1,475 fixture files,
+`detect(text=...)` and `detect(file_path=...)` answer alike; on 232
+distinct licence files of installed packages, only dateutil's answer moves
+(to none), seven others keep theirs a little lower (a licence text gets no
+marker boost). The golden does not move.
+
+The pre-release review found the name rule too strong: any file named
+`LICENSE*` or `COPYING*` was a licence text, which turns off the grant and
+"only" readers, so a GNU notice in such a file answered the wrong licence
+(a GPL-3.0 notice `AGPL-3.0-only`) or lost its answer and its
+`VARIANT_STATED` (`detect(file_path=...)` since before 0.10.2). The name now
+counts only where the text states no grant of its own
+(`matchcontext._is_pure`: `grantsubject.grants`, `onlys`,
+`gplheaders.header_grants`), and the content is asked first, so a full
+licence text, whose appendix holds a sample notice, is still one. On the
+fixtures read as `COPYING`, 3 of 1,406 inputs differ from the text alone
+(15 with the bare name rule): dateutil, a Java file with an Apache header
+(no answer; no such file is named `LICENSE`) and one score.
+
+A full GNU text the content check misses (Markdown, a lost section number,
+a distorted copy) holds its own "or later" wording: the terms on later
+versions and the sample notice of its "How to Apply" appendix. Read for a
+grant, an `LGPL-2.1-only` text in `LICENSE.md` answered `-or-later` with
+`VARIANT_STATED=true`. So a licence file's text is read for a grant only above
+the first heading of a GNU text (`matchcontext._above_terms`: its dated
+version line, "Preamble", the terms, the section on later versions, the
+appendix), where a notice stands. On the List texts, plain and distorted,
+named `LICENSE`, the answers that move from `main` are notices that now
+keep their stated grant, runner-ups of texts with a GPL clause (Vim,
+ESA-PL), and three 10% distorted GFDL fragments with no heading left.
+
+## Item 91: the tie nudge stays (2026-12-17)
+
+The tie nudge bullet of item 91 was found to be the marker floor, not the
+nudge: lowering only the twin the tie-breaker does not prefer would let a
+lone `-or-later` (its `-only` excluded) tie an `-only` and win by ID, so
+the nudge stays.
