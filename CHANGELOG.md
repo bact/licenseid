@@ -45,6 +45,8 @@ and this project adheres to
   domain folder" no longer does ([#343])
 - `detect -v` gives `REASON=several texts`, not `no match`, where one licence
   text found stands beside another licence's notice ([#342])
+- "GPL v3 compatible" and "GNU GPL compatible" no longer drop the licence named
+  beside them; a choice after "GPL v3 or later" is read as one ([#346])
 
 [#338]: https://github.com/bact/licenseid/pull/338
 [#339]: https://github.com/bact/licenseid/pull/339
@@ -53,6 +55,7 @@ and this project adheres to
 [#343]: https://github.com/bact/licenseid/pull/343
 [#344]: https://github.com/bact/licenseid/pull/344
 [#345]: https://github.com/bact/licenseid/pull/345
+[#346]: https://github.com/bact/licenseid/pull/346
 
 ## [0.10.2] - 2026-12-10
 

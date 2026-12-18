@@ -161,14 +161,19 @@ def _gnu_mentions(words: list[str]) -> list[int]:
             _fold(word) == "gnu"
             and i + 1 < len(words)
             and _fold(words[i + 1]) in _AFTER_GNU
+            and not _compatible(words, i + 1)
         )
     ]
 
 
 def _compatible(words: list[str], i: int) -> bool:
-    """Whether the short name at *i* only says what the input works with
-    ("GPL compatible")."""
-    return i + 1 < len(words) and _fold(words[i + 1]).startswith(_COMPATIBLE)
+    """Whether the name at *i* only says what the input works with ("GPL
+    compatible", "GPL v3 compatible", "GNU GPL compatible"): a version may
+    stand between."""
+    after = i + 1
+    if after < len(words) and _VERSION.fullmatch(words[after]):
+        after += 1
+    return after < len(words) and _fold(words[after]).startswith(_COMPATIBLE)
 
 
 def _fold(word: str) -> str:
