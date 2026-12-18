@@ -34,6 +34,9 @@ and this project adheres to
 
 ### Fixed
 
+- `detect` and `is-*` read a file with its name, as `detect(file_path=...)`
+  does; a `LICENSE` or `COPYING` file with a GNU notice is read as a notice
+  (no more `AGPL-3.0-only` for a GPL-3.0 one) ([#345])
 - `LicenseDatabase` closes the connection it keeps open for an in-memory
   database when the handle goes, not at garbage collection (`ResourceWarning`
   on Python 3.13 and later) ([#339])
@@ -51,6 +54,7 @@ and this project adheres to
 [#342]: https://github.com/bact/licenseid/pull/342
 [#343]: https://github.com/bact/licenseid/pull/343
 [#344]: https://github.com/bact/licenseid/pull/344
+[#345]: https://github.com/bact/licenseid/pull/345
 [#346]: https://github.com/bact/licenseid/pull/346
 
 ## [0.10.2] - 2026-12-10

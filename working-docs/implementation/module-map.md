@@ -1,6 +1,6 @@
 ---
 Created: 2026-12-02
-Last-Modified: 2026-12-16
+Last-Modified: 2026-12-17
 SPDX-FileContributor: Arthit Suriyawongkul
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
@@ -15,7 +15,8 @@ module is split, moved or given a new job.
 
 - Detection: `detector` (the pipeline), `keptdetector` (`licenseid.detect()`,
   one detector per default database), `detectrequest` (checks of a call needing
-  no database), `resolvefirst` (input `resolve()` reads whole; the cut of a
+  no database), `matchcontext` (the state of one call, from the input and its
+  file name), `resolvefirst` (input `resolve()` reads whole; the cut of a
   short refused one), `shorttext` (Tier 0) and `nameindex` (what it reads from
   the names, once per database: `TableCache.name_index`), `namehits` (which name
   hits of Tier 0 stand: tied names), `namerules` (what beside one name doubts
