@@ -20,10 +20,10 @@ is #228 and it holds PRs #201 to #227), then releases 0.10.0, 0.10.1, 0.10.2
 (2026-12-10) and 0.10.3 (prepared, not tagged on 2026-12-20). Coverage is
 uneven: the older files stop at 2026-10-07 (v0.4.3), `ai-sessions-0-5-0.md` at
 2026-10-22 (v0.5.0), the 0.7.0 work (PRs #106 to #139, v0.6.0 PRs #96 to #101)
-at 2026-11-03, the start of 0.8 (PRs #160 to #164) at 2026-11-06, and the 0.9.0
-gates and session (`results-0-9.md`, `ai-sessions-0-9.md`) cover 2026-11-17 and
-2026-11-18. The sessions between 2026-11-06 and 2026-11-16 (0.8.0 to 0.8.4, PRs
-#165 to #200) have no session file; their findings are in
+at 2026-11-03, the start of 0.8 (PRs #160 to #164) at 2026-11-06, and the
+0.9.0 gates and session (`results-0-9.md`, `ai-sessions-0-9.md`) cover
+2026-11-17 and 2026-11-18. The sessions between 2026-11-06 and 2026-11-16
+(0.8.0 to 0.8.4, PRs #165 to #200) have no session file; their findings are in
 `results-and-findings.md` 3.8 and 3.9 and in the PR records of
 `working-docs/implementation/`.
 
