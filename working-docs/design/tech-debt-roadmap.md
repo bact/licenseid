@@ -466,10 +466,13 @@ Found by the reviews of 2026-12-17 and 2026-12-18, left for a later release:
   few words.
 - "not dual-licensed" doubts a GNU notice: the "dual licensed" reader has no
   guard for a negation.
-- Needs a decision: the choice veto leaves no answer for a whole input that
-  holds a full licence text and a copied-in choice notice (a vendored file's
-  "MIT or GPL" beside the project's own text). Whether the text found whole
-  answers, as a file of several texts does.
+- A whole input that holds a full licence text and a GNU notice offering a
+  choice (the MIT text, then "version 2, or the MIT License") gets no answer
+  (`REASON=several texts`, `TEXTS=MIT`). Decided (2026-12-20): kept, as
+  answering the text found would drop the other half. Next release: answer
+  the whole choice (`MIT OR GPL-2.0-only`) once the reader of a choice of
+  item 91 exists, where the text found is one of its halves; count the real
+  files first.
 - A licence file read by its name (`matchcontext._is_pure`): a GNU text cut
   to a part with none of its headings left (three 10 % distorted GFDL
   fragments) is read for a grant in its own terms; a file of another kind
