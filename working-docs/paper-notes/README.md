@@ -1,6 +1,6 @@
 ---
 Created: 2026-10-05
-Last-Modified: 2026-12-03
+Last-Modified: 2026-12-20
 SPDX-FileContributor: Arthit Suriyawongkul
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
@@ -16,7 +16,8 @@ coding agents. These are notes, not a draft. Every claim cites a source
 timestamp) so that it can be checked before it is cited.
 
 Covers 2026-04-27 (first commit) to 2026-11-18 (0.9.0 prepared; its release
-PR is #228 and it holds PRs #201 to #227). Coverage is uneven: the older
+PR is #228 and it holds PRs #201 to #227), then releases 0.10.0 and 0.10.1;
+0.10.2 and 0.10.3 are not yet written up. Coverage is uneven: the older
 files stop at 2026-10-07 (v0.4.3), `ai-sessions-0-5-0.md` at 2026-10-22
 (v0.5.0), the 0.7.0 work (PRs #106 to #139, v0.6.0 PRs #96 to #101) at
 2026-11-03, the start of 0.8 (PRs #160 to #164) at 2026-11-06, and the 0.9.0

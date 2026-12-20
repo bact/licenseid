@@ -18,7 +18,7 @@ Priority = (Impact + Risk) × (6 − Effort), each scored 1-5; same scale as
 the complexity roadmap, so the two lists can be read together.
 
 Item numbers are the roadmap's own and never reused: a gap is an item in the
-reading file or the data file below, or a resolved item, kept in the four
+reading file or the data file below, or a resolved item, kept in the five
 files under "Already resolved" at the end. Each open item says where it
 came from. Item 51 (decided
 and pinned, 2026-11-17), 53 (a known limit, 2026-11-18), 56 (a hang in the
@@ -51,7 +51,7 @@ the user docs (items 2, 10, 57, 75, 76) are in
 [`tech-debt-roadmap-data.md`](tech-debt-roadmap-data.md), split
 2026-11-28 at the size limit. This file keeps text matching.
 
-## 28. A two- or three-word phrase from a licence text scores 1.0 — Priority 10
+## 28. A two- or three-word phrase from a licence text scores 1.0 — Priority 16
 
 Any short phrase found verbatim in a licence text answers that licence with
 certainty. `license identifier`, or an `SPDX-License-Identifier:` tag with
@@ -422,9 +422,8 @@ notice or a name joined to a GNU licence. Found while it was built, open:
 - A notice marker's confidence floor (0.92 times 0.95, 0.874) lifts a
   text match under the bar over it: the GPL-3.0 notice of the List with ",
   or the MIT License" after its grant matched the List's header at 0.8145
-  and answered `GPL-3.0-or-later` at 0.874 before item 88's veto. The
-  `-only`/`-or-later` tie nudge (0.005) lifts no fixture over the bar, and
-  the preference it gives an `-only` over a lone `-or-later` needs it.
+  and answered `GPL-3.0-or-later` at 0.874 before item 88's veto. Open:
+  whether the floor should hold for a text match under the bar.
 - "GNU General Public License v2.0 or GNU Lesser General Public License
   v2.1" (14 words) answers `MPL-2.0` at 0.8552 by text: the MPL 2.0 text
   names both in its "Secondary License" definition. A short input that holds
@@ -498,5 +497,5 @@ from 2026-11-17 in
 [`tech-debt-resolved-0-9.md`](../implementation/tech-debt-resolved-0-9.md);
 from item 64 (2026-11-26) on in
 [`tech-debt-resolved-0-10.md`](../implementation/tech-debt-resolved-0-10.md);
-from item 89 (2026-12-16) on in
+from item 89 (2026-12-16) on (item 90 in the file before) in
 [`tech-debt-resolved-0-10-3.md`](../implementation/tech-debt-resolved-0-10-3.md).

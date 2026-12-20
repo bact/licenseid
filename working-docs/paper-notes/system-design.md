@@ -1,6 +1,6 @@
 ---
 Created: 2026-10-05
-Last-Modified: 2026-12-17
+Last-Modified: 2026-12-20
 SPDX-FileContributor: Arthit Suriyawongkul
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
@@ -151,9 +151,10 @@ generator (`README.md` L14).
   distorted inputs) no candidate below _PROBE_GATE ever reached the 0.6
   alignment threshold" (`src/licenseid/similarity.py` L20-28; `R2` L15-16).
   ~48.6% of gated candidates pass (`DES/probe-anchored-windowing-plan.md` L51).
-- Composite score (`src/licenseid/similarity.py` L163-209; `README.md`
-  "composite score"): similarity − coverage penalty + coverage bonus
-  (+ popularity) (+ marker boost).
+- Composite score (`src/licenseid/similarity.py` `calculate_final_score`,
+  L401; `docs/output.md` `SCORE`): similarity − coverage penalty + coverage
+  bonus (+ marker boost or floor), then (+ popularity) after the floor (PR
+  #344).
   - Coverage penalty is 0 for fragments (coverage < 0.5), `(1−coverage)×0.02`
     for 0.5 ≤ coverage < 0.8; rationale: penalising fragments biases against
     the right licence when several share a preamble.

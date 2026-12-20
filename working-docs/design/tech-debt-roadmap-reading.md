@@ -1,6 +1,6 @@
 ---
 Created: 2026-11-24
-Last-Modified: 2026-12-08
+Last-Modified: 2026-12-20
 SPDX-FileContributor: Arthit Suriyawongkul
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
@@ -194,7 +194,7 @@ beside a value.
 
 - Impact 2, Risk 2, Effort 3 (a design item; no code yet).
 
-## 50. Leftovers of item 48 (Tier 0 through `resolve()`) — Priority 10
+## 50. Leftovers of item 48 (Tier 0 through `resolve()`) — Priority 12
 
 Left over from the fix of item 48 (2026-11-09, resolved: Tier 0 asks
 `resolve()` first). Measured on the 519 distinct values of the PyPI fixture
@@ -377,7 +377,7 @@ only: `resolvealias.ALIASES` (12), `resolvetitle.TITLES` (4),
   [`blue-oak-ratings.md`](blue-oak-ratings.md).
 - Impact 2, Risk 1, Effort 2.
 
-## 58. Honest `EXACT` and warnings: the 0.9.1 scope — Priority 16
+## 58. Honest `EXACT` and warnings: the 0.9.1 scope — Priority 24
 
 Decided 2026-11-19 (maintainer): found by the 0.9.0 doc and API review, each
 one a result that claims more than the code knows. Target release 0.9.1.
@@ -545,7 +545,7 @@ manifests hold such a value; none is known.
 
 Impact 1, Risk 2, Effort 2.
 
-## 85. Declared values: what PR #305 left — Priority 10
+## 85. Declared values: what PR #305 left — Priority 9
 
 PR #305 (2026-12-02) closed the five points left by PRs #284 and #287
 (see `tech-debt-resolved-0-10.md`) under one rule: a licence ID or
