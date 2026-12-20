@@ -116,6 +116,12 @@ def test_a_name_joined_to_a_gnu_licence(
         # "GPL compatible" says what the input works with.
         ("MIT License and GPLv3 compatible", "MIT", False),
         ("MIT License & GPL incompatible", "MIT", False),
+        # A version, or "GNU" heading the short name, before "compatible".
+        ("MIT License and GPL v3 compatible", "MIT", False),
+        ("MIT License and GNU GPL compatible", "MIT", False),
+        ("Apache License 2.0, and GNU GPL v3 compatible", "Apache-2.0", False),
+        ("MIT License or GNU GPL", "MIT", True),
+        ("MIT License or GPL v3", "MIT", True),
         # A dash, "and/or", "under the terms of", ";" before a join.
         ("GPL version 2 \u2013 or the MIT License", "MIT", True),
         ("GPL version 2 and/or the MIT License", "MIT", True),
