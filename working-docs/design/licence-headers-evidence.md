@@ -123,8 +123,8 @@ Item 86 (2026-12-03) built suggestion 1, and read notices across comment
 marks: 122 of the 304 tagged blocks right, 3 wrong
 ([`tech-debt-resolved-0-10.md`](../implementation/tech-debt-resolved-0-10.md)).
 Item 89 (2026-12-16) answers a notice's "-only" grant where a grant sentence
-states it: of the 474 tagged blocks of its set, 261 right (236 before), 38
-wrong
+states it: of the 304 tagged blocks, 150 right, 3 wrong; of the 474 of the
+larger set, 261 right (236 before), 38 wrong
 ([`tech-debt-resolved-0-10-3.md`](../implementation/tech-debt-resolved-0-10-3.md)).
 
 ## Limits

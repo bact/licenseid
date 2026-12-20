@@ -15,15 +15,15 @@ coding agents. These are notes, not a draft. Every claim cites a source
 (repository file and line, pull request, commit, or session transcript and
 timestamp) so that it can be checked before it is cited.
 
-Covers 2026-04-27 (first commit) to 2026-11-18 (0.9.0 prepared; its release
-PR is #228 and it holds PRs #201 to #227), then releases 0.10.0 and 0.10.1;
-0.10.2 and 0.10.3 are not yet written up. Coverage is uneven: the older
-files stop at 2026-10-07 (v0.4.3), `ai-sessions-0-5-0.md` at 2026-10-22
-(v0.5.0), the 0.7.0 work (PRs #106 to #139, v0.6.0 PRs #96 to #101) at
-2026-11-03, the start of 0.8 (PRs #160 to #164) at 2026-11-06, and the 0.9.0
-gates and session (`results-0-9.md`, `ai-sessions-0-9.md`) cover 2026-11-17
-and 2026-11-18. The sessions between 2026-11-06 and 2026-11-16 (0.8.0 to
-0.8.4, PRs #165 to #200) have no session file; their findings are in
+Covers 2026-04-27 (first commit) to 2026-11-18 (0.9.0 prepared; its release PR
+is #228 and it holds PRs #201 to #227), then releases 0.10.0, 0.10.1, 0.10.2
+(2026-12-10) and 0.10.3 (prepared, not tagged on 2026-12-20). Coverage is
+uneven: the older files stop at 2026-10-07 (v0.4.3), `ai-sessions-0-5-0.md` at
+2026-10-22 (v0.5.0), the 0.7.0 work (PRs #106 to #139, v0.6.0 PRs #96 to #101)
+at 2026-11-03, the start of 0.8 (PRs #160 to #164) at 2026-11-06, and the 0.9.0
+gates and session (`results-0-9.md`, `ai-sessions-0-9.md`) cover 2026-11-17 and
+2026-11-18. The sessions between 2026-11-06 and 2026-11-16 (0.8.0 to 0.8.4, PRs
+#165 to #200) have no session file; their findings are in
 `results-and-findings.md` 3.8 and 3.9 and in the PR records of
 `working-docs/implementation/`.
 
@@ -49,6 +49,8 @@ and 2026-11-18. The sessions between 2026-11-06 and 2026-11-16 (0.8.0 to
 | [ai-sessions-0-9.md](ai-sessions-0-9.md) | Human–AI work, release 0.9.0 (17 to 18 November): layers, decisions, mistakes |
 | [ai-sessions-0-10.md](ai-sessions-0-10.md) | Human–AI work, release 0.10.0 (27 to 28 November): prototype, plan, layers, a mix of agents; what only the full CI run and the release gates found; mistakes; a side session from plan to merged pull request (PR #256) |
 | [ai-sessions-0-10-1.md](ai-sessions-0-10-1.md) | Human–AI work and findings, release 0.10.1 (2 to 3 December): one rule for declared values, measured before a refusal; a small fix reviewed anyway; gates as a difference; user docs audited line by line (examples passed, rules were stale); mistakes |
+| [results-0-10-2-3.md](results-0-10-2-3.md) | Releases 0.10.2 and 0.10.3 (untagged on 2026-12-20): GNU and MPL notices, exception texts, families, a grant sentence, no half of a choice, the file name in the CLI; sets and numbers; negative results (the "-only" score reverted before 0.10.2, the tie nudge kept, a fix dropped); gates; threats |
+| [ai-sessions-0-10-2-3.md](ai-sessions-0-10-2-3.md) | Human–AI work, 0.10.2 and 0.10.3 (3 to 20 December): review yield per PR, super-linear regexes found only by review, a blocker found by a downstream-style docs reviewer, reviewers' claims checked, measurement before refusal, maintainer decisions, mistakes |
 | [dataset-licence-values.md](dataset-licence-values.md) | A dataset of declared licence values (PyPI top 10,000, parity corpus): content, uses, what publication needs; plan for a question, answer and reason corpus across package managers (MSR 2027 Data and Tool Showcase) |
 | [licence-aliases.md](licence-aliases.md) | The other names of licences `resolve()` reads, from its three tables: BSD aliases (#170), titles of a licence text, trove classifier names; the source of each, the PyPI projects that declare it (by name), what is refused and why; references |
 | [licence-urls.md](licence-urls.md) | How real package metadata writes a licence as a URL (Maven, NuGet, npm, PyPI, crates.io), what the List's `seeAlso` reads of it, the unread keys, ScanCode key collisions, and the alias candidates with evidence and decisions (#14) |
