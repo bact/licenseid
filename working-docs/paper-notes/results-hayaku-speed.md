@@ -10,8 +10,8 @@ SPDX-License-Identifier: Apache-2.0
 # Speed against the Hayaku scanner
 
 One measurement of licenseid (0.10.3 working tree) against Hayaku
-(<https://github.com/hayaku-labs/hayaku>, commit of 2026-11-29). Single runs
-on one 4-core container, warm caches: an indication, not a benchmark. Script:
+(<https://github.com/hayaku-labs/hayaku>, commit of 2026-11-29). One 4-core
+container, warm caches: an indication, not a benchmark. Script:
 `benchmarks/compare_hayaku.py`.
 
 ## What each tool does
@@ -38,13 +38,31 @@ The tasks differ, so the times are not a ranking.
 
 ## Results
 
-| Corpus | Hayaku, 4 jobs | Hayaku, 1 job | licenseid, in process |
-| --- | --- | --- | --- |
-| 555 licence texts, 5.2 MB | 6.2 s | 17.2 s | 15.6 s (median 14 ms, p95 88 ms) |
-| 502 text files of installed packages, 6.2 MB | 3.9 s | 7.3 s | 8.6 s (median 7.5 ms) |
-| One file, cold start | about 2.7 s | | about 0.19 s (CLI) |
+Median wall time of three runs, Hayaku and licenseid alternating, jobs 1, 2
+and 4. licenseid ran as a pool of spawned processes (one `detect()` loop per
+worker); its wall time includes starting the workers and loading the detector
+in each. Hayaku's includes loading its rules.
 
-Hayaku's cold start is its rule load. licenseid ran in one process.
+| Corpus | Jobs | Hayaku | licenseid |
+| --- | --- | --- | --- |
+| 555 licence texts, 5.2 MB | 1 | 24.4 s | 21.4 s |
+| | 2 | 13.0 s | 10.2 s |
+| | 4 | 8.1 s | 5.2 s |
+| 502 text files of packages, 6.2 MB | 1 | 9.7 s | 10.0 s |
+| | 2 | 6.8 s | 6.0 s |
+| | 4 | 5.1 s | 3.0 s |
+
+- licenseid scales close to linearly with processes (21.4, 10.2, 5.2 s). The
+  database is read only and each worker has its own connection, so workers
+  do not wait for each other.
+- Hayaku scales less on these inputs (24.4, 13.0, 8.1 s).
+- One file, cold start: Hayaku about 2.7 s (rule load), the licenseid CLI
+  about 0.19 s.
+- An earlier set of single runs (one job, quiet machine) gave 17.2 s
+  (Hayaku) and 15.6 s (licenseid) on the texts. Absolute times move by a
+  third between sessions; the order did not change at equal jobs.
+- That earlier set compared Hayaku at 4 jobs with licenseid at 1 and so
+  showed Hayaku faster. The difference was the job count, not the tool.
 
 ## Accuracy, for context
 
@@ -59,9 +77,11 @@ Hayaku's cold start is its rule load. licenseid ran in one process.
 
 ## Threats to validity
 
-- One run, no repeats, no A/A twin.
+- Three runs per cell, no A/A twin; spread between runs up to 15 per cent.
 - Hayaku patched and without its misc rules (above).
-- licenseid not parallel; Hayaku's `-j` is.
+- Four cores; 8 workers or more not measured.
+- Spawned workers load the detector once each. A pool that reuses its
+  workers across calls would not pay that again.
 - The package corpus has no ground truth.
 
 ## Open
