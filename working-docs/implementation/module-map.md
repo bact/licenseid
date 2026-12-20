@@ -1,6 +1,6 @@
 ---
 Created: 2026-12-02
-Last-Modified: 2026-12-17
+Last-Modified: 2026-12-20
 SPDX-FileContributor: Arthit Suriyawongkul
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
@@ -16,17 +16,17 @@ module is split, moved or given a new job.
 - Detection: `detector` (the pipeline), `keptdetector` (`licenseid.detect()`,
   one detector per default database), `detectrequest` (checks of a call needing
   no database), `matchcontext` (the state of one call, from the input and its
-  file name), `resolvefirst` (input `resolve()` reads whole; the cut of a
-  short refused one), `shorttext` (Tier 0) and `nameindex` (what it reads from
-  the names, once per database: `TableCache.name_index`), `namehits` (which name
+  file name), `resolvefirst` (input `resolve()` reads whole; the cut of a short
+  refused one), `shorttext` (Tier 0) and `nameindex` (what it reads from the
+  names, once per database: `TableCache.name_index`), `namehits` (which name
   hits of Tier 0 stand: tied names), `namerules` (what beside one name doubts
-  it) and `namegnu` (its rule of a GNU licence joined to the name),
-  `retrieval` (Tier 1: one gram lookup a call, filters, markers and hints)
-  with `gramselect` (which texts Tier 2 scores: filters first, none under 0.1,
-  the first 3 and those within 0.05, at most 20; the bound on grams read; whole
-  text first: the texts searched, the guard, one text found narrows to its group
-  and three runner-ups, `ranking.under_found` leaves out one that scores as
-  high), `textcandidates` (one candidate set an input for every reader of
+  it) and `namegnu` (its rule of a GNU licence joined to the name), `retrieval`
+  (Tier 1: one gram lookup a call, filters, markers and hints) with `gramselect`
+  (which texts Tier 2 scores: filters first, none under 0.1, the first 3 and
+  those within 0.05, at most 20; the bound on grams read; whole text first: the
+  texts searched, the guard, one text found narrows to its group and three
+  runner-ups, `ranking.under_found` leaves out one that scores as high),
+  `textcandidates` (one candidate set an input for every reader of
   `wholetexts.found_texts`, unfiltered; a search an answer group; the texts it
   searches and scores; those it holds half of), `textcorpus` (word codes),
   `textstore` (the stored form and its checks: pure) and `textentries` (the
@@ -34,13 +34,13 @@ module is split, moved or given a new job.
   `textgrams` (the tokens, the word 3-grams and their hashes, the critical
   words, the gram score) and `gramstore` (their postings: stored, checked, or
   built in memory), `textlocate` (5-gram votes, windows, count limits),
-  `wholetexts` (key, overlap, spans kept), `exceptiontexts` (`EXCEPTIONS`:
-  the same search over the exception texts, a corpus of their own,
+  `wholetexts` (key, overlap, spans kept), `exceptiontexts` (`EXCEPTIONS`: the
+  same search over the exception texts, a corpus of their own,
   `ListTexts.exception_corpus`; one beside a licence text, the refusal of
-  `firsttext`), `textdoubt` (look-alike doubt), `textmask` and
-  `templatevars` (fit without template vars), `firsttext` (1st text: its floor,
-  the refusal), `textnames`, `idoptions` (`exclude`, `hint`: API only, free text
-  only, case-folded, a bare deprecated ID stands for both twins, kept under
+  `firsttext`), `textdoubt` (look-alike doubt), `textmask` and `templatevars`
+  (fit without template vars), `firsttext` (1st text: its floor, the refusal),
+  `textnames`, `idoptions` (`exclude`, `hint`: API only, free text only,
+  case-folded, a bare deprecated ID stands for both twins, kept under
   `as-written`), `variants` and `variantstated` (the `variant` option: what a
   bare ID and a text answer, `variant_stated`, a trailing "only"), `similarity`
   (Tier 2 scores of the candidates, the fingerprint bonus; a long input against
@@ -52,12 +52,12 @@ module is split, moved or given a new job.
   `candidates` (its helpers), `gplheaders` (GNU notice headers, each licence
   once by its surest grant, `licence_grants`; a grant sentence, `granted`; a
   short input that is one: `sole_grant`; one half of a choice,
-  `offers_a_choice`), `otherterms` (an exception or another licence in
-  licence wording anywhere in an input), `mplheaders` (MPL notices;
-  `mplblock`, whether an input is one alone), `noticegrants` (a text
-  match a GNU notice contradicts), `markerfloor` (when a marker's floor
-  speaks for a whole input; an MPL notice beside half of another licence's
-  text), `classify` (prose "or later"), `grantsubject` (whose grant),
+  `offers_a_choice`; a choice Tier 0 checks, `declares_a_choice`), `otherterms`
+  (an exception or another licence in licence wording anywhere in an input),
+  `mplheaders` (MPL notices; `mplblock`, whether an input is one alone),
+  `noticegrants` (a text match a GNU notice contradicts), `markerfloor` (when a
+  marker's floor speaks for a whole input; an MPL notice beside half of another
+  licence's text), `classify` (prose "or later"), `grantsubject` (whose grant),
   `identifiers` (where a tag's expression ends), `idnormalize` (a tag's
   expression in canonical form), `exprparse` (the parser, its guard),
   `normalize`, `result` (public result, JSON and text lines), `types`.

@@ -1,6 +1,6 @@
 ---
 Created: 2026-10-22
-Last-Modified: 2026-12-03
+Last-Modified: 2026-12-20
 SPDX-FileContributor: Arthit Suriyawongkul
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
@@ -78,7 +78,7 @@ the dates in `codemeta.json` and `CHANGELOG.md` before tagging.
   build: `build.yml` also requires the bundle, and failed with a 404 until
   the branch was pushed.
 - `update --source compact` from a clean throwaway `HOME` builds a database
-  (about 18 MB with build 10 and 11, the texts in a plain table; 24.4 MB
+  (about 18 MB with builds 10 to 12, the texts in a plain table; 24.4 MB
   with the coded texts of build 6; 21.4 MB with the core texts of
   0.9.2; about 17 MB before them, 24.6 MB before XML was dropped).
 - Build the wheel and sdist as the release does, with a local copy of the
@@ -203,14 +203,14 @@ latest SPDX list, and `licenseid update` fetches a newer one.
   notes ("bundle" meant both the download and the file in the wheel). Write the
   release notes before the tag, and rename while nothing is released: it was
   one PR (#95) because no old name was public yet.
-- Speed gate against the last release (0.9.0): run `speed.py` alone, with an
-  A/A twin of the old release (noise floor), and nothing else on the
-  machine. macOS background tasks (Shortcuts, Siri actions) lifted the load
-  to 18 mid-run, and one case never ran (load over 4 for 15 minutes): read
-  the A/A column before any ratio, and rerun a missing case alone. 0.9.0
-  shipped slower than 0.8.4 on most cases (hints +36 to 45%, tags +57%,
-  FTS +12%), a maintainer decision (2026-11-18): precision and rules first,
-  speed later.
+- Speed gate against the last release (0.9.0): run `python -m
+  benchmarks.speedgate` alone, with an A/A twin of the old release (noise
+  floor), and nothing else on the machine. macOS background tasks (Shortcuts,
+  Siri actions) lifted the load to 18 mid-run, and one case never ran (load over
+  4 for 15 minutes): read the A/A column before any ratio, and rerun a missing
+  case alone. 0.9.0 shipped slower than 0.8.4 on most cases (hints +36 to 45%,
+  tags +57%, FTS +12%), a maintainer decision (2026-11-18): precision and rules
+  first, speed later.
 - A charsnap diff of two trees shows the version string on every row: strip
   it before counting moved answers (19,457 false differences).
 - Worktree layers: snapshot each layer with `git add -A; git write-tree`;

@@ -1,6 +1,6 @@
 ---
 Created: 2026-08-19
-Last-Modified: 2026-12-16
+Last-Modified: 2026-12-20
 SPDX-FileContributor: Arthit Suriyawongkul
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
@@ -219,7 +219,6 @@ name tier: [`name-rules.md`](name-rules.md).
 | 2026-11-24 | [whole-texts.md](whole-texts.md) | implemented (after 0.9.2) | The `TEXTS` field: the List texts an input holds whole, found by word-coded 5-gram anchors and one character ratio on the trimmed span; limits by counts, null past them. |
 | 2026-11-26 | [whole-texts.md](whole-texts.md) section 10 | implemented (after 0.9.3) | Item 64: the variable parts of a template (`<<var>>`) left out of the fit of a whole text where the input's words match their pattern; regions stored in build 7. |
 | 2026-11-26 | [tech-debt-resolved-0-10.md](tech-debt-resolved-0-10.md) | record | The roadmap items resolved from item 64 (2026-11-26) on, split from `tech-debt-resolved-0-9.md` at the size limit. |
-| 2026-12-16 | [tech-debt-resolved-0-10-3.md](tech-debt-resolved-0-10-3.md) | record | The roadmap items resolved from item 89 (2026-12-16) on, split from `tech-debt-resolved-0-10.md` at the size limit. |
 | 2026-11-27 | [gram-postings.md](gram-postings.md) | implemented (0.10.0 task T2, PR #249) | Word 3-gram postings of the List texts stored by `update` (build 8): one blob per gram, a stamp in the same transaction, used only when they are those of the rows, else built in memory and never written back; damage cases and measures. |
 | 2026-11-27 | [gram-candidates.md](gram-candidates.md) | implemented (0.10.0 task T3, PR #249) | Tier 1 from the stored word 3-grams: filters first, none under 0.1, the first 3 and those within 0.05, at most 20; the bound of 50,000 grams; the FTS5 query, the notice-free query and the windowed search of mixed content removed; measures and moved answers. |
 | 2026-11-27 | [word-region.md](word-region.md) | implemented (0.10.0 task T4, PR #249) | Tier 2 aligns a fragment where its word codes place it: accepted at 60, 4 words of padding, walls at the cut ends, growth, no alignment that its shared codes bar; measures, moved answers, the short-word inputs. |
@@ -227,6 +226,7 @@ name tier: [`name-rules.md`](name-rules.md).
 | 2026-11-27 | [texts-per-candidate.md](texts-per-candidate.md) | implemented (0.10.0 task T6, PR #249) | A call reads the coded texts it searches and scores, in one transaction, each checked by its own SHA-256 in `text_code_checks` (build 9); damage builds the corpus in memory for that database; the store of loaded entries is filled under a lock; measures. |
 | 2026-11-27 | [plain-text-table.md](plain-text-table.md) | implemented (0.10.0 task T7, PR #249) | The texts in a plain table, `license_texts` (build 10), the FTS5 table dropped: 28 to 18 MB; a file of 0.9.x is `outdated`, not `invalid`, and `update` drops its tables; the readiness verdict made once per call, the norm columns checked where they are read; the Versions and Storage alone gates. |
 | 2026-12-07 | [licence-families.md](licence-families.md) | implemented (PRs #323, #334, roadmap items 79, 87) | `family_of()` and `in_family()`: families by name and steward, named by trove classifier or List prefix; the decisions and the PyPI evidence. |
+| 2026-12-16 | [tech-debt-resolved-0-10-3.md](tech-debt-resolved-0-10-3.md) | record | The roadmap items resolved from item 89 (2026-12-16) on, split from `tech-debt-resolved-0-10.md` at the size limit. |
 
 Deferred/not-yet-built work (e.g. probe-anchored windowing) lives under
 [`../design/`](../design/), not in this table — this directory only

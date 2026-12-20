@@ -1,6 +1,6 @@
 ---
 Created: 2026-11-09
-Last-Modified: 2026-12-17
+Last-Modified: 2026-12-20
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
 SPDX-License-Identifier: Apache-2.0
@@ -71,28 +71,28 @@ EXPRESSION=Apache-2.0	METHOD=text	EXACT=true	SCORE=1.0000	SIMILARITY=1.0000	COVE
   the results; it is not a measure of how well the input fits the licence. For a
   text it starts from `SIMILARITY`, scaled down for a short input (a Latin text
   under 40 characters; a wide character, such as Han or kana, counts two). It
-  then takes a penalty of up to 0.01 for a `COVERAGE` from 0.5 to 0.8, a
-  bonus of 0.005 for one from 0.95 to 1.05, a bonus of up to 0.05 for a
-  phrase that few licences share. A marker of confidence 0.85 or more adds to
-  the score, and a short, mixed or structural one (a notice, a heading) sets it
-  to at least 0.95 of its confidence. Last, with `--pop`, a tie-breaking term
-  of 0.0001 for each power of ten of the licence's popularity. So a
-  short notice or a pointer can score 1 with a `SIMILARITY` well below 1. That
-  floor does not hold where the input is longer than that licence's text (a
-  coverage above 1.05 before the cap) and holds whole licence texts other than
-  it: a notice in a file of several licence texts does not answer for the file,
-  and a licence whose text is not among those found gets no result. A text that
-  `TEXTS` names first has a floor too: where the top result is that text, its
-  score is at least the fit of the part of the input that holds it (0.95 to 1),
-  so a licence file that holds more than its own text (the MIT text, then a
-  second grant) answers that text with a `SIMILARITY` well below 1. The text
-  need not start the input. There is no floor where another licence text shares
-  more than 1.1 times as many runs of three words with the input as the text
-  found, or where the input names another licence (a notice, or a licence field
-  such as `License: Apache 2.0`, also one whose value cannot be read): [how it
-  works](how-it-works.md#first-text). The licences of one text keep their order
-  under that floor. Several results can score 1: the order tells them apart, and
-  `EXACT` tells an exact one from a close one.
+  then takes a penalty of up to 0.01 for a `COVERAGE` from 0.5 to 0.8, a bonus
+  of 0.005 for one from 0.95 to 1.05, and a bonus of up to 0.05 for a phrase
+  that few licences share. A marker of confidence 0.85 or more adds to the
+  score, and a short, mixed or structural one (a notice, a heading) sets it to
+  at least 0.95 of its confidence. So a short notice or a pointer can score 1
+  with a `SIMILARITY` well below 1. That floor does not hold where the input is
+  longer than that licence's text (a coverage above 1.05 before the cap) and
+  holds whole licence texts other than it: a notice in a file of several licence
+  texts does not answer for the file, and a licence whose text is not among
+  those found gets no result. A text that `TEXTS` names first has a floor too:
+  where the top result is that text, its score is at least the fit of the part
+  of the input that holds it (0.95 to 1), so a licence file that holds more than
+  its own text (the MIT text, then a second grant) answers that text with a
+  `SIMILARITY` well below 1. The text need not start the input. There is no
+  floor where another licence text shares more than 1.1 times as many runs of
+  three words with the input as the text found, or where the input names another
+  licence (a notice, or a licence field such as `License: Apache 2.0`, also one
+  whose value cannot be read): [how it works](how-it-works.md#first-text). The
+  licences of one text keep their order under that floor. Last, `--pop` adds
+  0.0001 for each power of ten of the licence's popularity, after the marker's
+  floor. Several results can score 1: the order tells them apart, and `EXACT`
+  tells an exact one from a close one.
 - `SIMILARITY` is 0 to 1: how alike the input and the text it was compared with
   are, by RapidFuzz. That text is the whole licence text, or its core (the text
   without its optional parts, such as an appendix) when the core is the closer
@@ -267,6 +267,9 @@ A caller that declares one licence for a file can use this rule: declare
   not confirm (a look-alike was too close, or the wording differs from the
   List's), or a notice or a pointer inside a longer file;
 - one ID other than `EXPRESSION`: the answer is in doubt;
+- one ID and no `EXPRESSION` (`REASON=several texts`): the text stands
+  beside another licence's notice, or a notice that offers a choice; read
+  the notice;
 - several IDs: the file holds several texts. With an answer, its text is the
   first ID, the text the file gives first, by habit the project's own; the
   others are bundled. Its `SIMILARITY` is then low, as it is measured on the

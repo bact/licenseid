@@ -1,6 +1,6 @@
 ---
 Created: 2026-08-19
-Last-Modified: 2026-12-17
+Last-Modified: 2026-12-20
 SPDX-FileContributor: Arthit Suriyawongkul
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
@@ -18,7 +18,7 @@ Priority = (Impact + Risk) × (6 − Effort), each scored 1-5; same scale as
 the complexity roadmap, so the two lists can be read together.
 
 Item numbers are the roadmap's own and never reused: a gap is an item in the
-reading file or the data file below, or a resolved item, kept in the four
+reading file or the data file below, or a resolved item, kept in the five
 files under "Already resolved" at the end. Each open item says where it
 came from. Item 51 (decided
 and pinned, 2026-11-17), 53 (a known limit, 2026-11-18), 56 (a hang in the
@@ -32,7 +32,8 @@ whole). Item 82 is resolved (PRs #282, #290, #298). Items 80 and 81 are
 resolved (PRs #257, #284, #286, #287; they left items 83 to 85). Item 69 is
 resolved (PR #320). Item 70 is resolved (PRs #325 to #327, 2026-12-08). Next:
 items 79 and 83 to 85; item 87 is resolved (PR #334). Items 88 to 90 are
-resolved (2026-12-16) but for their leftovers, item 91. Items 71 to 75
+resolved (2026-12-16) but for their leftovers, item 91; the 0.10.3
+review left item 92. Items 71 to 75
 were found while that engine was built; 72 waits on 71. Items 76 to 78
 (2026-11-28) are for after 0.10.0. The open items that need a rule or a
 decision before a fix are grouped in
@@ -50,7 +51,7 @@ the user docs (items 2, 10, 57, 75, 76) are in
 [`tech-debt-roadmap-data.md`](tech-debt-roadmap-data.md), split
 2026-11-28 at the size limit. This file keeps text matching.
 
-## 28. A two- or three-word phrase from a licence text scores 1.0 — Priority 10
+## 28. A two- or three-word phrase from a licence text scores 1.0 — Priority 16
 
 Any short phrase found verbatim in a licence text answers that licence with
 certainty. `license identifier`, or an `SPDX-License-Identifier:` tag with
@@ -421,9 +422,8 @@ notice or a name joined to a GNU licence. Found while it was built, open:
 - A notice marker's confidence floor (0.92 times 0.95, 0.874) lifts a
   text match under the bar over it: the GPL-3.0 notice of the List with ",
   or the MIT License" after its grant matched the List's header at 0.8145
-  and answered `GPL-3.0-or-later` at 0.874 before item 88's veto. The
-  `-only`/`-or-later` tie nudge (0.005) lifts no fixture over the bar, and
-  the preference it gives an `-only` over a lone `-or-later` needs it.
+  and answered `GPL-3.0-or-later` at 0.874 before item 88's veto. Open:
+  whether the floor should hold for a text match under the bar.
 - "GNU General Public License v2.0 or GNU Lesser General Public License
   v2.1" (14 words) answers `MPL-2.0` at 0.8552 by text: the MPL 2.0 text
   names both in its "Secondary License" definition. A short input that holds
@@ -451,6 +451,42 @@ notice or a name joined to a GNU licence. Found while it was built, open:
 
 Impact 2, Risk 2, Effort 3.
 
+## 92. Leftovers of the 0.10.3 pre-release review — Priority 16
+
+Found by the reviews of 2026-12-17 and 2026-12-18, left for a later release:
+
+- Docs: `docs/cli.md` gives the parts of a composite score out of the order
+  the code adds them; say that `-only` for a one-version GNU grant is the
+  `auto` guess; name `several texts` the same way in `docs/output.md` and
+  `docs/how-it-works.md`; one wording for `in_family()` and `family_of()`;
+  say that the Apache look-alikes can fill the top 3 of `--top`.
+- An input of 10 to 29 words that holds a GNU grant sentence and other text
+  gets no answer: the notice reader doubts it and the text tiers have too
+  few words.
+- "not dual-licensed" doubts a GNU notice: the "dual licensed" reader has no
+  guard for a negation.
+- A whole input that holds a full licence text and a GNU notice offering a
+  choice (the MIT text, then "version 2, or the MIT License") gets no answer
+  (`REASON=several texts`, `TEXTS=MIT`). Decided (2026-12-20): kept, as
+  answering the text found would drop the other half. Next release: answer
+  the whole choice (`MIT OR GPL-2.0-only`) once the reader of a choice of
+  item 91 exists, where the text found is one of its halves; count the real
+  files first.
+- A licence file read by its name (`matchcontext._is_pure`): a GNU text cut
+  to a part with none of its headings left (three 10 % distorted GFDL
+  fragments) is read for a grant in its own terms; a file of another kind
+  named `LICENSE` (a JSON list of licences) answers its notices; the
+  runner-up of a text with a GPL clause (Vim, ESA-PL) rises to 0.874, so
+  `--top 2` prints it.
+- A one-version GNU notice with words that may grant more ("version 3 or
+  greater") answers `-only` by text, with `variant not stated`, where the
+  words say later versions; and "GPL v3 compatible MIT License" lists
+  `CNRI-Python-GPL-Compatible` (0.8627, by name) in `--top 3`.
+
+Done when: each is fixed or decided not to be, with its count measured again.
+
+Impact 2, Risk 2, Effort 2.
+
 ## Already resolved
 
 Kept out of this file to stay under the size limit: resolved before 0.5.0 in
@@ -461,5 +497,5 @@ from 2026-11-17 in
 [`tech-debt-resolved-0-9.md`](../implementation/tech-debt-resolved-0-9.md);
 from item 64 (2026-11-26) on in
 [`tech-debt-resolved-0-10.md`](../implementation/tech-debt-resolved-0-10.md);
-from item 89 (2026-12-16) on in
+from item 89 (2026-12-16) on (item 90 in the file before) in
 [`tech-debt-resolved-0-10-3.md`](../implementation/tech-debt-resolved-0-10-3.md).
