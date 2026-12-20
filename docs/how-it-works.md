@@ -167,8 +167,8 @@ in comment marks:
   or another licence named anywhere in the input leave this reader without
   an answer, and a choice in the grant sentence ("version 2, or the MIT
   License") leaves it none for either half. The text tiers may still match
-  the notice's words: the classic GPL notice, with its paragraph on where
-  to write for a copy, is long enough.
+  the notice's words, and settle the answer as for any text: `-only` first,
+  with the warning `variant not stated`.
 - A Mozilla Public License 2.0 notice alone answers `MPL-2.0`, its Exhibit
   B form `MPL-2.0-no-copyleft-exception`; beside another licence's notice
   or text it gives no answer.

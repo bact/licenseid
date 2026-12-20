@@ -90,9 +90,9 @@ EXPRESSION=Apache-2.0	METHOD=text	EXACT=true	SCORE=1.0000	SIMILARITY=1.0000	COVE
   licence (a notice, or a licence field such as `License: Apache 2.0`, also one
   whose value cannot be read): [how it works](how-it-works.md#first-text). The
   licences of one text keep their order under that floor. Last, `--pop` adds
-  0.0001 for each power of ten of the licence's popularity, after any floor.
-  Several results can score 1: the order tells them apart, and `EXACT` tells an
-  exact one from a close one.
+  0.0001 for each power of ten of the licence's popularity, after the marker's
+  floor. Several results can score 1: the order tells them apart, and `EXACT`
+  tells an exact one from a close one.
 - `SIMILARITY` is 0 to 1: how alike the input and the text it was compared with
   are, by RapidFuzz. That text is the whole licence text, or its core (the text
   without its optional parts, such as an appendix) when the core is the closer
@@ -267,6 +267,9 @@ A caller that declares one licence for a file can use this rule: declare
   not confirm (a look-alike was too close, or the wording differs from the
   List's), or a notice or a pointer inside a longer file;
 - one ID other than `EXPRESSION`: the answer is in doubt;
+- one ID and no `EXPRESSION` (`REASON=several texts`): the text stands
+  beside another licence's notice, or a notice that offers a choice; read
+  the notice;
 - several IDs: the file holds several texts. With an answer, its text is the
   first ID, the text the file gives first, by habit the project's own; the
   others are bundled. Its `SIMILARITY` is then low, as it is measured on the

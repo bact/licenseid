@@ -479,6 +479,10 @@ Found by the reviews of 2026-12-17 and 2026-12-18, left for a later release:
   named `LICENSE` (a JSON list of licences) answers its notices; the
   runner-up of a text with a GPL clause (Vim, ESA-PL) rises to 0.874, so
   `--top 2` prints it.
+- A one-version GNU notice with words that may grant more ("version 3 or
+  greater") answers `-only` by text, with `variant not stated`, where the
+  words say later versions; and "GPL v3 compatible MIT License" lists
+  `CNRI-Python-GPL-Compatible` (0.8627, by name) in `--top 3`.
 
 Done when: each is fixed or decided not to be, with its count measured again.
 

@@ -39,7 +39,7 @@ and this project adheres to
   does: a manifest by its extension, a GNU notice in `LICENSE` as a notice
   ([#345])
 - "GPL v3 compatible" and "GNU GPL compatible" no longer drop the licence
-  beside them; a choice after "GPL v3 or later" is read as one ([#346])
+  beside them; a choice after "GPL v3 or later" is read as a choice ([#346])
 
 [#338]: https://github.com/bact/licenseid/pull/338
 [#339]: https://github.com/bact/licenseid/pull/339
