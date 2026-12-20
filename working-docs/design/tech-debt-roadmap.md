@@ -30,10 +30,14 @@ is the new detection engine (PR #249). Items 13 and 68 are resolved for 0.10.1
 (PR #256, 2026-11-28: no look-alike that nothing names beside a text found
 whole). Item 82 is resolved (PRs #282, #290, #298). Items 80 and 81 are
 resolved (PRs #257, #284, #286, #287; they left items 83 to 85). Item 69 is
-resolved (PR #320). Item 70 is resolved (PRs #325 to #327, 2026-12-08). Next:
-items 79 and 83 to 85; item 87 is resolved (PR #334). Items 88 to 90 are
-resolved (2026-12-16) but for their leftovers, item 91; the 0.10.3
-review left item 92. Items 71 to 75
+resolved (PR #320). Item 70 is resolved (PRs #325 to #327, 2026-12-08);
+item 87 is resolved (PR #334). Release 0.10.2 (2026-12-10) holds items 69,
+70, 79's families and 87. Items 88 to 90 are resolved (2026-12-16) but for
+their leftovers, item 91; release 0.10.3 (2026-12-20, PRs #338 to #348)
+holds them and item 78's file name in the CLI, and its review left item
+92. Next: a choice of licences read as one expression (item 91), which
+answers a full text beside a GNU choice notice (item 92, decided
+2026-12-20); then items 79 (`relation()`) and 83 to 85. Items 71 to 75
 were found while that engine was built; 72 waits on 71. Items 76 to 78
 (2026-11-28) are for after 0.10.0. The open items that need a rule or a
 decision before a fix are grouped in

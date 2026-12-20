@@ -481,6 +481,10 @@ see `tech-debt-resolved-0-10.md`); what remains of the brief:
   `-or-later`, `AND` and `OR`. Today `in_family()` gives `None` for an
   `-only` licence against an "or later" classifier of its line
   (`GPL-2.0-only` and `GPLv2+`): that pair is the first rule to decide.
+  Since 0.10.3 (PR #342) it also gives `None` for a variant that shares its
+  base licence's text against that licence's classifier
+  (`MPL-2.0-no-copyleft-exception` and `Mozilla Public License 2.0 (MPL
+  2.0)`): a second rule for `relation()`.
 
 Seen in the top 5,000 PyPI projects
 ([`licence-families.md`](../implementation/licence-families.md)): real
