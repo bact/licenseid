@@ -1,6 +1,6 @@
 ---
 Created: 2026-08-19
-Last-Modified: 2026-12-17
+Last-Modified: 2026-12-20
 SPDX-FileContributor: Arthit Suriyawongkul
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
@@ -32,7 +32,8 @@ whole). Item 82 is resolved (PRs #282, #290, #298). Items 80 and 81 are
 resolved (PRs #257, #284, #286, #287; they left items 83 to 85). Item 69 is
 resolved (PR #320). Item 70 is resolved (PRs #325 to #327, 2026-12-08). Next:
 items 79 and 83 to 85; item 87 is resolved (PR #334). Items 88 to 90 are
-resolved (2026-12-16) but for their leftovers, item 91. Items 71 to 75
+resolved (2026-12-16) but for their leftovers, item 91; the 0.10.3
+review left item 92. Items 71 to 75
 were found while that engine was built; 72 waits on 71. Items 76 to 78
 (2026-11-28) are for after 0.10.0. The open items that need a rule or a
 decision before a fix are grouped in
@@ -450,6 +451,35 @@ notice or a name joined to a GNU licence. Found while it was built, open:
   `-only` or `-or-later` half answers.
 
 Impact 2, Risk 2, Effort 3.
+
+## 92. Leftovers of the 0.10.3 pre-release review — Priority 16
+
+Found by the reviews of 2026-12-17 and 2026-12-18, left for a later release:
+
+- Docs: `docs/cli.md` gives the parts of a composite score out of the order
+  the code adds them; say that `-only` for a one-version GNU grant is the
+  `auto` guess; name `several texts` the same way in `docs/output.md` and
+  `docs/how-it-works.md`; one wording for `in_family()` and `family_of()`;
+  say that the Apache look-alikes can fill the top 3 of `--top`.
+- An input of 10 to 29 words that holds a GNU grant sentence and other text
+  gets no answer: the notice reader doubts it and the text tiers have too
+  few words.
+- "not dual-licensed" doubts a GNU notice: the "dual licensed" reader has no
+  guard for a negation.
+- Needs a decision: the choice veto leaves no answer for a whole input that
+  holds a full licence text and a copied-in choice notice (a vendored file's
+  "MIT or GPL" beside the project's own text). Whether the text found whole
+  answers, as a file of several texts does.
+- A licence file read by its name (`matchcontext._is_pure`): a GNU text cut
+  to a part with none of its headings left (three 10 % distorted GFDL
+  fragments) is read for a grant in its own terms; a file of another kind
+  named `LICENSE` (a JSON list of licences) answers its notices; the
+  runner-up of a text with a GPL clause (Vim, ESA-PL) rises to 0.874, so
+  `--top 2` prints it.
+
+Done when: each is fixed or decided not to be, with its count measured again.
+
+Impact 2, Risk 2, Effort 2.
 
 ## Already resolved
 

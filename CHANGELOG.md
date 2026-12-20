@@ -13,39 +13,32 @@ and this project adheres to
 
 ### Changed
 
-- **Behaviour change:** a GNU notice that grants one version without "or
-  later" answers its `-only` ID where one sentence grants it ("This program
-  is free software; you can redistribute it ... version 2"); prose that names
-  a GNU licence near a version gives none ([#338])
+- **Behaviour change:** a GNU notice of one version answers `-only` only from a
+  grant sentence ("you can redistribute it ... version 2") ([#338])
 - `--variant as-written` answers such a notice by its bare ID (`GPL-2.0`)
   ([#338])
-- **Behaviour change:** one half of a choice of licences gives no answer: a
-  GNU notice whose grant sentence offers another licence ("version 2, or
-  the MIT License"), a "dual licensed" input's GNU notice, and a licence
-  name joined to a GNU licence ("LGPL version 2.1 or the Mozilla Public
-  License"; "MIT License, at your option GPL version 2"), also in a short
-  input, also after the licence's short name in brackets ("(GPLv3+), or a
-  commercial license") ([#340], [#342], [#343])
-- `in_family()` gives `None` for a variant against the classifier of the
-  licence whose text it shares (`MPL-2.0-no-copyleft-exception` and `Mozilla
-  Public License 2.0 (MPL 2.0)`), not `False` ([#342])
-- `enable_popularity` (`--pop`) acts only through the score, its term added
-  after a marker's floor: a tie of scores goes by ID ([#344])
+- **Behaviour change:** the GNU notice reader answers neither half of a
+  choice ("version 2, or the MIT License", "dual licensed") ([#340], [#342],
+  [#343])
+- **Behaviour change:** `in_family()` gives `None`, not `False`, for a variant
+  against its base licence's classifier (`MPL-2.0-no-copyleft-exception`,
+  `MPL 2.0`); for the old reading, test `is not True` ([#342])
+- `enable_popularity` (`--pop`) acts only through the score, after a marker's
+  floor; a tie of scores goes by ID ([#344])
 
 ### Fixed
 
+- `LicenseDatabase` closes the connection of an in-memory database when the
+  handle goes (`ResourceWarning` on Python 3.13 and later) ([#339])
+- `detect -v` gives `REASON=several texts`, not `no match`, where a licence text
+  stands beside another licence's notice ([#342])
+- Wording that names two licences ("under either the MIT or Apache") doubts a
+  GNU `-only` grant beside it; "in the public domain folder" no longer does
+  ([#343])
 - `detect` and `is-*` read a file with its name, as `detect(file_path=...)`
-  does; a `LICENSE` or `COPYING` file with a GNU notice is read as a notice
-  (no more `AGPL-3.0-only` for a GPL-3.0 one) ([#345])
-- `LicenseDatabase` closes the connection it keeps open for an in-memory
-  database when the handle goes, not at garbage collection (`ResourceWarning`
-  on Python 3.13 and later) ([#339])
-- Licence wording that names two licences ("under either the MIT or
-  Apache") doubts a GNU notice's `-only` grant beside it; "in the public
-  domain folder" no longer does ([#343])
-- `detect -v` gives `REASON=several texts`, not `no match`, where one licence
-  text found stands beside another licence's notice ([#342])
-- "GPL v3 compatible" and "GNU GPL compatible" no longer drop the licence named
+  does: a manifest by its extension, a GNU notice in `LICENSE` as a notice
+  ([#345])
+- "GPL v3 compatible" and "GNU GPL compatible" no longer drop the licence
   beside them; a choice after "GPL v3 or later" is read as one ([#346])
 
 [#338]: https://github.com/bact/licenseid/pull/338
