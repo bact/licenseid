@@ -176,7 +176,8 @@ they are, unless a step says otherwise.
    contiguous, `{{ }}` for necessary words, template variables). Seed it
    from what `gplheaders` and `markers` recognise; retire each regular
    expression whose rows the store answers alike, measured on the header
-   corpus, base against branch. Item 71's headers go in as rows.
+   corpus, base against branch. Whether item 71's headers go in as rows or
+   as texts is decided here.
 3. **Decisions into the policy module.** Move the vetoes, floors, variant
    settling, name rules and containment out of the readers, one at a time,
    each move answer-neutral.
