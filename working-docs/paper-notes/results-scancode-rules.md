@@ -13,7 +13,8 @@ One measurement, 2026-12-21: how far exact matches of ScanCode Toolkit's
 licence rules go on the licence notices of real source files, against
 licenseid 0.10.3 and against ScanCode itself. It asks whether known
 phrasings kept as data could replace the hand-written notice readers
-(`working-docs/design/evidence-and-decision.md`). Nothing was built.
+([`evidence-and-decision.md`](../design/evidence-and-decision.md)). Nothing
+was built.
 
 ## Corpus
 
@@ -45,13 +46,17 @@ more. 22,548 files, 3,019 distinct blocks.
   block, contiguous: ScanCode's tokens (lower case, punctuation dropped,
   `{{ }}` marks dropped), no gap, no partial match. Overlapping matches: the
   longest first; a match inside a span already taken is dropped (Hayaku's
-  policy). The answer is the one SPDX expression the kept matches give, from
-  each licence's `spdx_license_key`; two or more distinct ones are
-  "several". Counted for licence texts and notices alone, and for all kinds
-  of rule.
-- **ScanCode 33.0.0** (PyPI, `scancode -l`): its own detection, partial
-  matches and its own decisions included; `detected_license_expression_spdx`
-  per file. Its data is newer than the commit above.
+  policy), over all kinds of rule, so a notice inside a longer reference
+  is dropped before the kinds are filtered. The answer is the one SPDX
+  expression the kept matches give, from each licence's
+  `spdx_license_key`; two or more distinct ones are "several". Counted for
+  licence texts and notices alone, and for all six kinds of rule (a rule
+  with no kind flag is left out). A required-phrase rule flagged as a
+  notice counts as a match of its own.
+- **ScanCode 33.0.0** (PyPI `scancode-toolkit-mini`, `scancode -l`): its own
+  detection, partial matches and its own decisions included;
+  `detected_license_expression_spdx` per file. Its data is older (release
+  of 2026-10-30) than the commit above (2026-12-14).
 - **List headers.** The `standardLicenseHeaderTemplate` of the 79 headers
   in List 3.29.0: the fixed text in order, each piece contiguous, a gap only
   where the template has a variable or an optional part (80 tokens at most).
@@ -62,6 +67,8 @@ The scripts ran in a scratch directory and are not in the repository.
 
 Right: the licences of the answer are those of the tag. Variant: right but
 for `-only` against `-or-later`. Half: one side of the tag's `OR` or `AND`.
+`WITH` parts are set aside on both sides, so an exception is not scored; an
+exception that ScanCode's data joins with `AND` is not set aside.
 
 | Method | Right | Variant | Half | Wrong | Several | None |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -75,19 +82,20 @@ licenseid's 261 right and 38 not right agree with the count of item 89
 
 - **Where the two agree.** Both right on 255 blocks; both no answer on 116.
 - **Strict rules right where licenseid is not.** 51 blocks with no answer
-  from licenseid, 22 of them `Apache-2.0 WITH LLVM-exception` (one rule
-  holds the whole notice, exception included); 21 halves.
-- **licenseid's 32 halves are choices.** A kernel notice grants the GPL "or
-  alternatively" BSD-3-Clause, MIT, BSD-2-Clause or the OpenIB licence;
-  licenseid answers the permissive side, whose whole text the block holds.
+  from licenseid, 22 of them `Apache-2.0 WITH LLVM-exception` notices (one
+  rule holds the whole notice); 21 halves.
+- **31 of licenseid's 32 halves are choices.** A kernel notice grants the
+  GPL "or alternatively" BSD-3-Clause, MIT, BSD-2-Clause or the OpenIB
+  licence; licenseid answers the permissive side, whose whole text the
+  block holds. The other is an `AND` of MIT and the GPL.
   ScanCode has a rule for each whole choice notice
   (`gpl-2.0_or_bsd-new21`), which gives the compound. This is item 91 of the
   roadmap.
 - **Strict rules wrong.** Five are kernel notices that name the GPL with no
   version: the rule answers `GPL-1.0-or-later`, which is what the words say;
-  the tag says 2.0 because of the kernel's `COPYING`. The rule's own note
-  says so: "It should be treated as GPL-2.0 but this cannot be done short of
-  knowing what is the license in COPYING". One is ScanCode's data writing an
+  the tag says 2.0 because of the kernel's `COPYING`. One of the two rules
+  notes this: it "should be treated as GPL-2.0", but that cannot be known
+  without the licence in `COPYING`. One is ScanCode's data writing an
   exception with `AND` (`GPL-2.0-or-later AND Bootloader-exception`). In the
   last, a GLib header, both tools answer `LGPL-2.0-or-later` where the tag
   says `LGPL-2.1-or-later`.
@@ -110,7 +118,8 @@ ones.
 
 ## GNU notices
 
-The 1,203 blocks (1,589 files) the earlier note counts as GNU notices:
+The 1,203 blocks (1,589 files) whose most-held List header is a GNU one
+(80 per cent of its word 3-grams; the earlier note's "about 1,590" files):
 
 | | Blocks |
 | --- | --- |
@@ -118,11 +127,11 @@ The 1,203 blocks (1,589 files) the earlier note counts as GNU notices:
 | Strict texts and notices give one expression | 803 |
 | Strict texts and notices give several | 400 |
 
-- **The List's headers are too few.** 41 blocks: 39 `GPL-2.0-or-later`, one
-  `LGPL-2.1-or-later`, one `GPL-3.0-or-later`. Real notices change the
-  address line, the program name, the wrapping and the wording; the List
-  keeps one form per licence. Across all 3,019 blocks the templates find
-  295, 254 of them the Apache-2.0 header.
+- **The List's headers are too few for an exact match.** 41 blocks: 39
+  `GPL-2.0-or-later`, one `LGPL-2.1-or-later`, one `GPL-3.0-or-later`. Real
+  notices change the address line, the program name, the wrapping and the
+  wording; the List keeps one form per licence. Across all 3,019 blocks the
+  templates find 295, 254 of them the Apache-2.0 header.
 - **Most "several" are a decision, not a doubt.** 244 are the GCC headers:
   the GPL-3.0 notice with the GCC run-time exception, and a separate
   warranty disclaimer that ScanCode keys as
@@ -137,16 +146,18 @@ The 1,203 blocks (1,589 files) the earlier note counts as GNU notices:
 ## How many rules
 
 The strict matches used 214 distinct text and notice rules on the 3,019
-blocks; 46 of them give 90 per cent of the matches. The most used:
+blocks; 46 of them give 90 per cent of the matches, counted per distinct
+block. The most used:
 `gpl-3.0-plus_with_gcc-exception-3.1_7` (532 matches),
 `lgpl-2.1-plus_284` (289), `apache-2.0_7` (254), `warranty-disclaimer_50`
 (245). Ten of the 214 are whole licence texts (`.LICENSE`). The rule files
-take 156 MB on disk; ScanCode's data is under CC-BY-4.0.
+hold 27 MB of text (156 MB allocated on disk); ScanCode's data is under
+CC-BY-4.0.
 
 ## Findings
 
 1. Exact matches of known phrasings, kept as data, answer more notices than
-   licenseid's readers, with fewer wrong (10 wrong or half against 38): a
+   licenseid's readers, with fewer not right (11 against 38): a
    notice is fixed wording, and a store of its forms reads it without a
    regular expression of its own.
 2. They also give a choice whole when one rule holds the whole choice
@@ -154,8 +165,10 @@ take 156 MB on disk; ScanCode's data is under CC-BY-4.0.
 3. They do not decide. Several matches, a notice without a version, a
    reference to `COPYING`, a disclaimer: each needs a stated policy. The
    evidence is exact; the answer is a decision on top of it.
-4. The List's standard headers alone cover 41 of 1,203 GNU notices: as
-   evidence for item 71 they are too few.
+4. Read exactly through their templates, the List's standard headers hold
+   41 of 1,203 GNU notices: too few as the only data for exact evidence.
+   Item 71's idea (a header as a text in the fuzzy tiers) was not measured
+   here.
 
 ## Threats to validity
 

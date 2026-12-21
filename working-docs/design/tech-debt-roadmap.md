@@ -38,9 +38,9 @@ holds them and item 78's file name in the CLI, and its review left item
 92. Next: a choice of licences read as one expression (item 91), which
 answers a full text beside a GNU choice notice (item 92, decided
 2026-12-20); then items 79 (`relation()`) and 83 to 85. Item 93 (2026-12-21)
-is the plan to split evidence from decision; items 71 and 91 become steps of
-it. Items 71 to 75
-were found while that engine was built; 72 waits on 71. Items 76 to 78
+plans to split evidence from decision; item 91 stays next, built as a reader
+that its first step can wrap, and item 71 waits on its second. Items 71 to
+75 were found while that engine was built; 72 waits on 71. Items 76 to 78
 (2026-11-28) are for after 0.10.0. The open items that need a rule or a
 decision before a fix are grouped in
 [`matching-rules-redesign.md`](matching-rules-redesign.md) (2026-10-02);
@@ -223,12 +223,14 @@ read apart from this run.
 
 ## 71. Store the List's standard licence headers — Priority 14
 
-Next: as rows of the notice store of item 93 (step 2), not as texts.
-Measured 2026-12-03 ([`licence-headers-evidence.md`](licence-headers-evidence.md):
-real files hold the Apache-2.0 header, answered, and GNU notices) and
-2026-12-21: read through their templates, the headers hold 41 of 1,203 real
-GNU notices
-([`results-scancode-rules.md`](../paper-notes/results-scancode-rules.md)).
+Next: decide with step 2 of item 93 whether the headers go in as texts (the
+idea below) or as rows of an exact notice store. Measured 2026-12-03
+([`licence-headers-evidence.md`](licence-headers-evidence.md): real files
+hold the Apache-2.0 header, answered, and GNU notices) and 2026-12-21: read
+exactly through their templates, the headers hold 41 of 1,203 real GNU
+notices
+([`results-scancode-rules.md`](../paper-notes/results-scancode-rules.md));
+as texts in the fuzzy tiers they were not measured.
 
 The List gives a `standardLicenseHeader` for 79 licences in use (3.29.0): the
 notice a source file carries. The database holds none (only each licence's text
@@ -499,16 +501,16 @@ Impact 2, Risk 2, Effort 2.
 
 From the architecture review of 2026-12-21:
 [`evidence-and-decision.md`](evidence-and-decision.md). `detect()` finds
-evidence and decides in the same code: about 5,450 lines in 14 rule modules
-and 173 regular expressions. Split it into exact evidence (tags, fields,
-whole texts, exceptions, notices as data, references, with spans and the
-data version) and one policy module that decides, with reasons; a consumer
-may apply its own policy to the evidence.
+evidence and decides in the same code: 5,516 lines and 85 regular expressions in
+15 rule modules (173 in the package). Split it into exact evidence (tags,
+fields, whole texts, exceptions, notices as data, references, with spans and the
+data version) and one policy module that decides, with reasons; a consumer may
+apply its own policy to the evidence.
 
 Measured (2026-12-21,
 [`results-scancode-rules.md`](../paper-notes/results-scancode-rules.md)):
 exact matches of ScanCode's rules answer 331 of 474 tagged real notices
-right and 11 not, licenseid 0.10.3 261 and 38.
+right and 11 not right, licenseid 0.10.3 261 and 38.
 
 Steps: evidence records with no answer moved; notices as data, retiring the
 notice readers one by one; decisions into the policy module; measures apart

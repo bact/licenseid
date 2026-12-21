@@ -124,11 +124,12 @@ marks: 122 of the 304 tagged blocks right, 3 wrong
 ([`tech-debt-resolved-0-10.md`](../implementation/tech-debt-resolved-0-10.md)).
 Item 89 (2026-12-16) answers a notice's "-only" grant where a grant sentence
 states it: of the 304 tagged blocks, 150 right, 3 wrong; of the 474 of the
-larger set, 261 right (236 before), 38 wrong
+larger set, 261 right (236 before), 38 not right
 ([`tech-debt-resolved-0-10-3.md`](../implementation/tech-debt-resolved-0-10-3.md)).
 On 2026-12-21 the same blocks were read with ScanCode's rules and the List's
-header templates: exact rule matches 331 of the 474 right, 11 not; the
-templates hold 41 of the 1,203 GNU notices
+header templates: exact rule matches 331 of the 474 right, 11 not right
+(licenseid 261 and 38); read exactly, the templates hold 41 of the 1,203
+blocks whose most-held header is a GNU one
 ([`results-scancode-rules.md`](../paper-notes/results-scancode-rules.md)).
 
 ## Limits
