@@ -16,14 +16,17 @@ Run: ``python -m tools.line_span_prototype <dir of <SPDX-ID>.txt files>``.
 import argparse
 import json
 import random
+import re
 import sys
 from pathlib import Path
 
-from licenseid.normalize import _RE_HTML_TAG, normalize_text  # pylint: disable=import-private-name
+from licenseid.normalize import normalize_text
 from licenseid.textcorpus import TextCorpus, input_tokens
 from licenseid.wholetexts import found_texts
 
 LIMIT = 50_000
+# The test of ``normalize_text`` for HTML (a closing tag), copied: it is private.
+_HTML_LIKE = re.compile(r"</[a-z][a-z0-9]*\s*>", re.IGNORECASE)
 
 
 def tokens(text: str) -> list[str]:
@@ -38,7 +41,7 @@ def line_map(text: str) -> list[int] | None:
     normalising the whole (a rule that reads across lines: HTML, a phrase
     split over a line break).
     """
-    if _RE_HTML_TAG.search(text):
+    if _HTML_LIKE.search(text):
         return None  # HTML to text keeps no line structure
     whole = tokens(normalize_text(text))
     lines: list[int] = []
@@ -92,22 +95,10 @@ def build(
     return "".join(out), truth
 
 
-def main() -> int:
-    """Measure the map on whole texts and on mixed inputs."""
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("texts", type=Path)
-    parser.add_argument("--trials", type=int, default=40)
-    args = parser.parse_args()
-    texts = {
-        p.stem: p.read_text(encoding="utf-8") for p in sorted(args.texts.glob("*.txt"))
-    }
-    prefixes = ["", "# ", " * ", "// "]
-    report: dict[str, dict[str, int]] = {}
-    for prefix in prefixes:
-        exact = 0
-        for raw in texts.values():
-            exact += line_map(comment(raw, prefix)) is not None
-        report[f"map exact, prefix {prefix!r}"] = {"of": len(texts), "exact": exact}
+def mixed_trials(
+    texts: dict[str, str], prefixes: list[str], trials: int
+) -> dict[str, int]:
+    """Find 3 joined texts in *trials* random inputs; count the lines right."""
     pool = [
         "MIT",
         "Apache-2.0",
@@ -120,7 +111,7 @@ def main() -> int:
     pool = [i for i in pool if i in texts]
     rng = random.Random(1)
     right = wrong = missed = refused = 0
-    for _ in range(args.trials):
+    for _ in range(trials):
         chosen = rng.sample(pool, 3)
         prefix = rng.choice(prefixes)
         text, truth = build([(i, texts[i]) for i in chosen], prefix)
@@ -137,13 +128,32 @@ def main() -> int:
                 right += 1
             else:
                 wrong += 1
-    report["mixed inputs (3 texts)"] = {
-        "trials": args.trials,
+    return {
+        "trials": trials,
         "refused_no_map": refused,
         "lines_exact": right,
         "lines_off": wrong,
         "text_not_found": missed,
     }
+
+
+def main() -> int:
+    """Measure the map on whole texts and on mixed inputs."""
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("texts", type=Path)
+    parser.add_argument("--trials", type=int, default=40)
+    args = parser.parse_args()
+    texts = {
+        p.stem: p.read_text(encoding="utf-8") for p in sorted(args.texts.glob("*.txt"))
+    }
+    prefixes = ["", "# ", " * ", "// "]
+    report: dict[str, dict[str, int]] = {}
+    for prefix in prefixes:
+        exact = 0
+        for raw in texts.values():
+            exact += line_map(comment(raw, prefix)) is not None
+        report[f"map exact, prefix {prefix!r}"] = {"of": len(texts), "exact": exact}
+    report["mixed inputs (3 texts)"] = mixed_trials(texts, prefixes, args.trials)
     sys.stdout.write(json.dumps(report, indent=1) + "\n")
     return 0
 

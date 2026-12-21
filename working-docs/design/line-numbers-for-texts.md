@@ -38,7 +38,7 @@ and `mixed-content*`):
 
 | Input | Result |
 | --- | --- |
-| 555 List texts, plain and with `# `, ` * `, `// ` before each line | exact map for 553 of 555, each |
+| 555 List texts, plain and with a comment prefix (`#`, `*`, `//`) before each line | exact map for 553 of 555, each |
 | 30 inputs of 3 texts joined, random comment prefix | 90 of 90 spans give the true first and last line |
 | 209 files of `mixed-content*` | exact map for 194 |
 | the 3 of those files that hold a whole text | all 3 spans fit their text at 0.95 or more when re-normalised |
