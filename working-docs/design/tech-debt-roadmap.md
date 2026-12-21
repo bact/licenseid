@@ -469,6 +469,10 @@ Open:
   both texts. A name of one plain word ("Dulwich") is no subject: where its
   statement names a text held the answer is none, else the tiers'. A name of
   two plain words ("Tokio Util") is neither.
+- Terms in a later paragraph are read only as "comply with both" or "both
+  licenses" (a licence text held after the statement speaks of terms in
+  every paragraph): "Commercial users must use the ISC license." after a
+  blank line leaves the choice standing.
 - Shapes not read: Rust's list with a blank line after "Licensed under
   either of" (its README form), "the CC BY 4.0" (an ID with no word of three
   letters), "either license" whose names are in the sentence before, "MIT

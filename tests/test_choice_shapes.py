@@ -335,3 +335,61 @@ def test_a_statement_is_quoted_by_its_own_sentences() -> None:
         lambda _lic_id: "MIT License",
     )
     assert choiceanswer.choice_of(text, held, "auto") is None
+
+
+@pytest.mark.parametrize(
+    ("text", "held"),
+    [
+        # A name after a grant of a work, or that a verb before takes in.
+        (
+            (
+                "Foo is released under the ISC License. NumPy is dual licensed "
+                "under the MIT and ISC licenses."
+            ),
+            ("ISC", "MIT"),
+        ),
+        (
+            (
+                "This software is released under the MIT License.\n\nThe library "
+                "is dual licensed under the MIT and ISC licenses."
+            ),
+            ("ISC", "MIT"),
+        ),
+        (
+            (
+                "Parts of Foo are derived from JSZip. JSZip is dual licensed under "
+                "the MIT and ISC licenses."
+            ),
+            ("ISC", "MIT"),
+        ),
+        (
+            "Foo is a fork of NumPy. NumPy is dual licensed under MIT and ISC.",
+            ("ISC", "MIT"),
+        ),
+        (
+            "Foo comes from NumPy. NumPy is dual licensed under MIT and ISC.",
+            ("ISC", "MIT"),
+        ),
+    ],
+)
+def test_a_name_of_a_part_gives_no_opinion(text: str, held: tuple[str, ...]) -> None:
+    assert choice_of(text, held_of(*held), "auto") is None
+
+
+@pytest.mark.parametrize(
+    "after",
+    [
+        # Terms further on in the paragraph, or a grant of other versions.
+        " See COPYING for details. Commercial users must use the MIT license.",
+        " You may also use any later version of the GPL.",
+        " Version 3 of the GPL is excluded.",
+        # Both licences apply, anywhere in the input.
+        "\n\nYou must comply with both licenses.",
+    ],
+)
+def test_terms_after_the_statement_give_none(after: str) -> None:
+    text = f"{DUAL}the GPL version 2 or later and the MIT license.{after}"
+    choice = choice_of(text, held_of("GPL-2.0-only", "MIT"), "auto")
+    assert choice is not None and not choice.expression
+    choice = choice_of(text[: -len(after)], held_of("GPL-2.0-only", "MIT"), "auto")
+    assert choice is not None and choice.expression == "GPL-2.0-or-later OR MIT"

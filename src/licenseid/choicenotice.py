@@ -34,6 +34,7 @@ __all__ = [
     "MAX_STATEMENTS",
     "SENTENCE_END",
     "SUBJECT",
+    "both_apply",
     "choice_statements",
     "doubtful_statements",
     "grants_the_work",
@@ -145,7 +146,8 @@ _RE_THIRD_PARTY: Final = re.compile(
 _RE_PART_OF: Final = (
     r"\b(?:includes?|including|uses?|using|contains?|"
     r"bundles?|bundled|wraps?|embeds?|vendors?|incorporates?|depends on|"
-    r"based on|ships?(?: with)?|requires?)\b"
+    r"based on|ships?(?: with)?|requires?|(?:derived|adapted|forked|comes?) from|"
+    r"a (?:fork|port) of|builds? (?:on|upon))\b"
 )
 
 # The words between such a verb and the name: no sentence end (a "." in a
@@ -207,6 +209,13 @@ _RE_GRANT_CUT: Final = re.compile(
     r"\b(?:under|subject to)\b|;", re.IGNORECASE | re.ASCII
 )
 
+# A grant of a work before a name ("This software is released under the
+# MIT License. NumPy is dual licensed ..."): the name is a part.
+_RE_GRANT_BEFORE: Final = re.compile(
+    r"\b(?:licen[cs]ed|released|distributed|available)[ ]under\b",
+    re.IGNORECASE | re.ASCII,
+)
+
 # A word: what the rest of a phrase's sentence names, if anything.
 _RE_WORD: Final = re.compile(r"[A-Za-z]{2}")
 
@@ -245,27 +254,48 @@ def _statement_end(text: str, end: int) -> int:
 
 
 # A sentence that speaks of the terms of a choice: it may make it one of
-# both, or limit it ("You must comply with both.", "Commercial users must
-# use the ISC license.").
+# both, limit it, or grant other versions ("You must comply with both.",
+# "Commercial users must use the ISC license.", "You may also use any
+# later version of the GPL.").
 _RE_TERMS: Final = re.compile(
-    r"\b(?:licen[cs]\w*|both|terms|conditions|comply|must|subject[ ]to)\b",
+    r"\b(?:licen[cs]\w*|both|terms|conditions|comply|must|subject[ ]to|"
+    r"versions?|later)\b",
+    re.IGNORECASE | re.ASCII,
+)
+
+# Words anywhere in an input that make two licences apply at once, never a
+# choice ("You must comply with both licenses."): no List text holds them.
+_RE_BOTH: Final = re.compile(
+    r"\b(?:comply with both|both licen[cs]es|both of (?:these|the|them)"
+    r" licen[cs]es|both apply|both of them apply)\b",
     re.IGNORECASE | re.ASCII,
 )
 
 
+def both_apply(text: str) -> bool:
+    """Whether *text* says that two licences apply at once
+    (:data:`_RE_BOTH`)."""
+    return _RE_BOTH.search(_RE_MARKS.sub(" ", text)) is not None
+
+
 def _with_terms_after(text: str, end: int) -> int:
-    """The end of the statement that ends at *end*, with the sentence after
-    it in its paragraph where that one speaks of terms (:data:`_RE_TERMS`)
-    and states no choice itself: no answer reads past it
-    (``choiceoffer``)."""
-    if text[end - 1 : end] == "\n":
-        return end  # it ends at a blank line: another paragraph
-    after = SENTENCE_END.search(text, end, min(len(text), end + _REACH))
-    stop = after.end() if after else min(len(text), end + _REACH)
-    sentence = text[end:stop]
-    if not _RE_TERMS.search(sentence) or any(p.search(sentence) for p in _RE_PHRASES):
-        return end
-    return stop
+    """The end of the statement that ends at *end*, with the sentences after
+    it in its paragraph up to the last that speaks of terms
+    (:data:`_RE_TERMS`) and states no choice itself: no answer reads past
+    them (``choiceoffer``)."""
+    stop = min(len(text), end + _REACH)
+    last = end
+    at = end
+    while at < stop and text[at - 1 : at] != "\n":  # a blank line: no more
+        after = SENTENCE_END.search(text, at, stop)
+        close = after.end() if after else stop
+        sentence = text[at:close]
+        if any(p.search(sentence) for p in _RE_PHRASES):
+            break
+        if _RE_TERMS.search(sentence):
+            last = close
+        at = close
+    return last
 
 
 def grants_the_work(sentence: str) -> bool:
@@ -291,19 +321,30 @@ def _is_subject(words: str) -> bool:
 def _a_part_named(text: str, start: int, words: str) -> bool:
     """Whether the subject *words* of the sentence at *start* may be a part
     of another work, by the words before it: a third-party heading; a name
-    a verb before takes in ("This product includes Sizzle. Sizzle is dual
-    licensed ..."); "the" work after such a verb ("This product includes
-    libfoo. The library is ..."). "This software" is the work itself."""
+    or "the" work after a grant of a work ("This software is released under
+    the MIT License. NumPy is dual licensed ..."); a name a verb before
+    takes in ("This product includes Sizzle. Sizzle is dual licensed ...");
+    "the" work after such a verb ("This product includes libfoo. The
+    library is ..."). "This software" is the work itself."""
     if re.match(r"this\b|you\b", words, re.IGNORECASE | re.ASCII):
         return False  # "This software": the work itself
     before = _RE_MARKS.sub(" ", text[max(0, start - _REACH) : start])
     if _RE_THIRD_PARTY.search(before):
         return True
     if re.match(r"the\b", words, re.IGNORECASE | re.ASCII):
-        return re.search(_RE_PART_OF, before, re.IGNORECASE | re.ASCII) is not None
+        return (
+            re.search(
+                rf"{_RE_PART_OF}|{_RE_GRANT_BEFORE.pattern}",
+                before,
+                re.IGNORECASE | re.ASCII,
+            )
+            is not None
+        )
     name = _RE_NAME_SUBJECT.match(words)
     if name is None:
         return False
+    if _RE_GRANT_BEFORE.search(before):
+        return True
     pattern = rf"{_RE_PART_OF}{_PART_GAP}{re.escape(name.group())}(?![\w+-])"
     return re.search(pattern, before, re.IGNORECASE | re.ASCII) is not None
 

@@ -50,7 +50,11 @@ from licenseid.choicenames import (
     spaced,
     version_of,
 )
-from licenseid.choicenotice import choice_statements, doubtful_statements
+from licenseid.choicenotice import (
+    both_apply,
+    choice_statements,
+    doubtful_statements,
+)
 from licenseid.choiceoffer import NOT_READ, UNREAD, offer_of
 from licenseid.gplheaders import licence_grants
 from licenseid.listlookup import fold_case
@@ -257,8 +261,9 @@ def choice_of(text: str, held: Held, variant: Variant) -> Choice | None:
     the input does not hold. A statement quoted from a held text
     (``Held.quoted``) states no choice of the input."""
     offered = _offered(text, held)
-    if offered is None:
-        return _doubtful(text, held)
+    if offered is None or both_apply(text):
+        # No statement read, or "You must comply with both licenses."
+        return _doubtful(text, held) if offered is None else Choice("", Evidence())
     texts, clauses = offered
     # An "Alternatively" whose first licence is never read offers its own
     # beside a text held (the BSD text before it) as a pointing does; not
