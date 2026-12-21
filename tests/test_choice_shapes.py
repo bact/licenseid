@@ -15,7 +15,7 @@ from choice_helpers import held_of
 from timing import slack
 
 from licenseid import choiceanswer
-from licenseid.choiceanswer import choice_of
+from licenseid.choiceanswer import Held, choice_of
 from licenseid.choicenames import same_versions
 from licenseid.choicenotice import choice_statements
 from licenseid.choiceoffer import NOT_READ, UNREAD, names, offer_of
@@ -278,3 +278,60 @@ def test_an_alternatively_of_it_is_none() -> None:
     )
     choice = choice_of(text, held_of("MIT"), "auto")
     assert choice is None or not choice.expression
+
+
+@pytest.mark.parametrize(
+    ("text", "held", "expected"),
+    [
+        # A name of one plain word: the work or a part, none can tell; it
+        # names a text held, so that text alone is half a choice.
+        (
+            (
+                "Dulwich may be used under the conditions of either of two "
+                "licenses, the Apache License (version 2.0 or later) or the GNU "
+                "General Public License, version 2.0 or later."
+            ),
+            ("Apache-2.0",),
+            "",
+        ),
+        ("Nothing is dual licensed under the MIT and ISC licenses.", ("MIT",), ""),
+        # It names no text held, or its subject is a part: no opinion.
+        ("Foo is dual licensed under the MIT and ISC licenses.", ("Apache-2.0",), None),
+        ("Examples are dual licensed under the MIT and ISC licenses.", ("MIT",), None),
+        ("The Documentation is dual licensed under MIT and ISC.", ("MIT",), None),
+        ("Foo was dual licensed under the MIT and ISC licenses.", ("MIT",), None),
+        (
+            "This product includes Foo. Foo is dual licensed under MIT and ISC.",
+            ("MIT",),
+            None,
+        ),
+    ],
+)
+def test_a_name_no_reader_can_judge_gives_none(
+    text: str, held: tuple[str, ...], expected: str | None
+) -> None:
+    choice = choice_of(text, held_of(*held), "auto")
+    assert (choice.expression if choice else None) == expected
+
+
+def test_any_version_of_a_licence_is_none() -> None:
+    text = f"{DUAL}the MIT license or {GNU} version 2, any version."
+    choice = choice_of(text, held_of("GPL-2.0-only", "MIT"), "auto")
+    assert choice is not None and not choice.expression
+
+
+def test_a_statement_that_ends_at_a_blank_line_holds_no_more() -> None:
+    text = "Dual licensed under WTFPL and MIT:\n\nYou must comply with both."
+    assert choice_statements(text) == ["Dual licensed under WTFPL and MIT:\n\n"]
+
+
+def test_a_statement_is_quoted_by_its_own_sentences() -> None:
+    # The MPL's Exhibit A, then a sentence of terms that is not the text's.
+    core = "Alternatively, this software may be distributed under the MIT license."
+    text = f"This software is free.\n{core} You must comply with its terms."
+    held = Held(
+        lambda: ["MIT"],
+        lambda statement, _ids: "comply" not in statement,
+        lambda _lic_id: "MIT License",
+    )
+    assert choiceanswer.choice_of(text, held, "auto") is None

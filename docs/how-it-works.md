@@ -191,7 +191,10 @@ the words before make a part ("This product includes Sizzle. Sizzle is ...",
 "This product includes libfoo. The library is ...", a third-party,
 "Acknowledgements" or "Credits" heading) and a statement that is part of a
 licence text found (the "Alternatively" of the MPL 1.1's Exhibit A) state no
-choice. "This software" is the work whatever comes before it. A sentence after a
+choice. A name of one plain word ("Dulwich may be used under ...", "Nothing
+is ...") may be the work or a part: where the statement names a text held, the
+answer is none (that text alone is half a choice), else the text tiers'. "This
+software" is the work whatever comes before it. A sentence after a
 bare phrase ("This software is dual licensed. You may use it under ...") goes on
 with it only in the present; a sentence after the statement in its paragraph
 that speaks of terms ("You must comply with both.", "Commercial users must use

@@ -50,7 +50,7 @@ from licenseid.choicenames import (
     spaced,
     version_of,
 )
-from licenseid.choicenotice import choice_statements
+from licenseid.choicenotice import choice_statements, doubtful_statements
 from licenseid.choiceoffer import NOT_READ, UNREAD, offer_of
 from licenseid.gplheaders import licence_grants
 from licenseid.listlookup import fold_case
@@ -218,7 +218,12 @@ def _offered(text: str, held: Held) -> tuple[list[str], list[str]] | None:
     if not statements:
         return None
     texts = held.ids() or []
-    statements = [line for line in statements if not held.quoted(line, texts)]
+    # Quoted from a held text by its own sentences, not a sentence of terms
+    # after them (the MPL's Exhibit A, then its "If you wish to allow ...").
+    cores = choice_statements(text, terms=False)
+    statements = [
+        line for line, core in zip(statements, cores) if not held.quoted(core, texts)
+    ]
     clauses = [spaced(c) for line in statements for c in offer_of(line)]
     return (texts, clauses) if clauses else None
 
@@ -253,7 +258,7 @@ def choice_of(text: str, held: Held, variant: Variant) -> Choice | None:
     (``Held.quoted``) states no choice of the input."""
     offered = _offered(text, held)
     if offered is None:
-        return None
+        return _doubtful(text, held)
     texts, clauses = offered
     # An "Alternatively" whose first licence is never read offers its own
     # beside a text held (the BSD text before it) as a pointing does; not
@@ -282,6 +287,21 @@ def choice_of(text: str, held: Held, variant: Variant) -> Choice | None:
     ):
         return Choice("", Evidence())  # half a choice, or one not read whole
     return _both(parties, offer, text, variant)
+
+
+def _doubtful(text: str, held: Held) -> Choice | None:
+    """No answer (``Choice("")``) where a statement whose subject no reader
+    can judge ("Dulwich may be used under either of two licenses")
+    names a text held: that text alone would be half a choice. Else
+    None."""
+    statements = doubtful_statements(text)
+    if not statements:
+        return None
+    texts = held.ids() or []
+    offer = spaced(" | ".join(statements))
+    if any(named_spans(lic, held.name(lic), offer) for lic in texts):
+        return Choice("", Evidence())
+    return None
 
 
 def _both(parties: list[str], offer: str, text: str, variant: Variant) -> Choice:

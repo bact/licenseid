@@ -26,6 +26,7 @@ version") is no row: it chooses a version, not a licence.
 """
 
 import re
+from collections.abc import Callable
 from typing import Final
 
 __all__ = [
@@ -34,6 +35,7 @@ __all__ = [
     "SENTENCE_END",
     "SUBJECT",
     "choice_statements",
+    "doubtful_statements",
     "grants_the_work",
 ]
 
@@ -120,8 +122,18 @@ _RE_NOT_NOW: Final = re.compile(
     r"\b(?:used to|(?:is|are) to be)\b", re.IGNORECASE | re.ASCII
 )
 
-# A subject that is a name ("JSZip"), not the work as a noun.
-_RE_NAME_SUBJECT: Final = re.compile(_PRODUCT, re.ASCII)
+# A name of one plain capitalised word ("Dulwich"), with a verb in the
+# singular: the work or a part, no reader can tell; none of the words that
+# name a part (:data:`_SUBJECT`'s "Examples", "Documentation").
+_RE_PLAIN_NAME: Final = re.compile(
+    r"(?!(?:examples?|samples?|documentation|docs|templates?|tests?|data|"
+    r"images?|fonts?|assets?|artwork|contents?|its|their|these|those|it|"
+    r"this|that|they|we|the|you)\b)(?-i:[A-Z][a-z]+)(?! are\b)" + _LINK,
+    re.IGNORECASE | re.ASCII,
+)
+
+# A subject that is a name ("JSZip", "Dulwich"), not the work as a noun.
+_RE_NAME_SUBJECT: Final = re.compile(rf"{_PRODUCT}|(?-i:[A-Z][a-z]+)", re.ASCII)
 
 # What makes a name a part of another work in the words before its
 # statement: a third-party, "Acknowledgements" or "Credits" heading, or a
@@ -241,17 +253,13 @@ _RE_TERMS: Final = re.compile(
 )
 
 
-# A blank line right after a sentence: the paragraph ends there.
-_RE_PARAGRAPH_END: Final = re.compile(r"[ \t*#/]*\r?\n[ \t*#/]*\r?\n")
-
-
 def _with_terms_after(text: str, end: int) -> int:
     """The end of the statement that ends at *end*, with the sentence after
     it in its paragraph where that one speaks of terms (:data:`_RE_TERMS`)
     and states no choice itself: no answer reads past it
     (``choiceoffer``)."""
-    if text[end - 1 : end] == "\n" or _RE_PARAGRAPH_END.match(text, end):
-        return end  # a blank line: another paragraph
+    if text[end - 1 : end] == "\n":
+        return end  # it ends at a blank line: another paragraph
     after = SENTENCE_END.search(text, end, min(len(text), end + _REACH))
     stop = after.end() if after else min(len(text), end + _REACH)
     sentence = text[end:stop]
@@ -323,11 +331,37 @@ def _negated(text: str, at: int) -> bool:
     return _RE_NEGATED.search(before) is not None
 
 
-def choice_statements(text: str) -> list[str]:
+def choice_statements(text: str, terms: bool = True) -> list[str]:
     """Each statement of a choice of licences in *text*: the sentence of a
     phrase of :data:`CHOICE_PHRASES` whose subject is the whole work, with
-    the sentence after it; none in an input of several ``License:``
+    the sentence after it, and where *terms*, a sentence of terms after
+    them in their paragraph; none in an input of several ``License:``
     fields or of more than :data:`MAX_STATEMENTS` statements."""
+    return _statements(text, _of_the_work, terms)
+
+
+def doubtful_statements(text: str) -> list[str]:
+    """Each statement of a choice in *text* whose subject is a name of one
+    plain word ("Dulwich may be used under ..."): the work or a part of it,
+    no reader can tell (``choiceanswer`` gives no answer where it names a
+    text held, as half of a choice is none)."""
+    return _statements(text, _of_a_name, True)
+
+
+def _of_a_name(words: str, clause: bool) -> bool:
+    """Whether *words*, those before a phrase, are a name of one plain
+    capitalised word and the words between it and the phrase."""
+    if clause:
+        return False
+    words = _RE_MARKS.sub(" ", words).strip(" ,")
+    return _RE_PLAIN_NAME.fullmatch(words) is not None and not _RE_NOT_NOW.search(words)
+
+
+def _statements(
+    text: str, accept: Callable[[str, bool], bool], terms: bool
+) -> list[str]:
+    """The statements of :func:`choice_statements` whose words before the
+    phrase *accept* takes."""
     if len(_RE_LICENSE_FIELD.findall(text)) > 1:
         return []
     found: list[str] = []
@@ -337,13 +371,14 @@ def choice_statements(text: str) -> list[str]:
             words = text[start : match.start()]
             if (
                 _negated(text, match.start())
-                or not _of_the_work(words, name in _CLAUSE_ROWS)
+                or not accept(words, name in _CLAUSE_ROWS)
                 or _a_part_named(text, start, _RE_MARKS.sub(" ", words).strip())
             ):
                 continue
             if name in _BEFORE_ROWS:
                 start = _previous_start(text, start)
-            end = _with_terms_after(text, _statement_end(text, match.end()))
+            end = _statement_end(text, match.end())
+            end = _with_terms_after(text, end) if terms else end
             found.append(text[start:end])
             if len(found) > MAX_STATEMENTS:
                 return []
