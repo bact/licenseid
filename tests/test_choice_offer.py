@@ -495,7 +495,7 @@ LATER = f"the {GPL} version 2 or any later version"
                 "MIT license or the ISC license."
             ),
             ("ISC", "MIT"),
-            None,
+            "",
         ),
         (
             (

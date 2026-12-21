@@ -75,16 +75,28 @@ _RE_VERSION_BEFORE: Final = re.compile(
 #: shape (``choiceoffer``), never a word of a condition or of another work.
 SLOT_WORDS: Final = frozenset(
     {
-        "any", "below", "clause", "following", "licence", "licences", "license",
+        "below", "clause", "following", "licence", "licences", "license",
         "licenses", "of", "only", "or", "the", "v", "version",
     }
 )  # fmt: skip
 
-# The words that qualify a BSD name right after them ("the new BSD
-# license"), never one alone; "BSD" and "OpenIB.org" qualify a name beside
-# them ("the OpenIB.org BSD license" names Linux-OpenIB).
-_BSD_QUALIFIERS: Final = frozenset({"modified", "new", "revised", "simplified"})
-_QUALIFIERS: Final = frozenset({"bsd", "openib.org"})
+# The words that qualify a BSD name right after them, never one alone, each
+# with the clauses of the text it names ("the new BSD license" is
+# BSD-3-Clause, "the simplified BSD license" BSD-2-Clause). "OpenIB.org"
+# qualifies "BSD" after it, and "BSD" "OpenIB.org" before it ("the
+# OpenIB.org BSD license" names Linux-OpenIB).
+_BSD_QUALIFIERS: Final = {
+    "modified": "3",
+    "new": "3",
+    "revised": "3",
+    "simplified": "2",
+}
+
+# The words a slot holds only beside certain words (:func:`_qualifier_left`).
+_QUALIFYING: Final = frozenset({"any", "bsd", "openib.org", *_BSD_QUALIFIERS})
+
+# The word right before a place.
+_RE_LAST_WORD: Final = re.compile(r"([A-Za-z0-9][A-Za-z0-9.+'-]*) $", re.ASCII)
 
 # What parts the names of an offer's list: "or", "and", a comma, ";", and
 # the "|" between its clauses.
@@ -236,12 +248,14 @@ def gnu_names(offer: str) -> list[tuple[int, int, str, str | None]]:
 
 class Named(NamedTuple):
     """A name read in an offer: where it starts and ends, the version of
-    its licence (empty for none) and whether that is a GNU one."""
+    its licence (empty for none), whether that is a GNU one, and the
+    licence it names (a GNU one by its family: "GNU:GPL")."""
 
     start: int
     end: int
     version: str
     gnu: bool = False
+    owner: str = ""
 
 
 class _Names:
@@ -319,6 +333,25 @@ class _Names:
         return min(gaps)[2] if gaps else None
 
 
+def _qualifier_left(word: str, at: int, offer: str, names: _Names) -> bool:
+    """Whether the qualifier *word* at *at* of *offer* is left: "any" not
+    of "any later version", a BSD qualifier not of a BSD text of its
+    clauses, "OpenIB.org" and "BSD" not of each other."""
+    after = _RE_WORD.match(offer, at + len(word) + 1)
+    following = after.group().lower() if after else ""
+    if word == "any":
+        return following != "later"
+    if word == "openib.org":
+        return not (following == "bsd" and names.beside(at))
+    if word == "bsd":
+        before = _RE_LAST_WORD.search(offer, max(0, at - 40), at)
+        return not (before and before.group(1).lower() == "openib.org")
+    clauses = _BSD_QUALIFIERS[word]
+    return not (
+        following == "bsd" and names.version_near(at, at + len(word)) == clauses
+    )
+
+
 def _left(word: str, at: int, offer: str, names: _Names) -> bool:
     """Whether *word* (lower case, its end marks off) at *at* of *offer* is
     a word no slot of a name holds."""
@@ -328,11 +361,8 @@ def _left(word: str, at: int, offer: str, names: _Names) -> bool:
         return not (version and same_versions(number.group(1), version))
     if word == "later":
         return not names.gnu_near(at, at + len(word))
-    if word in _BSD_QUALIFIERS:
-        after = _RE_WORD.match(offer, at + len(word) + 1)
-        return not (after and after.group().lower() == "bsd" and names.beside(at))
-    if word in _QUALIFIERS:
-        return not names.beside(at)
+    if word in _QUALIFYING:
+        return _qualifier_left(word, at, offer, names)
     return word not in SLOT_WORDS
 
 

@@ -7,7 +7,7 @@
 
 The decision on the evidence: ``licenseid.choicenotice`` says the input
 states a choice, ``licenseid.choiceoffer`` which licences it offers, read
-by fixed shapes only ("dual licensed under MIT or the GPL"; a sentence in
+by fixed shapes only ("dual licensed under MIT or ISC"; a sentence in
 none of them is one not read). The parties are the licences the input
 holds whole (its ``TEXTS``) and, where it holds no GNU text, the GNU
 licences the offer grants (``gplheaders.licence_grants``). Every text held
@@ -34,6 +34,7 @@ form, ``-only`` under ``auto`` (a guess, said once). A licence that is no
 GNU one is its text's ID as ``TEXTS`` names it.
 """
 
+import bisect
 import re
 from collections.abc import Callable
 from typing import Final, NamedTuple
@@ -178,7 +179,7 @@ def _unread(texts: list[str], held: Held, offer: str, gnu: list[str]) -> bool:
     licence, or a condition ("MPL 2.0", "Boost", "proprietary", "version 2
     or 3")."""
     spans = [
-        Named(start, end, version_of(lic) or "")
+        Named(start, end, version_of(lic) or "", owner=_owner(lic))
         for lic in texts
         for start, end in named_spans(lic, held.name(lic), offer)
     ]
@@ -188,8 +189,25 @@ def _unread(texts: list[str], held: Held, offer: str, gnu: list[str]) -> bool:
         if not any(f == family and same_versions(version, v) for f, v in ours):
             return True
     party = {f: v for f, v in ours if v}  # "the GPL as published ..., version 2"
-    spans += [Named(s, e, v or party.get(f, ""), True) for s, e, f, v in names]
-    return bool(leftover(offer, spans))
+    spans += [
+        Named(s, e, v or party.get(f, ""), True, f"GNU:{f}") for s, e, f, v in names
+    ]
+    return _two_in_a_name(offer, spans) or bool(leftover(offer, spans))
+
+
+def _owner(license_id: str) -> str:
+    """The licence a name of *license_id* names: a GNU one by its family."""
+    return f"GNU:{gnu_family(license_id)}" if is_gnu(license_id) else license_id
+
+
+def _two_in_a_name(offer: str, spans: list[Named]) -> bool:
+    """Whether a name of the *offer* (between two "|") names two licences
+    ("the MIT license of the ISC license")."""
+    bars = [at for at, char in enumerate(offer) if char == "|"]
+    owners: dict[int, set[str]] = {}
+    for span in spans:
+        owners.setdefault(bisect.bisect(bars, span.start), set()).add(span.owner)
+    return any(len(each) > 1 for each in owners.values())
 
 
 def _offered(text: str, held: Held) -> tuple[list[str], list[str]] | None:

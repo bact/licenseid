@@ -72,7 +72,9 @@ _RE_ROWS: Final = {
 # Version 2.0, (LICENSE-APACHE or http://...)"): it ends that name, as an
 # item of a list does.
 _RE_FILE_ASIDE: Final = re.compile(
-    r",? \((?:LICENSE|COPYING)[-\w.]*(?: or [^()]{0,200})?\),?", _FLAGS
+    r",? \((?:\[(?:LICENSE|COPYING)[-\w.]*\]\([-\w.]*\)|(?:LICENSE|COPYING)[-\w.]*)"
+    r"(?: or [^()]{0,200})?\),?",
+    _FLAGS,
 )
 
 # A GNU grant of later versions in its own clause ("; either version 2 of
@@ -143,7 +145,7 @@ _RE_XEN_TAIL: Final = re.compile(
 _RE_ALTERNATIVE_SUBJECT: Final = re.compile(
     r"alternatively,? (?:provided that this notice is retained in full,? )?"
     r"(?:this (?:software|program|file|library|code|work)|the contents of"
-    r" this file|it) may",
+    r" this file) may",
     _FLAGS,
 )
 

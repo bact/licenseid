@@ -58,7 +58,8 @@ CHOICE_PHRASES: Final[dict[str, str]] = {
     # "Licensed under either of" a list of names (Rust's "Licensed under
     # either of * Apache License, Version 2.0 ... * MIT license ... at your
     # option")
-    "under either of": rf"\bunder{_GAP}either{_GAP}of\b(?!{_GAP}(?:two|the)\b)",
+    "under either of": rf"\b(?:licen[cs]ed{_GAP})?under{_GAP}either{_GAP}of\b"
+    rf"(?!{_GAP}(?:two|the)\b)",
     # "under either license", "under either licence"
     "either licence": rf"\bunder{_GAP}either{_GAP}licen[cs]e\b",
     # "Alternatively, this software may be distributed under the terms of",
@@ -90,17 +91,17 @@ _THE_WORK: Final = (
     r"|the contents of this file)"
 )
 
+# A name of a product: one word with a capital or a digit after its first
+# letter ("JSZip", "NumPy", "D3"); no word of English ("Documentation",
+# "Nothing", "The Logo", "Windows Binaries" are none).
+_PRODUCT: Final = r"(?-i:[A-Za-z][a-z.+-]*[A-Z0-9][\w.+-]*)"
+
 # A subject that is the whole work: :data:`_THE_WORK`, "You may use it",
-# or a name of one or two capitalised words with a verb in the singular
-# ("JSZip is", "Dulwich may"), none a part of a work ("Examples",
-# "Documentation", "Plugins are"). "It" is none: it may be a part named
-# in the sentence before ("This product includes libfoo. It is ...").
+# or a product name (:data:`_PRODUCT`) with a verb in the singular ("JSZip
+# is"). "It" is none: it may be a part named in the sentence before ("This
+# product includes libfoo. It is ...").
 _SUBJECT: Final = (
-    rf"(?:{_THE_WORK}|you (?:may|can) use (?:it|this \w+)"
-    r"|(?!(?:examples?|samples?|documentation|docs|templates?|tests?|data|"
-    r"images?|fonts?|assets?|artwork|contents?|its|their|these|those|it|"
-    r"this|that|they|we)\b)"
-    r"(?-i:[A-Z][\w.+-]*)(?: (?-i:[A-Z][\w.+-]*))?(?! are\b))"
+    rf"(?:{_THE_WORK}|you (?:may|can) use (?:it|this \w+)|{_PRODUCT}(?! are\b))"
 )
 
 # The words a sentence may hold between its subject and a phrase ("is
@@ -119,11 +120,8 @@ _RE_NOT_NOW: Final = re.compile(
     r"\b(?:used to|(?:is|are) to be)\b", re.IGNORECASE | re.ASCII
 )
 
-# A subject that is a name ("JSZip", "Hyper Rustls"), not the work as a noun.
-_RE_NAME_SUBJECT: Final = re.compile(
-    r"(?!(?:this|the|you)\b)(?-i:[A-Z][\w.+-]*)(?: (?-i:[A-Z][\w.+-]*))?",
-    re.IGNORECASE | re.ASCII,
-)
+# A subject that is a name ("JSZip"), not the work as a noun.
+_RE_NAME_SUBJECT: Final = re.compile(_PRODUCT, re.ASCII)
 
 # What makes a name a part of another work in the words before its
 # statement: a third-party, "Acknowledgements" or "Credits" heading, or a
@@ -234,6 +232,34 @@ def _statement_end(text: str, end: int) -> int:
     return next(later, stop)
 
 
+# A sentence that speaks of the terms of a choice: it may make it one of
+# both, or limit it ("You must comply with both.", "Commercial users must
+# use the ISC license.").
+_RE_TERMS: Final = re.compile(
+    r"\b(?:licen[cs]\w*|both|terms|conditions|comply|must|subject[ ]to)\b",
+    re.IGNORECASE | re.ASCII,
+)
+
+
+# A blank line right after a sentence: the paragraph ends there.
+_RE_PARAGRAPH_END: Final = re.compile(r"[ \t*#/]*\r?\n[ \t*#/]*\r?\n")
+
+
+def _with_terms_after(text: str, end: int) -> int:
+    """The end of the statement that ends at *end*, with the sentence after
+    it in its paragraph where that one speaks of terms (:data:`_RE_TERMS`)
+    and states no choice itself: no answer reads past it
+    (``choiceoffer``)."""
+    if text[end - 1 : end] == "\n" or _RE_PARAGRAPH_END.match(text, end):
+        return end  # a blank line: another paragraph
+    after = SENTENCE_END.search(text, end, min(len(text), end + _REACH))
+    stop = after.end() if after else min(len(text), end + _REACH)
+    sentence = text[end:stop]
+    if not _RE_TERMS.search(sentence) or any(p.search(sentence) for p in _RE_PHRASES):
+        return end
+    return stop
+
+
 def grants_the_work(sentence: str) -> bool:
     """Whether *sentence* grants the whole work (an "Alternatively" offers
     the licence after it beside that one): its words up to "under", or to
@@ -317,7 +343,8 @@ def choice_statements(text: str) -> list[str]:
                 continue
             if name in _BEFORE_ROWS:
                 start = _previous_start(text, start)
-            found.append(text[start : _statement_end(text, match.end())])
+            end = _with_terms_after(text, _statement_end(text, match.end()))
+            found.append(text[start:end])
             if len(found) > MAX_STATEMENTS:
                 return []
     return found

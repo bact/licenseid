@@ -206,3 +206,75 @@ def test_a_sentence_not_read_gives_none(monkeypatch: pytest.MonkeyPatch) -> None
     text = "This software is dual licensed under the MIT license or the ISC license."
     choice = choiceanswer.choice_of(text, held_of("ISC", "MIT"), "auto")
     assert choice is not None and not choice.expression
+
+
+DUAL = "This software is dual licensed under "
+GNU = "the GNU General Public License"
+
+
+@pytest.mark.parametrize(
+    ("text", "held", "expected"),
+    [
+        # "any" only of "any later version": a grant of any version is none.
+        (f"{DUAL}the MIT license or any version of {GNU}.", ("MIT",), ""),
+        (f"{DUAL}the MIT license or {GNU} of any version.", ("MIT",), ""),
+        (
+            f"{DUAL}the MIT license or {GNU} version 2 or any later version.",
+            ("MIT",),
+            "MIT OR GPL-2.0-or-later",
+        ),
+        # A BSD qualifier names the text of its clauses.
+        (
+            f"{DUAL}the simplified BSD license or MIT.",
+            ("BSD-2-Clause", "MIT"),
+            "BSD-2-Clause OR MIT",
+        ),
+        (f"{DUAL}the simplified BSD license or MIT.", ("BSD-3-Clause", "MIT"), ""),
+        (f"{DUAL}the revised BSD license or MIT.", ("BSD-2-Clause", "MIT"), ""),
+        (f"{DUAL}the new MIT license or the ISC license.", ("ISC", "MIT"), ""),
+        # "OpenIB.org" and "BSD" qualify each other only.
+        (f"{DUAL}the OpenIB.org MIT license or the ISC license.", ("ISC", "MIT"), ""),
+        (f"{DUAL}the BSD MIT license or the ISC license.", ("ISC", "MIT"), ""),
+        (
+            f"{DUAL}the OpenIB.org BSD license or the MIT license.",
+            ("BSD-3-Clause", "MIT"),
+            "BSD-3-Clause OR MIT",
+        ),
+        # One name of the list names one licence.
+        (f"{DUAL}the MIT license of the ISC license.", ("ISC", "MIT"), ""),
+        (f"{DUAL}the MIT license the ISC license.", ("ISC", "MIT"), ""),
+        (f"{DUAL}the MIT license only the ISC license.", ("ISC", "MIT"), ""),
+        (
+            f"{DUAL}{GNU} (GPL) version 2 or the MIT license.",
+            ("MIT",),
+            "MIT OR GPL-2.0-only",
+        ),
+        # Rust's list with Markdown links to its files.
+        (
+            (
+                "Licensed under either of\n * Apache License, Version 2.0, "
+                "([LICENSE-APACHE](LICENSE-APACHE) or "
+                "http://www.apache.org/licenses/LICENSE-2.0)\n * MIT license "
+                "([LICENSE-MIT](LICENSE-MIT) or http://opensource.org/licenses/MIT)"
+                "\nat your option."
+            ),
+            ("Apache-2.0", "MIT"),
+            "Apache-2.0 OR MIT",
+        ),
+    ],
+)
+def test_each_name_holds_its_slot_only(
+    text: str, held: tuple[str, ...], expected: str
+) -> None:
+    choice = choice_of(text, held_of(*held), "auto")
+    assert choice is not None and choice.expression == expected
+
+
+def test_an_alternatively_of_it_is_none() -> None:
+    # "It" may be a part the sentence before names.
+    text = (
+        f"This program is free software; you can redistribute it under {GNU} "
+        "version 2. Alternatively, it may be distributed under the MIT license."
+    )
+    choice = choice_of(text, held_of("MIT"), "auto")
+    assert choice is None or not choice.expression

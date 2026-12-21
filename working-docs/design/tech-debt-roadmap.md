@@ -461,10 +461,16 @@ Open:
 - A short choice in prose (`MIT License or GNU General Public License
   version 2`) is still none: the name tier, the notice reader and the text
   tier each give none, where `resolve()` reads `MIT OR GPL-2.0-only`.
-- A name as subject is taken as the work unless the 400 characters before
-  it hold a third-party heading or a verb that takes it in ("includes",
-  "uses", "wraps"): "Bar ships in Foo. Bar is dual licensed" still reads
-  Bar's choice as the file's when the file holds both texts.
+- A name as subject is a product name (a capital or a digit after its
+  first letter: "JSZip"), taken as the work unless the 400 characters
+  before it hold a third-party heading or a verb that takes it in
+  ("includes", "uses", "wraps"): "FooLib ships in Bar. FooLib is dual
+  licensed" still reads FooLib's choice as the file's when the file holds
+  both texts. A name of plain words ("Dulwich", "Tokio Util") is no subject.
+- Shapes not read: Rust's list with a blank line after "Licensed under
+  either of" (its README form), "the CC BY 4.0" (an ID with no word of three
+  letters), "either license" whose names are in the sentence before, "MIT
+  and/or ISC".
 - A pointing ("subject to the following license:") and an "Alternatively"
   whose sentence before names no licence take any one text held: neither
   checks that the text follows the pointer or is the one meant.

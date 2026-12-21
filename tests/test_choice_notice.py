@@ -55,8 +55,8 @@ def test_each_phrase_states_a_choice(name: str, text: str) -> None:
 @pytest.mark.parametrize(
     "text",
     [
-        "Dulwich may be used under either license.",
-        "Dulwich may be used under the conditions of either of two licenses.",
+        "JSZip may be used under either license.",
+        "NumPy may be used under the conditions of either of two licenses.",
         "JSZip is dual licensed. You may use it under the MIT license.",
         # Comment marks between the words of a phrase.
         "This software is available under a choice of one of two\n * licenses.",
@@ -83,6 +83,14 @@ def test_the_whole_work_as_subject(text: str) -> None:
         "examples is dual licensed under the MIT and ISC licenses.",
         # A name takes a verb in the singular; a pronoun may name a part.
         "Plugins are dual licensed under the MIT and ISC licenses.",
+        "JSZip are dual licensed under the MIT and ISC licenses.",
+        # A name is a product's (a capital or digit after its first letter),
+        # never a word of English.
+        "The Documentation is dual licensed under the MIT and ISC licenses.",
+        "The Logo may be used under either of two licenses, MIT or ISC.",
+        "Windows Binaries may be used under either of two licenses, MIT or ISC.",
+        "Nothing is dual licensed under the MIT and ISC licenses.",
+        "Dulwich may be used under either license.",
         "This product includes libfoo. It is dual licensed under MIT and ISC.",
         # The work, not a part of it.
         "The example code is dual licensed under the ISC and MIT licenses.",
@@ -123,22 +131,36 @@ def test_past_eight_statements_none() -> None:
     assert not choice_statements(sentence * 9)
 
 
-def test_a_sentence_that_names_its_licences_ends_the_statement() -> None:
-    text = (
-        "This software is dual licensed under MIT and Apache-2.0. The bundled "
-        f"readline is licensed under the {GPL} version 3."
-    )
-    assert choice_statements(text) == [
-        "This software is dual licensed under MIT and Apache-2.0."
-    ]
+@pytest.mark.parametrize(
+    "after",
+    [
+        f" The bundled readline is licensed under the {GPL} version 3.",
+        " You must comply with both.",
+        " Each file is subject to both licenses.",
+        " Commercial users must use the ISC license.",
+    ],
+)
+def test_a_next_sentence_of_terms_is_part_of_the_statement(after: str) -> None:
+    # It may make the choice one of both, or limit it: the statement holds
+    # it, and no reader reads past it.
+    text = f"This software is dual licensed under MIT and ISC.{after}"
+    assert choice_statements(text) == [text]
+    assert choice_statements(f"{text}\n\nThanks.") == [text]
 
 
-def test_a_next_sentence_of_a_part_is_none() -> None:
-    text = (
-        "This software is dual licensed. The bundled readline is licensed "
-        f"under the {GPL} version 3."
-    )
-    assert choice_statements(text) == ["This software is dual licensed."]
+@pytest.mark.parametrize(
+    "after",
+    [
+        " Thanks to all contributors.",
+        "\n\nThe bundled readline is licensed under the GPL.",
+        "\n *\n * Each file is subject to both licenses.",
+        " You may use this software under either of the following licenses.",
+    ],
+)
+def test_a_next_sentence_of_no_terms_is_not(after: str) -> None:
+    # No word of terms, another paragraph, or a statement of its own.
+    text = "This software is dual licensed under MIT and ISC."
+    assert text in choice_statements(f"{text}{after}")
 
 
 @pytest.mark.parametrize(
@@ -226,9 +248,8 @@ def test_a_part_or_another_time_states_no_choice(text: str) -> None:
 @pytest.mark.parametrize(
     "text",
     [
-        "Tokio Util is dual licensed under MIT or Apache-2.0.",
         "JSZip makes zip files. JSZip is dual licensed under MIT or Apache-2.0.",
-        "Ring uses the BSD crypto. Ring is dual licensed under MIT or Apache-2.0.",
+        "NumPy uses the BSD crypto. NumPy is dual licensed under MIT or Apache-2.0.",
         # "This software" is the work, whatever the words before say.
         (
             "This repository holds third-party code.\n\nThis software is dual "
