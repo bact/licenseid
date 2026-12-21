@@ -140,10 +140,7 @@ def harmless(sentence: str) -> bool:
     return (
         not words
         or _RE_POINTER.fullmatch(words) is not None
-        or (
-            _copyright(words)
-            and not _RE_BREAK.search(sentence.strip(" \t\r\n*#/"))
-        )
+        or (_copyright(words) and not _RE_BREAK.search(sentence.strip(" \t\r\n*#/")))
     )
 
 
