@@ -143,26 +143,20 @@ tagged:
 
 ## Where notice data comes from
 
-Options, for the developer to decide (a dependency of this size is asked
-first):
+Decided (2026-12-21): our own rule files in ScanCode's format (metadata
+and text, `{{ }}` for necessary words), written from what the notice readers
+recognise now and from measured corpora. ScanCode's rules are a reference,
+not a source: no rule is copied from them. Each row names its SPDX
+expression directly and has a test row.
 
-1. **The List's headers only** (item 71): 79 forms, no new source; too few
-   for exact matches (above).
-2. **ScanCode's rules, a measured subset.** Their format (metadata and text,
-   `{{ }}` for necessary words), the rules that real corpora use, converted
-   to SPDX by each licence's `spdx_license_key`. Costs: CC-BY-4.0
-   attribution in the data and the bundle; ScanCode's keys (a key with no
-   SPDX ID becomes `LicenseRef-scancode-*`, which licenseid would refuse to
-   answer); its mapping is not the List's (it maps the HP permission notice
-   to `Advanced-Cryptics-Dictionary`); its expressions write some
-   exceptions with `AND`. Each imported rule passes our own checks.
-3. **Our own rule files in that format**, written from what the notice
-   readers recognise now and from measured corpora; ScanCode's rules as a
-   reference, not a source.
+Not chosen:
 
-Recommended: 3, with the format of 2 and a measured subset of 2 where a
-licence permits it, so that a phrasing is a data change with a test row,
-not code.
+- The List's headers only (item 71): 79 forms, too few for exact matches
+  (above). They can be rows of the store.
+- A subset of ScanCode's rules imported: CC-BY-4.0 attribution in the data
+  and the bundle; keys that are not the List's IDs (`LicenseRef-scancode-*`,
+  the HP permission notice mapped to `Advanced-Cryptics-Dictionary`); some
+  exceptions written with `AND`.
 
 ## Migration
 

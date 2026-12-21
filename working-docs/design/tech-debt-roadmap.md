@@ -514,10 +514,9 @@ right and 11 not right, licenseid 0.10.3 261 and 38.
 
 Steps: evidence records with no answer moved; notices as data, retiring the
 notice readers one by one; decisions into the policy module; measures apart
-from confidence; a budget for hand-written readers. Before step 2: where
-notice data comes from (the List's headers, a subset of ScanCode's rules
-under CC-BY-4.0, or our own files in their format), a decision for the
-developer.
+from confidence; a budget for hand-written readers. Notice data (decided
+2026-12-21): our own rule files in ScanCode's format, with ScanCode's rules
+as a reference, not a source.
 
 Done when: step 1 is built and each later step has its plan.
 
