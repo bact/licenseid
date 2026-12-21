@@ -89,6 +89,8 @@ def test_the_whole_work_as_subject(text: str) -> None:
         "Examples are dual licensed under the MIT and ISC licenses.",
         "Its documentation is dual licensed under CC-BY-4.0 and MIT.",
         "examples is dual licensed under the MIT and ISC licenses.",
+        # A name is capitalised: lower-case words are a part.
+        "some files are dual licensed under the MIT and ISC licenses.",
         # Another verb: the choice is a part's.
         (
             "This software includes code from foo, which is dual licensed "
@@ -164,6 +166,12 @@ def test_the_parties_are_the_held_texts(
         assert choice is None
     else:
         assert choice is not None and choice.expression == expected
+
+
+def test_the_evidence_is_the_text() -> None:
+    text = "This software is dual-licensed under the ISC and MIT licenses."
+    choice = choice_of(text, _held("ISC", "MIT"), _never, False, "auto")
+    assert choice is not None and choice.evidence.value == text
 
 
 def test_one_party_refuses() -> None:

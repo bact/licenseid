@@ -97,8 +97,9 @@ _SUBJECT: Final = (
 )
 
 # The words a sentence may hold between its subject and a phrase ("is
-# available to you under a", "may be used under the conditions of"): no negation, no tense
-# ("is no longer", "was previously"), no other verb ("includes code from").
+# available to you under a", "may be used under the conditions of"): no
+# negation, no tense ("is no longer", "was previously"), no other verb
+# ("includes code from").
 _LINK: Final = (
     r"(?: (?:is|are|may|can|be|also|hereby|available|offered|provided|"
     r"released|licen[cs]ed|distributed|used|made|to|you|under|a|an|the|"
