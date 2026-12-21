@@ -225,7 +225,13 @@ allow_indirect_imports = true
 [[tool.importlinter.contracts]]
 name = "Pure readers open no database, network or CLI"
 type = "forbidden"
-source_modules = ["licenseid.gplheaders", "licenseid.mplheaders", "licenseid.textstore"]
+source_modules = [
+    "licenseid.choiceanswer",
+    "licenseid.choicenotice",
+    "licenseid.gplheaders",
+    "licenseid.mplheaders",
+    "licenseid.textstore",
+]
 forbidden_modules = [
     "click",
     "licenseid.database",

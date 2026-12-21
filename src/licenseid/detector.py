@@ -13,6 +13,7 @@ from dataclasses import replace
 from typing_extensions import Unpack
 
 from licenseid.candidates import as_matches
+from licenseid.choicematch import choice_result
 from licenseid.database import judged_database, list_texts, snapshot, text_parts
 from licenseid.datadir import get_default_db_path
 from licenseid.dbcheck import check_database_ready, reject_blank_path, require_path
@@ -22,10 +23,7 @@ from licenseid.exceptiontexts import with_exceptions
 from licenseid.exprflags import set_flags
 from licenseid.firsttext import Stated, settle_texts, with_floor
 from licenseid.gplheaders import declares_a_choice, offers_a_choice
-from licenseid.identifiers import (
-    is_qualified_plus,
-    is_simple_expression,
-)
+from licenseid.identifiers import is_qualified_plus, is_simple_expression
 from licenseid.idoptions import excluded_ids, free_text_hits, upgraded_options
 from licenseid.looseid import (
     decide_ids,
@@ -541,7 +539,16 @@ class LicenseDetector:
         # A text answer of a file of several licence texts stands only when its
         # text comes first (firsttext); its search gives TEXTS (none past the bound).
         settled, found = settle_texts(settled, texts, self.db)
-        return self._with_texts(settled, ctx, found)
+        chosen = choice_result(  # a choice of licences the input states
+            self.db,
+            self.markers.license_flags,
+            ctx,
+            lambda variant: (
+                held_texts(self.db, settled, variant, found)
+                or input_texts(self.db, texts, variant)
+            ),
+        )
+        return chosen if chosen is not None else self._with_texts(settled, ctx, found)
 
     def _with_texts(
         self,
@@ -567,11 +574,11 @@ class LicenseDetector:
     ) -> list[str] | None:
         """The List IDs whose whole text (or core) the input holds, one per
         text, in the order the input gives them: ``TEXTS`` of a record of no
-        answer. A group of licences
-        with one text is named as ``detect()`` names a text whose variant is
-        not stated under *variant*. None when no text is found, the input has
-        under 40 tokens, or it is too large to search. Give one of *text* and
-        *file_path*; raises what :meth:`detect` raises for them."""
+        answer. A group of licences with one text is named as ``detect()``
+        names a text whose variant is not stated under *variant*. None when no
+        text is found, the input has under 40 tokens, or it is too large to
+        search. Give one of *text* and *file_path*; raises what
+        :meth:`detect` raises for them."""
         file_path = check_request(text, None, file_path, {"variant": variant})
         target_text = target_text_of(text, file_path)
         with snapshot(self.db):
