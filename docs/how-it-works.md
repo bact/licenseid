@@ -202,8 +202,9 @@ heading comes before it, and an "Alternatively" or a "may also be" goes with the
 grant before it. A sentence after a bare phrase ("This software is dual
 licensed. You may use it under ...") goes on with it only in the present; every
 sentence before the statement in its paragraph, a line ending in ":" that leads
-into it ("In src/vendor/libfoo:") or a name alone on its line past the start of
-the input ("libbar"), and every sentence after it in its paragraph
+into it ("In src/vendor/libfoo:") or a line of no sentence past the start of the
+input ("libbar 1.2.3", but a heading of the licence, a copyright or author line
+or an address), and every sentence after it in its paragraph
 up to one that states a choice itself are part of it ("Commercial users should
 use ISC.", "Documentation: CC-BY-4.0.", "You may also use any later version of
 the GPL."), and gives no answer, except a pointer in one shape to files or web

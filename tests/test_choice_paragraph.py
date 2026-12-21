@@ -184,7 +184,8 @@ def test_many_sentences_before_a_late_grant_cost_linear_time() -> None:
 def test_a_long_line_of_years_before_a_statement_costs_linear_time(
     lead: str,
 ) -> None:
-    text = "Foo uses these.\nCopyright" + " 2000" * 4000 + f" <{lead}\n\n{DUAL}"
+    line = "Copyright" + " 2000" * 4000 + f" <{lead}"
+    text = f"Foo uses these.\n{line}\n\n{DUAL}" if lead else f"{DUAL}\n{line}"
     started = time.monotonic()
     choice_statements(text)
     assert time.monotonic() - started < slack(0.5)
@@ -333,9 +334,17 @@ def test_a_negated_phrase_states_nothing(text: str) -> None:
         f"{DUAL}\nCopyright 2020 Foo, Tests BSD Only",
         f"{DUAL}\nCopyright 2020 Foo, Tests BSD",
         f"{DUAL}\nCopyright 2020 Foo, Docs CC-BY-4.0",
+        f"{DUAL}\nCopyright 2020 Foo, Docs CC-BY-SA",
+        f"{DUAL}\nCopyright 2020 Foo, Fonts OFL",
+        f"{DUAL}\nCopyright 2020 Foo, Zlib",
+        f"{DUAL}\nCopyright 2020 Foo, Commercial",
         f"{DUAL}\nCopyright 2020 Foo Bar Baz Qux Quux Corge Grault",
         # A line alone before it, past the opening: the part it is of.
         f"Foo uses the following libraries:\n\nlibbar\n\n{DUAL}",
+        f"Foo uses the following libraries:\n\nlibbar 1.2.3\n\n{DUAL}",
+        f"Foo uses these.\n\n# jQuery UI\n\n{DUAL}",
+        f"Foo uses these.\n\njQuery UI\n---------\n\n{DUAL}",
+        f"Foo uses these.\n\nlibbar (https://example.org/libbar)\n\n{DUAL}",
         f"Foo uses these.\n\n## libbar\n\n{DUAL}",
         f"{DUAL}\nCopyright 2020 Foo, all rights re\u017ferved",
         # A copyright line that leads in.
@@ -377,12 +386,14 @@ def test_a_doubt_around_a_statement_gives_none(text: str) -> None:
         f"FooJS\n\n{DUAL}",
         f"Foo uses these.\nwww.example.com\n\n{DUAL}",
         f"Foo uses these.\nfoo@example.com\n\n{DUAL}",
-        # A line of more than a name before it leads into nothing.
-        f"Foo uses these.\n\n# Foo Bar\n\n{DUAL}",
+        # A heading, a copyright or author line before it leads into nothing.
         f"Foo uses these.\n\nLicense\n=======\n\n{DUAL}",
         f"Foo uses these.\nAuthor: Jane Doe <jane@example.com>\n\n{DUAL}",
         f"Foo uses these.\n(C) Copyright IBM Corp. 2005\n\n{DUAL}",
         f"{DUAL}\nCopyright 2020 Mozilla Foundation",
+        f"{DUAL}\nCopyright 2020 Mozilla Corporation",
+        f"{DUAL}\nCopyright 2020 Apple Inc.",
+        f"Foo uses these.\nCopyright (C) 2019-2020 by Foo Bar\n\n{DUAL}",
         f"/*\n * {DUAL}\n * Copyright (c) 2020 Alice Smith\n */\n\nMIT text",
         f"# {DUAL}\n# Copyright (c) 2020 Alice Smith\n#\n\nMIT text",
         (

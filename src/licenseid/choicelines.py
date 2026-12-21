@@ -73,16 +73,28 @@ _RE_NAME_WORD: Final = re.compile(r"[^\W\d_](?:[\w&'-]|\.(?=\w))*")
 _RE_INITIAL: Final = re.compile(r"[A-Z]\.")
 _RE_DOMAIN: Final = re.compile(r"[a-z0-9-]+(?:\.[a-z0-9-]+)+", re.ASCII)
 _RE_NAMES_TERMS: Final = re.compile(
-    r"(?:licen|[al]?gpl|appl|except)\w*\b"
-    r"|(?:gnu|under|only|but|terms?|use|for|not|no|bsd|mit|apache|mpl|mozilla)\b",
+    r"(?:licen|[al]?gpl)\w*\b"
+    r"|(?:appl(?:y|ies|ied)|except(?:ing|ions?)?|gnu|under|only|but|terms?|use"
+    r"|for|not|no|bsd|mit|apache|mpl|mozilla|isc|zlib|ofl|unlicense|artistic"
+    r"|public|domain|commercial|proprietary|wtfpl|boost|cddl|epl)\b"
+    r"|cc-",
     re.IGNORECASE | re.ASCII,
 )
-# The foundations whose names hold a licence's word.
-_RE_FOUNDATION: Final = re.compile(r"\b(?:Apache Software|Mozilla) Foundation\b")
-# The longest line read as a copyright line: a longer one says more.
-_LINE: Final = 200
+# The organisations whose names hold a licence's word.
+_RE_FOUNDATION: Final = re.compile(
+    r"\b(?:Apache Software|Mozilla) (?:Foundation|Corporation)\b"
+)
 _JOINERS: Final = frozenset(
     {"&", "and", "of", "the", "authors", "contributors", "developers", "others"}
+)
+# A rule, or the underline of a heading above it.
+_RE_RULE: Final = re.compile(r"[-=_~*#]{3,}")
+# A line of who wrote the work: a copyright line in any shape with no
+# sentence in it, or an author's.
+_RE_BYLINE: Final = re.compile(
+    r"(?:\(c\) |\u00a9 )?(?:copyright|\(c\)|\u00a9)(?![^.!?]*[.!?] [A-Za-z])"
+    r"|(?:authors?|maintainers?|written by|contact)\b",
+    re.IGNORECASE | re.ASCII,
 )
 # A web or e-mail address alone on its line: no name of a part.
 _RE_ADDRESS: Final = re.compile(
@@ -119,13 +131,13 @@ def previous_start(text: str, start: int) -> int:
 
 def _copyright(words: str) -> bool:
     """Whether *words* are a copyright line and nothing more."""
-    match = _RE_COPYRIGHT.fullmatch(words) if len(words) <= _LINE else None
+    match = _RE_COPYRIGHT.fullmatch(words)
     if match is None:
         return False
     holder = match["holder"]
     if holder is None:
         return True
-    return _holder(_RE_FOUNDATION.sub("Foundation", holder).replace(",", " ").split())
+    return _holder(_RE_FOUNDATION.sub("Org", holder).replace(",", " ").split())
 
 
 def _holder(words: list[str]) -> bool:
@@ -181,15 +193,21 @@ def terms_before(text: str, start: int) -> int:
 
 def _leads_in(head: str, text: str) -> bool:
     """Whether the last line of *head*, the start of *text*, leads into what
-    follows: it ends in ":", or it is one name alone ("libbar") past the
-    opening of *text*; and it is no heading of the licence."""
-    lines = head.rstrip().splitlines()
-    words = MARKS.sub(" ", lines[-1]).strip() if lines else ""
+    follows: it ends in ":", or it is no sentence ("libbar 1.2.3") past the
+    opening of *text*; and it is no heading of the licence (the line above a
+    rule under it: "License" over "======="), no copyright or author line
+    and no address."""
+    lines = [MARKS.sub(" ", line).strip() for line in head.rstrip().splitlines()]
+    while len(lines) > 1 and _RE_RULE.fullmatch(lines[-1]):
+        lines.pop()
+    words = lines[-1] if lines else ""
     if words.endswith(":"):
         return not _heading(words[:-1].strip())
     return (
-        _RE_ONE_WORD.fullmatch(words) is not None
+        bool(words)
+        and words[-1] not in ".!?"
         and _RE_ADDRESS.fullmatch(words) is None
+        and _RE_BYLINE.match(words) is None
         and not _heading(words)
         and len(head) > opening(text)[0]
     )

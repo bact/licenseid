@@ -502,7 +502,13 @@ Open:
   (capitalised, an initial, a domain, a joining word): "Copyright 2020 J.
   Smith" (a sentence ends at "J."), "Copyright 2019 by Foo", "(C) Copyright
   IBM Corp. 2005" and a holder of seven words or more after a statement are
-  read as terms: none.
+  read as terms: none. A holder word that names a licence is caught by a
+  fixed list of words ("BSD", "Zlib", "OFL", "CC-"), not by the List's IDs:
+  a licence named by another word passes as a name.
+- Shapes read on `main` as half a choice, not read here either: Perl's
+  "under the terms of either: a) the GNU General Public License ... or b)
+  the "Artistic License"" (gives the GPL), and "under the MIT license or,
+  at your option, under the GPL version 3" with the MIT text (gives MIT).
 - The GNU form is read from the offer only: an "or later" grant in a
   sentence after it ("It is distributed under the GPL version 2 or any
   later version") leaves the `-only` guess, said with a warning.
