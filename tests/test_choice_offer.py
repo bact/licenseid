@@ -35,7 +35,7 @@ DUAL = "This software is dual licensed under "
         (
             f"{DUAL}the MIT license or the GPL, and it links against zlib.",
             ("MIT", "Zlib"),
-            None,
+            "",
         ),
         (
             (
@@ -101,18 +101,18 @@ DUAL = "This software is dual licensed under "
             "",
         ),
         # A third licence by an ID, a family, or a word before "license".
-        (f"{DUAL}MIT, Apache-2.0 or ISC.", ("Apache-2.0", "MIT"), None),
-        (f"{DUAL}MIT/Apache-2.0/Unlicense.", ("Apache-2.0", "MIT"), None),
+        (f"{DUAL}MIT, Apache-2.0 or ISC.", ("Apache-2.0", "MIT"), ""),
+        (f"{DUAL}MIT/Apache-2.0/Unlicense.", ("Apache-2.0", "MIT"), ""),
         (
             f"{DUAL}the MIT license, the Apache License 2.0, or the zlib license.",
             ("Apache-2.0", "MIT"),
-            None,
+            "",
         ),
-        (f"{DUAL}MIT, Apache-2.0 or BSD.", ("Apache-2.0", "MIT"), None),
-        (f"{DUAL}MIT, Apache-2.0 or public domain.", ("Apache-2.0", "MIT"), None),
+        (f"{DUAL}MIT, Apache-2.0 or BSD.", ("Apache-2.0", "MIT"), ""),
+        (f"{DUAL}MIT, Apache-2.0 or public domain.", ("Apache-2.0", "MIT"), ""),
         # A third GNU licence beside a GNU text held.
-        (f"{DUAL}the MIT license, the GPL or the LGPL.", ("GPL-2.0-only", "MIT"), None),
-        (f"{DUAL}the MIT license, GPL-2.0 or AGPL-3.0.", ("GPL-2.0-only", "MIT"), None),
+        (f"{DUAL}the MIT license, the GPL or the LGPL.", ("GPL-2.0-only", "MIT"), ""),
+        (f"{DUAL}the MIT license, GPL-2.0 or AGPL-3.0.", ("GPL-2.0-only", "MIT"), ""),
         (f"{DUAL}MIT or GPLv3.", ("GPL-2.0-only", "MIT"), None),
         (f"{DUAL}MIT or GPLv2.", ("GPL-2.0-only", "MIT"), "GPL-2.0-only OR MIT"),
         # A name with more after it is another licence.
@@ -132,14 +132,14 @@ DUAL = "This software is dual licensed under "
             "BSD-3-Clause OR MIT",
         ),
         (f"{DUAL}MIT or version 3 of the GPL.", ("GPL-2.0-only", "MIT"), None),
-        (f"{DUAL}MIT, Apache-2.0 or the boost license.", ("Apache-2.0", "MIT"), None),
+        (f"{DUAL}MIT, Apache-2.0 or the boost license.", ("Apache-2.0", "MIT"), ""),
         (
             f"{DUAL}MIT, the {GPL} version 2 or the GNU Affero {GPL[4:]}.",
             ("GPL-2.0-only", "MIT"),
-            None,
+            "",
         ),
-        (f"{DUAL}MIT, the {GPL} version 2 or GPLv3.", ("GPL-2.0-only", "MIT"), None),
-        (f"{DUAL}MIT, the {GPL} version 2 or GPL-3.0.", ("GPL-2.0-only", "MIT"), None),
+        (f"{DUAL}MIT, the {GPL} version 2 or GPLv3.", ("GPL-2.0-only", "MIT"), ""),
+        (f"{DUAL}MIT, the {GPL} version 2 or GPL-3.0.", ("GPL-2.0-only", "MIT"), ""),
         (
             f"{DUAL}MIT, the {GPL} version 2 or GPL-2.0.",
             ("GPL-2.0-only", "MIT"),
@@ -150,7 +150,8 @@ DUAL = "This software is dual licensed under "
             ("Apache-2.0", "MIT"),
             "Apache-2.0 OR MIT",
         ),
-        # A web address or a contributor licence agreement names no licence.
+        # A web address names no licence; a word no list holds is one not
+        # read: no answer.
         (
             (
                 f"{DUAL}the Apache License, Version 2.0 "
@@ -162,11 +163,51 @@ DUAL = "This software is dual licensed under "
         (
             f"{DUAL}ISC or MIT (see the Contributor License Agreement).",
             ("ISC", "MIT"),
-            "ISC OR MIT",
+            "",
         ),
-        # Three licences offered: no opinion.
-        (f"{DUAL}MIT, ISC or Apache-2.0.", ("ISC", "MIT"), None),
-        (f"{DUAL}MIT, ISC or the GPL.", ("ISC", "MIT"), None),
+        # A third licence offered, or a word the list does not hold: none.
+        (f"{DUAL}MIT, ISC or Apache-2.0.", ("ISC", "MIT"), ""),
+        (f"{DUAL}MIT, ISC or the GPL.", ("ISC", "MIT"), ""),
+        (
+            (
+                f"{DUAL}the {GPL} version 2, the MIT license or the GNU Free "
+                "Documentation License."
+            ),
+            ("GPL-2.0-only", "MIT"),
+            "",
+        ),
+        (
+            f"{DUAL}the MIT license or the {GPL} version 2 or 3.",
+            ("GPL-2.0-only", "MIT"),
+            "",
+        ),
+        (
+            (
+                f"{DUAL}the MIT license or the Apache License 2.0; or, at your option, "
+                "the ISC license."
+            ),
+            ("Apache-2.0", "MIT"),
+            "",
+        ),
+        (f"{DUAL}MIT OR Apache-2.0 OR BSD License.", ("Apache-2.0", "MIT"), ""),
+        (f"{DUAL}the MIT, Apache 2.0 or MPL 2.0 licenses.", ("Apache-2.0", "MIT"), ""),
+        (f"{DUAL}MIT, Apache 2.0 or EPL.", ("Apache-2.0", "MIT"), ""),
+        # A word that qualifies a name read is of that name.
+        (
+            f"{DUAL}the {GPL} version 2 or the OpenIB.org BSD license.",
+            ("Linux-OpenIB",),
+            "Linux-OpenIB OR GPL-2.0-only",
+        ),
+        (
+            f"{DUAL}the MIT or the new BSD license.",
+            ("BSD-3-Clause", "MIT"),
+            "BSD-3-Clause OR MIT",
+        ),
+        (f"{DUAL}the MIT or the new license.", ("BSD-3-Clause", "MIT"), None),
+        (f"{DUAL}MIT/Apache-2.0.", ("Apache-2.0", "MIT"), "Apache-2.0 OR MIT"),
+        (f"{DUAL}ISC or MIT/BSD.", ("ISC", "MIT"), ""),
+        # Three texts held, each named: no opinion.
+        (f"{DUAL}ISC, MIT or Apache-2.0.", ("Apache-2.0", "ISC", "MIT"), None),
         # "the following licenses" points at the two texts after it.
         (
             "This software is available under either of the following licenses:",
@@ -232,3 +273,33 @@ def test_the_form_of_a_held_gnu_text_is_the_offers(
     choice = choice_of(text + elsewhere, held_of("GPL-2.0-only", "MIT"), "auto")
     assert choice is not None
     assert (choice.expression, choice.guessed) == (expected, guessed)
+
+
+def test_an_alternative_to_a_licence_never_named() -> None:
+    # The Mozilla tri-licence: the MPL sentence before is no grant read.
+    mpl = (
+        "The contents of this file are subject to the Mozilla Public License "
+        "Version 1.1. Alternatively, the contents of this file may be used "
+        "under the terms of the LGPL 2.1 or later, or the Apache License 2.0."
+    )
+    choice = choice_of(mpl, held_of("Apache-2.0"), "auto")
+    assert choice is not None and not choice.expression
+    # A licence text whose conditions come before (Linux's tipc headers),
+    # none held.
+    bsd = (
+        "3. Neither the names of the copyright holders nor the names of its "
+        "contributors may be used to endorse or promote products.\n"
+        "Alternatively, this software may be distributed under the terms of "
+        f"the {GPL} version 2."
+    )
+    choice = choice_of(bsd, held_of(), "auto")
+    assert choice is not None and not choice.expression
+    # The text held before it is the one it is an alternative to.
+    choice = choice_of(bsd, held_of("BSD-3-Clause"), "auto")
+    assert choice is not None and choice.expression == "BSD-3-Clause OR GPL-2.0-only"
+    # Both texts held are named: the one never named is a third.
+    named = bsd.replace(f"the {GPL} version 2", "the ISC or the MIT license")
+    choice = choice_of(named, held_of("ISC", "MIT"), "auto")
+    assert choice is not None and not choice.expression
+    # Two texts no statement names: one is of a part.
+    assert choice_of(bsd, held_of("BSD-3-Clause", "ISC"), "auto") is None

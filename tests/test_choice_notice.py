@@ -331,7 +331,7 @@ def test_no_statement_asks_no_texts() -> None:
     def ids() -> list[str]:
         raise AssertionError("asked")
 
-    held = Held(ids, lambda *_: False, lambda _id: "", lambda _word: False)
+    held = Held(ids, lambda *_: False, lambda _id: "")
     assert choice_of("MIT License", held, "auto") is None
 
 

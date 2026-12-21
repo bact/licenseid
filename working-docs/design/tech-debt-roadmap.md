@@ -434,28 +434,27 @@ parties answer `X OR Y`, one none. On 3,019 real header blocks 33 answers
 moved, each a half becoming the whole choice or none (474 tagged blocks:
 right 261 to 282, not right 38 to 8); on 1,013 licence files 6 moved, each
 the same kind. Only the clause that makes the offer is read
-(`choicenotice.offer_of`: it ends at ";", ", and", ", except" and the
-like), and `choicenames` finds the licences it names or mentions. Every
-text held must be one the offer names (a whole word of its ID, its List
-name, of its version where one is stated) or points at; else the
-statement is a third-party notice and the tiers' answer stands. A licence
-offered whose text the input does not hold gives none; more than two
-offered give no opinion.
+(`choicenotice.offer_of`: it ends at ";", ", except", ", but" and the
+like), and it is a closed list (`choicenames`): every text held must be
+one the offer names (a whole word of its ID, its List name, of its version
+where one is stated) or points at, else the statement is a third-party
+notice and the tiers' answer stands; every other word must be a word of
+`FILLER`, a qualifier inside a name read or the version of a licence
+offered, else none. An "Alternatively" whose first licence was never read
+gives none. More than two parties, or two GNU licences, give no opinion.
 Open:
 
-- The offer reader misses: a second licence after ", and" ("the Apache
-  License 2.0, and the MIT license" gives none); a GNU acronym or ID as a
-  grant ("GPLv2", "dual BSD/GPLv2": no GNU party, so half a choice); a
-  third licence named by none of the mention shapes (a bare word that is
-  no List ID, such as "Boost").
+- The closed list gives none where a GNU licence is named by an acronym or
+  ID ("GPLv2", "dual BSD/GPLv2"), version first ("version 2 of the GNU
+  GPL") or with no version (fuse), and where it names a licence the List
+  has no word for ("Boost", "a commercial license"). Each is half a choice
+  where a half answered before; a GNU acronym reader would win these back.
+- The choice reader takes no part from a licence whose text the input
+  does not hold whole (Linux's tipc and CAN headers), a third licence or
+  two GNU licences.
 - A short choice in prose (`MIT License or GNU General Public License
   version 2`) is still none: the name tier, the notice reader and the text
   tier each give none, where `resolve()` reads `MIT OR GPL-2.0-only`.
-- The choice reader takes no part from: a GNU licence named version first
-  ("version 2 of the GNU GPL") or with no version (fuse), a licence whose
-  text the input does not hold whole (Linux's tipc and CAN headers), a
-  third licence, two GNU licences, a commercial licence. Each gives none
-  where a half answered before, or the tiers' answer stands.
 - A name as subject is taken as the work: "Foo uses Bar. Bar is dual
   licensed under ..." reads Bar's choice as the file's when the file holds
   both texts.

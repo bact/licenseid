@@ -36,15 +36,6 @@ NAMES = {
 }
 
 
-# IDs of the List, a few: what a word of an offer may be.
-LISTED = {
-    "0bsd", "agpl-3.0", "apache-2.0", "bsd-2-clause", "bsd-3-clause",
-    "cc-by-4.0", "cc0-1.0", "gpl-2.0", "gpl-2.0-only", "gpl-3.0", "isc",
-    "lgpl-2.1", "mit", "mit-0", "mit-cmu", "mpl-2.0", "ncsa", "unlicense",
-    "wtfpl", "x11", "zlib",
-}  # fmt: skip
-
-
 def held_of(*ids: str, quoted: bool = False) -> Held:
     """The texts *ids* held, each statement *quoted* from one or none, with
     the names and IDs above."""
@@ -52,5 +43,4 @@ def held_of(*ids: str, quoted: bool = False) -> Held:
         lambda: list(ids),
         lambda *_: quoted,
         lambda lic_id: NAMES.get(lic_id, ""),
-        lambda word: word.lower() in LISTED,
     )

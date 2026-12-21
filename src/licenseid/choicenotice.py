@@ -32,6 +32,7 @@ __all__ = [
     "CHOICE_PHRASES",
     "MAX_STATEMENTS",
     "SUBJECT",
+    "UNREAD",
     "choice_statements",
     "offer_of",
 ]
@@ -202,7 +203,8 @@ def _previous_start(text: str, start: int) -> int:
     licence after it beside that one): its words up to "under", or to the
     ";" of "This program is free software;", are a subject of
     :data:`SUBJECT`. Else *start*: a grant of a part ("The bundled getopt.c
-    is licensed under") or no grant is no party."""
+    is licensed under") or none: the "Alternatively" offers its licence
+    beside one never read (:func:`offer_of`)."""
     head = text[:start].rstrip(" \t\r\n*#/")
     previous = _sentence_start(text, max(0, len(head) - 1))
     words = _RE_MARKS.sub(" ", text[previous:start])
@@ -226,58 +228,88 @@ def _negated(text: str, at: int) -> bool:
     return _RE_NEGATED.search(before) is not None
 
 
-# Where the clause that offers a choice ends: ", and", ", except", ", like"
-# and the like start words of another subject ("..., and it links against
-# zlib", "..., except the BSD-licensed parser").
+# Where the clause that offers a choice ends: ", except", ", like" and the
+# like start words of another subject ("..., except the BSD-licensed
+# parser"). ", and" does not: "..., and the MIT license" goes on with the
+# offer, and "..., and it links against zlib" leaves words no list holds.
 _RE_OFFER_CUT: Final = re.compile(
-    r",?\s(?:except|excluding)\b|,\s*(?:and|but|like|which|while|whereas|"
-    r"unless|including|includes|as\s+well\s+as)\b",
+    r",?\s(?:except|excluding)\b|,\s*(?:but|like|which|while|whereas|"
+    r"unless|including|includes)\b",
     re.IGNORECASE | re.ASCII,
 )
 
-# A clause after ";" that goes on with the offer before it ("; or, when
-# distributed separately ...").
+# A clause after ";" that goes on with the offer beside it ("; or, when
+# distributed separately ...", "; or, at your option, the ISC license").
 _RE_OR_CLAUSE: Final = re.compile(r"[\s*#/]*or\b", re.IGNORECASE | re.ASCII)
 
-# A grant in a sentence without a phrase: "... under the terms of".
-_RE_UNDER: Final = re.compile(r"\bunder\b", re.IGNORECASE | re.ASCII)
+# Where the list of an offer starts: after its last "under" or "subject
+# to" ("may be distributed under the terms of", "subject to the following
+# license:").
+_RE_UNDER: Final = re.compile(
+    r"\b(?:under|subject[\s*#/]+to)\b", re.IGNORECASE | re.ASCII
+)
 
 
-def _cut(clause: str, after: int) -> str:
-    """*clause* up to the first :data:`_RE_OFFER_CUT` from *after* on."""
-    cut = _RE_OFFER_CUT.search(clause, after)
-    return clause[: cut.start()] if cut else clause
+#: What :func:`offer_of` gives for a licence an "Alternatively" is an
+#: alternative to where the statement never names it: a text held may be
+#: that one (``choiceanswer``), else the choice is not read whole.
+UNREAD: Final = "(a licence not read)"
+
+_RE_ALTERNATIVELY: Final = re.compile(
+    CHOICE_PHRASES["alternatively"], re.IGNORECASE | re.ASCII
+)
+
+
+def _listed(clause: str, start: int) -> str:
+    """The list of licences *clause* offers from *start* (its phrase, or
+    its start), up to the first :data:`_RE_OFFER_CUT`: the words after the
+    last "under" or "subject to", else all from *start* ("a dual BSD/GPLv2
+    license", "a choice of one of two licenses")."""
+    cut = _RE_OFFER_CUT.search(clause, start)
+    clause = clause[: cut.start()] if cut else clause
+    unders = [m.end() for m in _RE_UNDER.finditer(clause, start)]
+    return clause[unders[-1] if unders else start :]
 
 
 def _offered(sentence: str) -> list[str]:
-    """The clauses of *sentence* that offer licences: that of its phrase
-    (with the clause before it where the phrase's starts with "or": Xen's
-    "...; or, when distributed separately"), else its first that grants
-    ("under"); each cut at :data:`_RE_OFFER_CUT`."""
+    """The lists of licences *sentence* offers: that of the clause of its
+    phrase, with those of the clauses beside it that go on with "or" (Xen's
+    "...; or, when distributed separately"); else that of its first clause
+    that grants ("under")."""
     clauses = sentence.split(";")
     for i, clause in enumerate(clauses):
         found = [m for m in (p.search(clause) for p in _RE_PHRASES) if m]
         if not found:
             continue
-        kept = [_cut(clause, min(m.end() for m in found))]
+        kept = [_listed(clause, min(m.start() for m in found))]
         if i and _RE_OR_CLAUSE.match(clause):
-            kept.insert(0, _cut(clauses[i - 1], 0))
+            kept.insert(0, _listed(clauses[i - 1], 0))
+        for after in clauses[i + 1 :]:
+            if not _RE_OR_CLAUSE.match(after):
+                break
+            kept.append(_listed(after, 0))
         return kept
     granting = [c for c in clauses if _RE_UNDER.search(c)]
-    return [_cut(granting[0], 0)] if granting else []
+    return [_listed(granting[0], 0)] if granting else []
 
 
 def offer_of(statement: str) -> list[str]:
-    """The clauses of *statement* (of :func:`choice_statements`) that offer
-    its licences: in each sentence, the clause of its phrase, or the clause
-    that grants, up to where another subject starts."""
+    """The lists of licences *statement* (of :func:`choice_statements`)
+    offers: in each sentence, that of the clause of its phrase, or of the
+    clause that grants, up to where another subject starts. A statement
+    that starts with an "Alternatively" offers its licence beside one it
+    never names (the sentence before is no grant of the work: a condition
+    of a licence text, the MPL's "The contents of this file are subject
+    to"): :data:`UNREAD` stands for that one."""
     starts = [0, *(m.end() for m in _RE_SENTENCE_END.finditer(statement))]
     ends = [*starts[1:], len(statement)]
-    return [
+    offered = [
         clause
         for start, end in zip(starts, ends)
         for clause in _offered(statement[start:end])
     ]
+    first = statement[: ends[0]]
+    return [UNREAD, *offered] if _RE_ALTERNATIVELY.search(first) else offered
 
 
 def choice_statements(text: str) -> list[str]:

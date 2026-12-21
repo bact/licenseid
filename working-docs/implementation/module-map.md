@@ -55,10 +55,10 @@ module is split, moved or given a new job.
   `offers_a_choice`; a choice Tier 0 checks, `declares_a_choice`),
   `choicenotice` (a choice of licences stated in prose: its statements, one
   row per phrasing, and the clauses that offer it, `offer_of`),
-  `choicenames` (the licences an offer names or mentions, versions
-  included), `choiceanswer` (its parties: the texts held whole, each one
-  the offer names, and the GNU grants of the offer; two answer `X OR Y`,
-  one or a licence not held none) and
+  `choicenames` (an offer as a closed list: the names it reads, versions
+  included, and the words left over), `choiceanswer` (its parties: the
+  texts held whole, each one the offer names, and the GNU grants of the
+  offer; two and no word left over answer `X OR Y`, else none) and
   `choicematch` (its result, as `detect_read` writes it), `otherterms`
   (an exception or another licence in licence wording anywhere in an input),
   `mplheaders` (MPL notices; `mplblock`, whether an input is one alone),
