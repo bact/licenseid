@@ -11,8 +11,9 @@ states a choice; the parties are the licences the input holds whole (its
 of the choice grant (``gplheaders.licence_grants``). Every text held must
 be one the statements name, by a word of its ID ("MIT", "BSD", "CC0",
 "OpenIB") or by its List name up to its version ("Mozilla Public License",
-"GNU Lesser General Public License"); else the statement is of a part (a
-third-party notice) and gives no opinion. Two parties: the choice of both,
+"GNU Lesser General Public License"), or the one text a statement ends by
+pointing at ("subject to the following license:"); else the statement is
+of a part (a third-party notice) and gives no opinion. Two parties: the choice of both,
 ``A OR B`` (the order ``resolve()`` writes it). One party: none, as half of
 a choice is no answer (roadmap item 88). None or more than two: no opinion,
 the tiers' answer stands (a file of several texts already has none).
@@ -58,6 +59,13 @@ _FORM_WORDS: Final = frozenset(
 # only").
 _RE_VERSION: Final = re.compile(
     r"\s+(?:v(?:ersion)?\s*)?\d.*", re.IGNORECASE | re.ASCII
+)
+
+# A statement that ends by pointing at the text after it ("subject to the
+# following license:", "the BSD license below:"): it names that one text.
+_RE_POINTS_ON: Final = re.compile(
+    r"\b(?:the following licen[cs]e|licen[cs]e below)[\s*#/]*:?[\s*#/]*$",
+    re.IGNORECASE | re.ASCII,
 )
 
 # Comment marks and white space, one space in a name.
@@ -162,7 +170,9 @@ def choice_of(text: str, held: Held, is_pure: bool, variant: Variant) -> Choice 
     if not statements:
         return None
     joined = "\n\n".join(statements)
-    if not all(_named(lic, held.name(lic), joined) for lic in texts):
+    unnamed = [lic for lic in texts if not _named(lic, held.name(lic), joined)]
+    pointed = any(_RE_POINTS_ON.search(line) for line in statements)
+    if len(unnamed) > (1 if pointed else 0):
         return None  # a text of something else: a notice of a part
     parties = list(_parties(joined, texts).values())
     if len(parties) == 1:

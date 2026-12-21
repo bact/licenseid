@@ -258,9 +258,48 @@ def test_the_evidence_is_the_text() -> None:
 def test_a_text_the_statement_does_not_name_is_a_part() -> None:
     text = "JSZip is dual licensed under the MIT and GPLv3 licenses."
     assert choice_of(text, _held("Apache-2.0", "MIT"), False, "auto") is None
-    # "below" and "following" point at no licence in particular.
+    # "below" and "following" point at no licence in particular ...
     pointed = "This software is dual licensed under the licenses below."
     assert choice_of(pointed, _held("ISC", "MIT"), False, "auto") is None
+
+
+XEN = (
+    "This program is free software; you can redistribute it under the terms "
+    f"of the {GPL} version 2; or, when distributed separately from the Linux "
+    "kernel, subject to the following license:\n *\n"
+)
+
+
+@pytest.mark.parametrize(
+    ("text", "held", "expected"),
+    [
+        (XEN, ("MIT",), "MIT OR GPL-2.0-only"),
+        # ... but at its end, the one text after it.
+        (XEN, ("MIT", "ISC"), None),
+        (XEN.replace("license:", "terms."), ("MIT",), None),
+        (
+            XEN.replace("the following license", "the license below"),
+            ("MIT",),
+            "MIT OR GPL-2.0-only",
+        ),
+        # Not at its end: no text after it.
+        (
+            "This software is dual licensed under the following license, or ISC.",
+            ("MIT", "ISC"),
+            None,
+        ),
+        (
+            XEN.replace("the following license", "the MIT license below"),
+            ("MIT",),
+            "MIT OR GPL-2.0-only",
+        ),
+    ],
+)
+def test_a_statement_ends_by_pointing_at_one_text(
+    text: str, held: tuple[str, ...], expected: str | None
+) -> None:
+    choice = choice_of(text, _held(*held), False, "auto")
+    assert (choice.expression if choice else None) == expected
 
 
 def test_a_word_of_the_id_names_it() -> None:
