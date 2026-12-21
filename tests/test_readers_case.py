@@ -55,6 +55,10 @@ LOOK_ALIKES = {
 #: The readers held to the rule; the earlier fix covered the last three.
 READERS = [
     "licenseid.bsdclauses",
+    "licenseid.choicelines",
+    "licenseid.choicenames",
+    "licenseid.choicenotice",
+    "licenseid.choiceoffer",
     "licenseid.classify",
     "licenseid.identifiers",
     "licenseid.idnormalize",

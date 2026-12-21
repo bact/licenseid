@@ -35,11 +35,9 @@ REACH: Final = 400
 MARKS: Final = re.compile(r"[\s*#/]+")
 
 
-# A line before a statement that opens its input: a copyright line, or a
-# heading of the licence ("## License", "Copyright and licensing").
+# A heading of the licence ("## License", "Copyright and licensing").
 _RE_HEADING: Final = re.compile(
-    r"(?:copyright\b|\(c\) ?\d|\u00a9).*"
-    r"|(?:the )?(?:licen[cs](?:e|es|ing)|copying)"
+    r"(?:the )?(?:licen[cs](?:e|es|ing)|copying|copyright)"
     r"(?: (?:and|&) (?:licen[cs](?:e|es|ing)|copyright))?(?: information)?",
     re.IGNORECASE | re.ASCII,
 )
@@ -58,18 +56,27 @@ _RE_POINTER: Final = re.compile(
     r"(?: for (?:more )?details)?\.?",
     re.IGNORECASE | re.ASCII,
 )
+# A word that says something of terms: never one of a holder's name.
+_TERMS_WORD: Final = (
+    r"(?:licen\w*|under|only|except\w*|but|appl\w*|terms?|use|for|not|no"
+    r"|gnu|[al]?gpl\w*|bsd|mit|apache|mpl|mozilla)\b"
+)
+# A copyright line: years, then a holder of a few words, each with a full
+# stop only inside it ("example.com"), never one that ends a sentence.
 _RE_COPYRIGHT: Final = re.compile(
     r"(?:copyright|\(c\)|\u00a9)(?: (?:\(c\)|\u00a9))?"
-    r"(?: \d{4}(?: ?- ?\d{4})?,?)+"
-    r"(?: [A-Za-z][\w.&'-]*){1,6}(?:,? (?:Inc|LLC|Ltd|GmbH|Corp)\.?)?"
+    r"(?: \d{4}(?: ?- ?(?:\d{4}|present))?,?)+"
+    rf"(?: (?!{_TERMS_WORD})[A-Za-z][\w&'-]*(?:\.\w[\w&'-]*)*){{1,6}}"
+    r"(?:,? (?:Inc|LLC|Ltd|GmbH|Corp)\.?)?"
     r"(?: <[^\s<>]+>)?\.?(?:,? all rights reserved\.?)?"
     r"|all rights reserved\.?",
-    re.IGNORECASE,
+    re.IGNORECASE | re.ASCII,
 )
 # A blank line, or one of comment marks only.
 _RE_BLANK: Final = re.compile(r"\n[ \t\r*#/]*\n")
-# A copyright "line" of two lines or more: the words after it are no part.
-_RE_BREAK: Final = re.compile(r"\n.*\S.*\n.*\S")
+# A copyright "line" of two lines or more, read without the marks round
+# it: the words after its first line are no part of it.
+_RE_BREAK: Final = re.compile(r"\n.*\S")
 
 # White space, and the comment marks that open a line: never a "/" of a
 # path or URL.
@@ -100,7 +107,7 @@ def harmless(sentence: str) -> bool:
         or _RE_POINTER.fullmatch(words) is not None
         or (
             _RE_COPYRIGHT.fullmatch(words) is not None
-            and not _RE_BREAK.search(sentence)
+            and not _RE_BREAK.search(sentence.strip(" \t\r\n*#/"))
         )
     )
 
@@ -134,7 +141,14 @@ def _leads_in(head: str) -> bool:
     ":" and is no heading of the licence."""
     lines = head.rstrip().splitlines()
     words = MARKS.sub(" ", lines[-1]).strip() if lines else ""
-    return words.endswith(":") and not _RE_HEADING.fullmatch(words[:-1].strip())
+    return words.endswith(":") and not _heading(words[:-1].strip())
+
+
+def _heading(words: str) -> bool:
+    """Whether the words of a line are a heading of the licence or a
+    copyright line: never a line that says more ("Copyright 2020 Foo. This
+    product bundles jQuery.")."""
+    return bool(_RE_HEADING.fullmatch(words) or _RE_COPYRIGHT.fullmatch(words))
 
 
 def opening(text: str) -> tuple[int, tuple[tuple[int, str], ...]]:
@@ -145,7 +159,7 @@ def opening(text: str) -> tuple[int, tuple[tuple[int, str], ...]]:
     end, names, at = len(text), [], 0
     for line in text[:REACH].splitlines(keepends=True):
         words = MARKS.sub(" ", line).strip()
-        if _RE_HEADING.fullmatch(words):
+        if _heading(words):
             pass
         elif _RE_ONE_WORD.fullmatch(words):
             names.append((at, words))

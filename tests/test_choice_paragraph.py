@@ -219,6 +219,8 @@ def test_may_also_be_takes_in_the_grant_before() -> None:
         ("Bundled libraries", False),
         ("## Dependencies", False),
         ("This product bundles FooJS", False),
+        ("Copyright (c) 2020 Foo Inc. This product bundles FooJS.", False),
+        ("Copyright 2015-present Foo", True),
     ],
 )
 def test_only_a_heading_of_the_licence_or_the_name_opens(
@@ -309,6 +311,11 @@ def test_a_negated_phrase_states_nothing(text: str) -> None:
         # A paragraph before it longer than is read.
         "Copyright 2020 Abc.\n" * 25 + DUAL,
         f"{DUAL}\nCopyright 2020 Foo\nNot for military use",
+        f"{DUAL}\nCopyright 2020 GPL applies to the GUI",
+        f"{DUAL}\nCopyright 2020 Foo GPLv2 code by Bar",
+        f"{DUAL}\nCopyright 2020 Foo, all rights re\u017ferved",
+        # A copyright line that leads in.
+        f"Copyright (c) 2020 Foo Inc. The notice below covers src/ only:\n\n{DUAL}",
         # A third licence, or a licence named by no List word.
         "This software is dual licensed under the X11 license or the ISC license.",
         (
@@ -336,6 +343,9 @@ def test_a_doubt_around_a_statement_gives_none(text: str) -> None:
         f"{DUAL}\nCopyright 2019-2021 Foo, Inc. All rights reserved.",
         f"{DUAL}\nCopyright 2019, 2020 Foo.",
         f"{DUAL}\nCopyright 2020 Foo, all rights reserved",
+        f"Copyright 2015-present Foo\n\n{DUAL}",
+        f"/*\n * {DUAL}\n * Copyright (c) 2020 Alice Smith\n */\n\nMIT text",
+        f"# {DUAL}\n# Copyright (c) 2020 Alice Smith\n#\n\nMIT text",
         (
             "This software may be distributed under the terms of the MIT license. "
             "Alternatively, this software may be distributed under the terms of "
