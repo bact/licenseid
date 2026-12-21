@@ -275,10 +275,15 @@ def choice_of(text: str, held: Held, variant: Variant) -> Choice | None:
     clauses = [clause.removeprefix(NOT_READ) for clause in clauses]
     offer = " | ".join(clauses)
     unnamed = [lic for lic in texts if not named_spans(lic, held.name(lic), offer)]
-    if len(unnamed) > _pointed(clauses) + unread or _conflicts(texts, offer):
-        return None  # a text of something else: a notice of a part
-    if unnamed and granting:
-        return None  # "Parts are under the MIT License. Alternatively, ..."
+    room = _pointed(clauses) + unread
+    if _conflicts(texts, offer) or (unnamed and granting and len(unnamed) <= room):
+        # A text of another version: a notice of a part; or "Parts are
+        # under the MIT License. Alternatively, ..."
+        return None
+    if len(unnamed) > room:
+        # A text the choice of the work leaves out: none; with no text it
+        # names, a notice of something else.
+        return Choice("", Evidence()) if len(unnamed) < len(texts) else None
     parties = list(_parties(offer, texts).values())
     gnu = [party for party in parties if party.startswith("GNU:")]
     # One evidence states one GNU form: two GNU parties give no opinion.

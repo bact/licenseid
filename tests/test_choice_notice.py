@@ -274,7 +274,7 @@ def test_a_statement_holds_the_next_sentence() -> None:
     [
         (("ISC", "MIT"), "ISC OR MIT"),
         (("MIT",), ""),  # half a choice: none
-        (("ISC", "MIT", "X11"), None),  # three: the tiers' answer stands
+        (("ISC", "MIT", "X11"), ""),  # a text it leaves out: none
         ((), None),
     ],
 )
@@ -295,9 +295,11 @@ def test_the_evidence_is_the_text() -> None:
     assert choice is not None and choice.evidence.get("value") == text
 
 
-def test_a_text_the_statement_does_not_name_is_a_part() -> None:
+def test_a_text_the_statement_does_not_name_gives_none() -> None:
     text = "JSZip is dual licensed under the MIT and GPLv3 licenses."
-    assert choice_of(text, held_of("Apache-2.0", "MIT"), "auto") is None
+    choice = choice_of(text, held_of("Apache-2.0", "MIT"), "auto")
+    assert choice is not None and not choice.expression
+    assert choice_of(text, held_of("Apache-2.0"), "auto") is None
     # "the licenses below" points at the two texts held.
     pointed = "This software is dual licensed under the licenses below."
     choice = choice_of(pointed, held_of("ISC", "MIT"), "auto")
@@ -327,7 +329,7 @@ XEN = (
         (
             "This software is dual licensed under the following license, or ISC.",
             ("MIT", "ISC"),
-            None,
+            "",
         ),
         (
             XEN.replace("the following license", "the MIT license below"),
@@ -381,7 +383,7 @@ def test_a_word_of_the_id_names_it() -> None:
 def test_a_text_is_named(text: str, held: tuple[str, ...], named: bool) -> None:
     choice = choice_of(f"This software is {text}", held_of(*held, "X11"), "auto")
     # X11, never named, keeps every row from answering: only the gate speaks.
-    assert choice is None
+    assert choice is None or not choice.expression
     one = choice_of(f"This software is {text}", held_of(*held), "auto")
     assert (one is not None) is named
 

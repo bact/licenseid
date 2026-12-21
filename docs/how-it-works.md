@@ -187,67 +187,71 @@ the name of a product with a capital or a digit after its first letter, such as
 the work ("Examples are dual licensed", "The example code"), a word of English
 ("The Documentation", "Nothing"), a pronoun, a negation, a past or a plan ("is
 no longer dual licensed", "used to be", "is to be"), a name or "the" work after
-anything but copyright lines and short headings at the start of the input ("This
-product includes Sizzle. Sizzle is ...", "MyApp: Apache-2.0. jQuery is ...", or
-after a third-party, "Acknowledgements" or "Credits" heading), a choice after a
-sentence that grants the work a licence ("MyApp is released under the MIT
-license. ... Licensed under either of ..."), and a statement that is part of a
-licence text found (the "Alternatively" of the MPL 1.1's Exhibit A) state no
-choice. A name of one plain word ("Dulwich may be used under ...", "Nothing is
-...") may be the work or a part: where the statement names a text held, the
-answer is none (that text alone is half a choice), else the text tiers'. "This
-software" is the work whatever heading comes before it. A sentence after a bare
-phrase ("This software is dual licensed. You may use it under ...") goes on with
-it only in the present; every sentence after the statement in its paragraph up
-to one that states a choice itself is part of it ("Commercial users should use
-ISC.", "Documentation: CC-BY-4.0.", "You may also use any later version of the
-GPL."), and gives no answer, except a pointer in one shape ("See COPYING for
-details.", "See LICENSE-MIT and LICENSE-APACHE.") or a copyright line of one
-line; a paragraph longer than 400 characters after the statement gives none;
-"comply with both" or "both licenses" anywhere in the input gives none. An
-"Alternatively" offers its licence beside the one the sentence before grants the
-work ("This software may be distributed under the terms of the GNU General
-Public License version 2", "The contents of this file are subject to the Mozilla
-Public License Version 1.1"). Where that sentence grants the work none but
-grants something ("Parts are under the MIT License"), the statement gives no
-opinion; where it grants nothing (the last condition of a BSD text), a licence
-text held is the other half, and with none held it is half a choice. The offer
-is read by fixed shapes only: a phrase and the names after it, joined by "or",
-"and", "/" or a comma ("dual-licensed under the ISC and MIT licenses", "Dual
-licensed under WTFPL and MIT:"); a bare phrase, then a sentence in the present
-that names them ("You may choose to be licensed under the terms of ..., or
-..."); "either of the following licenses" before two texts; "a dual BSD/GPLv2
-license"; an "Alternatively" with the licence of the sentence before; Xen's ";
-or, when distributed separately from the Linux kernel ..., subject to the
-following license:"; Rust's "Licensed under either of" list with no blank line
-in it, each item ending at the file that holds its text, or that file or a web
-address ("(LICENSE-MIT or ...)"). A few fixed asides are no part of a name ("as
-published by the Free Software Foundation", "available from the file COPYING in
-the main directory of this source tree", a web address in brackets), and a
-clause that says which versions is part of its name ("; either version 2 of the
-License, or (at your option) any later version"); the GNU form is read from the
-names alone. Any other sentence of the statement, or any other clause after the
-names ("..., except the parser", "; you must comply with both", ", unless ..."),
-is one not read: no answer. Each licence text the input holds must be one the
-offer names, by a whole word of its ID ("MIT", "BSD", "CC0") or its List name
-("Mozilla Public License"), of the same version where it states one ("GPLv2"
-names no GPL 3.0 text), or one it ends by pointing at ("subject to the following
-license:", two for "the following licenses:"): else the statement is a notice of
-a part, such as a bundled library, and the answer is the text tiers'. Each name
-names one licence and may hold only the words of its slot ("the", "license",
-"licence" and their plurals, "version", "v", "only", "of", "or", "clause",
-"following", "below"), "any" of "any later version", a qualifier of a BSD name
-of its clauses ("the new BSD license" names BSD-3-Clause, "the simplified BSD
-license" BSD-2-Clause; "the OpenIB.org BSD license"), the version of the licence
-whose name is nearest ("GPL version 2 or 3" leaves the "3"; "2.0" names no 2.1,
-"2.0.1" no 2.0), or "later" after a GNU name ("the Apache License 2.0 or later"
-leaves it); a word glued to a name ("Apache-2.0-with-LLVM-exception") counts as
-a word of its own. A choice of which the input gives one licence only, or whose
-list holds a word it does not know ("the EPL", "a commercial license", "version
-2 or 3"), answers none (`REASON=several texts` or `no match`): half of a choice
-is no answer, also where `exclude`, `only_common` or `only_spdx` takes the other
-licence out. Three licences or more among the texts held and the GNU licence
-granted, or two GNU licences, give no opinion: the answer is the text tiers'.
+anything but copyright lines, headings of the licence ("## License") and the
+name alone at the start of the input ("This product includes Sizzle. Sizzle is
+...", "Bundled libraries"), a choice after a third-party, "Acknowledgements" or
+"Credits" word anywhere before it, a choice after a sentence that grants
+anything a licence ("MyApp is released under the MIT license. ... Licensed under
+either of ...", "The bundled getopt.c is licensed under ..."), and a statement
+that is part of a licence text found (the "Alternatively" of the MPL 1.1's
+Exhibit A) state no choice. A name of one plain word ("Dulwich may be used under
+...", "Nothing is ...") may be the work or a part: where the statement names a
+text held, the answer is none (that text alone is half a choice), else the text
+tiers'. "This software" is the work whatever heading comes before it, and an
+"Alternatively" or a "may also be" goes with the grant before it. A sentence
+after a bare phrase ("This software is dual licensed. You may use it under ...")
+goes on with it only in the present; every sentence after the statement in its
+paragraph up to one that states a choice itself is part of it ("Commercial users
+should use ISC.", "Documentation: CC-BY-4.0.", "You may also use any later
+version of the GPL."), and gives no answer, except a pointer in one shape to
+files or web addresses ("See COPYING for details.", "See LICENSE-MIT and
+LICENSE-APACHE.") or a copyright line of one line; a paragraph longer than 400
+characters after the statement gives none; "comply with both" or "both licenses"
+anywhere in the input gives none. An "Alternatively", or a "may also be", offers
+its licence beside the one the sentence before grants the work ("This software
+may be distributed under the terms of the GNU General Public License version 2",
+"The contents of this file are subject to the Mozilla Public License Version
+1.1"). Where that sentence grants the work none but grants something ("Parts are
+under the MIT License"), the statement gives no opinion; where it grants nothing
+(the last condition of a BSD text), a licence text held is the other half, and
+with none held it is half a choice. The offer is read by fixed shapes only: a
+phrase and the names after it, joined by "or", "and", "/" or a comma
+("dual-licensed under the ISC and MIT licenses", "Dual licensed under WTFPL and
+MIT:"); a bare phrase, then a sentence in the present that names them ("You may
+choose to be licensed under the terms of ..., or ..."); "either of the following
+licenses" before two texts; "a dual BSD/GPLv2 license"; an "Alternatively" with
+the licence of the sentence before; Xen's "; or, when distributed separately
+from the Linux kernel ..., subject to the following license:"; Rust's "Licensed
+under either of" list with no blank line in it, each item ending at the file
+that holds its text, or that file or a web address ("(LICENSE-MIT or ...)"). A
+few fixed asides are no part of a name ("as published by the Free Software
+Foundation", "available from the file COPYING in the main directory of this
+source tree", a web address in brackets), and a clause that says which versions
+is part of its name ("; either version 2 of the License, or (at your option) any
+later version"); the GNU form is read from the names alone. Any other sentence
+of the statement, or any other clause after the names ("..., except the parser",
+"; you must comply with both", ", unless ..."), is one not read: no answer. Each
+licence text the input holds must be one the offer names, by a whole word of its
+ID ("MIT", "BSD", "CC0") or its List name ("Mozilla Public License"), of the
+same version where it states one ("GPLv2" names no GPL 3.0 text), or one it ends
+by pointing at ("subject to the following license:", two for "the following
+licenses:"): a text held that it leaves out gives no answer, and where it names
+none of them, the statement is a notice of something else and the answer is the
+text tiers'. Each name names one licence and may hold only the words of its slot
+("the", "license", "licence" and their plurals, "version", "v", "only", "of",
+"or", "clause", "following", "below"), "any" of "any later version", a qualifier
+of a BSD name of its clauses ("the new BSD license" names BSD-3-Clause, "the
+simplified BSD license" BSD-2-Clause; "the OpenIB.org BSD license"), the version
+of the licence whose name is nearest ("GPL version 2 or 3" leaves the "3"; "2.0"
+names no 2.1, "2.0.1" no 2.0), or "later" after a GNU name ("the Apache License
+2.0 or later" leaves it); a word glued to a name
+("Apache-2.0-with-LLVM-exception") counts as a word of its own. A choice of
+which the input gives one licence only, or whose list holds a word it does not
+know ("the EPL", "a commercial license", "version 2 or 3"), answers none
+(`REASON=several texts` or `no match`): half of a choice is no answer, also
+where `exclude`, `only_common` or `only_spdx` takes the other licence out. Three
+licences or more among the texts held and the GNU licence granted, or two GNU
+licences, give no opinion: the answer is the text tiers'.
 
 ### Names and IDs
 

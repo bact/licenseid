@@ -50,28 +50,28 @@ DUAL = "This software is dual licensed under "
         (
             f"{DUAL}the Apache License 2.0 or the GPL; we permit licensees to choose.",
             ("Apache-2.0", "MIT"),
-            None,
+            "",
         ),
         # A stated version is the text's: "GPLv2" is no GPL-3.0.
-        (f"{DUAL}the MIT license or GPLv2.", ("GPL-3.0-only", "MIT"), None),
+        (f"{DUAL}the MIT license or GPLv2.", ("GPL-3.0-only", "MIT"), ""),
         (
             f"{DUAL}the MIT license or GPLv3.",
             ("GPL-3.0-only", "MIT"),
             "GPL-3.0-only OR MIT",
         ),
-        (f"{DUAL}the Apache License 1.1 or MIT.", ("Apache-2.0", "MIT"), None),
+        (f"{DUAL}the Apache License 1.1 or MIT.", ("Apache-2.0", "MIT"), ""),
         # A licence the input does not hold: half a choice, no answer.
         (f"{DUAL}the MIT license or the Apache License 2.0.", ("MIT",), ""),
         (f"{DUAL}MIT or the GPL.", ("MIT",), ""),
         (
             f"{DUAL}the Mozilla Public License, version 1.1, or MIT.",
             ("MIT", "MPL-2.0"),
-            None,
+            "",
         ),
         (
             f"{DUAL}the Apache License 2.0 or terms we permit.",
             ("Apache-2.0", "MIT"),
-            None,
+            "",
         ),
         # A condition after the list, or words in brackets: none.
         (f"{DUAL}ISC or MIT except the Apache-2.0 parts.", ("ISC", "MIT"), ""),
@@ -105,25 +105,25 @@ DUAL = "This software is dual licensed under "
         # A third GNU licence beside a GNU text held.
         (f"{DUAL}the MIT license, the GPL or the LGPL.", ("GPL-2.0-only", "MIT"), ""),
         (f"{DUAL}the MIT license, GPL-2.0 or AGPL-3.0.", ("GPL-2.0-only", "MIT"), ""),
-        (f"{DUAL}MIT or GPLv3.", ("GPL-2.0-only", "MIT"), None),
+        (f"{DUAL}MIT or GPLv3.", ("GPL-2.0-only", "MIT"), ""),
         (f"{DUAL}MIT or GPLv2.", ("GPL-2.0-only", "MIT"), "GPL-2.0-only OR MIT"),
         # A name with more after it is another licence.
         (
             f"{DUAL}the Creative Commons Attribution-ShareAlike 4.0 license or MIT.",
             ("CC-BY-4.0", "MIT"),
-            None,
+            "",
         ),
-        (f"{DUAL}MIT-0 or ISC.", ("ISC", "MIT"), None),
-        (f"{DUAL}BSD or ISC.", ("0BSD", "ISC"), None),
-        (f"{DUAL}MIT or ISC.", ("ISC", "MIT-CMU"), None),
+        (f"{DUAL}MIT-0 or ISC.", ("ISC", "MIT"), ""),
+        (f"{DUAL}BSD or ISC.", ("0BSD", "ISC"), ""),
+        (f"{DUAL}MIT or ISC.", ("ISC", "MIT-CMU"), ""),
         # A version before the name.
-        (f"{DUAL}the 2-clause BSD license or MIT.", ("BSD-3-Clause", "MIT"), None),
+        (f"{DUAL}the 2-clause BSD license or MIT.", ("BSD-3-Clause", "MIT"), ""),
         (
             f"{DUAL}the 3-clause BSD license or MIT.",
             ("BSD-3-Clause", "MIT"),
             "BSD-3-Clause OR MIT",
         ),
-        (f"{DUAL}MIT or version 3 of the GPL.", ("GPL-2.0-only", "MIT"), None),
+        (f"{DUAL}MIT or version 3 of the GPL.", ("GPL-2.0-only", "MIT"), ""),
         (f"{DUAL}MIT, Apache-2.0 or the boost license.", ("Apache-2.0", "MIT"), ""),
         (
             f"{DUAL}MIT, the {GPL} version 2 or the GNU Affero {GPL[4:]}.",
@@ -195,7 +195,7 @@ DUAL = "This software is dual licensed under "
             ("BSD-3-Clause", "MIT"),
             "BSD-3-Clause OR MIT",
         ),
-        (f"{DUAL}the MIT or the new license.", ("BSD-3-Clause", "MIT"), None),
+        (f"{DUAL}the MIT or the new license.", ("BSD-3-Clause", "MIT"), ""),
         (f"{DUAL}MIT/Apache-2.0.", ("Apache-2.0", "MIT"), "Apache-2.0 OR MIT"),
         (f"{DUAL}ISC or MIT/BSD.", ("ISC", "MIT"), ""),
         # A form glued to a version is read; any other glued word is left.
@@ -530,7 +530,7 @@ LATER = f"the {GPL} version 2 or any later version"
         ),
         (f"{DUAL}MIT OR Apache-2.0-or-later.", ("Apache-2.0", "MIT"), ""),
         # A version more precise than the text's names another licence.
-        (f"{DUAL}MIT or the Apache License v2.0.1.", ("Apache-2.0", "MIT"), None),
+        (f"{DUAL}MIT or the Apache License v2.0.1.", ("Apache-2.0", "MIT"), ""),
         # An "Alternatively" of other files, or of one use: none.
         (
             (

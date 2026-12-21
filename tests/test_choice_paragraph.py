@@ -17,7 +17,7 @@ from choice_helpers import held_of
 from timing import slack
 
 from licenseid.choiceanswer import choice_of
-from licenseid.choicenotice import choice_statements
+from licenseid.choicenotice import choice_statements, doubtful_statements
 
 DUAL = "This software is dual licensed under the MIT license or the ISC license."
 RUST = (
@@ -65,6 +65,8 @@ def test_a_next_sentence_of_terms_is_part_of_the_statement(after: str) -> None:
     [
         " See COPYING for details.",
         " See LICENSE-MIT and LICENSE-ISC.",
+        " See license.txt for details.",
+        " See docs/licenses for details.",
         " See the file LICENSE-MIT or LICENSE-ISC for more details.",
         " See https://example.org/license for details.",
         " Copyright 2020 The Authors.",
@@ -102,6 +104,16 @@ def test_a_paragraph_past_the_reach_is_joined() -> None:
             "Apache License 2.0."
         ),
         f"This software is licensed under the MIT license.\n\n{DUAL}",
+        # Whatever it grants: the reader cannot tell a part from the work.
+        f"The bundled getopt.c is licensed under the MIT license.\n\n{DUAL}",
+        f"Foo is released under the MIT license.\n\n{RUST}",
+        f"This crate is released under the MIT license, below.\n\n{RUST}",
+        f"Licensed under the MIT license.\n\n{DUAL}",
+        f"Foo is hereby licensed under the MIT license.\n\n{RUST}",
+        (
+            "This program is free software; you can redistribute it under the "
+            f"terms of the GNU General Public License.\n\n{RUST}"
+        ),
     ],
 )
 def test_a_choice_after_a_grant_of_the_work_is_none(text: str) -> None:
@@ -117,8 +129,6 @@ def test_a_choice_after_a_grant_of_the_work_is_none(text: str) -> None:
         RUST,
         f"## License\n\n{RUST}",
         "Copyright (c) 2020 Alice Smith\n\n" + DUAL,
-        # A part's grant is no grant of the work.
-        f"The bundled getopt.c is licensed under the MIT license.\n\n{DUAL}",
     ],
 )
 def test_a_choice_with_no_grant_before_is_read(text: str) -> None:
@@ -157,3 +167,100 @@ def test_a_long_word_before_a_statement_costs_linear_time(size: int) -> None:
     started = time.monotonic()
     assert not choice_statements(text)
     assert time.monotonic() - started < slack(0.5)
+
+
+def test_many_sentences_before_a_late_grant_cost_linear_time() -> None:
+    text = (
+        "Foo bar baz. " * 2000
+        + "This program is released under the MIT license. "
+        + "This software is dual licensed. " * 2000
+    )
+    started = time.monotonic()
+    assert not choice_statements(text)
+    assert time.monotonic() - started < slack(1.0)
+
+
+def test_a_dropped_choice_after_a_statement_is_its_terms() -> None:
+    # The third sentence is no choice of the work (a grant is before it):
+    # it and the condition after it are terms of the "Alternatively".
+    text = (
+        "This software may be distributed under the terms of the MIT License. "
+        "Alternatively, this software may be distributed under the terms of "
+        "the ISC License. This software is dual licensed. Commercial users "
+        "must use the ISC License."
+    )
+    choice = choice_of(text, held_of("MIT", "ISC"), "auto")
+    assert choice is not None and not choice.expression
+
+
+def test_may_also_be_takes_in_the_grant_before() -> None:
+    text = (
+        "This software is released under the MIT License. This software may "
+        "also be distributed under the terms of the ISC License."
+    )
+    choice = choice_of(text, held_of("MIT", "ISC"), "auto")
+    assert choice is not None and choice.expression == "MIT OR ISC"
+    choice = choice_of(text, held_of("MIT"), "auto")
+    assert choice is not None and not choice.expression
+
+
+@pytest.mark.parametrize(
+    ("heading", "read"),
+    [
+        ("FooJS", True),
+        ("## License", True),
+        ("Copyright and licensing", True),
+        ("Copyright (c) 2020 Foo", True),
+        ("(c) 2020 Foo", True),
+        ("(c) Vendored code", False),
+        ("Licensing and copyright", True),
+        ("Foo", False),
+        ("NOTICE", False),
+        ("Bundled libraries", False),
+        ("## Dependencies", False),
+        ("This product bundles FooJS", False),
+    ],
+)
+def test_only_a_heading_of_the_licence_or_the_name_opens(
+    heading: str, read: bool
+) -> None:
+    text = f"{heading}\n\nFooJS is dual licensed under the MIT License or ISC."
+    assert bool(choice_statements(text)) is read
+
+
+def test_a_third_party_word_anywhere_before_makes_a_part() -> None:
+    text = "Third Party Licenses\n\n" + "Lorem ipsum.\n" * 40 + f"\n{RUST}"
+    assert not choice_statements(text)
+    assert choice_statements(RUST)
+
+
+def test_a_text_the_work_leaves_out_gives_none() -> None:
+    choice = choice_of(DUAL, held_of("MIT", "ISC", "Zlib"), "auto")
+    assert choice is not None and not choice.expression
+
+
+@pytest.mark.parametrize(
+    "after",
+    [
+        "\nCopyright 2020 Foo; the parser is GPL-2.0 only",
+        "\nCopyright 2020 Foo; see the parser",
+        "\rCopyright 2020 Foo\rThe parser in src/ is licensed under the GPL.",
+        "\n(c) the parser is GPL.",
+        " See EXCEPTIONS for details.",
+        " See below.",
+    ],
+)
+def test_a_line_like_a_pointer_or_copyright_is_terms(after: str) -> None:
+    assert choice_statements(f"{DUAL}{after}") != [DUAL]
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Not dual licensed under MIT or ISC.",
+        "Dulwich is never dual licensed under MIT or ISC.",
+    ],
+)
+def test_a_negated_phrase_states_nothing(text: str) -> None:
+    assert not choice_statements(text)
+    assert not doubtful_statements(text)

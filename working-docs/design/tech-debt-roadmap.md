@@ -444,8 +444,8 @@ that is no slot word (`choicenames.SLOT_WORDS`: "the", "license",
 offered, gives none: a condition after the list (", unless", "; you must
 comply with both") is never cut off. Every text held must be one the offer
 names (a whole word of its ID, its List name, of its version where one is
-stated: "2.0" names no 2.1, "2.0.1" no 2.0) or points at, else the
-statement is a third-party notice and the tiers' answer stands. An
+stated: "2.0" names no 2.1, "2.0.1" no 2.0) or points at: a text left
+out gives none, and with no text named the tiers' answer stands. An
 "Alternatively" whose first licence was never read gives none. More than
 two parties, or two GNU licences, give no opinion.
 Open:
@@ -463,8 +463,9 @@ Open:
   tier each give none, where `resolve()` reads `MIT OR GPL-2.0-only`.
 - A name as subject is a product name (a capital or a digit after its
   first letter: "JSZip"), taken as the work only where nothing but
-  copyright lines and short headings come before it in the first 400
-  characters of the input: a README whose first paragraph describes the
+  copyright lines, licence headings and the name alone come before it in
+  the first 400 characters of the input, and no sentence before grants
+  anything a licence: a README whose first paragraph describes the
   product before its licence gives none. A name of one plain word
   ("Dulwich") is no subject: where its statement names a text held the
   answer is none, else the tiers'. A name of two plain words ("Tokio Util")
