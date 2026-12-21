@@ -198,42 +198,41 @@ under ..."), and a statement that is part of a licence text found (the
 word ("Dulwich may be used under ...", "Nothing is ...") may be the work or a
 part: where the statement names a text held, the answer is none (that text alone
 is half a choice), else the text tiers'. "This software" is the work whatever
-heading comes before it, and an "Alternatively" or a "may also be" goes with the
-grant before it. A sentence after a bare phrase ("This software is dual
-licensed. You may use it under ...") goes on with it only in the present; every
-sentence before the statement in its paragraph, a line ending in ":" that leads
-into it ("In src/vendor/libfoo:") or a line of no sentence past the start of the
-input ("libbar 1.2.3", also over its copyright line; not a heading of the
-licence such as "MyLib License" or "Legal", a copyright or author line, an
-address, or the first line of the input, its title), and every sentence after
-it in its paragraph
-up to one that states a choice itself are part of it ("Commercial users should
-use ISC.", "Documentation: CC-BY-4.0.", "You may also use any later version of
-the GPL."), and gives no answer, except a pointer in one shape to files or web
+heading comes before it, but after a third-party word, and an "Alternatively" or
+a "may also be" goes with the grant before it. A sentence after a bare phrase
+("This software is dual licensed. You may use it under ...") goes on with it
+only in the present; every sentence before the statement in its paragraph, a
+line ending in ":" that leads into it ("In src/vendor/libfoo:") or a line of no
+sentence past the start of the input ("libbar 1.2.3", also over its copyright
+line; not a heading of the licence such as "## License" or "Legal", a copyright
+or author line, a web address with no path or an e-mail address, or the first
+line of the input, its title), and every sentence after it in its paragraph up
+to one that states a choice itself are part of it ("Commercial users should use
+ISC.", "Documentation: CC-BY-4.0.", "You may also use any later version of the
+GPL."), and gives no answer, except a pointer in one shape to files or web
 addresses ("See COPYING for details.", "See LICENSE-MIT and LICENSE-APACHE.") or
 a copyright line of one line (a mark, years and a holder of at most six words,
 each capitalised with no digit and no word of a licence, an initial, a domain or
-a joining word such as "and"); a
-paragraph longer than 400 characters after the statement gives none; "comply
-with both" or "both licenses" anywhere in the input gives none. An
-"Alternatively", or a "may also be", offers its licence beside the one the
-sentence before grants the work ("This software may be distributed under the
-terms of the GNU General Public License version 2", "The contents of this file
-are subject to the Mozilla Public License Version 1.1"). Where that sentence
-grants the work none but grants something ("Parts are under the MIT License",
-"The library is released under ..." after another sentence), the answer is none;
-where it grants nothing (the last condition of a BSD text), a licence text held
-is the other half, and with none held it is half a choice. The offer is read by
-fixed shapes only: a phrase and the names after it, joined by "or", "and", "/"
-or a comma ("dual-licensed under the ISC and MIT licenses", "Dual licensed under
-WTFPL and MIT:"); a bare phrase, then a sentence in the present that names them
-("You may choose to be licensed under the terms of ..., or ..."); "either of the
-following licenses" before two texts; "a dual BSD/GPLv2 license"; an
-"Alternatively" with the licence of the sentence before; Xen's "; or, when
-distributed separately from the Linux kernel ..., subject to the following
-license:"; Rust's "Licensed under either of" list with no blank line in it, each
-item ending at the file that holds its text, or that file or a web address
-("(LICENSE-MIT or ...)"). A few fixed asides are no part of a name ("as
+a joining word such as "and"); a paragraph longer than 400 characters after the
+statement gives none; "comply with both" or "both licenses" anywhere in the
+input gives none. An "Alternatively", or a "may also be", offers its licence
+beside the one the sentence before grants the work ("This software may be
+distributed under the terms of the GNU General Public License version 2", "The
+contents of this file are subject to the Mozilla Public License Version 1.1").
+Where that sentence grants the work none but grants something ("Parts are under
+the MIT License", "The library is released under ..." after another sentence),
+the answer is none; where it grants nothing (the last condition of a BSD text),
+a licence text held is the other half, and with none held it is half a choice.
+The offer is read by fixed shapes only: a phrase and the names after it, joined
+by "or", "and", "/" or a comma ("dual-licensed under the ISC and MIT licenses",
+"Dual licensed under WTFPL and MIT:"); a bare phrase, then a sentence in the
+present that names them ("You may choose to be licensed under the terms of ...,
+or ..."); "either of the following licenses" before two texts; "a dual BSD/GPLv2
+license"; an "Alternatively" with the licence of the sentence before; Xen's ";
+or, when distributed separately from the Linux kernel ..., subject to the
+following license:"; Rust's "Licensed under either of" list with no blank line
+in it, each item ending at the file that holds its text, or that file or a web
+address ("(LICENSE-MIT or ...)"). A few fixed asides are no part of a name ("as
 published by the Free Software Foundation", "available from the file COPYING in
 the main directory of this source tree", a web address in brackets), and a
 clause that says which versions is part of its name ("; either version 2 of the

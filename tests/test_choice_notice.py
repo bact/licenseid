@@ -226,9 +226,9 @@ def test_a_part_or_another_time_states_no_choice(text: str) -> None:
         "# JSZip\n\nJSZip is dual licensed under MIT or Apache-2.0.",
         "Copyright 2020 Foo\n" * 3 + "\nJSZip is dual licensed under MIT or ISC.",
         "Copyright (c) 2020 The Authors.\nNumPy is dual licensed under MIT or ISC.",
-        # "This software" is the work, whatever the words before say.
+        # "This software" is the work, whatever heading comes before.
         (
-            "This repository holds third-party code.\n\nThis software is dual "
+            "# Foo\n\nFoo does things.\n\n## License\n\nThis software is dual "
             "licensed under MIT or Apache-2.0."
         ),
     ],

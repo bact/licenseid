@@ -362,11 +362,12 @@ def _a_part_named(start: int, words: str, context: _Context) -> bool:
     word anywhere before it; a name or "the" work ("NumPy is", "The library
     is") anywhere but at the opening of the input (:func:`_opens`: "This
     product is built with jQuery. jQuery is dual licensed ..."). "This
-    software" is the work itself."""
-    if re.match(r"this\b|you\b", words, re.IGNORECASE | re.ASCII):
-        return False  # "This software": the work itself
+    software" is the work itself, but after a third-party word (a notice
+    copied for a component speaks of that component)."""
     if context.party_at < start:
         return True
+    if re.match(r"this\b|you\b", words, re.IGNORECASE | re.ASCII):
+        return False  # "This software": the work itself
     return bool(words) and not _opens(start, words.split()[0], context)
 
 

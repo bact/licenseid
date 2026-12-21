@@ -37,8 +37,7 @@ MARKS: Final = re.compile(r"[\s*#/]+")
 
 # A heading of the licence ("## License", "Copyright and licensing").
 _RE_HEADING: Final = re.compile(
-    r"(?:the )?(?:(?!(?:third|vendor|bundled|dependenc|external|other)\w*)"
-    r"[A-Za-z][\w.+-]* )?(?:licen[cs](?:e|es|ing)|copying|copyright|legal)"
+    r"(?:the )?(?:licen[cs](?:e|es|ing)|copying|copyright|legal)"
     r"(?: (?:and|&) (?:licen[cs](?:e|es|ing)|copyright|warranty))?"
     r"(?: (?:information|agreement|terms))?",
     re.IGNORECASE | re.ASCII,
@@ -98,9 +97,11 @@ _RE_BYLINE: Final = re.compile(
     r"|(?:authors?|maintainers?|written by|contact)\b",
     re.IGNORECASE | re.ASCII,
 )
-# A web or e-mail address alone on its line: no name of a part.
+# A web address with no path, or an e-mail address, alone on its line: no
+# name of a part (a vendor's; an address with a path names a project).
 _RE_ADDRESS: Final = re.compile(
-    r"(?:https?://|www\.)\S+|[\w.+-]+@[\w-]+(?:\.[\w-]+)+", re.ASCII
+    r"(?:https?://)?(?:www\.)?[\w-]+(?:\.[\w-]+)+/?|[\w.+-]+@[\w-]+(?:\.[\w-]+)+",
+    re.ASCII,
 )
 _SUFFIXES: Final = frozenset({"inc", "llc", "ltd", "gmbh", "corp", "co"})
 _HOLDER_WORDS: Final = 6

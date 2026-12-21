@@ -343,8 +343,12 @@ def test_a_negated_phrase_states_nothing(text: str) -> None:
         f"Foo uses the following libraries:\n\nlibbar\n\n{DUAL}",
         f"Foo uses the following libraries:\n\nlibbar 1.2.3\n\n{DUAL}",
         f"Foo includes these.\n\nlibfoo 1.2\nCopyright (c) 2010 Foo Authors\n\n{DUAL}",
-        f"Foo uses these.\n\nThird-party licenses:\n\n{DUAL}",
         f"Foo uses these.\n\nBundled license\n\n{DUAL}",
+        f"Foo uses these.\n\nMyLib License\n\n{DUAL}",
+        f"Foo is a fork of Bar.\n\n## Original license\n\n{DUAL}",
+        f"Foo uses libbar.\n\nlibbar license:\n\n{DUAL}",
+        f"Foo bundles this.\n\nhttps://github.com/foo/libbar\n\n{DUAL}",
+        f"Foo uses these.\nhttps://example.org/foo\n\n{DUAL}",
         f"Foo uses these.{' ' * 450}\nlibbar\n\n{DUAL}",  # no first line
         f"Foo uses these.\n\nCopyrighted files from vendor/libfoo\n\n{DUAL}",
         f"Foo uses these.\n\n# jQuery UI\n\n{DUAL}",
@@ -391,12 +395,11 @@ def test_a_doubt_around_a_statement_gives_none(text: str) -> None:
         f"FooJS\n\n{DUAL}",
         f"Foo uses these.\nwww.example.com\n\n{DUAL}",
         f"Foo uses these.\nfoo@example.com\n\n{DUAL}",
-        f"Foo uses these.\nhttps://example.org/foo\n\n{DUAL}",
+        f"Foo uses these.\nhttps://example.org/\n\n{DUAL}",
         f"Foo uses these.\n<https://example.org>\n\n{DUAL}",
         f"Foo uses these.\nMaintainer: Jane Doe <jane@example.com>\n\n{DUAL}",
         f"Foo uses these.\nWritten by Jane Doe\n\n{DUAL}",
         f"Foo uses these.\nContact Jane Doe\n\n{DUAL}",
-        f"Foo uses these.\n\nMyLib License\n\n{DUAL}",
         f"Foo uses these.\n\n## Legal\n\n{DUAL}",
         f"Foo uses these.\n\n## License and warranty\n\n{DUAL}",
         f"/*\n * foo.c - Driver for the Foo controller\n *\n * {DUAL}\n */",
@@ -449,3 +452,17 @@ def test_a_window_shares_whole_words_only() -> None:
     # Each of its 3-grams in the text, but glued to other words.
     assert not shares_words(window, " ".join(f"z{a} {b} {c}z" for a, b, c in grams))
     assert not shares_words("a b c d e f g h i", window)  # too few 3-grams
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        f"Foo uses these.\n\nThird-party licenses:\n\n{DUAL}",
+        f"Third Party Licenses\n\nFoo bundles these.\n\n{DUAL}",
+        f"Third-party notices\n\n{DUAL}",
+        f"This repository holds third-party code.\n\n{DUAL}",
+    ],
+)
+def test_this_software_after_a_third_party_word_states_none(text: str) -> None:
+    # A notice copied for a component: "This software" is that component.
+    assert not choice_statements(text)
