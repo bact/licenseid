@@ -216,6 +216,10 @@ def test_a_statement_holds_the_next_sentence() -> None:
 
 # The List names the rows below use (``Held.name``).
 NAMES = {
+    "Apache-2.0": "Apache License 2.0",
+    "ISC": "ISC License",
+    "MIT": "MIT License",
+    "Zlib": "zlib License",
     "BSD-3-Clause": 'BSD 3-Clause "New" or "Revised" License',
     "CC0-1.0": "Creative Commons Zero v1.0 Universal",
     "LGPL-2.1-only": "GNU Lesser General Public License v2.1 only",
@@ -403,9 +407,131 @@ def test_two_gnu_parties_give_no_opinion() -> None:
 
 
 def test_a_held_gnu_text_wins_over_the_grant() -> None:
-    choice = choice_of(KERNEL, _held("BSD-3-Clause", "GPL-3.0-only"), False, "auto")
+    # The text's version, its form read from the notice ("Version 2": -only)
+    choice = choice_of(KERNEL, _held("BSD-3-Clause", "GPL-2.0-or-later"), False, "auto")
     assert choice is not None
-    assert choice.expression == "BSD-3-Clause OR GPL-3.0-only"
+    assert choice.expression == "BSD-3-Clause OR GPL-2.0-only"
+
+
+def test_a_held_gnu_text_of_another_version_is_not_offered() -> None:
+    assert (
+        choice_of(KERNEL, _held("BSD-3-Clause", "GPL-3.0-only"), False, "auto") is None
+    )
+
+
+DUAL = "This software is dual licensed under "
+
+
+@pytest.mark.parametrize(
+    ("text", "held", "expected"),
+    [
+        # A licence after the offer is none of it.
+        (
+            f"{DUAL}MIT and Apache-2.0; parts are BSD-3-Clause.",
+            ("BSD-3-Clause", "MIT"),
+            None,
+        ),
+        (
+            f"{DUAL}MIT or GPL-2.0, like the BSD code it came from.",
+            ("BSD-3-Clause",),
+            None,
+        ),
+        (
+            f"{DUAL}the MIT license or the GPL, and it links against zlib.",
+            ("MIT", "Zlib"),
+            None,
+        ),
+        (
+            (
+                f"{DUAL}the MIT license or the Apache License 2.0, and includes "
+                "code subject to the following license:"
+            ),
+            ("ISC", "MIT"),
+            None,
+        ),
+        # A name is whole words: "permit licensees" names no MIT.
+        (
+            f"{DUAL}the Apache License 2.0 or the GPL; we permit licensees to choose.",
+            ("Apache-2.0", "MIT"),
+            None,
+        ),
+        # A stated version is the text's: "GPLv2" is no GPL-3.0.
+        (f"{DUAL}the MIT license or GPLv2.", ("GPL-3.0-only", "MIT"), None),
+        (
+            f"{DUAL}the MIT license or GPLv3.",
+            ("GPL-3.0-only", "MIT"),
+            "GPL-3.0-only OR MIT",
+        ),
+        (f"{DUAL}the Apache License 1.1 or MIT.", ("Apache-2.0", "MIT"), None),
+        # A licence the input does not hold: half a choice, no answer.
+        (f"{DUAL}the MIT license or the Apache License 2.0.", ("MIT",), ""),
+        (f"{DUAL}MIT or the GPL.", ("MIT",), ""),
+        (
+            f"{DUAL}the Mozilla Public License, version 1.1, or MIT.",
+            ("MIT", "MPL-2.0"),
+            None,
+        ),
+        (
+            f"{DUAL}the Apache License 2.0 or terms we permit.",
+            ("Apache-2.0", "MIT"),
+            None,
+        ),
+        # The offer ends where another subject starts.
+        (
+            f"{DUAL}ISC or MIT except the Apache-2.0 parts.",
+            ("ISC", "MIT"),
+            "ISC OR MIT",
+        ),
+        # Words that name no licence ("the Dual License below").
+        (
+            f"{DUAL}ISC or MIT (see the Dual License below).",
+            ("ISC", "MIT"),
+            "ISC OR MIT",
+        ),
+        # One licence by two names ("Apache License", "Apache-2.0") is one.
+        (f"{DUAL}MIT or the Apache License 2.0 (Apache-2.0).", ("MIT",), ""),
+        # A GNU licence no text held or grant accounts for.
+        (
+            f"This library is dual licensed under the LGPL and the {GPL} version 2.",
+            ("LGPL-2.1-only",),
+            "",
+        ),
+        # Three licences offered: no opinion.
+        (f"{DUAL}MIT, ISC or Apache-2.0.", ("ISC", "MIT"), None),
+        (f"{DUAL}MIT, ISC or the GPL.", ("ISC", "MIT"), None),
+        # "the following licenses" points at the two texts after it.
+        (
+            "This software is available under either of the following licenses:",
+            ("Apache-2.0", "MIT"),
+            "Apache-2.0 OR MIT",
+        ),
+        (
+            "This software is available under either of the following license:",
+            ("Apache-2.0", "MIT"),
+            None,
+        ),
+    ],
+)
+def test_the_offer_decides_the_parties(
+    text: str, held: tuple[str, ...], expected: str | None
+) -> None:
+    choice = choice_of(text, _held(*held), False, "auto")
+    assert (choice.expression if choice else None) == expected
+
+
+def test_an_exception_before_alternatively_is_no_party() -> None:
+    text = (
+        "This software may be distributed under the terms of the MIT license, "
+        "except the BSD-licensed parser.\nAlternatively, this software may be "
+        f"distributed under the terms of the {GPL} version 2."
+    )
+    assert choice_of(text, _held("BSD-3-Clause"), False, "auto") is None
+    choice = choice_of(text, _held("MIT"), False, "auto")
+    assert choice is not None and choice.expression == "MIT OR GPL-2.0-only"
+    # In the sentence before, only the clause that grants.
+    other = text.replace(", except the BSD-licensed parser", "; see Apache-2.0")
+    choice = choice_of(other, _held("MIT"), False, "auto")
+    assert choice is not None and choice.expression == "MIT OR GPL-2.0-only"
 
 
 IDS = (

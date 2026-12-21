@@ -33,6 +33,7 @@ __all__ = [
     "MAX_STATEMENTS",
     "SUBJECT",
     "choice_statements",
+    "offer_of",
 ]
 
 # A run of white space or comment marks between two words of a phrase; one
@@ -223,6 +224,60 @@ def _of_the_work(words: str, clause: bool) -> bool:
 def _negated(text: str, at: int) -> bool:
     before = text[max(0, at - _NEGATION_REACH) : at]
     return _RE_NEGATED.search(before) is not None
+
+
+# Where the clause that offers a choice ends: ", and", ", except", ", like"
+# and the like start words of another subject ("..., and it links against
+# zlib", "..., except the BSD-licensed parser").
+_RE_OFFER_CUT: Final = re.compile(
+    r",?\s(?:except|excluding)\b|,\s*(?:and|but|like|which|while|whereas|"
+    r"unless|including|includes|as\s+well\s+as)\b",
+    re.IGNORECASE | re.ASCII,
+)
+
+# A clause after ";" that goes on with the offer before it ("; or, when
+# distributed separately ...").
+_RE_OR_CLAUSE: Final = re.compile(r"[\s*#/]*or\b", re.IGNORECASE | re.ASCII)
+
+# A grant in a sentence without a phrase: "... under the terms of".
+_RE_UNDER: Final = re.compile(r"\bunder\b", re.IGNORECASE | re.ASCII)
+
+
+def _cut(clause: str, after: int) -> str:
+    """*clause* up to the first :data:`_RE_OFFER_CUT` from *after* on."""
+    cut = _RE_OFFER_CUT.search(clause, after)
+    return clause[: cut.start()] if cut else clause
+
+
+def _offered(sentence: str) -> list[str]:
+    """The clauses of *sentence* that offer licences: that of its phrase
+    (with the clause before it where the phrase's starts with "or": Xen's
+    "...; or, when distributed separately"), else its first that grants
+    ("under"); each cut at :data:`_RE_OFFER_CUT`."""
+    clauses = sentence.split(";")
+    for i, clause in enumerate(clauses):
+        found = [m for m in (p.search(clause) for p in _RE_PHRASES) if m]
+        if not found:
+            continue
+        kept = [_cut(clause, min(m.end() for m in found))]
+        if i and _RE_OR_CLAUSE.match(clause):
+            kept.insert(0, _cut(clauses[i - 1], 0))
+        return kept
+    granting = [c for c in clauses if _RE_UNDER.search(c)]
+    return [_cut(granting[0], 0)] if granting else []
+
+
+def offer_of(statement: str) -> list[str]:
+    """The clauses of *statement* (of :func:`choice_statements`) that offer
+    its licences: in each sentence, the clause of its phrase, or the clause
+    that grants, up to where another subject starts."""
+    starts = [0, *(m.end() for m in _RE_SENTENCE_END.finditer(statement))]
+    ends = [*starts[1:], len(statement)]
+    return [
+        clause
+        for start, end in zip(starts, ends)
+        for clause in _offered(statement[start:end])
+    ]
 
 
 def choice_statements(text: str) -> list[str]:

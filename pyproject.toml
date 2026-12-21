@@ -227,6 +227,7 @@ name = "Pure readers open no database, network or CLI"
 type = "forbidden"
 source_modules = [
     "licenseid.choiceanswer",
+    "licenseid.choicenames",
     "licenseid.choicenotice",
     "licenseid.gplheaders",
     "licenseid.mplheaders",

@@ -187,13 +187,18 @@ negation or a past ("is no longer dual licensed") and a statement that is
 part of a licence text found (the "Alternatively" of the MPL 1.1's Exhibit
 A) state no choice. An "Alternatively" offers its licence beside the one
 the sentence before grants the work ("This software may be distributed
-under the terms of the GNU General Public License version 2"). Each
-licence text the input holds must be one the statement names, by a word
-of its ID ("MIT", "BSD", "CC0") or its List name ("Mozilla Public
-License"), or the one text it ends by pointing at ("subject to the
-following license:"): else the statement is a notice of a part, such as a
-bundled library, and the answer is the text tiers'. A choice of which the
-input gives one licence only answers none (`REASON=several texts` or `no
+under the terms of the GNU General Public License version 2"). Only the
+clause that makes the offer counts: it ends where another subject starts
+("..., and it links against zlib", "..., except the parser", "; parts are
+..."). Each licence text the input holds must be one that clause names,
+by a whole word of its ID ("MIT", "BSD", "CC0") or its List name
+("Mozilla Public License"), of the same version where it states one
+("GPLv2" names no GPL 3.0 text), or one it ends by pointing at ("subject
+to the following license:", two for "the following licenses:"): else the
+statement is a notice of a part, such as a bundled library, and the
+answer is the text tiers'. More than two licences offered give the same.
+A choice of which the input gives one licence only, or offers a licence
+whose text it does not hold, answers none (`REASON=several texts` or `no
 match`): half of a choice is no answer, also where `exclude` or
 `only_common` takes the other licence out.
 

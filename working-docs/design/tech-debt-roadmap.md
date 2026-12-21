@@ -433,9 +433,14 @@ input holds whole and the GNU licence the statement grants, and two
 parties answer `X OR Y`, one none. On 3,019 real header blocks 33 answers
 moved, each a half becoming the whole choice or none (474 tagged blocks:
 right 261 to 282, not right 38 to 8); on 1,013 licence files 6 moved, each
-the same kind. Every text held must be one the statement names (a word
-of its ID, its List name) or ends by pointing at, so a third-party notice
-beside the file's own text is no choice.
+the same kind. Only the clause that makes the offer is read
+(`choicenotice.offer_of`: it ends at ";", ", and", ", except" and the
+like), and `choicenames` finds the licences it names or mentions. Every
+text held must be one the offer names (a whole word of its ID, its List
+name, of its version where one is stated) or points at; else the
+statement is a third-party notice and the tiers' answer stands. A licence
+offered whose text the input does not hold gives none; more than two
+offered give no opinion.
 Open:
 
 - A short choice in prose (`MIT License or GNU General Public License
