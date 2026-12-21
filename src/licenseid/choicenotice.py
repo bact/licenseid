@@ -155,6 +155,10 @@ _RE_GOES_ON: Final = re.compile(
     re.IGNORECASE | re.ASCII,
 )
 
+# Where the subject of a grant ends: "under" its licence, or the ";" after
+# "This program is free software".
+_RE_GRANT_CUT: Final = re.compile(r"\bunder\b|;", re.IGNORECASE | re.ASCII)
+
 # A word: what the rest of a phrase's sentence names, if anything.
 _RE_WORD: Final = re.compile(r"[A-Za-z]{2}")
 
@@ -192,10 +196,18 @@ def _statement_end(text: str, end: int) -> int:
 
 
 def _previous_start(text: str, start: int) -> int:
-    """Where the sentence before the one that starts at *start* starts:
-    an "Alternatively" offers the licence after it beside that one."""
+    """Where the sentence before the one that starts at *start* starts,
+    where that one grants the whole work (an "Alternatively" offers the
+    licence after it beside that one): its words up to "under", or to the
+    ";" of "This program is free software;", are a subject of
+    :data:`SUBJECT`. Else *start*: a grant of a part ("The bundled getopt.c
+    is licensed under") or no grant is no party."""
     head = text[:start].rstrip(" \t\r\n*#/")
-    return _sentence_start(text, len(head) - 1) if head else start
+    previous = _sentence_start(text, max(0, len(head) - 1))
+    words = _RE_MARKS.sub(" ", text[previous:start])
+    cut = _RE_GRANT_CUT.search(words)
+    subject = words[: cut.start()].strip(" ,") if cut else ""
+    return previous if subject and SUBJECT.fullmatch(subject) else start
 
 
 def _of_the_work(words: str, clause: bool) -> bool:

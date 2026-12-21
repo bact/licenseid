@@ -9,8 +9,9 @@ The decision on the evidence: ``licenseid.choicenotice`` says the input
 states a choice; the parties are the licences the input holds whole (its
 ``TEXTS``) and, where it holds no GNU text, the GNU licences its statements
 of the choice grant (``gplheaders.licence_grants``). Every text held must
-be one the statements name (a word of its ID: "MIT", "BSD", "OpenIB") or
-point at ("below", "the following"); else the statement is of a part (a
+be one the statements name, by a word of its ID ("MIT", "BSD", "CC0",
+"OpenIB") or by its List name up to its version ("Mozilla Public License",
+"GNU Lesser General Public License"); else the statement is of a part (a
 third-party notice) and gives no opinion. Two parties: the choice of both,
 ``A OR B`` (the order ``resolve()`` writes it). One party: none, as half of
 a choice is no answer (roadmap item 88). None or more than two: no opinion,
@@ -35,7 +36,7 @@ from licenseid.ranking import only_signal, or_later_signal
 from licenseid.types import Evidence, Variant
 from licenseid.variants import notice_id
 
-__all__ = ["CHOICE_SCORE", "STATED_SCORE", "Choice", "choice_of"]
+__all__ = ["CHOICE_SCORE", "STATED_SCORE", "Choice", "Held", "choice_of"]
 
 #: The score of a choice whose GNU form is a guess or the option's: that of
 #: a GNU notice whose grant sentence states its version
@@ -45,13 +46,22 @@ CHOICE_SCORE: Final = 0.90
 STATED_SCORE: Final = 0.92
 
 # The words of a licence ID that name it in prose ("BSD" of BSD-3-Clause,
-# "OpenIB" of Linux-OpenIB): three letters or more, not a word of a form.
-_RE_ID_WORD: Final = re.compile(r"[A-Za-z]{3,}", re.ASCII)
-_FORM_WORDS: Final = frozenset({"clause", "only", "later", "linux", "with"})
+# "CC0", "OpenIB" of Linux-OpenIB): three characters or more from a letter,
+# not a word of a form.
+_RE_ID_WORD: Final = re.compile(r"[A-Za-z][A-Za-z0-9]{2,}", re.ASCII)
+_FORM_WORDS: Final = frozenset(
+    {"clause", "only", "later", "linux", "with", "exception"}
+)
 
-# A statement that points at the texts beside it ("the OpenIB.org BSD
-# license below", "either of the following licenses").
-_RE_POINTS: Final = re.compile(r"\b(?:below|following)\b", re.IGNORECASE | re.ASCII)
+# A List name up to its version ("Mozilla Public License" of "Mozilla
+# Public License 2.0", "GNU Lesser General Public License" of "... v2.1
+# only").
+_RE_VERSION: Final = re.compile(
+    r"\s+(?:v(?:ersion)?\s*)?\d.*", re.IGNORECASE | re.ASCII
+)
+
+# Comment marks and white space, one space in a name.
+_RE_SPACES: Final = re.compile(r"[\s*#/]+")
 
 # A GNU licence ID: GPL, LGPL or AGPL with a version.
 _RE_GNU: Final = re.compile(r"(?:A|L)?GPL-\d", re.IGNORECASE | re.ASCII)
@@ -73,15 +83,30 @@ class Choice(NamedTuple):
         return CHOICE_SCORE if self.guessed else STATED_SCORE
 
 
-def _named(license_id: str, statements: str) -> bool:
-    """Whether *statements* name the licence *license_id* by a word of its
-    ID (:data:`_RE_ID_WORD`), or point at the texts beside them."""
-    if _RE_POINTS.search(statements):
-        return True
+class Held(NamedTuple):
+    """What a choice asks of the texts an input holds whole: their IDs
+    (*ids*, asked only where it states a choice: ``TEXTS``), whether a
+    statement is *quoted* from one of them (the "Alternatively" of the
+    MPL's Exhibit A), and the List *name* of an ID."""
+
+    ids: Callable[[], list[str] | None]
+    quoted: Callable[[str, list[str]], bool]
+    name: Callable[[str], str]
+
+
+def _named(license_id: str, name: str, statements: str) -> bool:
+    """Whether *statements* name the licence *license_id*: a whole word of
+    its ID (:data:`_RE_ID_WORD`; "GPLv3" names GPL), or its List *name*
+    up to its version."""
     words = {w.lower() for w in _RE_ID_WORD.findall(license_id)} - _FORM_WORDS
-    return any(
-        re.search(rf"\b{word}", statements, re.IGNORECASE | re.ASCII) for word in words
-    )
+    flags = re.IGNORECASE | re.ASCII
+    if any(
+        re.search(rf"\b{word}(?:v?\d|(?![A-Za-z0-9]))", statements, flags)
+        for word in words
+    ):
+        return True
+    head = _RE_VERSION.sub("", name).strip().lower()
+    return " " in head and head in _RE_SPACES.sub(" ", statements).lower()
 
 
 def _parties(statements: str, held: list[str]) -> dict[str, str]:
@@ -122,27 +147,22 @@ def _gnu_form(
     return notice_id(only_id, text), evidence, True
 
 
-def choice_of(
-    text: str,
-    held: Callable[[], list[str] | None],
-    quoted: Callable[[str, list[str]], bool],
-    is_pure: bool,
-    variant: Variant,
-) -> Choice | None:
+def choice_of(text: str, held: Held, is_pure: bool, variant: Variant) -> Choice | None:
     """The answer to the choice *text* states, its parties the texts it
-    holds whole (*held*, asked only where it states one: ``TEXTS``) and its
-    GNU grants; None where *text* states no choice or the parties are none
-    or more than two. A statement *quoted* from a held text (the
-    "Alternatively" of the MPL's Exhibit A) states no choice of the input."""
+    holds whole (*held*, asked only where it states one: ``TEXTS``), each one
+    the statements name, and its GNU grants; None where *text* states no
+    choice, a text held is not named, or the parties are none or more than
+    two. A statement quoted from a held text (``Held.quoted``) states no
+    choice of the input."""
     statements = choice_statements(text)
     if not statements:
         return None
-    texts = held() or []
-    statements = [line for line in statements if not quoted(line, texts)]
+    texts = held.ids() or []
+    statements = [line for line in statements if not held.quoted(line, texts)]
     if not statements:
         return None
     joined = "\n\n".join(statements)
-    if not all(_named(licence, joined) for licence in texts):
+    if not all(_named(lic, held.name(lic), joined) for lic in texts):
         return None  # a text of something else: a notice of a part
     parties = list(_parties(joined, texts).values())
     if len(parties) == 1:

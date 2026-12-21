@@ -11,7 +11,7 @@ this module makes the result, as ``resolve()`` writes its expression
 from collections.abc import Callable
 from typing import TYPE_CHECKING
 
-from licenseid.choiceanswer import choice_of
+from licenseid.choiceanswer import Held, choice_of
 from licenseid.database import list_flags
 from licenseid.gramselect import passes
 from licenseid.normalize import normalize_text
@@ -26,7 +26,14 @@ if TYPE_CHECKING:
     from licenseid.matchcontext import MatchContext
     from licenseid.types import InternalMatch, LicenseFlags, RawMatch, Variant
 
-__all__ = ["choice_result"]
+__all__ = ["choice_result", "list_name"]
+
+
+def list_name(db: "LicenseDatabase", license_id: str) -> str:
+    """The List name of *license_id* in *db*, or ``""``: what a statement
+    may name a licence by (``choiceanswer.Held.name``)."""
+    details = db.get_license_details(license_id)
+    return details["name"] if details else ""
 
 
 def choice_result(
@@ -55,7 +62,8 @@ def choice_result(
         norm = normalize_text(statement)
         return any(norm in db.get_search_text(lic_id) for lic_id in ids)
 
-    choice = choice_of(ctx.target_text, texts_held, quoted, ctx.is_pure, variant)
+    held_texts = Held(texts_held, quoted, lambda lic_id: list_name(db, lic_id))
+    choice = choice_of(ctx.target_text, held_texts, ctx.is_pure, variant)
     if choice is None:
         return None
     read = choice.expression and detect_read(db, choice.expression)
