@@ -179,13 +179,15 @@ under the ISC and MIT licenses", "Alternatively, this software may be
 distributed under the terms of ...") answers both of them joined by `OR`,
 as `resolve()` writes it (`ISC OR MIT`), when it names two: the licences
 whose whole text it holds and the GNU licence its statement grants, the
-GNU form read as for a notice. The statement must speak of the whole work
-("This software", "It", a name such as "JSZip is"), not of a part of it
-("the examples in the documentation are dual licensed"); a negation before
-it ("not dual-licensed") and a statement that is part of a licence text
+GNU form read as for a notice. The statement must speak of the whole work:
+the words before its phrase are the work ("This software", "It", a name
+such as "JSZip") and a plain verb ("is", "may be used under"). A part of
+the work ("Examples are dual licensed"), a negation or a past ("is no
+longer dual licensed") and a statement that is part of a licence text
 found (the "Alternatively" of the MPL 1.1's Exhibit A) state no choice. A
 choice of which the input gives one licence only answers none
-(`REASON=several texts` or `no match`): half of a choice is no answer.
+(`REASON=several texts` or `no match`): half of a choice is no answer, also
+where `exclude` or `only_common` takes the other licence out.
 
 ### Names and IDs
 

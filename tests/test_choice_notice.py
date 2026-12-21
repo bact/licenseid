@@ -63,6 +63,7 @@ def test_each_phrase_states_a_choice(name: str, text: str) -> None:
     "text",
     [
         "Dulwich may be used under either license.",
+        "Dulwich may be used under the conditions of either of two licenses.",
         "JSZip is dual licensed. You may use it under the MIT license.",
         "It is dual licensed under the MIT and GPLv3 licences.",
         # Comment marks between the words of a phrase.
