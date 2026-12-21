@@ -1,6 +1,6 @@
 ---
 Created: 2026-11-09
-Last-Modified: 2026-12-20
+Last-Modified: 2026-12-21
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
 SPDX-License-Identifier: Apache-2.0
@@ -172,6 +172,20 @@ in comment marks:
 - A Mozilla Public License 2.0 notice alone answers `MPL-2.0`, its Exhibit
   B form `MPL-2.0-no-copyleft-exception`; beside another licence's notice
   or text it gives no answer.
+
+An input that states a choice of licences in prose ("This software is
+available to you under a choice of one of two licenses", "dual-licensed
+under the ISC and MIT licenses", "Alternatively, this software may be
+distributed under the terms of ...") answers both of them joined by `OR`,
+as `resolve()` writes it (`ISC OR MIT`), when it names two: the licences
+whose whole text it holds and the GNU licence its statement grants, the
+GNU form read as for a notice. The statement must speak of the whole work
+("This software", "It", a name such as "JSZip is"), not of a part of it
+("the examples in the documentation are dual licensed"); a negation before
+it ("not dual-licensed") and a statement that is part of a licence text
+found (the "Alternatively" of the MPL 1.1's Exhibit A) state no choice. A
+choice of which the input gives one licence only answers none
+(`REASON=several texts` or `no match`): half of a choice is no answer.
 
 ### Names and IDs
 

@@ -35,11 +35,12 @@ item 87 is resolved (PR #334). Release 0.10.2 (2026-12-10) holds items 69,
 70, 79's families and 87. Items 88 to 90 are resolved (2026-12-16) but for
 their leftovers, item 91; release 0.10.3 (2026-12-20, PRs #338 to #348)
 holds them and item 78's file name in the CLI, and its review left item
-92. Next: a choice of licences read as one expression (item 91), which
-answers a full text beside a GNU choice notice (item 92, decided
-2026-12-20); then items 79 (`relation()`) and 83 to 85. Item 93 (2026-12-21)
-plans to split evidence from decision; item 91 stays next, built as a reader
-that its first step can wrap, and item 71 waits on its second. Items 71 to
+92. A choice stated in prose beside its texts is read as one expression
+(item 91, 2026-12-21; its short and GNU-only choices stay open). Next: a
+full text beside a GNU choice notice (item 92, decided 2026-12-20); then
+items 79 (`relation()`) and 83 to 85. Item 93 (2026-12-21) plans to split
+evidence from decision: item 91's reader is the shape of its first step,
+and item 71 waits on its second. Items 71 to
 75 were found while that engine was built; 72 waits on 71. Items 76 to 78
 (2026-11-28) are for after 0.10.0. The open items that need a rule or a
 decision before a fix are grouped in
@@ -423,12 +424,25 @@ Impact 2, Risk 2, Effort 3.
 ## 91. Leftovers of item 88: a choice of licences in prose — Priority 12
 
 Item 88 is resolved (2026-12-16): no half of a choice answers from a GNU
-notice or a name joined to a GNU licence. Found while it was built, open:
+notice or a name joined to a GNU licence. A choice stated in prose beside
+the texts it offers is read as one expression (2026-12-21, branch
+`choice-reader`): `choicenotice` finds the statement ("a choice of one of
+two licenses", "dual-licensed", "Alternatively, this software may be
+distributed under"), `choiceanswer` takes as parties the List texts the
+input holds whole and the GNU licence the statement grants, and two
+parties answer `X OR Y`, one none. On 3,019 real header blocks 33 answers
+moved, each a half becoming the whole choice or none (474 tagged blocks:
+right 261 to 282, not right 38 to 8); on 1,013 licence files 7 moved, each
+the same kind. Open:
 
-- A choice of two licences in prose is never read as `X OR Y`: the name
-  tier, the notice reader and the text tier each give none. A reader of the
-  choice (`MIT License or GNU General Public License version 2`) would give
-  the expression, as `resolve()` does for `MIT OR GPL-2.0-only`.
+- A short choice in prose (`MIT License or GNU General Public License
+  version 2`) is still none: the name tier, the notice reader and the text
+  tier each give none, where `resolve()` reads `MIT OR GPL-2.0-only`.
+- The choice reader takes no part from: a GNU licence named version first
+  ("version 2 of the GNU GPL") or with no version (fuse), a licence whose
+  text the input does not hold whole (Linux's tipc and CAN headers), a
+  third licence, two GNU licences, a commercial licence. Each gives none
+  where a half answered before, or the tiers' answer stands.
 - A notice marker's confidence floor (0.92 times 0.95, 0.874) lifts a
   text match under the bar over it: the GPL-3.0 notice of the List with ",
   or the MIT License" after its grant matched the List's header at 0.8145
@@ -438,9 +452,8 @@ notice or a name joined to a GNU licence. Found while it was built, open:
   v2.1" (14 words) answers `MPL-2.0` at 0.8552 by text: the MPL 2.0 text
   names both in its "Secondary License" definition. A short input that holds
   a few words of a long text answers it.
-- Choices item 88 does not read still answer one half: a "dual licensed"
-  line before a full MIT text (no GNU version, so no grant to share), a
-  choice past a blank line (Perl's "either: a) the GNU General Public
+- Choices item 88 does not read still answer one half: a choice past a
+  blank line (Perl's "either: a) the GNU General Public
   License ..., or\n\nb) the Artistic License"), a bullet list, "+", and
   GNU names the rule does not see ("GNU-GPL", "GNU's", "the General Public
   License").
@@ -453,11 +466,8 @@ notice or a name joined to a GNU licence. Found while it was built, open:
   LicenseRef-Commercial)") before a choice; a choice that
   `declares_a_choice` reads but no Tier 0 hit stands for ("GNU GPL v2
   (GPLv2), or, if you prefer, version 3": Tiers 1 and 2 answer).
-- A choice over two sentences: the Linux kernel's "Alternatively, this
-  software may be distributed under the terms of BSD license", OpenIB's
-  "available to you under a choice of one of two licenses"; "with a
-  commercial license available on request" after an AGPL notice. The
-  `-only` or `-or-later` half answers.
+- "with a commercial license available on request" after an AGPL notice:
+  the `-only` or `-or-later` half answers.
 
 Impact 2, Risk 2, Effort 3.
 

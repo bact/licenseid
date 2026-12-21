@@ -28,7 +28,13 @@ version") is no row: it chooses a version, not a licence.
 import re
 from typing import Final
 
-__all__ = ["CHOICE_PHRASES", "SUBJECT", "choice_statements", "states_a_choice"]
+__all__ = [
+    "CHOICE_PHRASES",
+    "MAX_STATEMENTS",
+    "SUBJECT",
+    "choice_statements",
+    "states_a_choice",
+]
 
 # A run of white space or comment marks between two words of a phrase; one
 # class from the first character, so no run is tried twice.
@@ -99,6 +105,11 @@ _RE_SENTENCE_END: Final = re.compile(r"[.!?](?=\s)|\n[ \t*#/]*\n")
 # How far a sentence is read back from a phrase, and on after it.
 _REACH: Final = 400
 
+#: The most statements an input states a choice in: past it, none (a real
+#: licence file or header gives one or two; an input of many is no notice,
+#: and reading each would cost time for nothing).
+MAX_STATEMENTS: Final = 8
+
 # A field of a machine-readable copyright file ("License: GPL-2+").
 _RE_LICENSE_FIELD: Final = re.compile(
     r"^[ \t]*licen[cs]e[ \t]*:", re.IGNORECASE | re.ASCII | re.MULTILINE
@@ -139,7 +150,7 @@ def choice_statements(text: str) -> list[str]:
     """Each statement of a choice of licences in *text*: the sentence of a
     phrase of :data:`CHOICE_PHRASES` whose subject is the whole work, with
     the sentence after it; none in an input of several ``License:``
-    fields."""
+    fields or of more than :data:`MAX_STATEMENTS` statements."""
     if len(_RE_LICENSE_FIELD.findall(text)) > 1:
         return []
     found: list[str] = []
@@ -151,6 +162,8 @@ def choice_statements(text: str) -> list[str]:
             ):
                 continue
             found.append(text[start : _statement_end(text, match.start())])
+            if len(found) > MAX_STATEMENTS:
+                return []
     return found
 
 

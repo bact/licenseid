@@ -15,6 +15,9 @@ on:
     paths:
       - "src/licenseid/bsdclauses.py"
       - "src/licenseid/candidates.py"
+      - "src/licenseid/choiceanswer.py"
+      - "src/licenseid/choicematch.py"
+      - "src/licenseid/choicenotice.py"
       - "src/licenseid/classify.py"
       - "src/licenseid/coretext.py"
       - "src/licenseid/database.py"
@@ -113,6 +116,9 @@ on:
     paths:
       - "src/licenseid/bsdclauses.py"
       - "src/licenseid/candidates.py"
+      - "src/licenseid/choiceanswer.py"
+      - "src/licenseid/choicematch.py"
+      - "src/licenseid/choicenotice.py"
       - "src/licenseid/classify.py"
       - "src/licenseid/coretext.py"
       - "src/licenseid/database.py"

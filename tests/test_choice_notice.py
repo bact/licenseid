@@ -102,6 +102,12 @@ def test_several_license_fields_state_no_choice() -> None:
     assert choice_statements(debian.replace("License: GPL-2+\n", "", 1))
 
 
+def test_past_eight_statements_none() -> None:
+    sentence = "This software is dual licensed. "
+    assert len(choice_statements(sentence * 8)) == 8
+    assert not choice_statements(sentence * 9)
+
+
 def test_a_statement_holds_the_next_sentence() -> None:
     # The phrase is in the first sentence, the licence in the next.
     assert "GPL) Version 2" in choice_statements(KERNEL)[0]
