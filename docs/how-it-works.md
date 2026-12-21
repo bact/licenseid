@@ -204,8 +204,9 @@ licensed. You may use it under ...") goes on with it only in the present; every
 sentence before the statement in its paragraph, a line ending in ":" that leads
 into it ("In src/vendor/libfoo:") or a line of no sentence past the start of the
 input ("libbar 1.2.3", also over its copyright line; not a heading of the
-licence such as "MyLib License" or "Legal", a copyright or author line or an
-address), and every sentence after it in its paragraph
+licence such as "MyLib License" or "Legal", a copyright or author line, an
+address, or the first line of the input, its title), and every sentence after
+it in its paragraph
 up to one that states a choice itself are part of it ("Commercial users should
 use ISC.", "Documentation: CC-BY-4.0.", "You may also use any later version of
 the GPL."), and gives no answer, except a pointer in one shape to files or web

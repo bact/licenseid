@@ -345,6 +345,7 @@ def test_a_negated_phrase_states_nothing(text: str) -> None:
         f"Foo includes these.\n\nlibfoo 1.2\nCopyright (c) 2010 Foo Authors\n\n{DUAL}",
         f"Foo uses these.\n\nThird-party licenses:\n\n{DUAL}",
         f"Foo uses these.\n\nBundled license\n\n{DUAL}",
+        f"Foo uses these.{' ' * 450}\nlibbar\n\n{DUAL}",  # no first line
         f"Foo uses these.\n\nCopyrighted files from vendor/libfoo\n\n{DUAL}",
         f"Foo uses these.\n\n# jQuery UI\n\n{DUAL}",
         f"Foo uses these.\n\njQuery UI\n---------\n\n{DUAL}",
@@ -399,6 +400,7 @@ def test_a_doubt_around_a_statement_gives_none(text: str) -> None:
         f"Foo uses these.\n\n## Legal\n\n{DUAL}",
         f"Foo uses these.\n\n## License and warranty\n\n{DUAL}",
         f"/*\n * foo.c - Driver for the Foo controller\n *\n * {DUAL}\n */",
+        f"/* Foo NIC Driver\n * Copyright (c) 2015 Foo Corporation\n *\n * {DUAL}\n */",
         # A heading, a copyright or author line before it leads into nothing.
         f"Foo uses these.\n\nLicense\n=======\n\n{DUAL}",
         f"Foo uses these.\nAuthor: Jane Doe <jane@example.com>\n\n{DUAL}",

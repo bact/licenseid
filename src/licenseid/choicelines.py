@@ -43,8 +43,6 @@ _RE_HEADING: Final = re.compile(
     r"(?: (?:information|agreement|terms))?",
     re.IGNORECASE | re.ASCII,
 )
-# The first line of a source file that names it ("foo.c - Driver for Foo").
-_RE_FILE_LINE: Final = re.compile(r"[\w.-]+\.[A-Za-z]{1,4} [-:] \S.*", re.ASCII)
 # A heading of one word: the name of the work where it is the subject.
 _RE_ONE_WORD: Final = re.compile(r"[A-Za-z][\w.+-]*", re.ASCII)
 
@@ -201,15 +199,18 @@ def _leads_in(head: str, text: str) -> bool:
     opening of *text*; and it is no heading of the licence. A rule, a
     copyright or author line and an address under it in its paragraph
     are passed over ("libfoo 1.2" over its copyright line, "License" over
-    "=======")."""
+    "======="). The first line of the input is its title ("QLogic qedr NIC
+    Driver", "foo.c - Driver for Foo"), never a part's name."""
     lines = head.rstrip()[-REACH:].splitlines()
     while len(lines) > 1 and _passed_over(lines[-1]):
         lines.pop()
     words = _words(lines[-1]) if lines else ""
     if words.endswith(":"):
         return not _heading(words[:-1].strip())
+    title = len(head.rstrip()) <= REACH and not any(map(_words, lines[:-1]))
     return (
         bool(words)
+        and not title
         and words[-1] not in ".!?"
         and not _passed_over(lines[-1])
         and not _heading(words)
@@ -249,7 +250,7 @@ def opening(text: str) -> tuple[int, tuple[tuple[int, str], ...]]:
     end, names, at = len(text), [], 0
     for line in text[:REACH].splitlines(keepends=True):
         words = MARKS.sub(" ", line).strip()
-        if _heading(words) or _RE_FILE_LINE.fullmatch(words):
+        if _heading(words):
             pass
         elif _RE_ONE_WORD.fullmatch(words):
             names.append((at, words))
