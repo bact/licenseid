@@ -361,6 +361,8 @@ def test_a_doubt_around_a_statement_gives_none(text: str) -> None:
         f"Foo uses these.\n\n## License\n\n{DUAL}",
         f"Foo uses these.\n\nWe thank all contributors.\n\n{DUAL}",
         f"FooJS\n\n{DUAL}",
+        f"Foo uses these.\nwww.example.com\n\n{DUAL}",
+        f"Foo uses these.\nfoo@example.com\n\n{DUAL}",
         f"/*\n * {DUAL}\n * Copyright (c) 2020 Alice Smith\n */\n\nMIT text",
         f"# {DUAL}\n# Copyright (c) 2020 Alice Smith\n#\n\nMIT text",
         (

@@ -187,23 +187,29 @@ ALTERNATIVELY = (
         ),
         # ... never elsewhere in the input: there it is of a part.
         (
-            "This program is available under either of the following licenses:"
-            "\n\n * a commercial license from Acme Corp, or\n * the ISC license, "
-            f"below.\n\n{long_text('ISC')}\n\nBundled code\n\n{long_text('MIT')}",
+            (
+                "This program is available under either of the following licenses:"
+                "\n\n * a commercial license from Acme Corp, or\n * the ISC license, "
+                f"below.\n\n{long_text('ISC')}\n\nBundled code\n\n{long_text('MIT')}"
+            ),
             None,
         ),
         (
-            "Redistribution of this software requires a commercial agreement "
-            "with Acme Corp. Alternatively, this software may be distributed "
-            f"under the terms of the ISC license.\n\n{long_text('ISC')}\n\n"
-            f"The bundled libfoo:\n\n{long_text('MIT')}",
+            (
+                "Redistribution of this software requires a commercial agreement "
+                "with Acme Corp. Alternatively, this software may be distributed "
+                f"under the terms of the ISC license.\n\n{long_text('ISC')}\n\n"
+                f"The bundled libfoo:\n\n{long_text('MIT')}"
+            ),
             None,
         ),
         # ... not after other words.
         (
-            "This software is dual licensed under the ISC license or the "
-            f"following license:\n\n{LOREM}\n\n{long_text('MIT')}\n\n"
-            f"{long_text('ISC')}",
+            (
+                "This software is dual licensed under the ISC license or the "
+                f"following license:\n\n{LOREM}\n\n{long_text('MIT')}\n\n"
+                f"{long_text('ISC')}"
+            ),
             None,
         ),
         (f"{long_text('BSD-3-Clause')}\n\n{LOREM} {ALTERNATIVELY}", None),

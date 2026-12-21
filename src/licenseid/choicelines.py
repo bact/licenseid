@@ -76,6 +76,10 @@ _RE_NAMES_TERMS: Final = re.compile(r"licen|[al]?gpl|gnu\b", re.IGNORECASE | re.
 _JOINERS: Final = frozenset(
     {"&", "and", "of", "the", "authors", "contributors", "developers", "others"}
 )
+# A web or e-mail address alone on its line: no name of a part.
+_RE_ADDRESS: Final = re.compile(
+    r"(?:https?://|www\.)\S+|[\w.+-]+@[\w-]+(?:\.[\w-]+)+", re.ASCII
+)
 _SUFFIXES: Final = frozenset({"inc", "llc", "ltd", "gmbh", "corp", "co"})
 _HOLDER_WORDS: Final = 6
 # A blank line, or one of comment marks only.
@@ -178,6 +182,7 @@ def _leads_in(head: str, text: str) -> bool:
     return (
         bool(words)
         and words[-1] not in ".!?"
+        and _RE_ADDRESS.fullmatch(words) is None
         and not _heading(words)
         and len(head) > opening(text)[0]
     )
