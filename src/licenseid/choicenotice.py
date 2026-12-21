@@ -31,10 +31,10 @@ from typing import Final
 __all__ = [
     "CHOICE_PHRASES",
     "MAX_STATEMENTS",
+    "SENTENCE_END",
     "SUBJECT",
-    "UNREAD",
     "choice_statements",
-    "offer_of",
+    "grants_the_work",
 ]
 
 # A run of white space or comment marks between two words of a phrase; one
@@ -55,6 +55,10 @@ CHOICE_PHRASES: Final[dict[str, str]] = {
     "dual licensed": r"\bdual(?:ly)?[- ]licen[cs](?:ed|e|ing)\b",
     # "a dual BSD/GPLv2 license"
     "dual pair": rf"\bdual{_GAP}[A-Za-z][\w.+-]*/[\w.+-]+{_GAP}licen[cs]e\b",
+    # "Licensed under either of" a list of names (Rust's "Licensed under
+    # either of * Apache License, Version 2.0 ... * MIT license ... at your
+    # option")
+    "under either of": rf"\bunder{_GAP}either{_GAP}of\b(?!{_GAP}(?:two|the)\b)",
     # "under either license", "under either licence"
     "either licence": rf"\bunder{_GAP}either{_GAP}licen[cs]e\b",
     # "Alternatively, this software may be distributed under the terms of",
@@ -161,9 +165,9 @@ _RE_NEGATED: Final = re.compile(
 # How far back a negation is looked for: a few words.
 _NEGATION_REACH: Final = 12
 
-# Where a sentence ends: a full stop, "!" or "?" before white space, or a
-# blank line.
-_RE_SENTENCE_END: Final = re.compile(r"[.!?](?=\s)|\n[ \t*#/]*\n")
+#: Where a sentence ends: a full stop, "!" or "?" before white space, or a
+#: blank line.
+SENTENCE_END: Final = re.compile(r"[.!?](?=\s)|\n[ \t*#/]*\n")
 
 # How far a sentence is read back from a phrase, and on after it.
 _REACH: Final = 400
@@ -204,7 +208,7 @@ def _sentence_start(text: str, at: int) -> int:
     """Where the sentence that holds *at* starts (at most :data:`_REACH`
     characters back)."""
     start = max(0, at - _REACH)
-    ends = list(_RE_SENTENCE_END.finditer(text, start, at))
+    ends = list(SENTENCE_END.finditer(text, start, at))
     return ends[-1].end() if ends else start
 
 
@@ -216,7 +220,7 @@ def _statement_end(text: str, end: int) -> int:
     (GPL) Version 2"). A blank line or a line of comment marks between the
     two is no sentence."""
     stop = min(len(text), end + _REACH)
-    ends = list(_RE_SENTENCE_END.finditer(text, end, stop))
+    ends = list(SENTENCE_END.finditer(text, end, stop))
     if not ends:
         return stop
     own = ends[0].end()
@@ -230,7 +234,7 @@ def _statement_end(text: str, end: int) -> int:
     return next(later, stop)
 
 
-def _grants_the_work(sentence: str) -> bool:
+def grants_the_work(sentence: str) -> bool:
     """Whether *sentence* grants the whole work (an "Alternatively" offers
     the licence after it beside that one): its words up to "under", or to
     the ";" of "This program is free software;", are a subject of
@@ -273,7 +277,7 @@ def _a_part_named(text: str, start: int, words: str) -> bool:
 def _previous_start(text: str, start: int) -> int:
     """Where the sentence before the one that starts at *start* starts: the
     licence an "Alternatively" is an alternative to, granted there or not
-    (:func:`offer_of` judges it)."""
+    (``choiceoffer.offer_of`` judges it)."""
     head = text[:start].rstrip(" \t\r\n*#/")
     return _sentence_start(text, max(0, len(head) - 1)) if head else start
 
@@ -291,114 +295,6 @@ def _of_the_work(words: str, clause: bool) -> bool:
 def _negated(text: str, at: int) -> bool:
     before = text[max(0, at - _NEGATION_REACH) : at]
     return _RE_NEGATED.search(before) is not None
-
-
-# Where the clause that offers a choice ends: ", except", ", like" and the
-# like start words of another subject ("..., except the BSD-licensed
-# parser"). ", and" does not: "..., and the MIT license" goes on with the
-# offer, and "..., and it links against zlib" leaves words no list holds.
-_RE_OFFER_CUT: Final = re.compile(
-    r",?\s(?:except|excluding)\b|,\s*(?:but|like|which|while|whereas|"
-    r"unless|including|includes)\b",
-    re.IGNORECASE | re.ASCII,
-)
-
-# A clause after ";" that goes on with the offer beside it ("; or, when
-# distributed separately ...", "; or, at your option, the ISC license").
-_RE_OR_CLAUSE: Final = re.compile(r"[\s*#/]*or\b", re.IGNORECASE | re.ASCII)
-
-# A clause after ";" that says which versions of the licence before it are
-# granted ("; either version 2 of the License, or (at your option) any
-# later version"): a part of that clause.
-_RE_EITHER_CLAUSE: Final = re.compile(r"[\s*#/]*either\b", re.IGNORECASE | re.ASCII)
-
-# A clause that grants: "under" or "subject to" a licence.
-_RE_UNDER: Final = re.compile(
-    r"\b(?:under|subject[\s*#/]+to)\b", re.IGNORECASE | re.ASCII
-)
-
-
-#: What :func:`offer_of` gives, before the words of the sentence before an
-#: "Alternatively" that grants no licence of the whole work, for the licence
-#: the "Alternatively" is an alternative to: a text held may be that one
-#: where those words name no other (``choiceanswer``), else the choice is
-#: not read whole.
-UNREAD: Final = "(a licence not read)"
-
-_RE_ALTERNATIVELY: Final = re.compile(
-    CHOICE_PHRASES["alternatively"], re.IGNORECASE | re.ASCII
-)
-
-
-def _listed(clause: str, start: int) -> str:
-    """The list of licences *clause* offers from *start* (its phrase, or
-    its start), up to the first :data:`_RE_OFFER_CUT`: every word of it,
-    those before "under" too ("dual licensed for non-commercial use
-    under ..." leaves words no list knows)."""
-    cut = _RE_OFFER_CUT.search(clause, start)
-    return clause[start : cut.start() if cut else len(clause)]
-
-
-def _with_after(clauses: list[str], at: int, kept: list[str]) -> list[str]:
-    """*kept* with the clauses after the one at *at* that go on with it:
-    "; either version 2 ..." as a part of the last list, "; or, ..." as a
-    list of its own."""
-    for after in clauses[at + 1 :]:
-        if _RE_EITHER_CLAUSE.match(after):
-            kept[-1] += ";" + _listed(after, 0)
-        elif _RE_OR_CLAUSE.match(after):
-            kept.append(_listed(after, 0))
-        else:
-            break
-    return kept
-
-
-def _offered(sentence: str) -> list[str]:
-    """The lists of licences *sentence* offers: that of the clause of its
-    phrase, with those of the clauses beside it that go on with "or" (Xen's
-    "...; or, when distributed separately") or "either"; else that of its
-    first clause that grants ("under")."""
-    clauses = sentence.split(";")
-    for i, clause in enumerate(clauses):
-        found = [m for m in (p.search(clause) for p in _RE_PHRASES) if m]
-        if not found:
-            continue
-        kept = [_listed(clause, min(m.start() for m in found))]
-        if i and _RE_OR_CLAUSE.match(clause):
-            kept.insert(0, _listed(clauses[i - 1], 0))
-        return _with_after(clauses, i, kept)
-    granting = [i for i, c in enumerate(clauses) if _RE_UNDER.search(c)]
-    if not granting:
-        return []
-    return _with_after(clauses, granting[0], [_listed(clauses[granting[0]], 0)])
-
-
-def offer_of(statement: str) -> list[str]:
-    """The lists of licences *statement* (of :func:`choice_statements`)
-    offers: in each sentence, that of the clause of its phrase, or of the
-    clause that grants, up to where another subject starts. An
-    "Alternatively" offers its licence beside the one the sentence before
-    grants the work; where that sentence grants none (a condition of a
-    licence text, the MPL's "The contents of this file are subject to"),
-    or there is none, :data:`UNREAD` and its words stand for that one."""
-    starts = [0, *(m.end() for m in _RE_SENTENCE_END.finditer(statement))]
-    ends = [*starts[1:], len(statement)]
-    sentences = [
-        sentence
-        for sentence in (statement[start:end] for start, end in zip(starts, ends))
-        if _RE_WORD.search(sentence)
-    ] or [statement]
-    head: list[str] = []
-    if _RE_ALTERNATIVELY.search(sentences[0]):
-        head = [UNREAD]
-    elif (
-        len(sentences) > 1
-        and _RE_ALTERNATIVELY.search(sentences[1])
-        and not _grants_the_work(sentences[0])
-    ):
-        head = [f"{UNREAD} {sentences[0]}"]
-        sentences = sentences[1:]
-    return head + [clause for sentence in sentences for clause in _offered(sentence)]
 
 
 def choice_statements(text: str) -> list[str]:

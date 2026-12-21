@@ -229,6 +229,7 @@ source_modules = [
     "licenseid.choiceanswer",
     "licenseid.choicenames",
     "licenseid.choicenotice",
+    "licenseid.choiceoffer",
     "licenseid.gplheaders",
     "licenseid.mplheaders",
     "licenseid.textstore",

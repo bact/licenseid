@@ -4,7 +4,7 @@
 # SPDX-License-Identifier: Apache-2.0
 
 """Which licences the offer of a stated choice names (roadmap item 91):
-the clause that makes the offer (``choicenotice.offer_of``), the names and
+the names the offer lists (``choiceoffer.offer_of``), the names and
 mentions in it (``choicenames``), and the answer ``choiceanswer`` gives.
 The rows are made up after the reviews of the choice reader: a third
 licence, a name inside other words, a version, a GNU text held."""
@@ -22,16 +22,16 @@ DUAL = "This software is dual licensed under "
 @pytest.mark.parametrize(
     ("text", "held", "expected"),
     [
-        # A licence after the offer is none of it.
+        # Words after the list are no slot of a name: none.
         (
             f"{DUAL}MIT and Apache-2.0; parts are BSD-3-Clause.",
             ("BSD-3-Clause", "MIT"),
-            None,
+            "",
         ),
         (
             f"{DUAL}MIT or GPL-2.0, like the BSD code it came from.",
             ("BSD-3-Clause",),
-            None,
+            "",
         ),
         (
             f"{DUAL}the MIT license or the GPL, and it links against zlib.",
@@ -73,18 +73,9 @@ DUAL = "This software is dual licensed under "
             ("Apache-2.0", "MIT"),
             None,
         ),
-        # The offer ends where another subject starts.
-        (
-            f"{DUAL}ISC or MIT except the Apache-2.0 parts.",
-            ("ISC", "MIT"),
-            "ISC OR MIT",
-        ),
-        # Words that name no licence ("the Dual License below").
-        (
-            f"{DUAL}ISC or MIT (see the Dual License below).",
-            ("ISC", "MIT"),
-            "ISC OR MIT",
-        ),
+        # A condition after the list, or words in brackets: none.
+        (f"{DUAL}ISC or MIT except the Apache-2.0 parts.", ("ISC", "MIT"), ""),
+        (f"{DUAL}ISC or MIT (see the Dual License below).", ("ISC", "MIT"), ""),
         # One licence by two names ("Apache License", "Apache-2.0") is one.
         (f"{DUAL}MIT or the Apache License 2.0 (Apache-2.0).", ("MIT",), ""),
         (
@@ -225,7 +216,7 @@ DUAL = "This software is dual licensed under "
         (
             f"{DUAL}MIT's terms or Apache-2.0.",
             ("Apache-2.0", "MIT"),
-            "Apache-2.0 OR MIT",
+            "",
         ),
         # A version is that of the name nearest it, in its part first.
         (
@@ -285,11 +276,15 @@ def test_an_exception_before_alternatively_is_no_party() -> None:
         f"distributed under the terms of the {GPL} version 2."
     )
     assert choice_of(text, held_of("BSD-3-Clause"), "auto") is None
+    # The sentence before grants more than one licence: none.
     choice = choice_of(text, held_of("MIT"), "auto")
-    assert choice is not None and choice.expression == "MIT OR GPL-2.0-only"
-    # In the sentence before, only the clause that grants.
+    assert choice is not None and not choice.expression
     other = text.replace(", except the BSD-licensed parser", "; see Apache-2.0")
     choice = choice_of(other, held_of("MIT"), "auto")
+    assert choice is not None and not choice.expression
+    # One grant before it: the choice of both.
+    one = text.replace(", except the BSD-licensed parser", "")
+    choice = choice_of(one, held_of("MIT"), "auto")
     assert choice is not None and choice.expression == "MIT OR GPL-2.0-only"
 
 
@@ -451,21 +446,18 @@ LATER = f"the {GPL} version 2 or any later version"
 @pytest.mark.parametrize(
     ("text", "held", "expected"),
     [
-        # The GNU form is the offer's, never that of a clause it leaves out.
+        # A clause after the list is no slot of a name: none, whatever it
+        # grants.
+        (f"{MIT_GPL}; the bundled libfoo is under {LATER}.", ("MIT",), ""),
+        (f"{MIT_GPL}, except the parser, which is under {LATER}.", ("MIT",), ""),
+        (f"{MIT_GPL}; however, libfoo is under {LATER}.", ("MIT",), ""),
+        (f"{MIT_GPL}, unless you agree otherwise.", ("MIT",), ""),
+        (f"{MIT_GPL}; you must comply with both.", ("MIT",), ""),
+        (f"{DUAL}the modified MIT license or ISC.", ("ISC", "MIT"), ""),
         (
-            f"{MIT_GPL}; the bundled libfoo is under {LATER}.",
-            ("MIT",),
-            "MIT OR GPL-2.0-only",
-        ),
-        (
-            f"{MIT_GPL}, except the parser, which is under {LATER}.",
-            ("MIT",),
-            "MIT OR GPL-2.0-only",
-        ),
-        (
-            f"{MIT_GPL}; however, libfoo is under {LATER}.",
-            ("MIT",),
-            "MIT OR GPL-2.0-only",
+            f"{DUAL}the new BSD license or MIT.",
+            ("BSD-3-Clause", "MIT"),
+            ("BSD-3-Clause OR MIT"),
         ),
         # Every word of the clause from its phrase is of the list.
         (
@@ -537,6 +529,37 @@ LATER = f"the {GPL} version 2 or any later version"
             "",
         ),
         (f"{DUAL}MIT OR Apache-2.0-or-later.", ("Apache-2.0", "MIT"), ""),
+        # A version more precise than the text's names another licence.
+        (f"{DUAL}MIT or the Apache License v2.0.1.", ("Apache-2.0", "MIT"), None),
+        # An "Alternatively" of other files, or of one use: none.
+        (
+            (
+                "This software is licensed under the BSD license. Alternatively, "
+                "other files may be distributed under the terms of the MIT license."
+            ),
+            ("BSD-3-Clause", "MIT"),
+            "",
+        ),
+        (
+            (
+                "This software is licensed under the BSD license. Alternatively, "
+                "when used in the Linux kernel, this software may be distributed "
+                "under the terms of the MIT license."
+            ),
+            ("BSD-3-Clause", "MIT"),
+            "",
+        ),
+        # Rust's list: an item ends at the file that holds its text.
+        (
+            (
+                "Licensed under either of\n * Apache License, Version 2.0, "
+                "(LICENSE-APACHE or http://www.apache.org/licenses/LICENSE-2.0)\n"
+                " * MIT license (LICENSE-MIT or http://opensource.org/licenses/MIT)"
+                "\nat your option."
+            ),
+            ("Apache-2.0", "MIT"),
+            "Apache-2.0 OR MIT",
+        ),
     ],
 )
 def test_every_word_of_the_grant_is_read(

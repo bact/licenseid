@@ -201,26 +201,34 @@ are subject to the Mozilla Public License Version 1.1"). Where that
 sentence grants the work none but grants something ("Parts are under the
 MIT License"), the statement gives no opinion; where it grants nothing (the
 last condition of a BSD text), a licence text held is the other half, and
-with none held it is half a choice. Only the clause that makes the offer
-counts, from its phrase to where another subject starts ("..., except
-the parser", "..., but the tests", "; parts are ..."), with a clause
-that says which versions ("; either version 2 of the License, or (at
-your option) any later version"); the GNU form is read from it alone.
-That clause is a closed list: every word of it, those before "under" too
-("dual licensed for non-commercial use under" leaves words it does not
-know).
-Each licence text the input holds must be one it names, by a whole word
+with none held it is half a choice. The offer is read by fixed shapes
+only: a phrase and the names after it, joined by "or", "and", "/" or a
+comma ("dual-licensed under the ISC and MIT licenses", "Dual licensed under
+WTFPL and MIT:"); a bare phrase, then a sentence in the present that names
+them ("You may choose to be licensed under the terms of ..., or ...");
+"either of the following licenses" before two texts; "a dual BSD/GPLv2
+license"; an "Alternatively" with the licence of the sentence before; Xen's
+"; or, when distributed separately from the Linux kernel ..., subject to
+the following license:". A few fixed asides are no part of a name ("as
+published by the Free Software Foundation", "available from the file
+COPYING in the main directory of this source tree", a web address in
+brackets), and a clause that says which versions is part of its name ("; either
+version 2 of the License, or (at your option) any later version"); the
+GNU form is read from the names alone. Any other sentence of the statement,
+or any other clause after the names ("..., except the parser", "; you must
+comply with both", ", unless ..."), is one not read: no answer.
+Each licence text the input holds must be one the offer names, by a whole word
 of its ID ("MIT", "BSD", "CC0") or its List name ("Mozilla Public
 License"), of the same version where it states one ("GPLv2" names no GPL
 3.0 text), or one it ends by pointing at ("subject to the following
 license:", two for "the following licenses:"): else the statement is a
 notice of a part, such as a bundled library, and the answer is the text
-tiers'. Every other word must be one that joins or frames the names
-("dual", "licensed", "either", "the", "terms"), a word of a name read
-("the new BSD license"), the version of the licence whose name is
-nearest ("GPL version 2 or 3" leaves the "3"), or "later" after a GNU
-name ("the Apache License 2.0 or later" leaves it); a word glued to a
-name ("Apache-2.0-with-LLVM-exception") counts as a word of its own.
+tiers'. Each name may hold only the words of its slot ("the", "license",
+"version", "only", "of", "below"), a qualifier of a BSD name ("the new
+BSD license"), the version of the licence whose name is nearest ("GPL
+version 2 or 3" leaves the "3"), or "later" after a GNU name ("the Apache
+License 2.0 or later" leaves it); a word glued to a name
+("Apache-2.0-with-LLVM-exception") counts as a word of its own.
 A choice of which the input gives one licence only, or whose list holds a
 word it does not know ("the EPL", "a commercial license", "version 2 or
 3"), answers none (`REASON=several texts` or `no match`): half of a

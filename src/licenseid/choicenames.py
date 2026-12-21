@@ -6,13 +6,13 @@
 """The licences the offer of a stated choice names (roadmap item 91).
 
 Evidence only, read as a closed list: where an offer
-(``choicenotice.offer_of``) names a licence the input holds whole, by each
+(``choiceoffer.offer_of``) names a licence the input holds whole, by each
 word of its ID ("MIT", "BSD", "CC0", "OpenIB") or by its List name up to its
 version ("Mozilla Public License"), each a whole word and of the same
 version where it states one ("GPLv2" is no GPL-3.0, "the 2-clause BSD
 license" no BSD-3-Clause); each GNU name in it (:func:`gnu_names`: "the
 GNU General Public License", "GPLv2"); and the words left
-(:func:`leftover`): each one not of :data:`FILLER` and no version of a
+(:func:`leftover`): each one not of :data:`SLOT_WORDS` and no version of a
 licence offered is a licence or a condition the reader does not know.
 """
 
@@ -22,7 +22,7 @@ from functools import lru_cache
 from typing import Final, NamedTuple
 
 __all__ = [
-    "FILLER",
+    "SLOT_WORDS",
     "Named",
     "gnu_family",
     "gnu_names",
@@ -69,35 +69,22 @@ _RE_VERSION_BEFORE: Final = re.compile(
     re.IGNORECASE | re.ASCII,
 )
 
-#: The words an offer's list holds beside the names of its licences: none
-#: names a licence ("the terms of the", "version", "as published by the Free
-#: Software Foundation", "available from the file COPYING in the main
-#: directory of this source tree", Xen's "when distributed separately from
-#: the Linux kernel or incorporated into other software packages").
-FILLER: Final = frozenset(
+#: The words a name of an offer's list may hold beside the name of its
+#: licence ("the MIT license", "the Apache License, Version 2.0", "the BSD
+#: license below", "GPL version 2 or any later version"): a slot of a fixed
+#: shape (``choiceoffer``), never a word of a condition or of another work.
+SLOT_WORDS: Final = frozenset(
     {
-        "a", "above", "also", "alternatively", "an", "and", "any", "applicable", "are",
-        "as", "at", "available", "be", "below", "both", "by", "can", "choice",
-        "choose", "clause", "conditions", "contents", "copy", "copying", "directory",
-        "distributed",
-        "dual", "dual-licensed", "dually", "each", "either", "file", "files",
-        "following", "foundation", "free", "from", "full", "in",
-        "incorporated", "into", "is", "it", "its", "kernel",
-        "level", "licence", "licenced", "licences", "license", "licensed",
-        "licenses", "linux", "main", "may", "modify", "of", "one", "only",
-        "option", "or", "other", "packages", "provided", "published",
-        "redistribute", "retained", "see", "separately", "software", "source",
-        "subject",
-        "terms", "that", "the", "this", "to", "top", "tree", "two", "under",
-        "use", "used", "v", "version", "when", "with", "you", "your",
+        "any", "below", "clause", "following", "licence", "licences", "license",
+        "licenses", "of", "only", "or", "the", "v", "version",
     }
 )  # fmt: skip
 
-# The words that qualify a name beside them, never one alone: "the
-# OpenIB.org BSD license" names Linux-OpenIB, "the new BSD license" a BSD.
-_QUALIFIERS: Final = frozenset(
-    {"bsd", "modified", "new", "openib.org", "revised", "simplified"}
-)
+# The words that qualify a BSD name right after them ("the new BSD
+# license"), never one alone; "BSD" and "OpenIB.org" qualify a name beside
+# them ("the OpenIB.org BSD license" names Linux-OpenIB).
+_BSD_QUALIFIERS: Final = frozenset({"modified", "new", "revised", "simplified"})
+_QUALIFIERS: Final = frozenset({"bsd", "openib.org"})
 
 # What parts the names of an offer's list: "or", "and", a comma, ";", and
 # the "|" between its clauses.
@@ -121,7 +108,7 @@ _RE_AFFERO: Final = re.compile(r"\b(?:AGPL|Affero)", re.IGNORECASE | re.ASCII)
 
 # A name of a GNU licence: "GNU General Public License", "GNU Lesser
 # General Public License", "GPL", "LGPL", "GPLv2", "GPL-2.0" (an "-only"
-# after it is a word of FILLER), with the version after it.
+# after it is a word of SLOT_WORDS), with the version after it.
 _RE_GNU_NAME: Final = re.compile(
     r"(?<![\w.+-])(?:GNU[ -])?(?:(?:(?:Lesser|Library|Affero)[ -])?General[ -]"
     r"Public[ -]Licen[cs]e|(?:A|L)?GPL)(?!(?!v\d)[A-Za-z]|-[A-Za-z])" + _VERSION,
@@ -169,7 +156,7 @@ def _same_version(license_id: str, stated: str | None) -> bool:
         return True
     if own is None:
         return False
-    return same_versions(own.group(), stated)
+    return same_versions(stated, own.group())
 
 
 def _stated(offer: str, match: "re.Match[str]") -> str | None:
@@ -209,12 +196,24 @@ def version_of(words: str) -> str | None:
     return found.group() if found else None
 
 
-def same_versions(one: str | None, other: str | None) -> bool:
-    """Whether two versions are one ("2" and "2.0"; "2" and "2.1" too: a
-    version stated as a major names each minor); any where either is None."""
-    if one is None or other is None:
+def _parts(version: str) -> list[str]:
+    """The numbers of *version*, its trailing zeros off ("2.0" is "2")."""
+    parts = version.split(".")
+    while len(parts) > 1 and parts[-1].strip("0") == "":
+        parts.pop()
+    return parts
+
+
+def same_versions(stated: str | None, own: str | None) -> bool:
+    """Whether the version *stated* names the licence of version *own*:
+    "2" and "2.0" are one, "2" names "2.1" too (a major alone names each
+    minor), "2.0" names no "2.1" and "2.0.1" no "2.0"; any where either is
+    None."""
+    if stated is None or own is None:
         return True
-    return f"{one}.".startswith(f"{other}.") or f"{other}.".startswith(f"{one}.")
+    if "." not in stated:
+        return own.split(".", 1)[0] == stated
+    return _parts(stated) == _parts(own)
 
 
 def gnu_family(words: str) -> str:
@@ -320,24 +319,28 @@ class _Names:
         return min(gaps)[2] if gaps else None
 
 
-def _left(word: str, at: int, names: _Names) -> bool:
-    """Whether *word* (lower case, its end marks off) at *at* is a word
-    the closed list does not know."""
+def _left(word: str, at: int, offer: str, names: _Names) -> bool:
+    """Whether *word* (lower case, its end marks off) at *at* of *offer* is
+    a word no slot of a name holds."""
     number = _RE_NUMBER.fullmatch(word)
     if number:
         version = names.version_near(at, at + len(word))
         return not (version and same_versions(number.group(1), version))
     if word == "later":
         return not names.gnu_near(at, at + len(word))
+    if word in _BSD_QUALIFIERS:
+        after = _RE_WORD.match(offer, at + len(word) + 1)
+        return not (after and after.group().lower() == "bsd" and names.beside(at))
     if word in _QUALIFIERS:
         return not names.beside(at)
-    return word not in FILLER
+    return word not in SLOT_WORDS
 
 
 def leftover(offer: str, spans: list[Named]) -> list[str]:
     """The words of *offer* outside the names at *spans* that are no word
-    of :data:`FILLER`, no "later" of a GNU name (:meth:`_Names.gnu_near`), no
-    qualifier of a name beside them ("the OpenIB.org BSD license") and no
+    of :data:`SLOT_WORDS`, no "later" of a GNU name (:meth:`_Names.gnu_near`),
+    no qualifier of a name beside them ("the OpenIB.org BSD license", "the
+    new BSD license") and no
     version of the licence whose name is nearest ("2" of a GPL-2.0
     offered; "3" of "GPL version 2 or 3" is left). What a "-" glues to the
     end of a name is judged as a word of its own
@@ -353,7 +356,7 @@ def leftover(offer: str, spans: list[Named]) -> list[str]:
                 continue  # "GPL-2.0+", "MIT's", "OpenIB.org"
             start = rest.start()
         word = offer[start:end].rstrip(".+-'").lower()
-        if _left(word, start, names):
+        if _left(word, start, offer, names):
             left.append(word)
     return left
 

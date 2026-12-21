@@ -433,16 +433,21 @@ input holds whole and the GNU licence the statement grants, and two
 parties answer `X OR Y`, one none. On 3,019 real header blocks 33 answers
 moved, each a half becoming the whole choice or none (474 tagged blocks:
 right 261 to 282, not right 38 to 8); on 1,013 licence files 6 moved, each
-the same kind. Only the clause that makes the offer is read
-(`choicenotice.offer_of`: it ends at ";", ", except", ", but" and the
-like) from its phrase, and it is a closed list (`choicenames`), every
-word before "under" too: every text held must be
-one the offer names (a whole word of its ID, its List name, of its version
-where one is stated) or points at, else the statement is a third-party
-notice and the tiers' answer stands; every other word must be a word of
-`FILLER`, a qualifier inside a name read or the version of a licence
-offered, else none. An "Alternatively" whose first licence was never read
-gives none. More than two parties, or two GNU licences, give no opinion.
+the same kind. The offer is read by fixed shapes only
+(`choiceoffer.offer_of`): a phrase and the names after it, joined by "or",
+"and", "/" or a comma; a bare phrase, then a sentence in the present that
+names them; "either of the following licenses"; "a dual A/B license"; an
+"Alternatively" with the licence of the sentence before; Xen's "or, when
+distributed separately". A sentence in none of them, or a word in a name
+that is no slot word (`choicenames.SLOT_WORDS`: "the", "license",
+"version"), no qualifier of a BSD name and no version of a licence
+offered, gives none: a condition after the list (", unless", "; you must
+comply with both") is never cut off. Every text held must be one the offer
+names (a whole word of its ID, its List name, of its version where one is
+stated: "2.0" names no 2.1, "2.0.1" no 2.0) or points at, else the
+statement is a third-party notice and the tiers' answer stands. An
+"Alternatively" whose first licence was never read gives none. More than
+two parties, or two GNU licences, give no opinion.
 Open:
 
 - The closed list gives none where a GNU licence is named by an acronym or

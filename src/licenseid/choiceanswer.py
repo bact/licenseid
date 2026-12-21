@@ -6,25 +6,25 @@
 """The answer of an input that states a choice of licences (roadmap item 91).
 
 The decision on the evidence: ``licenseid.choicenotice`` says the input
-states a choice and which clauses offer it (``offer_of``: "dual licensed
-under MIT or the GPL", not ", and it links against zlib"). The parties are
-the licences the input holds whole (its ``TEXTS``) and, where it holds no
-GNU text, the GNU licences the offer grants (``gplheaders.licence_grants``).
-Every text held must be one the offer names (``licenseid.choicenames``:
-a whole word of its ID or its List name, of its version where one is
-stated), or one the offer ends by pointing at ("the following license:",
-two for "the following licenses:"); else the statement is of a part (a
-third-party notice) and gives no opinion, as where a GNU text held is of
-another version than the offer grants. The offer is a closed list: each of
-its other words must be a name read, a word of
-``choicenames.FILLER`` ("dual", "licensed", "the"), a qualifier inside a
-name ("new BSD") or the version of a licence offered. Two parties and
-nothing else in the list: the choice of both, ``A OR B`` (the order
-``resolve()`` writes it). One party, a word the list does not know ("the
-EPL", "version 2 or 3"), or an "Alternatively" whose first licence was
-never read: none, as half of a choice is no answer (roadmap item 88).
-None, or more than two licences offered: no opinion, the tiers' answer
-stands.
+states a choice, ``licenseid.choiceoffer`` which licences it offers, read
+by fixed shapes only ("dual licensed under MIT or the GPL"; a sentence in
+none of them is one not read). The parties are the licences the input
+holds whole (its ``TEXTS``) and, where it holds no GNU text, the GNU
+licences the offer grants (``gplheaders.licence_grants``). Every text held
+must be one the offer names (``licenseid.choicenames``: a whole word of its
+ID or its List name, of its version where one is stated), or one the offer
+ends by pointing at ("the following license:", two for "the following
+licenses:"); else the statement is of a part (a third-party notice) and
+gives no opinion, as where a GNU text held is of another version than the
+offer grants. Each name of the offer holds only its slot words
+(``choicenames.SLOT_WORDS``: "the", "license", "version"), a qualifier of a
+BSD name ("new BSD") or the version of a licence offered. Two parties,
+every sentence read and nothing else in a name: the choice of both, ``A OR
+B`` (the order ``resolve()`` writes it). One party, a sentence not read, a
+word no slot holds ("the EPL", "version 2 or 3", "unless ..."), or an
+"Alternatively" whose first licence was never read: none, as half of a
+choice is no answer (roadmap item 88). None, or more than two licences
+offered: no opinion, the tiers' answer stands.
 
 The variant of a GNU party is read as a text match reads it
 (``licenseid.variants``), from the offer alone (the GPL's own "How to
@@ -49,7 +49,8 @@ from licenseid.choicenames import (
     spaced,
     version_of,
 )
-from licenseid.choicenotice import UNREAD, choice_statements, offer_of
+from licenseid.choicenotice import choice_statements
+from licenseid.choiceoffer import NOT_READ, UNREAD, offer_of
 from licenseid.gplheaders import licence_grants
 from licenseid.listlookup import fold_case
 from licenseid.plusoperator import grant_stem
@@ -173,8 +174,9 @@ def _conflicts(texts: list[str], offer: str) -> bool:
 def _unread(texts: list[str], held: Held, offer: str, gnu: list[str]) -> bool:
     """Whether the *offer* says more than its parties: a GNU name of another
     family or version than the GNU party (*gnu*), or a word no name of a
-    party holds and no word of ``choicenames.FILLER`` (another licence, or a
-    condition: "MPL 2.0", "Boost", "proprietary", "version 2 or 3")."""
+    party holds and no slot word (``choicenames.SLOT_WORDS``): another
+    licence, or a condition ("MPL 2.0", "Boost", "proprietary", "version 2
+    or 3")."""
     spans = [
         Named(start, end, version_of(lic) or "")
         for lic in texts
@@ -223,7 +225,7 @@ def _unread_before(clauses: list[str]) -> tuple[bool, bool]:
 
 def choice_of(text: str, held: Held, variant: Variant) -> Choice | None:
     """The answer to the choice *text* states, from the clauses that offer
-    it (``choicenotice.offer_of``): its parties the texts it holds whole
+    it (``choiceoffer.offer_of``): its parties the texts it holds whole
     (*held*, asked only where it states one: ``TEXTS``), each one the
     offer names or points at (an "Alternatively" with no licence named
     before it points at one), and its GNU grants. None where *text* states
@@ -240,6 +242,9 @@ def choice_of(text: str, held: Held, variant: Variant) -> Choice | None:
     # where the sentence before grants something itself.
     unread, granting = _unread_before(clauses)
     clauses = [clause for clause in clauses if not clause.startswith(UNREAD)]
+    # A sentence in no shape read names texts, but offers none for sure.
+    not_read = any(clause.startswith(NOT_READ) for clause in clauses)
+    clauses = [clause.removeprefix(NOT_READ) for clause in clauses]
     offer = " | ".join(clauses)
     unnamed = [lic for lic in texts if not named_spans(lic, held.name(lic), offer)]
     if len(unnamed) > _pointed(clauses) + unread or _conflicts(texts, offer):
@@ -253,6 +258,7 @@ def choice_of(text: str, held: Held, variant: Variant) -> Choice | None:
         return None
     if (
         len(parties) == 1
+        or not_read
         or (unread and not unnamed)
         or _unread(texts, held, offer, gnu)
     ):

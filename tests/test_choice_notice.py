@@ -22,7 +22,8 @@ from template_texts import long_text, template_texts_db
 
 from licenseid.choiceanswer import CHOICE_SCORE, STATED_SCORE, Held, choice_of
 from licenseid.choicematch import list_name
-from licenseid.choicenotice import CHOICE_PHRASES, UNREAD, choice_statements, offer_of
+from licenseid.choicenotice import CHOICE_PHRASES, choice_statements
+from licenseid.choiceoffer import UNREAD, offer_of
 from licenseid.detector import LicenseDetector
 from licenseid.types import DetectOptions
 
@@ -33,6 +34,7 @@ PHRASE_ROWS = {
     "dual licensed": "This software is dual-licensed under the ISC and MIT licenses.",
     "dual pair": "This file is released under a dual BSD/GPLv2 license.",
     "either licence": "You may use this code under either license.",
+    "under either of": "This software is licensed under either of X or Y.",
     "alternatively": "Alternatively, this software may be distributed under X.",
     "choose to be licensed": "You may choose to be licensed under the terms of X.",
     "or when separate": "This program is free software; you can use it under "
@@ -178,7 +180,7 @@ def test_alternatively_holds_no_sentence_of_a_part(before: str) -> None:
     # The sentence before grants no licence of the work: it stands for the
     # licence never read, and its own is offered by none.
     (statement,) = choice_statements(f"{before}\n\n{ALT}")
-    assert offer_of(statement) == [f"{UNREAD} {before}", ALT]
+    assert offer_of(statement) == [f"{UNREAD} {before}", "the BSD license"]
 
 
 @pytest.mark.parametrize(
@@ -294,9 +296,10 @@ def test_the_evidence_is_the_text() -> None:
 def test_a_text_the_statement_does_not_name_is_a_part() -> None:
     text = "JSZip is dual licensed under the MIT and GPLv3 licenses."
     assert choice_of(text, held_of("Apache-2.0", "MIT"), "auto") is None
-    # "below" and "following" point at no licence in particular ...
+    # "the licenses below" points at the two texts held.
     pointed = "This software is dual licensed under the licenses below."
-    assert choice_of(pointed, held_of("ISC", "MIT"), "auto") is None
+    choice = choice_of(pointed, held_of("ISC", "MIT"), "auto")
+    assert choice is not None and choice.expression == "ISC OR MIT"
 
 
 XEN = (

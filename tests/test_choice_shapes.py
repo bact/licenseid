@@ -1,0 +1,172 @@
+# SPDX-FileContributor: Arthit Suriyawongkul
+# SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
+# SPDX-FileType: SOURCE
+# SPDX-License-Identifier: Apache-2.0
+
+"""The fixed shapes ``choiceoffer.offer_of`` reads the offer of a stated
+choice in (roadmap item 91), and the versions ``choicenames`` takes as one.
+Each sentence in no shape is one not read."""
+# pylint: disable=missing-function-docstring
+
+import time
+
+import pytest
+from choice_helpers import held_of
+from timing import slack
+
+from licenseid.choiceanswer import choice_of
+from licenseid.choicenames import same_versions
+from licenseid.choicenotice import choice_statements
+from licenseid.choiceoffer import NOT_READ, UNREAD, names, offer_of
+
+KERNEL = (
+    "This software is available to you under a choice of one of two licenses. "
+    "You may choose to be licensed under the terms of the GNU General Public "
+    "License (GPL) Version 2, available from the file COPYING in the main "
+    "directory of this source tree, or the OpenIB.org BSD license below:"
+)
+XEN = (
+    "This program is free software; you can redistribute it and/or modify it "
+    "under the terms of the GNU General Public License version 2; or, when "
+    "distributed separately from the Linux kernel or incorporated into other "
+    "software packages, subject to the following license:"
+)
+
+
+def _offers(text: str) -> list[list[str]]:
+    return [offer_of(statement) for statement in choice_statements(text)]
+
+
+@pytest.mark.parametrize(
+    ("text", "expected"),
+    [
+        (
+            "This software is dual-licensed under the ISC and MIT licenses.",
+            ["the ISC | MIT licenses"],
+        ),
+        ("Dual licensed under WTFPL and MIT:", ["WTFPL | MIT"]),
+        (
+            KERNEL,
+            [
+                (
+                    "the GNU General Public License (GPL) Version 2"
+                    " | the OpenIB.org BSD license below"
+                )
+            ],
+        ),
+        (
+            (
+                "JSZip is dual licensed. At your choice you may use it under the "
+                "MIT license *or* the GPLv3 license."
+            ),
+            ["the MIT license | the GPLv3 license"],
+        ),
+        ("This file is released under a dual BSD/GPLv2 license.", ["BSD | GPLv2"]),
+        (XEN, ["the GNU General Public License version 2 | the following license"]),
+        (
+            (
+                "This software may be distributed under the terms of the MIT "
+                "license. Alternatively, this software may be distributed under "
+                "the terms of the GNU General Public License version 2."
+            ),
+            ["the MIT license", "the GNU General Public License version 2"],
+        ),
+        (
+            "This library may be used under either of the following licenses.",
+            ["the following licenses"],
+        ),
+        (
+            (
+                "This software is dual licensed under the GNU General Public "
+                "License as published by the Free Software Foundation; either "
+                "version 2 of the License, or (at your option) any later version, "
+                "or the MIT license."
+            ),
+            [
+                (
+                    "the GNU General Public License version 2 or any later version"
+                    " | the MIT license"
+                )
+            ],
+        ),
+    ],
+)
+def test_each_shape_lists_its_names(text: str, expected: list[str]) -> None:
+    assert _offers(text)[0] == expected
+
+
+@pytest.mark.parametrize(
+    ("text", "not_read"),
+    [
+        ("This software is dual licensed under MIT or ISC, unless agreed.", False),
+        ("This software is dual licensed. It bundles libfoo under MIT or ISC.", True),
+        ("This software is dual licensed under MIT; you must comply with ISC.", False),
+        ("This software is dual licensed for non-commercial use: MIT or ISC.", False),
+        ("This software is dual licensed. You may use it under MIT or ISC.", False),
+    ],
+)
+def test_words_in_no_shape_give_none(text: str, not_read: bool) -> None:
+    (offers,) = _offers(text)
+    assert any(offer.startswith(NOT_READ) for offer in offers) is not_read
+    choice = choice_of(text, held_of("ISC", "MIT"), "auto")
+    expected = "ISC OR MIT" if text.endswith("use it under MIT or ISC.") else ""
+    assert choice is not None and choice.expression == expected
+
+
+def test_an_alternatively_first_stands_for_a_licence_not_read() -> None:
+    text = "Alternatively, this software may be distributed under the MIT license."
+    assert _offers(text) == [[UNREAD, "the MIT license"]]
+
+
+@pytest.mark.parametrize(
+    ("tail", "expected"),
+    [
+        ("under MIT or ISC.", ["MIT", "ISC"]),
+        (
+            "the Apache License, Version 2.0, or MIT",
+            ["the Apache License, Version 2.0", "MIT"],
+        ),
+        ("MIT (or ISC)", ["MIT (or ISC)"]),
+        ("MIT or", None),
+        ("the MIT license at your option.", ["the MIT license"]),
+        (
+            "the MIT license (see https://example.org/terms) or ISC",
+            ["the MIT license", "ISC"],
+        ),
+        ("the GPL version 2 or later or MIT", ["the GPL version 2 or later", "MIT"]),
+    ],
+)
+def test_names_splits_a_list(tail: str, expected: list[str] | None) -> None:
+    assert names(tail) == expected
+
+
+@pytest.mark.parametrize(
+    ("stated", "own", "expected"),
+    [
+        ("2", "2.0", True),
+        ("2.0", "2", True),
+        ("2", "2.1", True),
+        ("2.0", "2.1", False),
+        ("2.0.1", "2.0", False),
+        ("2.1", "2", False),
+        ("3", "2.0", False),
+        (None, "2.0", True),
+        ("2", None, True),
+    ],
+)
+def test_a_version_names_its_licence(
+    stated: str | None, own: str | None, expected: bool
+) -> None:
+    assert same_versions(stated, own) is expected
+
+
+@pytest.mark.parametrize(
+    "run",
+    ["a (LICENSE-x or ", "MIT or ", "(", ", ", "version 2 ", "at your option "],
+    ids=["file-aside", "or", "bracket", "comma", "version", "option"],
+)
+def test_a_long_list_costs_linear_time(run: str) -> None:
+    text = "This software is dual licensed under " + run * 4000
+    start = time.monotonic()
+    offer_of(text)
+    assert time.monotonic() - start < slack(1.0)
