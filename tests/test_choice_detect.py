@@ -165,3 +165,60 @@ def test_detect_an_exception_text_held_is_no_choice(
     assert _answer(detector, text) == []
     monkeypatch.setattr(choicematch, "input_exceptions", lambda *_: [])
     assert _answer(detector, text) == ["ISC OR MIT"]
+
+
+# Thirty words of no licence.
+LOREM = " ".join(f"word{n}" for n in range(30)) + "."
+
+ALTERNATIVELY = (
+    "Alternatively, this software may be distributed under the terms of the "
+    f"{GPL} version 2."
+)
+
+
+@pytest.mark.parametrize(
+    ("text", "expected"),
+    [
+        # A text the statement leaves unnamed sits where it points ...
+        (f"{KERNEL}\n{long_text('BSD-2-Clause')}", "BSD-2-Clause OR GPL-2.0-only"),
+        (
+            f"{long_text('BSD-3-Clause')}\n{ALTERNATIVELY}",
+            "BSD-3-Clause OR GPL-2.0-only",
+        ),
+        # ... never elsewhere in the input: there it is of a part.
+        (
+            "This program is available under either of the following licenses:"
+            "\n\n * a commercial license from Acme Corp, or\n * the ISC license, "
+            f"below.\n\n{long_text('ISC')}\n\nBundled code\n\n{long_text('MIT')}",
+            None,
+        ),
+        (
+            "Redistribution of this software requires a commercial agreement "
+            "with Acme Corp. Alternatively, this software may be distributed "
+            f"under the terms of the ISC license.\n\n{long_text('ISC')}\n\n"
+            f"The bundled libfoo:\n\n{long_text('MIT')}",
+            None,
+        ),
+        # ... not after other words.
+        (
+            "This software is dual licensed under the ISC license or the "
+            f"following license:\n\n{LOREM}\n\n{long_text('MIT')}\n\n"
+            f"{long_text('ISC')}",
+            None,
+        ),
+        (f"{long_text('BSD-3-Clause')}\n\n{LOREM} {ALTERNATIVELY}", None),
+    ],
+    ids=[
+        "pointed",
+        "alternative",
+        "pointed-elsewhere",
+        "alternative-elsewhere",
+        "pointed-later",
+        "alternative-later",
+    ],
+)
+def test_detect_a_text_left_unnamed_where_it_sits(
+    detector: LicenseDetector, given: GivenWarnings, text: str, expected: str | None
+) -> None:
+    assert _answer(detector, text) == ([expected] if expected else [])
+    assert given.conditions() == ({"variant not stated"} if expected else set())

@@ -56,22 +56,28 @@ _RE_POINTER: Final = re.compile(
     r"(?: for (?:more )?details)?\.?",
     re.IGNORECASE | re.ASCII,
 )
-# A word that says something of terms: never one of a holder's name.
-_TERMS_WORD: Final = (
-    r"(?:licen\w*|under|only|except\w*|but|appl\w*|terms?|use|for|not|no"
-    r"|gnu|[al]?gpl\w*|bsd|mit|apache|mpl|mozilla)\b"
-)
-# A copyright line: years, then a holder of a few words, each with a full
-# stop only inside it ("example.com"), never one that ends a sentence.
+# A copyright line: years, then its holder (:func:`_holder`), an e-mail
+# address and "All rights reserved"; or that alone.
 _RE_COPYRIGHT: Final = re.compile(
-    r"(?:copyright|\(c\)|\u00a9)(?: (?:\(c\)|\u00a9))?"
-    r"(?: \d{4}(?: ?- ?(?:\d{4}|present))?,?)+"
-    rf"(?: (?!{_TERMS_WORD})[A-Za-z][\w&'-]*(?:\.\w[\w&'-]*)*){{1,6}}"
-    r"(?:,? (?:Inc|LLC|Ltd|GmbH|Corp)\.?)?"
-    r"(?: <[^\s<>]+>)?\.?(?:,? all rights reserved\.?)?"
-    r"|all rights reserved\.?",
-    re.IGNORECASE | re.ASCII,
+    r"(?:(?ai:copyright|\(c\))|\u00a9)(?: (?:(?ai:\(c\))|\u00a9))?"
+    r"(?: [0-9]{4}(?: ?- ?(?:[0-9]{4}|(?ai:present)))?,?)+"
+    r" (?P<holder>[^<>]+?)"
+    r"(?: <[^\s<>]+>)?\.?(?:,? (?ai:all rights reserved)\.?)?"
+    r"|(?ai:all rights reserved)\.?"
 )
+# The words of a holder's name: capitalised words in any script ("José
+# García"), an initial ("J."), a domain, a company's suffix, and a few
+# words that join them ("the Foo authors"). Never a word of terms, a
+# lower-case one ("icons are CC-BY-4.0") or a full stop ending a sentence.
+_RE_NAME_WORD: Final = re.compile(r"[^\W\d_](?:[\w&'-]|\.(?=\w))*")
+_RE_INITIAL: Final = re.compile(r"[A-Z]\.")
+_RE_DOMAIN: Final = re.compile(r"[a-z0-9-]+(?:\.[a-z0-9-]+)+", re.ASCII)
+_RE_NAMES_TERMS: Final = re.compile(r"licen|[al]?gpl|gnu\b", re.IGNORECASE | re.ASCII)
+_JOINERS: Final = frozenset(
+    {"&", "and", "of", "the", "authors", "contributors", "developers", "others"}
+)
+_SUFFIXES: Final = frozenset({"inc", "llc", "ltd", "gmbh", "corp", "co"})
+_HOLDER_WORDS: Final = 6
 # A blank line, or one of comment marks only.
 _RE_BLANK: Final = re.compile(r"\n[ \t\r*#/]*\n")
 # A copyright "line" of two lines or more, read without the marks round
@@ -99,6 +105,31 @@ def previous_start(text: str, start: int) -> int:
     return sentence_start(text, max(0, len(head) - 1)) if head else start
 
 
+def _copyright(words: str) -> bool:
+    """Whether *words* are a copyright line and nothing more."""
+    match = _RE_COPYRIGHT.fullmatch(words)
+    if match is None:
+        return False
+    holder = match["holder"]
+    return holder is None or _holder(holder.replace(",", " ").split())
+
+
+def _holder(words: list[str]) -> bool:
+    """Whether *words* are the name of a copyright holder alone."""
+    return 0 < len(words) <= _HOLDER_WORDS and all(
+        word.lower() in _JOINERS
+        or word.lower().rstrip(".") in _SUFFIXES
+        or _RE_INITIAL.fullmatch(word) is not None
+        or _RE_DOMAIN.fullmatch(word) is not None
+        or (
+            word[0].isupper()
+            and _RE_NAME_WORD.fullmatch(word) is not None
+            and _RE_NAMES_TERMS.match(word) is None
+        )
+        for word in words
+    )
+
+
 def harmless(sentence: str) -> bool:
     """Whether *sentence*, after a statement, says nothing of its terms."""
     words = _RE_LINE_MARKS.sub(" ", sentence.strip(" \t\r\n*#/"))
@@ -106,7 +137,7 @@ def harmless(sentence: str) -> bool:
         not words
         or _RE_POINTER.fullmatch(words) is not None
         or (
-            _RE_COPYRIGHT.fullmatch(words) is not None
+            _copyright(words)
             and not _RE_BREAK.search(sentence.strip(" \t\r\n*#/"))
         )
     )
@@ -117,14 +148,14 @@ def terms_before(text: str, start: int) -> int:
     sentence before it in its paragraph that is not a heading, a copyright
     line or a pointer: no answer reads past them (``choiceoffer``). A
     paragraph that starts past :data:`REACH` is joined that far, and so is
-    a line that leads into it ("In src/vendor/libfoo:"), but a heading of
-    the licence ("License:")."""
+    a line that leads into it ("In src/vendor/libfoo:", or "libbar" alone
+    past the opening), but a heading of the licence ("License:")."""
     first = max(0, start - REACH)
     blanks = list(_RE_BLANK.finditer(text, first, start))
     at = blanks[-1].end() if blanks else first
     if not blanks and first > 0:
         return first
-    if blanks and _leads_in(text[: blanks[-1].start() + 1]):
+    if blanks and _leads_in(text[: blanks[-1].start() + 1], text):
         return first
     paragraph = at
     while at < start:
@@ -136,19 +167,27 @@ def terms_before(text: str, start: int) -> int:
     return start
 
 
-def _leads_in(head: str) -> bool:
-    """Whether the last line of *head* leads into what follows: it ends in
-    ":" and is no heading of the licence."""
+def _leads_in(head: str, text: str) -> bool:
+    """Whether the last line of *head*, the start of *text*, leads into what
+    follows: it ends in ":", or it is no sentence ("libbar") and past the
+    opening of *text*; and it is no heading of the licence."""
     lines = head.rstrip().splitlines()
     words = MARKS.sub(" ", lines[-1]).strip() if lines else ""
-    return words.endswith(":") and not _heading(words[:-1].strip())
+    if words.endswith(":"):
+        return not _heading(words[:-1].strip())
+    return (
+        bool(words)
+        and words[-1] not in ".!?"
+        and not _heading(words)
+        and len(head) > opening(text)[0]
+    )
 
 
 def _heading(words: str) -> bool:
     """Whether the words of a line are a heading of the licence or a
     copyright line: never a line that says more ("Copyright 2020 Foo. This
     product bundles jQuery.")."""
-    return bool(_RE_HEADING.fullmatch(words) or _RE_COPYRIGHT.fullmatch(words))
+    return _RE_HEADING.fullmatch(words) is not None or _copyright(words)
 
 
 def opening(text: str) -> tuple[int, tuple[tuple[int, str], ...]]:

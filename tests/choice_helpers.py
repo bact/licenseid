@@ -37,11 +37,13 @@ NAMES = {
 }
 
 
-def held_of(*ids: str, quoted: bool = False) -> Held:
-    """The texts *ids* held, each statement *quoted* from one or none, with
-    the names and IDs above."""
+def held_of(*ids: str, quoted: bool = False, near: bool = False) -> Held:
+    """The texts *ids* held, each statement *quoted* from one or none, each
+    text *near* a statement that leaves it unnamed or none, with the names
+    and IDs above."""
     return Held(
         lambda: list(ids),
         lambda *_: quoted,
         lambda lic_id: NAMES.get(lic_id, ""),
+        lambda *_: near,
     )

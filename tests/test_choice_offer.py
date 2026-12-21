@@ -265,7 +265,8 @@ DUAL = "This software is dual licensed under "
 def test_the_offer_decides_the_parties(
     text: str, held: tuple[str, ...], expected: str | None
 ) -> None:
-    choice = choice_of(text, held_of(*held), "auto")
+    # Each text left unnamed sits where the statement points.
+    choice = choice_of(text, held_of(*held, near=True), "auto")
     assert (choice.expression if choice else None) == expected
 
 
@@ -341,8 +342,11 @@ def test_an_alternative_to_a_licence_never_named() -> None:
     choice = choice_of(bsd, held_of(), "auto")
     assert choice is not None and not choice.expression
     # The text held before it is the one it is an alternative to.
-    choice = choice_of(bsd, held_of("BSD-3-Clause"), "auto")
+    choice = choice_of(bsd, held_of("BSD-3-Clause", near=True), "auto")
     assert choice is not None and choice.expression == "BSD-3-Clause OR GPL-2.0-only"
+    # ... only where it ends right before it.
+    choice = choice_of(bsd, held_of("BSD-3-Clause"), "auto")
+    assert choice is not None and not choice.expression
     # Both texts held are named: the one never named is a third.
     named = bsd.replace(f"the {GPL} version 2", "the ISC or the MIT license")
     choice = choice_of(named, held_of("ISC", "MIT"), "auto")

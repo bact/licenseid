@@ -63,7 +63,15 @@ from licenseid.ranking import only_signal, or_later_signal
 from licenseid.types import Evidence, Variant
 from licenseid.variants import notice_id
 
-__all__ = ["CHOICE_SCORE", "STATED_SCORE", "Choice", "Held", "choice_of"]
+__all__ = [
+    "CHOICE_SCORE",
+    "STATED_SCORE",
+    "WINDOW",
+    "Choice",
+    "Held",
+    "choice_of",
+    "shares_words",
+]
 
 #: The score of a choice whose GNU form is a guess or the option's: that of
 #: a GNU notice whose grant sentence states its version
@@ -106,6 +114,43 @@ class Held(NamedTuple):
     ids: Callable[[], list[str] | None]
     quoted: Callable[[str, list[str]], bool]
     name: Callable[[str], str]
+    near: Callable[[str, str], bool] = lambda window, license_id: False
+
+
+class _Offered(NamedTuple):
+    """What a statement offers: the texts held, the clauses that offer the
+    choice, and the words right before an "Alternatively" and right after
+    each statement (:data:`WINDOW`), where a text it leaves unnamed sits."""
+
+    texts: list[str]
+    clauses: list[str]
+    before: list[str]
+    after: list[str]
+
+
+#: How many words round a statement a text it leaves unnamed is looked for
+#: in: the end of the text an "Alternatively" is an alternative to, or the
+#: start of the one a pointing ("the following license:") points at.
+WINDOW: Final = 40
+# How many characters are read for the words of a window.
+_REACH_WORDS: Final = WINDOW * 30
+
+
+def shares_words(window: str, search_text: str) -> bool:
+    """Whether most word 3-grams of *window* (normalised words, at least
+    :data:`_LEAST_GRAMS` of them) are in *search_text*: the window is a
+    piece of that licence's text, a heading or copyright line round it
+    aside."""
+    words = window.split()
+    grams = set(zip(words, words[1:], words[2:]))
+    if len(grams) < _LEAST_GRAMS:
+        return False
+    padded = f" {search_text} "
+    found = sum(f" {' '.join(gram)} " in padded for gram in grams)
+    return 2 * found > len(grams)
+
+
+_LEAST_GRAMS: Final = 8
 
 
 def _parties(offer: str, held: list[str]) -> dict[str, str]:
@@ -197,7 +242,7 @@ def _two_in_a_name(offer: str, spans: list[Named]) -> bool:
     return any(len(each) > 1 for each in owners.values())
 
 
-def _offered(text: str, held: Held) -> tuple[list[str], list[str]] | None:
+def _offered(text: str, held: Held) -> _Offered | None:
     """The texts *text* holds whole and the clauses that offer the choice
     it states, each its marks one space; None where it states none, or
     each statement is quoted from a held text."""
@@ -211,8 +256,22 @@ def _offered(text: str, held: Held) -> tuple[list[str], list[str]] | None:
     statements = [
         line for line, core in zip(statements, cores) if not held.quoted(core, texts)
     ]
-    clauses = [spaced(c) for line in statements for c in offer_of(line)]
-    return (texts, clauses) if clauses else None
+    offers = [offer_of(line) for line in statements]
+    clauses = [spaced(clause) for offer in offers for clause in offer]
+    if not clauses:
+        return None
+    before, after = [], []
+    for line, offer in zip(statements, offers):
+        at = text.find(line)
+        head = text[max(0, at - _REACH_WORDS) : at].split()
+        before += [
+            " ".join((head + clause[len(UNREAD) :].split())[-WINDOW:])
+            for clause in offer
+            if clause.startswith(UNREAD)
+        ]
+        end = at + len(line)
+        after.append(" ".join(text[end : end + _REACH_WORDS].split()[:WINDOW]))
+    return _Offered(texts, clauses, before, after)
 
 
 # Words of a grant in the sentence before an "Alternatively" that grants no
@@ -247,7 +306,7 @@ def choice_of(text: str, held: Held, variant: Variant) -> Choice | None:
     if offered is None or both_apply(text):
         # No statement read, or "You must comply with both licenses."
         return _doubtful(text, held) if offered is None else Choice("", Evidence())
-    texts, clauses = offered
+    texts, clauses = offered.texts, offered.clauses
     # An "Alternatively" whose first licence is never read offers its own
     # beside a text held (the BSD text before it) as a pointing does; not
     # where the sentence before grants something itself.
@@ -258,6 +317,10 @@ def choice_of(text: str, held: Held, variant: Variant) -> Choice | None:
     clauses = [clause.removeprefix(NOT_READ) for clause in clauses]
     offer = " | ".join(clauses)
     unnamed = [lic for lic in texts if not named_spans(lic, held.name(lic), offer)]
+    # A text left unnamed sits where the statement points: right after a
+    # pointing, or right before an "Alternatively" (its last sentences).
+    windows = offered.before + offered.after
+    unplaced = [lic for lic in unnamed if not any(held.near(w, lic) for w in windows)]
     parties = list(_parties(offer, texts).values())
     if not parties:
         return None  # nothing held and no GNU grant: the tiers find nothing
@@ -269,6 +332,7 @@ def choice_of(text: str, held: Held, variant: Variant) -> Choice | None:
         len(gnu) > 1,  # one evidence states one GNU form
         not_read,
         bool(unread) and not unnamed,
+        bool(unplaced),  # a text elsewhere in the input: of a part
     )
     if any(doubts) or _unread(texts, held, offer, gnu):
         # The statement is the work's: any doubt is no answer, never the

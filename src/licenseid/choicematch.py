@@ -11,7 +11,7 @@ this module makes the result, as ``resolve()`` writes its expression
 from collections.abc import Callable
 from typing import TYPE_CHECKING
 
-from licenseid.choiceanswer import Held, choice_of
+from licenseid.choiceanswer import Held, choice_of, shares_words
 from licenseid.database import list_flags
 from licenseid.exceptiontexts import input_exceptions
 from licenseid.gramselect import passes
@@ -63,7 +63,11 @@ def choice_result(
         norm = normalize_text(statement)
         return any(norm in db.get_search_text(lic_id) for lic_id in ids)
 
-    names = Held(texts_held, quoted, lambda lic_id: list_name(db, lic_id))
+    def near(window: str, lic_id: str) -> bool:
+        # A text the statement leaves unnamed sits right beside it.
+        return shares_words(normalize_text(window), db.get_search_text(lic_id))
+
+    names = Held(texts_held, quoted, lambda lic_id: list_name(db, lic_id), near)
     choice = choice_of(ctx.target_text, names, variant)
     if choice is None:
         return None

@@ -298,8 +298,11 @@ def test_a_text_the_statement_does_not_name_gives_none() -> None:
     assert choice is not None and not choice.expression
     # "the licenses below" points at the two texts held.
     pointed = "This software is dual licensed under the licenses below."
-    choice = choice_of(pointed, held_of("ISC", "MIT"), "auto")
+    choice = choice_of(pointed, held_of("ISC", "MIT", near=True), "auto")
     assert choice is not None and choice.expression == "ISC OR MIT"
+    # ... only where they follow it.
+    choice = choice_of(pointed, held_of("ISC", "MIT"), "auto")
+    assert choice is not None and not choice.expression
 
 
 XEN = (
@@ -337,7 +340,7 @@ XEN = (
 def test_a_statement_ends_by_pointing_at_one_text(
     text: str, held: tuple[str, ...], expected: str | None
 ) -> None:
-    choice = choice_of(text, held_of(*held), "auto")
+    choice = choice_of(text, held_of(*held, near=True), "auto")
     assert (choice.expression if choice else None) == expected
 
 

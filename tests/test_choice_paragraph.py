@@ -16,7 +16,7 @@ import pytest
 from choice_helpers import held_of
 from timing import slack
 
-from licenseid.choiceanswer import choice_of
+from licenseid.choiceanswer import choice_of, shares_words
 from licenseid.choicenotice import choice_statements, doubtful_statements
 
 DUAL = "This software is dual licensed under the MIT license or the ISC license."
@@ -221,6 +221,8 @@ def test_may_also_be_takes_in_the_grant_before() -> None:
         ("This product bundles FooJS", False),
         ("Copyright (c) 2020 Foo Inc. This product bundles FooJS.", False),
         ("Copyright 2015-present Foo", True),
+        ("Copyright 2020 Jos\u00e9 Garc\u00eda", True),
+        ("Copyright 2020 Foo bundles BarJS", False),
     ],
 )
 def test_only_a_heading_of_the_licence_or_the_name_opens(
@@ -313,6 +315,14 @@ def test_a_negated_phrase_states_nothing(text: str) -> None:
         f"{DUAL}\nCopyright 2020 Foo\nNot for military use",
         f"{DUAL}\nCopyright 2020 GPL applies to the GUI",
         f"{DUAL}\nCopyright 2020 Foo GPLv2 code by Bar",
+        f"{DUAL}\nCopyright 2020 Foo icons are CC-BY-4.0",
+        f"{DUAL}\nCopyright 2020 Foo Commercial users must pay",
+        f"{DUAL}\nCopyright 2020 Foo GUI is Zlib",
+        f"{DUAL}\nCopyright 2020 Foo GPL",
+        f"{DUAL}\nCopyright 2020 Foo Bar Baz Qux Quux Corge Grault",
+        # A line alone before it, past the opening: the part it is of.
+        f"Foo uses the following libraries:\n\nlibbar\n\n{DUAL}",
+        f"Foo uses these.\n\n## libbar\n\n{DUAL}",
         f"{DUAL}\nCopyright 2020 Foo, all rights re\u017ferved",
         # A copyright line that leads in.
         f"Copyright (c) 2020 Foo Inc. The notice below covers src/ only:\n\n{DUAL}",
@@ -344,6 +354,13 @@ def test_a_doubt_around_a_statement_gives_none(text: str) -> None:
         f"{DUAL}\nCopyright 2019, 2020 Foo.",
         f"{DUAL}\nCopyright 2020 Foo, all rights reserved",
         f"Copyright 2015-present Foo\n\n{DUAL}",
+        f"{DUAL}\nCopyright 2020 Jos\u00e9 Garc\u00eda",
+        f"{DUAL}\nCopyright 2020 The Apache Software Foundation",
+        f"{DUAL}\nCopyright (c) 2020 the Foo authors and contributors",
+        f"{DUAL}\nCopyright 2020 foo.example.org",
+        f"Foo uses these.\n\n## License\n\n{DUAL}",
+        f"Foo uses these.\n\nWe thank all contributors.\n\n{DUAL}",
+        f"FooJS\n\n{DUAL}",
         f"/*\n * {DUAL}\n * Copyright (c) 2020 Alice Smith\n */\n\nMIT text",
         f"# {DUAL}\n# Copyright (c) 2020 Alice Smith\n#\n\nMIT text",
         (
@@ -372,5 +389,15 @@ def test_an_alternative_after_the_conditions_of_a_text_held() -> None:
         "endorse products.\nAlternatively, this software may be distributed "
         "under the terms of the GNU General Public License version 2."
     )
-    choice = choice_of(text, held_of("BSD-3-Clause"), "auto")
+    choice = choice_of(text, held_of("BSD-3-Clause", near=True), "auto")
     assert choice is not None and choice.expression == "BSD-3-Clause OR GPL-2.0-only"
+
+
+def test_a_window_shares_whole_words_only() -> None:
+    window = "a b c d e f g h i j k l"
+    words = window.split()
+    grams = zip(words, words[1:], words[2:])
+    assert shares_words(window, window)
+    # Each of its 3-grams in the text, but glued to other words.
+    assert not shares_words(window, " ".join(f"z{a} {b} {c}z" for a, b, c in grams))
+    assert not shares_words("a b c d e f g h i", window)  # too few 3-grams
