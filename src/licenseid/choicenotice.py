@@ -137,22 +137,10 @@ _RE_PLAIN_NAME: Final = re.compile(
 _RE_NAME_SUBJECT: Final = re.compile(rf"{_PRODUCT}|(?-i:[A-Z][a-z]+)", re.ASCII)
 
 # What makes a name a part of another work in the words before its
-# statement: a third-party, "Acknowledgements" or "Credits" heading, or a
-# verb that takes it in ("This
-# product includes Sizzle", "this crate wraps Ring").
+# statement: a third-party, "Acknowledgements" or "Credits" heading.
 _RE_THIRD_PARTY: Final = re.compile(
     r"\b(?:third[- ]party|acknowledge?ments?|credits)\b", re.IGNORECASE | re.ASCII
 )
-_RE_PART_OF: Final = (
-    r"\b(?:includes?|including|uses?|using|contains?|"
-    r"bundles?|bundled|wraps?|embeds?|vendors?|incorporates?|depends on|"
-    r"based on|ships?(?: with)?|requires?|(?:derived|adapted|forked|comes?) from|"
-    r"a (?:fork|port) of|builds? (?:on|upon))\b"
-)
-
-# The words between such a verb and the name: no sentence end (a "." in a
-# version, "2.1.0", is none).
-_PART_GAP: Final = r"(?:[^.;]|\.(?=\S)){0,60}?(?<![\w.+-])"
 
 #: The words before a phrase in its sentence that make the whole work its
 #: subject: a subject, then the words between it and the phrase; or none
@@ -209,10 +197,10 @@ _RE_GRANT_CUT: Final = re.compile(
     r"\b(?:under|subject to)\b|;", re.IGNORECASE | re.ASCII
 )
 
-# A grant of a work before a name ("This software is released under the
-# MIT License. NumPy is dual licensed ..."): the name is a part.
-_RE_GRANT_BEFORE: Final = re.compile(
-    r"\b(?:licen[cs]ed|released|distributed|available)[ ]under\b",
+# A line before a statement that opens its input: a copyright line, or a
+# heading of a few words with no end mark.
+_RE_HEADING: Final = re.compile(
+    r"(?:copyright\b|\(c\)|\u00a9).*|(?:[^\s.:;!?]+ ?){1,4}",
     re.IGNORECASE | re.ASCII,
 )
 
@@ -253,13 +241,12 @@ def _statement_end(text: str, end: int) -> int:
     return next(later, stop)
 
 
-# A sentence that speaks of the terms of a choice: it may make it one of
-# both, limit it, or grant other versions ("You must comply with both.",
-# "Commercial users must use the ISC license.", "You may also use any
-# later version of the GPL.").
-_RE_TERMS: Final = re.compile(
-    r"\b(?:licen[cs]\w*|both|terms|conditions|comply|must|subject[ ]to|"
-    r"versions?|later)\b",
+# A sentence after a statement that says nothing of its terms: a pointer
+# to where the texts are ("See COPYING for details."), with no word of a
+# condition, or a copyright line.
+_RE_HARMLESS: Final = re.compile(
+    r"(?:see\b(?![^.]*\b(?:should|must|only|except|use|for (?!details))\b)"
+    r"|copyright\b|\(c\)|\u00a9|$)",
     re.IGNORECASE | re.ASCII,
 )
 
@@ -279,23 +266,33 @@ def both_apply(text: str) -> bool:
 
 
 def _with_terms_after(text: str, end: int) -> int:
-    """The end of the statement that ends at *end*, with the sentences after
-    it in its paragraph up to the last that speaks of terms
-    (:data:`_RE_TERMS`) and states no choice itself: no answer reads past
-    them (``choiceoffer``)."""
+    """The end of the statement that ends at *end*, with every sentence
+    after it in its paragraph up to one that states a choice of the work:
+    no answer reads past them (``choiceoffer``). A pointer ("See COPYING
+    for details.") or a copyright line at the end is left out."""
     stop = min(len(text), end + _REACH)
     last = end
     at = end
     while at < stop and text[at - 1 : at] != "\n":  # a blank line: no more
         after = SENTENCE_END.search(text, at, stop)
         close = after.end() if after else stop
-        sentence = text[at:close]
-        if any(p.search(sentence) for p in _RE_PHRASES):
+        sentence = _RE_MARKS.sub(" ", text[at:close]).strip()
+        if _states_a_choice(sentence):
             break
-        if _RE_TERMS.search(sentence):
+        if not _RE_HARMLESS.match(sentence):
             last = close
         at = close
     return last
+
+
+def _states_a_choice(sentence: str) -> bool:
+    """Whether *sentence* states a choice of the whole work: a phrase whose
+    words before are a subject of :data:`SUBJECT`."""
+    for pattern in _RE_PHRASES:
+        match = pattern.search(sentence)
+        if match and _of_the_work(sentence[: match.start()], False):
+            return True
+    return False
 
 
 def grants_the_work(sentence: str) -> bool:
@@ -320,33 +317,29 @@ def _is_subject(words: str) -> bool:
 
 def _a_part_named(text: str, start: int, words: str) -> bool:
     """Whether the subject *words* of the sentence at *start* may be a part
-    of another work, by the words before it: a third-party heading; a name
-    or "the" work after a grant of a work ("This software is released under
-    the MIT License. NumPy is dual licensed ..."); a name a verb before
-    takes in ("This product includes Sizzle. Sizzle is dual licensed ...");
-    "the" work after such a verb ("This product includes libfoo. The
-    library is ..."). "This software" is the work itself."""
+    of another work: after a third-party heading; a name or "the" work
+    ("NumPy is", "The library is") anywhere but at the opening of the input
+    (:func:`_opens`: "This product is built with jQuery. jQuery is dual
+    licensed ..."). "This software" is the work itself."""
     if re.match(r"this\b|you\b", words, re.IGNORECASE | re.ASCII):
         return False  # "This software": the work itself
     before = _RE_MARKS.sub(" ", text[max(0, start - _REACH) : start])
     if _RE_THIRD_PARTY.search(before):
         return True
-    if re.match(r"the\b", words, re.IGNORECASE | re.ASCII):
-        return (
-            re.search(
-                rf"{_RE_PART_OF}|{_RE_GRANT_BEFORE.pattern}",
-                before,
-                re.IGNORECASE | re.ASCII,
-            )
-            is not None
-        )
-    name = _RE_NAME_SUBJECT.match(words)
-    if name is None:
+    return bool(words) and not _opens(text, start)
+
+
+def _opens(text: str, start: int) -> bool:
+    """Whether the sentence at *start* opens *text*: before it only blank
+    lines, copyright lines and headings (a few words with no end mark:
+    "## License", "JSZip"), all within :data:`_REACH` of its start."""
+    if start > _REACH:
         return False
-    if _RE_GRANT_BEFORE.search(before):
-        return True
-    pattern = rf"{_RE_PART_OF}{_PART_GAP}{re.escape(name.group())}(?![\w+-])"
-    return re.search(pattern, before, re.IGNORECASE | re.ASCII) is not None
+    for line in text[:start].splitlines():
+        words = _RE_MARKS.sub(" ", line).strip()
+        if words and not _RE_HEADING.fullmatch(words):
+            return False
+    return True
 
 
 def _previous_start(text: str, start: int) -> int:

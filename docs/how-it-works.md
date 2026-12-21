@@ -186,21 +186,22 @@ the name of a product with a capital or a digit after its first letter, such as
 "JSZip") and a plain verb in the present ("is", "may be used under"). A part of
 the work ("Examples are dual licensed", "The example code"), a word of English
 ("The Documentation", "Nothing"), a pronoun, a negation, a past or a plan ("is
-no longer dual licensed", "used to be", "is to be"), a name or "the" work that
-the words before make a part ("This product includes Sizzle. Sizzle is ...",
-"Foo is a fork of NumPy. NumPy is ...", "This software is released under the MIT
-License. The library is ...", "This product includes libfoo. The library is
-...", a third-party, "Acknowledgements" or "Credits" heading) and a statement
+no longer dual licensed", "used to be", "is to be"), a name or "the" work after
+anything but copyright lines and short headings at the start of the input
+("This product includes Sizzle. Sizzle is ...", "MyApp: Apache-2.0. jQuery is
+...", or after a third-party, "Acknowledgements" or "Credits" heading) and a
+statement
 that is part of a licence text found (the "Alternatively" of the MPL 1.1's
 Exhibit A) state no choice. A name of one plain word ("Dulwich may be used under
 ...", "Nothing is ...") may be the work or a part: where the statement names a
 text held, the answer is none (that text alone is half a choice), else the text
 tiers'. "This software" is the work whatever comes before it. A sentence after a
 bare phrase ("This software is dual licensed. You may use it under ...") goes on
-with it only in the present; the sentences after the statement in its paragraph,
-up to the last that speaks of terms or versions ("You must comply with both.",
-"Commercial users must use the ISC license.", "You may also use any later
-version of the GPL."), are part of it, unless one states a choice itself;
+with it only in the present; every sentence after the statement in its
+paragraph up to one that states a choice itself is part of it ("Commercial users
+should use ISC.", "Documentation: CC-BY-4.0.", "You may also use any later
+version of the GPL."), and gives no answer, except at its end a pointer ("See
+COPYING for details.") or a copyright line;
 "comply with both" or "both licenses" anywhere in the input gives none. An
 "Alternatively" offers its licence beside the one the sentence before grants the
 work ("This software may be distributed under the terms of the GNU General

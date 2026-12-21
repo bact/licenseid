@@ -462,13 +462,13 @@ Open:
   version 2`) is still none: the name tier, the notice reader and the text
   tier each give none, where `resolve()` reads `MIT OR GPL-2.0-only`.
 - A name as subject is a product name (a capital or a digit after its
-  first letter: "JSZip"), taken as the work unless the 400 characters
-  before it hold a third-party heading or a verb that takes it in
-  ("includes", "uses", "wraps"): "FooLib ships in Bar. FooLib is dual
-  licensed" still reads FooLib's choice as the file's when the file holds
-  both texts. A name of one plain word ("Dulwich") is no subject: where its
-  statement names a text held the answer is none, else the tiers'. A name of
-  two plain words ("Tokio Util") is neither.
+  first letter: "JSZip"), taken as the work only where nothing but
+  copyright lines and short headings come before it in the first 400
+  characters of the input: a README whose first paragraph describes the
+  product before its licence gives none. A name of one plain word
+  ("Dulwich") is no subject: where its statement names a text held the
+  answer is none, else the tiers'. A name of two plain words ("Tokio Util")
+  is neither.
 - Terms in a later paragraph are read only as "comply with both" or "both
   licenses" (a licence text held after the statement speaks of terms in
   every paragraph): "Commercial users must use the ISC license." after a

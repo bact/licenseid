@@ -135,6 +135,16 @@ def test_an_alternatively_first_stands_for_a_licence_not_read() -> None:
             ["the MIT license", "ISC"],
         ),
         ("the GPL version 2 or later or MIT", ["the GPL version 2 or later", "MIT"]),
+        # A file, or a file or a web address, ends a name; other words stay.
+        ("Apache-2.0 (LICENSE-APACHE or COPYING) or MIT", ["Apache-2.0", "MIT"]),
+        (
+            "Apache-2.0 (LICENSE-APACHE or www.apache.org/licenses) or MIT",
+            ["Apache-2.0", "MIT"],
+        ),
+        (
+            "Apache-2.0 (LICENSE-APACHE or a commercial deal) or MIT",
+            ["Apache-2.0 (LICENSE-APACHE or a commercial deal)", "MIT"],
+        ),
     ],
 )
 def test_names_splits_a_list(tail: str, expected: list[str] | None) -> None:
@@ -370,6 +380,10 @@ def test_a_statement_is_quoted_by_its_own_sentences() -> None:
             "Foo comes from NumPy. NumPy is dual licensed under MIT and ISC.",
             ("ISC", "MIT"),
         ),
+        (
+            "Foo is built with jQuery. jQuery is dual licensed under MIT and ISC.",
+            ("ISC", "MIT"),
+        ),
     ],
 )
 def test_a_name_of_a_part_gives_no_opinion(text: str, held: tuple[str, ...]) -> None:
@@ -381,6 +395,10 @@ def test_a_name_of_a_part_gives_no_opinion(text: str, held: tuple[str, ...]) -> 
     [
         # Terms further on in the paragraph, or a grant of other versions.
         " See COPYING for details. Commercial users must use the MIT license.",
+        " Commercial users should use MIT.",
+        " Except for src/parser.c, which is GPL-3.0.",
+        " Documentation: CC-BY-4.0.",
+        " Examples are dual licensed under CC0 or MIT.",
         " You may also use any later version of the GPL.",
         " Version 3 of the GPL is excluded.",
         # Both licences apply, anywhere in the input.

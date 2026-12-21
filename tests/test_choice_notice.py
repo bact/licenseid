@@ -138,6 +138,11 @@ def test_past_eight_statements_none() -> None:
         " You must comply with both.",
         " Each file is subject to both licenses.",
         " Commercial users must use the ISC license.",
+        " Commercial users should use ISC.",
+        " Except for src/parser.c, which is GPL-2.0.",
+        " Documentation: CC-BY-4.0.",
+        " Thanks to all contributors.",
+        " See COPYING; only the MIT license applies to src/.",
     ],
 )
 def test_a_next_sentence_of_terms_is_part_of_the_statement(after: str) -> None:
@@ -151,14 +156,17 @@ def test_a_next_sentence_of_terms_is_part_of_the_statement(after: str) -> None:
 @pytest.mark.parametrize(
     "after",
     [
-        " Thanks to all contributors.",
+        " See COPYING for details.",
+        " See LICENSE-MIT and LICENSE-ISC.",
+        " Copyright 2020 The Authors.",
         "\n\nThe bundled readline is licensed under the GPL.",
         "\n *\n * Each file is subject to both licenses.",
         " You may use this software under either of the following licenses.",
     ],
 )
 def test_a_next_sentence_of_no_terms_is_not(after: str) -> None:
-    # No word of terms, another paragraph, or a statement of its own.
+    # A pointer, a copyright line, another paragraph, or a statement of
+    # its own.
     text = "This software is dual licensed under MIT and ISC."
     assert text in choice_statements(f"{text}{after}")
 
@@ -237,6 +245,17 @@ def test_alternatively_holds_no_sentence_of_a_part(before: str) -> None:
             "Third party code:\n\nThe source code is dual licensed under MIT or "
             "Apache-2.0."
         ),
+        # A name or "the" work after any sentence: maybe a part.
+        "JSZip makes zip files. JSZip is dual licensed under MIT or Apache-2.0.",
+        "This app is built with jQuery. jQuery is dual licensed under MIT or GPL.",
+        "MyApp: Apache-2.0.\n\njQuery is dual licensed under MIT or GPL-2.0.",
+        "MyApp is a tool built with jQuery\n\njQuery is dual licensed under MIT.",
+        # Past the opening of the input, even after copyright lines only.
+        "Copyright 2020 Foo\n" * 40 + "\nJSZip is dual licensed under MIT or ISC.",
+        (
+            "This product is powered by libfoo, which is great.\n\nThe library "
+            "is dual licensed under MIT or Apache-2.0."
+        ),
         "This software used to be dual licensed under MIT or Apache-2.0.",
         "This software is to be dual licensed under MIT or Apache-2.0.",
     ],
@@ -248,8 +267,10 @@ def test_a_part_or_another_time_states_no_choice(text: str) -> None:
 @pytest.mark.parametrize(
     "text",
     [
-        "JSZip makes zip files. JSZip is dual licensed under MIT or Apache-2.0.",
-        "NumPy uses the BSD crypto. NumPy is dual licensed under MIT or Apache-2.0.",
+        "JSZip is dual licensed under MIT or Apache-2.0.",
+        "# JSZip\n\nJSZip is dual licensed under MIT or Apache-2.0.",
+        "Copyright 2020 Foo\n" * 3 + "\nJSZip is dual licensed under MIT or ISC.",
+        "Copyright (c) 2020 The Authors.\nNumPy is dual licensed under MIT or ISC.",
         # "This software" is the work, whatever the words before say.
         (
             "This repository holds third-party code.\n\nThis software is dual "

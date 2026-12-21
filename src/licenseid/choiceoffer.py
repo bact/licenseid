@@ -73,7 +73,7 @@ _RE_ROWS: Final = {
 # item of a list does.
 _RE_FILE_ASIDE: Final = re.compile(
     r",? \((?:\[(?:LICENSE|COPYING)[-\w.]*\]\([-\w.]*\)|(?:LICENSE|COPYING)[-\w.]*)"
-    r"(?: or [^()]{0,200})?\),?",
+    r"(?: or (?:(?:https?://|www\.)[^\s()]*|(?:LICENSE|COPYING)[-\w.]*))?\),?",
     _FLAGS,
 )
 
