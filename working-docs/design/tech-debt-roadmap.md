@@ -491,8 +491,18 @@ Open:
   times with the MIT and ISC texts gives `MIT`, as on `main`): such an input
   could give none instead.
 - A pointing ("subject to the following license:") and an "Alternatively"
-  whose sentence before names no licence take any one text held: neither
-  checks that the text follows the pointer or is the one meant.
+  whose sentence before names no licence take a text held left unnamed
+  only where most word 3-grams of the 40 words after the pointing (or
+  before the "Alternatively") are in that licence's text. This judges the
+  licence, not where the text held sits: a custom licence that opens (or
+  ends) like a List text there, with that List text held for a part further
+  on, answers the choice. Placing the span the tiers located
+  (`textnames.held_texts`) would close it.
+- A copyright line counts as one line only when its holder is name words
+  (capitalised, an initial, a domain, a joining word): "Copyright 2020 J.
+  Smith" (a sentence ends at "J."), "Copyright 2019 by Foo", "(C) Copyright
+  IBM Corp. 2005" and a holder of seven words or more after a statement are
+  read as terms: none.
 - The GNU form is read from the offer only: an "or later" grant in a
   sentence after it ("It is distributed under the GPL version 2 or any
   later version") leaves the `-only` guess, said with a warning.

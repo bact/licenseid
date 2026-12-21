@@ -180,6 +180,16 @@ def test_many_sentences_before_a_late_grant_cost_linear_time() -> None:
     assert time.monotonic() - started < slack(1.0)
 
 
+@pytest.mark.parametrize("lead", ["", ":"])
+def test_a_long_line_of_years_before_a_statement_costs_linear_time(
+    lead: str,
+) -> None:
+    text = "Foo uses these.\nCopyright" + " 2000" * 4000 + f" <{lead}\n\n{DUAL}"
+    started = time.monotonic()
+    choice_statements(text)
+    assert time.monotonic() - started < slack(0.5)
+
+
 def test_a_dropped_choice_after_a_statement_is_its_terms() -> None:
     # The third sentence is no choice of the work (a grant is before it):
     # it and the condition after it are terms of the "Alternatively".
@@ -319,6 +329,10 @@ def test_a_negated_phrase_states_nothing(text: str) -> None:
         f"{DUAL}\nCopyright 2020 Foo Commercial users must pay",
         f"{DUAL}\nCopyright 2020 Foo GUI is Zlib",
         f"{DUAL}\nCopyright 2020 Foo GPL",
+        f"{DUAL}\nCopyright 2020 Foo, Fonts Under OFL",
+        f"{DUAL}\nCopyright 2020 Foo, Tests BSD Only",
+        f"{DUAL}\nCopyright 2020 Foo, Tests BSD",
+        f"{DUAL}\nCopyright 2020 Foo, Docs CC-BY-4.0",
         f"{DUAL}\nCopyright 2020 Foo Bar Baz Qux Quux Corge Grault",
         # A line alone before it, past the opening: the part it is of.
         f"Foo uses the following libraries:\n\nlibbar\n\n{DUAL}",
@@ -363,6 +377,12 @@ def test_a_doubt_around_a_statement_gives_none(text: str) -> None:
         f"FooJS\n\n{DUAL}",
         f"Foo uses these.\nwww.example.com\n\n{DUAL}",
         f"Foo uses these.\nfoo@example.com\n\n{DUAL}",
+        # A line of more than a name before it leads into nothing.
+        f"Foo uses these.\n\n# Foo Bar\n\n{DUAL}",
+        f"Foo uses these.\n\nLicense\n=======\n\n{DUAL}",
+        f"Foo uses these.\nAuthor: Jane Doe <jane@example.com>\n\n{DUAL}",
+        f"Foo uses these.\n(C) Copyright IBM Corp. 2005\n\n{DUAL}",
+        f"{DUAL}\nCopyright 2020 Mozilla Foundation",
         f"/*\n * {DUAL}\n * Copyright (c) 2020 Alice Smith\n */\n\nMIT text",
         f"# {DUAL}\n# Copyright (c) 2020 Alice Smith\n#\n\nMIT text",
         (

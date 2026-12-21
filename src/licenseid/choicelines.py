@@ -61,7 +61,7 @@ _RE_POINTER: Final = re.compile(
 _RE_COPYRIGHT: Final = re.compile(
     r"(?:(?ai:copyright|\(c\))|\u00a9)(?: (?:(?ai:\(c\))|\u00a9))?"
     r"(?: [0-9]{4}(?: ?- ?(?:[0-9]{4}|(?ai:present)))?,?)+"
-    r" (?P<holder>[^<>]+?)"
+    r" (?P<holder>[^<>]{1,120}?)"
     r"(?: <[^\s<>]+>)?\.?(?:,? (?ai:all rights reserved)\.?)?"
     r"|(?ai:all rights reserved)\.?"
 )
@@ -72,7 +72,15 @@ _RE_COPYRIGHT: Final = re.compile(
 _RE_NAME_WORD: Final = re.compile(r"[^\W\d_](?:[\w&'-]|\.(?=\w))*")
 _RE_INITIAL: Final = re.compile(r"[A-Z]\.")
 _RE_DOMAIN: Final = re.compile(r"[a-z0-9-]+(?:\.[a-z0-9-]+)+", re.ASCII)
-_RE_NAMES_TERMS: Final = re.compile(r"licen|[al]?gpl|gnu\b", re.IGNORECASE | re.ASCII)
+_RE_NAMES_TERMS: Final = re.compile(
+    r"(?:licen|[al]?gpl|appl|except)\w*\b"
+    r"|(?:gnu|under|only|but|terms?|use|for|not|no|bsd|mit|apache|mpl|mozilla)\b",
+    re.IGNORECASE | re.ASCII,
+)
+# The foundations whose names hold a licence's word.
+_RE_FOUNDATION: Final = re.compile(r"\b(?:Apache Software|Mozilla) Foundation\b")
+# The longest line read as a copyright line: a longer one says more.
+_LINE: Final = 200
 _JOINERS: Final = frozenset(
     {"&", "and", "of", "the", "authors", "contributors", "developers", "others"}
 )
@@ -111,11 +119,13 @@ def previous_start(text: str, start: int) -> int:
 
 def _copyright(words: str) -> bool:
     """Whether *words* are a copyright line and nothing more."""
-    match = _RE_COPYRIGHT.fullmatch(words)
+    match = _RE_COPYRIGHT.fullmatch(words) if len(words) <= _LINE else None
     if match is None:
         return False
     holder = match["holder"]
-    return holder is None or _holder(holder.replace(",", " ").split())
+    if holder is None:
+        return True
+    return _holder(_RE_FOUNDATION.sub("Foundation", holder).replace(",", " ").split())
 
 
 def _holder(words: list[str]) -> bool:
@@ -127,6 +137,7 @@ def _holder(words: list[str]) -> bool:
         or _RE_DOMAIN.fullmatch(word) is not None
         or (
             word[0].isupper()
+            and not any(char.isdigit() for char in word)
             and _RE_NAME_WORD.fullmatch(word) is not None
             and _RE_NAMES_TERMS.match(word) is None
         )
@@ -170,15 +181,14 @@ def terms_before(text: str, start: int) -> int:
 
 def _leads_in(head: str, text: str) -> bool:
     """Whether the last line of *head*, the start of *text*, leads into what
-    follows: it ends in ":", or it is no sentence ("libbar") and past the
+    follows: it ends in ":", or it is one name alone ("libbar") past the
     opening of *text*; and it is no heading of the licence."""
     lines = head.rstrip().splitlines()
     words = MARKS.sub(" ", lines[-1]).strip() if lines else ""
     if words.endswith(":"):
         return not _heading(words[:-1].strip())
     return (
-        bool(words)
-        and words[-1] not in ".!?"
+        _RE_ONE_WORD.fullmatch(words) is not None
         and _RE_ADDRESS.fullmatch(words) is None
         and not _heading(words)
         and len(head) > opening(text)[0]
