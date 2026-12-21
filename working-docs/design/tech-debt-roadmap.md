@@ -432,8 +432,10 @@ distributed under"), `choiceanswer` takes as parties the List texts the
 input holds whole and the GNU licence the statement grants, and two
 parties answer `X OR Y`, one none. On 3,019 real header blocks 33 answers
 moved, each a half becoming the whole choice or none (474 tagged blocks:
-right 261 to 282, not right 38 to 8); on 1,013 licence files 7 moved, each
-the same kind. Open:
+right 261 to 282, not right 38 to 8); on 1,013 licence files 6 moved, each
+the same kind. Every text held must be one the statement names or points
+at, so a third-party notice beside the file's own text is no choice.
+Open:
 
 - A short choice in prose (`MIT License or GNU General Public License
   version 2`) is still none: the name tier, the notice reader and the text
@@ -443,6 +445,10 @@ the same kind. Open:
   text the input does not hold whole (Linux's tipc and CAN headers), a
   third licence, two GNU licences, a commercial licence. Each gives none
   where a half answered before, or the tiers' answer stands.
+- A statement after a heading line with no full stop ("Copyright 2020
+  Foo" on the line before) is not read: its subject starts with the
+  heading. A commercial alternative ("may also be used under a commercial
+  license") gives none where the open licence answered.
 - A notice marker's confidence floor (0.92 times 0.95, 0.874) lifts a
   text match under the bar over it: the GPL-3.0 notice of the List with ",
   or the MIT License" after its grant matched the List's header at 0.8145

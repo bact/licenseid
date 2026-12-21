@@ -54,8 +54,9 @@ module is split, moved or given a new job.
   short input that is one: `sole_grant`; one half of a choice,
   `offers_a_choice`; a choice Tier 0 checks, `declares_a_choice`),
   `choicenotice` (a choice of licences stated in prose: its statements, one
-  row per phrasing), `choiceanswer` (its parties: the texts held whole and
-  the GNU grants of a statement; two answer `X OR Y`, one none) and
+  row per phrasing), `choiceanswer` (its parties: the texts held whole, each
+  one a statement names, and the GNU grants of a statement; two answer
+  `X OR Y`, one none) and
   `choicematch` (its result, as `detect_read` writes it), `otherterms`
   (an exception or another licence in licence wording anywhere in an input),
   `mplheaders` (MPL notices; `mplblock`, whether an input is one alone),
