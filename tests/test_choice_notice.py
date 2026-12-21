@@ -228,8 +228,10 @@ def test_a_part_or_another_time_states_no_choice(text: str) -> None:
         "JSZip makes zip files. JSZip is dual licensed under MIT or Apache-2.0.",
         "Ring uses the BSD crypto. Ring is dual licensed under MIT or Apache-2.0.",
         # "This software" is the work, whatever the words before say.
-        "This repository holds third-party code.\n\nThis software is dual "
-        "licensed under MIT or Apache-2.0.",
+        (
+            "This repository holds third-party code.\n\nThis software is dual "
+            "licensed under MIT or Apache-2.0."
+        ),
     ],
 )
 def test_a_name_not_taken_in_is_the_work(text: str) -> None:
