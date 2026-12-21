@@ -147,7 +147,7 @@ _RE_GLUED_FORM: Final = re.compile(
 
 def is_gnu(license_id: str) -> bool:
     """Whether *license_id* is a GNU licence: GPL, LGPL or AGPL."""
-    return re.match(r"(?:A|L)?GPL-\d", license_id, re.IGNORECASE) is not None
+    return re.match(r"(?:A|L)?GPL-\d", license_id, re.IGNORECASE | re.ASCII) is not None
 
 
 @lru_cache(maxsize=256)

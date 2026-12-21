@@ -474,9 +474,15 @@ Open:
   every paragraph): "Commercial users must use the ISC license." after a
   blank line leaves the choice standing.
 - Shapes not read: Rust's list with a blank line after "Licensed under
-  either of" (its README form), "the CC BY 4.0" (an ID with no word of three
-  letters), "either license" whose names are in the sentence before, "MIT
-  and/or ISC".
+  either of" (its README form), or its file as a Markdown link with a
+  path ("(./LICENSE-APACHE)") or an autolink, "the CC BY 4.0" (an ID
+  with no word of three letters), "either license" whose names are in the
+  sentence before, "MIT and/or ISC".
+- An "Alternatively" put inside a BSD text (the kernel's dual BSD/GPL
+  header, before the disclaimer) breaks the whole text, so `TEXTS` holds
+  none and the GPL is half a choice: none, where `main` gave
+  BSD-3-Clause. Reading a text whole with one known sentence inserted
+  would win it back.
 - A pointing ("subject to the following license:") and an "Alternatively"
   whose sentence before names no licence take any one text held: neither
   checks that the text follows the pointer or is the one meant.

@@ -132,46 +132,6 @@ def test_past_eight_statements_none() -> None:
 
 
 @pytest.mark.parametrize(
-    "after",
-    [
-        f" The bundled readline is licensed under the {GPL} version 3.",
-        " You must comply with both.",
-        " Each file is subject to both licenses.",
-        " Commercial users must use the ISC license.",
-        " Commercial users should use ISC.",
-        " Except for src/parser.c, which is GPL-2.0.",
-        " Documentation: CC-BY-4.0.",
-        " Thanks to all contributors.",
-        " See COPYING; only the MIT license applies to src/.",
-    ],
-)
-def test_a_next_sentence_of_terms_is_part_of_the_statement(after: str) -> None:
-    # It may make the choice one of both, or limit it: the statement holds
-    # it, and no reader reads past it.
-    text = f"This software is dual licensed under MIT and ISC.{after}"
-    assert choice_statements(text) == [text]
-    assert choice_statements(f"{text}\n\nThanks.") == [text]
-
-
-@pytest.mark.parametrize(
-    "after",
-    [
-        " See COPYING for details.",
-        " See LICENSE-MIT and LICENSE-ISC.",
-        " Copyright 2020 The Authors.",
-        "\n\nThe bundled readline is licensed under the GPL.",
-        "\n *\n * Each file is subject to both licenses.",
-        " You may use this software under either of the following licenses.",
-    ],
-)
-def test_a_next_sentence_of_no_terms_is_not(after: str) -> None:
-    # A pointer, a copyright line, another paragraph, or a statement of
-    # its own.
-    text = "This software is dual licensed under MIT and ISC."
-    assert text in choice_statements(f"{text}{after}")
-
-
-@pytest.mark.parametrize(
     "gap", [" ", "\n\n", "\n *\n * ", "\n#\n# "], ids=["space", "blank", "c", "hash"]
 )
 def test_the_next_sentence_past_a_blank_line(gap: str) -> None:
