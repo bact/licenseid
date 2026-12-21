@@ -54,7 +54,10 @@ module is split, moved or given a new job.
   short input that is one: `sole_grant`; one half of a choice,
   `offers_a_choice`; a choice Tier 0 checks, `declares_a_choice`),
   `choicenotice` (a choice of licences stated in prose: its statements, one
-  row per phrasing), `choiceoffer` (the licences a statement offers, read
+  row per phrasing; whose choice it is), `choicelines` (the sentences,
+  paragraphs and lines around it: where they start and end, and the lines
+  that say nothing of its terms: a copyright line, a pointer, a heading of
+  the licence), `choiceoffer` (the licences a statement offers, read
   by fixed shapes only, `offer_of`; any other sentence is one not read),
   `choicenames` (each name of an offer: the licence it reads, versions
   included, and the words no slot of a name holds), `choiceanswer` (its

@@ -13,6 +13,7 @@ from typing import TYPE_CHECKING
 
 from licenseid.choiceanswer import Held, choice_of
 from licenseid.database import list_flags
+from licenseid.exceptiontexts import input_exceptions
 from licenseid.gramselect import passes
 from licenseid.normalize import normalize_text
 from licenseid.plusoperator import grant_stem
@@ -68,8 +69,8 @@ def choice_result(
         return None
     read = choice.expression and detect_read(db, choice.expression)
     expression = read["expression"] if read else None
-    if expression is None:
-        return []
+    if expression is None or input_exceptions(db, ctx.target_text):
+        return []  # an exception text held: the choice may be of it too
     rows, filters = list_flags(db), filters_of(ctx.request)
     if not all(passes(i, rows.get(i), filters) for i in expression.split(" OR ")):
         return []  # a filter takes a party out: the rest is half a choice

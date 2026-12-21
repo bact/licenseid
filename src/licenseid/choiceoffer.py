@@ -41,7 +41,8 @@ brackets).
 import re
 from typing import Final
 
-from licenseid.choicenotice import CHOICE_PHRASES, SENTENCE_END, grants_the_work
+from licenseid.choicelines import SENTENCE_END
+from licenseid.choicenotice import CHOICE_PHRASES, grants_the_work
 
 __all__ = ["NOT_READ", "UNREAD", "offer_of"]
 
@@ -304,21 +305,30 @@ def _offers(sentences: list[str]) -> list[list[str] | None]:
     return offers
 
 
+def _beside_a_grant(sentence: str) -> bool:
+    """Whether *sentence* offers its licence beside the one granted before
+    it: an "Alternatively" or a "may also be"."""
+    return any(
+        _RE_ROWS[row].search(sentence) for row in ("alternatively", "may also be")
+    )
+
+
 def offer_of(statement: str) -> list[str]:
     """The lists of licences *statement* (of
     ``choicenotice.choice_statements``) offers, each its names joined by
     " | ". A sentence in none of the shapes this module reads gives
     :data:`NOT_READ` and its words. An "Alternatively" offers its licence
-    beside the one the sentence before grants the work; where that sentence
+    (or a "may also be") beside the one the sentence before grants the work;
+    where that sentence
     grants none (a condition of a licence text), or there is none,
     :data:`UNREAD` and its words stand for that one."""
     sentences = _sentences(statement) or [_plain(statement)]
     head: list[str] = []
-    if _RE_ROWS["alternatively"].search(sentences[0]):
+    if _beside_a_grant(sentences[0]):
         head = [UNREAD]
     elif (
         len(sentences) > 1
-        and _RE_ROWS["alternatively"].search(sentences[1])
+        and _beside_a_grant(sentences[1])
         and not grants_the_work(sentences[0])
     ):
         head = [f"{UNREAD} {sentences[0]}"]

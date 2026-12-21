@@ -1,0 +1,167 @@
+# SPDX-FileContributor: Arthit Suriyawongkul
+# SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
+# SPDX-FileType: SOURCE
+# SPDX-License-Identifier: Apache-2.0
+
+"""``detect()`` on a choice of licences stated in prose (roadmap item 91),
+with real List texts (``choicematch``)."""
+# pylint: disable=missing-function-docstring
+
+from pathlib import Path
+
+import pytest
+from choice_helpers import GPL, KERNEL
+from conftest import GivenWarnings
+from template_texts import long_text, template_texts_db
+
+from licenseid import choicematch
+from licenseid.choicematch import list_name
+from licenseid.detector import LicenseDetector
+from licenseid.types import DetectOptions
+
+IDS = (
+    "BSD-2-Clause",
+    "BSD-3-Clause",
+    "GPL-2.0-only",
+    "GPL-2.0-or-later",
+    "ISC",
+    "MIT",
+    "MPL-1.1",
+    "WTFPL",
+)
+
+
+@pytest.fixture(name="detector", scope="module")
+def _detector(tmp_path_factory: pytest.TempPathFactory) -> LicenseDetector:
+    return LicenseDetector(str(template_texts_db(tmp_path_factory.mktemp("c"), IDS)))
+
+
+def _answer(detector: LicenseDetector, text: str) -> list[str]:
+    return [r["expression"] for r in detector.detect(text=text)]
+
+
+def test_detect_two_texts_and_a_statement(detector: LicenseDetector) -> None:
+    text = (
+        "This software is dual-licensed under the ISC and MIT licenses.\n\n"
+        f"{long_text('ISC')}\n\n{long_text('MIT')}"
+    )
+    (result,) = detector.detect(text=text)
+    assert result["expression"] == "ISC OR MIT"
+    assert result["texts"] == ["ISC", "MIT"]
+    assert not result["exact"]
+
+
+def test_detect_half_a_choice_is_none(detector: LicenseDetector) -> None:
+    text = (
+        "This software is dual-licensed under the ISC and MIT licenses.\n\n"
+        f"{long_text('MIT')}"
+    )
+    assert not _answer(detector, text)
+    assert _answer(detector, long_text("MIT")) == ["MIT"]
+
+
+def test_detect_the_kernel_header(
+    detector: LicenseDetector, given: GivenWarnings
+) -> None:
+    text = f"{KERNEL}\n{long_text('BSD-3-Clause')}"
+    assert _answer(detector, text)[:1] == ["BSD-3-Clause OR GPL-2.0-only"]
+    assert "variant not stated" in given.conditions()
+
+
+def test_detect_the_mpl_text_alone(detector: LicenseDetector) -> None:
+    # Its Exhibit A says "Alternatively, the contents of this file may be
+    # used under the terms of the _____ license": no choice of the input.
+    assert _answer(detector, long_text("MPL-1.1"))[:1] == ["MPL-1.1"]
+
+
+def test_detect_a_part_of_the_work_is_no_choice(detector: LicenseDetector) -> None:
+    text = (
+        "The examples of this package are dual licensed under the MIT and "
+        f"ISC licenses.\n\n{long_text('MIT')}"
+    )
+    assert _answer(detector, text)[:1] == ["MIT"]
+
+
+def test_detect_a_gnu_licence_of_a_part_is_no_party(
+    detector: LicenseDetector,
+) -> None:
+    text = (
+        "This software is dual licensed under the ISC and MIT licenses. The "
+        f"bundled readline is licensed under the {GPL} version 2.\n\n"
+        f"{long_text('MIT')}"
+    )
+    assert not _answer(detector, text)  # half of the choice: none
+
+
+@pytest.mark.parametrize(
+    ("options", "expected"),
+    [
+        ({"exclude": ["MIT"]}, []),  # the other is half a choice: none
+        ({"exclude": ["mit"]}, []),
+        ({"exclude": ["X11"]}, ["ISC OR MIT"]),
+        ({"only_spdx": False}, ["ISC OR MIT"]),
+    ],
+)
+def test_detect_a_filter_takes_a_party_out(
+    detector: LicenseDetector, options: DetectOptions, expected: list[str]
+) -> None:
+    text = (
+        "This software is dual-licensed under the ISC and MIT licenses.\n\n"
+        f"{long_text('ISC')}\n\n{long_text('MIT')}"
+    )
+    result = detector.detect(text=text, **options)
+    assert [r["expression"] for r in result] == expected
+
+
+def test_detect_a_third_party_notice_is_no_choice(
+    detector: LicenseDetector,
+) -> None:
+    text = (
+        f"{long_text('BSD-2-Clause')}\n\nThird-party software\n\nJSZip is dual "
+        f"licensed under the MIT and GPLv3 licenses.\n\n{long_text('MIT')}"
+    )
+    assert "OR" not in " ".join(_answer(detector, text))
+
+
+def test_detect_alternatively_after_a_gnu_grant(
+    detector: LicenseDetector, given: GivenWarnings
+) -> None:
+    text = (
+        f"This software may be distributed under the terms of the {GPL} "
+        "version 2 as published by the Free Software Foundation.\n\n"
+        "Alternatively, this software may be distributed under the terms of "
+        f"the BSD license.\n\n{long_text('BSD-3-Clause')}"
+    )
+    assert _answer(detector, text)[:1] == ["BSD-3-Clause OR GPL-2.0-only"]
+    assert "variant not stated" in given.conditions()
+
+
+def test_the_list_name_is_the_database_s(detector: LicenseDetector) -> None:
+    # The fixture's rows have made-up names: the name rule's rows are above.
+    assert list_name(detector.db, "MPL-1.1") == "Name MPL-1.1"
+    assert list_name(detector.db, "NOT-A-LICENSE") == ""
+
+
+def test_detect_reads_a_file(detector: LicenseDetector, tmp_path: Path) -> None:
+    path = tmp_path / "LICENSE"
+    path.write_text(
+        "This software is dual licensed under the MIT and WTFPL licenses.\n\n"
+        f"{long_text('MIT')}\n\n{long_text('WTFPL')}",
+        encoding="utf-8",
+    )
+    assert [r["expression"] for r in detector.detect(file_path=path)] == [
+        "MIT OR WTFPL"
+    ]
+
+
+def test_detect_an_exception_text_held_is_no_choice(
+    detector: LicenseDetector, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # The choice may be of "ISC WITH an-exception": none.
+    statement = "This software is dual licensed under the ISC and MIT licenses."
+    text = f"{statement}\n\n{long_text('ISC')}\n\n{long_text('MIT')}"
+    assert _answer(detector, text) == ["ISC OR MIT"]
+    monkeypatch.setattr(choicematch, "input_exceptions", lambda *_: ["LLVM-exception"])
+    assert _answer(detector, text) == []
+    monkeypatch.setattr(choicematch, "input_exceptions", lambda *_: [])
+    assert _answer(detector, text) == ["ISC OR MIT"]

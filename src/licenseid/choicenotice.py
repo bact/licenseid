@@ -29,10 +29,20 @@ import re
 from collections.abc import Callable
 from typing import Final, NamedTuple
 
+from licenseid.choicelines import (
+    MARKS,
+    REACH,
+    SENTENCE_END,
+    harmless,
+    opening,
+    previous_start,
+    sentence_start,
+    terms_before,
+)
+
 __all__ = [
     "CHOICE_PHRASES",
     "MAX_STATEMENTS",
-    "SENTENCE_END",
     "SUBJECT",
     "both_apply",
     "choice_statements",
@@ -163,14 +173,7 @@ _RE_NEGATED: Final = re.compile(
 )
 
 # How far back a negation is looked for: a few words.
-_NEGATION_REACH: Final = 12
-
-#: Where a sentence ends: a full stop, "!" or "?" before white space, or a
-#: blank line.
-SENTENCE_END: Final = re.compile(r"[.!?](?=\s)|\n[ \t\r*#/]*\n")
-
-# How far a sentence is read back from a phrase, and on after it.
-_REACH: Final = 400
+_NEGATIONREACH: Final = 12
 
 # A reader of the words before a phrase: those of a clause row or not.
 _Accept = Callable[[str, bool], bool]
@@ -200,17 +203,6 @@ _RE_GRANT_CUT: Final = re.compile(
     r"\b(?:under|subject to)\b|;", re.IGNORECASE | re.ASCII
 )
 
-# A line before a statement that opens its input: a copyright line, or a
-# heading of the licence ("## License", "Copyright and licensing").
-_RE_HEADING: Final = re.compile(
-    r"(?:copyright\b|\(c\) ?\d|\u00a9).*"
-    r"|(?:the )?(?:licen[cs](?:e|es|ing)|copying)"
-    r"(?: (?:and|&) (?:licen[cs](?:e|es|ing)|copyright))?(?: information)?",
-    re.IGNORECASE | re.ASCII,
-)
-# A heading of one word: the name of the work where it is the subject.
-_RE_ONE_WORD: Final = re.compile(r"[A-Za-z][\w.+-]*", re.ASCII)
-
 # A sentence that grants something a licence, whatever its subject ("Foo
 # is released under", "This crate is licensed under", "Licensed under").
 _RE_ANY_GRANT: Final = re.compile(
@@ -223,17 +215,6 @@ _RE_ANY_GRANT: Final = re.compile(
 # A word: what the rest of a phrase's sentence names, if anything.
 _RE_WORD: Final = re.compile(r"[A-Za-z]{2}")
 
-# Comment marks and white space, read as one space in a subject.
-_RE_MARKS: Final = re.compile(r"[\s*#/]+")
-
-
-def _sentence_start(text: str, at: int) -> int:
-    """Where the sentence that holds *at* starts (at most :data:`_REACH`
-    characters back)."""
-    start = max(0, at - _REACH)
-    ends = list(SENTENCE_END.finditer(text, start, at))
-    return ends[-1].end() if ends else start
-
 
 def _statement_end(text: str, end: int) -> int:
     """The end of the sentence of the phrase that ends at *end*, or of the
@@ -242,41 +223,20 @@ def _statement_end(text: str, end: int) -> int:
     one of two licenses. You may choose ... the GNU General Public License
     (GPL) Version 2"). A blank line or a line of comment marks between the
     two is no sentence."""
-    stop = min(len(text), end + _REACH)
+    stop = min(len(text), end + REACH)
     ends = list(SENTENCE_END.finditer(text, end, stop))
     if not ends:
         return stop
     own = ends[0].end()
     if _RE_WORD.search(text, end, ends[0].start()):
         return own
-    words = _RE_MARKS.sub(" ", text[own:stop]).lstrip()
+    words = MARKS.sub(" ", text[own:stop]).lstrip()
     head = _RE_GRANT_CUT.split(words, maxsplit=1)[0]
     if not _RE_GOES_ON.match(words) or _RE_NOT_NOW.search(head):
         return own
     later = (e.end() for e in ends[1:] if _RE_WORD.search(text, own, e.start()))
     return next(later, stop)
 
-
-# A sentence after a statement that says nothing of its terms: a pointer
-# to where the texts are, in one shape ("See COPYING for details.", "See
-# LICENSE-MIT and LICENSE-APACHE."), or a copyright line of one line.
-_FILE: Final = (
-    r"(?:https?://[^\s()<>]+|[\w.-]*/[\w./-]*|[\w-]+\.[\w.-]*\w"
-    r"|(?-i:(?:LICENSE|LICENCE|COPYING|COPYRIGHT|NOTICE)[\w.-]*))"
-)
-_RE_POINTER: Final = re.compile(
-    rf"see (?:the files? )?{_FILE}(?:(?:,| and| or) {_FILE})*"
-    r"(?: for (?:more )?details)?\.?",
-    re.IGNORECASE | re.ASCII,
-)
-_RE_COPYRIGHT: Final = re.compile(
-    r"(?:copyright\b|\(c\) ?\d|\u00a9)(?![^\r\n]*(?:;|\blicen[cs]|\bunder\b|"
-    r"\bonly\b|\bexcept\b))[^\r\n\x0b\x0c\x85]*",
-    re.IGNORECASE | re.ASCII,
-)
-# White space, and the comment marks that open a line: never a "/" of a
-# path or URL.
-_RE_LINE_MARKS: Final = re.compile(r"[ \t]*\r?\n[ \t*#/]*|[ \t]+")
 
 # Words anywhere in an input that make two licences apply at once, never a
 # choice ("You must comply with both licenses."): no List text holds them.
@@ -290,7 +250,7 @@ _RE_BOTH: Final = re.compile(
 def both_apply(text: str) -> bool:
     """Whether *text* says that two licences apply at once
     (:data:`_RE_BOTH`)."""
-    return _RE_BOTH.search(_RE_MARKS.sub(" ", text)) is not None
+    return _RE_BOTH.search(MARKS.sub(" ", text)) is not None
 
 
 class _Context(NamedTuple):
@@ -310,29 +270,13 @@ def _context(text: str) -> _Context:
         after = SENTENCE_END.search(text, at)
         close = after.end() if after else len(text)
         sentence = text[at:close]
-        words = _RE_MARKS.sub(" ", sentence).strip()
+        words = MARKS.sub(" ", sentence).strip()
         if grants_the_work(sentence) or _RE_ANY_GRANT.match(words):
             grant_end = close
             break
         at = close
     party = _RE_THIRD_PARTY.search(text)
-    opening, names, at = len(text), [], 0
-    for line in text[:_REACH].splitlines(keepends=True):
-        words = _RE_MARKS.sub(" ", line).strip()
-        if _RE_HEADING.fullmatch(words):
-            pass
-        elif _RE_ONE_WORD.fullmatch(words):
-            names.append((at, words))
-        elif words:
-            opening = at
-            break
-        at += len(line)
-    return _Context(
-        grant_end,
-        party.start() if party else beyond,
-        min(opening, _REACH),
-        tuple(names),
-    )
+    return _Context(grant_end, party.start() if party else beyond, *opening(text))
 
 
 def _accepted(
@@ -343,12 +287,12 @@ def _accepted(
     negation, no part (:func:`_a_part_named`) and, but beside a grant, no
     grant before it."""
     accept, context = how
-    start = _sentence_start(text, match.start())
+    start = sentence_start(text, match.start())
     words = text[start : match.start()]
     return not (
         _negated(text, match.start())
         or not accept(words, row in _CLAUSE_ROWS)
-        or _a_part_named(start, _RE_MARKS.sub(" ", words).strip(), context)
+        or _a_part_named(start, MARKS.sub(" ", words).strip(), context)
         or (row not in _AFTER_A_GRANT and context.grant_end <= start)
     )
 
@@ -358,8 +302,8 @@ def _with_terms_after(text: str, end: int, how: tuple[_Accept, _Context]) -> int
     after it in its paragraph up to one that states a choice of the work:
     no answer reads past them (``choiceoffer``). A pointer ("See COPYING
     for details.") or a copyright line at the end is left out; a paragraph
-    that goes on past :data:`_REACH` is joined whole."""
-    stop = min(len(text), end + _REACH)
+    that goes on past :data:`REACH` is joined whole."""
+    stop = min(len(text), end + REACH)
     last = end
     at = end
     while at < stop and text[at - 1 : at] != "\n":  # a blank line: no more
@@ -367,19 +311,10 @@ def _with_terms_after(text: str, end: int, how: tuple[_Accept, _Context]) -> int
         close = after.end() if after else stop
         if _states_a_choice(text, at, close, how):
             break
-        if not _harmless(text[at:close]):
+        if not harmless(text[at:close]):
             last = close
         at = close
     return stop if stop <= at < len(text) else last
-
-
-def _harmless(sentence: str) -> bool:
-    """Whether *sentence*, after a statement, says nothing of its terms."""
-    raw = sentence.strip(" \t\r\n*#/")
-    if _RE_COPYRIGHT.fullmatch(raw):
-        return True
-    words = _RE_LINE_MARKS.sub(" ", raw)
-    return not words or _RE_POINTER.fullmatch(words) is not None
 
 
 def _states_a_choice(
@@ -400,9 +335,16 @@ def grants_the_work(sentence: str) -> bool:
     the ";" of "This program is free software;", are a subject of
     :data:`SUBJECT` ("The contents of this file are subject to"). A grant
     of a part ("The bundled getopt.c is licensed under") is none."""
-    words = _RE_MARKS.sub(" ", sentence)
+    return _grant_subject(sentence) is not None
+
+
+def _grant_subject(sentence: str) -> str | None:
+    """The subject of *sentence* where it grants the whole work (see
+    :func:`grants_the_work`), else None."""
+    words = MARKS.sub(" ", sentence)
     cut = _RE_GRANT_CUT.search(words)
-    return _is_subject(words[: cut.start()].strip(" ,") if cut else "")
+    subject = words[: cut.start()].strip(" ,") if cut else ""
+    return subject if _is_subject(subject) else None
 
 
 def _is_subject(words: str) -> bool:
@@ -431,18 +373,27 @@ def _a_part_named(start: int, words: str, context: _Context) -> bool:
 def _opens(start: int, name: str, context: _Context) -> bool:
     """Whether the sentence at *start* opens its input: before it only blank
     lines, copyright lines, headings of the licence ("## License") and the
-    *name* of its subject alone ("JSZip"), within :data:`_REACH`."""
+    *name* of its subject alone ("JSZip"), within :data:`REACH`."""
     return start <= context.opening and all(
         word.lower() == name.lower() for at, word in context.names if at < start
     )
 
 
-def _previous_start(text: str, start: int) -> int:
-    """Where the sentence before the one that starts at *start* starts: the
-    licence an "Alternatively" is an alternative to, granted there or not
-    (``choiceoffer.offer_of`` judges it)."""
-    head = text[:start].rstrip(" \t\r\n*#/")
-    return _sentence_start(text, max(0, len(head) - 1)) if head else start
+def _start_of(text: str, start: int, row: str, context: _Context) -> int:
+    """The start of the statement of row *row* whose sentence starts at
+    *start*: with the sentence before for an "Alternatively" or a "may also
+    be", and, where that one grants a part ("The library is released under
+    ..."), the one before it too (``choiceoffer`` reads none); then every
+    sentence before it in its paragraph that may hold terms."""
+    if row not in _BEFORE_ROWS:
+        return terms_before(text, start)
+    granted = previous_start(text, start)
+    words = _grant_subject(text[granted:start])
+    if words is None:
+        return granted  # a condition of a licence text held: no grant
+    if _a_part_named(granted, words, context):
+        return previous_start(text, granted)
+    return terms_before(text, granted)
 
 
 def _of_the_work(words: str, clause: bool) -> bool:
@@ -451,12 +402,12 @@ def _of_the_work(words: str, clause: bool) -> bool:
     ";"."""
     if clause:
         words = words.split(";", 1)[0]
-    words = _RE_MARKS.sub(" ", words).strip(" ,")
+    words = MARKS.sub(" ", words).strip(" ,")
     return not words or _is_subject(words)
 
 
 def _negated(text: str, at: int) -> bool:
-    before = text[max(0, at - _NEGATION_REACH) : at]
+    before = text[max(0, at - _NEGATIONREACH) : at]
     return _RE_NEGATED.search(before) is not None
 
 
@@ -482,7 +433,7 @@ def _of_a_name(words: str, clause: bool) -> bool:
     capitalised word and the words between it and the phrase."""
     if clause:
         return False
-    words = _RE_MARKS.sub(" ", words).strip(" ,")
+    words = MARKS.sub(" ", words).strip(" ,")
     return _RE_PLAIN_NAME.fullmatch(words) is not None and not _RE_NOT_NOW.search(words)
 
 
@@ -497,9 +448,7 @@ def _statements(text: str, accept: _Accept, terms: bool) -> list[str]:
         for match in pattern.finditer(text):
             if not _accepted(text, row, match, how):
                 continue
-            start = _sentence_start(text, match.start())
-            if row in _BEFORE_ROWS:
-                start = _previous_start(text, start)
+            start = _start_of(text, sentence_start(text, match.start()), row, how[1])
             end = _statement_end(text, match.end())
             end = _with_terms_after(text, end, how) if terms else end
             found.append(text[start:end])

@@ -445,9 +445,11 @@ offered, gives none: a condition after the list (", unless", "; you must
 comply with both") is never cut off. Every text held must be one the offer
 names (a whole word of its ID, its List name, of its version where one is
 stated: "2.0" names no 2.1, "2.0.1" no 2.0) or points at: a text left
-out gives none, and with no text named the tiers' answer stands. An
-"Alternatively" whose first licence was never read gives none. More than
-two parties, or two GNU licences, give no opinion.
+out gives none. An "Alternatively" whose first licence was never read
+gives none, as do more than two parties, two GNU licences and an
+exception text held. Once a statement of the work is read, every doubt is
+none, never the tiers' answer of one licence; only a statement with no
+text held and no GNU grant leaves the tiers to answer.
 Open:
 
 - The closed list gives none where a GNU licence is named by an acronym or
@@ -484,6 +486,10 @@ Open:
   none and the GPL is half a choice: none, where `main` gave
   BSD-3-Clause. Reading a text whole with one known sentence inserted
   would win it back.
+- An input of more than eight statements (`MAX_STATEMENTS`) reads none,
+  so the tiers may answer one licence of a choice (the same statement nine
+  times with the MIT and ISC texts gives `MIT`, as on `main`): such an input
+  could give none instead.
 - A pointing ("subject to the following license:") and an "Alternatively"
   whose sentence before names no licence take any one text held: neither
   checks that the text follows the pointer or is the one meant.

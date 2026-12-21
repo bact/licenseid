@@ -159,23 +159,6 @@ def _pointed(clauses: list[str]) -> int:
     return max(counts, default=0)
 
 
-def _conflicts(texts: list[str], offer: str) -> bool:
-    """Whether the *offer* grants a GNU licence of the family of a held GNU
-    text but never its version ("GPL Version 2" beside a GPL-3.0 text)."""
-    grants = licence_grants(offer)
-    for licence in filter(is_gnu, texts):
-        stem = fold_case(grant_stem(licence))
-        family = stem.split("-", 1)[0]
-        stems = {
-            fold_case(grant_stem(g.license_id))
-            for g in grants
-            if g.family.lower() == family
-        }
-        if stems and stem not in stems:
-            return True
-    return False
-
-
 def _unread(texts: list[str], held: Held, offer: str, gnu: list[str]) -> bool:
     """Whether the *offer* says more than its parties: a GNU name of another
     family or version than the GNU party (*gnu*), or a word no name of a
@@ -256,10 +239,10 @@ def choice_of(text: str, held: Held, variant: Variant) -> Choice | None:
     (*held*, asked only where it states one: ``TEXTS``), each one the
     offer names or points at (an "Alternatively" with no licence named
     before it points at one), and its GNU grants. None where *text* states
-    no choice, a text held is not offered, or more than two licences are;
-    none (``Choice("")``, half a choice) where the offer names a licence
-    the input does not hold. A statement quoted from a held text
-    (``Held.quoted``) states no choice of the input."""
+    no choice, or holds no text and grants no GNU licence; none
+    (``Choice("")``) where any of it is in doubt: half a choice, a text held
+    it leaves out, a third licence, a sentence not read. A statement quoted
+    from a held text (``Held.quoted``) states no choice of the input."""
     offered = _offered(text, held)
     if offered is None or both_apply(text):
         # No statement read, or "You must comply with both licenses."
@@ -275,27 +258,22 @@ def choice_of(text: str, held: Held, variant: Variant) -> Choice | None:
     clauses = [clause.removeprefix(NOT_READ) for clause in clauses]
     offer = " | ".join(clauses)
     unnamed = [lic for lic in texts if not named_spans(lic, held.name(lic), offer)]
-    room = _pointed(clauses) + unread
-    if _conflicts(texts, offer) or (unnamed and granting and len(unnamed) <= room):
-        # A text of another version: a notice of a part; or "Parts are
-        # under the MIT License. Alternatively, ..."
-        return None
-    if len(unnamed) > room:
-        # A text the choice of the work leaves out: none; with no text it
-        # names, a notice of something else.
-        return Choice("", Evidence()) if len(unnamed) < len(texts) else None
     parties = list(_parties(offer, texts).values())
+    if not parties:
+        return None  # nothing held and no GNU grant: the tiers find nothing
     gnu = [party for party in parties if party.startswith("GNU:")]
-    # One evidence states one GNU form: two GNU parties give no opinion.
-    if not parties or len(parties) > 2 or len(gnu) > 1:
-        return None
-    if (
-        len(parties) == 1
-        or not_read
-        or (unread and not unnamed)
-        or _unread(texts, held, offer, gnu)
-    ):
-        return Choice("", Evidence())  # half a choice, or one not read whole
+    doubts = (
+        bool(unnamed) and granting,  # "Parts are under ... Alternatively, ..."
+        len(unnamed) > _pointed(clauses) + unread,  # a text it leaves out
+        len(parties) != 2,  # half a choice, or a third licence
+        len(gnu) > 1,  # one evidence states one GNU form
+        not_read,
+        bool(unread) and not unnamed,
+    )
+    if any(doubts) or _unread(texts, held, offer, gnu):
+        # The statement is the work's: any doubt is no answer, never the
+        # tiers' answer of one licence (half a choice).
+        return Choice("", Evidence())
     return _both(parties, offer, text, variant)
 
 

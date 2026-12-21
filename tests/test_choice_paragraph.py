@@ -264,3 +264,103 @@ def test_a_line_like_a_pointer_or_copyright_is_terms(after: str) -> None:
 def test_a_negated_phrase_states_nothing(text: str) -> None:
     assert not choice_statements(text)
     assert not doubtful_statements(text)
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        # A "may also be" beside a grant of a part, as an "Alternatively".
+        (
+            "The bundled zlib is licensed under the zlib License. This file may "
+            "also be distributed under the terms of the MIT License."
+        ),
+        (
+            "Parts of this code are licensed under the ISC License. This software "
+            "may also be distributed under the terms of the MIT License."
+        ),
+        # The grant before is of a name or "the" work after another sentence.
+        (
+            "MyApp bundles a library. The library is released under the ISC "
+            "license. Alternatively, this software may be distributed under the "
+            "terms of the MIT license."
+        ),
+        (
+            "MyApp is a tool. It bundles NumPy. NumPy is released under the ISC "
+            "license. Alternatively, this software may be distributed under the "
+            "terms of the MIT license."
+        ),
+        # Terms before the statement in its paragraph, or a line leading in.
+        f"The following applies only to the files in src/. {DUAL}",
+        f"Commercial users must buy a license. {DUAL}",
+        f"lib/foo.c:\n\n{DUAL}",
+        f"In the directory src/vendor/libfoo:\n\n{DUAL}",
+        # A copyright line with words of terms.
+        f"{DUAL} Copyright (C) 2020 Foo, excluding the logo, which is proprietary",
+        f"{DUAL} Copyright 2020 Foo, but the GPL applies to src/parser",
+        f"{DUAL} (c) 2020 Foo, all rights reserved, no commercial use",
+        f"{DUAL} \u00a9 2020 Foo GmbH, for non-commercial use",
+        f"{DUAL}\nCopyright 2020 the parser in src is not ours at all really",
+        # Terms before the grant an "Alternatively" goes with.
+        (
+            "Commercial users must buy a license. This software may be "
+            "distributed under the terms of the MIT license. Alternatively, this "
+            "software may be distributed under the terms of the ISC license."
+        ),
+        # A paragraph before it longer than is read.
+        "Copyright 2020 Abc.\n" * 25 + DUAL,
+        f"{DUAL}\nCopyright 2020 Foo\nNot for military use",
+        # A third licence, or a licence named by no List word.
+        "This software is dual licensed under the X11 license or the ISC license.",
+        (
+            "Parts of it are under the MIT License. Alternatively, this software "
+            "may be distributed under the terms of the ISC license."
+        ),
+    ],
+)
+def test_a_doubt_around_a_statement_gives_none(text: str) -> None:
+    # Never one licence alone: the tiers' answer would be half a choice.
+    held = ("MIT", "Zlib") if "zlib" in text else ("ISC", "MIT")
+    choice = choice_of(text, held_of(*held), "auto")
+    assert choice is not None and not choice.expression
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        DUAL,
+        f"Copyright (c) 2005 Mellanox Technologies. All rights reserved.\n\n{DUAL}",
+        f"Copyright (c) 2005 Mellanox Technologies. All rights reserved.\n{DUAL}",
+        f"License:\n\n{DUAL}",
+        f" * License:\n *\n * {DUAL}",
+        f"{DUAL}\nCopyright (c) 2020 Alice Smith <alice@example.org>",
+        f"{DUAL}\nCopyright 2019-2021 Foo, Inc. All rights reserved.",
+        f"{DUAL}\nCopyright 2019, 2020 Foo.",
+        f"{DUAL}\nCopyright 2020 Foo, all rights reserved",
+        (
+            "This software may be distributed under the terms of the MIT license. "
+            "Alternatively, this software may be distributed under the terms of "
+            "the ISC license."
+        ),
+    ],
+)
+def test_a_statement_with_harmless_lines_is_read(text: str) -> None:
+    choice = choice_of(text, held_of("ISC", "MIT"), "auto")
+    assert choice is not None and choice.expression == "ISC OR MIT"
+
+
+def test_no_text_held_and_no_gnu_grant_is_no_opinion() -> None:
+    assert choice_of(DUAL, held_of(), "auto") is None
+
+
+def test_an_alternative_after_the_conditions_of_a_text_held() -> None:
+    # The sentences before it are those of the BSD text held, no terms.
+    text = (
+        "Redistribution and use in source and binary forms are permitted "
+        "provided that the following conditions are met:\n1. Redistributions "
+        "of source code must retain the above copyright notice.\n2. Neither "
+        "the name of the author nor the names of contributors may be used to "
+        "endorse products.\nAlternatively, this software may be distributed "
+        "under the terms of the GNU General Public License version 2."
+    )
+    choice = choice_of(text, held_of("BSD-3-Clause"), "auto")
+    assert choice is not None and choice.expression == "BSD-3-Clause OR GPL-2.0-only"
