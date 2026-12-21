@@ -349,6 +349,20 @@ def test_a_negated_phrase_states_nothing(text: str) -> None:
         f"Foo uses libbar.\n\nlibbar license:\n\n{DUAL}",
         f"Foo bundles this.\n\nhttps://github.com/foo/libbar\n\n{DUAL}",
         f"Foo uses these.\nhttps://example.org/foo\n\n{DUAL}",
+        f"Foo uses these.\n\nhttps://libfoo.org\n\n{DUAL}",
+        f"Foo uses these.\n\nChart.js\n\n{DUAL}",
+        f"Foo uses these.\n\nsocket.io\n\n{DUAL}",
+        f"Foo uses these.\n\njszip@3.10.1\n\n{DUAL}",
+        (
+            "Foo uses these.\n\nThe files in vendor/ are covered by the following "
+            f"notice.\n\n{DUAL}"
+        ),
+        f"Foo uses these.\n\nFoo includes libfoo. Its notice follows.\n\n{DUAL}",
+        f"Foo uses these.\n\nThe notice below covers src/foo.\n\n{DUAL}",
+        f"Foo uses these.\n\nThis text applies only to src/foo.\n\n{DUAL}",
+        f"The notice below covers src/foo.\n\n{DUAL}",
+        f"Foo uses these.\nChart.js\n\n{DUAL}",
+        f"Foo uses these.\njszip@3.10.1\n\n{DUAL}",
         f"Foo uses these.{' ' * 450}\nlibbar\n\n{DUAL}",  # no first line
         f"Foo uses these.\n\nCopyrighted files from vendor/libfoo\n\n{DUAL}",
         f"Foo uses these.\n\n# jQuery UI\n\n{DUAL}",
@@ -466,3 +480,15 @@ def test_a_window_shares_whole_words_only() -> None:
 def test_this_software_after_a_third_party_word_states_none(text: str) -> None:
     # A notice copied for a component: "This software" is that component.
     assert not choice_statements(text)
+
+
+@pytest.mark.parametrize("version", ["v2+", "version 2+", "v2.0+"])
+def test_a_plus_after_a_version_in_words_gives_none(version: str) -> None:
+    text = (
+        "This software is dual licensed under the MIT license or the GNU General "
+        f"Public License {version}."
+    )
+    choice = choice_of(text, held_of("MIT"), "auto")
+    assert choice is not None and not choice.expression
+    plain = choice_of(text.replace("+", ""), held_of("MIT"), "auto")
+    assert plain is not None and plain.expression == "MIT OR GPL-2.0-only"

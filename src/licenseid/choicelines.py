@@ -100,8 +100,16 @@ _RE_BYLINE: Final = re.compile(
 # A web address with no path, or an e-mail address, alone on its line: no
 # name of a part (a vendor's; an address with a path names a project).
 _RE_ADDRESS: Final = re.compile(
-    r"(?:https?://)?(?:www\.)?[\w-]+(?:\.[\w-]+)+/?|[\w.+-]+@[\w-]+(?:\.[\w-]+)+",
+    r"(?:https?://(?:www\.)?|www\.)[\w-]+(?:\.[\w-]+)+/?"
+    r"|[\w.+-]+@[\w-]+(?:\.[\w-]+)*\.[A-Za-z]{2,}",
     re.ASCII,
+)
+# A sentence that points at a notice after it: of a part ("The files in
+# vendor/ are covered by the following notice.", "Its notice follows.").
+_RE_FORWARD: Final = re.compile(
+    r"\b(?:follows|below|following (?:notice|licen[cs]e|terms))\b"
+    r"|\bapplies only\b",
+    re.IGNORECASE | re.ASCII,
 )
 _SUFFIXES: Final = frozenset({"inc", "llc", "ltd", "gmbh", "corp", "co"})
 _HOLDER_WORDS: Final = 6
@@ -200,19 +208,25 @@ def _leads_in(head: str, text: str) -> bool:
     opening of *text*; and it is no heading of the licence. A rule, a
     copyright or author line and an address under it in its paragraph
     are passed over ("libfoo 1.2" over its copyright line, "License" over
-    "======="). The first line of the input is its title ("QLogic qedr NIC
+    "======="), but an address alone in its paragraph names a part. A
+    sentence leads in where it points at a notice after it ("Its notice
+    follows."). The first line of the input is its title ("QLogic qedr NIC
     Driver", "foo.c - Driver for Foo"), never a part's name."""
     lines = head.rstrip()[-REACH:].splitlines()
+    popped = []
     while len(lines) > 1 and _passed_over(lines[-1]):
-        lines.pop()
+        popped.append(lines.pop())
     words = _words(lines[-1]) if lines else ""
+    if not words:
+        # Its paragraph passed over whole: an address there is a part's.
+        return any(_RE_ADDRESS.fullmatch(_address(line)) for line in popped)
     if words.endswith(":"):
         return not _heading(words[:-1].strip())
     title = len(head.rstrip()) <= REACH and not any(map(_words, lines[:-1]))
+    if words[-1] in ".!?":
+        return _RE_FORWARD.search(words) is not None
     return (
-        bool(words)
-        and not title
-        and words[-1] not in ".!?"
+        not title
         and not _passed_over(lines[-1])
         and not _heading(words)
         and len(head) > opening(text)[0]
@@ -228,12 +242,17 @@ def _passed_over(line: str) -> bool:
     """Whether *line* names no part: a rule, a copyright or author line, or
     a web or e-mail address (read before its slashes become spaces)."""
     words = _words(line)
-    address = line.strip().lstrip("*#/ \t").strip("<>")
     return bool(
         _RE_RULE.fullmatch(words)
         or _RE_BYLINE.match(words)
-        or _RE_ADDRESS.fullmatch(address)
+        or _RE_ADDRESS.fullmatch(_address(line))
     )
+
+
+def _address(line: str) -> str:
+    """*line* without its comment marks and angle brackets: an address as
+    written, its slashes kept."""
+    return line.strip().lstrip("*#/ \t").strip("<>")
 
 
 def _heading(words: str) -> bool:
