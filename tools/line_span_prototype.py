@@ -19,7 +19,7 @@ import random
 import sys
 from pathlib import Path
 
-from licenseid.normalize import normalize_text
+from licenseid.normalize import _RE_HTML_TAG, normalize_text  # pylint: disable=import-private-name
 from licenseid.textcorpus import TextCorpus, input_tokens
 from licenseid.wholetexts import found_texts
 
@@ -38,10 +38,14 @@ def line_map(text: str) -> list[int] | None:
     normalising the whole (a rule that reads across lines: HTML, a phrase
     split over a line break).
     """
+    if _RE_HTML_TAG.search(text):
+        return None  # HTML to text keeps no line structure
     whole = tokens(normalize_text(text))
     lines: list[int] = []
     joined: list[str] = []
-    for number, line in enumerate(text.splitlines(), start=1):
+    # Only "\n" ends a line: the rules of normalize_text anchor on it, and
+    # str.splitlines would also break on form feed, U+2028 and others.
+    for number, line in enumerate(text.split("\n"), start=1):
         found = tokens(normalize_text(line))
         joined.extend(found)
         lines.extend([number] * len(found))
