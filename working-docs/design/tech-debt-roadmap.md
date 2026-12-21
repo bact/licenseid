@@ -433,8 +433,9 @@ input holds whole and the GNU licence the statement grants, and two
 parties answer `X OR Y`, one none. On 3,019 real header blocks 33 answers
 moved, each a half becoming the whole choice or none (474 tagged blocks:
 right 261 to 282, not right 38 to 8); on 1,013 licence files 6 moved, each
-the same kind. Every text held must be one the statement names or points
-at, so a third-party notice beside the file's own text is no choice.
+the same kind. Every text held must be one the statement names (a word
+of its ID, its List name) or ends by pointing at, so a third-party notice
+beside the file's own text is no choice.
 Open:
 
 - A short choice in prose (`MIT License or GNU General Public License
@@ -445,6 +446,9 @@ Open:
   text the input does not hold whole (Linux's tipc and CAN headers), a
   third licence, two GNU licences, a commercial licence. Each gives none
   where a half answered before, or the tiers' answer stands.
+- A name as subject is taken as the work: "Foo uses Bar. Bar is dual
+  licensed under ..." reads Bar's choice as the file's when the file holds
+  both texts.
 - A statement after a heading line with no full stop ("Copyright 2020
   Foo" on the line before) is not read: its subject starts with the
   heading. A commercial alternative ("may also be used under a commercial
