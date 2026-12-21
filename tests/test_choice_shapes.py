@@ -14,6 +14,7 @@ import pytest
 from choice_helpers import held_of
 from timing import slack
 
+from licenseid import choiceanswer
 from licenseid.choiceanswer import choice_of
 from licenseid.choicenames import same_versions
 from licenseid.choicenotice import choice_statements
@@ -170,3 +171,38 @@ def test_a_long_list_costs_linear_time(run: str) -> None:
     start = time.monotonic()
     offer_of(text)
     assert time.monotonic() - start < slack(1.0)
+
+
+@pytest.mark.parametrize(
+    ("text", "held"),
+    [
+        # An "Alternatively" offers one licence.
+        (
+            (
+                "This software is licensed under the BSD license. Alternatively, "
+                "this software may be distributed under the MIT license or the "
+                "license below."
+            ),
+            ("BSD-3-Clause", "MIT"),
+        ),
+        # Xen's form offers one licence after its "or".
+        (
+            XEN.replace(
+                "the following license", "the MIT license or the license below"
+            ),
+            ("MIT",),
+        ),
+    ],
+)
+def test_a_shape_of_one_licence_lists_one(text: str, held: tuple[str, ...]) -> None:
+    choice = choice_of(text, held_of(*held), "auto")
+    assert choice is not None and not choice.expression
+
+
+def test_a_sentence_not_read_gives_none(monkeypatch: pytest.MonkeyPatch) -> None:
+    # Only slot words and names in it: none all the same.
+    offer = [f"{NOT_READ} the MIT license or the ISC license"]
+    monkeypatch.setattr(choiceanswer, "offer_of", lambda _statement: offer)
+    text = "This software is dual licensed under the MIT license or the ISC license."
+    choice = choiceanswer.choice_of(text, held_of("ISC", "MIT"), "auto")
+    assert choice is not None and not choice.expression
