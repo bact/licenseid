@@ -171,7 +171,7 @@ def test_the_parties_are_the_held_texts(
 def test_the_evidence_is_the_text() -> None:
     text = "This software is dual-licensed under the ISC and MIT licenses."
     choice = choice_of(text, _held("ISC", "MIT"), _never, False, "auto")
-    assert choice is not None and choice.evidence.value == text
+    assert choice is not None and choice.evidence.get("value") == text
 
 
 def test_one_party_refuses() -> None:
