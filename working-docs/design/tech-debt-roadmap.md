@@ -435,7 +435,8 @@ moved, each a half becoming the whole choice or none (474 tagged blocks:
 right 261 to 282, not right 38 to 8); on 1,013 licence files 6 moved, each
 the same kind. Only the clause that makes the offer is read
 (`choicenotice.offer_of`: it ends at ";", ", except", ", but" and the
-like), and it is a closed list (`choicenames`): every text held must be
+like) from its phrase, and it is a closed list (`choicenames`), every
+word before "under" too: every text held must be
 one the offer names (a whole word of its ID, its List name, of its version
 where one is stated) or points at, else the statement is a third-party
 notice and the tiers' answer stands; every other word must be a word of
@@ -462,9 +463,15 @@ Open:
 - A pointing ("subject to the following license:") and an "Alternatively"
   whose sentence before names no licence take any one text held: neither
   checks that the text follows the pointer or is the one meant.
-- The GNU form is read from the statements only: an "or later" grant in a
-  sentence after them ("It is distributed under the GPL version 2 or any
+- The GNU form is read from the offer only: an "or later" grant in a
+  sentence after it ("It is distributed under the GPL version 2 or any
   later version") leaves the `-only` guess, said with a warning.
+- "or later" after a licence that is no GNU one gives none (Dulwich's "the
+  Apache License (version 2.0 or later)"): `Apache-2.0+` is not read.
+- A name brought in by words the verb list does not hold ("is used for",
+  "comes from", "Thanks to") is taken as the work. A statement is cut 400
+  characters after its phrase, at a blank line or at "!": an "except"
+  past that cut is not read.
 - A GNU licence the offer names by an acronym with a version and no GNU
   text held ("the MIT license or the GPL version 2", "GPLv2+") gives no
   GNU party (`licence_grants` reads none), so half a choice: none.

@@ -14,7 +14,7 @@ import pytest
 from choice_helpers import GPL, held_of
 
 from licenseid.choiceanswer import choice_of
-from licenseid.choicenames import leftover
+from licenseid.choicenames import Named, leftover
 
 DUAL = "This software is dual licensed under "
 
@@ -44,7 +44,7 @@ DUAL = "This software is dual licensed under "
                 "code subject to the following license:"
             ),
             ("ISC", "MIT"),
-            None,
+            "",
         ),
         # A name is whole words: "permit licensees" names no MIT.
         (
@@ -422,15 +422,125 @@ def test_the_sentence_before_names_the_text_held(
     ("offer", "spans", "left"),
     [
         # A version agrees with the name nearest it: "3" with BBB's.
-        ("AAA the 3 BBB", [(0, 3, "2"), (10, 13, "3")], []),
-        ("AAA the 3 BBB", [(0, 3, "3"), (10, 13, "2")], ["3"]),
+        ("AAA the 3 BBB", [Named(0, 3, "2"), Named(10, 13, "3")], []),
+        ("AAA the 3 BBB", [Named(0, 3, "3"), Named(10, 13, "2")], ["3"]),
         # On a tie, the name before it.
-        ("AAA 3 BBB", [(0, 3, "3"), (6, 9, "2")], []),
+        ("AAA 3 BBB", [Named(0, 3, "3"), Named(6, 9, "2")], []),
         # A name in its part comes before a nearer one in another part.
-        ("MIT, 3 of the BSD", [(0, 3, ""), (14, 17, "3")], []),
+        ("MIT, 3 of the BSD", [Named(0, 3, ""), Named(14, 17, "3")], []),
+        # "later" is of a GNU name nearest it in its clause.
+        ("AAA or later", [Named(0, 3, "2", gnu=True)], []),
+        ("AAA or later", [Named(0, 3, "2")], ["later"]),
+        ("AAA | or later", [Named(0, 3, "2", gnu=True)], ["later"]),
     ],
 )
 def test_a_version_is_that_of_the_name_nearest_it(
-    offer: str, spans: list[tuple[int, int, str]], left: list[str]
+    offer: str, spans: list[Named], left: list[str]
 ) -> None:
     assert leftover(offer, spans) == left
+
+
+ALT_APACHE = (
+    " Alternatively, this software may be distributed under the terms of the "
+    "Apache License 2.0."
+)
+MIT_GPL = f"{DUAL}the MIT license or the {GPL} version 2"
+LATER = f"the {GPL} version 2 or any later version"
+
+
+@pytest.mark.parametrize(
+    ("text", "held", "expected"),
+    [
+        # The GNU form is the offer's, never that of a clause it leaves out.
+        (
+            f"{MIT_GPL}; the bundled libfoo is under {LATER}.",
+            ("MIT",),
+            "MIT OR GPL-2.0-only",
+        ),
+        (
+            f"{MIT_GPL}, except the parser, which is under {LATER}.",
+            ("MIT",),
+            "MIT OR GPL-2.0-only",
+        ),
+        (
+            f"{MIT_GPL}; however, libfoo is under {LATER}.",
+            ("MIT",),
+            "MIT OR GPL-2.0-only",
+        ),
+        # Every word of the clause from its phrase is of the list.
+        (
+            f"{DUAL}for non-commercial use under the MIT license or ISC.",
+            ("ISC", "MIT"),
+            "",
+        ),
+        (f"{DUAL[:-7]}(until 2015) under the MIT license or ISC.", ("ISC", "MIT"), ""),
+        (
+            f"{DUAL}the MIT license or under the ISC license.",
+            ("ISC", "MIT"),
+            "ISC OR MIT",
+        ),
+        (
+            (
+                "This software is licensed under the MIT license. Alternatively, "
+                "files in the contrib directory may be distributed under the "
+                "Apache License 2.0."
+            ),
+            ("Apache-2.0", "MIT"),
+            "",
+        ),
+        # A sentence after a bare phrase goes on with it in the present only.
+        (
+            (
+                "This software is dual licensed. It bundles libfoo under the MIT "
+                "license or the ISC license."
+            ),
+            ("ISC", "MIT"),
+            "",
+        ),
+        (
+            (
+                "This software is dual licensed. It used to be available under the "
+                "MIT license or the ISC license."
+            ),
+            ("ISC", "MIT"),
+            None,
+        ),
+        (
+            (
+                "This software is dual licensed. You may use it under the MIT "
+                "license or the ISC license."
+            ),
+            ("ISC", "MIT"),
+            "ISC OR MIT",
+        ),
+        # A sentence before an "Alternatively" that grants something itself.
+        (
+            "This software is not licensed under the MIT license." + ALT_APACHE,
+            ("Apache-2.0", "MIT"),
+            None,
+        ),
+        (
+            "The vendored parser is licensed under the MIT License." + ALT_APACHE,
+            ("Apache-2.0", "MIT"),
+            None,
+        ),
+        ("Portions are MIT-licensed." + ALT_APACHE, ("Apache-2.0", "MIT"), None),
+        (
+            "This software is licensed under the MIT license." + ALT_APACHE,
+            ("Apache-2.0", "MIT"),
+            "Apache-2.0 OR MIT",
+        ),
+        # "or later" of a licence that is no GNU one is a word left.
+        (
+            f"{DUAL}the MIT license or the Apache License 2.0 or later.",
+            ("Apache-2.0", "MIT"),
+            "",
+        ),
+        (f"{DUAL}MIT OR Apache-2.0-or-later.", ("Apache-2.0", "MIT"), ""),
+    ],
+)
+def test_every_word_of_the_grant_is_read(
+    text: str, held: tuple[str, ...], expected: str | None
+) -> None:
+    choice = choice_of(text, held_of(*held), "auto")
+    assert (choice.expression if choice else None) == expected

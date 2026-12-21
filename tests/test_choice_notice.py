@@ -178,7 +178,7 @@ def test_alternatively_holds_no_sentence_of_a_part(before: str) -> None:
     # The sentence before grants no licence of the work: it stands for the
     # licence never read, and its own is offered by none.
     (statement,) = choice_statements(f"{before}\n\n{ALT}")
-    assert offer_of(statement) == [f"{UNREAD} {before}", " the BSD license."]
+    assert offer_of(statement) == [f"{UNREAD} {before}", ALT]
 
 
 @pytest.mark.parametrize(
@@ -197,6 +197,22 @@ def test_alternatively_holds_no_sentence_of_a_part(before: str) -> None:
             "This product includes Sizzle. Sizzle is dual licensed under MIT or "
             "Apache-2.0."
         ),
+        (
+            "Acknowledgements\n\nlibfoo\n\nLibfoo is dual licensed under MIT or "
+            "Apache-2.0."
+        ),
+        (
+            "This package includes version 2.1.0 of Sizzle. Sizzle is dual "
+            "licensed under MIT or Apache-2.0."
+        ),
+        (
+            "This product includes libfoo. The library is dual licensed under MIT "
+            "or Apache-2.0."
+        ),
+        (
+            "Third party code:\n\nThe source code is dual licensed under MIT or "
+            "Apache-2.0."
+        ),
         "This software used to be dual licensed under MIT or Apache-2.0.",
         "This software is to be dual licensed under MIT or Apache-2.0.",
     ],
@@ -211,6 +227,9 @@ def test_a_part_or_another_time_states_no_choice(text: str) -> None:
         "Tokio Util is dual licensed under MIT or Apache-2.0.",
         "JSZip makes zip files. JSZip is dual licensed under MIT or Apache-2.0.",
         "Ring uses the BSD crypto. Ring is dual licensed under MIT or Apache-2.0.",
+        # "This software" is the work, whatever the words before say.
+        "This repository holds third-party code.\n\nThis software is dual "
+        "licensed under MIT or Apache-2.0.",
     ],
 )
 def test_a_name_not_taken_in_is_the_work(text: str) -> None:

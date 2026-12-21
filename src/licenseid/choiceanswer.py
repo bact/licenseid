@@ -39,12 +39,12 @@ from collections.abc import Callable
 from typing import Final, NamedTuple
 
 from licenseid.choicenames import (
+    Named,
     gnu_family,
     gnu_names,
     is_gnu,
     leftover,
     named_spans,
-    names_a_licence,
     same_versions,
     spaced,
     version_of,
@@ -121,18 +121,17 @@ def _parties(offer: str, held: list[str]) -> dict[str, str]:
 
 
 def _gnu_form(
-    stem: str, stated: str, text: str, variant: Variant
+    stem: str, offer: str, text: str, variant: Variant
 ) -> tuple[str, Evidence, bool]:
     """The ID of the GNU licence *stem* in the choice, the evidence of its
-    form, and whether that form is a guess: read from the statements that
-    offer the choice (*stated*, with the clauses the offer leaves out: "...;
-    either version 2 of the License, or (at your option) any later
-    version", and the sentence before an "Alternatively", the grant of the
-    licence it is an alternative to), never the texts held (the GPL's "How
-    to Apply" grants later versions)."""
+    form, and whether that form is a guess: read from the *offer* alone
+    (with its "; either version 2 ..., or any later version"), never from
+    what it leaves out ("..., except the parser, which is under the GPL
+    version 2 or any later version") or the texts held (the GPL's "How to
+    Apply" grants later versions)."""
     only_id, later_id = stem + "-only", stem + "-or-later"
-    later = or_later_signal(stated, False)(only_id)
-    only = not later and only_signal(stated, False)(only_id)
+    later = or_later_signal(offer, False)(only_id)
+    only = not later and only_signal(offer, False)(only_id)
     evidence = Evidence(value=text, later=later, only=only)
     if later:
         return later_id, evidence, False
@@ -177,7 +176,7 @@ def _unread(texts: list[str], held: Held, offer: str, gnu: list[str]) -> bool:
     party holds and no word of ``choicenames.FILLER`` (another licence, or a
     condition: "MPL 2.0", "Boost", "proprietary", "version 2 or 3")."""
     spans = [
-        (start, end, version_of(lic) or "")
+        Named(start, end, version_of(lic) or "")
         for lic in texts
         for start, end in named_spans(lic, held.name(lic), offer)
     ]
@@ -187,30 +186,39 @@ def _unread(texts: list[str], held: Held, offer: str, gnu: list[str]) -> bool:
         if not any(f == family and same_versions(version, v) for f, v in ours):
             return True
     party = {f: v for f, v in ours if v}  # "the GPL as published ..., version 2"
-    spans += [(s, e, v or party.get(f, "")) for s, e, f, v in names]
+    spans += [Named(s, e, v or party.get(f, ""), True) for s, e, f, v in names]
     return bool(leftover(offer, spans))
 
 
-def _offered(text: str, held: Held) -> tuple[list[str], list[str], str] | None:
-    """The texts *text* holds whole, the clauses that offer the choice it
-    states and those statements whole, each its marks one space; None where
-    it states none, or each statement is quoted from a held text."""
+def _offered(text: str, held: Held) -> tuple[list[str], list[str]] | None:
+    """The texts *text* holds whole and the clauses that offer the choice
+    it states, each its marks one space; None where it states none, or
+    each statement is quoted from a held text."""
     statements = choice_statements(text)
     if not statements:
         return None
     texts = held.ids() or []
     statements = [line for line in statements if not held.quoted(line, texts)]
     clauses = [spaced(c) for line in statements for c in offer_of(line)]
-    stated = " | ".join(spaced(line) for line in statements)
-    return (texts, clauses, stated) if clauses else None
+    return (texts, clauses) if clauses else None
 
 
-def _unread_before(clauses: list[str]) -> tuple[bool, list[str]]:
+# Words of a grant in the sentence before an "Alternatively" that grants no
+# licence of the whole work ("Parts are under MIT", "is not licensed
+# under", "subject to"): it grants something, so no text held is taken for
+# the licence the "Alternatively" is an alternative to.
+_RE_GRANT_WORDS: Final = re.compile(
+    r"\b(?:licen[cs]\w*|under|terms|subject[ ]to|covered[ ]by)\b",
+    re.IGNORECASE | re.ASCII,
+)
+
+
+def _unread_before(clauses: list[str]) -> tuple[bool, bool]:
     """Whether the *clauses* offer a licence never read beside an
-    "Alternatively" (:data:`UNREAD`), and the words of each sentence before
-    one that names a licence: the text held it is must be that one."""
+    "Alternatively" (:data:`UNREAD`), and whether a sentence before one
+    holds words of a grant (:data:`_RE_GRANT_WORDS`)."""
     marks = [clause[len(UNREAD) :] for clause in clauses if clause.startswith(UNREAD)]
-    return bool(marks), [words for words in marks if names_a_licence(words)]
+    return bool(marks), any(_RE_GRANT_WORDS.search(words) for words in marks)
 
 
 def choice_of(text: str, held: Held, variant: Variant) -> Choice | None:
@@ -226,18 +234,18 @@ def choice_of(text: str, held: Held, variant: Variant) -> Choice | None:
     offered = _offered(text, held)
     if offered is None:
         return None
-    texts, clauses, stated = offered
+    texts, clauses = offered
     # An "Alternatively" whose first licence is never read offers its own
-    # beside a text held (the BSD text before it) as a pointing does: the
-    # one the sentence before names, where it names one.
-    unread, befores = _unread_before(clauses)
+    # beside a text held (the BSD text before it) as a pointing does; not
+    # where the sentence before grants something itself.
+    unread, granting = _unread_before(clauses)
     clauses = [clause for clause in clauses if not clause.startswith(UNREAD)]
     offer = " | ".join(clauses)
     unnamed = [lic for lic in texts if not named_spans(lic, held.name(lic), offer)]
     if len(unnamed) > _pointed(clauses) + unread or _conflicts(texts, offer):
         return None  # a text of something else: a notice of a part
-    if any(not named_spans(lic, held.name(lic), b) for lic in unnamed for b in befores):
-        return None  # "subject to the Mozilla Public License 1.0", not 1.1
+    if unnamed and granting:
+        return None  # "Parts are under the MIT License. Alternatively, ..."
     parties = list(_parties(offer, texts).values())
     gnu = [party for party in parties if party.startswith("GNU:")]
     # One evidence states one GNU form: two GNU parties give no opinion.
@@ -249,18 +257,18 @@ def choice_of(text: str, held: Held, variant: Variant) -> Choice | None:
         or _unread(texts, held, offer, gnu)
     ):
         return Choice("", Evidence())  # half a choice, or one not read whole
-    return _both(parties, stated, text, variant)
+    return _both(parties, offer, text, variant)
 
 
-def _both(parties: list[str], stated: str, text: str, variant: Variant) -> Choice:
+def _both(parties: list[str], offer: str, text: str, variant: Variant) -> Choice:
     """The choice of the two *parties*, the form of a GNU one read from
-    *stated* (:func:`_gnu_form`)."""
+    the *offer* (:func:`_gnu_form`)."""
     operands: list[str] = []
     evidence = Evidence(value=text)
     guessed = ""
     for party in parties:
         if party.startswith("GNU:"):
-            lic_id, evidence, guess = _gnu_form(party[4:], stated, text, variant)
+            lic_id, evidence, guess = _gnu_form(party[4:], offer, text, variant)
             guessed = lic_id if guess else guessed
             operands.append(lic_id)
         else:

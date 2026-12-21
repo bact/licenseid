@@ -19,16 +19,16 @@ licence offered is a licence or a condition the reader does not know.
 import bisect
 import re
 from functools import lru_cache
-from typing import Final
+from typing import Final, NamedTuple
 
 __all__ = [
     "FILLER",
+    "Named",
     "gnu_family",
     "gnu_names",
     "is_gnu",
     "leftover",
     "named_spans",
-    "names_a_licence",
     "same_versions",
     "spaced",
     "version_of",
@@ -76,16 +76,18 @@ _RE_VERSION_BEFORE: Final = re.compile(
 #: the Linux kernel or incorporated into other software packages").
 FILLER: Final = frozenset(
     {
-        "a", "above", "also", "alternatively", "an", "and", "any", "applicable",
+        "a", "above", "also", "alternatively", "an", "and", "any", "applicable", "are",
         "as", "at", "available", "be", "below", "both", "by", "can", "choice",
-        "choose", "clause", "conditions", "copy", "copying", "directory", "distributed",
+        "choose", "clause", "conditions", "contents", "copy", "copying", "directory",
+        "distributed",
         "dual", "dual-licensed", "dually", "each", "either", "file", "files",
         "following", "foundation", "free", "from", "full", "in",
-        "incorporated", "into", "is", "it", "its", "kernel", "later",
+        "incorporated", "into", "is", "it", "its", "kernel",
         "level", "licence", "licenced", "licences", "license", "licensed",
         "licenses", "linux", "main", "may", "modify", "of", "one", "only",
         "option", "or", "other", "packages", "provided", "published",
         "redistribute", "retained", "see", "separately", "software", "source",
+        "subject",
         "terms", "that", "the", "this", "to", "top", "tree", "two", "under",
         "use", "used", "v", "version", "when", "with", "you", "your",
     }
@@ -142,23 +144,6 @@ _RE_SPACES: Final = re.compile(r"[\s*#/]+")
 _RE_GLUED_FORM: Final = re.compile(
     r"(?<=\d)-(or-later|only)\b", re.IGNORECASE | re.ASCII
 )
-
-
-# A name of a licence: a word before "License" or "Public License" that
-# no article or pronoun is ("the Mozilla Public License", "MIT license";
-# not "the License", "this license").
-_RE_LICENCE_NAME: Final = re.compile(
-    r"(?<![\w.-])(?!(?:the|this|that|these|those|such|a|an|any|each|its|"
-    r"their|your|our|which|said|same|other|following)\b)[A-Za-z][\w.-]*"
-    r"(?: Public)? [Ll]icen[cs]e\b",
-    re.IGNORECASE | re.ASCII,
-)
-
-
-def names_a_licence(words: str) -> bool:
-    """Whether *words* (their marks one space) name a licence: a GNU name,
-    or a word before "License" ("subject to the Mozilla Public License")."""
-    return bool(_RE_GNU_NAME.search(words) or _RE_LICENCE_NAME.search(words))
 
 
 def is_gnu(license_id: str) -> bool:
@@ -250,24 +235,34 @@ def gnu_names(offer: str) -> list[tuple[int, int, str, str | None]]:
     ]
 
 
-class _Names:
-    """Where the names of an offer were read, each with the version of its
-    licence, for a lookup per word that costs no scan of every span or
-    part."""
+class Named(NamedTuple):
+    """A name read in an offer: where it starts and ends, the version of
+    its licence (empty for none) and whether that is a GNU one."""
 
-    def __init__(self, offer: str, spans: list[tuple[int, int, str]]) -> None:
+    start: int
+    end: int
+    version: str
+    gnu: bool = False
+
+
+class _Names:
+    """Where the names of an offer were read, for a lookup per word that
+    costs no scan of every name or part."""
+
+    def __init__(self, offer: str, names: list[Named]) -> None:
         self._parts = [m.start() for m in _RE_PART.finditer(offer)]
+        self._bars = [at for at, char in enumerate(offer) if char == "|"]
         self._end = len(offer)
-        self._by_start = sorted(spans)
-        self._starts = [start for start, _, _ in self._by_start]
-        self._by_end = sorted(spans, key=lambda span: span[1])
-        self._ends = [end for _, end, _ in self._by_end]
+        self._by_start = sorted(names)
+        self._starts = [name.start for name in self._by_start]
+        self._by_end = sorted(names, key=lambda name: name.end)
+        self._ends = [name.end for name in self._by_end]
         merged: list[list[int]] = []
-        for start, end, _ in self._by_start:
-            if merged and start <= merged[-1][1]:
-                merged[-1][1] = max(merged[-1][1], end)
+        for name in self._by_start:
+            if merged and name.start <= merged[-1][1]:
+                merged[-1][1] = max(merged[-1][1], name.end)
             else:
-                merged.append([start, end])
+                merged.append([name.start, name.end])
         self._heads = [start for start, _ in merged]
         self._tails = [end for _, end in merged]
 
@@ -276,18 +271,19 @@ class _Names:
         index = bisect.bisect_right(self._heads, at) - 1
         return self._tails[index] if index >= 0 and at < self._tails[index] else None
 
-    def _part(self, at: int) -> tuple[int, int]:
-        """Where the part of the list that holds *at* starts and ends: no
-        "or", "and", comma, ";" or "|" inside it."""
-        index = bisect.bisect_left(self._parts, at)
-        start = self._parts[index - 1] if index else 0
-        stop = self._parts[index] if index < len(self._parts) else self._end
+    @staticmethod
+    def _between(marks: list[int], at: int, end: int) -> tuple[int, int]:
+        """Where the run between two of the sorted *marks* that holds *at*
+        starts and ends (*end* past the last)."""
+        index = bisect.bisect_left(marks, at)
+        start = marks[index - 1] if index else 0
+        stop = marks[index] if index < len(marks) else end
         return start, stop
 
     def beside(self, at: int) -> bool:
         """Whether the word at *at* is one of a name read: no "or", "and",
-        comma or ";" between them."""
-        start, stop = self._part(at)
+        comma, ";" or "|" between them."""
+        start, stop = self._between(self._parts, at, self._end)
         first = bisect.bisect_left(self._starts, start)
         return first < len(self._starts) and self._starts[first] < stop
 
@@ -297,25 +293,31 @@ class _Names:
         published by the FSF, version 2 | the BSD license"; "3" of
         "3-clause BSD"), else in the list ("3" of "GPL version 2 or 3");
         before it on a tie; empty for none."""
-        low, high = self._part(start)
+        low, high = self._between(self._parts, start, self._end)
         near = self._nearest(start, end, low, high) or self._nearest(
             start, end, 0, self._end
         )
-        return near[2] if near else ""
+        return near.version if near else ""
 
-    def _nearest(
-        self, start: int, end: int, low: int, high: int
-    ) -> tuple[int, int, str] | None:
-        """The nearest name read from *low* to *high* before *start* or
-        after *end*: its gap, before (0) or after (1), and its version."""
+    def gnu_near(self, start: int, end: int) -> bool:
+        """Whether the name nearest the word at *start* to *end* in its
+        clause (between two "|") is a GNU one: "or later" of "the GPL
+        version 2 or later", never of "the Apache License 2.0 or later"."""
+        low, high = self._between(self._bars, start, self._end)
+        near = self._nearest(start, end, low, high)
+        return bool(near and near.gnu)
+
+    def _nearest(self, start: int, end: int, low: int, high: int) -> Named | None:
+        """The name read from *low* to *high* nearest *start* to *end*,
+        the one before it on a tie."""
         before = bisect.bisect_right(self._ends, start) - 1
         after = bisect.bisect_left(self._starts, end)
-        gaps: list[tuple[int, int, str]] = []
-        if before >= 0 and self._by_end[before][0] >= low:
-            gaps.append((start - self._ends[before], 0, self._by_end[before][2]))
+        gaps: list[tuple[int, int, Named]] = []
+        if before >= 0 and self._by_end[before].start >= low:
+            gaps.append((start - self._ends[before], 0, self._by_end[before]))
         if after < len(self._starts) and self._starts[after] < high:
-            gaps.append((self._starts[after] - end, 1, self._by_start[after][2]))
-        return min(gaps) if gaps else None
+            gaps.append((self._starts[after] - end, 1, self._by_start[after]))
+        return min(gaps)[2] if gaps else None
 
 
 def _left(word: str, at: int, names: _Names) -> bool:
@@ -325,14 +327,16 @@ def _left(word: str, at: int, names: _Names) -> bool:
     if number:
         version = names.version_near(at, at + len(word))
         return not (version and same_versions(number.group(1), version))
+    if word == "later":
+        return not names.gnu_near(at, at + len(word))
     if word in _QUALIFIERS:
         return not names.beside(at)
     return word not in FILLER
 
 
-def leftover(offer: str, spans: list[tuple[int, int, str]]) -> list[str]:
-    """The words of *offer* outside the names at *spans* (each with the
-    version of its licence) that are no word of :data:`FILLER`, no
+def leftover(offer: str, spans: list[Named]) -> list[str]:
+    """The words of *offer* outside the names at *spans* that are no word
+    of :data:`FILLER`, no "later" of a GNU name (:meth:`_Names.gnu_near`), no
     qualifier of a name beside them ("the OpenIB.org BSD license") and no
     version of the licence whose name is nearest ("2" of a GPL-2.0
     offered; "3" of "GPL version 2 or 3" is left). What a "-" glues to the

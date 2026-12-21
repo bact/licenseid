@@ -80,9 +80,10 @@ _RE_PHRASES: Final = tuple(
 # this -- header file"; the words between say which whole, never which
 # part ("The example code", "The bundled jQuery library" are parts).
 _THE_WORK: Final = (
-    r"(?:this|the)(?: (?:--|and|only|this|entire|whole|complete|header|"
+    r"(?:(?:this|the)(?: (?:--|and|only|this|entire|whole|complete|header|"
     r"source|accompanying|computer)){0,6} (?:software|program|file|library|"
     r"code|package|project|work|product|module|source)"
+    r"|the contents of this file)"
 )
 
 # A subject that is the whole work: :data:`_THE_WORK`, "You may use it",
@@ -110,7 +111,9 @@ _LINK: Final = (
 
 # A tense in the words between a subject and its phrase: a past ("used to
 # be dual licensed") or a plan ("is to be"), no statement of now.
-_RE_NOT_NOW: Final = re.compile(r"\b(?:used to|to be)\b", re.IGNORECASE | re.ASCII)
+_RE_NOT_NOW: Final = re.compile(
+    r"\b(?:used to|(?:is|are) to be)\b", re.IGNORECASE | re.ASCII
+)
 
 # A subject that is a name ("JSZip", "Hyper Rustls"), not the work as a noun.
 _RE_NAME_SUBJECT: Final = re.compile(
@@ -119,14 +122,21 @@ _RE_NAME_SUBJECT: Final = re.compile(
 )
 
 # What makes a name a part of another work in the words before its
-# statement: a third-party heading, or a verb that takes it in ("This
+# statement: a third-party, "Acknowledgements" or "Credits" heading, or a
+# verb that takes it in ("This
 # product includes Sizzle", "this crate wraps Ring").
-_RE_THIRD_PARTY: Final = re.compile(r"\bthird[- ]party\b", re.IGNORECASE | re.ASCII)
+_RE_THIRD_PARTY: Final = re.compile(
+    r"\b(?:third[- ]party|acknowledge?ments?|credits)\b", re.IGNORECASE | re.ASCII
+)
 _RE_PART_OF: Final = (
     r"\b(?:includes?|including|uses?|using|contains?|"
     r"bundles?|bundled|wraps?|embeds?|vendors?|incorporates?|depends on|"
-    r"based on|ships?(?: with)?|requires?)\b[^.;:]{0,60}?(?<![\w.+-])"
+    r"based on|ships?(?: with)?|requires?)\b"
 )
+
+# The words between such a verb and the name: no sentence end (a "." in a
+# version, "2.1.0", is none).
+_PART_GAP: Final = r"(?:[^.;]|\.(?=\S)){0,60}?(?<![\w.+-])"
 
 #: The words before a phrase in its sentence that make the whole work its
 #: subject: a subject, then the words between it and the phrase; or none
@@ -177,9 +187,11 @@ _RE_GOES_ON: Final = re.compile(
     re.IGNORECASE | re.ASCII,
 )
 
-# Where the subject of a grant ends: "under" its licence, or the ";" after
-# "This program is free software".
-_RE_GRANT_CUT: Final = re.compile(r"\bunder\b|;", re.IGNORECASE | re.ASCII)
+# Where the subject of a grant ends: "under" or "subject to" its licence,
+# or the ";" after "This program is free software".
+_RE_GRANT_CUT: Final = re.compile(
+    r"\b(?:under|subject to)\b|;", re.IGNORECASE | re.ASCII
+)
 
 # A word: what the rest of a phrase's sentence names, if anything.
 _RE_WORD: Final = re.compile(r"[A-Za-z]{2}")
@@ -211,7 +223,8 @@ def _statement_end(text: str, end: int) -> int:
     if _RE_WORD.search(text, end, ends[0].start()):
         return own
     words = _RE_MARKS.sub(" ", text[own:stop]).lstrip()
-    if not _RE_GOES_ON.match(words):
+    head = _RE_GRANT_CUT.split(words, maxsplit=1)[0]
+    if not _RE_GOES_ON.match(words) or _RE_NOT_NOW.search(head):
         return own
     later = (e.end() for e in ends[1:] if _RE_WORD.search(text, own, e.start()))
     return next(later, stop)
@@ -221,9 +234,8 @@ def _grants_the_work(sentence: str) -> bool:
     """Whether *sentence* grants the whole work (an "Alternatively" offers
     the licence after it beside that one): its words up to "under", or to
     the ";" of "This program is free software;", are a subject of
-    :data:`SUBJECT`. A grant of a part ("The bundled getopt.c is licensed
-    under") or a condition ("The contents of this file are subject to")
-    is none."""
+    :data:`SUBJECT` ("The contents of this file are subject to"). A grant
+    of a part ("The bundled getopt.c is licensed under") is none."""
     words = _RE_MARKS.sub(" ", sentence)
     cut = _RE_GRANT_CUT.search(words)
     return _is_subject(words[: cut.start()].strip(" ,") if cut else "")
@@ -239,19 +251,23 @@ def _is_subject(words: str) -> bool:
 
 
 def _a_part_named(text: str, start: int, words: str) -> bool:
-    """Whether the subject *words* of the sentence at *start* is a name
-    the words before it make a part of another work ("This product
-    includes Sizzle. Sizzle is dual licensed ..."; "third-party
-    components: ...")."""
+    """Whether the subject *words* of the sentence at *start* may be a part
+    of another work, by the words before it: a third-party heading; a name
+    a verb before takes in ("This product includes Sizzle. Sizzle is dual
+    licensed ..."); "the" work after such a verb ("This product includes
+    libfoo. The library is ..."). "This software" is the work itself."""
+    if re.match(r"this\b|you\b", words, re.IGNORECASE | re.ASCII):
+        return False  # "This software": the work itself
+    before = _RE_MARKS.sub(" ", text[max(0, start - _REACH) : start])
+    if _RE_THIRD_PARTY.search(before):
+        return True
+    if re.match(r"the\b", words, re.IGNORECASE | re.ASCII):
+        return re.search(_RE_PART_OF, before, re.IGNORECASE | re.ASCII) is not None
     name = _RE_NAME_SUBJECT.match(words)
     if name is None:
         return False
-    before = _RE_MARKS.sub(" ", text[max(0, start - _REACH) : start])
-    pattern = rf"{_RE_PART_OF}{re.escape(name.group())}(?![\w+-])"
-    return bool(
-        _RE_THIRD_PARTY.search(before)
-        or re.search(pattern, before, re.IGNORECASE | re.ASCII)
-    )
+    pattern = rf"{_RE_PART_OF}{_PART_GAP}{re.escape(name.group())}(?![\w+-])"
+    return re.search(pattern, before, re.IGNORECASE | re.ASCII) is not None
 
 
 def _previous_start(text: str, start: int) -> int:
@@ -291,9 +307,12 @@ _RE_OFFER_CUT: Final = re.compile(
 # distributed separately ...", "; or, at your option, the ISC license").
 _RE_OR_CLAUSE: Final = re.compile(r"[\s*#/]*or\b", re.IGNORECASE | re.ASCII)
 
-# Where the list of an offer starts: after its last "under" or "subject
-# to" ("may be distributed under the terms of", "subject to the following
-# license:").
+# A clause after ";" that says which versions of the licence before it are
+# granted ("; either version 2 of the License, or (at your option) any
+# later version"): a part of that clause.
+_RE_EITHER_CLAUSE: Final = re.compile(r"[\s*#/]*either\b", re.IGNORECASE | re.ASCII)
+
+# A clause that grants: "under" or "subject to" a licence.
 _RE_UNDER: Final = re.compile(
     r"\b(?:under|subject[\s*#/]+to)\b", re.IGNORECASE | re.ASCII
 )
@@ -313,20 +332,32 @@ _RE_ALTERNATIVELY: Final = re.compile(
 
 def _listed(clause: str, start: int) -> str:
     """The list of licences *clause* offers from *start* (its phrase, or
-    its start), up to the first :data:`_RE_OFFER_CUT`: the words after the
-    last "under" or "subject to", else all from *start* ("a dual BSD/GPLv2
-    license", "a choice of one of two licenses")."""
+    its start), up to the first :data:`_RE_OFFER_CUT`: every word of it,
+    those before "under" too ("dual licensed for non-commercial use
+    under ..." leaves words no list knows)."""
     cut = _RE_OFFER_CUT.search(clause, start)
-    clause = clause[: cut.start()] if cut else clause
-    unders = [m.end() for m in _RE_UNDER.finditer(clause, start)]
-    return clause[unders[-1] if unders else start :]
+    return clause[start : cut.start() if cut else len(clause)]
+
+
+def _with_after(clauses: list[str], at: int, kept: list[str]) -> list[str]:
+    """*kept* with the clauses after the one at *at* that go on with it:
+    "; either version 2 ..." as a part of the last list, "; or, ..." as a
+    list of its own."""
+    for after in clauses[at + 1 :]:
+        if _RE_EITHER_CLAUSE.match(after):
+            kept[-1] += ";" + _listed(after, 0)
+        elif _RE_OR_CLAUSE.match(after):
+            kept.append(_listed(after, 0))
+        else:
+            break
+    return kept
 
 
 def _offered(sentence: str) -> list[str]:
     """The lists of licences *sentence* offers: that of the clause of its
     phrase, with those of the clauses beside it that go on with "or" (Xen's
-    "...; or, when distributed separately"); else that of its first clause
-    that grants ("under")."""
+    "...; or, when distributed separately") or "either"; else that of its
+    first clause that grants ("under")."""
     clauses = sentence.split(";")
     for i, clause in enumerate(clauses):
         found = [m for m in (p.search(clause) for p in _RE_PHRASES) if m]
@@ -335,13 +366,11 @@ def _offered(sentence: str) -> list[str]:
         kept = [_listed(clause, min(m.start() for m in found))]
         if i and _RE_OR_CLAUSE.match(clause):
             kept.insert(0, _listed(clauses[i - 1], 0))
-        for after in clauses[i + 1 :]:
-            if not _RE_OR_CLAUSE.match(after):
-                break
-            kept.append(_listed(after, 0))
-        return kept
-    granting = [c for c in clauses if _RE_UNDER.search(c)]
-    return [_listed(granting[0], 0)] if granting else []
+        return _with_after(clauses, i, kept)
+    granting = [i for i, c in enumerate(clauses) if _RE_UNDER.search(c)]
+    if not granting:
+        return []
+    return _with_after(clauses, granting[0], [_listed(clauses[granting[0]], 0)])
 
 
 def offer_of(statement: str) -> list[str]:
