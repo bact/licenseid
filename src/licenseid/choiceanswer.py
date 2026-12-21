@@ -22,7 +22,8 @@ as half of a choice is no answer (roadmap item 88). None, or more than two
 licences offered: no opinion, the tiers' answer stands.
 
 The variant of a GNU party is read as a text match reads it
-(``licenseid.variants``): ``-or-later`` where the input grants later
+(``licenseid.variants``), from the offer alone (the GPL's own "How to
+Apply" grants later versions): ``-or-later`` where the offer grants later
 versions, ``-only`` where it states "only", else the ``variant`` option's
 form, ``-only`` under ``auto`` (a guess, said once). A licence that is no
 GNU one is its text's ID as ``TEXTS`` names it.
@@ -32,7 +33,16 @@ import re
 from collections.abc import Callable
 from typing import Final, NamedTuple
 
-from licenseid.choicenames import is_gnu, mentions, named_spans, spaced
+from licenseid.choicenames import (
+    gnu_family,
+    is_gnu,
+    mention_key,
+    mentions,
+    named_spans,
+    same_versions,
+    spaced,
+    version_of,
+)
 from licenseid.choicenotice import choice_statements, offer_of
 from licenseid.gplheaders import licence_grants
 from licenseid.listlookup import fold_case
@@ -79,17 +89,20 @@ class Held(NamedTuple):
     """What a choice asks of the texts an input holds whole: their IDs
     (*ids*, asked only where it states a choice: ``TEXTS``), whether a
     statement is *quoted* from one of them (the "Alternatively" of the
-    MPL's Exhibit A), and the List *name* of an ID."""
+    MPL's Exhibit A), the List *name* of an ID, and whether a word is an ID
+    the List has (*listed*)."""
 
     ids: Callable[[], list[str] | None]
     quoted: Callable[[str, list[str]], bool]
     name: Callable[[str], str]
+    listed: Callable[[str], bool]
 
 
-def _parties(statements: str, held: list[str]) -> dict[str, str]:
+def _parties(offer: str, held: list[str]) -> dict[str, str]:
     """The licences of the choice, by folded stem: each text the input holds
-    whole, and where none is a GNU text, each GNU licence the *statements*
-    grant (``GNU:<stem>`` marks a GNU party, its form decided later)."""
+    whole, and where none is a GNU text, each GNU licence the *offer* grants
+    (``GNU:<stem>`` marks a GNU party, its form decided by
+    :func:`_gnu_form`)."""
     parties: dict[str, str] = {}
     for licence in held:
         if is_gnu(licence):
@@ -97,23 +110,21 @@ def _parties(statements: str, held: list[str]) -> dict[str, str]:
         else:
             parties[fold_case(licence)] = licence
     if not any(value.startswith("GNU:") for value in parties.values()):
-        for grant in licence_grants(statements):
+        for grant in licence_grants(offer):
             stem = grant_stem(grant.license_id)
-            if grant.or_later:  # the window of the grant says so
-                parties[fold_case(stem)] = "GNU+:" + stem
-            else:
-                parties.setdefault(fold_case(stem), "GNU:" + stem)
+            parties[fold_case(stem)] = "GNU:" + stem
     return parties
 
 
 def _gnu_form(
-    stem: str, granted: bool, text: str, is_pure: bool, variant: Variant
+    stem: str, offer: str, text: str, variant: Variant
 ) -> tuple[str, Evidence, bool]:
     """The ID of the GNU licence *stem* in the choice, the evidence of its
-    form, and whether that form is a guess."""
+    form, and whether that form is a guess: read from the *offer* alone, never
+    the texts held (the GPL's "How to Apply" grants later versions)."""
     only_id, later_id = stem + "-only", stem + "-or-later"
-    later = granted or or_later_signal(text, is_pure)(only_id)
-    only = not later and only_signal(text, is_pure)(only_id)
+    later = or_later_signal(offer, False)(only_id)
+    only = not later and only_signal(offer, False)(only_id)
     evidence = Evidence(value=text, later=later, only=only)
     if later:
         return later_id, evidence, False
@@ -152,20 +163,29 @@ def _conflicts(texts: list[str], offer: str) -> bool:
     return False
 
 
-def _others(texts: list[str], held: Held, offer: str, gnu: bool) -> int:
-    """How many licences the *offer* mentions that no held text accounts
-    for, by a name it overlaps, of :func:`licenseid.choicenames.mentions`;
-    a GNU one only where no GNU
-    licence is a party (*gnu*); one per first word ("Apache License",
-    "Apache-2.0")."""
+def _others(texts: list[str], held: Held, offer: str, gnu: list[str]) -> int:
+    """How many licences the *offer* mentions
+    (:func:`licenseid.choicenames.mentions`) that no party accounts for: a
+    held text by a name it overlaps; a GNU party (*gnu*) by a mention of its
+    family that states its version or none. One per licence
+    (:func:`licenseid.choicenames.mention_key`: "Illinois NCSA Open Source
+    License" and "NCSA" are one)."""
     claimed = [
         span for lic in texts for span in named_spans(lic, held.name(lic), offer)
     ]
-    others = {
-        offer[start:end].split()[0].split("-")[0].lower()
-        for start, end, of_gnu in mentions(offer)
-        if not (of_gnu and gnu) and not any(s < end and start < e for s, e in claimed)
+    ours = {
+        (gnu_family(stem), version_of(stem))
+        for stem in (p.split(":", 1)[1] for p in gnu)
     }
+    others: set[str] = set()
+    for start, end in mentions(offer, held.listed):
+        if any(s < end and start < e for s, e in claimed):
+            continue
+        words = offer[start:end]
+        family, version = gnu_family(words), version_of(words)
+        if family and any(f == family and same_versions(version, v) for f, v in ours):
+            continue
+        others.add(mention_key(words, held.listed))
     return len(others)
 
 
@@ -182,7 +202,7 @@ def _offered(text: str, held: Held) -> tuple[list[str], list[str]] | None:
     return (texts, clauses) if clauses else None
 
 
-def choice_of(text: str, held: Held, is_pure: bool, variant: Variant) -> Choice | None:
+def choice_of(text: str, held: Held, variant: Variant) -> Choice | None:
     """The answer to the choice *text* states, from the clauses that offer
     it (``choicenotice.offer_of``): its parties the texts it holds whole
     (*held*, asked only where it states one: ``TEXTS``), each one the
@@ -200,8 +220,8 @@ def choice_of(text: str, held: Held, is_pure: bool, variant: Variant) -> Choice 
     if len(unnamed) > _pointed(clauses) or _conflicts(texts, offer):
         return None  # a text of something else: a notice of a part
     parties = list(_parties(offer, texts).values())
-    gnu = [party for party in parties if party.startswith(("GNU:", "GNU+:"))]
-    others = _others(texts, held, offer, bool(gnu))
+    gnu = [party for party in parties if party.startswith("GNU:")]
+    others = _others(texts, held, offer, gnu)
     # One evidence states one GNU form: two GNU parties give no opinion.
     if not parties or len(parties) + others > 2 or len(gnu) > 1:
         return None
@@ -213,9 +233,7 @@ def choice_of(text: str, held: Held, is_pure: bool, variant: Variant) -> Choice 
     for party in parties:
         if party in gnu:
             stem = party.split(":", 1)[1]
-            lic_id, evidence, guess = _gnu_form(
-                stem, party.startswith("GNU+:"), text, is_pure, variant
-            )
+            lic_id, evidence, guess = _gnu_form(stem, offer, text, variant)
             guessed = lic_id if guess else guessed
             operands.append(lic_id)
         else:

@@ -14,6 +14,7 @@ from typing import TYPE_CHECKING
 from licenseid.choiceanswer import Held, choice_of
 from licenseid.database import list_flags
 from licenseid.gramselect import passes
+from licenseid.listlookup import fold_case
 from licenseid.normalize import normalize_text
 from licenseid.plusoperator import grant_stem
 from licenseid.resolvefirst import match_of
@@ -26,7 +27,7 @@ if TYPE_CHECKING:
     from licenseid.matchcontext import MatchContext
     from licenseid.types import InternalMatch, LicenseFlags, RawMatch, Variant
 
-__all__ = ["choice_result", "list_name"]
+__all__ = ["choice_result", "list_name", "listed_ids"]
 
 
 def list_name(db: "LicenseDatabase", license_id: str) -> str:
@@ -34,6 +35,12 @@ def list_name(db: "LicenseDatabase", license_id: str) -> str:
     may name a licence by (``choiceanswer.Held.name``)."""
     details = db.get_license_details(license_id)
     return details["name"] if details else ""
+
+
+def listed_ids(db: "LicenseDatabase") -> frozenset[str]:
+    """The IDs of the List in *db*, case folded: a word of an offer that is
+    one names a licence (``choiceanswer.Held.listed``)."""
+    return frozenset(fold_case(lic_id) for lic_id in list_flags(db))
 
 
 def choice_result(
@@ -62,8 +69,15 @@ def choice_result(
         norm = normalize_text(statement)
         return any(norm in db.get_search_text(lic_id) for lic_id in ids)
 
-    held_texts = Held(texts_held, quoted, lambda lic_id: list_name(db, lic_id))
-    choice = choice_of(ctx.target_text, held_texts, ctx.is_pure, variant)
+    ids: list[frozenset[str]] = []  # read once, at the first word asked
+
+    def listed(word: str) -> bool:
+        if not ids:
+            ids.append(listed_ids(db))
+        return fold_case(word) in ids[0]
+
+    names = Held(texts_held, quoted, lambda lic_id: list_name(db, lic_id), listed)
+    choice = choice_of(ctx.target_text, names, variant)
     if choice is None:
         return None
     read = choice.expression and detect_read(db, choice.expression)

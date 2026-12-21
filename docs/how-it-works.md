@@ -179,8 +179,9 @@ under the ISC and MIT licenses", "Alternatively, this software may be
 distributed under the terms of ...") answers both of them joined by `OR`,
 as `resolve()` writes it (`ISC OR MIT`), when it names two: the licences
 whose whole text it holds and the GNU licence its statement grants, the
-GNU form read as for a notice. The statement must speak of the whole work:
-the words before its phrase are the work ("This software", or a name such
+GNU form read as for a notice, from the statement alone. The statement
+must speak of the whole work: the words before its phrase are the work
+("This software", or a name such
 as "JSZip") and a plain verb ("is", "may be used under"). A part of the
 work ("Examples are dual licensed", "The example code"), a pronoun, a
 negation or a past ("is no longer dual licensed") and a statement that is
@@ -196,7 +197,9 @@ by a whole word of its ID ("MIT", "BSD", "CC0") or its List name
 ("GPLv2" names no GPL 3.0 text), or one it ends by pointing at ("subject
 to the following license:", two for "the following licenses:"): else the
 statement is a notice of a part, such as a bundled library, and the
-answer is the text tiers'. More than two licences offered give the same.
+answer is the text tiers'. More than two licences offered give the same,
+as far as the offer names them: by an ID of the List ("ISC"), a GNU name,
+"BSD", "CC0", "public domain", or a name before "license".
 A choice of which the input gives one licence only, or offers a licence
 whose text it does not hold, answers none (`REASON=several texts` or `no
 match`): half of a choice is no answer, also where `exclude` or

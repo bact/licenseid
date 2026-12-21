@@ -16,6 +16,7 @@ copyright file, and the MPL's own Exhibit A."""
 from pathlib import Path
 
 import pytest
+from choice_helpers import GPL, KERNEL, held_of
 from conftest import GivenWarnings
 from template_texts import long_text, template_texts_db
 
@@ -24,16 +25,6 @@ from licenseid.choicematch import list_name
 from licenseid.choicenotice import CHOICE_PHRASES, choice_statements
 from licenseid.detector import LicenseDetector
 from licenseid.types import DetectOptions
-
-GPL = "GNU General Public License"
-
-# The kernel's: "a choice of one of two licenses ... or the BSD license below".
-KERNEL = (
-    "This software is available to you under a choice of one of two\n"
-    " * licenses.  You may choose to be licensed under the terms of the "
-    f"{GPL}\n * (GPL) Version 2, available from the file COPYING in the main\n"
-    " * directory of this source tree, or the BSD license below:\n"
-)
 
 # One sentence of each row of CHOICE_PHRASES, a name of no licence in it.
 PHRASE_ROWS = {
@@ -214,25 +205,6 @@ def test_a_statement_holds_the_next_sentence() -> None:
     assert "GPL) Version 2" in choice_statements(KERNEL)[0]
 
 
-# The List names the rows below use (``Held.name``).
-NAMES = {
-    "Apache-2.0": "Apache License 2.0",
-    "ISC": "ISC License",
-    "MIT": "MIT License",
-    "Zlib": "zlib License",
-    "BSD-3-Clause": 'BSD 3-Clause "New" or "Revised" License',
-    "CC0-1.0": "Creative Commons Zero v1.0 Universal",
-    "LGPL-2.1-only": "GNU Lesser General Public License v2.1 only",
-    "MPL-2.0": "Mozilla Public License 2.0",
-}
-
-
-def _held(*ids: str, quoted: bool = False) -> Held:
-    return Held(
-        lambda: list(ids), lambda *_: quoted, lambda lic_id: NAMES.get(lic_id, "")
-    )
-
-
 @pytest.mark.parametrize(
     ("held", "expected"),
     [
@@ -246,7 +218,7 @@ def test_the_parties_are_the_held_texts(
     held: tuple[str, ...], expected: str | None
 ) -> None:
     text = "This software is dual-licensed under the ISC and MIT licenses."
-    choice = choice_of(text, _held(*held), False, "auto")
+    choice = choice_of(text, held_of(*held), "auto")
     if expected is None:
         assert choice is None
     else:
@@ -255,16 +227,16 @@ def test_the_parties_are_the_held_texts(
 
 def test_the_evidence_is_the_text() -> None:
     text = "This software is dual-licensed under the ISC and MIT licenses."
-    choice = choice_of(text, _held("ISC", "MIT"), False, "auto")
+    choice = choice_of(text, held_of("ISC", "MIT"), "auto")
     assert choice is not None and choice.evidence.get("value") == text
 
 
 def test_a_text_the_statement_does_not_name_is_a_part() -> None:
     text = "JSZip is dual licensed under the MIT and GPLv3 licenses."
-    assert choice_of(text, _held("Apache-2.0", "MIT"), False, "auto") is None
+    assert choice_of(text, held_of("Apache-2.0", "MIT"), "auto") is None
     # "below" and "following" point at no licence in particular ...
     pointed = "This software is dual licensed under the licenses below."
-    assert choice_of(pointed, _held("ISC", "MIT"), False, "auto") is None
+    assert choice_of(pointed, held_of("ISC", "MIT"), "auto") is None
 
 
 XEN = (
@@ -302,16 +274,16 @@ XEN = (
 def test_a_statement_ends_by_pointing_at_one_text(
     text: str, held: tuple[str, ...], expected: str | None
 ) -> None:
-    choice = choice_of(text, _held(*held), False, "auto")
+    choice = choice_of(text, held_of(*held), "auto")
     assert (choice.expression if choice else None) == expected
 
 
 def test_a_word_of_the_id_names_it() -> None:
     text = KERNEL.replace("the BSD license below", "the OpenIB.org BSD license")
-    choice = choice_of(text, _held("BSD-3-Clause"), False, "auto")
+    choice = choice_of(text, held_of("BSD-3-Clause"), "auto")
     assert choice is not None and choice.expression == "BSD-3-Clause OR GPL-2.0-only"
     clause = text.replace("OpenIB.org BSD", "OpenIB.org Clause")  # a form word
-    assert choice_of(clause, _held("BSD-3-Clause"), False, "auto") is None
+    assert choice_of(clause, held_of("BSD-3-Clause"), "auto") is None
 
 
 @pytest.mark.parametrize(
@@ -342,16 +314,16 @@ def test_a_word_of_the_id_names_it() -> None:
     ],
 )
 def test_a_text_is_named(text: str, held: tuple[str, ...], named: bool) -> None:
-    choice = choice_of(f"This software is {text}", _held(*held, "X11"), False, "auto")
+    choice = choice_of(f"This software is {text}", held_of(*held, "X11"), "auto")
     # X11, never named, keeps every row from answering: only the gate speaks.
     assert choice is None
-    one = choice_of(f"This software is {text}", _held(*held), False, "auto")
+    one = choice_of(f"This software is {text}", held_of(*held), "auto")
     assert (one is not None) is named
 
 
 def test_one_party_refuses() -> None:
     text = "This software is dual-licensed under the ISC and MIT licenses."
-    choice = choice_of(text, _held("MIT"), False, "auto")
+    choice = choice_of(text, held_of("MIT"), "auto")
     assert choice is not None and not choice.expression
 
 
@@ -359,19 +331,19 @@ def test_no_statement_asks_no_texts() -> None:
     def ids() -> list[str]:
         raise AssertionError("asked")
 
-    held = Held(ids, lambda *_: False, lambda _id: "")
-    assert choice_of("MIT License", held, False, "auto") is None
+    held = Held(ids, lambda *_: False, lambda _id: "", lambda _word: False)
+    assert choice_of("MIT License", held, "auto") is None
 
 
 def test_a_statement_quoted_from_a_held_text_is_none() -> None:
     text = "Alternatively, the contents of this file may be used under the MPL."
-    assert choice_of(text, _held("MPL-1.1", quoted=True), False, "auto") is None
-    choice = choice_of(text, _held("MPL-1.1"), False, "auto")
+    assert choice_of(text, held_of("MPL-1.1", quoted=True), "auto") is None
+    choice = choice_of(text, held_of("MPL-1.1"), "auto")
     assert choice is not None and not choice.expression
 
 
 def test_a_gnu_grant_of_the_statement_is_a_party(given: GivenWarnings) -> None:
-    choice = choice_of(KERNEL, _held("BSD-3-Clause"), False, "auto")
+    choice = choice_of(KERNEL, held_of("BSD-3-Clause"), "auto")
     assert choice is not None
     assert choice.expression == "BSD-3-Clause OR GPL-2.0-only"
     assert choice.guessed == "GPL-2.0-only"
@@ -388,150 +360,33 @@ def test_a_gnu_grant_of_the_statement_is_a_party(given: GivenWarnings) -> None:
 )
 def test_a_stated_form_is_no_guess(words: str, expected: str) -> None:
     text = KERNEL.replace("Version 2", words)
-    choice = choice_of(text, _held("BSD-3-Clause"), False, "auto")
+    choice = choice_of(text, held_of("BSD-3-Clause"), "auto")
     assert choice is not None
     assert choice.expression == f"BSD-3-Clause OR {expected}"
     assert (choice.guessed, choice.score) == ("", STATED_SCORE)
 
 
 def test_the_or_later_option_sets_an_unstated_form() -> None:
-    choice = choice_of(KERNEL, _held("BSD-3-Clause"), False, "or-later")
+    choice = choice_of(KERNEL, held_of("BSD-3-Clause"), "or-later")
     assert choice is not None
     assert choice.expression == "BSD-3-Clause OR GPL-2.0-or-later"
 
 
 def test_two_gnu_parties_give_no_opinion() -> None:
     text = KERNEL.replace("or the BSD license below", f"or the {GPL} version 3")
-    assert choice_of(text, _held(), False, "auto") is None
-    assert choice_of(text, _held("GPL-2.0-only", "GPL-3.0-only"), False, "auto") is None
+    assert choice_of(text, held_of(), "auto") is None
+    assert choice_of(text, held_of("GPL-2.0-only", "GPL-3.0-only"), "auto") is None
 
 
 def test_a_held_gnu_text_wins_over_the_grant() -> None:
     # The text's version, its form read from the notice ("Version 2": -only)
-    choice = choice_of(KERNEL, _held("BSD-3-Clause", "GPL-2.0-or-later"), False, "auto")
+    choice = choice_of(KERNEL, held_of("BSD-3-Clause", "GPL-2.0-or-later"), "auto")
     assert choice is not None
     assert choice.expression == "BSD-3-Clause OR GPL-2.0-only"
 
 
 def test_a_held_gnu_text_of_another_version_is_not_offered() -> None:
-    assert (
-        choice_of(KERNEL, _held("BSD-3-Clause", "GPL-3.0-only"), False, "auto") is None
-    )
-
-
-DUAL = "This software is dual licensed under "
-
-
-@pytest.mark.parametrize(
-    ("text", "held", "expected"),
-    [
-        # A licence after the offer is none of it.
-        (
-            f"{DUAL}MIT and Apache-2.0; parts are BSD-3-Clause.",
-            ("BSD-3-Clause", "MIT"),
-            None,
-        ),
-        (
-            f"{DUAL}MIT or GPL-2.0, like the BSD code it came from.",
-            ("BSD-3-Clause",),
-            None,
-        ),
-        (
-            f"{DUAL}the MIT license or the GPL, and it links against zlib.",
-            ("MIT", "Zlib"),
-            None,
-        ),
-        (
-            (
-                f"{DUAL}the MIT license or the Apache License 2.0, and includes "
-                "code subject to the following license:"
-            ),
-            ("ISC", "MIT"),
-            None,
-        ),
-        # A name is whole words: "permit licensees" names no MIT.
-        (
-            f"{DUAL}the Apache License 2.0 or the GPL; we permit licensees to choose.",
-            ("Apache-2.0", "MIT"),
-            None,
-        ),
-        # A stated version is the text's: "GPLv2" is no GPL-3.0.
-        (f"{DUAL}the MIT license or GPLv2.", ("GPL-3.0-only", "MIT"), None),
-        (
-            f"{DUAL}the MIT license or GPLv3.",
-            ("GPL-3.0-only", "MIT"),
-            "GPL-3.0-only OR MIT",
-        ),
-        (f"{DUAL}the Apache License 1.1 or MIT.", ("Apache-2.0", "MIT"), None),
-        # A licence the input does not hold: half a choice, no answer.
-        (f"{DUAL}the MIT license or the Apache License 2.0.", ("MIT",), ""),
-        (f"{DUAL}MIT or the GPL.", ("MIT",), ""),
-        (
-            f"{DUAL}the Mozilla Public License, version 1.1, or MIT.",
-            ("MIT", "MPL-2.0"),
-            None,
-        ),
-        (
-            f"{DUAL}the Apache License 2.0 or terms we permit.",
-            ("Apache-2.0", "MIT"),
-            None,
-        ),
-        # The offer ends where another subject starts.
-        (
-            f"{DUAL}ISC or MIT except the Apache-2.0 parts.",
-            ("ISC", "MIT"),
-            "ISC OR MIT",
-        ),
-        # Words that name no licence ("the Dual License below").
-        (
-            f"{DUAL}ISC or MIT (see the Dual License below).",
-            ("ISC", "MIT"),
-            "ISC OR MIT",
-        ),
-        # One licence by two names ("Apache License", "Apache-2.0") is one.
-        (f"{DUAL}MIT or the Apache License 2.0 (Apache-2.0).", ("MIT",), ""),
-        # A GNU licence no text held or grant accounts for.
-        (
-            f"This library is dual licensed under the LGPL and the {GPL} version 2.",
-            ("LGPL-2.1-only",),
-            "",
-        ),
-        # Three licences offered: no opinion.
-        (f"{DUAL}MIT, ISC or Apache-2.0.", ("ISC", "MIT"), None),
-        (f"{DUAL}MIT, ISC or the GPL.", ("ISC", "MIT"), None),
-        # "the following licenses" points at the two texts after it.
-        (
-            "This software is available under either of the following licenses:",
-            ("Apache-2.0", "MIT"),
-            "Apache-2.0 OR MIT",
-        ),
-        (
-            "This software is available under either of the following license:",
-            ("Apache-2.0", "MIT"),
-            None,
-        ),
-    ],
-)
-def test_the_offer_decides_the_parties(
-    text: str, held: tuple[str, ...], expected: str | None
-) -> None:
-    choice = choice_of(text, _held(*held), False, "auto")
-    assert (choice.expression if choice else None) == expected
-
-
-def test_an_exception_before_alternatively_is_no_party() -> None:
-    text = (
-        "This software may be distributed under the terms of the MIT license, "
-        "except the BSD-licensed parser.\nAlternatively, this software may be "
-        f"distributed under the terms of the {GPL} version 2."
-    )
-    assert choice_of(text, _held("BSD-3-Clause"), False, "auto") is None
-    choice = choice_of(text, _held("MIT"), False, "auto")
-    assert choice is not None and choice.expression == "MIT OR GPL-2.0-only"
-    # In the sentence before, only the clause that grants.
-    other = text.replace(", except the BSD-licensed parser", "; see Apache-2.0")
-    choice = choice_of(other, _held("MIT"), False, "auto")
-    assert choice is not None and choice.expression == "MIT OR GPL-2.0-only"
+    assert choice_of(KERNEL, held_of("BSD-3-Clause", "GPL-3.0-only"), "auto") is None
 
 
 IDS = (

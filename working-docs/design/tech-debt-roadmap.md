@@ -443,6 +443,11 @@ offered whose text the input does not hold gives none; more than two
 offered give no opinion.
 Open:
 
+- The offer reader misses: a second licence after ", and" ("the Apache
+  License 2.0, and the MIT license" gives none); a GNU acronym or ID as a
+  grant ("GPLv2", "dual BSD/GPLv2": no GNU party, so half a choice); a
+  third licence named by none of the mention shapes (a bare word that is
+  no List ID, such as "Boost").
 - A short choice in prose (`MIT License or GNU General Public License
   version 2`) is still none: the name tier, the notice reader and the text
   tier each give none, where `resolve()` reads `MIT OR GPL-2.0-only`.
