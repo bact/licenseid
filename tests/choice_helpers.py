@@ -32,6 +32,7 @@ NAMES = {
     "BSD-3-Clause": 'BSD 3-Clause "New" or "Revised" License',
     "CC0-1.0": "Creative Commons Zero v1.0 Universal",
     "LGPL-2.1-only": "GNU Lesser General Public License v2.1 only",
+    "MPL-1.1": "Mozilla Public License 1.1",
     "MPL-2.0": "Mozilla Public License 2.0",
 }
 

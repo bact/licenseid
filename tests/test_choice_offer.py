@@ -14,6 +14,7 @@ import pytest
 from choice_helpers import GPL, held_of
 
 from licenseid.choiceanswer import choice_of
+from licenseid.choicenames import leftover
 
 DUAL = "This software is dual licensed under "
 
@@ -206,6 +207,55 @@ DUAL = "This software is dual licensed under "
         (f"{DUAL}the MIT or the new license.", ("BSD-3-Clause", "MIT"), None),
         (f"{DUAL}MIT/Apache-2.0.", ("Apache-2.0", "MIT"), "Apache-2.0 OR MIT"),
         (f"{DUAL}ISC or MIT/BSD.", ("ISC", "MIT"), ""),
+        # A form glued to a version is read; any other glued word is left.
+        (
+            f"{DUAL}MIT or GPL-2.0-or-later.",
+            ("MIT", "GPL-2.0-only"),
+            "MIT OR GPL-2.0-or-later",
+        ),
+        (
+            f"{DUAL}MIT or GPLv2-or-later.",
+            ("MIT", "GPL-2.0-only"),
+            "MIT OR GPL-2.0-or-later",
+        ),
+        (f"{DUAL}MIT or GPL-2.0-only.", ("MIT", "GPL-2.0-only"), "MIT OR GPL-2.0-only"),
+        (f"{DUAL}MIT or GPL-2.0+.", ("MIT", "GPL-2.0-only"), "MIT OR GPL-2.0-or-later"),
+        (f"{DUAL}Apache-2.0-with-LLVM-exception or MIT.", ("Apache-2.0", "MIT"), ""),
+        (f"{DUAL}CC0-1.0-like terms or MIT.", ("CC0-1.0", "MIT"), ""),
+        (
+            f"{DUAL}MIT's terms or Apache-2.0.",
+            ("Apache-2.0", "MIT"),
+            "Apache-2.0 OR MIT",
+        ),
+        # A version is that of the name nearest it, in its part first.
+        (
+            f"{DUAL}the 3-clause BSD license or GPL version 2 or 3.",
+            ("BSD-3-Clause", "GPL-2.0-only"),
+            "",
+        ),
+        (
+            f"{DUAL}the BSD-3-Clause license or the GPL v2 or v3.",
+            ("BSD-3-Clause", "GPL-2.0-only"),
+            "",
+        ),
+        (
+            f"{DUAL}the Apache License 2.0 or the LGPL version 2.1 or 2.0.",
+            ("Apache-2.0", "LGPL-2.1-only"),
+            "",
+        ),
+        (
+            f"{DUAL}the 3-clause BSD license or GPL version 2.",
+            ("BSD-3-Clause", "GPL-2.0-only"),
+            "BSD-3-Clause OR GPL-2.0-only",
+        ),
+        (
+            (
+                f"{DUAL}the MIT license or the {GPL} as published by the Free "
+                "Software Foundation, version 2."
+            ),
+            ("MIT",),
+            "MIT OR GPL-2.0-only",
+        ),
         # Three texts held, each named: no opinion.
         (f"{DUAL}ISC, MIT or Apache-2.0.", ("Apache-2.0", "ISC", "MIT"), None),
         # "the following licenses" points at the two texts after it.
@@ -303,3 +353,84 @@ def test_an_alternative_to_a_licence_never_named() -> None:
     assert choice is not None and not choice.expression
     # Two texts no statement names: one is of a part.
     assert choice_of(bsd, held_of("BSD-3-Clause", "ISC"), "auto") is None
+
+
+GRANT = (
+    "This program is free software; you can redistribute it and/or modify it "
+    f"under the terms of the {GPL} as published by the Free Software "
+    "Foundation; either version 2 of the License, or (at your option) any "
+    "later version.\n\nAlternatively, this software may be distributed under "
+    "the terms of the BSD license."
+)
+
+
+def test_the_gnu_form_is_read_from_the_whole_statement() -> None:
+    held = held_of("BSD-3-Clause", "GPL-2.0-only")
+    choice = choice_of(GRANT, held, "auto")
+    assert (
+        choice is not None and choice.expression == "BSD-3-Clause OR GPL-2.0-or-later"
+    )
+    assert not choice.guessed
+    # The version stated after the name, in its own clause.
+    plain = GRANT.replace(
+        "; either version 2 of the License, or (at your option) any later version",
+        " version 2",
+    )
+    choice = choice_of(plain, held, "auto")
+    assert choice is not None and choice.expression == "BSD-3-Clause OR GPL-2.0-only"
+    assert choice.guessed == "GPL-2.0-only"
+
+
+def test_the_gnu_form_of_the_sentence_before_is_read() -> None:
+    # The sentence before an "Alternatively" grants no licence of the work
+    # but names the text held: its form is that party's.
+    text = (
+        f"The contents of this file are subject to the {GPL} version 2 or "
+        "later. Alternatively, this software may be distributed under the "
+        "MIT license."
+    )
+    choice = choice_of(text, held_of("GPL-2.0-only", "MIT"), "auto")
+    assert choice is not None and choice.expression == "GPL-2.0-or-later OR MIT"
+
+
+MPL = (
+    "The contents of this file are subject to the Mozilla Public License "
+    'Version 1.1 (the "License"); you may not use this file except in '
+    "compliance with the License.\n\nAlternatively, the contents of this "
+    "file may be used under the terms of the GNU General Public License "
+    "Version 2 or later."
+)
+
+
+@pytest.mark.parametrize(
+    ("text", "expected"),
+    [
+        (MPL, "MPL-1.1 OR GPL-2.0-or-later"),
+        (MPL.replace("Version 1.1", "Version 1.0"), None),
+        (MPL.replace("Mozilla", "Netscape"), None),
+        (MPL.replace("Mozilla Public License Version 1.1", "Foo Public License"), None),
+    ],
+)
+def test_the_sentence_before_names_the_text_held(
+    text: str, expected: str | None
+) -> None:
+    choice = choice_of(text, held_of("MPL-1.1"), "auto")
+    assert (choice.expression if choice else None) == expected
+
+
+@pytest.mark.parametrize(
+    ("offer", "spans", "left"),
+    [
+        # A version agrees with the name nearest it: "3" with BBB's.
+        ("AAA the 3 BBB", [(0, 3, "2"), (10, 13, "3")], []),
+        ("AAA the 3 BBB", [(0, 3, "3"), (10, 13, "2")], ["3"]),
+        # On a tie, the name before it.
+        ("AAA 3 BBB", [(0, 3, "3"), (6, 9, "2")], []),
+        # A name in its part comes before a nearer one in another part.
+        ("MIT, 3 of the BSD", [(0, 3, ""), (14, 17, "3")], []),
+    ],
+)
+def test_a_version_is_that_of_the_name_nearest_it(
+    offer: str, spans: list[tuple[int, int, str]], left: list[str]
+) -> None:
+    assert leftover(offer, spans) == left

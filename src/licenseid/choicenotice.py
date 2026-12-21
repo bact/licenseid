@@ -108,6 +108,26 @@ _LINK: Final = (
     r"free software|(?:terms|conditions) of))*"
 )
 
+# A tense in the words between a subject and its phrase: a past ("used to
+# be dual licensed") or a plan ("is to be"), no statement of now.
+_RE_NOT_NOW: Final = re.compile(r"\b(?:used to|to be)\b", re.IGNORECASE | re.ASCII)
+
+# A subject that is a name ("JSZip", "Hyper Rustls"), not the work as a noun.
+_RE_NAME_SUBJECT: Final = re.compile(
+    r"(?!(?:this|the|you)\b)(?-i:[A-Z][\w.+-]*)(?: (?-i:[A-Z][\w.+-]*))?",
+    re.IGNORECASE | re.ASCII,
+)
+
+# What makes a name a part of another work in the words before its
+# statement: a third-party heading, or a verb that takes it in ("This
+# product includes Sizzle", "this crate wraps Ring").
+_RE_THIRD_PARTY: Final = re.compile(r"\bthird[- ]party\b", re.IGNORECASE | re.ASCII)
+_RE_PART_OF: Final = (
+    r"\b(?:includes?|including|uses?|using|contains?|"
+    r"bundles?|bundled|wraps?|embeds?|vendors?|incorporates?|depends on|"
+    r"based on|ships?(?: with)?|requires?)\b[^.;:]{0,60}?(?<![\w.+-])"
+)
+
 #: The words before a phrase in its sentence that make the whole work its
 #: subject: a subject, then the words between it and the phrase; or none
 #: (the phrase starts the sentence: "Alternatively, ...").
@@ -197,20 +217,49 @@ def _statement_end(text: str, end: int) -> int:
     return next(later, stop)
 
 
-def _previous_start(text: str, start: int) -> int:
-    """Where the sentence before the one that starts at *start* starts,
-    where that one grants the whole work (an "Alternatively" offers the
-    licence after it beside that one): its words up to "under", or to the
-    ";" of "This program is free software;", are a subject of
-    :data:`SUBJECT`. Else *start*: a grant of a part ("The bundled getopt.c
-    is licensed under") or none: the "Alternatively" offers its licence
-    beside one never read (:func:`offer_of`)."""
-    head = text[:start].rstrip(" \t\r\n*#/")
-    previous = _sentence_start(text, max(0, len(head) - 1))
-    words = _RE_MARKS.sub(" ", text[previous:start])
+def _grants_the_work(sentence: str) -> bool:
+    """Whether *sentence* grants the whole work (an "Alternatively" offers
+    the licence after it beside that one): its words up to "under", or to
+    the ";" of "This program is free software;", are a subject of
+    :data:`SUBJECT`. A grant of a part ("The bundled getopt.c is licensed
+    under") or a condition ("The contents of this file are subject to")
+    is none."""
+    words = _RE_MARKS.sub(" ", sentence)
     cut = _RE_GRANT_CUT.search(words)
-    subject = words[: cut.start()].strip(" ,") if cut else ""
-    return previous if subject and SUBJECT.fullmatch(subject) else start
+    return _is_subject(words[: cut.start()].strip(" ,") if cut else "")
+
+
+def _is_subject(words: str) -> bool:
+    """Whether *words* are a subject of :data:`SUBJECT` in the present."""
+    return (
+        bool(words)
+        and SUBJECT.fullmatch(words) is not None
+        and not _RE_NOT_NOW.search(words)
+    )
+
+
+def _a_part_named(text: str, start: int, words: str) -> bool:
+    """Whether the subject *words* of the sentence at *start* is a name
+    the words before it make a part of another work ("This product
+    includes Sizzle. Sizzle is dual licensed ..."; "third-party
+    components: ...")."""
+    name = _RE_NAME_SUBJECT.match(words)
+    if name is None:
+        return False
+    before = _RE_MARKS.sub(" ", text[max(0, start - _REACH) : start])
+    pattern = rf"{_RE_PART_OF}{re.escape(name.group())}(?![\w+-])"
+    return bool(
+        _RE_THIRD_PARTY.search(before)
+        or re.search(pattern, before, re.IGNORECASE | re.ASCII)
+    )
+
+
+def _previous_start(text: str, start: int) -> int:
+    """Where the sentence before the one that starts at *start* starts: the
+    licence an "Alternatively" is an alternative to, granted there or not
+    (:func:`offer_of` judges it)."""
+    head = text[:start].rstrip(" \t\r\n*#/")
+    return _sentence_start(text, max(0, len(head) - 1)) if head else start
 
 
 def _of_the_work(words: str, clause: bool) -> bool:
@@ -220,7 +269,7 @@ def _of_the_work(words: str, clause: bool) -> bool:
     if clause:
         words = words.split(";", 1)[0]
     words = _RE_MARKS.sub(" ", words).strip(" ,")
-    return SUBJECT.fullmatch(words) is not None
+    return not words or _is_subject(words)
 
 
 def _negated(text: str, at: int) -> bool:
@@ -250,9 +299,11 @@ _RE_UNDER: Final = re.compile(
 )
 
 
-#: What :func:`offer_of` gives for a licence an "Alternatively" is an
-#: alternative to where the statement never names it: a text held may be
-#: that one (``choiceanswer``), else the choice is not read whole.
+#: What :func:`offer_of` gives, before the words of the sentence before an
+#: "Alternatively" that grants no licence of the whole work, for the licence
+#: the "Alternatively" is an alternative to: a text held may be that one
+#: where those words name no other (``choiceanswer``), else the choice is
+#: not read whole.
 UNREAD: Final = "(a licence not read)"
 
 _RE_ALTERNATIVELY: Final = re.compile(
@@ -296,20 +347,29 @@ def _offered(sentence: str) -> list[str]:
 def offer_of(statement: str) -> list[str]:
     """The lists of licences *statement* (of :func:`choice_statements`)
     offers: in each sentence, that of the clause of its phrase, or of the
-    clause that grants, up to where another subject starts. A statement
-    that starts with an "Alternatively" offers its licence beside one it
-    never names (the sentence before is no grant of the work: a condition
-    of a licence text, the MPL's "The contents of this file are subject
-    to"): :data:`UNREAD` stands for that one."""
+    clause that grants, up to where another subject starts. An
+    "Alternatively" offers its licence beside the one the sentence before
+    grants the work; where that sentence grants none (a condition of a
+    licence text, the MPL's "The contents of this file are subject to"),
+    or there is none, :data:`UNREAD` and its words stand for that one."""
     starts = [0, *(m.end() for m in _RE_SENTENCE_END.finditer(statement))]
     ends = [*starts[1:], len(statement)]
-    offered = [
-        clause
-        for start, end in zip(starts, ends)
-        for clause in _offered(statement[start:end])
-    ]
-    first = statement[: ends[0]]
-    return [UNREAD, *offered] if _RE_ALTERNATIVELY.search(first) else offered
+    sentences = [
+        sentence
+        for sentence in (statement[start:end] for start, end in zip(starts, ends))
+        if _RE_WORD.search(sentence)
+    ] or [statement]
+    head: list[str] = []
+    if _RE_ALTERNATIVELY.search(sentences[0]):
+        head = [UNREAD]
+    elif (
+        len(sentences) > 1
+        and _RE_ALTERNATIVELY.search(sentences[1])
+        and not _grants_the_work(sentences[0])
+    ):
+        head = [f"{UNREAD} {sentences[0]}"]
+        sentences = sentences[1:]
+    return head + [clause for sentence in sentences for clause in _offered(sentence)]
 
 
 def choice_statements(text: str) -> list[str]:
@@ -324,8 +384,10 @@ def choice_statements(text: str) -> list[str]:
         for match in pattern.finditer(text):
             start = _sentence_start(text, match.start())
             words = text[start : match.start()]
-            if _negated(text, match.start()) or not _of_the_work(
-                words, name in _CLAUSE_ROWS
+            if (
+                _negated(text, match.start())
+                or not _of_the_work(words, name in _CLAUSE_ROWS)
+                or _a_part_named(text, start, _RE_MARKS.sub(" ", words).strip())
             ):
                 continue
             if name in _BEFORE_ROWS:

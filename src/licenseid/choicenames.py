@@ -28,6 +28,7 @@ __all__ = [
     "is_gnu",
     "leftover",
     "named_spans",
+    "names_a_licence",
     "same_versions",
     "spaced",
     "version_of",
@@ -136,6 +137,29 @@ _RE_SLASH: Final = re.compile(r"(?<=[A-Za-z0-9])/(?=[A-Za-z])", re.ASCII)
 # Comment marks and white space, one space in an offer.
 _RE_SPACES: Final = re.compile(r"[\s*#/]+")
 
+# A form glued to the version of an ID ("GPL-2.0-or-later", "GPLv2-only"):
+# read as words ("GPL-2.0 or later"), as the grant readers read them.
+_RE_GLUED_FORM: Final = re.compile(
+    r"(?<=\d)-(or-later|only)\b", re.IGNORECASE | re.ASCII
+)
+
+
+# A name of a licence: a word before "License" or "Public License" that
+# no article or pronoun is ("the Mozilla Public License", "MIT license";
+# not "the License", "this license").
+_RE_LICENCE_NAME: Final = re.compile(
+    r"(?<![\w.-])(?!(?:the|this|that|these|those|such|a|an|any|each|its|"
+    r"their|your|our|which|said|same|other|following)\b)[A-Za-z][\w.-]*"
+    r"(?: Public)? [Ll]icen[cs]e\b",
+    re.IGNORECASE | re.ASCII,
+)
+
+
+def names_a_licence(words: str) -> bool:
+    """Whether *words* (their marks one space) name a licence: a GNU name,
+    or a word before "License" ("subject to the Mozilla Public License")."""
+    return bool(_RE_GNU_NAME.search(words) or _RE_LICENCE_NAME.search(words))
+
 
 def is_gnu(license_id: str) -> bool:
     """Whether *license_id* is a GNU licence: GPL, LGPL or AGPL."""
@@ -227,15 +251,19 @@ def gnu_names(offer: str) -> list[tuple[int, int, str, str | None]]:
 
 
 class _Names:
-    """Where the names of an offer were read, for a lookup per word that
-    costs no scan of every span or part."""
+    """Where the names of an offer were read, each with the version of its
+    licence, for a lookup per word that costs no scan of every span or
+    part."""
 
-    def __init__(self, offer: str, spans: list[tuple[int, int]]) -> None:
+    def __init__(self, offer: str, spans: list[tuple[int, int, str]]) -> None:
         self._parts = [m.start() for m in _RE_PART.finditer(offer)]
         self._end = len(offer)
-        self._starts = sorted(start for start, _ in spans)
+        self._by_start = sorted(spans)
+        self._starts = [start for start, _, _ in self._by_start]
+        self._by_end = sorted(spans, key=lambda span: span[1])
+        self._ends = [end for _, end, _ in self._by_end]
         merged: list[list[int]] = []
-        for start, end in sorted(spans):
+        for start, end, _ in self._by_start:
             if merged and start <= merged[-1][1]:
                 merged[-1][1] = max(merged[-1][1], end)
             else:
@@ -243,46 +271,94 @@ class _Names:
         self._heads = [start for start, _ in merged]
         self._tails = [end for _, end in merged]
 
-    def covers(self, at: int) -> bool:
-        """Whether *at* is inside a name read."""
+    def tail(self, at: int) -> int | None:
+        """The end of the name read *at* is inside, or None."""
         index = bisect.bisect_right(self._heads, at) - 1
-        return index >= 0 and at < self._tails[index]
+        return self._tails[index] if index >= 0 and at < self._tails[index] else None
+
+    def _part(self, at: int) -> tuple[int, int]:
+        """Where the part of the list that holds *at* starts and ends: no
+        "or", "and", comma, ";" or "|" inside it."""
+        index = bisect.bisect_left(self._parts, at)
+        start = self._parts[index - 1] if index else 0
+        stop = self._parts[index] if index < len(self._parts) else self._end
+        return start, stop
 
     def beside(self, at: int) -> bool:
         """Whether the word at *at* is one of a name read: no "or", "and",
         comma or ";" between them."""
-        index = bisect.bisect_left(self._parts, at)
-        start = self._parts[index - 1] if index else 0
-        stop = self._parts[index] if index < len(self._parts) else self._end
+        start, stop = self._part(at)
         first = bisect.bisect_left(self._starts, start)
         return first < len(self._starts) and self._starts[first] < stop
 
+    def version_near(self, start: int, end: int) -> str:
+        """The version of the licence whose name is nearest the word at
+        *start* to *end*, in its part where one is ("2" of "the GPL as
+        published by the FSF, version 2 | the BSD license"; "3" of
+        "3-clause BSD"), else in the list ("3" of "GPL version 2 or 3");
+        before it on a tie; empty for none."""
+        low, high = self._part(start)
+        near = self._nearest(start, end, low, high) or self._nearest(
+            start, end, 0, self._end
+        )
+        return near[2] if near else ""
 
-def leftover(offer: str, spans: list[tuple[int, int]], versions: set[str]) -> list[str]:
-    """The words of *offer* outside the names at *spans* that are no word
-    of :data:`FILLER`, no qualifier of a name beside them ("the OpenIB.org
-    BSD license") and no version of one of *versions* ("2" of a GPL-2.0
-    offered; "3" of "version 2 or 3" is left)."""
+    def _nearest(
+        self, start: int, end: int, low: int, high: int
+    ) -> tuple[int, int, str] | None:
+        """The nearest name read from *low* to *high* before *start* or
+        after *end*: its gap, before (0) or after (1), and its version."""
+        before = bisect.bisect_right(self._ends, start) - 1
+        after = bisect.bisect_left(self._starts, end)
+        gaps: list[tuple[int, int, str]] = []
+        if before >= 0 and self._by_end[before][0] >= low:
+            gaps.append((start - self._ends[before], 0, self._by_end[before][2]))
+        if after < len(self._starts) and self._starts[after] < high:
+            gaps.append((self._starts[after] - end, 1, self._by_start[after][2]))
+        return min(gaps) if gaps else None
+
+
+def _left(word: str, at: int, names: _Names) -> bool:
+    """Whether *word* (lower case, its end marks off) at *at* is a word
+    the closed list does not know."""
+    number = _RE_NUMBER.fullmatch(word)
+    if number:
+        version = names.version_near(at, at + len(word))
+        return not (version and same_versions(number.group(1), version))
+    if word in _QUALIFIERS:
+        return not names.beside(at)
+    return word not in FILLER
+
+
+def leftover(offer: str, spans: list[tuple[int, int, str]]) -> list[str]:
+    """The words of *offer* outside the names at *spans* (each with the
+    version of its licence) that are no word of :data:`FILLER`, no
+    qualifier of a name beside them ("the OpenIB.org BSD license") and no
+    version of the licence whose name is nearest ("2" of a GPL-2.0
+    offered; "3" of "GPL version 2 or 3" is left). What a "-" glues to the
+    end of a name is judged as a word of its own
+    ("Apache-2.0-with-LLVM-exception" leaves "with-llvm-exception")."""
     left: list[str] = []
     names = _Names(offer, spans)
     for match in _RE_WORD.finditer(offer):
-        if names.covers(match.start()):
-            continue
-        word = match.group().rstrip(".+-'").lower()
-        number = _RE_NUMBER.fullmatch(word)
-        if number:
-            if not any(same_versions(number.group(1), v) for v in versions):
-                left.append(word)
-        elif word in _QUALIFIERS:
-            if not names.beside(match.start()):
-                left.append(word)
-        elif word not in FILLER:
+        start, end = match.span()
+        tail = names.tail(start)
+        if tail is not None:
+            rest = _RE_WORD.search(offer, tail, end) if tail < end else None
+            if rest is None or offer[tail] != "-":
+                continue  # "GPL-2.0+", "MIT's", "OpenIB.org"
+            start = rest.start()
+        word = offer[start:end].rstrip(".+-'").lower()
+        if _left(word, start, names):
             left.append(word)
     return left
 
 
 def spaced(offer: str) -> str:
     """*offer* with each web address left out, a "/" between two words read
-    as "or" ("BSD/GPLv2"), and each run of white space and comment marks
-    one space."""
-    return _RE_SPACES.sub(" ", _RE_SLASH.sub(" or ", _RE_URL.sub(" ", offer)))
+    as "or" ("BSD/GPLv2"), a form glued to a version as words
+    ("GPL-2.0-or-later" as "GPL-2.0 or later"), and each run of white space
+    and comment marks one space."""
+    offer = _RE_SLASH.sub(" or ", _RE_URL.sub(" ", offer))
+    offer = _RE_GLUED_FORM.sub(lambda m: " " + m.group(1).replace("-", " "), offer)
+    return _RE_SPACES.sub(" ", offer)

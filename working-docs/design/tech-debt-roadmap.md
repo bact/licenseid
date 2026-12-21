@@ -455,9 +455,19 @@ Open:
 - A short choice in prose (`MIT License or GNU General Public License
   version 2`) is still none: the name tier, the notice reader and the text
   tier each give none, where `resolve()` reads `MIT OR GPL-2.0-only`.
-- A name as subject is taken as the work: "Foo uses Bar. Bar is dual
-  licensed under ..." reads Bar's choice as the file's when the file holds
-  both texts.
+- A name as subject is taken as the work unless the 400 characters before
+  it hold a third-party heading or a verb that takes it in ("includes",
+  "uses", "wraps"): "Bar ships in Foo. Bar is dual licensed" still reads
+  Bar's choice as the file's when the file holds both texts.
+- A pointing ("subject to the following license:") and an "Alternatively"
+  whose sentence before names no licence take any one text held: neither
+  checks that the text follows the pointer or is the one meant.
+- The GNU form is read from the statements only: an "or later" grant in a
+  sentence after them ("It is distributed under the GPL version 2 or any
+  later version") leaves the `-only` guess, said with a warning.
+- A GNU licence the offer names by an acronym with a version and no GNU
+  text held ("the MIT license or the GPL version 2", "GPLv2+") gives no
+  GNU party (`licence_grants` reads none), so half a choice: none.
 - A statement after a heading line with no full stop ("Copyright 2020
   Foo" on the line before) is not read: its subject starts with the
   heading. A commercial alternative ("may also be used under a commercial

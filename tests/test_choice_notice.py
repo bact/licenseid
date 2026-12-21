@@ -22,7 +22,7 @@ from template_texts import long_text, template_texts_db
 
 from licenseid.choiceanswer import CHOICE_SCORE, STATED_SCORE, Held, choice_of
 from licenseid.choicematch import list_name
-from licenseid.choicenotice import CHOICE_PHRASES, choice_statements
+from licenseid.choicenotice import CHOICE_PHRASES, UNREAD, choice_statements, offer_of
 from licenseid.detector import LicenseDetector
 from licenseid.types import DetectOptions
 
@@ -175,7 +175,46 @@ ALT = "Alternatively, this software may be distributed under the BSD license."
     ],
 )
 def test_alternatively_holds_no_sentence_of_a_part(before: str) -> None:
-    assert choice_statements(f"{before}\n\n{ALT}") == [ALT]
+    # The sentence before grants no licence of the work: it stands for the
+    # licence never read, and its own is offered by none.
+    (statement,) = choice_statements(f"{before}\n\n{ALT}")
+    assert offer_of(statement) == [f"{UNREAD} {before}", " the BSD license."]
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        (
+            "This repository holds third-party components:\n\nTokio Util is "
+            "dual licensed under MIT or Apache-2.0."
+        ),
+        "Usage: this crate wraps Ring. Ring is dual licensed under MIT or Apache-2.0.",
+        (
+            "Example Project uses Hyper Rustls. Hyper Rustls is dual licensed "
+            "under MIT or Apache-2.0."
+        ),
+        (
+            "This product includes Sizzle. Sizzle is dual licensed under MIT or "
+            "Apache-2.0."
+        ),
+        "This software used to be dual licensed under MIT or Apache-2.0.",
+        "This software is to be dual licensed under MIT or Apache-2.0.",
+    ],
+)
+def test_a_part_or_another_time_states_no_choice(text: str) -> None:
+    assert not choice_statements(text)
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Tokio Util is dual licensed under MIT or Apache-2.0.",
+        "JSZip makes zip files. JSZip is dual licensed under MIT or Apache-2.0.",
+        "Ring uses the BSD crypto. Ring is dual licensed under MIT or Apache-2.0.",
+    ],
+)
+def test_a_name_not_taken_in_is_the_work(text: str) -> None:
+    assert len(choice_statements(text)) == 1
 
 
 def test_alternatively_first_holds_nothing_before() -> None:

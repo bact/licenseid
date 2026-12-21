@@ -179,17 +179,23 @@ under the ISC and MIT licenses", "Alternatively, this software may be
 distributed under the terms of ...") answers both of them joined by `OR`,
 as `resolve()` writes it (`ISC OR MIT`), when it names two: the licences
 whose whole text it holds and the GNU licence its statement grants, the
-GNU form read as for a notice, from the statement alone. The statement
-must speak of the whole work: the words before its phrase are the work
-("This software", or a name such
-as "JSZip") and a plain verb ("is", "may be used under"). A part of the
-work ("Examples are dual licensed", "The example code"), a pronoun, a
-negation or a past ("is no longer dual licensed") and a statement that is
-part of a licence text found (the "Alternatively" of the MPL 1.1's Exhibit
-A) state no choice. An "Alternatively" offers its licence beside the one
-the sentence before grants the work ("This software may be distributed
-under the terms of the GNU General Public License version 2"); with no
-such sentence it is half a choice. Only the clause that makes the offer
+GNU form read as for a notice, from the statement alone ("GPL-2.0-or-later"
+and "; either version 2 ..., or (at your option) any later version" grant
+later versions). The statement must speak of the whole work: the words
+before its phrase are the work ("This software", or a name such as
+"JSZip") and a plain verb in the present ("is", "may be used under"). A
+part of the work ("Examples are dual licensed", "The example code"), a
+pronoun, a negation, a past or a plan ("is no longer dual licensed",
+"used to be", "is to be"), a name the words before make a part ("This
+product includes Sizzle. Sizzle is ...", a third-party heading) and a
+statement that is part of a licence text found (the "Alternatively" of
+the MPL 1.1's Exhibit A) state no choice. An "Alternatively" offers its
+licence beside the one the sentence before grants the work ("This
+software may be distributed under the terms of the GNU General Public
+License version 2"). Where that sentence grants none, a licence text held
+is the other half only where the sentence names no licence or names that
+one ("subject to the Mozilla Public License Version 1.1"); with no text
+held for it, it is half a choice. Only the clause that makes the offer
 counts: it ends where another subject starts ("..., except the parser",
 "..., but the tests", "; parts are ..."). That clause is a closed list.
 Each licence text the input holds must be one it names, by a whole word
@@ -200,7 +206,9 @@ license:", two for "the following licenses:"): else the statement is a
 notice of a part, such as a bundled library, and the answer is the text
 tiers'. Every other word must be one that joins or frames the names
 ("dual", "licensed", "either", "the", "terms"), a word of a name read
-("the new BSD license") or the version of a licence offered.
+("the new BSD license") or the version of the licence whose name is
+nearest ("GPL version 2 or 3" leaves the "3"); a word glued to a name
+("Apache-2.0-with-LLVM-exception") counts as a word of its own.
 A choice of which the input gives one licence only, or whose list holds a
 word it does not know ("the EPL", "a commercial license", "version 2 or
 3"), answers none (`REASON=several texts` or `no match`): half of a
