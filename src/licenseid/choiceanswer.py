@@ -125,7 +125,7 @@ def choice_of(
     if len(parties) != 2 or len(gnu) > 1:  # one evidence states one GNU form
         return None
     operands: list[str] = []
-    evidence = Evidence()
+    evidence = Evidence(value=text)
     guessed = ""
     for party in parties:
         if party in gnu:

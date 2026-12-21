@@ -12,9 +12,12 @@ from collections.abc import Callable
 from typing import TYPE_CHECKING
 
 from licenseid.choiceanswer import choice_of
+from licenseid.database import list_flags
+from licenseid.gramselect import passes
 from licenseid.normalize import normalize_text
 from licenseid.plusoperator import grant_stem
 from licenseid.resolvefirst import match_of
+from licenseid.retrieval import filters_of
 from licenseid.ruleread import detect_read
 from licenseid.variants import DEFAULT, warn_guess
 
@@ -35,8 +38,9 @@ def choice_result(
     """The result of the choice of licences ``ctx.target_text`` states: its
     two parties as one expression with the texts the input holds (*held*
     under the ``variant`` option, asked only where it states a choice),
-    ``[]`` for half a choice, None where it states none or the tiers'
-    answer stands. *flags* gives the SPDX, OSI and FSF flags of the
+    ``[]`` for half a choice (also where ``exclude``, ``only_spdx`` or
+    ``only_common`` takes a party out), None where it states none or the
+    tiers' answer stands. *flags* gives the SPDX, OSI and FSF flags of the
     expression."""
     kept: list[str] = []
     variant = ctx.request.get("variant", DEFAULT)
@@ -58,6 +62,9 @@ def choice_result(
     expression = read["expression"] if read else None
     if expression is None:
         return []
+    rows, filters = list_flags(db), filters_of(ctx.request)
+    if not all(passes(i, rows.get(i), filters) for i in expression.split(" OR ")):
+        return []  # a filter takes a party out: the rest is half a choice
     match = match_of(expression, flags(expression))
     match["method"] = "text"
     match["exact"] = False

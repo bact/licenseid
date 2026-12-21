@@ -33,7 +33,6 @@ __all__ = [
     "MAX_STATEMENTS",
     "SUBJECT",
     "choice_statements",
-    "states_a_choice",
 ]
 
 # A run of white space or comment marks between two words of a phrase; one
@@ -60,7 +59,7 @@ CHOICE_PHRASES: Final[dict[str, str]] = {
     # "Alternatively, provided that this notice is retained in full, this
     # software may be distributed": up to 80 characters of its sentence
     "alternatively": r"\balternatively\b[^.;]{0,80}?\bmay[\s*#/]+be[\s*#/]+"
-    r"(?:distributed|used|licen[cs]ed|redistributed)\b",
+    r"(?:distributed|used|licen[cs]ed|redistributed)[\s*#/]+under\b",
     # "You may choose to be licensed under the terms of"
     "choose to be licensed": rf"\byou{_GAP}may{_GAP}choose{_GAP}to{_GAP}be"
     rf"{_GAP}licen[cs]ed\b",
@@ -83,20 +82,47 @@ _RE_NEGATED: Final = re.compile(
 # How far back a negation is looked for: a few words.
 _NEGATION_REACH: Final = 12
 
-# The words before a phrase in its sentence that make the whole work its
-# subject: "This software", "This -- and only this -- header file", a name
-# of one or two words before its verb ("JSZip is", "Dulwich may"), "It", or
-# nothing (the phrase starts the sentence: "Alternatively, ..."). A part of
-# the work ("The examples in this package") is none: no "in" or "of" before
+# A subject that is the whole work: "This software", "This -- and only
+# this -- header file", "It", or a name of one or two capitalised words
+# ("JSZip", "Dulwich"), none a part of a work ("Examples", "Documentation").
+# A part ("The examples in this package") is none: no "in" or "of" before
 # the noun.
-SUBJECT: Final = re.compile(
-    r"(?:(?:this|the)\b(?:(?!\b(?:in|of)\b)[^.;:]){0,40}?\b(?:software|program|"
-    r"file|library|code|"
-    r"package|project|work|product|module|source)\b"
-    r"|[A-Z][\w.+-]*(?: [A-Z][\w.+-]*)? (?:is|are|may|can)\b|it\b)"
-    r"|$",
-    re.IGNORECASE | re.ASCII,
+_SUBJECT: Final = (
+    r"(?:(?:this|the)(?: (?!(?:in|of)\b)[^ .;:]+){0,6}? (?:software|program|"
+    r"file|library|code|package|project|work|product|module|source)"
+    r"|it|you (?:may|can) use (?:it|this \w+)"
+    r"|(?!(?:examples?|samples?|documentation|docs|templates?|tests?|data|"
+    r"images?|fonts?|assets?|artwork|contents?|its|their)\b)"
+    r"(?-i:[A-Z][\w.+-]*)(?: (?-i:[A-Z][\w.+-]*))?)"
 )
+
+# The words a sentence may hold between its subject and a phrase ("is
+# available to you under a", "may be used under"): no negation, no tense
+# ("is no longer", "was previously"), no other verb ("includes code from").
+_LINK: Final = (
+    r"(?: (?:is|are|may|can|be|also|hereby|available|offered|provided|"
+    r"released|licen[cs]ed|distributed|used|made|to|you|under|a|an|the|"
+    r"free software))*"
+)
+
+#: The words before a phrase in its sentence that make the whole work its
+#: subject: a subject, then the words between it and the phrase; or none
+#: (the phrase starts the sentence: "Alternatively, ...").
+SUBJECT: Final = re.compile(rf"(?:{_SUBJECT}{_LINK})?", re.IGNORECASE | re.ASCII)
+
+# The rows whose subject is that of the clause before the sentence's first
+# ";" (Xen's "This program is free software; you can redistribute it ...;
+# or, when distributed separately ...").
+_CLAUSE_ROWS: Final = frozenset({"or when separate"})
+
+# A negation right before a phrase ("isn't dual-licensed"), where the
+# subject cannot judge it (a clause row).
+_RE_NEGATED: Final = re.compile(
+    r"(?:\b(?:not|never|no)|n't)[\s*#/]*$", re.IGNORECASE | re.ASCII
+)
+
+# How far back a negation is looked for: a few words.
+_NEGATION_REACH: Final = 12
 
 # Where a sentence ends: a full stop, "!" or "?" before white space, or a
 # blank line.
@@ -115,6 +141,9 @@ _RE_LICENSE_FIELD: Final = re.compile(
     r"^[ \t]*licen[cs]e[ \t]*:", re.IGNORECASE | re.ASCII | re.MULTILINE
 )
 
+# A word: what the rest of a phrase's sentence names, if anything.
+_RE_WORD: Final = re.compile(r"[A-Za-z]{2}")
+
 # Comment marks and white space, read as one space in a subject.
 _RE_MARKS: Final = re.compile(r"[\s*#/]+")
 
@@ -127,18 +156,28 @@ def _sentence_start(text: str, at: int) -> int:
     return ends[-1].end() if ends else start
 
 
-def _statement_end(text: str, at: int) -> int:
-    """The end of the sentence after the one that holds *at*."""
-    stop = min(len(text), at + _REACH)
-    ends = list(_RE_SENTENCE_END.finditer(text, at, stop))
+def _statement_end(text: str, end: int) -> int:
+    """The end of the sentence of the phrase that ends at *end*, or of the
+    sentence after it where the phrase's names nothing after the phrase
+    ("... a choice of one of two licenses. You may choose ... the GNU
+    General Public License (GPL) Version 2")."""
+    stop = min(len(text), end + _REACH)
+    ends = list(_RE_SENTENCE_END.finditer(text, end, stop))
+    if not ends:
+        return stop
+    if _RE_WORD.search(text, end, ends[0].start()):
+        return ends[0].end()
     return ends[1].end() if len(ends) > 1 else stop
 
 
-def _of_the_work(text: str, start: int, at: int) -> bool:
-    """Whether the words of *text* from *start* to the phrase at *at* are a
-    subject of :data:`SUBJECT`."""
-    words = _RE_MARKS.sub(" ", text[start:at]).strip()
-    return SUBJECT.match(words) is not None
+def _of_the_work(words: str, clause: bool) -> bool:
+    """Whether *words*, those before a phrase in its sentence, are all a
+    subject of :data:`SUBJECT`; for a *clause* row, those before its first
+    ";"."""
+    if clause:
+        words = words.split(";", 1)[0]
+    words = _RE_MARKS.sub(" ", words).strip(" ,")
+    return SUBJECT.fullmatch(words) is not None
 
 
 def _negated(text: str, at: int) -> bool:
@@ -154,19 +193,15 @@ def choice_statements(text: str) -> list[str]:
     if len(_RE_LICENSE_FIELD.findall(text)) > 1:
         return []
     found: list[str] = []
-    for pattern in _RE_PHRASES:
+    for name, pattern in zip(CHOICE_PHRASES, _RE_PHRASES):
         for match in pattern.finditer(text):
             start = _sentence_start(text, match.start())
+            words = text[start : match.start()]
             if _negated(text, match.start()) or not _of_the_work(
-                text, start, match.start()
+                words, name in _CLAUSE_ROWS
             ):
                 continue
-            found.append(text[start : _statement_end(text, match.start())])
+            found.append(text[start : _statement_end(text, match.end())])
             if len(found) > MAX_STATEMENTS:
                 return []
     return found
-
-
-def states_a_choice(text: str) -> bool:
-    """Whether *text* states a choice of licences (:func:`choice_statements`)."""
-    return bool(choice_statements(text))

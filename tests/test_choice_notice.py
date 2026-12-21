@@ -23,6 +23,7 @@ from template_texts import long_text, template_texts_db
 from licenseid.choiceanswer import CHOICE_SCORE, STATED_SCORE, choice_of
 from licenseid.choicenotice import CHOICE_PHRASES, choice_statements
 from licenseid.detector import LicenseDetector
+from licenseid.types import DetectOptions
 
 GPL = "GNU General Public License"
 
@@ -43,8 +44,8 @@ PHRASE_ROWS = {
     "either licence": "You may use this code under either license.",
     "alternatively": "Alternatively, this software may be distributed under X.",
     "choose to be licensed": "You may choose to be licensed under the terms of X.",
-    "or when separate": "This program is free software under X; or, when "
-    "distributed separately from the Linux kernel, under Y.",
+    "or when separate": "This program is free software; you can use it under "
+    "X; or, when distributed separately from the Linux kernel, under Y.",
     "may also be": "This header file may also be distributed under the terms of X.",
 }
 
@@ -84,6 +85,19 @@ def test_the_whole_work_as_subject(text: str) -> None:
             "licensed under the PSF License and the Zero-Clause BSD license."
         ),
         "The templates of this package are dual-licensed under GPL and BSD.",
+        "Examples are dual licensed under the MIT and ISC licenses.",
+        "Its documentation is dual licensed under CC-BY-4.0 and MIT.",
+        "examples is dual licensed under the MIT and ISC licenses.",
+        # Another verb: the choice is a part's.
+        (
+            "This software includes code from foo, which is dual licensed "
+            "under the MIT and ISC licenses."
+        ),
+        # A negation or a past further back.
+        "This project is no longer dual licensed.",
+        "This project was previously dual licensed under MIT and Apache-2.0.",
+        # "Alternatively" of no licence.
+        "Alternatively, the library may be used without CMake.",
         # A version, not a licence: no phrase of a choice.
         f"under the {GPL}; either version 2, or (at your option) any later.",
     ],
@@ -106,6 +120,16 @@ def test_past_eight_statements_none() -> None:
     sentence = "This software is dual licensed. "
     assert len(choice_statements(sentence * 8)) == 8
     assert not choice_statements(sentence * 9)
+
+
+def test_a_sentence_that_names_its_licences_ends_the_statement() -> None:
+    text = (
+        "This software is dual licensed under MIT and Apache-2.0. The bundled "
+        f"readline is licensed under the {GPL} version 3."
+    )
+    assert choice_statements(text) == [
+        "This software is dual licensed under MIT and Apache-2.0."
+    ]
 
 
 def test_a_statement_holds_the_next_sentence() -> None:
@@ -269,6 +293,37 @@ def test_detect_a_part_of_the_work_is_no_choice(detector: LicenseDetector) -> No
         f"ISC licenses.\n\n{long_text('MIT')}"
     )
     assert _answer(detector, text)[:1] == ["MIT"]
+
+
+def test_detect_a_gnu_licence_of_a_part_is_no_party(
+    detector: LicenseDetector,
+) -> None:
+    text = (
+        "This software is dual licensed under the ISC and MIT licenses. The "
+        f"bundled readline is licensed under the {GPL} version 2.\n\n"
+        f"{long_text('MIT')}"
+    )
+    assert not _answer(detector, text)  # half of the choice: none
+
+
+@pytest.mark.parametrize(
+    ("options", "expected"),
+    [
+        ({"exclude": ["MIT"]}, []),  # the other is half a choice: none
+        ({"exclude": ["mit"]}, []),
+        ({"exclude": ["X11"]}, ["ISC OR MIT"]),
+        ({"only_spdx": False}, ["ISC OR MIT"]),
+    ],
+)
+def test_detect_a_filter_takes_a_party_out(
+    detector: LicenseDetector, options: DetectOptions, expected: list[str]
+) -> None:
+    text = (
+        "This software is dual-licensed under the ISC and MIT licenses.\n\n"
+        f"{long_text('ISC')}\n\n{long_text('MIT')}"
+    )
+    result = detector.detect(text=text, **options)
+    assert [r["expression"] for r in result] == expected
 
 
 def test_detect_reads_a_file(detector: LicenseDetector, tmp_path: Path) -> None:
