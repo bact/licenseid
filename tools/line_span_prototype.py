@@ -25,6 +25,8 @@ from licenseid.textcorpus import TextCorpus, input_tokens
 from licenseid.wholetexts import found_texts
 
 LIMIT = 50_000
+#: The licences the mixed inputs are made of.
+POOL = "MIT Apache-2.0 BSD-3-Clause BSD-2-Clause ISC GPL-2.0-only MPL-2.0"
 # The test of ``normalize_text`` for HTML (a closing tag), copied: it is private.
 _HTML_LIKE = re.compile(r"</[a-z][a-z0-9]*\s*>", re.IGNORECASE)
 
@@ -99,16 +101,7 @@ def mixed_trials(
     texts: dict[str, str], prefixes: list[str], trials: int
 ) -> dict[str, int]:
     """Find 3 joined texts in *trials* random inputs; count the lines right."""
-    pool = [
-        "MIT",
-        "Apache-2.0",
-        "BSD-3-Clause",
-        "BSD-2-Clause",
-        "ISC",
-        "GPL-2.0-only",
-        "MPL-2.0",
-    ]
-    pool = [i for i in pool if i in texts]
+    pool = [i for i in POOL.split() if i in texts]
     rng = random.Random(1)
     right = wrong = missed = refused = 0
     for _ in range(trials):
