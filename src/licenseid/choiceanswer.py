@@ -8,7 +8,10 @@
 The decision on the evidence: ``licenseid.choicenotice`` says the input
 states a choice; the parties are the licences the input holds whole (its
 ``TEXTS``) and, where it holds no GNU text, the GNU licences its statements
-of the choice grant (``gplheaders.licence_grants``). Two parties: the choice of both,
+of the choice grant (``gplheaders.licence_grants``). Every text held must
+be one the statements name (a word of its ID: "MIT", "BSD", "OpenIB") or
+point at ("below", "the following"); else the statement is of a part (a
+third-party notice) and gives no opinion. Two parties: the choice of both,
 ``A OR B`` (the order ``resolve()`` writes it). One party: none, as half of
 a choice is no answer (roadmap item 88). None or more than two: no opinion,
 the tiers' answer stands (a file of several texts already has none).
@@ -41,6 +44,15 @@ __all__ = ["CHOICE_SCORE", "STATED_SCORE", "Choice", "choice_of"]
 CHOICE_SCORE: Final = 0.90
 STATED_SCORE: Final = 0.92
 
+# The words of a licence ID that name it in prose ("BSD" of BSD-3-Clause,
+# "OpenIB" of Linux-OpenIB): three letters or more, not a word of a form.
+_RE_ID_WORD: Final = re.compile(r"[A-Za-z]{3,}", re.ASCII)
+_FORM_WORDS: Final = frozenset({"clause", "only", "later", "linux", "with"})
+
+# A statement that points at the texts beside it ("the OpenIB.org BSD
+# license below", "either of the following licenses").
+_RE_POINTS: Final = re.compile(r"\b(?:below|following)\b", re.IGNORECASE | re.ASCII)
+
 # A GNU licence ID: GPL, LGPL or AGPL with a version.
 _RE_GNU: Final = re.compile(r"(?:A|L)?GPL-\d", re.IGNORECASE | re.ASCII)
 
@@ -59,6 +71,17 @@ class Choice(NamedTuple):
         """:data:`STATED_SCORE` when no form is a guess, else
         :data:`CHOICE_SCORE`."""
         return CHOICE_SCORE if self.guessed else STATED_SCORE
+
+
+def _named(license_id: str, statements: str) -> bool:
+    """Whether *statements* name the licence *license_id* by a word of its
+    ID (:data:`_RE_ID_WORD`), or point at the texts beside them."""
+    if _RE_POINTS.search(statements):
+        return True
+    words = {w.lower() for w in _RE_ID_WORD.findall(license_id)} - _FORM_WORDS
+    return any(
+        re.search(rf"\b{word}", statements, re.IGNORECASE | re.ASCII) for word in words
+    )
 
 
 def _parties(statements: str, held: list[str]) -> dict[str, str]:
@@ -118,7 +141,10 @@ def choice_of(
     statements = [line for line in statements if not quoted(line, texts)]
     if not statements:
         return None
-    parties = list(_parties("\n\n".join(statements), texts).values())
+    joined = "\n\n".join(statements)
+    if not all(_named(licence, joined) for licence in texts):
+        return None  # a text of something else: a notice of a part
+    parties = list(_parties(joined, texts).values())
     if len(parties) == 1:
         return Choice("", Evidence())
     gnu = [party for party in parties if party.startswith(("GNU:", "GNU+:"))]

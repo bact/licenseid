@@ -74,26 +74,26 @@ _RE_PHRASES: Final = tuple(
     re.compile(pattern, re.IGNORECASE | re.ASCII) for pattern in CHOICE_PHRASES.values()
 )
 
-# A negation right before a phrase ("is not dual-licensed", "isn't").
-_RE_NEGATED: Final = re.compile(
-    r"(?:\b(?:not|never|no)|n't)[\s*#/]*$", re.IGNORECASE | re.ASCII
+# The work as a noun: "This software", "The program", "This -- and only
+# this -- header file"; the words between say which whole, never which
+# part ("The example code", "The bundled jQuery library" are parts).
+_THE_WORK: Final = (
+    r"(?:this|the)(?: (?:--|and|only|this|entire|whole|complete|header|"
+    r"source|accompanying|computer)){0,6} (?:software|program|file|library|"
+    r"code|package|project|work|product|module|source)"
 )
 
-# How far back a negation is looked for: a few words.
-_NEGATION_REACH: Final = 12
-
-# A subject that is the whole work: "This software", "This -- and only
-# this -- header file", "It", or a name of one or two capitalised words
-# ("JSZip", "Dulwich"), none a part of a work ("Examples", "Documentation").
-# A part ("The examples in this package") is none: no "in" or "of" before
-# the noun.
+# A subject that is the whole work: :data:`_THE_WORK`, "You may use it",
+# or a name of one or two capitalised words with a verb in the singular
+# ("JSZip is", "Dulwich may"), none a part of a work ("Examples",
+# "Documentation", "Plugins are"). "It" is none: it may be a part named
+# in the sentence before ("This product includes libfoo. It is ...").
 _SUBJECT: Final = (
-    r"(?:(?:this|the)(?: (?!(?:in|of)\b)[^ .;:]+){0,6}? (?:software|program|"
-    r"file|library|code|package|project|work|product|module|source)"
-    r"|it|you (?:may|can) use (?:it|this \w+)"
+    rf"(?:{_THE_WORK}|you (?:may|can) use (?:it|this \w+)"
     r"|(?!(?:examples?|samples?|documentation|docs|templates?|tests?|data|"
-    r"images?|fonts?|assets?|artwork|contents?|its|their)\b)"
-    r"(?-i:[A-Z][\w.+-]*)(?: (?-i:[A-Z][\w.+-]*))?)"
+    r"images?|fonts?|assets?|artwork|contents?|its|their|these|those|it|"
+    r"this|that|they|we)\b)"
+    r"(?-i:[A-Z][\w.+-]*)(?: (?-i:[A-Z][\w.+-]*))?(?! are\b))"
 )
 
 # The words a sentence may hold between its subject and a phrase ("is
@@ -116,8 +116,12 @@ SUBJECT: Final = re.compile(rf"(?:{_SUBJECT}{_LINK})?", re.IGNORECASE | re.ASCII
 # or, when distributed separately ...").
 _CLAUSE_ROWS: Final = frozenset({"or when separate"})
 
-# A negation right before a phrase ("isn't dual-licensed"), where the
-# subject cannot judge it (a clause row).
+# The rows whose statement holds the sentence before as well: the licence
+# an "Alternatively" is an alternative to.
+_BEFORE_ROWS: Final = frozenset({"alternatively"})
+
+# A negation right before a phrase ("isn't dual-licensed"): the subject
+# judges one further back, but not in a clause row.
 _RE_NEGATED: Final = re.compile(
     r"(?:\b(?:not|never|no)|n't)[\s*#/]*$", re.IGNORECASE | re.ASCII
 )
@@ -142,6 +146,15 @@ _RE_LICENSE_FIELD: Final = re.compile(
     r"^[ \t]*licen[cs]e[ \t]*:", re.IGNORECASE | re.ASCII | re.MULTILINE
 )
 
+# The start of a sentence after a phrase's that goes on with its choice:
+# "You may choose ...", "At your choice you may use it ...", "Licensed
+# under ...", "This software may be ...";
+# not one of a part ("The bundled readline is licensed under ...").
+_RE_GOES_ON: Final = re.compile(
+    rf"(?:at your (?:choice|option),? )?(?:you|it|licen[cs]ed|either|{_THE_WORK})\b",
+    re.IGNORECASE | re.ASCII,
+)
+
 # A word: what the rest of a phrase's sentence names, if anything.
 _RE_WORD: Final = re.compile(r"[A-Za-z]{2}")
 
@@ -159,16 +172,30 @@ def _sentence_start(text: str, at: int) -> int:
 
 def _statement_end(text: str, end: int) -> int:
     """The end of the sentence of the phrase that ends at *end*, or of the
-    sentence after it where the phrase's names nothing after the phrase
-    ("... a choice of one of two licenses. You may choose ... the GNU
-    General Public License (GPL) Version 2")."""
+    sentence after it where the phrase's names nothing after the phrase and
+    the next goes on with the choice (:data:`_RE_GOES_ON`: "... a choice of
+    one of two licenses. You may choose ... the GNU General Public License
+    (GPL) Version 2"). A blank line or a line of comment marks between the
+    two is no sentence."""
     stop = min(len(text), end + _REACH)
     ends = list(_RE_SENTENCE_END.finditer(text, end, stop))
     if not ends:
         return stop
+    own = ends[0].end()
     if _RE_WORD.search(text, end, ends[0].start()):
-        return ends[0].end()
-    return ends[1].end() if len(ends) > 1 else stop
+        return own
+    words = _RE_MARKS.sub(" ", text[own:stop]).lstrip()
+    if not _RE_GOES_ON.match(words):
+        return own
+    later = (e.end() for e in ends[1:] if _RE_WORD.search(text, own, e.start()))
+    return next(later, stop)
+
+
+def _previous_start(text: str, start: int) -> int:
+    """Where the sentence before the one that starts at *start* starts:
+    an "Alternatively" offers the licence after it beside that one."""
+    head = text[:start].rstrip(" \t\r\n*#/")
+    return _sentence_start(text, len(head) - 1) if head else start
 
 
 def _of_the_work(words: str, clause: bool) -> bool:
@@ -202,6 +229,8 @@ def choice_statements(text: str) -> list[str]:
                 words, name in _CLAUSE_ROWS
             ):
                 continue
+            if name in _BEFORE_ROWS:
+                start = _previous_start(text, start)
             found.append(text[start : _statement_end(text, match.end())])
             if len(found) > MAX_STATEMENTS:
                 return []
