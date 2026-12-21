@@ -1,6 +1,6 @@
 ---
 Created: 2026-08-19
-Last-Modified: 2026-12-20
+Last-Modified: 2026-12-21
 SPDX-FileContributor: Arthit Suriyawongkul
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
@@ -37,7 +37,9 @@ their leftovers, item 91; release 0.10.3 (2026-12-20, PRs #338 to #348)
 holds them and item 78's file name in the CLI, and its review left item
 92. Next: a choice of licences read as one expression (item 91), which
 answers a full text beside a GNU choice notice (item 92, decided
-2026-12-20); then items 79 (`relation()`) and 83 to 85. Items 71 to 75
+2026-12-20); then items 79 (`relation()`) and 83 to 85. Item 93 (2026-12-21)
+is the plan to split evidence from decision; items 71 and 91 become steps of
+it. Items 71 to 75
 were found while that engine was built; 72 waits on 71. Items 76 to 78
 (2026-11-28) are for after 0.10.0. The open items that need a rule or a
 decision before a fix are grouped in
@@ -221,10 +223,12 @@ read apart from this run.
 
 ## 71. Store the List's standard licence headers — Priority 14
 
-Next: measure the 79 headers again (item 86 resolved 2026-12-03; measured
-2026-12-03, [`licence-headers-evidence.md`](licence-headers-evidence.md): real
-files hold the Apache-2.0 header, answered, and GNU notices; a stored header
-decides no version).
+Next: as rows of the notice store of item 93 (step 2), not as texts.
+Measured 2026-12-03 ([`licence-headers-evidence.md`](licence-headers-evidence.md):
+real files hold the Apache-2.0 header, answered, and GNU notices) and
+2026-12-21: read through their templates, the headers hold 41 of 1,203 real
+GNU notices
+([`results-scancode-rules.md`](../paper-notes/results-scancode-rules.md)).
 
 The List gives a `standardLicenseHeader` for 79 licences in use (3.29.0): the
 notice a source file carries. The database holds none (only each licence's text
@@ -490,6 +494,32 @@ Found by the reviews of 2026-12-17 and 2026-12-18, left for a later release:
 Done when: each is fixed or decided not to be, with its count measured again.
 
 Impact 2, Risk 2, Effort 2.
+
+## 93. Evidence first, then a decision — Priority 16
+
+From the architecture review of 2026-12-21:
+[`evidence-and-decision.md`](evidence-and-decision.md). `detect()` finds
+evidence and decides in the same code: about 5,450 lines in 14 rule modules
+and 173 regular expressions. Split it into exact evidence (tags, fields,
+whole texts, exceptions, notices as data, references, with spans and the
+data version) and one policy module that decides, with reasons; a consumer
+may apply its own policy to the evidence.
+
+Measured (2026-12-21,
+[`results-scancode-rules.md`](../paper-notes/results-scancode-rules.md)):
+exact matches of ScanCode's rules answer 331 of 474 tagged real notices
+right and 11 not, licenseid 0.10.3 261 and 38.
+
+Steps: evidence records with no answer moved; notices as data, retiring the
+notice readers one by one; decisions into the policy module; measures apart
+from confidence; a budget for hand-written readers. Before step 2: where
+notice data comes from (the List's headers, a subset of ScanCode's rules
+under CC-BY-4.0, or our own files in their format), a decision for the
+developer.
+
+Done when: step 1 is built and each later step has its plan.
+
+Impact 5, Risk 3, Effort 4.
 
 ## Already resolved
 

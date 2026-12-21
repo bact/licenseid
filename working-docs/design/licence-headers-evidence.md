@@ -1,6 +1,6 @@
 ---
 Created: 2026-12-03
-Last-Modified: 2026-12-20
+Last-Modified: 2026-12-21
 SPDX-FileContributor: Arthit Suriyawongkul
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
@@ -126,6 +126,10 @@ Item 89 (2026-12-16) answers a notice's "-only" grant where a grant sentence
 states it: of the 304 tagged blocks, 150 right, 3 wrong; of the 474 of the
 larger set, 261 right (236 before), 38 wrong
 ([`tech-debt-resolved-0-10-3.md`](../implementation/tech-debt-resolved-0-10-3.md)).
+On 2026-12-21 the same blocks were read with ScanCode's rules and the List's
+header templates: exact rule matches 331 of the 474 right, 11 not; the
+templates hold 41 of the 1,203 GNU notices
+([`results-scancode-rules.md`](../paper-notes/results-scancode-rules.md)).
 
 ## Limits
 

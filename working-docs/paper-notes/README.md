@@ -1,6 +1,6 @@
 ---
 Created: 2026-10-05
-Last-Modified: 2026-12-20
+Last-Modified: 2026-12-21
 SPDX-FileContributor: Arthit Suriyawongkul
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
@@ -17,7 +17,8 @@ timestamp) so that it can be checked before it is cited.
 
 Covers 2026-04-27 (first commit) to 2026-11-18 (0.9.0 prepared; its release PR
 is #228 and it holds PRs #201 to #227), then releases 0.10.0, 0.10.1, 0.10.2
-(2026-12-10) and 0.10.3 (prepared, not tagged on 2026-12-20). Coverage is
+(2026-12-10) and 0.10.3 (2026-12-20), and two comparisons with other tools
+(the Hayaku scanner, ScanCode's rules; 2026-12-20 and 2026-12-21). Coverage is
 uneven: the older files stop at 2026-10-07 (v0.4.3), `ai-sessions-0-5-0.md` at
 2026-10-22 (v0.5.0), the 0.7.0 work (PRs #106 to #139, v0.6.0 PRs #96 to #101)
 at 2026-11-03, the start of 0.8 (PRs #160 to #164) at 2026-11-06, and the
@@ -47,6 +48,7 @@ at 2026-11-03, the start of 0.8 (PRs #160 to #164) at 2026-11-06, and the
 | [results-0-9-3.md](results-0-9-3.md) | Release 0.9.3 gates against v0.9.2 (real files, speed, packaged bundle); files of several licence texts: options measured, SPDX semantics, decision (item 59); template variables in a whole-text fit (item 64) |
 | [results-0-10.md](results-0-10.md) | Release 0.10.0 (new detection engine) against v0.9.4: speed by kind, one call, memory, database size; labels, fixtures, standard headers; negative results (a rule that failed an independent review, a tie rule deferred, a byte-code cache that skewed the timing); threats; after the merge: a fact that depends on the SQLite version, a defect that moved out of a harness's sight, how often a slash between two IDs is ambiguous; look-alikes beside a text found whole (PR #256: what stays, what two harnesses could not see, aged reproducers, the effect on the consumer); a length ratio that read as a measure (`coverage` capped at 1, PR #257) |
 | [results-hayaku-speed.md](results-hayaku-speed.md) | Speed and accuracy of licenseid against the Hayaku scanner on licence texts and package files; Hayaku's setup problems; threats |
+| [results-scancode-rules.md](results-scancode-rules.md) | Exact matches of ScanCode's licence rules, ScanCode itself and the List's header templates against licenseid on real licence notices: right, wrong, several; how many rules; what still needs a decision; threats |
 | [ai-sessions-0-9.md](ai-sessions-0-9.md) | Human–AI work, release 0.9.0 (17 to 18 November): layers, decisions, mistakes |
 | [ai-sessions-0-10.md](ai-sessions-0-10.md) | Human–AI work, release 0.10.0 (27 to 28 November): prototype, plan, layers, a mix of agents; what only the full CI run and the release gates found; mistakes; a side session from plan to merged pull request (PR #256) |
 | [ai-sessions-0-10-1.md](ai-sessions-0-10-1.md) | Human–AI work and findings, release 0.10.1 (2 to 3 December): one rule for declared values, measured before a refusal; a small fix reviewed anyway; gates as a difference; user docs audited line by line (examples passed, rules were stale); mistakes |
