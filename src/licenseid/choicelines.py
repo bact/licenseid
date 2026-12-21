@@ -37,10 +37,14 @@ MARKS: Final = re.compile(r"[\s*#/]+")
 
 # A heading of the licence ("## License", "Copyright and licensing").
 _RE_HEADING: Final = re.compile(
-    r"(?:the )?(?:licen[cs](?:e|es|ing)|copying|copyright)"
-    r"(?: (?:and|&) (?:licen[cs](?:e|es|ing)|copyright))?(?: information)?",
+    r"(?:the )?(?:(?!(?:third|vendor|bundled|dependenc|external|other)\w*)"
+    r"[A-Za-z][\w.+-]* )?(?:licen[cs](?:e|es|ing)|copying|copyright|legal)"
+    r"(?: (?:and|&) (?:licen[cs](?:e|es|ing)|copyright|warranty))?"
+    r"(?: (?:information|agreement|terms))?",
     re.IGNORECASE | re.ASCII,
 )
+# The first line of a source file that names it ("foo.c - Driver for Foo").
+_RE_FILE_LINE: Final = re.compile(r"[\w.-]+\.[A-Za-z]{1,4} [-:] \S.*", re.ASCII)
 # A heading of one word: the name of the work where it is the subject.
 _RE_ONE_WORD: Final = re.compile(r"[A-Za-z][\w.+-]*", re.ASCII)
 
@@ -92,7 +96,7 @@ _RE_RULE: Final = re.compile(r"[-=_~*#]{3,}")
 # A line of who wrote the work: a copyright line in any shape with no
 # sentence in it, or an author's.
 _RE_BYLINE: Final = re.compile(
-    r"(?:\(c\) |\u00a9 )?(?:copyright|\(c\)|\u00a9)(?![^.!?]*[.!?] [A-Za-z])"
+    r"(?:copyright\b|\(c\)|\u00a9)(?![^.!?]*[.!?] [A-Za-z])"
     r"|(?:authors?|maintainers?|written by|contact)\b",
     re.IGNORECASE | re.ASCII,
 )
@@ -194,22 +198,39 @@ def terms_before(text: str, start: int) -> int:
 def _leads_in(head: str, text: str) -> bool:
     """Whether the last line of *head*, the start of *text*, leads into what
     follows: it ends in ":", or it is no sentence ("libbar 1.2.3") past the
-    opening of *text*; and it is no heading of the licence (the line above a
-    rule under it: "License" over "======="), no copyright or author line
-    and no address."""
-    lines = [MARKS.sub(" ", line).strip() for line in head.rstrip().splitlines()]
-    while len(lines) > 1 and _RE_RULE.fullmatch(lines[-1]):
+    opening of *text*; and it is no heading of the licence. A rule, a
+    copyright or author line and an address under it in its paragraph
+    are passed over ("libfoo 1.2" over its copyright line, "License" over
+    "=======")."""
+    lines = head.rstrip()[-REACH:].splitlines()
+    while len(lines) > 1 and _passed_over(lines[-1]):
         lines.pop()
-    words = lines[-1] if lines else ""
+    words = _words(lines[-1]) if lines else ""
     if words.endswith(":"):
         return not _heading(words[:-1].strip())
     return (
         bool(words)
         and words[-1] not in ".!?"
-        and _RE_ADDRESS.fullmatch(words) is None
-        and _RE_BYLINE.match(words) is None
+        and not _passed_over(lines[-1])
         and not _heading(words)
         and len(head) > opening(text)[0]
+    )
+
+
+def _words(line: str) -> str:
+    """The words of *line*: its comment marks and white space one space."""
+    return MARKS.sub(" ", line).strip()
+
+
+def _passed_over(line: str) -> bool:
+    """Whether *line* names no part: a rule, a copyright or author line, or
+    a web or e-mail address (read before its slashes become spaces)."""
+    words = _words(line)
+    address = line.strip().lstrip("*#/ \t").strip("<>")
+    return bool(
+        _RE_RULE.fullmatch(words)
+        or _RE_BYLINE.match(words)
+        or _RE_ADDRESS.fullmatch(address)
     )
 
 
@@ -228,7 +249,7 @@ def opening(text: str) -> tuple[int, tuple[tuple[int, str], ...]]:
     end, names, at = len(text), [], 0
     for line in text[:REACH].splitlines(keepends=True):
         words = MARKS.sub(" ", line).strip()
-        if _heading(words):
+        if _heading(words) or _RE_FILE_LINE.fullmatch(words):
             pass
         elif _RE_ONE_WORD.fullmatch(words):
             names.append((at, words))
