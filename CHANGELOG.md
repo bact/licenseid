@@ -18,9 +18,10 @@ and this project adheres to
   expression (`ISC OR MIT`); a choice it holds half of answers none ([#353])
 - `detect` answers a kernel BSD text with the GPL offered inside it, between
   its conditions and its disclaimer, as the choice (`BSD-3-Clause OR
-  GPL-2.0-only`)
+  GPL-2.0-only`) ([#354])
 
 [#353]: https://github.com/bact/licenseid/pull/353
+[#354]: https://github.com/bact/licenseid/pull/354
 
 ## [0.10.3] - 2026-12-20
 
