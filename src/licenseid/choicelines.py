@@ -17,6 +17,7 @@ __all__ = [
     "MARKS",
     "REACH",
     "SENTENCE_END",
+    "foreword",
     "harmless",
     "opening",
     "previous_start",
@@ -213,15 +214,21 @@ def _leads_in(head: str, text: str) -> bool:
     follows."). The first line of the input is its title ("QLogic qedr NIC
     Driver", "foo.c - Driver for Foo"), never a part's name."""
     lines = head.rstrip()[-REACH:].splitlines()
-    popped = []
-    while len(lines) > 1 and _passed_over(lines[-1]):
-        popped.append(lines.pop())
+    while lines:
+        popped = []
+        while len(lines) > 1 and _passed_over(lines[-1]):
+            popped.append(lines.pop())
+        if _words(lines[-1]) or not popped:
+            break
+        if all(_RE_ADDRESS.fullmatch(_address(line)) for line in popped):
+            return True  # an address alone in its paragraph: a part's
+        # A paragraph passed over whole ("Copyright (c) 2005 Foo Inc."): the
+        # one above it is judged ("In src/vendor/libfoo:").
+        while len(lines) > 1 and not _words(lines[-1]):
+            lines.pop()
     words = _words(lines[-1]) if lines else ""
     if not words:
-        # Its paragraph passed over whole: an address alone there is a part's.
-        return bool(popped) and all(
-            _RE_ADDRESS.fullmatch(_address(line)) for line in popped
-        )
+        return False
     if words.endswith(":"):
         return not _heading(words[:-1].strip())
     title = len(head.rstrip()) <= REACH and not any(map(_words, lines[:-1]))
@@ -238,6 +245,18 @@ def _leads_in(head: str, text: str) -> bool:
 def _words(line: str) -> str:
     """The words of *line*: its comment marks and white space one space."""
     return MARKS.sub(" ", line).strip()
+
+
+def foreword(text: str, at: int) -> str:
+    """The words before *at* in *text* that may say whose the text before
+    *at* is ("This product includes code from libfoo:", "MyApp is licensed
+    under ..."): each line but blank lines, headings of the licence and a
+    first line that ends no sentence (the title). A copyright line and an
+    address are left in: normalising drops them."""
+    lines = [line for line in text[:at].splitlines() if _words(line)]
+    if lines and _words(lines[0])[-1] not in ".!?:":
+        lines = lines[1:]
+    return " ".join(words for line in lines if not _heading(words := _words(line)))
 
 
 def _passed_over(line: str) -> bool:

@@ -8,8 +8,9 @@
 this module makes the result, as ``resolve()`` writes its expression
 (``ruleread.detect_read``)."""
 
+import re
 from collections.abc import Callable
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Final
 
 from licenseid.choiceanswer import Held, choice_of, shares_words
 from licenseid.database import list_flags
@@ -20,6 +21,7 @@ from licenseid.plusoperator import grant_stem
 from licenseid.resolvefirst import match_of
 from licenseid.retrieval import filters_of
 from licenseid.ruleread import detect_read
+from licenseid.textgrams import gram_strings
 from licenseid.variants import DEFAULT, warn_guess
 
 if TYPE_CHECKING:
@@ -28,6 +30,12 @@ if TYPE_CHECKING:
     from licenseid.types import InternalMatch, LicenseFlags, RawMatch, Variant
 
 __all__ = ["choice_result", "list_name"]
+
+# A sentence of this many words or more shares a word 3-gram with the
+# licence text it is part of.
+_SENTENCE_WORDS: Final = 4
+# Where a sentence before an "Alternatively" ends ("libfoo:" too).
+_RE_SENTENCE: Final = re.compile(r"[.!?:;](?:\s|$)")
 
 
 def list_name(db: "LicenseDatabase", license_id: str) -> str:
@@ -67,7 +75,18 @@ def choice_result(
         # A text the statement leaves unnamed sits right beside it.
         return shares_words(normalize_text(window), db.get_search_text(lic_id))
 
-    names = Held(texts_held, quoted, lambda lic_id: list_name(db, lic_id), near)
+    def fills(words: str, lic_id: str) -> bool:
+        # Nothing before an "Alternatively" but the text it goes with: no
+        # sentence that shares no word 3-gram with it ("MyApp is licensed
+        # under the Apache License 2.0.").
+        grams = set(gram_strings(db.get_search_text(lic_id).split()))
+        sentences = (normalize_text(s).split() for s in _RE_SENTENCE.split(words))
+        return all(
+            len(norm) < _SENTENCE_WORDS or not grams.isdisjoint(gram_strings(norm))
+            for norm in sentences
+        )
+
+    names = Held(texts_held, quoted, lambda lic_id: list_name(db, lic_id), near, fills)
     choice = choice_of(ctx.target_text, names, variant)
     if choice is None:
         return None

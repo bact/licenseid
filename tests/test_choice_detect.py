@@ -228,3 +228,41 @@ def test_detect_a_text_left_unnamed_where_it_sits(
 ) -> None:
     assert _answer(detector, text) == ([expected] if expected else [])
     assert given.conditions() == ({"variant not stated"} if expected else set())
+
+
+@pytest.mark.parametrize(
+    "lead",
+    [
+        "This product includes code from libfoo, under the following license:",
+        "This product bundles libfoo, which is available under a BSD license.",
+        "MyApp is licensed under the Apache License 2.0.",
+        "# MyApp\n\nMyApp is licensed under ISC.\n\nsrc/crc32.c was taken from libfoo:",
+    ],
+    ids=["includes", "bundles", "grant-first", "taken-from"],
+)
+def test_detect_an_alternative_to_a_part_s_text_is_no_choice(
+    detector: LicenseDetector, lead: str
+) -> None:
+    # The text an "Alternatively" goes with is the part's that the words
+    # before it name, not the work's.
+    text = f"{lead}\n\nCopyright (c) 2005 Foo Inc.\n\n{long_text('BSD-3-Clause')}"
+    assert not _answer(detector, f"{text}\n\n{ALTERNATIVELY}")
+
+
+@pytest.mark.parametrize(
+    "title",
+    [
+        "",
+        "Foo driver\n",
+        "/*\n * Foo driver\n *\n",
+        "Foo driver\nhttps://www.example.com/foo/drivers/net/foo\n",
+    ],
+    ids=["none", "title", "comment", "address"],
+)
+def test_detect_an_alternative_to_the_work_s_text(
+    detector: LicenseDetector, given: GivenWarnings, title: str
+) -> None:
+    text = f"{title}Copyright (c) 2005 Foo Inc.\n\n{long_text('BSD-3-Clause')}"
+    answer = _answer(detector, f"{text}\n\n{ALTERNATIVELY}")
+    assert answer[:1] == ["BSD-3-Clause OR GPL-2.0-only"]
+    assert "variant not stated" in given.conditions()

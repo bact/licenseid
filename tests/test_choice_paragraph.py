@@ -361,6 +361,9 @@ def test_a_negated_phrase_states_nothing(text: str) -> None:
         f"Foo uses these.\n\nThe notice below covers src/foo.\n\n{DUAL}",
         f"Foo uses these.\n\nThis text applies only to src/foo.\n\n{DUAL}",
         f"The notice below covers src/foo.\n\n{DUAL}",
+        f"Foo\n\nIn src/vendor/libfoo:\n\nCopyright (c) 2005 Foo Inc.\n\n{DUAL}",
+        f"Foo\n\nlibfoo 1.2.3\n\nCopyright (c) 2005 Foo Inc.\n\n{DUAL}",
+        f"Foo\n\nIts notice follows.\n\nCopyright (c) 2005 Foo Inc.\n\n{DUAL}",
         f"Foo\n\nThe following notice covers vendor/, e.g. libfoo.\n\n{DUAL}",
         f"Foo\n\nThe notice below is from Acme Inc. and covers vendor/.\n\n{DUAL}",
         (

@@ -39,6 +39,7 @@ import re
 from collections.abc import Callable
 from typing import Final, NamedTuple
 
+from licenseid.choicelines import foreword
 from licenseid.choicenames import (
     Named,
     gnu_family,
@@ -124,17 +125,23 @@ class Held(NamedTuple):
     quoted: Callable[[str, list[str]], bool]
     name: Callable[[str], str]
     near: Callable[[str, str], bool] = lambda window, license_id: False
+    #: Whether a licence's text fills the words before an "Alternatively"
+    #: (:func:`choicelines.foreword`): nothing there but that text.
+    fills: Callable[[str, str], bool] = lambda words, license_id: True
 
 
 class _Offered(NamedTuple):
     """What a statement offers: the texts held, the clauses that offer the
     choice, and the words right before an "Alternatively" and right after
-    each statement (:data:`WINDOW`), where a text it leaves unnamed sits."""
+    each statement (:data:`WINDOW`), where a text it leaves unnamed sits;
+    and the words before each "Alternatively" (:func:`choicelines.foreword`),
+    which that text must fill."""
 
     texts: list[str]
     clauses: list[str]
     before: list[str]
     after: list[str]
+    forewords: list[str]
 
 
 #: How many words round a statement a text it leaves unnamed is looked for
@@ -269,18 +276,19 @@ def _offered(text: str, held: Held) -> _Offered | None:
     clauses = [spaced(clause) for offer in offers for clause in offer]
     if not clauses:
         return None
-    before, after = [], []
+    before, after, forewords = [], [], []
     for line, offer in zip(statements, offers):
         at = text.find(line)
         head = text[max(0, at - _REACH_WORDS) : at].split()
+        unread = [clause for clause in offer if clause.startswith(UNREAD)]
         before += [
             " ".join((head + clause[len(UNREAD) :].split())[-WINDOW:])
-            for clause in offer
-            if clause.startswith(UNREAD)
+            for clause in unread
         ]
+        forewords += [foreword(text, at)] if unread else []
         end = at + len(line)
         after.append(" ".join(text[end : end + _REACH_WORDS].split()[:WINDOW]))
-    return _Offered(texts, clauses, before, after)
+    return _Offered(texts, clauses, before, after, forewords)
 
 
 # Words of a grant in the sentence before an "Alternatively" that grants no
@@ -343,6 +351,9 @@ def choice_of(text: str, held: Held, variant: Variant) -> Choice | None:
         bool(unread) and not unnamed,
         bool(unplaced),  # a text elsewhere in the input: of a part
         _RE_VERSION_MARK.search(offer) is not None,  # "GPL v2+": a form unread
+        # More before an "Alternatively" than the text it is an alternative
+        # to ("This product includes code from libfoo:"): a part's.
+        not all(held.fills(w, lic) for w in offered.forewords for lic in unnamed),
     )
     if any(doubts) or _unread(texts, held, offer, gnu):
         # The statement is the work's: any doubt is no answer, never the
