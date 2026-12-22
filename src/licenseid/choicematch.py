@@ -53,22 +53,33 @@ def list_name(db: "LicenseDatabase", license_id: str) -> str:
 
 
 def _fills(words: str, search_text: str) -> bool:
-    """Whether nothing in *words*, before an "Alternatively", comes before
-    the licence text of *search_text* it goes with: the first sentence or
-    line of four words or more is where that text starts, half its word
-    3-grams the text's; after it, the text runs on (a line of a holder's
-    name in it, "IN NO EVENT SHALL BROADCOM CORPORATION BE LIABLE", is no
-    judge). "Under the following conditions" or "is provided by the
-    copyright holders" among other words is no start of it ("MyApp is
-    licensed under the Apache License 2.0.")."""
+    """Whether nothing in *words*, before an "Alternatively", is other than
+    the licence text of *search_text* it goes with. The text runs from the
+    first to the last sentence or line of four words or more with half its
+    word 3-grams the text's; a line of a holder's name inside it ("IN NO
+    EVENT SHALL BROADCOM CORPORATION BE LIABLE") is no judge. Before and
+    after it, no sentence of four words or more ("MyApp is licensed under
+    the Apache License 2.0.", "Foo Inc. maintains this driver.") and no
+    words of other terms ("Commercial licenses:") that the text lacks."""
+    padded = f" {search_text} "
     grams = set(gram_strings(search_text.split()))
-    for piece in _RE_SENTENCE.split(words):
-        if _RE_OTHER_TERMS.search(piece):
-            return False  # "Commercial licenses:": terms of no text held
-        norm = normalize_text(piece).split()
+    pieces = [normalize_text(piece).split() for piece in _RE_SENTENCE.split(words)]
+    inside = [
+        at
+        for at, norm in enumerate(pieces)
+        if len(norm) >= _SENTENCE_WORDS
+        and 2 * sum(gram in grams for gram in gram_strings(norm)) >= len(norm) - 2
+    ]
+    for at, norm in enumerate(pieces):
+        if inside and inside[0] <= at <= inside[-1]:
+            continue
         if len(norm) >= _SENTENCE_WORDS:
-            own = gram_strings(norm)
-            return 2 * sum(gram in grams for gram in own) >= len(own)
+            return False
+        if (
+            _RE_OTHER_TERMS.search(" ".join(norm))
+            and f" {' '.join(norm)} " not in padded
+        ):
+            return False  # "Commercial licenses:": terms of no text held
     return True
 
 

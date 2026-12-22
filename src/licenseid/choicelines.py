@@ -272,7 +272,7 @@ _RE_EMAIL: Final = re.compile(
 # other licensing options.", "Parts of this file are from libbar."): no
 # line that signs it.
 _RE_MORE: Final = re.compile(
-    r"\b(?:licen[cs]\w*|commercial|terms|parts?|from|derived|under)\b",
+    r"\b(?:licen[cs]\w*|commercial|terms|parts?)\b",
     re.IGNORECASE | re.ASCII,
 )
 # How many words a line with an e-mail address may hold and still name a

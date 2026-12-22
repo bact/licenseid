@@ -518,6 +518,12 @@ Open:
   BSD text it does not hold whole gives none, as random.c's. So does a
   slice of a List text whose own terms offer the GPL (Brian Gladman's
   "ALTERNATIVELY, ..."): the statement is checked against held texts only.
+- Half answers as on `main`, left by item 91: Qt's header (Commercial,
+  LGPL-3, then GPL "Alternatively" blocks under "... Usage" headings with
+  no stop, which join the "Alternatively" sentence as its subject) answers
+  `GPL-3.0-or-later`; the Apache-2.0 text before a GPL "Alternatively"
+  answers `Apache-2.0` (its own "third-party" word makes a part); the
+  MPL-1.1 text with an MPL/GPL header answers `MPL-1.1`.
 - Shapes read on `main` as half a choice, not read here either: Perl's
   "under the terms of either: a) the GNU General Public License ... or b)
   the "Artistic License"" (gives the GPL), and "under the MIT license or,

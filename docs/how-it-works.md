@@ -251,22 +251,24 @@ following license:", two for "the following licenses:"), starting within the 40
 words after the statement; the text an "Alternatively" with no licence named
 before it goes with ends within the 40 words before it, and only that text, its
 title and lines that sign it (copyright, author and contact lines) come before
-it: the first other sentence or line of four words or more starts the text, half
-its words the text's (no "This product includes code from libfoo:", "MyApp is
-licensed under ..." or "Commercial licenses:"). A statement that offers a
-licence it does not read, with no text held, gives none. A text held that it
-leaves out, elsewhere in the input, or one it names by no List word ("the X11
-license" for the MIT text), gives no answer. Each name names one licence and may
-hold only the words of its slot ("the", "license", "licence" and their plurals,
-"version", "v", "only", "of", "or", "clause", "following", "below"), "any" of
-"any later version", a qualifier of a BSD name of its clauses ("the new BSD
-license" names BSD-3-Clause, "the simplified BSD license" BSD-2-Clause; "the
-OpenIB.org BSD license"), the version of the licence whose name is nearest ("GPL
-version 2 or 3" leaves the "3"; "2.0" names no 2.1, "2.0.1" no 2.0), or "later"
-after a GNU name ("the Apache License 2.0 or later" leaves it); a word glued to
-a name ("Apache-2.0-with-LLVM-exception") counts as a word of its own. A choice
-of which the input gives one licence only, or whose list holds a word it does
-not know ("the EPL", "a commercial license", "version 2 or 3"), answers none
+it, or between it and the "Alternatively": the text runs from the first to the
+last sentence or line of four words or more with half its words the text's, and
+no other such sentence, nor words of other terms, sits round it (no "This
+product includes code from libfoo:", "MyApp is licensed under ..." or
+"Commercial licenses:"). A statement that offers a licence it does not read,
+with no text held, gives none. A text held that it leaves out, elsewhere in the
+input, or one it names by no List word ("the X11 license" for the MIT text),
+gives no answer. Each name names one licence and may hold only the words of its
+slot ("the", "license", "licence" and their plurals, "version", "v", "only",
+"of", "or", "clause", "following", "below"), "any" of "any later version", a
+qualifier of a BSD name of its clauses ("the new BSD license" names
+BSD-3-Clause, "the simplified BSD license" BSD-2-Clause; "the OpenIB.org BSD
+license"), the version of the licence whose name is nearest ("GPL version 2 or
+3" leaves the "3"; "2.0" names no 2.1, "2.0.1" no 2.0), or "later" after a GNU
+name ("the Apache License 2.0 or later" leaves it); a word glued to a name
+("Apache-2.0-with-LLVM-exception") counts as a word of its own. A choice of
+which the input gives one licence only, or whose list holds a word it does not
+know ("the EPL", "a commercial license", "version 2 or 3"), answers none
 (`REASON=several texts` or `no match`): half of a choice is no answer, also
 where `exclude`, `only_common` or `only_spdx` takes the other licence out. Three
 licences or more among the texts held and the GNU licence granted, two GNU

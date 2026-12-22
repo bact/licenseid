@@ -285,7 +285,10 @@ def _offered(text: str, held: Held) -> _Offered | None:
             " ".join((head + clause[len(UNREAD) :].split())[-WINDOW:])
             for clause in unread
         ]
-        forewords += [foreword(text, at)] if unread else []
+        # The sentence before the "Alternatively" too: the end of its text.
+        forewords += [
+            "\n".join([foreword(text, at), clause[len(UNREAD) :]]) for clause in unread
+        ]
         end = at + len(line)
         after.append(" ".join(text[end : end + _REACH_WORDS].split()[:WINDOW]))
     return _Offered(texts, clauses, before, after, forewords)

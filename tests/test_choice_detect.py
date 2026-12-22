@@ -314,3 +314,19 @@ def test_detect_an_alternative_to_a_text_with_its_holder_named(
     )
     assert _answer(detector, text)[:1] == ["BSD-3-Clause OR GPL-2.0-only"]
     assert "variant not stated" in given.conditions()
+
+
+@pytest.mark.parametrize(
+    "after",
+    [
+        "Commercial licenses for this driver are available from Foo Inc.",
+        "Foo Inc. maintains this driver for all of its users.",
+        "The file vendor/bar.c is licensed under the Apache License 2.0.",
+    ],
+    ids=["commercial", "sentence", "part"],
+)
+def test_detect_words_between_a_text_and_its_alternative_give_none(
+    detector: LicenseDetector, after: str
+) -> None:
+    text = f"Copyright (c) 2005 Foo Inc.\n\n{long_text('BSD-3-Clause')}\n\n{after}"
+    assert not _answer(detector, f"{text}\n\n{ALTERNATIVELY}")
