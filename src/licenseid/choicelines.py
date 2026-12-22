@@ -23,6 +23,7 @@ __all__ = [
     "previous_start",
     "sentence_start",
     "terms_before",
+    "without_alternative",
 ]
 
 #: Where a sentence ends: a full stop, "!" or "?" before white space, or a
@@ -116,6 +117,11 @@ _SUFFIXES: Final = frozenset({"inc", "llc", "ltd", "gmbh", "corp", "co"})
 _HOLDER_WORDS: Final = 6
 # A blank line, or one of comment marks only.
 _RE_BLANK: Final = re.compile(r"\n[ \t\r*#/]*\n")
+# A paragraph that offers an alternative, after the comment marks of its
+# first line.
+_RE_ALTERNATIVE: Final = re.compile(
+    r"[\s*#/]*alternatively\b", re.IGNORECASE | re.ASCII
+)
 # A copyright "line" of two lines or more, read without the marks round
 # it: the words after its first line are no part of it.
 _RE_BREAK: Final = re.compile(r"\n.*\S")
@@ -263,7 +269,7 @@ def foreword(text: str, at: int) -> str:
         for line in text[max(0, at - FOREWORD_REACH) : at].splitlines()
         if _words(line)
     ]
-    if lines and _title(_words(lines[0])):
+    if lines and _title(_words(lines[0]), len(lines) > 1 and _signed(lines[1])):
         lines = lines[1:]
     return "\n".join(
         words
@@ -307,19 +313,29 @@ def _signed(line: str) -> bool:
 # Words of a line that says whose a text is ("MyApp is licensed under",
 # "derived from libfoo"): no title.
 _RE_WHOSE: Final = re.compile(
-    r"\b(?:licen[cs]\w*|under|from|derived|includes?|bundles?|terms)\b",
+    r"\b(?:licen[cs]\w*|under|from|derived|includes|bundles?|terms)\b",
     re.IGNORECASE | re.ASCII,
 )
-_TITLE_WORDS: Final = 8
+_TITLE: Final = 8
+_LONG_TITLE: Final = 12
+_ARTICLES: Final = frozenset({"a", "an", "the", "A", "An", "The"})
+# A word of a title: never a mark ("[ controller @ offset 0x400000 ]").
+_RE_TITLE_WORD: Final = re.compile(r"\w+")
 
 
-def _title(words: str) -> bool:
+def _title(words: str, signed: bool) -> bool:
     """Whether *words*, the first line of an input, are its title ("QLogic
     qedr NIC Driver", "foo.c - Driver for Foo"): no sentence, at most
-    :data:`_TITLE_WORDS` words, none that says whose a text is."""
+    :data:`_TITLE` words, none that says whose a text is. Right above the
+    line that *signs* it a title may run to :data:`_LONG_TITLE` words with
+    no article ("QorIQ FMan v3 1g port 0 device tree stub [ controller @
+    offset 0x400000 ]"), never a sentence's ("The Acme toolkit ships a copy
+    of a compression library")."""
+    count = len(found := _RE_TITLE_WORD.findall(words))
+    longer = signed and count <= _LONG_TITLE and not _ARTICLES.intersection(found)
     return (
         words[-1] not in ".!?:"
-        and len(words.split()) <= _TITLE_WORDS
+        and (count <= _TITLE or longer)
         and _RE_WHOSE.search(words) is None
     )
 
@@ -333,6 +349,24 @@ def _passed_over(line: str) -> bool:
         or _RE_BYLINE.match(words)
         or _RE_ADDRESS.fullmatch(_address(line))
     )
+
+
+def without_alternative(text: str) -> str | None:
+    """*text* without its one paragraph that starts "Alternatively" inside
+    the text it is an alternative to (a kernel BSD text with the GPL offered
+    between its conditions and its disclaimer), else None: no such
+    paragraph, more than one, or one with no paragraph of words after it
+    (an "Alternatively" after its text is read as it stands)."""
+    starts = [0, *(blank.end() for blank in _RE_BLANK.finditer(text))]
+    found = [
+        at for at in starts if _RE_ALTERNATIVE.match(text, at, at + REACH) is not None
+    ]
+    if len(found) != 1 or found[0] == 0:
+        return None
+    blank = _RE_BLANK.search(text, found[0])
+    if blank is None or not _words(text[blank.end() :]):
+        return None
+    return text[: found[0]] + text[blank.end() :]
 
 
 def _paragraph(lines: list[str]) -> str:
