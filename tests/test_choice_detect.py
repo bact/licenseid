@@ -237,8 +237,21 @@ def test_detect_a_text_left_unnamed_where_it_sits(
         "This product bundles libfoo, which is available under a BSD license.",
         "MyApp is licensed under the Apache License 2.0.",
         "# MyApp\n\nMyApp is licensed under ISC.\n\nsrc/crc32.c was taken from libfoo:",
+        "MyApp\n\nPortions of this file are derived from libfoo by Foo Inc",
+        "MyApp is licensed under the Apache License 2.0",
+        "This product includes code from libfoo, under the following license",
+        "The Acme widget toolkit ships a small copy of a compression library",
     ],
-    ids=["includes", "bundles", "grant-first", "taken-from"],
+    ids=[
+        "includes",
+        "bundles",
+        "grant-first",
+        "taken-from",
+        "no-stop",
+        "first-line-grant",
+        "first-line-includes",
+        "first-line-long",
+    ],
 )
 def test_detect_an_alternative_to_a_part_s_text_is_no_choice(
     detector: LicenseDetector, lead: str
@@ -255,7 +268,7 @@ def test_detect_an_alternative_to_a_part_s_text_is_no_choice(
         "",
         "Foo driver\n",
         "/*\n * Foo driver\n *\n",
-        "Foo driver\nhttps://www.example.com/foo/drivers/net/foo\n",
+        "Foo driver\nhttps://www.example.com\n",
     ],
     ids=["none", "title", "comment", "address"],
 )

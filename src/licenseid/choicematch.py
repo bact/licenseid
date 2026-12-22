@@ -34,8 +34,10 @@ __all__ = ["choice_result", "list_name"]
 # A sentence of this many words or more shares a word 3-gram with the
 # licence text it is part of.
 _SENTENCE_WORDS: Final = 4
-# Where a sentence before an "Alternatively" ends ("libfoo:" too).
-_RE_SENTENCE: Final = re.compile(r"[.!?:;](?:\s|$)")
+# Where a sentence before an "Alternatively" ends ("libfoo:" too), or a
+# line: one with no stop ("Portions are derived from libfoo") is no part
+# of the text after it.
+_RE_SENTENCE: Final = re.compile(r"[.!?:;](?:\s|$)|\n")
 
 
 def list_name(db: "LicenseDatabase", license_id: str) -> str:

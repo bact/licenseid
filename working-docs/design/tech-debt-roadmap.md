@@ -1,6 +1,6 @@
 ---
 Created: 2026-08-19
-Last-Modified: 2026-12-21
+Last-Modified: 2026-12-22
 SPDX-FileContributor: Arthit Suriyawongkul
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
@@ -505,6 +505,13 @@ Open:
   read as terms: none. A holder word that names a licence is caught by a
   fixed list of words ("BSD", "Zlib", "OFL", "CC-"), not by the List's IDs:
   a licence named by another word passes as a name.
+- An "Alternatively" answers with the text before it only where every
+  sentence (or line with no stop) before that text shares a word 3-gram
+  with it: a driver description before a kernel BSD text ("This driver
+  supports the Bar chipsets.", "This file is part of the Foo driver.")
+  gives none. A lead-in is judged above a paragraph of copyright lines, so
+  a one-line description there ("A small library for parsing things",
+  "Version 1.2.3") reads as a part's name: none.
 - Shapes read on `main` as half a choice, not read here either: Perl's
   "under the terms of either: a) the GNU General Public License ... or b)
   the "Artistic License"" (gives the GPL), and "under the MIT license or,

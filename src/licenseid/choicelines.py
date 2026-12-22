@@ -251,12 +251,32 @@ def foreword(text: str, at: int) -> str:
     """The words before *at* in *text* that may say whose the text before
     *at* is ("This product includes code from libfoo:", "MyApp is licensed
     under ..."): each line but blank lines, headings of the licence and a
-    first line that ends no sentence (the title). A copyright line and an
-    address are left in: normalising drops them."""
+    first line that is a title (:func:`_title`), one a line. A copyright
+    line and an address are left in: normalising drops them."""
     lines = [line for line in text[:at].splitlines() if _words(line)]
-    if lines and _words(lines[0])[-1] not in ".!?:":
+    if lines and _title(_words(lines[0])):
         lines = lines[1:]
-    return " ".join(words for line in lines if not _heading(words := _words(line)))
+    return "\n".join(words for line in lines if not _heading(words := _words(line)))
+
+
+# Words of a line that says whose a text is ("MyApp is licensed under",
+# "derived from libfoo"): no title.
+_RE_WHOSE: Final = re.compile(
+    r"\b(?:licen[cs]\w*|under|from|derived|includes?|bundles?|terms)\b",
+    re.IGNORECASE | re.ASCII,
+)
+_TITLE_WORDS: Final = 8
+
+
+def _title(words: str) -> bool:
+    """Whether *words*, the first line of an input, are its title ("QLogic
+    qedr NIC Driver", "foo.c - Driver for Foo"): no sentence, at most
+    :data:`_TITLE_WORDS` words, none that says whose a text is."""
+    return (
+        words[-1] not in ".!?:"
+        and len(words.split()) <= _TITLE_WORDS
+        and _RE_WHOSE.search(words) is None
+    )
 
 
 def _passed_over(line: str) -> bool:
