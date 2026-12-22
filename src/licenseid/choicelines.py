@@ -226,7 +226,7 @@ def _leads_in(head: str, text: str) -> bool:
         return not _heading(words[:-1].strip())
     title = len(head.rstrip()) <= REACH and not any(map(_words, lines[:-1]))
     if words[-1] in ".!?":
-        return _RE_FORWARD.search(_last_sentence(lines)) is not None
+        return _RE_FORWARD.search(_paragraph(lines)) is not None
     return (
         not title
         and not _passed_over(lines[-1])
@@ -251,16 +251,16 @@ def _passed_over(line: str) -> bool:
     )
 
 
-def _last_sentence(lines: list[str]) -> str:
-    """The words of the last sentence of the paragraph that *lines* end,
-    its wrapped lines joined ("covered by the following\nnotice.")."""
+def _paragraph(lines: list[str]) -> str:
+    """The words of the paragraph that *lines* end, its wrapped lines joined
+    ("covered by the following\nnotice.")."""
     para: list[str] = []
     for line in reversed(lines):
         words = _words(line)
         if not words:
             break
         para.insert(0, words)
-    return re.split(r"(?<=[.!?])\s+", " ".join(para))[-1]
+    return " ".join(para)
 
 
 def _address(line: str) -> str:

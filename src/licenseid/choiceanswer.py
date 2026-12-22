@@ -89,11 +89,12 @@ _RE_POINTS_ON: Final = re.compile(
 )
 
 
-# A "+" glued to a version in words ("the GPL v2+", "version 2+") or a
-# comparison before one ("GPL (>= 2)"): a grant of later versions no reader
-# of the offer reads (the ID "GPL-2.0+" is read).
+# A "+" after a version in words ("the GPL v2+", "version 2+", "License
+# 2.0+") or a comparison before one ("GPL (>= 2)", "GPL \u2265 2"): a grant
+# of later versions no reader of the offer reads (the ID "GPL-2.0+" is read).
 _RE_VERSION_MARK: Final = re.compile(
-    r"\b(?:v|version )\d+(?:\.\d+)*\+|[<>]=?\s*v?\d", re.IGNORECASE | re.ASCII
+    r"\b(?:v|version |licen[cs]e,? )\d+(?:\.\d+)*\s?\+|[<>\u2264\u2265]=?\s*v?\d",
+    re.IGNORECASE | re.ASCII,
 )
 
 

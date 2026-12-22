@@ -361,6 +361,12 @@ def test_a_negated_phrase_states_nothing(text: str) -> None:
         f"Foo uses these.\n\nThe notice below covers src/foo.\n\n{DUAL}",
         f"Foo uses these.\n\nThis text applies only to src/foo.\n\n{DUAL}",
         f"The notice below covers src/foo.\n\n{DUAL}",
+        f"Foo\n\nThe following notice covers vendor/, e.g. libfoo.\n\n{DUAL}",
+        f"Foo\n\nThe notice below is from Acme Inc. and covers vendor/.\n\n{DUAL}",
+        (
+            "Foo\n\nThe files in vendor/ are covered by the following notice. "
+            f"Thanks.\n\n{DUAL}"
+        ),
         f"Foo\n\nThe files in vendor/ are covered by the following\nnotice.\n\n{DUAL}",
         f" * Foo\n *\n * Its notice\n * follows.\n *\n * {DUAL}",
         f"Foo\n\n{DUAL}\n本软件仅限非商业用途使用。",
@@ -488,7 +494,10 @@ def test_this_software_after_a_third_party_word_states_none(text: str) -> None:
     assert not choice_statements(text)
 
 
-@pytest.mark.parametrize("version", ["v2+", "version 2+", "v2.0+", "(>= 2)", ">=2"])
+@pytest.mark.parametrize(
+    "version",
+    ["v2+", "version 2+", "v2.0+", "(>= 2)", ">=2", "2.0+", "2+", "(\u2265 2)", "v2 +"],
+)
 def test_a_mark_of_later_versions_in_words_gives_none(version: str) -> None:
     text = (
         "This software is dual licensed under the MIT license or the GNU General "
