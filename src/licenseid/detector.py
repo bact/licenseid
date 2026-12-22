@@ -529,10 +529,10 @@ class LicenseDetector:
         ranked, texts = self._run_tier1_and_tier2(ctx, marker_candidates, marker_boosts)
         ranked = held_to_notice(ranked, ctx.target_text, ctx.is_pure, notice)
         ranked = notice_beside_texts(ranked, texts, ctx.target_text, self.db)
-        if offers_a_choice(ctx.target_text):  # one half of a choice: none
+        # One half of a choice, or a grant of "version 3 or greater": none.
+        top = ranked[0]["license_id"] if ranked else ""
+        if offers_a_choice(ctx.target_text) or top in unread_grants(ctx.target_text):
             ranked = []
-        unread = unread_grants(ctx.target_text)  # "version 3 or greater"
-        ranked = [match for match in ranked if match["license_id"] not in unread]
         stated = Stated(marker_candidates, ctx.target_text)
         ranked = with_floor(ranked, texts, self.markers, stated)
         # Tiebreaker: -only vs -or-later when scores are identical

@@ -236,7 +236,7 @@ class HeaderGrant(NamedTuple):
     doubted: bool = False  # other words may grant more, or another licence
     shared: bool = False  # its grant sentence grants more terms than it
     granted: bool = False  # one grant sentence ties the name to its version
-    unread: bool = False  # words after its version grant more ("or higher")
+    unread: bool = False  # its grant sentence grants more ("or higher")
 
 
 class _Anchors(NamedTuple):
@@ -285,7 +285,7 @@ def header_grants(text: str) -> Iterator[HeaderGrant]:
             doubted,
             shared,
             stated and not (several or sample),
-            unread,
+            unread and _grant_sentence(text, m, m.start() + version.start()),
         )
 
 
@@ -298,11 +298,12 @@ def offers_a_choice(text: str) -> bool:
 
 
 def unread_grants(text: str) -> frozenset[str]:
-    """Both IDs of each GNU licence in *text* whose version the words after
-    it grant more than, in a way no reader here reads ("version 3 or
-    greater", "or higher", "and later"): neither "-only" nor "-or-later" is
-    sure, so neither answers (roadmap item 92). Not a "+" ("v3+"), which
-    keeps its own readers."""
+    """Both IDs of each GNU licence that a grant sentence of *text* grants
+    with words after its version that grant more, in a way no reader here
+    reads ("version 3 or greater", "or higher", "and later"): neither
+    "-only" nor "-or-later" is sure, so the input gets no answer where one
+    of them comes first (roadmap item 92). Not a "+" ("v3+"), which keeps
+    its own readers."""
     return frozenset(
         f"{grant.license_id.removesuffix('-only')}{suffix}"
         for grant in header_grants(text)

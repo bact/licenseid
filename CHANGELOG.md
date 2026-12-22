@@ -19,9 +19,9 @@ and this project adheres to
 
 ### Fixed
 
-- `detect` gives no answer for a GNU notice of "version 3 or greater" (or
-  higher, above, and later), not `-only`; "not dual-licensed" no longer
-  doubts a notice ([#355])
+- `detect` gives no answer for an input that grants a GNU licence as
+  "version 3 or greater" (or higher, above, and later), not `-only`; "not
+  dual-licensed" no longer doubts a notice ([#355])
 
 [#353]: https://github.com/bact/licenseid/pull/353
 [#355]: https://github.com/bact/licenseid/pull/355

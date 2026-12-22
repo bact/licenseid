@@ -181,4 +181,5 @@ def test_a_denied_dual_licence_doubts_no_grant(after: str, doubted: bool) -> Non
 )
 def test_words_that_grant_more_than_a_version(after: str, ids: set[str]) -> None:
     text = GRANT.format("General Public License") + ", version 3" + after
-    assert unread_grants(text) == ids
+    assert unread_grants("You can redistribute it and/or modify it " + text) == ids
+    assert not unread_grants(f"Tools {text}")  # no grant sentence

@@ -167,10 +167,11 @@ in comment marks:
   an exception or another licence named anywhere in the input leave this
   reader without an answer. The text tiers may still match the notice's
   words, and settle the answer as for any text: `-only` first, with the
-  warning `variant not stated`. Words right after the version that grant
+  warning `variant not stated`. A choice in the grant sentence ("version
+  2, or the MIT License"), or words right after its version that grant
   more in a way no reader reads ("version 3 or greater", "or higher", "and
-  later"), or a choice in the grant sentence ("version 2, or the MIT
-  License"), leave no answer for that licence at all.
+  later"), leave the input no answer where that licence would answer, the
+  text of the licence held whole included.
 - A Mozilla Public License 2.0 notice alone answers `MPL-2.0`, its Exhibit
   B form `MPL-2.0-no-copyleft-exception`; beside another licence's notice
   or text it gives no answer.
