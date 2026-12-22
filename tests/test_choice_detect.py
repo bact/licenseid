@@ -241,6 +241,12 @@ def test_detect_a_text_left_unnamed_where_it_sits(
         "MyApp is licensed under the Apache License 2.0",
         "This product includes code from libfoo, under the following license",
         "The Acme widget toolkit ships a small copy of a compression library",
+        "This product includes libfoo, distributed under the following conditions:",
+        (
+            "MyApp\n\nThe source code in vendor/libfoo is provided by the copyright "
+            "holders as follows:"
+        ),
+        "The code in vendor/libfoo was contributed by Jane Roe <jr@example.com>:",
     ],
     ids=[
         "includes",
@@ -251,6 +257,9 @@ def test_detect_a_text_left_unnamed_where_it_sits(
         "first-line-grant",
         "first-line-includes",
         "first-line-long",
+        "following-conditions",
+        "copyright-holders",
+        "contributed-by",
     ],
 )
 def test_detect_an_alternative_to_a_part_s_text_is_no_choice(
@@ -269,8 +278,10 @@ def test_detect_an_alternative_to_a_part_s_text_is_no_choice(
         "Foo driver\n",
         "/*\n * Foo driver\n *\n",
         "Foo driver\nhttps://www.example.com\n",
+        "/*\n * Foo driver\n *\n * Author: John Smith <js@example.com>\n",
+        " * Foo driver\n *\n * Written by John Smith\n *\tJane Roe <jr@example.com>\n",
     ],
-    ids=["none", "title", "comment", "address"],
+    ids=["none", "title", "comment", "address", "author", "written-by"],
 )
 def test_detect_an_alternative_to_the_work_s_text(
     detector: LicenseDetector, given: GivenWarnings, title: str

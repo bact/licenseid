@@ -251,12 +251,33 @@ def foreword(text: str, at: int) -> str:
     """The words before *at* in *text* that may say whose the text before
     *at* is ("This product includes code from libfoo:", "MyApp is licensed
     under ..."): each line but blank lines, headings of the licence and a
-    first line that is a title (:func:`_title`), one a line. A copyright
-    line and an address are left in: normalising drops them."""
+    first line that is a title (:func:`_title`) and lines that sign the
+    text (:func:`_signed`), one a line."""
     lines = [line for line in text[:at].splitlines() if _words(line)]
     if lines and _title(_words(lines[0])):
         lines = lines[1:]
-    return "\n".join(words for line in lines if not _heading(words := _words(line)))
+    return "\n".join(
+        words
+        for line in lines
+        if not _signed(line) and not _heading(words := _words(line))
+    )
+
+
+# An e-mail address anywhere in a line.
+_RE_EMAIL: Final = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)*\.[A-Za-z]{2,}", re.ASCII)
+# How many words a line with an e-mail address may hold and still name a
+# person only ("John Smith <js@example.com>").
+_SIGNED_WORDS: Final = 6
+
+
+def _signed(line: str) -> bool:
+    """Whether *line* names who wrote a text, not whose it is: a line
+    passed over (:func:`_passed_over`: a rule, a copyright, author or
+    contact line, an address) or a name with an e-mail address."""
+    return _passed_over(line) or (
+        _RE_EMAIL.search(line) is not None
+        and len(_words(line).split()) <= _SIGNED_WORDS
+    )
 
 
 # Words of a line that says whose a text is ("MyApp is licensed under",

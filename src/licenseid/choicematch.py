@@ -47,6 +47,22 @@ def list_name(db: "LicenseDatabase", license_id: str) -> str:
     return details["name"] if details else ""
 
 
+def _fills(words: str, search_text: str) -> bool:
+    """Whether nothing in *words*, before an "Alternatively", is other than
+    the licence text of *search_text* it goes with: half the word 3-grams of
+    each sentence or line of four words or more are the text's. A holder's
+    name may stand for "the copyright holders"; "under the following
+    conditions" or "is provided by the copyright holders" among other words
+    is no piece of it ("MyApp is licensed under the Apache License 2.0.")."""
+    grams = set(gram_strings(search_text.split()))
+    for piece in _RE_SENTENCE.split(words):
+        norm = normalize_text(piece).split()
+        own = gram_strings(norm) if len(norm) >= _SENTENCE_WORDS else []
+        if own and 2 * sum(gram in grams for gram in own) < len(own):
+            return False
+    return True
+
+
 def choice_result(
     db: "LicenseDatabase",
     flags: Callable[[str], "LicenseFlags"],
@@ -78,15 +94,7 @@ def choice_result(
         return shares_words(normalize_text(window), db.get_search_text(lic_id))
 
     def fills(words: str, lic_id: str) -> bool:
-        # Nothing before an "Alternatively" but the text it goes with: no
-        # sentence that shares no word 3-gram with it ("MyApp is licensed
-        # under the Apache License 2.0.").
-        grams = set(gram_strings(db.get_search_text(lic_id).split()))
-        sentences = (normalize_text(s).split() for s in _RE_SENTENCE.split(words))
-        return all(
-            len(norm) < _SENTENCE_WORDS or not grams.isdisjoint(gram_strings(norm))
-            for norm in sentences
-        )
+        return _fills(words, db.get_search_text(lic_id))
 
     names = Held(texts_held, quoted, lambda lic_id: list_name(db, lic_id), near, fills)
     choice = choice_of(ctx.target_text, names, variant)
