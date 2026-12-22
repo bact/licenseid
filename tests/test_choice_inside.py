@@ -91,8 +91,21 @@ def test_detect_an_alternative_inside_its_text(
         "This product includes code from libfoo",
         "Parts of this driver come from libfoo under the MIT license",
         "This driver is based on work by Foo Inc and Bar Ltd",
+        "Foo Ethernet driver, GPLv2 only, see COPYING for details",
+        "Firmware blobs in this file are NOT covered by this notice",
+        "Foo Ethernet driver released as GPLv2 per Foo Inc agreement",
+        "Firmware tables in this driver are not covered here at all",
     ],
-    ids=["article", "includes", "part", "based-on"],
+    ids=[
+        "article",
+        "includes",
+        "part",
+        "based-on",
+        "gpl-only",
+        "notice",
+        "gpl",
+        "covered",
+    ],
 )
 def test_detect_an_alternative_inside_a_part_s_text_is_no_choice(
     detector: LicenseDetector, title: str
@@ -144,6 +157,8 @@ def test_without_alternative(text: str, expected: str | None) -> None:
         ("Foo driver", False, True),
         ("B4420 Silicon/SoC Device Tree Source (post include)", True, True),
         ("PMC-Sierra SPC 8001 SAS/SATA based host adapters driver", True, True),
+        ("foo.c - the Foo SoC Ethernet driver v1.2", False, True),
+        ("Device tree for boards based on Foo SoC", False, True),
         ("one two three four five six seven eight nine", False, False),
         ("one two three four five six seven eight nine", True, True),
         (
@@ -162,6 +177,8 @@ def test_without_alternative(text: str, expected: str | None) -> None:
         "short",
         "include",
         "based",
+        "dotted",
+        "based-on-short",
         "nine",
         "nine-signed",
         "marks",

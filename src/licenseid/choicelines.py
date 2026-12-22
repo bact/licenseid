@@ -313,8 +313,15 @@ def _signed(line: str) -> bool:
 # Words of a line that says whose a text is ("MyApp is licensed under",
 # "derived from libfoo"): no title.
 _RE_WHOSE: Final = re.compile(
-    r"\b(?:licen[cs]\w*|under|from|derived|includes|bundles?|terms"
-    r"|parts?|portions?|based on)\b",
+    r"\b(?:licen[cs]\w*|under|from|derived|includes|bundles?|terms)\b",
+    re.IGNORECASE | re.ASCII,
+)
+# Words that make a longer first line a lead-in, not a title: a part ("Parts
+# of this file are based on work by Foo Inc") or terms ("GPLv2 only", "NOT
+# covered by this notice").
+_RE_LEAD_WORDS: Final = re.compile(
+    r"\b(?:parts?|portions?|based on|gpl\w*|bsd|mit|copying|covered|notice"
+    r"|only|except\w*)\b",
     re.IGNORECASE | re.ASCII,
 )
 _TITLE: Final = 8
@@ -330,13 +337,19 @@ def _title(words: str, signed: bool) -> bool:
     :data:`_TITLE` words, none that says whose a text is. Right above the
     line that *signs* it a title may run to :data:`_LONG_TITLE` words with
     no article ("QorIQ FMan v3 1g port 0 device tree stub [ controller @
-    offset 0x400000 ]"), never a sentence's ("The Acme toolkit ships a copy
-    of a compression library")."""
-    count = len(found := _RE_TITLE_WORD.findall(words))
-    longer = signed and count <= _LONG_TITLE and not _ARTICLES.intersection(found)
+    offset 0x400000 ]"; marks are no words), never a sentence's ("The Acme
+    toolkit ships a copy of a compression library") nor one with words of
+    a part or of terms (:data:`_RE_LEAD_WORDS`)."""
+    found = _RE_TITLE_WORD.findall(words)
+    longer = (
+        signed
+        and len(found) <= _LONG_TITLE
+        and not _ARTICLES.intersection(found)
+        and _RE_LEAD_WORDS.search(words) is None
+    )
     return (
         words[-1] not in ".!?:"
-        and (count <= _TITLE or longer)
+        and (len(words.split()) <= _TITLE or longer)
         and _RE_WHOSE.search(words) is None
     )
 
