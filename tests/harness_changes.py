@@ -15,6 +15,7 @@ reason)}`` for the ``detect()`` golden. ``CLI_CHANGES``:
 (``python -m tools.golden`` prints it)."""
 
 from harness_changes_aliases import ALIAS_CHANGES
+from harness_changes_choice import CHOICE_CHANGES
 from harness_changes_contract import CONTRACT_CLI_CHANGES
 from harness_changes_cutversion import CUTVERSION_CHANGES
 from harness_changes_exact import EXACT_CHANGES
@@ -58,6 +59,7 @@ DETECT_CHANGES: dict[str, tuple[str, str]] = {
     **FLOOR_CHANGES,  # last: the floor of a first text moves a row of GRAM's
     **NOTICE_CHANGES,  # a GNU notice's grant sentence without "or later"
     **SHORT_NOTICE_CHANGES,  # a short input that is one GNU notice
+    **CHOICE_CHANGES,  # a choice stated in prose
 }
 CLI_CHANGES: dict[str, tuple[str, str]] = {
     "detect-name#text": ("bea927311e33", _FIRST),

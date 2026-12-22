@@ -1,0 +1,379 @@
+# SPDX-FileContributor: Arthit Suriyawongkul
+# SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
+# SPDX-FileType: SOURCE
+# SPDX-License-Identifier: Apache-2.0
+
+"""The sentences and lines around a stated choice of licences (roadmap
+item 91, ``licenseid.choicenotice``): where a sentence or a paragraph
+starts and ends, and which lines say nothing of a choice's terms (a
+copyright line, a pointer to the licence files, a heading of the licence).
+A pure reader: standard library only.
+"""
+
+import re
+from typing import Final
+
+__all__ = [
+    "MARKS",
+    "REACH",
+    "SENTENCE_END",
+    "foreword",
+    "harmless",
+    "opening",
+    "previous_start",
+    "sentence_start",
+    "terms_before",
+]
+
+#: Where a sentence ends: a full stop, "!" or "?" before white space, or a
+#: blank line.
+SENTENCE_END: Final = re.compile(r"[.!?](?=\s)|\n[ \t\r*#/]*\n")
+
+#: How far a sentence is read back from a phrase, and on after it.
+REACH: Final = 400
+
+#: Comment marks and white space, read as one space in a subject.
+MARKS: Final = re.compile(r"[\s*#/]+")
+
+
+# A heading of the licence ("## License", "Copyright and licensing").
+_RE_HEADING: Final = re.compile(
+    r"(?:the )?(?:licen[cs](?:e|es|ing)|copying|copyright|legal)"
+    r"(?: (?:and|&) (?:licen[cs](?:e|es|ing)|copyright|warranty))?"
+    r"(?: (?:information|agreement|terms))?",
+    re.IGNORECASE | re.ASCII,
+)
+# A heading of one word: the name of the work where it is the subject.
+_RE_ONE_WORD: Final = re.compile(r"[A-Za-z][\w.+-]*", re.ASCII)
+
+# A sentence after a statement that says nothing of its terms: a pointer
+# to where the texts are, in one shape ("See COPYING for details.", "See
+# LICENSE-MIT and LICENSE-APACHE."), or a copyright line of one line.
+_FILE: Final = (
+    r"(?:https?://[^\s()<>]+|[\w.-]*/[\w./-]*|[\w-]+\.[\w.-]*\w"
+    r"|(?-i:(?:LICENSE|LICENCE|COPYING|COPYRIGHT|NOTICE)[\w.-]*))"
+)
+_RE_POINTER: Final = re.compile(
+    rf"see (?:the files? )?{_FILE}(?:(?:,| and| or) {_FILE})*"
+    r"(?: for (?:more )?details)?\.?",
+    re.IGNORECASE | re.ASCII,
+)
+# A copyright line: years, then its holder (:func:`_holder`), an e-mail
+# address and "All rights reserved"; or that alone.
+_RE_COPYRIGHT: Final = re.compile(
+    r"(?:(?ai:copyright|\(c\))|\u00a9)(?: (?:(?ai:\(c\))|\u00a9))?"
+    r"(?: [0-9]{4}(?: ?- ?(?:[0-9]{4}|(?ai:present)))?,?)+"
+    r" (?P<holder>[^<>]{1,120}?)"
+    r"(?: <[^\s<>]+>)?\.?(?:,? (?ai:all rights reserved)\.?)?"
+    r"|(?ai:all rights reserved)\.?"
+)
+# The words of a holder's name: capitalised words in any script ("José
+# García"), an initial ("J."), a domain, a company's suffix, and a few
+# words that join them ("the Foo authors"). Never a word of terms, a
+# lower-case one ("icons are CC-BY-4.0") or a full stop ending a sentence.
+_RE_NAME_WORD: Final = re.compile(r"[^\W\d_](?:[\w&'-]|\.(?=\w))*")
+_RE_INITIAL: Final = re.compile(r"[A-Z]\.")
+_RE_DOMAIN: Final = re.compile(r"[a-z0-9-]+(?:\.[a-z0-9-]+)+", re.ASCII)
+_RE_NAMES_TERMS: Final = re.compile(
+    r"(?:licen|[al]?gpl)\w*\b"
+    r"|(?:appl(?:y|ies|ied)|except(?:ing|ions?)?|gnu|under|only|but|terms?|use"
+    r"|for|not|no|bsd|mit|apache|mpl|mozilla|isc|zlib|ofl|unlicense|artistic"
+    r"|public|domain|commercial|proprietary|wtfpl|boost|cddl|epl)\b"
+    r"|cc-",
+    re.IGNORECASE | re.ASCII,
+)
+# The organisations whose names hold a licence's word.
+_RE_FOUNDATION: Final = re.compile(
+    r"\b(?:Apache Software|Mozilla) (?:Foundation|Corporation)\b"
+)
+_JOINERS: Final = frozenset(
+    {"&", "and", "of", "the", "authors", "contributors", "developers", "others"}
+)
+# A rule, or the underline of a heading above it.
+_RE_RULE: Final = re.compile(r"[-=_~*#]{3,}")
+# A line of who wrote the work: a copyright line in any shape with no
+# sentence in it, or an author's.
+_RE_BYLINE: Final = re.compile(
+    r"(?:copyright\b|\(c\)|\u00a9)(?![^.!?]*[.!?] [A-Za-z])"
+    r"|(?:authors?|maintainers?|written by|contact)\b",
+    re.IGNORECASE | re.ASCII,
+)
+# A web address with no path, or an e-mail address, alone on its line: no
+# name of a part (a vendor's; an address with a path names a project).
+_RE_ADDRESS: Final = re.compile(
+    r"(?:https?://(?:www\.)?|www\.)[\w-]+(?:\.[\w-]+)+/?"
+    r"|[\w.+-]+@[\w-]+(?:\.[\w-]+)*\.[A-Za-z]{2,}",
+    re.ASCII,
+)
+# A sentence that points at a notice after it: of a part ("The files in
+# vendor/ are covered by the following notice.", "Its notice follows.").
+_RE_FORWARD: Final = re.compile(
+    r"\b(?:follows|below|following (?:notice|licen[cs]e|terms))\b"
+    r"|\bapplies only\b",
+    re.IGNORECASE | re.ASCII,
+)
+_SUFFIXES: Final = frozenset({"inc", "llc", "ltd", "gmbh", "corp", "co"})
+_HOLDER_WORDS: Final = 6
+# A blank line, or one of comment marks only.
+_RE_BLANK: Final = re.compile(r"\n[ \t\r*#/]*\n")
+# A copyright "line" of two lines or more, read without the marks round
+# it: the words after its first line are no part of it.
+_RE_BREAK: Final = re.compile(r"\n.*\S")
+
+# White space, and the comment marks that open a line: never a "/" of a
+# path or URL.
+_RE_LINE_MARKS: Final = re.compile(r"[ \t]*\r?\n[ \t*#/]*|[ \t]+")
+
+
+def sentence_start(text: str, at: int) -> int:
+    """Where the sentence that holds *at* starts (at most :data:`REACH`
+    characters back)."""
+    start = max(0, at - REACH)
+    ends = list(SENTENCE_END.finditer(text, start, at))
+    return ends[-1].end() if ends else start
+
+
+def previous_start(text: str, start: int) -> int:
+    """Where the sentence before the one that starts at *start* starts: the
+    licence an "Alternatively" is an alternative to, granted there or not
+    (``choiceoffer.offer_of`` judges it)."""
+    head = text[:start].rstrip(" \t\r\n*#/")
+    return sentence_start(text, max(0, len(head) - 1)) if head else start
+
+
+def _copyright(words: str) -> bool:
+    """Whether *words* are a copyright line and nothing more."""
+    match = _RE_COPYRIGHT.fullmatch(words)
+    if match is None:
+        return False
+    holder = match["holder"]
+    if holder is None:
+        return True
+    return _holder(_RE_FOUNDATION.sub("Org", holder).replace(",", " ").split())
+
+
+def _holder(words: list[str]) -> bool:
+    """Whether *words* are the name of a copyright holder alone."""
+    return 0 < len(words) <= _HOLDER_WORDS and all(
+        word.lower() in _JOINERS
+        or word.lower().rstrip(".") in _SUFFIXES
+        or _RE_INITIAL.fullmatch(word) is not None
+        or _RE_DOMAIN.fullmatch(word) is not None
+        or (
+            word[0].isupper()
+            and not any(char.isdigit() for char in word)
+            and _RE_NAME_WORD.fullmatch(word) is not None
+            and _RE_NAMES_TERMS.match(word) is None
+        )
+        for word in words
+    )
+
+
+def harmless(sentence: str) -> bool:
+    """Whether *sentence*, after a statement, says nothing of its terms."""
+    words = _RE_LINE_MARKS.sub(" ", sentence.strip(" \t\r\n*#/"))
+    return (
+        not words
+        or _RE_POINTER.fullmatch(words) is not None
+        or (_copyright(words) and not _RE_BREAK.search(sentence.strip(" \t\r\n*#/")))
+    )
+
+
+def terms_before(text: str, start: int) -> int:
+    """The start of the statement that starts at *start*, with every
+    sentence before it in its paragraph that is not a heading, a copyright
+    line or a pointer: no answer reads past them (``choiceoffer``). A
+    paragraph that starts past :data:`REACH` is joined that far, and so is
+    a line that leads into it ("In src/vendor/libfoo:", or "libbar" alone
+    past the opening), but a heading of the licence ("License:")."""
+    first = max(0, start - REACH)
+    blanks = list(_RE_BLANK.finditer(text, first, start))
+    at = blanks[-1].end() if blanks else first
+    if not blanks and first > 0:
+        return first
+    if blanks and _leads_in(text[: blanks[-1].start() + 1], text):
+        return first
+    paragraph = at
+    while at < start:
+        after = SENTENCE_END.search(text, at, start)
+        close = after.end() if after else start
+        if not harmless(text[at:close]):
+            return paragraph
+        at = close
+    return start
+
+
+def _leads_in(head: str, text: str) -> bool:
+    """Whether the last line of *head*, the start of *text*, leads into what
+    follows: it ends in ":", or it is no sentence ("libbar 1.2.3") past the
+    opening of *text*; and it is no heading of the licence. A rule, a
+    copyright or author line and an address under it in its paragraph
+    are passed over ("libfoo 1.2" over its copyright line, "License" over
+    "======="), but an address alone in its paragraph names a part. A
+    sentence leads in where it points at a notice after it ("Its notice
+    follows."). The first line of the input is its title ("QLogic qedr NIC
+    Driver", "foo.c - Driver for Foo"), never a part's name."""
+    lines = head.rstrip()[-REACH:].splitlines()
+    while lines:
+        popped = []
+        while len(lines) > 1 and _passed_over(lines[-1]):
+            popped.append(lines.pop())
+        if _words(lines[-1]) or not popped:
+            break
+        if all(_RE_ADDRESS.fullmatch(_address(line)) for line in popped):
+            return True  # an address alone in its paragraph: a part's
+        # A paragraph passed over whole ("Copyright (c) 2005 Foo Inc."): the
+        # one above it is judged ("In src/vendor/libfoo:").
+        while len(lines) > 1 and not _words(lines[-1]):
+            lines.pop()
+    words = _words(lines[-1]) if lines else ""
+    if not words:
+        return False
+    if words.endswith(":"):
+        return not _heading(words[:-1].strip())
+    title = len(head.rstrip()) <= REACH and not any(map(_words, lines[:-1]))
+    if words[-1] in ".!?":
+        return _RE_FORWARD.search(_paragraph(lines)) is not None
+    return (
+        not title
+        and not _passed_over(lines[-1])
+        and not _heading(words)
+        and len(head) > opening(text)[0]
+    )
+
+
+def _words(line: str) -> str:
+    """The words of *line*: its comment marks and white space one space."""
+    return MARKS.sub(" ", line).strip()
+
+
+#: How many characters before an "Alternatively" are read for its foreword:
+#: more than the longest List text, so a long input costs no more.
+FOREWORD_REACH: Final = 100_000
+
+
+def foreword(text: str, at: int) -> str:
+    """The words before *at* in *text* that may say whose the text before
+    *at* is ("This product includes code from libfoo:", "MyApp is licensed
+    under ..."): each line but blank lines, headings of the licence and a
+    first line that is a title (:func:`_title`) and lines that sign the
+    text (:func:`_signed`), one a line."""
+    lines = [
+        line
+        for line in text[max(0, at - FOREWORD_REACH) : at].splitlines()
+        if _words(line)
+    ]
+    if lines and _title(_words(lines[0])):
+        lines = lines[1:]
+    return "\n".join(
+        words
+        for line in lines
+        if not _signed(line) and not _heading(words := _words(line))
+    )
+
+
+# An e-mail address anywhere in a line (its start no piece of a longer
+# word, so a long word costs one try).
+_RE_EMAIL: Final = re.compile(
+    r"(?<![\w.+-])[\w.+-]+@[\w-]+(?:\.[\w-]+)*\.[A-Za-z]{2,}", re.ASCII
+)
+# Words of a line that says more than who wrote a text ("Contact Foo for
+# other licensing options.", "Parts of this file are from libbar."): no
+# line that signs it.
+_RE_MORE: Final = re.compile(
+    r"\b(?:licen[cs]\w*|commercial|terms|parts?|portions?|under|derived|based)\b",
+    re.IGNORECASE | re.ASCII,
+)
+# How many words a line with an e-mail address may hold and still name a
+# person only ("John Smith <js@example.com>").
+_SIGNED_WORDS: Final = 6
+
+
+def _signed(line: str) -> bool:
+    """Whether *line* names who wrote a text, not whose it is: a line
+    passed over (:func:`_passed_over`: a rule, a copyright, author or
+    contact line, an address) or a name with an e-mail address; and no
+    word that says more (:data:`_RE_MORE`)."""
+    words = _words(line)
+    if _RE_MORE.search(words):
+        return False
+    return _passed_over(line) or (
+        "@" in line
+        and len(words.split()) <= _SIGNED_WORDS
+        and _RE_EMAIL.search(line) is not None
+    )
+
+
+# Words of a line that says whose a text is ("MyApp is licensed under",
+# "derived from libfoo"): no title.
+_RE_WHOSE: Final = re.compile(
+    r"\b(?:licen[cs]\w*|under|from|derived|includes?|bundles?|terms)\b",
+    re.IGNORECASE | re.ASCII,
+)
+_TITLE_WORDS: Final = 8
+
+
+def _title(words: str) -> bool:
+    """Whether *words*, the first line of an input, are its title ("QLogic
+    qedr NIC Driver", "foo.c - Driver for Foo"): no sentence, at most
+    :data:`_TITLE_WORDS` words, none that says whose a text is."""
+    return (
+        words[-1] not in ".!?:"
+        and len(words.split()) <= _TITLE_WORDS
+        and _RE_WHOSE.search(words) is None
+    )
+
+
+def _passed_over(line: str) -> bool:
+    """Whether *line* names no part: a rule, a copyright or author line, or
+    a web or e-mail address (read before its slashes become spaces)."""
+    words = _words(line)
+    return bool(
+        _RE_RULE.fullmatch(words)
+        or _RE_BYLINE.match(words)
+        or _RE_ADDRESS.fullmatch(_address(line))
+    )
+
+
+def _paragraph(lines: list[str]) -> str:
+    """The words of the paragraph that *lines* end, its wrapped lines joined
+    ("covered by the following\nnotice.")."""
+    para: list[str] = []
+    for line in reversed(lines):
+        words = _words(line)
+        if not words:
+            break
+        para.insert(0, words)
+    return " ".join(para)
+
+
+def _address(line: str) -> str:
+    """*line* without its comment marks and angle brackets: an address as
+    written, its slashes kept."""
+    return line.strip().lstrip("*#/ \t").strip("<>")
+
+
+def _heading(words: str) -> bool:
+    """Whether the words of a line are a heading of the licence or a
+    copyright line: never a line that says more ("Copyright 2020 Foo. This
+    product bundles jQuery.")."""
+    return _RE_HEADING.fullmatch(words) is not None or _copyright(words)
+
+
+def opening(text: str) -> tuple[int, tuple[tuple[int, str], ...]]:
+    """Where the opening of *text* ends, within :data:`REACH`: its blank
+    lines, copyright lines and headings of the licence; with the one-word
+    headings in it and where each starts (the name of the work, where it is
+    the subject)."""
+    end, names, at = len(text), [], 0
+    for line in text[:REACH].splitlines(keepends=True):
+        words = MARKS.sub(" ", line).strip()
+        if _heading(words):
+            pass
+        elif _RE_ONE_WORD.fullmatch(words):
+            names.append((at, words))
+        elif words:
+            end = at
+            break
+        at += len(line)
+    return min(end, REACH), tuple(names)

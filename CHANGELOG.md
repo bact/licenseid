@@ -9,6 +9,16 @@ The format is based on
 and this project adheres to
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Changed
+
+- **Behaviour change:** `detect` answers a choice of licences stated in prose
+  beside their texts ("dual-licensed under the ISC and MIT licenses") as one
+  expression (`ISC OR MIT`); a choice it holds half of answers none ([#353])
+
+[#353]: https://github.com/bact/licenseid/pull/353
+
 ## [0.10.3] - 2026-12-20
 
 ### Changed
@@ -1421,6 +1431,7 @@ materials (SBOM) embedded in the wheel.
 
 [#3]: https://github.com/bact/licenseid/pull/3
 
+[Unreleased]: https://github.com/bact/licenseid/compare/v0.10.3...HEAD
 [0.10.3]: https://github.com/bact/licenseid/compare/v0.10.2...v0.10.3
 [0.10.2]: https://github.com/bact/licenseid/compare/v0.10.1...v0.10.2
 [0.10.1]: https://github.com/bact/licenseid/compare/v0.10.0...v0.10.1

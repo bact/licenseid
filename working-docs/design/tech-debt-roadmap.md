@@ -1,6 +1,6 @@
 ---
 Created: 2026-08-19
-Last-Modified: 2026-12-21
+Last-Modified: 2026-12-22
 SPDX-FileContributor: Arthit Suriyawongkul
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
@@ -35,11 +35,12 @@ item 87 is resolved (PR #334). Release 0.10.2 (2026-12-10) holds items 69,
 70, 79's families and 87. Items 88 to 90 are resolved (2026-12-16) but for
 their leftovers, item 91; release 0.10.3 (2026-12-20, PRs #338 to #348)
 holds them and item 78's file name in the CLI, and its review left item
-92. Next: a choice of licences read as one expression (item 91), which
-answers a full text beside a GNU choice notice (item 92, decided
-2026-12-20); then items 79 (`relation()`) and 83 to 85. Item 93 (2026-12-21)
-plans to split evidence from decision; item 91 stays next, built as a reader
-that its first step can wrap, and item 71 waits on its second. Items 71 to
+92. A choice stated in prose beside its texts is read as one expression
+(item 91, 2026-12-21; its short and GNU-only choices stay open). Next: a
+full text beside a GNU choice notice (item 92, decided 2026-12-20); then
+items 79 (`relation()`) and 83 to 85. Item 93 (2026-12-21) plans to split
+evidence from decision: item 91's reader is the shape of its first step,
+and item 71 waits on its second. Items 71 to
 75 were found while that engine was built; 72 waits on 71. Items 76 to 78
 (2026-11-28) are for after 0.10.0. The open items that need a rule or a
 decision before a fix are grouped in
@@ -423,12 +424,126 @@ Impact 2, Risk 2, Effort 3.
 ## 91. Leftovers of item 88: a choice of licences in prose — Priority 12
 
 Item 88 is resolved (2026-12-16): no half of a choice answers from a GNU
-notice or a name joined to a GNU licence. Found while it was built, open:
+notice or a name joined to a GNU licence. A choice stated in prose beside
+the texts it offers is read as one expression (2026-12-21, branch
+`choice-reader`): `choicenotice` finds the statement ("a choice of one of
+two licenses", "dual-licensed", "Alternatively, this software may be
+distributed under"), `choiceanswer` takes as parties the List texts the
+input holds whole and the GNU licence the statement grants, and two
+parties answer `X OR Y`, one none. On 3,019 real header blocks 33 answers
+moved, each a half becoming the whole choice or none (474 tagged blocks:
+right 261 to 282, not right 38 to 8); on 1,013 licence files 6 moved, each
+the same kind. The offer is read by fixed shapes only
+(`choiceoffer.offer_of`): a phrase and the names after it, joined by "or",
+"and", "/" or a comma; a bare phrase, then a sentence in the present that
+names them; "either of the following licenses"; "a dual A/B license"; an
+"Alternatively" with the licence of the sentence before; Xen's "or, when
+distributed separately". A sentence in none of them, or a word in a name
+that is no slot word (`choicenames.SLOT_WORDS`: "the", "license",
+"version"), no qualifier of a BSD name and no version of a licence
+offered, gives none: a condition after the list (", unless", "; you must
+comply with both") is never cut off. Every text held must be one the offer
+names (a whole word of its ID, its List name, of its version where one is
+stated: "2.0" names no 2.1, "2.0.1" no 2.0) or points at: a text left
+out gives none. An "Alternatively" whose first licence was never read
+gives none, as do more than two parties, two GNU licences and an
+exception text held. Once a statement of the work is read, every doubt is
+none, never the tiers' answer of one licence; only a statement with no
+text held and no GNU grant leaves the tiers to answer.
+Open:
 
-- A choice of two licences in prose is never read as `X OR Y`: the name
-  tier, the notice reader and the text tier each give none. A reader of the
-  choice (`MIT License or GNU General Public License version 2`) would give
-  the expression, as `resolve()` does for `MIT OR GPL-2.0-only`.
+- The closed list gives none where a GNU licence is named by an acronym or
+  ID ("GPLv2", "dual BSD/GPLv2"), version first ("version 2 of the GNU
+  GPL") or with no version (fuse), and where it names a licence the List
+  has no word for ("Boost", "a commercial license"). Each is half a choice
+  where a half answered before; a GNU acronym reader would win these back.
+- The choice reader takes no part from a licence whose text the input
+  does not hold whole (Linux's tipc and CAN headers), a third licence or
+  two GNU licences.
+- A short choice in prose (`MIT License or GNU General Public License
+  version 2`) is still none: the name tier, the notice reader and the text
+  tier each give none, where `resolve()` reads `MIT OR GPL-2.0-only`.
+- A name as subject is a product name (a capital or a digit after its
+  first letter: "JSZip"), taken as the work only where nothing but
+  copyright lines, licence headings and the name alone come before it in
+  the first 400 characters of the input, and no sentence before grants
+  anything a licence: a README whose first paragraph describes the
+  product before its licence gives none. A name of one plain word
+  ("Dulwich") is no subject: where its statement names a text held the
+  answer is none, else the tiers'. A name of two plain words ("Tokio Util")
+  is neither.
+- Terms in a later paragraph are read only as "comply with both" or "both
+  licenses" (a licence text held after the statement speaks of terms in
+  every paragraph): "Commercial users must use the ISC license." after a
+  blank line leaves the choice standing.
+- Shapes not read: Rust's list with a blank line after "Licensed under
+  either of" (its README form), or its file as a Markdown link with a
+  path ("(./LICENSE-APACHE)") or an autolink, "the CC BY 4.0" (an ID
+  with no word of three letters), "either license" whose names are in the
+  sentence before, "MIT and/or ISC".
+- An "Alternatively" put inside a BSD text (the kernel's dual BSD/GPL
+  header, before the disclaimer) breaks the whole text, so `TEXTS` holds
+  none and the GPL is half a choice: none, where `main` gave
+  BSD-3-Clause. Reading a text whole with one known sentence inserted
+  would win it back.
+- An input of more than eight statements (`MAX_STATEMENTS`) reads none,
+  so the tiers may answer one licence of a choice (the same statement nine
+  times with the MIT and ISC texts gives `MIT`, as on `main`): such an input
+  could give none instead.
+- A pointing ("subject to the following license:") and an "Alternatively"
+  whose sentence before names no licence take a text held left unnamed
+  only where most word 3-grams of the 40 words after the pointing (or
+  before the "Alternatively") are in that licence's text. This judges the
+  licence, not where the text held sits: a custom licence that opens (or
+  ends) like a List text there, with that List text held for a part further
+  on, answers the choice. Placing the span the tiers located
+  (`textnames.held_texts`) would close it.
+- A copyright line counts as one line only when its holder is name words
+  (capitalised, an initial, a domain, a joining word): "Copyright 2020 J.
+  Smith" (a sentence ends at "J."), "Copyright 2019 by Foo", "(C) Copyright
+  IBM Corp. 2005" and a holder of seven words or more after a statement are
+  read as terms: none. A holder word that names a licence is caught by a
+  fixed list of words ("BSD", "Zlib", "OFL", "CC-"), not by the List's IDs:
+  a licence named by another word passes as a name.
+- An "Alternatively" answers with the text before it only where every
+  sentence (or line with no stop) before that text shares a word 3-gram
+  with it: a driver description before a kernel BSD text ("This driver
+  supports the Bar chipsets.", "This file is part of the Foo driver.")
+  gives none. A lead-in is judged above a paragraph of copyright lines, so
+  a one-line description there ("A small library for parsing things",
+  "Version 1.2.3") reads as a part's name: none.
+- A lead-in of fewer than four words before a kernel BSD text ("From
+  libfoo:") is not judged: the "Alternatively" answers. Freescale's
+  "ALTERNATIVELY, ... either version 2 ... or any later version" inside a
+  BSD text it does not hold whole gives none, as random.c's. So does a
+  slice of a List text whose own terms offer the GPL (Brian Gladman's
+  "ALTERNATIVELY, ..."): the statement is checked against held texts only.
+- Half answers as on `main`, left by item 91: Qt's header (Commercial,
+  LGPL-3, then GPL "Alternatively" blocks under "... Usage" headings with
+  no stop, which join the "Alternatively" sentence as its subject) answers
+  `GPL-3.0-or-later`; the Apache-2.0 text before a GPL "Alternatively"
+  answers `Apache-2.0` (its own "third-party" word makes a part); the
+  MPL-1.1 text with an MPL/GPL header answers `MPL-1.1`.
+- Shapes read on `main` as half a choice, not read here either: Perl's
+  "under the terms of either: a) the GNU General Public License ... or b)
+  the "Artistic License"" (gives the GPL), and "under the MIT license or,
+  at your option, under the GPL version 3" with the MIT text (gives MIT).
+- The GNU form is read from the offer only: an "or later" grant in a
+  sentence after it ("It is distributed under the GPL version 2 or any
+  later version") leaves the `-only` guess, said with a warning.
+- "or later" after a licence that is no GNU one gives none (Dulwich's "the
+  Apache License (version 2.0 or later)"): `Apache-2.0+` is not read.
+- A name brought in by words the verb list does not hold ("is used for",
+  "comes from", "Thanks to") is taken as the work. A statement is cut 400
+  characters after its phrase, at a blank line or at "!": an "except"
+  past that cut is not read.
+- A GNU licence the offer names by an acronym with a version and no GNU
+  text held ("the MIT license or the GPL version 2", "GPLv2+") gives no
+  GNU party (`licence_grants` reads none), so half a choice: none.
+- A statement after a heading line with no full stop ("Copyright 2020
+  Foo" on the line before) is not read: its subject starts with the
+  heading. A commercial alternative ("may also be used under a commercial
+  license") gives none where the open licence answered.
 - A notice marker's confidence floor (0.92 times 0.95, 0.874) lifts a
   text match under the bar over it: the GPL-3.0 notice of the List with ",
   or the MIT License" after its grant matched the List's header at 0.8145
@@ -438,9 +553,8 @@ notice or a name joined to a GNU licence. Found while it was built, open:
   v2.1" (14 words) answers `MPL-2.0` at 0.8552 by text: the MPL 2.0 text
   names both in its "Secondary License" definition. A short input that holds
   a few words of a long text answers it.
-- Choices item 88 does not read still answer one half: a "dual licensed"
-  line before a full MIT text (no GNU version, so no grant to share), a
-  choice past a blank line (Perl's "either: a) the GNU General Public
+- Choices item 88 does not read still answer one half: a choice past a
+  blank line (Perl's "either: a) the GNU General Public
   License ..., or\n\nb) the Artistic License"), a bullet list, "+", and
   GNU names the rule does not see ("GNU-GPL", "GNU's", "the General Public
   License").
@@ -453,11 +567,8 @@ notice or a name joined to a GNU licence. Found while it was built, open:
   LicenseRef-Commercial)") before a choice; a choice that
   `declares_a_choice` reads but no Tier 0 hit stands for ("GNU GPL v2
   (GPLv2), or, if you prefer, version 3": Tiers 1 and 2 answer).
-- A choice over two sentences: the Linux kernel's "Alternatively, this
-  software may be distributed under the terms of BSD license", OpenIB's
-  "available to you under a choice of one of two licenses"; "with a
-  commercial license available on request" after an AGPL notice. The
-  `-only` or `-or-later` half answers.
+- "with a commercial license available on request" after an AGPL notice:
+  the `-only` or `-or-later` half answers.
 
 Impact 2, Risk 2, Effort 3.
 

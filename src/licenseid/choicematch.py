@@ -1,0 +1,152 @@
+# SPDX-FileContributor: Arthit Suriyawongkul
+# SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
+# SPDX-FileType: SOURCE
+# SPDX-License-Identifier: Apache-2.0
+
+"""The result of ``detect()`` for a choice of licences an input states
+(roadmap item 91): ``choiceanswer`` decides it on the database's texts, and
+this module makes the result, as ``resolve()`` writes its expression
+(``ruleread.detect_read``)."""
+
+import re
+from collections.abc import Callable
+from typing import TYPE_CHECKING, Final
+
+from licenseid.choiceanswer import Held, choice_of, shares_words
+from licenseid.database import list_flags
+from licenseid.exceptiontexts import input_exceptions
+from licenseid.gramselect import passes
+from licenseid.normalize import normalize_text
+from licenseid.plusoperator import grant_stem
+from licenseid.resolvefirst import match_of
+from licenseid.retrieval import filters_of
+from licenseid.ruleread import detect_read
+from licenseid.textgrams import gram_strings
+from licenseid.variants import DEFAULT, warn_guess
+
+if TYPE_CHECKING:
+    from licenseid.database import LicenseDatabase
+    from licenseid.matchcontext import MatchContext
+    from licenseid.types import InternalMatch, LicenseFlags, RawMatch, Variant
+
+__all__ = ["choice_result", "list_name"]
+
+# A sentence of this many words or more shares a word 3-gram with the
+# licence text it is part of.
+_SENTENCE_WORDS: Final = 4
+# Words of terms before a licence text ("Commercial licenses:", "Other
+# licensing"): never a piece of it.
+_RE_OTHER_TERMS: Final = re.compile(
+    r"\b(?:commercial|licen[cs]ing|licen[cs]es)\b", re.IGNORECASE | re.ASCII
+)
+# Words of a part or a grant: never in a line of a holder's name inside a
+# licence text.
+_RE_PART_WORDS: Final = re.compile(
+    r"\b(?:licen[cs]ed|under|includes?|portions?|derived|from|file)\b", re.ASCII
+)
+# Where a sentence before an "Alternatively" ends ("libfoo:" too), or a
+# line: one with no stop ("Portions are derived from libfoo") is no part
+# of the text after it.
+_RE_SENTENCE: Final = re.compile(r"[.!?:;](?:\s|$)|\n")
+
+
+def list_name(db: "LicenseDatabase", license_id: str) -> str:
+    """The List name of *license_id* in *db*, or ``""``: what a statement
+    may name a licence by (``choiceanswer.Held.name``)."""
+    details = db.get_license_details(license_id)
+    return details["name"] if details else ""
+
+
+def _fills(words: str, search_text: str) -> bool:
+    """Whether nothing in *words*, before an "Alternatively", is other than
+    the licence text of *search_text* it goes with. The text runs from the
+    first to the last sentence or line of four words or more with half its
+    word 3-grams the text's; a line of a holder's name inside it ("IN NO
+    EVENT SHALL BROADCOM CORPORATION BE LIABLE") is no judge. Before and
+    after it, no sentence of four words or more ("MyApp is licensed under
+    the Apache License 2.0.", "Foo Inc. maintains this driver.") and no
+    words of other terms ("Commercial licenses:") that the text lacks."""
+    padded = f" {search_text} "
+    grams = set(gram_strings(search_text.split()))
+    pieces = [normalize_text(piece).split() for piece in _RE_SENTENCE.split(words)]
+    inside = [
+        at
+        for at, norm in enumerate(pieces)
+        if len(norm) >= _SENTENCE_WORDS
+        and 2 * sum(gram in grams for gram in gram_strings(norm)) >= len(norm) - 2
+    ]
+    for at, norm in enumerate(pieces):
+        if inside and inside[0] <= at <= inside[-1]:
+            # In the text a line of other words names its holder, never a
+            # part or a grant ("This package includes code from libbar.").
+            if (
+                len(norm) >= _SENTENCE_WORDS
+                and _RE_PART_WORDS.search(" ".join(norm))
+                and grams.isdisjoint(gram_strings(norm))
+            ):
+                return False
+            continue
+        if len(norm) >= _SENTENCE_WORDS:
+            return False
+        if (
+            _RE_OTHER_TERMS.search(" ".join(norm))
+            and f" {' '.join(norm)} " not in padded
+        ):
+            return False  # "Commercial licenses:": terms of no text held
+    return True
+
+
+def choice_result(
+    db: "LicenseDatabase",
+    flags: Callable[[str], "LicenseFlags"],
+    ctx: "MatchContext",
+    held: Callable[["Variant"], list[str] | None],
+) -> "list[RawMatch | InternalMatch] | None":
+    """The result of the choice of licences ``ctx.target_text`` states: its
+    two parties as one expression with the texts the input holds (*held*
+    under the ``variant`` option, asked only where it states a choice),
+    ``[]`` for half a choice (also where ``exclude``, ``only_spdx`` or
+    ``only_common`` takes a party out), None where it states none or the
+    tiers' answer stands. *flags* gives the SPDX, OSI and FSF flags of the
+    expression."""
+    kept: list[str] = []
+    variant = ctx.request.get("variant", DEFAULT)
+
+    def texts_held() -> list[str] | None:
+        found = held(variant)
+        kept.extend(found or [])
+        return found
+
+    def quoted(statement: str, ids: list[str]) -> bool:
+        # A statement of a held text ("Alternatively" in the MPL's Exhibit A)
+        norm = normalize_text(statement)
+        return any(norm in db.get_search_text(lic_id) for lic_id in ids)
+
+    def near(window: str, lic_id: str) -> bool:
+        # A text the statement leaves unnamed sits right beside it.
+        return shares_words(normalize_text(window), db.get_search_text(lic_id))
+
+    def fills(words: str, lic_id: str) -> bool:
+        return _fills(words, db.get_search_text(lic_id))
+
+    names = Held(texts_held, quoted, lambda lic_id: list_name(db, lic_id), near, fills)
+    choice = choice_of(ctx.target_text, names, variant)
+    if choice is None:
+        return None
+    read = choice.expression and detect_read(db, choice.expression)
+    expression = read["expression"] if read else None
+    if expression is None or input_exceptions(db, ctx.target_text):
+        return []  # an exception text held: the choice may be of it too
+    rows, filters = list_flags(db), filters_of(ctx.request)
+    if not all(passes(i, rows.get(i), filters) for i in expression.split(" OR ")):
+        return []  # a filter takes a party out: the rest is half a choice
+    match = match_of(expression, flags(expression))
+    match["method"] = "text"
+    match["exact"] = False
+    match["score"] = choice.score
+    match["evidence"] = choice.evidence
+    if kept:
+        match["texts"] = kept
+    if choice.guessed:
+        warn_guess(grant_stem(choice.guessed), choice.guessed)
+    return [match]
