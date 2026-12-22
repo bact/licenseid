@@ -340,7 +340,10 @@ def choice_of(text: str, held: Held, variant: Variant) -> Choice | None:
     unplaced = [lic for lic in unnamed if not any(held.near(w, lic) for w in windows)]
     parties = list(_parties(offer, texts).values())
     if not parties:
-        return None  # nothing held and no GNU grant: the tiers find nothing
+        # Nothing held and no GNU grant: the tiers find nothing, but a
+        # licence the statement offers unread (random.c's "ALTERNATIVELY,
+        # ... the GNU General Public License") makes their one half.
+        return Choice("", Evidence()) if unread or not_read else None
     gnu = [party for party in parties if party.startswith("GNU:")]
     doubts = (
         bool(unnamed) and granting,  # "Parts are under ... Alternatively, ..."

@@ -512,6 +512,10 @@ Open:
   gives none. A lead-in is judged above a paragraph of copyright lines, so
   a one-line description there ("A small library for parsing things",
   "Version 1.2.3") reads as a part's name: none.
+- A lead-in of fewer than four words before a kernel BSD text ("From
+  libfoo:") is not judged: the "Alternatively" answers. Freescale's
+  "ALTERNATIVELY, ... either version 2 ... or any later version" inside a
+  BSD text it does not hold whole gives none, as random.c's.
 - Shapes read on `main` as half a choice, not read here either: Perl's
   "under the terms of either: a) the GNU General Public License ... or b)
   the "Artistic License"" (gives the GPL), and "under the MIT license or,

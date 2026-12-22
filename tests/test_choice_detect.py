@@ -7,6 +7,7 @@
 with real List texts (``choicematch``)."""
 # pylint: disable=missing-function-docstring
 
+import textwrap
 from pathlib import Path
 
 import pytest
@@ -247,6 +248,8 @@ def test_detect_a_text_left_unnamed_where_it_sits(
             "holders as follows:"
         ),
         "The code in vendor/libfoo was contributed by Jane Roe <jr@example.com>:",
+        "MyApp\n\nContact Foo Inc. for other licensing options.",
+        "MyApp\n\nCommercial licenses: sales@example.com",
     ],
     ids=[
         "includes",
@@ -260,6 +263,8 @@ def test_detect_a_text_left_unnamed_where_it_sits(
         "following-conditions",
         "copyright-holders",
         "contributed-by",
+        "contact",
+        "commercial",
     ],
 )
 def test_detect_an_alternative_to_a_part_s_text_is_no_choice(
@@ -289,4 +294,23 @@ def test_detect_an_alternative_to_the_work_s_text(
     text = f"{title}Copyright (c) 2005 Foo Inc.\n\n{long_text('BSD-3-Clause')}"
     answer = _answer(detector, f"{text}\n\n{ALTERNATIVELY}")
     assert answer[:1] == ["BSD-3-Clause OR GPL-2.0-only"]
+    assert "variant not stated" in given.conditions()
+
+
+@pytest.mark.parametrize("width", [72, 76])
+def test_detect_an_alternative_to_a_text_with_its_holder_named(
+    detector: LicenseDetector, given: GivenWarnings, width: int
+) -> None:
+    # The holder's name for "the copyright holders": a wrapped line of it
+    # ("IN NO EVENT SHALL BROADCOM CORPORATION BE LIABLE") is of the text.
+    bsd = long_text("BSD-3-Clause")
+    for words in ("THE COPYRIGHT HOLDERS AND CONTRIBUTORS", "THE COPYRIGHT HOLDER"):
+        bsd = bsd.replace(words, "BROADCOM CORPORATION")
+    lines = textwrap.wrap(" ".join(bsd.split()), width)
+    body = "\n".join(f" * {line}" for line in lines)
+    text = (
+        f"/*\n * Copyright (c) 2010 Broadcom Corporation\n *\n{body}\n *\n"
+        f" * {ALTERNATIVELY}\n */"
+    )
+    assert _answer(detector, text)[:1] == ["BSD-3-Clause OR GPL-2.0-only"]
     assert "variant not stated" in given.conditions()

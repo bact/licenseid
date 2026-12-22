@@ -34,6 +34,11 @@ __all__ = ["choice_result", "list_name"]
 # A sentence of this many words or more shares a word 3-gram with the
 # licence text it is part of.
 _SENTENCE_WORDS: Final = 4
+# Words of terms before a licence text ("Commercial licenses:", "Other
+# licensing"): never a piece of it.
+_RE_OTHER_TERMS: Final = re.compile(
+    r"\b(?:commercial|licen[cs]ing|licen[cs]es)\b", re.IGNORECASE | re.ASCII
+)
 # Where a sentence before an "Alternatively" ends ("libfoo:" too), or a
 # line: one with no stop ("Portions are derived from libfoo") is no part
 # of the text after it.
@@ -48,18 +53,22 @@ def list_name(db: "LicenseDatabase", license_id: str) -> str:
 
 
 def _fills(words: str, search_text: str) -> bool:
-    """Whether nothing in *words*, before an "Alternatively", is other than
-    the licence text of *search_text* it goes with: half the word 3-grams of
-    each sentence or line of four words or more are the text's. A holder's
-    name may stand for "the copyright holders"; "under the following
-    conditions" or "is provided by the copyright holders" among other words
-    is no piece of it ("MyApp is licensed under the Apache License 2.0.")."""
+    """Whether nothing in *words*, before an "Alternatively", comes before
+    the licence text of *search_text* it goes with: the first sentence or
+    line of four words or more is where that text starts, half its word
+    3-grams the text's; after it, the text runs on (a line of a holder's
+    name in it, "IN NO EVENT SHALL BROADCOM CORPORATION BE LIABLE", is no
+    judge). "Under the following conditions" or "is provided by the
+    copyright holders" among other words is no start of it ("MyApp is
+    licensed under the Apache License 2.0.")."""
     grams = set(gram_strings(search_text.split()))
     for piece in _RE_SENTENCE.split(words):
+        if _RE_OTHER_TERMS.search(piece):
+            return False  # "Commercial licenses:": terms of no text held
         norm = normalize_text(piece).split()
-        own = gram_strings(norm) if len(norm) >= _SENTENCE_WORDS else []
-        if own and 2 * sum(gram in grams for gram in own) < len(own):
-            return False
+        if len(norm) >= _SENTENCE_WORDS:
+            own = gram_strings(norm)
+            return 2 * sum(gram in grams for gram in own) >= len(own)
     return True
 
 

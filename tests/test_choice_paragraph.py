@@ -17,6 +17,7 @@ from choice_helpers import held_of
 from timing import slack
 
 from licenseid.choiceanswer import choice_of, shares_words
+from licenseid.choicelines import foreword
 from licenseid.choicenotice import choice_statements, doubtful_statements
 
 DUAL = "This software is dual licensed under the MIT license or the ISC license."
@@ -524,3 +525,23 @@ def test_a_pointer_in_an_earlier_paragraph_leads_nothing_in() -> None:
     text = f"Foo\n\nIts notice follows\nhere\n\nFoo is great.\n\n{DUAL}"
     choice = choice_of(text, held_of("ISC", "MIT"), "auto")
     assert choice is not None and choice.expression == "ISC OR MIT"
+
+
+def test_a_long_word_before_an_alternative_costs_linear_time() -> None:
+    text = f"Foo driver\n{'x' * 40000} @\n\nAlternatively, use the ISC license."
+    started = time.monotonic()
+    foreword(text, text.index("Alternatively"))
+    assert time.monotonic() - started < slack(0.5)
+
+
+def test_an_alternative_to_no_text_held_gives_none() -> None:
+    # random.c: "ALTERNATIVELY, ... the GNU General Public License" inside a
+    # BSD text the input does not hold whole; its tiers' answer is half.
+    text = (
+        "Redistribution and use in source and binary forms are permitted.\n\n"
+        "ALTERNATIVELY, this product may be distributed under the terms of the "
+        "GNU General Public License, in which case the provisions of the GPL are "
+        "required INSTEAD OF the above restrictions."
+    )
+    choice = choice_of(text, held_of(), "auto")
+    assert choice is not None and not choice.expression

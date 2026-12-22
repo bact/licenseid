@@ -263,8 +263,18 @@ def foreword(text: str, at: int) -> str:
     )
 
 
-# An e-mail address anywhere in a line.
-_RE_EMAIL: Final = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)*\.[A-Za-z]{2,}", re.ASCII)
+# An e-mail address anywhere in a line (its start no piece of a longer
+# word, so a long word costs one try).
+_RE_EMAIL: Final = re.compile(
+    r"(?<![\w.+-])[\w.+-]+@[\w-]+(?:\.[\w-]+)*\.[A-Za-z]{2,}", re.ASCII
+)
+# Words of a line that says more than who wrote a text ("Contact Foo for
+# other licensing options.", "Parts of this file are from libbar."): no
+# line that signs it.
+_RE_MORE: Final = re.compile(
+    r"\b(?:licen[cs]\w*|commercial|terms|parts?|from|derived|under)\b",
+    re.IGNORECASE | re.ASCII,
+)
 # How many words a line with an e-mail address may hold and still name a
 # person only ("John Smith <js@example.com>").
 _SIGNED_WORDS: Final = 6
@@ -273,10 +283,15 @@ _SIGNED_WORDS: Final = 6
 def _signed(line: str) -> bool:
     """Whether *line* names who wrote a text, not whose it is: a line
     passed over (:func:`_passed_over`: a rule, a copyright, author or
-    contact line, an address) or a name with an e-mail address."""
+    contact line, an address) or a name with an e-mail address; and no
+    word that says more (:data:`_RE_MORE`)."""
+    words = _words(line)
+    if _RE_MORE.search(words):
+        return False
     return _passed_over(line) or (
-        _RE_EMAIL.search(line) is not None
-        and len(_words(line).split()) <= _SIGNED_WORDS
+        "@" in line
+        and len(words.split()) <= _SIGNED_WORDS
+        and _RE_EMAIL.search(line) is not None
     )
 
 
