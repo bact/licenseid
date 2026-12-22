@@ -16,6 +16,7 @@ import re
 from collections.abc import Iterator
 from typing import Final, NamedTuple
 
+from licenseid.choicenotice import negated
 from licenseid.classify import OR_LATER_PHRASE
 from licenseid.otherterms import names_other_terms
 
@@ -235,6 +236,7 @@ class HeaderGrant(NamedTuple):
     doubted: bool = False  # other words may grant more, or another licence
     shared: bool = False  # its grant sentence grants more terms than it
     granted: bool = False  # one grant sentence ties the name to its version
+    unread: bool = False  # words after its version grant more ("or higher")
 
 
 class _Anchors(NamedTuple):
@@ -249,7 +251,8 @@ def header_grants(text: str) -> Iterator[HeaderGrant]:
     with a version after it, read "or later" where the window after the name
     grants it. Repeats are left to the caller."""
     anchors = _anchors(text)
-    dual = _RE_DUAL.search(text) is not None
+    # "This project is not dual-licensed." denies a second licence.
+    dual = any(not negated(text, m.start()) for m in _RE_DUAL.finditer(text))
     # The font exception is read into the answer ("WITH Font-exception-2.0").
     other = names_other_terms(_RE_FONT_PARAGRAPH.sub(" ", text))
     several = len(_RE_LICENSE_FIELD.findall(text)) > 1
@@ -264,15 +267,10 @@ def header_grants(text: str) -> Iterator[HeaderGrant]:
             continue
         or_later = _or_later(text, window_end, anchors, m.start())
         family = _family((m.group(1) or "").strip().lower())
-        suffix = "-or-later" if or_later else "-only"
         # "Dual licensed" doubts an "or later" grant too: one half (item 88).
-        doubted = dual or (
-            not or_later
-            and (
-                _RE_UNREAD_GRANT.match(text, m.start() + version.end()) is not None
-                or other
-            )
-        )
+        after = _RE_UNREAD_GRANT.match(text, m.start() + version.end())
+        unread = not or_later and after is not None and "+" not in after.group()
+        doubted = dual or (not or_later and (after is not None or other))
         stated, shared = _read_sentence(
             text, m, m.start() + version.start(), m.start() + version.end()
         )
@@ -280,12 +278,14 @@ def header_grants(text: str) -> Iterator[HeaderGrant]:
         # appendix, its terms): no grant of the input's.
         sample = not or_later and _RE_GPL_OR_LATER.search(text, m.start(), window_end)
         yield HeaderGrant(
-            f"{family}-{_version(version.group(1))}{suffix}",
+            f"{family}-{_version(version.group(1))}"
+            + ("-or-later" if or_later else "-only"),
             family,
             or_later,
             doubted,
             shared,
             stated and not (several or sample),
+            unread,
         )
 
 
@@ -295,6 +295,20 @@ def offers_a_choice(text: str) -> bool:
     one half of a choice, and no licence answers for the input (roadmap
     item 88), the text tier's match of the notice's own words included."""
     return any(grant.shared for grant in header_grants(text))
+
+
+def unread_grants(text: str) -> frozenset[str]:
+    """Both IDs of each GNU licence in *text* whose version the words after
+    it grant more than, in a way no reader here reads ("version 3 or
+    greater", "or higher", "and later"): neither "-only" nor "-or-later" is
+    sure, so neither answers (roadmap item 92). Not a "+" ("v3+"), which
+    keeps its own readers."""
+    return frozenset(
+        f"{grant.license_id.removesuffix('-only')}{suffix}"
+        for grant in header_grants(text)
+        if grant.unread
+        for suffix in ("-only", "-or-later")
+    )
 
 
 def declares_a_choice(text: str) -> bool:

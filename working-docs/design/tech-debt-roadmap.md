@@ -584,8 +584,11 @@ Found by the reviews of 2026-12-17 and 2026-12-18, left for a later release:
 - An input of 10 to 29 words that holds a GNU grant sentence and other text
   gets no answer: the notice reader doubts it and the text tiers have too
   few words.
-- "not dual-licensed" doubts a GNU notice: the "dual licensed" reader has no
-  guard for a negation.
+- Fixed (2026-12-22): "not dual-licensed" no longer doubts a GNU notice;
+  "version 3 or greater" ("or higher", "or above", "and later") gives no
+  answer instead of `-only`. Reading these words as "or later" in
+  `classify.OR_LATER_PHRASE` (every reader, `resolve()` included) waits for
+  a PyPI count: "or higher" is the usual wording of a tool requirement.
 - A whole input that holds a full licence text and a GNU notice offering a
   choice (the MIT text, then "version 2, or the MIT License") gets no answer
   (`REASON=several texts`, `TEXTS=MIT`). Decided (2026-12-20): kept, as

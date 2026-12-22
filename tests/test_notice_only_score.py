@@ -92,6 +92,14 @@ def test_an_only_notice_answers(text: str, answer: str, given: GivenWarnings) ->
     assert given.conditions() == {"variant not stated"}
 
 
+@pytest.mark.parametrize("words", ["or greater", "or higher", "or above", "and later"])
+def test_a_version_with_words_no_reader_reads_answers_no_variant(
+    words: str,
+) -> None:
+    text = GPL3.replace("version 3.", f"version 3 {words}.")
+    assert long_text_detector().detect(text=text) == []
+
+
 @pytest.fixture(name="listed", scope="module")
 def _listed() -> Generator[LicenseDetector, None, None]:
     """Every licence of the List, the deprecated bare IDs too."""

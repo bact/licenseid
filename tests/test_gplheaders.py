@@ -13,7 +13,7 @@ import time
 import pytest
 from timing import slack
 
-from licenseid.gplheaders import has_font_exception, header_grants
+from licenseid.gplheaders import has_font_exception, header_grants, unread_grants
 
 GRANT = "under the terms of the GNU {} as published by the Free Software Foundation"
 LATER = "; either version {} of the License, or (at your option) any later version."
@@ -147,3 +147,38 @@ def test_the_font_exception() -> None:
         "which uses this font, and embed this font"
     )
     assert not has_font_exception("As a special exception, you may link it.")
+
+
+@pytest.mark.parametrize(
+    ("after", "doubted"),
+    [
+        ("This project is dual-licensed.", True),
+        ("It is dually licensed.", True),
+        ("This project is not dual-licensed.", False),
+        ("This project isn't dual-licensed.", False),
+        ("It is never dual licensed.", False),
+        ("Not dual-licensed, but one notice is dual licensed.", True),
+    ],
+    ids=["dual", "dually", "not", "isnt", "never", "one-of-two"],
+)
+def test_a_denied_dual_licence_doubts_no_grant(after: str, doubted: bool) -> None:
+    text = GRANT.format("General Public License") + LATER.format("3") + " " + after
+    assert [grant.doubted for grant in header_grants(text)] == [doubted]
+
+
+@pytest.mark.parametrize(
+    ("after", "ids"),
+    [
+        (" or greater.", {"GPL-3.0-only", "GPL-3.0-or-later"}),
+        (" or higher.", {"GPL-3.0-only", "GPL-3.0-or-later"}),
+        (", and later.", {"GPL-3.0-only", "GPL-3.0-or-later"}),
+        ("+.", set()),
+        (" or later.", set()),
+        (".", set()),
+        (". Python 3.8 or higher is needed.", set()),
+    ],
+    ids=["greater", "higher", "and-later", "plus", "later", "plain", "elsewhere"],
+)
+def test_words_that_grant_more_than_a_version(after: str, ids: set[str]) -> None:
+    text = GRANT.format("General Public License") + ", version 3" + after
+    assert unread_grants(text) == ids

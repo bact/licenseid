@@ -17,6 +17,12 @@ and this project adheres to
   beside their texts ("dual-licensed under the ISC and MIT licenses") as one
   expression (`ISC OR MIT`); a choice it holds half of answers none ([#353])
 
+### Fixed
+
+- `detect` gives no answer for a GNU notice of "version 3 or greater" (or
+  higher, above, and later), not `-only`; "not dual-licensed" no longer
+  doubts a notice
+
 [#353]: https://github.com/bact/licenseid/pull/353
 
 ## [0.10.3] - 2026-12-20
