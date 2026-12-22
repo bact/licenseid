@@ -313,7 +313,8 @@ def _signed(line: str) -> bool:
 # Words of a line that says whose a text is ("MyApp is licensed under",
 # "derived from libfoo"): no title.
 _RE_WHOSE: Final = re.compile(
-    r"\b(?:licen[cs]\w*|under|from|derived|includes|bundles?|terms)\b",
+    r"\b(?:licen[cs]\w*|under|from|derived|includes|bundles?|terms"
+    r"|parts?|portions?|based on)\b",
     re.IGNORECASE | re.ASCII,
 )
 _TITLE: Final = 8
@@ -357,16 +358,19 @@ def without_alternative(text: str) -> str | None:
     between its conditions and its disclaimer), else None: no such
     paragraph, more than one, or one with no paragraph of words after it
     (an "Alternatively" after its text is read as it stands)."""
-    starts = [0, *(blank.end() for blank in _RE_BLANK.finditer(text))]
-    found = [
-        at for at in starts if _RE_ALTERNATIVE.match(text, at, at + REACH) is not None
-    ]
-    if len(found) != 1 or found[0] == 0:
+    # Each paragraph once, where its word starts: blank lines in a row
+    # give it several starts.
+    found: dict[int, int] = {}
+    for at in [0, *(blank.end() for blank in _RE_BLANK.finditer(text))]:
+        if (match := _RE_ALTERNATIVE.match(text, at, at + REACH)) is not None:
+            found.setdefault(match.end(), at)
+    if len(found) != 1 or 0 in found.values():
         return None
-    blank = _RE_BLANK.search(text, found[0])
+    word, at = next(iter(found.items()))
+    blank = _RE_BLANK.search(text, word)
     if blank is None or not _words(text[blank.end() :]):
         return None
-    return text[: found[0]] + text[blank.end() :]
+    return text[:at] + text[blank.end() :]
 
 
 def _paragraph(lines: list[str]) -> str:

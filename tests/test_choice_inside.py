@@ -90,8 +90,9 @@ def test_detect_an_alternative_inside_its_text(
         "The Acme widget toolkit ships a copy of a compression library",
         "This product includes code from libfoo",
         "Parts of this driver come from libfoo under the MIT license",
+        "This driver is based on work by Foo Inc and Bar Ltd",
     ],
-    ids=["article", "includes", "part"],
+    ids=["article", "includes", "part", "based-on"],
 )
 def test_detect_an_alternative_inside_a_part_s_text_is_no_choice(
     detector: LicenseDetector, title: str
@@ -112,6 +113,7 @@ def test_detect_two_alternatives_inside_a_text_is_no_choice(
         ("A\n\nAlternatively, B.\n\nC", "A\n\nC"),
         ("A\n *\n * ALTERNATIVELY, B.\n *\n * C", "A\n *\n * C"),
         ("A\n *\n *\n * Alternatively, B.\n *\n * C", "A\n *\n * C"),
+        ("A\n\n\n\nAlternatively, B.\n\nC", "A\n\nC"),
         ("Alternatively, B.\n\nC", None),  # the first paragraph
         ("A\n\nAlternatively, B.", None),  # the last: after its text
         ("A\n\nAlternatively, B.\n *\n */", None),  # marks only after it
@@ -123,6 +125,7 @@ def test_detect_two_alternatives_inside_a_text_is_no_choice(
         "plain",
         "comment",
         "two-blanks",
+        "two-plain-blanks",
         "first",
         "last",
         "marks-after",
@@ -140,6 +143,7 @@ def test_without_alternative(text: str, expected: str | None) -> None:
     [
         ("Foo driver", False, True),
         ("B4420 Silicon/SoC Device Tree Source (post include)", True, True),
+        ("PMC-Sierra SPC 8001 SAS/SATA based host adapters driver", True, True),
         ("one two three four five six seven eight nine", False, False),
         ("one two three four five six seven eight nine", True, True),
         (
@@ -154,11 +158,21 @@ def test_without_alternative(text: str, expected: str | None) -> None:
         ),
         ("The Acme widget toolkit ships a copy of a compression library", True, False),
     ],
-    ids=["short", "include", "nine", "nine-signed", "marks", "thirteen", "article"],
+    ids=[
+        "short",
+        "include",
+        "based",
+        "nine",
+        "nine-signed",
+        "marks",
+        "thirteen",
+        "article",
+    ],
 )
 def test_a_title_above_a_copyright_line(
     title: str, signed: bool, dropped: bool
 ) -> None:
     byline = "Copyright (c) 2012 Foo Inc.\n" if signed else "Foo Inc. ships it.\n"
     words = foreword(f"{title}\n{byline}Alternatively", len(title) + len(byline) + 1)
-    assert (title not in words) is dropped
+    # A signing line is dropped too; the other byline stays.
+    assert (len(words.splitlines()) == (0 if signed else 1)) is dropped
