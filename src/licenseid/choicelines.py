@@ -218,13 +218,15 @@ def _leads_in(head: str, text: str) -> bool:
         popped.append(lines.pop())
     words = _words(lines[-1]) if lines else ""
     if not words:
-        # Its paragraph passed over whole: an address there is a part's.
-        return any(_RE_ADDRESS.fullmatch(_address(line)) for line in popped)
+        # Its paragraph passed over whole: an address alone there is a part's.
+        return bool(popped) and all(
+            _RE_ADDRESS.fullmatch(_address(line)) for line in popped
+        )
     if words.endswith(":"):
         return not _heading(words[:-1].strip())
     title = len(head.rstrip()) <= REACH and not any(map(_words, lines[:-1]))
     if words[-1] in ".!?":
-        return _RE_FORWARD.search(words) is not None
+        return _RE_FORWARD.search(_last_sentence(lines)) is not None
     return (
         not title
         and not _passed_over(lines[-1])
@@ -247,6 +249,18 @@ def _passed_over(line: str) -> bool:
         or _RE_BYLINE.match(words)
         or _RE_ADDRESS.fullmatch(_address(line))
     )
+
+
+def _last_sentence(lines: list[str]) -> str:
+    """The words of the last sentence of the paragraph that *lines* end,
+    its wrapped lines joined ("covered by the following\nnotice.")."""
+    para: list[str] = []
+    for line in reversed(lines):
+        words = _words(line)
+        if not words:
+            break
+        para.insert(0, words)
+    return re.split(r"(?<=[.!?])\s+", " ".join(para))[-1]
 
 
 def _address(line: str) -> str:

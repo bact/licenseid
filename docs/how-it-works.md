@@ -240,23 +240,24 @@ source tree", a web address in brackets), and a clause that says which versions
 is part of its name ("; either version 2 of the License, or (at your option) any
 later version"); the GNU form is read from the names alone. Any other sentence
 of the statement, or any other clause after the names ("..., except the parser",
-"; you must comply with both", ", unless ..."), is one not read: no answer. Each
-licence text the input holds must be one the offer names, by a whole word of its
-ID ("MIT", "BSD", "CC0") or its List name ("Mozilla Public License"), of the
-same version where it states one ("GPLv2" names no GPL 3.0 text), or one it ends
-by pointing at ("subject to the following license:", two for "the following
-licenses:"), starting within the 40 words after the statement; the text an
-"Alternatively" with no licence named before it goes with ends within the 40
-words before it. A text held that it leaves out, elsewhere in the input, or one
-it names by no List word ("the X11 license" for the MIT text), gives no answer.
-Each name names one licence and may hold only the words of its slot ("the",
-"license", "licence" and their plurals, "version", "v", "only", "of", "or",
-"clause", "following", "below"), "any" of "any later version", a qualifier of a
-BSD name of its clauses ("the new BSD license" names BSD-3-Clause, "the
-simplified BSD license" BSD-2-Clause; "the OpenIB.org BSD license"), the version
-of the licence whose name is nearest ("GPL version 2 or 3" leaves the "3"; "2.0"
-names no 2.1, "2.0.1" no 2.0), or "later" after a GNU name ("the Apache License
-2.0 or later" leaves it); a word glued to a name
+"; you must comply with both", ", unless ..."), a word in another script than
+Latin, or a "+" or ">=" by a version in words ("the GPL v2+", "GPL (>= 2)"), is
+one not read: no answer. Each licence text the input holds must be one the offer
+names, by a whole word of its ID ("MIT", "BSD", "CC0") or its List name
+("Mozilla Public License"), of the same version where it states one ("GPLv2"
+names no GPL 3.0 text), or one it ends by pointing at ("subject to the following
+license:", two for "the following licenses:"), starting within the 40 words
+after the statement; the text an "Alternatively" with no licence named before it
+goes with ends within the 40 words before it. A text held that it leaves out,
+elsewhere in the input, or one it names by no List word ("the X11 license" for
+the MIT text), gives no answer. Each name names one licence and may hold only
+the words of its slot ("the", "license", "licence" and their plurals, "version",
+"v", "only", "of", "or", "clause", "following", "below"), "any" of "any later
+version", a qualifier of a BSD name of its clauses ("the new BSD license" names
+BSD-3-Clause, "the simplified BSD license" BSD-2-Clause; "the OpenIB.org BSD
+license"), the version of the licence whose name is nearest ("GPL version 2 or
+3" leaves the "3"; "2.0" names no 2.1, "2.0.1" no 2.0), or "later" after a GNU
+name ("the Apache License 2.0 or later" leaves it); a word glued to a name
 ("Apache-2.0-with-LLVM-exception") counts as a word of its own. A choice of
 which the input gives one licence only, or whose list holds a word it does not
 know ("the EPL", "a commercial license", "version 2 or 3"), answers none

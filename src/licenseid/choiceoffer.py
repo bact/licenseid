@@ -272,7 +272,7 @@ def _sentences(statement: str) -> list[str]:
     starts = [0, *(m.end() for m in SENTENCE_END.finditer(statement))]
     ends = [*starts[1:], len(statement)]
     plain = (_plain(statement[start:end]) for start, end in zip(starts, ends))
-    return [sentence for sentence in plain if re.search("[A-Za-z]{2}", sentence)]
+    return [sentence for sentence in plain if re.search(r"[^\W\d_]{2}", sentence)]
 
 
 def _grant(sentence: str) -> list[str] | None:

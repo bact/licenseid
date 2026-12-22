@@ -89,10 +89,11 @@ _RE_POINTS_ON: Final = re.compile(
 )
 
 
-# A "+" glued to a version in words ("the GPL v2+", "version 2+"): a grant
-# of later versions no reader of the offer reads (the ID "GPL-2.0+" is read).
-_RE_VERSION_PLUS: Final = re.compile(
-    r"\b(?:v|version )\d+(?:\.\d+)*\+", re.IGNORECASE | re.ASCII
+# A "+" glued to a version in words ("the GPL v2+", "version 2+") or a
+# comparison before one ("GPL (>= 2)"): a grant of later versions no reader
+# of the offer reads (the ID "GPL-2.0+" is read).
+_RE_VERSION_MARK: Final = re.compile(
+    r"\b(?:v|version )\d+(?:\.\d+)*\+|[<>]=?\s*v?\d", re.IGNORECASE | re.ASCII
 )
 
 
@@ -340,7 +341,7 @@ def choice_of(text: str, held: Held, variant: Variant) -> Choice | None:
         not_read,
         bool(unread) and not unnamed,
         bool(unplaced),  # a text elsewhere in the input: of a part
-        _RE_VERSION_PLUS.search(offer) is not None,  # "GPL v2+": a form unread
+        _RE_VERSION_MARK.search(offer) is not None,  # "GPL v2+": a form unread
     )
     if any(doubts) or _unread(texts, held, offer, gnu):
         # The statement is the work's: any doubt is no answer, never the

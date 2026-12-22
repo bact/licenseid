@@ -103,7 +103,8 @@ _RE_LAST_WORD: Final = re.compile(r"([A-Za-z0-9][A-Za-z0-9.+'-]*) $", re.ASCII)
 _RE_PART: Final = re.compile(r"\b(?:or|and)\b|[,;|]", re.IGNORECASE | re.ASCII)
 
 # A word of an offer's list: a run from a letter or digit, its end marks off.
-_RE_WORD: Final = re.compile(r"[A-Za-z0-9][A-Za-z0-9.+'-]*", re.ASCII)
+# A word in any script: one of Cyrillic or Han is a word too, never read.
+_RE_WORD: Final = re.compile(r"[^\W_][\w.+'-]*")
 
 # A number ("2", "v2", "3-clause"), a version where it agrees with that of
 # a licence offered.
