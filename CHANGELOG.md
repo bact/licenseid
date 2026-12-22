@@ -21,9 +21,10 @@ and this project adheres to
 
 - `detect` gives no answer for a GNU notice of "version 3 or greater" (or
   higher, above, and later), not `-only`; "not dual-licensed" no longer
-  doubts a notice
+  doubts a notice ([#355])
 
 [#353]: https://github.com/bact/licenseid/pull/353
+[#355]: https://github.com/bact/licenseid/pull/355
 
 ## [0.10.3] - 2026-12-20
 
