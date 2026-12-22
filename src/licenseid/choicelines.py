@@ -247,13 +247,22 @@ def _words(line: str) -> str:
     return MARKS.sub(" ", line).strip()
 
 
+#: How many characters before an "Alternatively" are read for its foreword:
+#: more than the longest List text, so a long input costs no more.
+FOREWORD_REACH: Final = 100_000
+
+
 def foreword(text: str, at: int) -> str:
     """The words before *at* in *text* that may say whose the text before
     *at* is ("This product includes code from libfoo:", "MyApp is licensed
     under ..."): each line but blank lines, headings of the licence and a
     first line that is a title (:func:`_title`) and lines that sign the
     text (:func:`_signed`), one a line."""
-    lines = [line for line in text[:at].splitlines() if _words(line)]
+    lines = [
+        line
+        for line in text[max(0, at - FOREWORD_REACH) : at].splitlines()
+        if _words(line)
+    ]
     if lines and _title(_words(lines[0])):
         lines = lines[1:]
     return "\n".join(
@@ -272,7 +281,7 @@ _RE_EMAIL: Final = re.compile(
 # other licensing options.", "Parts of this file are from libbar."): no
 # line that signs it.
 _RE_MORE: Final = re.compile(
-    r"\b(?:licen[cs]\w*|commercial|terms|parts?)\b",
+    r"\b(?:licen[cs]\w*|commercial|terms|parts?|portions?|under|derived|based)\b",
     re.IGNORECASE | re.ASCII,
 )
 # How many words a line with an e-mail address may hold and still name a

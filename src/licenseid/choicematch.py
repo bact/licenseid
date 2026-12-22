@@ -39,6 +39,11 @@ _SENTENCE_WORDS: Final = 4
 _RE_OTHER_TERMS: Final = re.compile(
     r"\b(?:commercial|licen[cs]ing|licen[cs]es)\b", re.IGNORECASE | re.ASCII
 )
+# Words of a part or a grant: never in a line of a holder's name inside a
+# licence text.
+_RE_PART_WORDS: Final = re.compile(
+    r"\b(?:licen[cs]ed|under|includes?|portions?|derived|from|file)\b", re.ASCII
+)
 # Where a sentence before an "Alternatively" ends ("libfoo:" too), or a
 # line: one with no stop ("Portions are derived from libfoo") is no part
 # of the text after it.
@@ -72,6 +77,14 @@ def _fills(words: str, search_text: str) -> bool:
     ]
     for at, norm in enumerate(pieces):
         if inside and inside[0] <= at <= inside[-1]:
+            # In the text a line of other words names its holder, never a
+            # part or a grant ("This package includes code from libbar.").
+            if (
+                len(norm) >= _SENTENCE_WORDS
+                and _RE_PART_WORDS.search(" ".join(norm))
+                and grams.isdisjoint(gram_strings(norm))
+            ):
+                return False
             continue
         if len(norm) >= _SENTENCE_WORDS:
             return False

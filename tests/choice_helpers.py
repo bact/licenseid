@@ -9,6 +9,8 @@
 from licenseid.choiceanswer import Held
 
 GPL = "GNU General Public License"
+# A choice of two licences, the whole work its subject.
+DUAL = "This software is dual licensed under the MIT license or the ISC license."
 
 # The kernel's: "a choice of one of two licenses ... or the BSD license below".
 KERNEL = (

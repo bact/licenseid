@@ -330,3 +330,44 @@ def test_detect_words_between_a_text_and_its_alternative_give_none(
 ) -> None:
     text = f"Copyright (c) 2005 Foo Inc.\n\n{long_text('BSD-3-Clause')}\n\n{after}"
     assert not _answer(detector, f"{text}\n\n{ALTERNATIVELY}")
+
+
+@pytest.mark.parametrize(
+    "line",
+    [
+        "Copyright (c) 2005 Foo Inc., portions from libbar under the MPL",
+        "Copyright (c) 2005 Foo Inc. (portions derived from libbar, under the ISC)",
+        "Written by J Smith, derived from libbar under the GPL",
+    ],
+    ids=["portions", "derived", "written-by"],
+)
+def test_detect_a_byline_naming_a_part_gives_none(
+    detector: LicenseDetector, line: str
+) -> None:
+    text = f"/*\n * {line}\n *\n{long_text('BSD-3-Clause')}\n\n{ALTERNATIVELY}\n */"
+    assert not _answer(detector, text)
+
+
+def test_detect_a_part_named_inside_the_text_gives_none(
+    detector: LicenseDetector,
+) -> None:
+    bsd = long_text("BSD-3-Clause")
+    cut = bsd.index("THIS SOFTWARE IS PROVIDED")
+    inside = "This package includes code from libbar in its own subdirectory.\n\n"
+    text = f"{bsd[:cut]}{inside}{bsd[cut:]}\n\n{ALTERNATIVELY}"
+    assert not _answer(detector, text)
+
+
+def test_a_holder_line_inside_a_text_fills_it() -> None:
+    # A line of a holder's name inside the text shares no word of it, and
+    # names no part: the text runs on.
+    text = (
+        "redistribution and use in source forms are permitted provided that "
+        "the following conditions are met"
+    )
+    words = (
+        "Redistribution and use in source forms are permitted\n"
+        "ACME WIRELESS NETWORKS INTERNATIONAL HOLDINGS\n"
+        "provided that the following conditions are met"
+    )
+    assert choicematch._fills(words, text)  # pylint: disable=protected-access
