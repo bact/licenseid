@@ -199,7 +199,7 @@ tag. The MPL-2.0 `SAME_TEXT` example of `output.md` runs since PR #301.
 Found 2026-11-28 in the review of the 0.10.0 database. None changes an answer
 of a normal call; "old" means 0.9.4 does the same.
 
-- Fixed 2026-12-23 (PR-B): during `update`, for 0.5 to 1 s between the
+- Fixed 2026-12-23 (PR #370): during `update`, for 0.5 to 1 s between the
   commit of the rows and the commit of the fingerprints and list version, a
   fresh open was refused as `empty; run 'licenseid update'`, and an
   interrupted update left the file so. The rows, the fingerprints and the

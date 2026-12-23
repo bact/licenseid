@@ -186,7 +186,7 @@ empty one, so the next matcher said `empty` instead of `not found`.
   too.
 - **Version last.** `update` stamps `license_list_version` last, after the
   fingerprints, in the one transaction that writes the rows (since
-  2026-12-23, PR-B; before, the fingerprints and the version had commits of
+  2026-12-23, PR #370; before, the fingerprints and the version had commits of
   their own, and a reader that failed the fingerprint commit with `database
   is locked` would, with the version stamped first, have made the next plain
   `update` skip the missing fingerprints for ever). `create_schema`

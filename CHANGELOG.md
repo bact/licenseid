@@ -15,7 +15,9 @@ and this project adheres to
 
 - A `detect` or `resolve` started while `update` runs no longer finds the
   database `empty`, and an `update` that fails leaves the database as it was
-  (PR-B)
+  ([#370])
+
+[#370]: https://github.com/bact/licenseid/pull/370
 
 ## [0.10.4] - 2026-12-23
 

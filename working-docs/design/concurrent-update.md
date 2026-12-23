@@ -9,7 +9,7 @@ SPDX-License-Identifier: Apache-2.0
 
 # Reading the database while `update` rebuilds it
 
-Status: design. Proposal B step 1 is built (2026-12-23, PR-B): the rows,
+Status: design. Proposal B step 1 is built (2026-12-23, PR #370): the rows,
 the fingerprints (computed before the transaction) and the version are one
 transaction. Steps 2 and 3, the busy timeout and `VACUUM`, are not (roadmap
 item 46). The problem below is as it stood before.
