@@ -258,13 +258,17 @@ it, or between it and the "Alternatively": the text runs from the first to the
 last sentence or line of four words or more with half its words the text's, and
 no other such sentence, nor words of other terms, sits round it (no "This
 product includes code from libfoo:", "MyApp is licensed under ..." or
-"Commercial licenses:"). A statement that offers a licence it does not read,
-with no text held, gives none. A text held that it leaves out, elsewhere in the
-input, or one it names by no List word ("the X11 license" for the MIT text),
-gives no answer. Each name names one licence and may hold only the words of its
-slot ("the", "license", "licence" and their plurals, "version", "v", "only",
-"of", "or", "clause", "following", "below"), "any" of "any later version", a
-qualifier of a BSD name of its clauses ("the new BSD license" names
+"Commercial licenses:"). An "Alternatively" paragraph inside a text, between its
+conditions and its disclaimer (a kernel BSD text), goes with the text the input
+holds whole without that paragraph, and is judged as one after it. A title of up
+to 12 words with no article ("QorIQ FMan v3 1g port 0 device tree stub") above a
+copyright line is no part's name. A statement that offers a licence it does not
+read, with no text held, gives none. A text held that it leaves out, elsewhere
+in the input, or one it names by no List word ("the X11 license" for the MIT
+text), gives no answer. Each name names one licence and may hold only the words
+of its slot ("the", "license", "licence" and their plurals, "version", "v",
+"only", "of", "or", "clause", "following", "below"), "any" of "any later
+version", a qualifier of a BSD name of its clauses ("the new BSD license" names
 BSD-3-Clause, "the simplified BSD license" BSD-2-Clause; "the OpenIB.org BSD
 license"), the version of the licence whose name is nearest ("GPL version 2 or
 3" leaves the "3"; "2.0" names no 2.1, "2.0.1" no 2.0), or "later" after a GNU

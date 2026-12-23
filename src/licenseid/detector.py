@@ -13,7 +13,7 @@ from dataclasses import replace
 from typing_extensions import Unpack
 
 from licenseid.candidates import as_matches
-from licenseid.choicematch import choice_result
+from licenseid.choicematch import choice_result, held_round_alternative
 from licenseid.database import judged_database, list_texts, snapshot, text_parts
 from licenseid.datadir import get_default_db_path
 from licenseid.dbcheck import check_database_ready, reject_blank_path, require_path
@@ -548,6 +548,7 @@ class LicenseDetector:
             lambda variant: (
                 held_texts(self.db, settled, variant, found)
                 or input_texts(self.db, texts, variant)
+                or held_round_alternative(self.db, ctx.target_text, variant)
             ),
         )
         return chosen if chosen is not None else self._with_texts(settled, ctx, found)
