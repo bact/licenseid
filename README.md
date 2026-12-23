@@ -6,12 +6,14 @@
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/bact/licenseid/badge)](https://scorecard.dev/viewer/?uri=github.com/bact/licenseid)
 [![DOI](https://img.shields.io/badge/doi-10.5281%2Fzenodo.19881009-blue)](https://doi.org/10.5281/zenodo.19881009)
 
-Get the [SPDX License ID][spdx-license-id] from licence text, licence file,
-and licence URL.
+Get the [SPDX License ID][spdx-license-id] / canonical SPDX License Expression
+from licence text, licence file, and licence URL.
 
 A portable SPDX licence identification tool with a command line interface
 and a Python API.
 No database daemon or server needed.
+Under half a second for one file.
+Files can be checked in parallel.
 
 [spdx-license-id]: https://spdx.org/licenses/
 
@@ -54,6 +56,11 @@ The last row is on purpose: LicenseID prefers no answer to a doubtful guess.
   (`CC0 1.0 Universal`), the BSD aliases (`New BSD`, `BSD-3`), prose forms
   (`BSD 3-Clause License`) and trove classifiers.
 - Prints parseable, line-delimited output.
+
+**Speed:** about 0.2 to 0.3 s for one licence file, start-up included.
+1,000 licence files (7 MB; half verbatim SPDX texts, half slightly altered)
+take about 21 s in one process and 6 s in four
+(LicenseID 0.10.4, Python 3.13, Apple M4).
 
 *Used as a licence detection engine for [Pitloom] software bill of materials
 generator.*
