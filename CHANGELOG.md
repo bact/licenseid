@@ -14,7 +14,9 @@ and this project adheres to
 ### Fixed
 
 - `detect()` and the `detect` command match again on the new database when
-  an `update` lands during the match, not from a mix of both (PR-C)
+  an `update` lands during the match, not from a mix of both ([#377])
+
+[#377]: https://github.com/bact/licenseid/pull/377
 
 ## [0.10.4] - 2026-12-23
 

@@ -204,7 +204,7 @@ of a normal call; "old" means 0.9.4 does the same.
   `empty; run 'licenseid update'`. An interrupted update leaves the file so
   until the next update (old layout of transactions). A kept detector is not
   affected.
-- Fixed 2026-12-23 (PR-C): "one transaction a call" covered Tier 1 and the
+- Fixed 2026-12-23 (PR #377): "one transaction a call" covered Tier 1 and the
   loading of entries only: the fingerprint hits and the `lists` metadata
   were read after the snapshot ended, so a rebuild in that gap could mix
   two builds in one call. `detect()` now reads the stamp at its start and
