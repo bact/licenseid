@@ -312,6 +312,14 @@ def unread_grants(text: str) -> frozenset[str]:
     )
 
 
+def leaves_no_answer(text: str, top: str) -> bool:
+    """Whether *text* leaves the text tiers no answer, *top* their first ID:
+    a GNU notice that is one half of a choice (:func:`offers_a_choice`), or
+    a grant of *top*'s licence whose words no reader reads
+    (:func:`unread_grants`)."""
+    return offers_a_choice(text) or top in unread_grants(text)
+
+
 def declares_a_choice(text: str) -> bool:
     """Whether a GNU name and its version in *text*, a value read whole (an
     input of Tier 0), go on with a choice in their sentence ("GNU General
