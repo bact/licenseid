@@ -21,7 +21,7 @@ name tier: [`name-rules.md`](name-rules.md).
 - Later releases: 0.9.3, 0.9.4, 0.10.0 (the new engine, PR #249: the
   0.10.0 rows of the chronology), 0.10.1 (PRs #256 to #306), 0.10.2 (PRs
   #312 to #335), 0.10.3 (PRs #338 to #348) and 0.10.4 (PRs #353 to #356,
-  prepared 2026-12-23) are in `CHANGELOG.md`; the roadmap items they
+  2026-12-23) are in `CHANGELOG.md`; the roadmap items they
   closed are in [tech-debt-resolved-0-10.md](tech-debt-resolved-0-10.md)
   and its successors.
 - **0.9.2** (release prepared 2026-11-24): PRs #237 to #239. `detect` on a

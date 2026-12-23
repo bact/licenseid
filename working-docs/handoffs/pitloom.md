@@ -37,11 +37,11 @@ This file is the one place for what licenseid tells Pitloom back.
 ### 2026-12-23: release 0.10.4
 
 ```text
-licenseid 0.10.4 holds PRs #353 to #356 (on PyPI once tagged). It fits
-Pitloom 0.25.1 and 0.25.2, whose requirement is licenseid >=0.10, <0.11:
-no public name is removed or renamed, and the database build is
-unchanged, so no licenseid update is needed after the upgrade. Answers
-that move:
+licenseid 0.10.4 is on PyPI (2026-12-23); it holds PRs #353 to #357.
+It fits Pitloom 0.25.1 and 0.25.2, whose requirement is licenseid
+>=0.10, <0.11: no public name is removed or renamed, and the database
+build is unchanged, so no licenseid update is needed after the upgrade.
+Answers that move:
 
 - A choice stated in prose beside the texts it offers answers as one
   expression ("dual-licensed under the ISC and MIT licenses" with both
