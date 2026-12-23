@@ -55,6 +55,15 @@ _PLUS_CONDITIONS: Final = (
 #: ``LGPLv2``), with the IDs it may mean after it.
 VERSION_AMBIGUOUS: Final = "version ambiguous"
 
+#: The conditions of a refusal for the characters of a value, whatever its
+#: channel: a line break inside it, a character that does not print as it
+#: reads, one SQLite cannot bind.
+CHARACTER_CONDITIONS: Final = (
+    "line break",
+    "control or format character",
+    "lone surrogate",
+)
+
 #: The conditions of a refusal for a character or a word a loose reading
 #: would drop, or a bracket that does not pair: a text match would drop or
 #: ignore it in silence too. So is a cut ID: a text match would pick the

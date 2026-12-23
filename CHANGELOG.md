@@ -9,6 +9,14 @@ The format is based on
 and this project adheres to
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Fixed
+
+- `detect(license_id=...)` and `--id` follow `resolve()`'s character rules:
+  a line break or control character inside the ID gives no answer, and one
+  at its end makes the answer inexact ([#PR85])
+
 ## [0.10.4] - 2026-12-23
 
 ### Changed

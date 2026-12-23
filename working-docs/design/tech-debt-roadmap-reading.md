@@ -1,6 +1,6 @@
 ---
 Created: 2026-11-24
-Last-Modified: 2026-12-20
+Last-Modified: 2026-12-23
 SPDX-FileContributor: Arthit Suriyawongkul
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
@@ -588,14 +588,16 @@ text is `detect()`'s own. Left, each an exception written as data in
   plain spaces either. The cause is the order of the steps in the readers,
   not that step. Fix: build the steps in reading order.
 - **`license_id` beside `WITH`** (found 2026-12-03 by the audit of
-  `docs/resolve-values.md`; the same before PR #305): `license_id` is judged
-  by `identifiers.is_simple_expression`, which takes any `str.isspace()`
-  character round `WITH`. `GPL-2.0-only\nWITH Classpath-exception-2.0` and
-  the same with U+001C answer the expression, exact, where `resolve()`
-  refuses (`line break: U+000A`, a control character); `MIT\x1f` is exact,
-  where `resolve()` reads it as `separator`. The grid has no `license_id`
-  cell at that place. Fix: ask `resolve()`'s character gate first, in one
-  place, and add the cells. Left for after 0.10.1 by the maintainer.
+  `docs/resolve-values.md`): fixed 2026-12-23. `detect(license_id=...)`
+  asks `resolve()` first (`ruleread.as_declared`): a line break or a
+  control or format character inside it gives no answer
+  (`resolvereason.CHARACTER_CONDITIONS`, `ruleread.broken_field`), a value
+  it cut (`MIT\x1f`) is not exact. The grid has a `with` position now. Left:
+  a zero-width character or soft hyphen beside `WITH` or at the end
+  (`MIT\u200b`) is refused by `is_simple_expression`
+  (`InvalidInputError`), where `resolve()` reads it (lexical). Measured on
+  the PyPI sample, the parity corpus and 300 List IDs in five forms: only
+  the IDs with U+001F at the end moved (exact to inexact).
 - **A deprecated List name as a whole input of `detect()`** (docs audit,
   2026-12-03; reported by the audit, not rerun): `GNU General Public License
   v2.0 w/Classpath exception` gives no match as an argument, while a tag
