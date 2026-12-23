@@ -1,6 +1,6 @@
 ---
 Created: 2026-08-19
-Last-Modified: 2026-12-23
+Last-Modified: 2026-12-24
 SPDX-FileContributor: Arthit Suriyawongkul
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
@@ -627,10 +627,17 @@ Found by the reviews of 2026-12-17 and 2026-12-18, left for a later release:
 - A notice of one licence beside the whole text of another, read as a
   text with no name (`detect(text=...)`, standard input): python-dateutil
   3.0.0's `LICENSE` (an Apache-2.0 notice, then the BSD-3-Clause text)
-  answers `Apache-2.0` (0.9187, `TEXTS=BSD-3-Clause`), half of what the
-  file grants. Named `LICENSE` it gives none (`firsttext`). For 0.10.5:
-  count such files, then decide whether a notice answer stands beside
-  another licence's whole text.
+  answered `Apache-2.0` (0.9187, `TEXTS=BSD-3-Clause`), half of what the
+  file grants. Fixed (branch `text-beside-another-text`, decided with the
+  advice of a second model): one text found of another licence refuses a
+  text answer, unless it explains less of the input than another
+  candidate (`gramselect.guarded`: a part of the answer's own text that
+  holds it). Counted, text read with no name: 25 of 1,013 licence files
+  move to none, all Debian `copyright` files of several licences (a DEP-5
+  first stanza is a default, not the package's licence); 1 of 3,019
+  headers (`sys/quota.h`, LGPL-2.1 notice and a BSD text); golden and
+  403 Linux blocks unchanged. libstdc++ headers (GPL-3.0 notice and the
+  HP text) keep `GPL-3.0-or-later`: the notice shares more grams.
 - "GPL v3 compatible MIT License" lists `CNRI-Python-GPL-Compatible`
   (0.8627, by name) in `--top 3`.
 

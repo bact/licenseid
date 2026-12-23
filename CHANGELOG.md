@@ -9,6 +9,14 @@ The format is based on
 and this project adheres to
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Changed
+
+- **Behaviour change:** `detect` gives no answer (`REASON=several texts`)
+  for a text that holds one licence's text whole and resembles another's
+  (an Apache-2.0 notice, then the BSD-3-Clause text) ([#PR])
+
 ## [0.10.4] - 2026-12-23
 
 ### Changed
