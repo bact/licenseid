@@ -232,9 +232,9 @@ Common options:
 The system uses a **composite score** (similarity + coverage bonus/penalty +
 marker confidence boost + optional popularity weight, in that order) to
 prefer the tightest match. For example, it distinguishes a short permissive
-licence from a superset that shares the same preamble. The score ranks candidates; it does
-not measure fit: [output](output.md) says what `SCORE`, `SIMILARITY` and
-`COVERAGE` measure.
+licence from a superset that shares the same preamble. The score ranks
+candidates; it does not measure fit: [output](output.md) says what `SCORE`,
+`SIMILARITY` and `COVERAGE` measure.
 
 ## Resolve a declared value
 
