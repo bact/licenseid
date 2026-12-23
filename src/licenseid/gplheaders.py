@@ -320,8 +320,7 @@ def unread_grants(text: str) -> frozenset[str]:
     of them comes first (roadmap item 92). Not a "+" ("v3+"), which keeps
     its own readers."""
     return frozenset(
-        f"{grant.license_id.removesuffix('-only').removesuffix('-or-later')}"
-        f"{suffix}"
+        f"{grant.license_id.removesuffix('-only').removesuffix('-or-later')}{suffix}"
         for grant in header_grants(text)
         if grant.unread
         for suffix in ("-only", "-or-later")
