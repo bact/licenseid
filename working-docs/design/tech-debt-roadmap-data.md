@@ -275,8 +275,10 @@ costs 0.2 to 0.6 ms, so a cache of declared values does not pay.
 Measured 2026-12-23 (same note, "how often a licence file repeats"): of the
 5,165 licence files in the wheels of the top 5,000 PyPI projects, 31.3 %
 repeat one seen before byte for byte; they are mostly long texts, so a cache
-by bytes would save 42 % of `detect()`'s time there (110 of 260 s, about
-21 ms a file). Open: the maintainer's decision on a cache of texts alone.
+by bytes would save 42 % of `detect()`'s time there (110 of 260 s, 21 ms a
+file on average). About half is a few publishers' many packages: counted
+once per family of names, 18 % of calls and 25 % of the time. Open: the
+maintainer's decision on a cache of texts alone.
 Recommended (2026-12-23, for that decision): not by default; if built,
 opt-in, in a module of its own beside `keptdetector` (not `detector.py`),
 keyed by the SHA-256 of the decoded text, every option and both stamps
