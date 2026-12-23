@@ -1,6 +1,6 @@
 ---
 Created: 2026-09-20
-Last-Modified: 2026-12-03
+Last-Modified: 2026-12-23
 SPDX-FileContributor: Arthit Suriyawongkul
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
@@ -364,7 +364,10 @@ mode), the main file alone as `cp` leaves it.
   of `unreadable`: where the read-only open left the file open
   (`failure is None`), licenseid's outdated file with a hot journal is
   still judged by the handle after its rollback, as before this change
-  (second review, 2026-12-02; no wrong write follows from it).
+  (second review, 2026-12-02; no wrong write follows from it). Decided
+  2026-12-23 (roadmap item 75): kept. The rolled-back file is the one to
+  trust; the copy is not taken atomically, and the two verdicts differ only
+  under a concurrent writer. Pinned in `tests/test_decided_limits.py`.
 - A ready licenseid database in WAL mode without its `-wal` (built before
   0.4.2, copied) is `unreadable` to a lookup on macOS's SQLite, with no
   action named; `update` rebuilds it and takes it out of WAL mode.

@@ -34,7 +34,7 @@ from db_asserts import (  # noqa: F401  # pylint: disable=unused-import
     run_cli,
     safe_home,  # an autouse fixture: imported to apply it here
 )
-from db_variants import create_database, make_ready_file_db, writer
+from db_variants import crashed, create_database, make_ready_file_db, writer
 from release_fakes import release_bundle, ship
 
 from licenseid import dbcheck
@@ -64,22 +64,6 @@ def lone_wal(path: Path) -> Path:
 
 def hot_journal(path: Path) -> Path:
     path.with_name(path.name + "-journal").write_bytes(JOURNAL)
-    return path
-
-
-def crashed(path: Path, *statements: str) -> Path:
-    """*path* after a writer crashed between writing its pages to the file
-    and deleting its journal: SQLite's own hot journal of a real
-    transaction, which holds the pages as they were before it."""
-    journal = path.with_name(path.name + "-journal")
-    with contextlib.closing(sqlite3.connect(path, isolation_level=None)) as conn:
-        conn.execute("PRAGMA synchronous = OFF")  # the pages reach the file now
-        conn.execute("BEGIN IMMEDIATE")
-        for statement in statements:
-            conn.execute(statement)
-        kept = journal.read_bytes()
-        conn.execute("COMMIT")
-    journal.write_bytes(kept)
     return path
 
 
