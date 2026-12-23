@@ -155,7 +155,7 @@ class LicenseDatabase(DatabaseHandle):
         except DatabaseNotReadyError as exc:
             if needs_writing(exc.__cause__):  # a hot journal, or a WAL's -shm
                 self._connections.recover()
-                judged = self._judged()
+                judged = self._judged(judge=True)  # the file judged was not this
             elif is_absent(str(self.db_path)):
                 raise not_found_error(str(self.db_path)) from exc
             else:
@@ -164,10 +164,12 @@ class LicenseDatabase(DatabaseHandle):
             raise judged[1]
         return judged
 
-    def _judged(self) -> Refusal | DatabaseMetadata:
-        """The refusal of the file, or its metadata, in one read."""
+    def _judged(self, judge: bool = False) -> Refusal | DatabaseMetadata:
+        """The refusal of the file, or its metadata, in one read; judged if
+        this handle judges, or if *judge* (a file just recovered, which
+        ``check_database_ready`` could not read)."""
         with self._connection() as conn:
-            if self._judge:
+            if self._judge or judge:
                 refusal = connection_refusal(conn, str(self.db_path))
                 if refusal is not None:
                     return refusal

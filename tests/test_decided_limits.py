@@ -24,7 +24,7 @@ from list_entries import lic_entry
 from packaged_list import database_of, synthetic_bundle
 
 from licenseid.cli import cli
-from licenseid.database import LicenseDatabase
+from licenseid.dbschema import BUILD_VERSION
 from licenseid.detector import LicenseDetector
 from licenseid.errors import DatabaseNotReadyError
 
@@ -80,9 +80,7 @@ def test_a_wal_database_on_read_only_media_is_unreadable(
 
 def test_a_text_edited_by_hand_is_read_as_it_is(fresh: Path, tmp_path: Path) -> None:
     """Item 75, decided: a file edited by hand is outside the contract. The
-    edited text is the one compared (its coded copy fails its check), its
-    old core and fingerprints stay beside it, and the coverage is still at
-    most 1."""
+    edited text is the one compared, and the coverage is still at most 1."""
     path = _copy(fresh, tmp_path)
     edited = BODY + " and in every work made from it by anyone at all"
     with writer(path) as conn:
@@ -106,7 +104,6 @@ def _swap_blobs(path: Path) -> None:
             by_ids.setdefault(bytes(ids), gram)
         singles = sorted((k, h) for k, h in by_ids.items() if len(k) == 2)
         (one, first), (_, second) = singles[0], singles[-1]
-        assert one != singles[-1][0]
         conn.execute("UPDATE text_postings SET ids = ? WHERE h = ?", (one, second))
         conn.execute(
             "UPDATE text_postings SET ids = ? WHERE h = ?", (singles[-1][0], first)
@@ -115,27 +112,55 @@ def _swap_blobs(path: Path) -> None:
 
 def test_swapped_postings_keep_the_answer(fresh: Path, tmp_path: Path) -> None:
     """Item 75, decided: the postings carry no content check; a swap only a
-    deliberate edit makes keeps the top answer and raises nothing."""
+    deliberate edit makes keeps the top answer and raises nothing; it only
+    adds a runner-up, the other text, that Tier 1 now finds."""
     path = _copy(fresh, tmp_path)
+
+    def answers() -> list[list[str]]:
+        detector = LicenseDetector(str(path))
+        return [[r["expression"] for r in detector.detect(t)] for t in (BODY, OTHER)]
+
+    assert answers() == [["MIT"], ["ISC"]]
     _swap_blobs(path)
-    assert LicenseDetector(str(path)).detect(BODY)[0]["expression"] == "MIT"
-    assert LicenseDetector(str(path)).detect(OTHER)[0]["expression"] == "ISC"
+    assert answers() == [["MIT", "ISC"], ["ISC", "MIT"]]
+
+
+def _outdated_and_crashed(fresh: Path, tmp_path: Path) -> Path:
+    """An outdated file (build v7) that a writer left with a hot journal."""
+    path = _copy(fresh, tmp_path)
+    with writer(path) as conn:
+        conn.execute("UPDATE db_metadata SET value = '7' WHERE key = 'build_version'")
+    crashed(path, "DELETE FROM licenses")
+    assert path.with_name(path.name + "-journal").exists()
+    return path
 
 
 def test_an_outdated_file_with_a_hot_journal_is_judged_after_its_rollback(
     fresh: Path, tmp_path: Path
 ) -> None:
     """Item 75, decided: the handle judges the file it rolled back, not the
-    copy judged before: ``build vN outdated``, and ``update`` rebuilds it."""
-    path = _copy(fresh, tmp_path)
-    with writer(path) as conn:
-        conn.execute("UPDATE db_metadata SET value = '7' WHERE key = 'build_version'")
-    crashed(path, "DELETE FROM licenses")
+    copy judged before: ``build vN outdated``, and ``update`` rebuilds it.
+    ``check_database_ready`` cannot read past the journal, so the handle
+    ``judged_database`` opens judges it once rolled back: it answered from
+    the outdated file before."""
+    path = _outdated_and_crashed(fresh, tmp_path)
     with pytest.raises(DatabaseNotReadyError) as raised:
-        LicenseDatabase(str(path), create=False)
-    assert (
-        str(raised.value) == f"database: build v7 outdated: current v12{UPDATE_ACTION}"
+        LicenseDetector(str(path)).detect(license_id="MIT")
+    assert str(raised.value) == (
+        f"database: build v7 outdated: current v{BUILD_VERSION}{UPDATE_ACTION}"
     )
     assert not path.with_name(path.name + "-journal").exists()  # rolled back
     database_of(RAW, path)
     assert LicenseDetector(str(path)).detect(license_id="MIT")
+
+
+@pytest.mark.parametrize("command", ["detect", "resolve", "is-osi"])
+def test_the_cli_refuses_an_outdated_file_with_a_hot_journal(
+    fresh: Path, tmp_path: Path, command: str
+) -> None:
+    """Exit 2 with the outdated build, not an answer."""
+    path = _outdated_and_crashed(fresh, tmp_path)
+    args = ["--id", "MIT"] if command == "detect" else ["MIT"]
+    result = CliRunner().invoke(cli, [f"--db={path}", command, *args])
+    assert result.exit_code == 2
+    assert result.stderr.startswith("ERROR: database: build v7 outdated:")

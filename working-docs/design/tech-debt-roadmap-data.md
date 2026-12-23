@@ -86,7 +86,8 @@ and signal cases (closed streams, a closed pipe, an output write error,
 Ctrl-C) were fixed on 2026-10-02 (`tech-debt-resolved.md`); a replaced
 database in 0.4.2 (`database-readiness-gate.md`); a data directory `update`
 cannot make, a `file://localhost/` path and symlink loops in PR #209
-(2026-11-15, `tech-debt-resolved-0-5.md`). Open: the three cases below.
+(2026-11-15, `tech-debt-resolved-0-5.md`). Of the three cases below, two
+are decided (2026-12-23) and one is open.
 
 - **A valid but read-only database** (a read-only mount, a root-owned
   install): every database licenseid writes is in WAL mode, and SQLite must
@@ -236,7 +237,7 @@ of a normal call; "old" means 0.9.4 does the same.
   1 (`result._capped`); a check at opening would hash every text in every
   process. Pinned in `tests/test_decided_limits.py`.
 - Decided 2026-12-23, not fixed: the postings blobs carry no content check;
-  swapped blobs keep the answer but `TEXTS` becomes none and the runner-ups
+  swapped blobs keep the top answer, but the runner-ups and `TEXTS` can
   change. The options and their cost are in the gram postings note
   (`gram-postings.md`, "Decisions"). Pinned in
   `tests/test_decided_limits.py`.
@@ -248,7 +249,10 @@ Done when: each is fixed or decided not to be, with a test.
   (`outdated`, `empty`, `newer`) is not used, the handle judges after its
   own rollback, as before PR #294. No wrong write follows
   (`database-readiness-gate.md`, "Left open"). Decided 2026-12-23: kept;
-  the reason is there. Pinned in `tests/test_decided_limits.py`.
+  the reason is there. Pinned in `tests/test_decided_limits.py`, which
+  found that the handle `judged_database` opens did not judge after its
+  rollback: `detect` and `is-*` answered from the outdated file. Fixed the
+  same day (`LicenseDatabase._check_ready` judges a file it recovered).
 
 Impact 2, Risk 3, Effort 4.
 

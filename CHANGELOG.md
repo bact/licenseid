@@ -9,6 +9,14 @@ The format is based on
 and this project adheres to
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Fixed
+
+- `detect`, `is-*` and `detect()` refuse an outdated database that a crashed
+  writer left with a journal, as `build vN outdated`, instead of answering
+  from it once the journal is rolled back (PR-E)
+
 ## [0.10.4] - 2026-12-23
 
 ### Changed

@@ -309,7 +309,10 @@ mode), the main file alone as `cp` leaves it.
   - Any other refusal (`empty`, `outdated`, `newer`) stands only in place
     of `unreadable`. What `_open_failure` left open for a connection that
     can write (a hot journal, a `-shm` to make) stays open: the journal may
-    hold the rows the file lacks.
+    hold the rows the file lacks. The handle judges the file once it has
+    rolled it back, even one `check_database_ready` passed
+    (`judged_database`): before 2026-12-23 that one did not, and answered
+    from an outdated file with a hot journal.
   - A lock stays `unknown`, unread: somebody is writing the file.
 - **Both policies, unchanged in code.** Read: refuses the stored refusal
   where it refused `unreadable`, and `invalid` where it had no verdict.
