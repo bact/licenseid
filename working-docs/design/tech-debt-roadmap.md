@@ -416,8 +416,10 @@ figures are CPU time of one call, measured on 0.10.0 and 0.9.4.
   marker names, beside another text found whole, and the guard of 0.10.0
   keeps them as they were: `83a1fcfd` (`LGPL-2.1-or-later` 0.9187,
   `TEXTS=NCL`, labelled `LGPL-2.1-or-later`) and `f3b34c66` (`Apache-2.0`
-  0.9187, `TEXTS=BSD-3-Clause`, no label). Decide whether a marker's licence
-  answers above a text found, with these as fixtures.
+  0.9187, `TEXTS=BSD-3-Clause`, no label). Decided (branch
+  `text-beside-another-text`, item 92): neither answers; a licence the input
+  only resembles gives no answer beside another licence's text found whole,
+  unless that text explains less of the input (`gramselect.guarded`).
 
 Done when: each is fixed or decided not to be, with its number measured again.
 
