@@ -9,6 +9,13 @@ The format is based on
 and this project adheres to
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Fixed
+
+- A manifest `license` field that is a licence name with an end mark (`MIT
+  License.`) is no longer exact, as `resolve()` reads it ([#PR83])
+
 ## [0.10.4] - 2026-12-23
 
 ### Changed

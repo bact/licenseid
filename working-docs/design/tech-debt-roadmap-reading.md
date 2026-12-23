@@ -1,6 +1,6 @@
 ---
 Created: 2026-11-24
-Last-Modified: 2026-12-20
+Last-Modified: 2026-12-23
 SPDX-FileContributor: Arthit Suriyawongkul
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
@@ -498,33 +498,6 @@ Waits for Pitloom to ask, with the packages that need it.
 
 Impact 2, Risk 3, Effort 3.
 
-## 83. `EXACT` of a field that is a List name with an end mark — Priority 16
-
-Found while finding 6 of item 80 (resolved, see
-`tech-debt-resolved-0-10.md`) was built (PR #286, 2026-12-02), on 0.10.0
-as on `main`. The rule says a `license` field is not exact when `resolve()`
-cut its value (`MIT.`, an end mark left off). For a field that is a List
-name with an end mark, `detect()` does not hold to one rule (the List
-3.29.0 of the fixtures, `tests/test_deprecated_names.py` pins the first):
-
-| Field value | Answer | `exact` |
-| --- | --- | --- |
-| `wxWindows Library License.` | `wxWindows` | true |
-| `MIT License.` | `MIT` | true |
-| `Nunit License.` | `Nunit` | false |
-| `GNU General Public License v2.0 only.` | `GPL-2.0-only` | false |
-
-To do: find which reader answers each row first (the cause is not known
-yet), then decide the one rule with the maintainer; the rule as written
-says none of the four is exact. A tag is judged by its leading expression
-and is not part of this. Measure base against branch on the manifests and
-the golden before a change: an `exact` that turns false is visible to a
-caller. Of the same kind (review of 2026-12-02): `bzip2-1.0.5 License`
-answers exact, though a `prose_form` step read it into a kept deprecated
-ID.
-
-Impact 2, Risk 2, Effort 2.
-
 ## 84. A grant beside a deprecated name in a field or a tag — Priority 12
 
 Left open by PR #286 (2026-12-02). A `license` field or a tag that is the
@@ -567,7 +540,10 @@ text is `detect()`'s own. Left, each an exception written as data in
   `3-Clause BSD License`, `Two-clause BSD license`, `New BSD license`) and
   the `detect()` text of `BSD 2-Clause FreeBSD License` and `Net-SNMP
   License`. Left as it is by the maintainer on 2026-12-02: design it with
-  the alias names, not as a case for deprecated IDs.
+  the alias names, not as a case for deprecated IDs. Of the same kind (from
+  item 83): a field `bzip2-1.0.5 License` answers exact, though a
+  `prose_form` step reads it into a kept deprecated ID (a field is judged by
+  its leading expression).
 - **U+001C to U+001F in a tag or a field** read as spaces (`MIT\x1cOR ISC`
   is `ISC OR MIT`, exact), where `resolve()` refuses a control character:
   Python's `\s` and `str.split()` count them. Using `WHITE_SPACE` in

@@ -39,8 +39,8 @@ holds them and item 78's file name in the CLI, and its review left item
 (item 91, PR #353; its short and GNU-only choices stay open). Release
 0.10.4 (2026-12-23, PRs #353 to #356) holds item 91's reader, the kernel
 BSD "Alternatively" text and item 92's "version 3 or greater" fix. Next:
-dulwich's choice (item 91, 0.10.5); then items 79 (`relation()`) and 83 to
-85. Item 93 (2026-12-21) plans to split
+dulwich's choice (item 91, 0.10.5); then items 79 (`relation()`), 84 and
+85. Item 83 is resolved (2026-12-23). Item 93 (2026-12-21) plans to split
 evidence from decision: item 91's reader is the shape of its first step,
 and item 71 waits on its second. Items 71 to
 75 were found while that engine was built; 72 waits on 71. Items 76 to 78
@@ -51,7 +51,7 @@ item 31 is that revision.
 
 The open items on reading a declared value or a name (`resolve()`, the
 name tier, `--variant`, `EXACT`, the lists page: items 26, 46, 47, 49, 50,
-52, 54, 55, 58, 63, 79, 83, 84, 85) are in
+52, 54, 55, 58, 63, 79, 84, 85) are in
 [`tech-debt-roadmap-reading.md`](tech-debt-roadmap-reading.md), split
 2026-11-24 at the size limit.
 
