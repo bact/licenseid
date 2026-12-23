@@ -14,7 +14,9 @@ and this project adheres to
 ### Fixed
 
 - Ctrl-C while the `licenseid` command starts exits 130 with no traceback
-  (PR-A)
+  ([#365])
+
+[#365]: https://github.com/bact/licenseid/pull/365
 
 ## [0.10.4] - 2026-12-23
 
