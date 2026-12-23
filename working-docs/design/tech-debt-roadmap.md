@@ -582,7 +582,11 @@ Found by the reviews of 2026-12-17 and 2026-12-18, left for a later release:
   Apache look-alikes in `--top`. The name `several texts` stays.
 - An input of 10 to 29 words that holds a GNU grant sentence and other text
   gets no answer: the notice reader doubts it and the text tiers have too
-  few words.
+  few words. Counted (2026-12-23): no real input has this shape (0 of 3,019
+  headers, 0 of 1,013 licence files, 0 of the 462 PyPI values); the one
+  short GNU header with no answer names its licence without a grant
+  sentence ("License terms: GNU General Public License (GPL) version 2",
+  Linux's `caif_socket.h`). Left until an input shows it.
 - "not dual-licensed" doubts a GNU notice: the "dual licensed" reader has no
   guard for a negation.
 - A whole input that holds a full licence text and a GNU notice offering a
