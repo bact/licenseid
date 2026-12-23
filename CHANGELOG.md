@@ -17,6 +17,8 @@ and this project adheres to
   by an older build's refuses it (`build vN outdated`), as at opening,
   instead of answering from it ([#372])
 
+[#372]: https://github.com/bact/licenseid/pull/372
+
 ## [0.10.4] - 2026-12-23
 
 ### Changed
