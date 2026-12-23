@@ -9,8 +9,8 @@ SPDX-License-Identifier: Apache-2.0
 
 # Results for 0.10.4: a choice of licences in prose
 
-Release 0.10.4 was prepared on 2026-12-23 (PR #357, not yet tagged). It
-holds PRs #353 to #356. Sources, unless another is named: `CHANGELOG.md`
+Release 0.10.4 was tagged on 2026-12-23 (`v0.10.4`, PR #357). It holds
+PRs #353 to #356. Sources, unless another is named: `CHANGELOG.md`
 (section `[0.10.4]`); `working-docs/design/tech-debt-roadmap.md` (roadmap)
 items 91 and 92; the PR bodies (`gh api repos/bact/licenseid/pulls/N`);
 the session transcript `7f1c72b5` (2026-12-21 to 2026-12-23, UTC). All
