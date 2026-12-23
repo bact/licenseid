@@ -1,6 +1,6 @@
 ---
 Created: 2026-11-03
-Last-Modified: 2026-12-17
+Last-Modified: 2026-12-23
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
 SPDX-License-Identifier: Apache-2.0
@@ -482,10 +482,11 @@ start with a digit (`389-exception`).
 no members (a category such as `OSI Approved`, a name that is no family),
 for an input `family_of()` gives `None` for, and for a GNU licence that
 states no "or later" against an "or later" classifier of its line
-(`GPL-2.0-only` or `GPL-2.0` and `v2 or later`), or for a variant the List
-gives another licence's text and page against a family of that licence
-(`MPL-2.0-no-copyleft-exception` and `Mozilla Public License 2.0 (MPL 2.0)`),
-whose reading is left to you.
+(`GPL-2.0-only` or `GPL-2.0` and `v2 or later`), or for a variant that
+shares its text and its List page with another licence, against a family of
+that licence (`MPL-2.0-no-copyleft-exception` and `Mozilla Public License 2.0
+(MPL 2.0)`), whose reading is left to you. `family_of()` gives such a variant
+no family: `()`.
 The members of each family, with their
 evidence, are in [the lists page](lists.md#licence-families).
 

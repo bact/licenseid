@@ -1,6 +1,6 @@
 ---
 Created: 2026-11-09
-Last-Modified: 2026-12-20
+Last-Modified: 2026-12-23
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
 SPDX-License-Identifier: Apache-2.0
@@ -187,7 +187,9 @@ Common options:
   Where the input holds one licence text whole, a look-alike of that text
   is listed only when the input names it (a tag, a notice, a licence the
   text itself names), so there may be fewer than `<n>`
-  ([how-it-works.md](how-it-works.md)).
+  ([how-it-works.md](how-it-works.md)). A licence whose text holds another's
+  is listed beside it: an Apache-2.0 notice alone gives `Apache-2.0`, then
+  `FSL-1.1-ALv2` and `ECL-2.0`.
 - `--exact`: Keep only exact results (`EXACT=true`, see [output.md](output.md)).
 - `--pop/--no-pop`: Weigh results by popularity, or not (default off).
 - `--variant auto|as-written|only|or-later`: What to answer for a licence
@@ -228,11 +230,11 @@ Common options:
   `-only` twin. `resolve` has none.
 
 The system uses a **composite score** (similarity + coverage bonus/penalty +
-optional popularity weight + marker confidence boost) to prefer the tightest
-match. For example, it distinguishes a short permissive licence from a
-superset that shares the same preamble. The score ranks candidates; it does
-not measure fit: [output](output.md) says what `SCORE`, `SIMILARITY` and
-`COVERAGE` measure.
+marker confidence boost + optional popularity weight, in that order) to
+prefer the tightest match. For example, it distinguishes a short permissive
+licence from a superset that shares the same preamble. The score ranks
+candidates; it does not measure fit: [output](output.md) says what `SCORE`,
+`SIMILARITY` and `COVERAGE` measure.
 
 ## Resolve a declared value
 
