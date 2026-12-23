@@ -82,7 +82,7 @@ _RE_FILE_ASIDE: Final = re.compile(
 # the License, or (at your option) any later version"), read as part of the
 # name before it.
 _RE_EITHER_LATER: Final = re.compile(
-    r"[;,]? ?either version (\d+(?:\.\d+)*)(?: of the License)?,? or"
+    r"[;,]? ?either version (\d+(?:\.\d+)*)(?: of (?:the|that) License)?,? or"
     r" (?:\(at your option\) )?any later version",
     _FLAGS,
 )

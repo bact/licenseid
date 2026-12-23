@@ -482,10 +482,11 @@ Open:
   with no word of three letters), "either license" whose names are in the
   sentence before, "MIT and/or ISC".
 - An "Alternatively" put inside a BSD text (the kernel's dual BSD/GPL
-  header, before the disclaimer) breaks the whole text, so `TEXTS` holds
-  none and the GPL is half a choice: none, where `main` gave
-  BSD-3-Clause. Reading a text whole with one known sentence inserted
-  would win it back.
+  header, before the disclaimer) is read as one after the text the input
+  holds without it (0.10.4): 325 of 403 such Linux 6.12 headers answer,
+  none before. Left: a title ending in a stop ("... with 24 portals."), a
+  GPL grant or a history before the BSD text, random.c's "this product"
+  form (8), whose BSD text is no List text held whole.
 - An input of more than eight statements (`MAX_STATEMENTS`) reads none,
   so the tiers may answer one licence of a choice (the same statement nine
   times with the MIT and ISC texts gives `MIT`, as on `main`): such an input
@@ -513,11 +514,13 @@ Open:
   a one-line description there ("A small library for parsing things",
   "Version 1.2.3") reads as a part's name: none.
 - A lead-in of fewer than four words before a kernel BSD text ("From
-  libfoo:") is not judged: the "Alternatively" answers. Freescale's
-  "ALTERNATIVELY, ... either version 2 ... or any later version" inside a
-  BSD text it does not hold whole gives none, as random.c's. So does a
-  slice of a List text whose own terms offer the GPL (Brian Gladman's
-  "ALTERNATIVELY, ..."): the statement is checked against held texts only.
+  libfoo:") is not judged: the "Alternatively" answers. A slice of a List
+  text whose own terms offer the GPL (Brian Gladman's "ALTERNATIVELY,
+  ...") gives none: the statement is checked against held texts only.
+- A full licence text beside a GNU notice that offers it as the choice
+  ("version 2, or the MIT License"; item 92): no real input of 1,013
+  licence files and 3,019 headers holds one (2026-12-22), so it stays
+  unanswered until one turns up.
 - Half answers as on `main`, left by item 91: Qt's header (Commercial,
   LGPL-3, then GPL "Alternatively" blocks under "... Usage" headings with
   no stop, which join the "Alternatively" sentence as its subject) answers
@@ -587,8 +590,11 @@ Found by the reviews of 2026-12-17 and 2026-12-18, left for a later release:
   short GNU header with no answer names its licence without a grant
   sentence ("License terms: GNU General Public License (GPL) version 2",
   Linux's `caif_socket.h`). Left until an input shows it.
-- "not dual-licensed" doubts a GNU notice: the "dual licensed" reader has no
-  guard for a negation.
+- Fixed (2026-12-22): "not dual-licensed" no longer doubts a GNU notice;
+  "version 3 or greater" ("or higher", "or above", "and later") gives no
+  answer instead of `-only`. Reading these words as "or later" in
+  `classify.OR_LATER_PHRASE` (every reader, `resolve()` included) waits for
+  a PyPI count: "or higher" is the usual wording of a tool requirement.
 - A whole input that holds a full licence text and a GNU notice offering a
   choice (the MIT text, then "version 2, or the MIT License") gets no answer
   (`REASON=several texts`, `TEXTS=MIT`). Decided (2026-12-20): kept, as

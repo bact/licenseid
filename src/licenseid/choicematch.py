@@ -13,15 +13,17 @@ from collections.abc import Callable
 from typing import TYPE_CHECKING, Final
 
 from licenseid.choiceanswer import Held, choice_of, shares_words
+from licenseid.choicelines import without_alternative
 from licenseid.database import list_flags
 from licenseid.exceptiontexts import input_exceptions
 from licenseid.gramselect import passes
 from licenseid.normalize import normalize_text
 from licenseid.plusoperator import grant_stem
 from licenseid.resolvefirst import match_of
-from licenseid.retrieval import filters_of
+from licenseid.retrieval import filters_of, text_candidates
 from licenseid.ruleread import detect_read
 from licenseid.textgrams import gram_strings
+from licenseid.textnames import input_texts
 from licenseid.variants import DEFAULT, warn_guess
 
 if TYPE_CHECKING:
@@ -29,7 +31,7 @@ if TYPE_CHECKING:
     from licenseid.matchcontext import MatchContext
     from licenseid.types import InternalMatch, LicenseFlags, RawMatch, Variant
 
-__all__ = ["choice_result", "list_name"]
+__all__ = ["choice_result", "held_round_alternative", "list_name"]
 
 # A sentence of this many words or more shares a word 3-gram with the
 # licence text it is part of.
@@ -94,6 +96,18 @@ def _fills(words: str, search_text: str) -> bool:
         ):
             return False  # "Commercial licenses:": terms of no text held
     return True
+
+
+def held_round_alternative(
+    db: "LicenseDatabase", text: str, variant: "Variant"
+) -> list[str] | None:
+    """The texts *text* holds whole once its "Alternatively" paragraph
+    inside one is cut (``choicelines.without_alternative``): the text the
+    alternative is offered to."""
+    cut = without_alternative(text)
+    if cut is None:
+        return None
+    return input_texts(db, text_candidates(db, cut), variant)
 
 
 def choice_result(
