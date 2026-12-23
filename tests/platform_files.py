@@ -88,6 +88,7 @@ PLATFORM_FILES: Final[frozenset[str]] = frozenset(
         "test_public_surface.py",
         "test_releasebuild_dist.py",
         "test_releasebuild_pin.py",
+        "test_replaced_database.py",
         "test_resolver.py",
         "test_resolver_choice_cache.py",
         "test_resolver_choice_states.py",

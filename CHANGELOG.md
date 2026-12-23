@@ -9,6 +9,14 @@ The format is based on
 and this project adheres to
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Fixed
+
+- A `LicenseDetector` or read-only `LicenseDatabase` whose file is replaced
+  by an older build's refuses it (`build vN outdated`), as at opening,
+  instead of answering from it (PR-D)
+
 ## [0.10.4] - 2026-12-23
 
 ### Changed

@@ -1,6 +1,6 @@
 ---
 Created: 2026-11-28
-Last-Modified: 2026-12-03
+Last-Modified: 2026-12-23
 SPDX-FileContributor: Arthit Suriyawongkul
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
@@ -208,9 +208,15 @@ of a normal call; "old" means 0.9.4 does the same.
   fingerprint hits and the `lists` metadata are read after the snapshot ends,
   so a rebuild to another release in that gap could mix them into one call
   (not observed to change an answer).
-- A kept detector whose file is replaced in place by a 0.9.x file still
-  answers names from it; texts fail with `unreadable: no such table:
-  license_texts`.
+- Fixed 2026-12-23 (PR-D): a kept detector whose file was replaced in place
+  by a 0.9.x file answered names from it, and texts failed with
+  `unreadable: no such table: license_texts`. A handle that only reads now
+  judges its file again when `last_update_datetime` changes
+  (`dbcache.TableCache`, `tests/test_replaced_database.py`). Left: a file
+  put in place with the same stamp is not seen; a readable newer one is read
+  without the `build vN newer` warning given at opening; another program's
+  file reads `unreadable: no such table: db_metadata` (the stamp query fails
+  before the verdict), not `invalid`.
 - An outdated file in an install without the packaged bundle (editable,
   `LICENSEID_BUNDLE=skip`) makes `resolve` exit 2; 0.9.4 warned and answered.
   With the wheel it falls back to the packaged list.
