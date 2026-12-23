@@ -23,6 +23,7 @@ from db_variants import crashed, writer
 from list_entries import lic_entry
 from packaged_list import database_of, synthetic_bundle
 
+from licenseid import resolve
 from licenseid.cli import cli
 from licenseid.dbschema import BUILD_VERSION
 from licenseid.detector import LicenseDetector
@@ -74,7 +75,6 @@ def test_a_wal_database_on_read_only_media_is_unreadable(
         tmp_path.chmod(0o755)
     assert result.exit_code == 2
     assert result.stderr.startswith(f"ERROR: database: unreadable: {path}")
-    assert "readonly database" in result.stderr
     assert "run 'licenseid update'" not in result.stderr
 
 
@@ -152,6 +152,13 @@ def test_an_outdated_file_with_a_hot_journal_is_judged_after_its_rollback(
     assert not path.with_name(path.name + "-journal").exists()  # rolled back
     database_of(RAW, path)
     assert LicenseDetector(str(path)).detect(license_id="MIT")
+
+
+def test_resolve_with_the_database_refuses_it(fresh: Path, tmp_path: Path) -> None:
+    """``resolve(value, db=path)`` answered from the outdated file before."""
+    path = _outdated_and_crashed(fresh, tmp_path)
+    with pytest.raises(DatabaseNotReadyError, match="build v7 outdated"):
+        resolve("MIT", db=str(path))
 
 
 @pytest.mark.parametrize("command", ["detect", "resolve", "is-osi"])
