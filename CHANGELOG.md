@@ -15,7 +15,9 @@ and this project adheres to
 
 - `detect` gives no answer for a GNU grant of "version 3 of the License or
   greater" or "or any version greater", as for "version 3 or greater"
-  ([#PR])
+  ([#369])
+
+[#369]: https://github.com/bact/licenseid/pull/369
 
 ## [0.10.4] - 2026-12-23
 
