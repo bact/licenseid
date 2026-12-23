@@ -15,7 +15,9 @@ and this project adheres to
 
 - `detect`, `is-*`, `detect()`, `is_*()` and `resolve()` with a database
   refuse an outdated one that a crashed writer left with a journal, as
-  `build vN outdated`, instead of answering from it (PR-E)
+  `build vN outdated`, instead of answering from it ([#379])
+
+[#379]: https://github.com/bact/licenseid/pull/379
 
 ## [0.10.4] - 2026-12-23
 
