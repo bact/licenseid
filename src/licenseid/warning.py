@@ -89,6 +89,10 @@ Said = tuple[str, str, "str | None", "str | None"]
 _KEPT: contextvars.ContextVar["list[Said] | None"] = contextvars.ContextVar(
     "licenseid_warn_kept", default=None
 )
+# Within held(): the warnings held back, each with whether once() was on.
+_HELD: contextvars.ContextVar["list[tuple[Said, bool]] | None"] = (
+    contextvars.ContextVar("licenseid_warn_held", default=None)
+)
 _LOCK = threading.Lock()
 _given: set[str] = set()
 # The filter actions that ask for every warning ("all": Python 3.14).
@@ -145,6 +149,39 @@ def again(said: Sequence[Said]) -> None:
             warn(*noted)
 
 
+@contextlib.contextmanager
+def held() -> Iterator["list[tuple[Said, bool]]"]:
+    """Within the block, a warning is held back, not given: for a run whose
+    result may be dropped (``licenseid.onebuild.one_build`` runs a call
+    again when an ``update`` landed during it), whose warnings then belong
+    to the run that answers. :func:`give` gives them, as they would have
+    been given; a block left by an exception gives them before it goes on.
+    A :func:`kept` block still notes what it would note."""
+    said: list[tuple[Said, bool]] = []
+    token = _HELD.set(said)
+    try:
+        yield said
+    except BaseException:
+        _HELD.reset(token)
+        give(said)
+        raise
+    _HELD.reset(token)
+
+
+def give(said: Sequence[tuple[Said, bool]]) -> None:
+    """Give the warnings :func:`held` held back, in order."""
+    for noted, in_once in said:
+        if not in_once:
+            warn(*noted)
+            continue
+        with once():
+            kept_token = _KEPT.set(None)  # noted when it was held
+            try:
+                warn(*noted)
+            finally:
+                _KEPT.reset(kept_token)
+
+
 def reset_once() -> None:
     """Forget the warnings :func:`once` gave, for a test that expects one."""
     with _LOCK:
@@ -162,6 +199,13 @@ def warn(
     warning once per text and place (file and line): a warning with another
     detail, from the same line, is shown again."""
     action_text = action
+    holding = _HELD.get()
+    if holding is not None:
+        noted = _KEPT.get() if _ONCE.get() else None
+        if noted is not None:
+            noted.append((subject, condition, detail, action_text))
+        holding.append(((subject, condition, detail, action_text), _ONCE.get()))
+        return
     warning = LicenseIdWarning(subject, condition, detail, action_text)
     text = str(warning)
     level, caller = _caller()

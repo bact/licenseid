@@ -7,8 +7,9 @@
 Aggregated license matching logic using hybrid search.
 """
 
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from dataclasses import replace
+from functools import partial
 
 from typing_extensions import Unpack
 
@@ -37,6 +38,7 @@ from licenseid.matchcontext import MatchContext, match_context
 from licenseid.namehits import refusal_answer
 from licenseid.normalize import normalize_text
 from licenseid.noticegrants import held_to_notice, short_notice
+from licenseid.onebuild import one_build
 from licenseid.ranking import apply_version_suffix_tiebreaker, ranking_key, under_found
 from licenseid.resolvefirst import as_resolved, match_of, too_short, unread_url
 from licenseid.resolvereason import is_plus_refusal, no_text_answer, refuses_text_match
@@ -376,13 +378,14 @@ class LicenseDetector:
         """
         # The one exit: every tier ranks on its raw score, and only here does
         # a result take its public form. One connection serves the call's
-        # lookups, about five for each tag value, and the database is checked
-        # once for a rebuild.
-        with self.db.reading():
-            raw = self._match_raw(
+        # lookups, about five for each tag value, of one build (one_build).
+        return one_build(
+            self.db,
+            self._public,
+            self._match_raw(
                 text, license_id=license_id, file_path=file_path, **options
-            )
-            return self._public(raw)
+            ),
+        )
 
     def _detect_file(
         self, text: str, file_path: str, variant: Variant = DEFAULT
@@ -394,11 +397,8 @@ class LicenseDetector:
         check_request(text, None, None, {"variant": variant})
         target_text = target_text_of(text, None)  # a lone surrogate: refused
         options = DetectOptions(variant=variant)
-        with self.db.reading():
-            raw = read_as(
-                variant, lambda: self._match_target(target_text, file_path, options)
-            )
-            return self._public(raw)
+        match = partial(self._match_target, target_text, file_path, options)
+        return one_build(self.db, self._public, partial(read_as, variant, match))
 
     def _public(self, raw: Sequence[RawMatch | InternalMatch]) -> list[Detection]:
         """The public form of *raw*, made inside a ``reading()`` block."""
@@ -413,32 +413,24 @@ class LicenseDetector:
         license_id: str | None = None,
         file_path: PathInput | None = None,
         **options: Unpack[DetectOptions],
-    ) -> Sequence[RawMatch | InternalMatch]:
-        """detect() before the public form: each tier's own records."""
+    ) -> Callable[[], Sequence[RawMatch | InternalMatch]]:
+        """detect() before the public form, to be run: each tier's own
+        records, read as the variant in force says. The input is checked
+        and a file read here, once, so that a second run (``one_build``)
+        matches the same text and gives its warnings once."""
         file_path = check_request(text, license_id, file_path, options)
-        return read_as(
-            options.get("variant", DEFAULT),
-            lambda: self._match_by(text, license_id, file_path, options),
-        )
-
-    def _match_by(
-        self,
-        text: str | None,
-        license_id: str | None,
-        file_path: str | None,
-        options: DetectOptions,
-    ) -> Sequence[RawMatch | InternalMatch]:
-        """:meth:`_match_raw` of an input already checked, read as the
-        variant in force says."""
+        variant = options.get("variant", DEFAULT)
         if license_id is not None:
-            return self._try_explicit_id_match(license_id)
-
-        return self._match_target(target_text_of(text, file_path), file_path, options)
+            explicit = partial(self._try_explicit_id_match, license_id)
+            return partial(read_as, variant, explicit)
+        target_text = target_text_of(text, file_path)
+        match = partial(self._match_target, target_text, file_path, options)
+        return partial(read_as, variant, match)
 
     def _match_target(
         self, target_text: str, file_path: str | None, options: DetectOptions
     ) -> Sequence[RawMatch | InternalMatch]:
-        """:meth:`_match_by` of a text already read (*file_path* names it)."""
+        """:meth:`detect` of a text already read (*file_path* names it)."""
         if not target_text:
             return []
         # The whole input as one declared value first, so detect() and

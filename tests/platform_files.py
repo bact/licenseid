@@ -78,6 +78,7 @@ PLATFORM_FILES: Final[frozenset[str]] = frozenset(
         "test_matcher_coverage.py",
         "test_module_layout.py",
         "test_newer_database.py",
+        "test_one_build.py",
         "test_option_matrix.py",
         "test_option_matrix_resolve.py",
         "test_option_matrix_variant.py",

@@ -9,6 +9,13 @@ The format is based on
 and this project adheres to
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Fixed
+
+- `detect()` and the `detect` command match again on the new database when
+  an `update` lands during the match, not from a mix of both (PR-C)
+
 ## [0.10.4] - 2026-12-23
 
 ### Changed

@@ -74,7 +74,7 @@ def test_a_file_of_two_texts_has_a_public_coverage_of_1() -> None:
     raw rows keep their values and the order stays Apache-2.0, then MIT."""
     detector = long_text_detector()
     text = several_text("apache-then-mit")
-    raw = detector._match_raw(text=text)
+    raw = detector._match_raw(text=text)()
     public = detector.detect(text=text)
 
     top = raw[0]["coverage"]
@@ -111,7 +111,7 @@ def test_a_notice_in_long_prose_reads_1_and_names_no_text() -> None:
     )
     detector = long_text_detector()
     text = f"{prose}\n\n{_APACHE_NOTICE}"
-    raw = detector._match_raw(text=text)[0]
+    raw = detector._match_raw(text=text)()[0]
     public = detector.detect(text=text)[0]
     assert raw["license_id"] == public["expression"] == "Apache-2.0"
     assert raw["coverage"] is not None and 2.0 < raw["coverage"] < 3.0
@@ -122,7 +122,7 @@ def test_a_fragment_keeps_its_coverage() -> None:
     """A notice of the MPL-2.0: about 0.03 of the text, raw and public."""
     detector = long_text_detector()
     text = several_text("mpl-header-notice")
-    raw = detector._match_raw(text=text)[0]["coverage"]
+    raw = detector._match_raw(text=text)()[0]["coverage"]
     public = detector.detect(text=text)[0]["coverage"]
     assert raw is not None and public is not None
     assert 0.02 < public < 0.04

@@ -1,6 +1,6 @@
 ---
 Created: 2026-11-28
-Last-Modified: 2026-12-03
+Last-Modified: 2026-12-23
 SPDX-FileContributor: Arthit Suriyawongkul
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
@@ -204,10 +204,21 @@ of a normal call; "old" means 0.9.4 does the same.
   `empty; run 'licenseid update'`. An interrupted update leaves the file so
   until the next update (old layout of transactions). A kept detector is not
   affected.
-- "One transaction a call" covers Tier 1 and the loading of entries only: the
-  fingerprint hits and the `lists` metadata are read after the snapshot ends,
-  so a rebuild to another release in that gap could mix them into one call
-  (not observed to change an answer).
+- Fixed 2026-12-23 (PR-C): "one transaction a call" covered Tier 1 and the
+  loading of entries only: the fingerprint hits and the `lists` metadata
+  were read after the snapshot ended, so a rebuild in that gap could mix
+  two builds in one call. `detect()` now reads the stamp at its start and
+  at its end (`dbcache.ListTexts.stamp`); if an `update` landed, the call
+  is matched once more in one read transaction (`onebuild.one_build`,
+  `tests/test_one_build.py`). Not a transaction held through every call:
+  in rollback-journal mode it would hold back an `update`'s commit through
+  Tier 2. The warnings of the dropped pass are held back and not given
+  (`warning.held`); a file is read once, before both passes. Left: the
+  retry holds a read lock through Tier 2, so an `update` that commits then
+  waits for it (its busy timeout, item 46); and the CLI's record of no
+  answer (`clidetect._input_searches`: `TEXTS`, `EXCEPTIONS`) is read after
+  `detect()`, in transactions of its own, so it can still see the next
+  build.
 - A kept detector whose file is replaced in place by a 0.9.x file still
   answers names from it; texts fail with `unreadable: no such table:
   license_texts`.
