@@ -539,7 +539,7 @@ class LicenseDetector:
         settled = settle_free_text(ranked, ctx.target_text, ctx.is_pure, ctx.request)
         # A text answer of a file of several licence texts stands only when its
         # text comes first (firsttext); its search gives TEXTS (none past the bound).
-        settled, found = settle_texts(settled, texts, self.db)
+        settled, found = settle_texts(settled, texts, self.db, ctx.request)
         chosen = choice_result(  # a choice of licences the input states
             self.db,
             self.markers.license_flags,

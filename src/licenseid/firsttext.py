@@ -58,6 +58,7 @@ from typing import TYPE_CHECKING, Final, NamedTuple
 from licenseid.database import LicenseDatabase
 from licenseid.exceptiontexts import exception_beside
 from licenseid.gramselect import guarded
+from licenseid.idoptions import excluded_ids
 from licenseid.listlookup import fold_case
 from licenseid.markerfloor import found_in
 from licenseid.normalize import normalize_text
@@ -71,6 +72,7 @@ from licenseid.wholetexts import Found
 
 if TYPE_CHECKING:
     from licenseid.markers import MarkerDetector
+    from licenseid.types import DetectOptions
 
 __all__ = ["Stated", "first_stands", "settle_texts", "with_floor"]
 
@@ -228,10 +230,15 @@ def first_stands(
 
 
 def settle_texts(
-    settled: list[RawMatch | InternalMatch], texts: TextCandidates, db: LicenseDatabase
+    settled: list[RawMatch | InternalMatch],
+    texts: TextCandidates,
+    db: LicenseDatabase,
+    options: "DetectOptions | None" = None,
 ) -> tuple[list[RawMatch | InternalMatch], Found | None]:
-    """*settled*, or no results where :func:`first_stands` refuses its top
-    or an exception text lies right beside the first text found
+    """*settled*, or no results where :func:`first_stands` refuses its top,
+    the one text found is another licence's (:func:`_beside_one_text`; not
+    one the ``exclude`` of *options* names), or
+    an exception text lies right beside the first text found
     (``exceptiontexts.exception_beside``), and the search of *texts* made
     (None: none made, or nothing found). Only
     a top that is a text match, not exact, of an input of ``MIN_TOKENS``
@@ -244,9 +251,10 @@ def settle_texts(
     if found is None:
         return settled, None
     groups = text_groups(db, [found.first])
+    excluded = excluded_ids((options or {}).get("exclude", []))
     stands = (
         first_stands(found, answer, groups)
-        and not _beside_one_text(found, answer, groups, texts)
+        and not _beside_one_text(found, answer, groups, texts, excluded)
         and not exception_beside(db, found, found.first, texts.norm_input)
     )
     return (settled if stands else []), found
@@ -257,6 +265,7 @@ def _beside_one_text(
     answer: str,
     groups: Mapping[str, Sequence[str]],
     texts: TextCandidates,
+    excluded: frozenset[str],
 ) -> bool:
     """Whether the one text *found* is another licence's than *answer*'s and
     explains the input as well as any text does (``gramselect.guarded`` is
@@ -267,5 +276,8 @@ def _beside_one_text(
     text) shares more grams with the input: the answer stands."""
     first = [found.first]
     if found_in(first, answer, groups):
+        return False
+    # The caller excluded that licence: its text found says nothing more.
+    if any(fold_case(i) in excluded for i in groups.get(found.first) or first):
         return False
     return not guarded(texts.table.rows, groups.get(found.first) or first)
