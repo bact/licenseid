@@ -16,7 +16,9 @@ and this project adheres to
 - **Behaviour change:** a short value `resolve()` refuses but `detect` reads
   by a grant beside a bare deprecated ID (`licensed under GPL-2.0 or later`,
   `# GPL-2.0 or later`) is no longer exact, so `--exact` gives no answer
-  for it ([#PR50])
+  for it ([#368])
+
+[#368]: https://github.com/bact/licenseid/pull/368
 
 ## [0.10.4] - 2026-12-23
 
