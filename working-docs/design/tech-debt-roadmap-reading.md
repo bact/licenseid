@@ -232,6 +232,11 @@ Open:
   under GPL-2.0 or later`, a grant wrapped onto a comment line). No value of
   the PyPI sample or the parity corpus moved, nor the golden run; the pins
   of `tests/test_readers_grants.py` flipped on purpose.
+- **A comment-wrapped deprecated ID with a grant** (review of the fix
+  above): `# GPL-2.0 or later` answers `GPL-2.0-or-later` (inexact), where
+  `# GPL-2.0-or-later`, `# GPL-2.0+` and `# MIT` give no answer;
+  `looseid.disambiguate_whole` reads what `resolve()` refuses as `character
+  dropped`. Refusing it there would match them; measure first.
 
 - Impact 2, Risk 2, Effort 3.
 
