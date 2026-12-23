@@ -173,10 +173,15 @@ tag. The MPL-2.0 `SAME_TEXT` example of `output.md` runs since PR #301.
 
 - Left by the line-by-line audit before 0.10.1 (2026-12-03, PR #310;
   `../paper-notes/ai-sessions-0-10-1.md`):
-  - Not run: every claim about `update` (its record, `updated` and
-    `unchanged`, `--force`, cache times, download sizes) and about
-    `resolve()`'s fallback to the packaged List; an editable install has no
-    bundle and the audit used no network. Run them from a built wheel.
+  - Done 2026-12-23: every claim about `update` and about `resolve()`'s
+    fallback to the packaged List, run from a built wheel with the network
+    (the compact bundle 1,350,608 bytes, the upstream tarball 49,400,135).
+    All held but the build stamps of the sample lines (`current v11` for
+    v12); `test_docs_numbers` now holds each to `dbschema.BUILD_VERSION`.
+    Not run: what needs an older release installed (`invalid`, `update
+    --force` refused), a shape a newer build cannot read, a delete the
+    system refuses (run as root), and the `stat` per call of the kept
+    choice.
   - `Last-Modified` of a `docs/` page is tested for presence only
     (`test_docs_status`): no check that a changed page has a new date.
   - Done 2026-12-23: the wording the audits left in `docs/resolve.md`

@@ -187,8 +187,8 @@ LicenseID only when it took part in the reading: the parser, `py-spdx-license`,
 when it parsed the value or a part of it (a value with `AND` or `OR`, read or
 refused: `MIT AND`); none for `MIT`, `Apache-2.0 WITH LLVM-exception`, `MIT;
 Apache-2.0`, `Apache 2.0 OR MIT` (refused first) or a NuGet licence URL whose
-path holds an escaped expression
-(`https://licenses.nuget.org/MIT%20OR%20Apache-2.0`, read without it).
+path holds a `%20`-escaped expression, read or refused
+(`https://licenses.nuget.org/MIT%20OR%20Apache-2.0`).
 Every step is LicenseID's own. A compound's top-level `candidates` is empty:
 the candidates of a bare deprecated ID inside it are its operand's, in
 `operands[*].candidates` (`GPL-2.0 OR MIT`: `GPL-2.0-only` and

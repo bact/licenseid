@@ -1,6 +1,6 @@
 ---
 Created: 2026-11-24
-Last-Modified: 2026-12-20
+Last-Modified: 2026-12-23
 SPDX-FileContributor: Arthit Suriyawongkul
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
@@ -597,10 +597,16 @@ text is `detect()`'s own. Left, each an exception written as data in
   cell at that place. Fix: ask `resolve()`'s character gate first, in one
   place, and add the cells. Left for after 0.10.1 by the maintainer.
 - **A deprecated List name as a whole input of `detect()`** (docs audit,
-  2026-12-03; reported by the audit, not rerun): `GNU General Public License
-  v2.0 w/Classpath exception` gives no match as an argument, while a tag
-  with it answers `GPL-2.0-with-classpath-exception` and `resolve()` reads
-  it. PR #286 left `detect()` as it was on purpose (`NamesInUse`); decide
+  2026-12-03): `GNU General Public License v2.0 w/Classpath exception` gives
+  no match as an argument, while a tag with it answers
+  `GPL-2.0-with-classpath-exception` and `resolve()` reads it. Rerun
+  2026-12-23 on the 32 names of deprecated List IDs (List 3.29.0,
+  `detect(text=name)` against `resolve(name)`): 18 agree; 5 give the `-only`
+  twin (AGPL-1.0, AGPL-3.0, GFDL-1.1 to 1.3); 9 give no answer (bzip2-1.0.5,
+  wxWindows, the GPL autoconf (2.0 and 3.0), bison, Classpath and font
+  exception names; the two GCC exception names only texts under the threshold,
+  `GFDL-1.1-invariants-only` first at 0.63). The names of the other List IDs
+  agree. PR #286 left `detect()` as it was on purpose (`NamesInUse`); decide
   whether a whole input follows `resolve()` here too.
 
 Done when: each cell is equal to `resolve()`'s or decided to stay.

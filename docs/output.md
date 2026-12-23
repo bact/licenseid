@@ -405,7 +405,7 @@ licenseid detect --top 1 LICENSE.txt                  # Apache-2.0
 licenseid is-osi MIT | cut -f2 | cut -d= -f2-          # true
 
 # The answer: the first field of the line whose first key is EXPRESSION
-# (resolve also prints EXPRESSION= after OPERAND= on a line of its own kind)
+# (an OPERAND= line, as for a refused list, also holds EXPRESSION=)
 licenseid resolve -v "GPLv2+ or MIT" | awk -F'\t' '
   $1 ~ /^EXPRESSION=/ { print substr($1, length("EXPRESSION=") + 1); exit }'
 
