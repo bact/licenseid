@@ -46,6 +46,13 @@ _RE_HEADING: Final = re.compile(
 )
 # A heading of one word: the name of the work where it is the subject.
 _RE_ONE_WORD: Final = re.compile(r"[A-Za-z][\w.+-]*", re.ASCII)
+# The first line of a source file's header, a title: its file name alone
+# or with what it is ("repo.py -- For dealing with git repositories."), or
+# the name of the work and what the file is ("dulwich - Simple command-line
+# interface to Dulwich"; that name is a one-word heading, group 1).
+_RE_FILE_TITLE: Final = re.compile(
+    r"[\w+-]+\.[a-z]{1,4}(?: -{1,2} .*)?|([A-Za-z][\w+-]*) -{1,2} .*", re.ASCII
+)
 
 # A sentence after a statement that says nothing of its terms: a pointer
 # to where the texts are, in one shape ("See COPYING for details.", "See
@@ -413,13 +420,17 @@ def _heading(words: str) -> bool:
 
 def opening(text: str) -> tuple[int, tuple[tuple[int, str], ...]]:
     """Where the opening of *text* ends, within :data:`REACH`: its blank
-    lines, copyright lines and headings of the licence; with the one-word
-    headings in it and where each starts (the name of the work, where it is
-    the subject)."""
-    end, names, at = len(text), [], 0
+    lines, a source file's title (:data:`_RE_FILE_TITLE`), copyright lines
+    and headings of the licence; with the one-word headings in it and where
+    each starts (the name of the work, where it is the subject)."""
+    end, names, at, first = len(text), [], 0, True
     for line in text[:REACH].splitlines(keepends=True):
         words = MARKS.sub(" ", line).strip()
-        if _heading(words):
+        title = _RE_FILE_TITLE.fullmatch(words) if first else None
+        first = first and not words
+        if title is not None:
+            names.extend([(at, title[1])] if title[1] else [])
+        elif _heading(words):
             pass
         elif _RE_ONE_WORD.fullmatch(words):
             names.append((at, words))

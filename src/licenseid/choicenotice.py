@@ -405,7 +405,9 @@ def _of_the_work(words: str, clause: bool) -> bool:
     if clause:
         words = words.split(";", 1)[0]
     words = MARKS.sub(" ", words).strip(" ,")
-    return not words or _is_subject(words)
+    # A plain name ("Dulwich is") is the work only where it opens the input
+    # (:func:`_a_part_named`).
+    return not words or _is_subject(words) or _of_a_name(words, False)
 
 
 def negated(text: str, at: int) -> bool:

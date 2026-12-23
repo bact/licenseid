@@ -59,6 +59,15 @@ NOT_READ: Final = "(a sentence not read)"
 
 _FLAGS: Final = re.IGNORECASE | re.ASCII
 
+# A sentence after an offer that only says the work may be used under the
+# licences offered ("You can redistribute it and/or modify it under the
+# terms of either of these two licenses."): no offer of its own, no terms.
+_RE_RESTATES: Final = re.compile(
+    r"you (?:can|may) (?:redistribute it(?: and/or modify it)?|use it) under"
+    r" the terms of either of (?:these|the) (?:two )?licen[cs]es\.?",
+    _FLAGS,
+)
+
 # Comment marks and white space, one space; a "/" stays where it joins two
 # words ("BSD/GPLv2", "and/or") or is of a web address ("https://").
 _RE_MARKS: Final = re.compile(
@@ -321,8 +330,13 @@ def offer_of(statement: str) -> list[str]:
     (or a "may also be") beside the one the sentence before grants the work;
     where that sentence
     grants none (a condition of a licence text), or there is none,
-    :data:`UNREAD` and its words stand for that one."""
+    :data:`UNREAD` and its words stand for that one. A sentence after the
+    first that only restates the choice (:data:`_RE_RESTATES`) is left
+    out."""
     sentences = _sentences(statement) or [_plain(statement)]
+    sentences = sentences[:1] + [
+        sentence for sentence in sentences[1:] if not _RE_RESTATES.fullmatch(sentence)
+    ]
     head: list[str] = []
     if _beside_a_grant(sentences[0]):
         head = [UNREAD]
