@@ -20,8 +20,15 @@ and this project adheres to
   its conditions and its disclaimer, as the choice (`BSD-3-Clause OR
   GPL-2.0-only`) ([#354])
 
+### Fixed
+
+- `detect` gives no answer for an input that grants a GNU licence as
+  "version 3 or greater" (or higher, above, and later), not `-only`; "not
+  dual-licensed" no longer doubts a notice ([#355])
+
 [#353]: https://github.com/bact/licenseid/pull/353
 [#354]: https://github.com/bact/licenseid/pull/354
+[#355]: https://github.com/bact/licenseid/pull/355
 
 ## [0.10.3] - 2026-12-20
 

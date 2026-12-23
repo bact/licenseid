@@ -22,7 +22,7 @@ from licenseid.errors import invalid_id_error
 from licenseid.exceptiontexts import with_exceptions
 from licenseid.exprflags import set_flags
 from licenseid.firsttext import Stated, settle_texts, with_floor
-from licenseid.gplheaders import declares_a_choice, offers_a_choice
+from licenseid.gplheaders import declares_a_choice, leaves_no_answer
 from licenseid.identifiers import is_qualified_plus, is_simple_expression
 from licenseid.idoptions import excluded_ids, free_text_hits, upgraded_options
 from licenseid.looseid import (
@@ -529,7 +529,8 @@ class LicenseDetector:
         ranked, texts = self._run_tier1_and_tier2(ctx, marker_candidates, marker_boosts)
         ranked = held_to_notice(ranked, ctx.target_text, ctx.is_pure, notice)
         ranked = notice_beside_texts(ranked, texts, ctx.target_text, self.db)
-        if offers_a_choice(ctx.target_text):  # one half of a choice: none
+        # One half of a choice, or a grant of "version 3 or greater": none.
+        if ranked and leaves_no_answer(ctx.target_text, ranked[0]["license_id"]):
             ranked = []
         stated = Stated(marker_candidates, ctx.target_text)
         ranked = with_floor(ranked, texts, self.markers, stated)

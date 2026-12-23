@@ -48,6 +48,7 @@ __all__ = [
     "choice_statements",
     "doubtful_statements",
     "grants_the_work",
+    "negated",
 ]
 
 # A run of white space or comment marks between two words of a phrase; one
@@ -290,7 +291,7 @@ def _accepted(
     start = sentence_start(text, match.start())
     words = text[start : match.start()]
     return not (
-        _negated(text, match.start())
+        negated(text, match.start())
         or not accept(words, row in _CLAUSE_ROWS)
         or _a_part_named(start, MARKS.sub(" ", words).strip(), context)
         or (row not in _AFTER_A_GRANT and context.grant_end <= start)
@@ -407,7 +408,9 @@ def _of_the_work(words: str, clause: bool) -> bool:
     return not words or _is_subject(words)
 
 
-def _negated(text: str, at: int) -> bool:
+def negated(text: str, at: int) -> bool:
+    """Whether a negation comes right before *at* in *text* ("is not
+    dual-licensed", "isn't"): the phrase there is denied."""
     before = text[max(0, at - _NEGATIONREACH) : at]
     return _RE_NEGATED.search(before) is not None
 

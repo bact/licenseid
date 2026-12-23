@@ -11,8 +11,10 @@ On the long-text fixtures' database (every licence of the List), so the
 "or later" texts and the other GNU versions are there to win."""
 # pylint: disable=missing-function-docstring
 
+import json
 import time
 from collections.abc import Generator
+from pathlib import Path
 
 import pytest
 from conftest import GivenWarnings, make_memory_db_path
@@ -90,6 +92,35 @@ def test_an_only_notice_answers(text: str, answer: str, given: GivenWarnings) ->
     top = long_text_detector().detect(text=text)[0]
     assert (top["expression"], top["score"]) == (answer, 0.855)
     assert given.conditions() == {"variant not stated"}
+
+
+@pytest.mark.parametrize("words", ["or greater", "or higher", "or above", "and later"])
+def test_a_version_with_words_no_reader_reads_answers_no_variant(
+    words: str,
+) -> None:
+    text = GPL3.replace("version 3.", f"version 3 {words}.")
+    assert long_text_detector().detect(text=text) == []
+
+
+@pytest.mark.parametrize(
+    ("name", "version", "license_id"),
+    [
+        ("General Public License", "3", "GPL-3.0-only"),
+        ("Lesser General Public License", "2.1", "LGPL-2.1-only"),
+        ("Lesser General Public License", "3", "LGPL-3.0-only"),
+        ("Affero General Public License", "3", "AGPL-3.0-only"),
+    ],
+    ids=["gpl-3", "lgpl-2.1", "lgpl-3", "agpl-3"],
+)
+def test_words_no_reader_reads_above_a_text_leave_no_answer(
+    name: str, version: str, license_id: str, given: GivenWarnings
+) -> None:
+    path = Path(__file__).parent / "fixtures" / "license-text-long"
+    text = json.loads((path / f"{license_id}.json").read_text("utf-8"))["license_text"]
+    grant = f"Licensed under the GNU {name} version {version} or greater.\n\n"
+    assert long_text_detector().detect(text=text)[0]["expression"] == license_id
+    assert not long_text_detector().detect(text=grant + text)
+    assert given.conditions() <= {"variant not stated"}
 
 
 @pytest.fixture(name="listed", scope="module")
