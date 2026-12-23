@@ -154,7 +154,10 @@ Common options:
   may still hold any expression. Input that is, as a whole, one declared
   value, whether an argument, `--text`, standard input or a file, is read
   by `resolve()` (`--text GPL-2.0+` is `GPL-2.0-or-later`, `MIT OR ISC` is
-  `ISC OR MIT`); anything else is matched as text from 10 words on (any
+  `ISC OR MIT`), except the name of a deprecated List licence, which may
+  get another answer or none (`GNU General Public License v2.0
+  w/Classpath exception` gets none, though `resolve()` reads it);
+  anything else is matched as text from 10 words on (any
   length when nine in ten letters are Han or kana), unless a licence name
   matches it:
   `MIT but modified heavily by us` has no answer, not MIT.

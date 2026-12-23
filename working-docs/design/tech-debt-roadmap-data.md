@@ -1,6 +1,6 @@
 ---
 Created: 2026-11-28
-Last-Modified: 2026-12-03
+Last-Modified: 2026-12-23
 SPDX-FileContributor: Arthit Suriyawongkul
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
@@ -177,21 +177,15 @@ tag. The MPL-2.0 `SAME_TEXT` example of `output.md` runs since PR #301.
     `unchanged`, `--force`, cache times, download sizes) and about
     `resolve()`'s fallback to the packaged List; an editable install has no
     bundle and the audit used no network. Run them from a built wheel.
-  - Wording the audits left: `docs/resolve.md` says `lists` holds "each
-    list the answer rests on" though a refusal fills it too, and says the
-    parser is in `components` for a value with `AND` or `OR` though a NuGet
-    URL holding one gives none; `docs/output.md` has an `awk` example on a
-    refused value and a `jq` line that does not show `plus_to_or_later`;
-    `docs/cli.md` says a whole input is read by `resolve()`, too wide for
-    a deprecated List name (reading roadmap, item 85).
   - `Last-Modified` of a `docs/` page is tested for presence only
     (`test_docs_status`): no check that a changed page has a new date.
-  - `AGENTS.md`, "Reading input", still says "the two-line title of a
-    licence text"; the code reads a title over any number of lines.
-  - `../implementation/tech-debt-resolved-0-10.md` names a test case
-    `damaged_fts_shadow_table` that was renamed, and
-    `../implementation/release-process.md` a script `speed.py` that is not
-    in the repository: check or reword.
+  - Done 2026-12-23: the wording the audits left in `docs/resolve.md`
+    (`lists` on a refusal, no `components` for an escaped NuGet path),
+    `docs/output.md` (the `awk` example on an answered value, the `jq`
+    line over `expansions`) and `docs/cli.md` (a deprecated List name as
+    a whole input); the title rule in `AGENTS.md`; the renamed test case
+    in `../implementation/tech-debt-resolved-0-10.md`
+    (`release-process.md` no longer names `speed.py`).
 - Impact 2, Risk 3, Effort 3.
 
 ## 75. Database leftovers of the 0.10.0 review — Priority 10

@@ -1,6 +1,6 @@
 ---
 Created: 2026-11-26
-Last-Modified: 2026-12-16
+Last-Modified: 2026-12-23
 SPDX-FileContributor: Arthit Suriyawongkul
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
@@ -266,8 +266,10 @@ stays rejected until a need is measured.
 ## Item 46: closed leftovers (2026-12-02)
 
 The two `test_db_ready` failures that depended on the SQLite version
-(`wal_copy_without_wal`, 6 cases; `damaged_fts_shadow_table`, 2 cases) pass
-since PR #294 (merged 2026-12-02).
+(`wal_copy_without_wal`, 6 cases; `damaged_fts_shadow_table`, 2 cases,
+since replaced by
+`test_a_damaged_fts_table_of_an_older_file_is_never_read` in
+`tests/test_text_table.py`) pass since PR #294 (merged 2026-12-02).
 
 A paragraph repeated round a licence text (two copies, the MIT text, two
 more gave TekHVC first, 0.61, in 0.7.0) answers the text: gone on `main`
