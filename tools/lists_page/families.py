@@ -68,10 +68,10 @@ def _text_variants() -> str:
         f"`{variant}` (`{licence}`)" for variant, licence in TEXT_VARIANTS.items()
     )
     paragraph = (
-        "A variant that the List gives the text and the page of another licence"
+        "A variant that shares its text and its List page with another licence"
         f" is neither held nor refused by a family of that licence: {pairs}."
-        " For such a pair `in_family()` gives `None`, whose reading is left to"
-        " the caller."
+        " `family_of()` gives it no family (`()`), and for such a pair"
+        " `in_family()` gives `None`, whose reading is left to the caller."
     )
     return "\n" + textwrap.fill(paragraph, width=80, break_on_hyphens=False) + "\n"
 

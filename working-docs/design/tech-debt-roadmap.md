@@ -1,6 +1,6 @@
 ---
 Created: 2026-08-19
-Last-Modified: 2026-12-22
+Last-Modified: 2026-12-23
 SPDX-FileContributor: Arthit Suriyawongkul
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
@@ -576,11 +576,10 @@ Impact 2, Risk 2, Effort 3.
 
 Found by the reviews of 2026-12-17 and 2026-12-18, left for a later release:
 
-- Docs: `docs/cli.md` gives the parts of a composite score out of the order
-  the code adds them; say that `-only` for a one-version GNU grant is the
-  `auto` guess; name `several texts` the same way in `docs/output.md` and
-  `docs/how-it-works.md`; one wording for `in_family()` and `family_of()`;
-  say that the Apache look-alikes can fill the top 3 of `--top`.
+- Docs fixed (2026-12-23): the order of the composite score, `-only` as
+  the `auto` guess of a one-version GNU grant, `several texts` with one
+  text in `TEXTS`, the wording of `in_family()` and `family_of()`, and the
+  Apache look-alikes in `--top`. The name `several texts` stays.
 - An input of 10 to 29 words that holds a GNU grant sentence and other text
   gets no answer: the notice reader doubts it and the text tiers have too
   few words.

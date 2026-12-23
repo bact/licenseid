@@ -1,6 +1,6 @@
 ---
 Created: 2026-11-09
-Last-Modified: 2026-12-20
+Last-Modified: 2026-12-23
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
 SPDX-License-Identifier: Apache-2.0
@@ -148,7 +148,8 @@ EXPRESSION=Apache-2.0	METHOD=text	EXACT=true	SCORE=1.0000	SIMILARITY=1.0000	COVE
   holds a licence text beside another licence: the top result was a text match
   whose text is not the first text in the file, or every candidate was held
   back, because none of the texts found was a candidate or because the text
-  stands beside another licence's notice or a choice of licences),
+  stands beside another licence's notice or a choice of licences, so `TEXTS`
+  may name one text only),
   `exception text` (no
   result at all, and the first licence text found in the input has the whole
   text of an exception right beside it, before or after, with at most 10 words

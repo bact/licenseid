@@ -1,6 +1,6 @@
 ---
 Created: 2026-11-09
-Last-Modified: 2026-12-21
+Last-Modified: 2026-12-23
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
 SPDX-License-Identifier: Apache-2.0
@@ -158,8 +158,10 @@ Two readers find the standard notice of a licence, also when it is wrapped
 in comment marks:
 
 - A GNU GPL, LGPL or AGPL notice answers the version it grants. An "or
-  later" grant answers `-or-later`. A grant of one version answers `-only`
-  only where one sentence grants the licence to the text ("This program is
+  later" grant answers `-or-later`. A grant of one version answers `-only`,
+  the `--variant auto` guess (warning `variant not stated`,
+  `VARIANT_STATED=false`; `--variant or-later` gives `-or-later`), and only
+  where one sentence grants the licence to the text ("This program is
   licensed under", "you can redistribute it and/or modify it under the
   terms of the GNU ...", with the version in that sentence): a GNU name
   near a version number in other prose is no answer. Words that may grant
