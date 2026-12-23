@@ -268,6 +268,39 @@ results, no corpus or database needed) and `tests/test_speedgate_child.py`
 `tests/test_speedgate_headers.py` (forms, archive, classes, verdict, gate) and
 `tests/test_speedgate_warmup.py` (warm-up on a fake side; POSIX only).
 
+## Speed on real files (`time_corpus.py`)
+
+`time_corpus.py` times `detect()` of the installed licenseid on a directory of
+files, with 1 and 4 worker processes. The speed line of the main `README.md`
+comes from it. It measures speed only and compares nothing: to compare two
+versions, use the speed gate.
+
+The corpus is the 20,000-file random sample of the Software Heritage License
+Dataset (2022 Edition), <https://doi.org/10.5281/zenodo.8200352>, CC BY 4.0:
+real files named `LICENSE`, `COPYING`, `NOTICE` and the like, each with a
+different content, some of them binary or not a licence. The files are other
+people's data: keep them outside the repository.
+
+```bash
+W=<a scratch directory>
+mkdir -p "$W/corpus" "$W/home"
+curl -L -o "$W/sample.tar.zst" \
+    https://zenodo.org/records/8200352/files/blobs-sample20k.tar.zst
+# MD5 ecf08711ecf9f07fa589980012756a42; tar needs zstd support
+tar -xf "$W/sample.tar.zst" -C "$W/corpus"
+uv venv --python 3.13 "$W/venv"
+uv pip install --python "$W/venv/bin/python" licenseid==0.10.4
+HOME="$W/home" "$W/venv/bin/licenseid" update
+HOME="$W/home" "$W/venv/bin/python" benchmarks/time_corpus.py "$W/corpus"
+```
+
+- Time a release from PyPI, not the checkout. The first line printed says
+  which licenseid ran.
+- Run nothing else beside it. `--sample 1000` gives a quick first look; on so
+  few files one very large file can hold up a worker and hide the gain of
+  several processes.
+- `--repeat` (default 3) and `--jobs` (default `1 4`) set the runs.
+
 ## Other paths worth knowing
 
 - Real (non-benchmark) on-disk DB: `~/.local/share/licenseid/licenses.db`,
