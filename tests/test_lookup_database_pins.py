@@ -33,7 +33,7 @@ from licenseid.dbcheck import (
 )
 from licenseid.errors import typed
 from licenseid.fingerprint import extract_ngrams
-from licenseid.fingerprintstore import store_fingerprints
+from licenseid.fingerprintstore import write_fingerprints
 
 
 def test_a_write_inside_a_reading_block_has_its_own_connection(
@@ -105,11 +105,12 @@ def test_stored_norm_columns_are_kept_not_recomputed(tmp_path: Path) -> None:
     ]
 
 
-def test_store_fingerprints_replaces_the_old_ones(tmp_path: Path) -> None:
+def test_write_fingerprints_replaces_the_old_ones(tmp_path: Path) -> None:
     path = make_ready_file_db(tmp_path / "fp.db")
     with writer(path) as conn:
         conn.execute("INSERT INTO license_fingerprints VALUES ('MIT', 'stale', 1.0)")
-    store_fingerprints(LicenseDatabase(str(path))._connections)
+    with writer(path) as conn:
+        write_fingerprints(conn)
     with contextlib.closing(sqlite3.connect(path)) as conn:
         row = conn.execute(
             "SELECT count(*) FROM license_fingerprints WHERE ngram = 'stale'"

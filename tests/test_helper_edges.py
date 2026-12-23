@@ -13,7 +13,7 @@ from pathlib import Path
 import pytest
 from conftest import GivenWarnings
 from db_asserts import safe_home  # noqa: F401  # pylint: disable=unused-import
-from db_variants import make_ready_file_db
+from db_variants import make_ready_file_db, writer
 from sqlite_closing import committing
 
 from licenseid import fingerprintstore
@@ -50,8 +50,8 @@ def test_a_failed_fingerprint_write_keeps_the_old_rows(
     monkeypatch.setattr(
         fingerprintstore, "compute_idf_fingerprints", lambda _: [("x",)]
     )
-    with pytest.raises(sqlite3.ProgrammingError):
-        fingerprintstore.store_fingerprints(db._connections)
+    with pytest.raises(sqlite3.ProgrammingError), writer(db.db_path) as conn:
+        fingerprintstore.write_fingerprints(conn)
     with committing(db.db_path) as conn:
         assert conn.execute("SELECT * FROM license_fingerprints").fetchall() == before
     capsys.readouterr()

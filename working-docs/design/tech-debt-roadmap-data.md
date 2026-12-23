@@ -1,6 +1,6 @@
 ---
 Created: 2026-11-28
-Last-Modified: 2026-12-03
+Last-Modified: 2026-12-23
 SPDX-FileContributor: Arthit Suriyawongkul
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
@@ -199,11 +199,11 @@ tag. The MPL-2.0 `SAME_TEXT` example of `output.md` runs since PR #301.
 Found 2026-11-28 in the review of the 0.10.0 database. None changes an answer
 of a normal call; "old" means 0.9.4 does the same.
 
-- During `update`, for 0.5 to 1 s between the commit of the rows and the
-  commit of the fingerprints and list version, a fresh open is refused as
-  `empty; run 'licenseid update'`. An interrupted update leaves the file so
-  until the next update (old layout of transactions). A kept detector is not
-  affected.
+- Fixed 2026-12-23 (PR-B): during `update`, for 0.5 to 1 s between the
+  commit of the rows and the commit of the fingerprints and list version, a
+  fresh open was refused as `empty; run 'licenseid update'`, and an
+  interrupted update left the file so. The rows, the fingerprints and the
+  version are now one transaction (`tests/test_update_transaction.py`).
 - "One transaction a call" covers Tier 1 and the loading of entries only: the
   fingerprint hits and the `lists` metadata are read after the snapshot ends,
   so a rebuild to another release in that gap could mix them into one call

@@ -46,7 +46,7 @@ from licenseid.dbverdict import (
     rebuild_refusal,
 )
 from licenseid.errors import DatabaseNotReadyError, LicenseIdError, typed
-from licenseid.fingerprintstore import fingerprint_hits, store_fingerprints
+from licenseid.fingerprintstore import fingerprint_hits, write_fingerprints
 from licenseid.gramselect import ListFlags
 from licenseid.gramstore import write_postings
 from licenseid.listlookup import ListedUrl
@@ -360,18 +360,10 @@ class LicenseDatabase(DatabaseHandle):
         popularity_map: dict[str, int],
         release_date: str | None,
     ) -> None:
-        """Write the rows of *data*, then its fingerprints and version stamp,
-        and compact the file."""
-        self._write_db_records(build_records(data, popularity_map), release_date)
-
-        # Fingerprints in a transaction of their own, read from the texts
-        # the one before committed.
-        store_fingerprints(self._connections)
-        with self._connection(write=True) as conn:
-            conn.execute(
-                "INSERT OR REPLACE INTO db_metadata (key, value) VALUES (?, ?)",
-                ("license_list_version", data.version),
-            )
+        """Write the rows of *data*, its fingerprints and version stamp, and
+        compact the file."""
+        records = build_records(data, popularity_map)
+        self._write_db_records(records, release_date, data.version)
         self._compact()
 
     def _compact(self) -> None:
@@ -384,12 +376,14 @@ class LicenseDatabase(DatabaseHandle):
         except sqlite3.Error as exc:
             warn("database", "compact failed", typed(exc))
 
-    def _write_db_records(self, records: Records, release_date: str | None) -> None:
+    def _write_db_records(
+        self, records: Records, release_date: str | None, version: str | None = None
+    ) -> None:
         """Replace every table, and all licence, exception, text, URL,
-        metadata and postings rows, in a single transaction.
-
-        ``update`` stamps ``license_list_version`` after the fingerprints: a
-        run that fails before leaves a database it does not skip."""
+        metadata, postings and fingerprint rows, and stamp *version* (none
+        if None), in a single transaction: a fresh open never sees the rows
+        without their fingerprints or version, and a run that fails leaves
+        the file as it was."""
         status(f"\nInserting {len(records.licenses)} records into database...")
         self._ensure_schema()
         with self._connection(write=True) as conn:
@@ -452,6 +446,13 @@ class LicenseDatabase(DatabaseHandle):
                 # Read back from the rows just written: the postings are
                 # those of the texts a lookup reads, stamped with them.
                 write_postings(conn, now)
+                # Read back from the texts just written.
+                write_fingerprints(conn)
+                if version is not None:  # last: it marks a finished update
+                    conn.execute(
+                        "INSERT INTO db_metadata (key, value) VALUES (?, ?)",
+                        ("license_list_version", version),
+                    )
                 conn.execute("COMMIT")
             except Exception:
                 conn.execute("ROLLBACK")

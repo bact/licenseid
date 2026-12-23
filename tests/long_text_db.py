@@ -16,7 +16,7 @@ from sqlite_closing import committing
 
 from licenseid.database import LicenseDatabase
 from licenseid.detector import LicenseDetector
-from licenseid.fingerprintstore import store_fingerprints
+from licenseid.fingerprintstore import write_fingerprints
 from licenseid.normalize import normalize_text
 from licenseid.records import core_of, same_text_of, uneven_cores
 
@@ -118,7 +118,9 @@ def _detector(db_path: str, extra: Path | None) -> LicenseDetector:
         conn.executemany(_LICENSE_SQL, licenses)
         conn.executemany(INSERT_INDEX, index)
         fill_norm_columns(conn)
-    store_fingerprints(manager._connections)  # pylint: disable=protected-access
+    # pylint: disable-next=protected-access
+    with manager._connections.connection(write=True) as conn:
+        write_fingerprints(conn)
     seed_ready_metadata(db_path)
     return LicenseDetector(db_path)
 

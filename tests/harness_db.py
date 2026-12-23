@@ -19,7 +19,7 @@ from sqlite_closing import committing
 
 from licenseid.database import LicenseDatabase
 from licenseid.detector import LicenseDetector
-from licenseid.fingerprintstore import store_fingerprints
+from licenseid.fingerprintstore import write_fingerprints
 from licenseid.normalize import normalize_text
 
 #: The golden kinds whose input is a declared value, an ID or a name.
@@ -52,7 +52,9 @@ def value_detector() -> LicenseDetector:
             texts.append((data["license_id"], normalize_text(data["license_text"])))
     with committing(path, uri=True) as conn:
         conn.executemany(INSERT_INDEX, texts)
-    store_fingerprints(manager._connections)  # pylint: disable=protected-access
+    # pylint: disable-next=protected-access
+    with manager._connections.connection(write=True) as conn:
+        write_fingerprints(conn)
     return LicenseDetector(path)
 
 

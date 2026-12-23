@@ -9,6 +9,8 @@ The scoring is in ``fingerprint.py``, with no SQLite; this module is the
 SQL side.
 """
 
+import sqlite3
+
 from licenseid.console import status
 from licenseid.dbconnection import Connections
 from licenseid.dbschema import placeholders
@@ -18,36 +20,29 @@ from licenseid.fingerprint import compute_idf_fingerprints, extract_ngrams
 _CHUNK = 500  # n-grams per query, well under SQLite's limit of 32,766 parameters
 
 
-def store_fingerprints(connections: Connections) -> None:
+def write_fingerprints(conn: sqlite3.Connection) -> None:
     """Compute and store discriminative n-gram fingerprints for all licenses.
 
     See ``fingerprint.compute_idf_fingerprints`` for the scoring method.
-    Must be called after ``license_texts`` has been fully populated.
-    Replaces any previously stored fingerprints, all or nothing: an error
-    leaves the old ones, as the write connection rolls back
-    (``dbconnection.Connections._open``).
+    Read from the ``license_texts`` rows *conn* holds: inside ``update``'s
+    transaction, after the texts. Replaces any previously stored
+    fingerprints.
     """
     status("Computing discriminative fingerprints...", end="")
-
-    with connections.connection() as conn:
-        rows: list[tuple[str, str]] = conn.execute(
-            "SELECT license_id, search_text FROM license_texts"
-        ).fetchall()
-
+    rows: list[tuple[str, str]] = conn.execute(
+        "SELECT license_id, search_text FROM license_texts"
+    ).fetchall()
     if not rows:
         status(" no data.")
         return
 
     fp_records = compute_idf_fingerprints(rows)
-
-    with connections.connection(write=True) as conn:
-        conn.execute("DELETE FROM license_fingerprints")
-        conn.executemany(
-            "INSERT INTO license_fingerprints (license_id, ngram, idf_norm)"
-            " VALUES (?, ?, ?)",
-            fp_records,
-        )
-
+    conn.execute("DELETE FROM license_fingerprints")
+    conn.executemany(
+        "INSERT INTO license_fingerprints (license_id, ngram, idf_norm)"
+        " VALUES (?, ?, ?)",
+        fp_records,
+    )
     status(f" {len(fp_records)} fingerprints for {len(rows)} licenses.")
 
 

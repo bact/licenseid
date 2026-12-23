@@ -9,6 +9,14 @@ The format is based on
 and this project adheres to
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Fixed
+
+- A `detect` or `resolve` started while `update` runs no longer finds the
+  database `empty`, and an `update` that fails leaves the database as it was
+  (PR-B)
+
 ## [0.10.4] - 2026-12-23
 
 ### Changed
