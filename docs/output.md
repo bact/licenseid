@@ -148,8 +148,9 @@ EXPRESSION=Apache-2.0	METHOD=text	EXACT=true	SCORE=1.0000	SIMILARITY=1.0000	COVE
   holds a licence text beside another licence: the top result was a text match
   whose text is not the first text in the file, or every candidate was held
   back, because none of the texts found was a candidate or because the text
-  stands beside another licence's notice or a choice of licences, so `TEXTS`
-  may name one text only),
+  stands beside another licence's notice, a choice of licences, or a GNU
+  grant whose words after its version no reader reads ("version 3 or
+  greater"), so `TEXTS` may name one text only),
   `exception text` (no
   result at all, and the first licence text found in the input has the whole
   text of an exception right beside it, before or after, with at most 10 words
@@ -197,7 +198,8 @@ EXPRESSION=Apache-2.0	METHOD=text	EXACT=true	SCORE=1.0000	SIMILARITY=1.0000	COVE
   answer alone. The same list is on every `--top` line. In a file of the texts
   of two licences or more, a text answer stands only when its text is the first
   one found (by habit a licence file gives the project's own text first, then
-  the bundled ones); otherwise there is no answer (`REASON=several texts`):
+  the bundled ones); otherwise there is no answer (`REASON=several texts`),
+  unless the input states a choice of them (`ISC OR MIT`):
   numpy's `LICENSE.txt`, its BSD-3-Clause text and then the texts of bundled
   runtime libraries, answered `GPL-3.0-only` before. The search runs for every
   output, so every output gives the same answer; the IDs are printed by `-v`,

@@ -9,8 +9,10 @@ The decision on the evidence: ``licenseid.choicenotice`` says the input
 states a choice, ``licenseid.choiceoffer`` which licences it offers, read
 by fixed shapes only ("dual licensed under MIT or ISC"; a sentence in
 none of them is one not read). The parties are the licences the input
-holds whole (its ``TEXTS``) and, where it holds no GNU text, the GNU
-licences the offer grants (``gplheaders.licence_grants``). Every text held
+holds whole (its ``TEXTS``, or those it holds once an inner "Alternatively"
+paragraph is cut: ``choicematch.held_round_alternative``) and, where it
+holds no GNU text, the GNU licences the offer grants
+(``gplheaders.licence_grants``). Every text held
 must be one the offer names (``licenseid.choicenames``: a whole word of its
 ID or its List name, of its version where one is stated), or one the offer
 ends by pointing at ("the following license:", two for "the following

@@ -36,9 +36,11 @@ item 87 is resolved (PR #334). Release 0.10.2 (2026-12-10) holds items 69,
 their leftovers, item 91; release 0.10.3 (2026-12-20, PRs #338 to #348)
 holds them and item 78's file name in the CLI, and its review left item
 92. A choice stated in prose beside its texts is read as one expression
-(item 91, 2026-12-21; its short and GNU-only choices stay open). Next: a
-full text beside a GNU choice notice (item 92, decided 2026-12-20); then
-items 79 (`relation()`) and 83 to 85. Item 93 (2026-12-21) plans to split
+(item 91, PR #353; its short and GNU-only choices stay open). Release
+0.10.4 (2026-12-23, PRs #353 to #356) holds item 91's reader, the kernel
+BSD "Alternatively" text and item 92's "version 3 or greater" fix. Next:
+dulwich's choice (item 91, 0.10.5); then items 79 (`relation()`) and 83 to
+85. Item 93 (2026-12-21) plans to split
 evidence from decision: item 91's reader is the shape of its first step,
 and item 71 waits on its second. Items 71 to
 75 were found while that engine was built; 72 waits on 71. Items 76 to 78
@@ -470,7 +472,7 @@ Open:
   sentence after it restates the choice, and Apache-2.0 is no party, as
   its text is not held. A start is on branch `dulwich-dual-licence`;
   taking a List name with its version as a party is a design change
-  (it also reaches the short choice below), planned for 0.10.5.
+  (it also reaches the short choice above), planned for 0.10.5.
 - A name as subject is a product name (a capital or a digit after its
   first letter: "JSZip"), taken as the work only where nothing but
   copyright lines, licence headings and the name alone come before it in
@@ -598,7 +600,7 @@ Found by the reviews of 2026-12-17 and 2026-12-18, left for a later release:
   short GNU header with no answer names its licence without a grant
   sentence ("License terms: GNU General Public License (GPL) version 2",
   Linux's `caif_socket.h`). Left until an input shows it.
-- Fixed (2026-12-22): "not dual-licensed" no longer doubts a GNU notice;
+- Fixed (PR #355): "not dual-licensed" no longer doubts a GNU notice;
   "version 3 or greater" ("or higher", "or above", "and later") gives no
   answer instead of `-only`. Reading these words as "or later" in
   `classify.OR_LATER_PHRASE` (every reader, `resolve()` included) waits for
@@ -606,20 +608,17 @@ Found by the reviews of 2026-12-17 and 2026-12-18, left for a later release:
 - A whole input that holds a full licence text and a GNU notice offering a
   choice (the MIT text, then "version 2, or the MIT License") gets no answer
   (`REASON=several texts`, `TEXTS=MIT`). Decided (2026-12-20): kept, as
-  answering the text found would drop the other half. Next release: answer
-  the whole choice (`MIT OR GPL-2.0-only`) once the reader of a choice of
-  item 91 exists, where the text found is one of its halves; count the real
-  files first.
+  answering the text found would drop the other half. Counted
+  (2026-12-22): no real input holds one (0 of 1,013 licence files, 0 of
+  3,019 headers); left until one turns up (item 91).
 - A licence file read by its name (`matchcontext._is_pure`): a GNU text cut
   to a part with none of its headings left (three 10 % distorted GFDL
   fragments) is read for a grant in its own terms; a file of another kind
   named `LICENSE` (a JSON list of licences) answers its notices; the
   runner-up of a text with a GPL clause (Vim, ESA-PL) rises to 0.874, so
   `--top 2` prints it.
-- A one-version GNU notice with words that may grant more ("version 3 or
-  greater") answers `-only` by text, with `variant not stated`, where the
-  words say later versions; and "GPL v3 compatible MIT License" lists
-  `CNRI-Python-GPL-Compatible` (0.8627, by name) in `--top 3`.
+- "GPL v3 compatible MIT License" lists `CNRI-Python-GPL-Compatible`
+  (0.8627, by name) in `--top 3`.
 
 Done when: each is fixed or decided not to be, with its count measured again.
 

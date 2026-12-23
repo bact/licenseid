@@ -79,7 +79,7 @@ def _header_score(grant: HeaderGrant) -> float:
     GNU name with a version near it, under the bar (roadmap item 89). A
     grant of a "dual licensed" input is doubted: under the bar too (item
     88); one whose sentence offers a choice gives no answer at all
-    (``detector``, ``gplheaders.offers_a_choice``)."""
+    (``detector``, ``gplheaders.leaves_no_answer``)."""
     if grant.doubted:
         return 0.88
     if grant.or_later:

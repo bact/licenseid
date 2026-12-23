@@ -128,6 +128,9 @@ the input declares and answer at once; the others match it as text.
    ranked.
 7. **First text.** In a file of several licence texts, the answer stands
    only if its text is the first one found.
+8. **A stated choice.** An input that states a choice of two licences it
+   holds or grants answers both, joined by `OR`; half a choice answers
+   none ([tags and markers](#tags-and-markers)).
 
 Steps 4 to 6 are the matching engine. It reads no licence text until that
 text is a candidate, and it has no full-text index: the index of word runs,
@@ -420,7 +423,8 @@ output (the `is-*`
 commands and the terse `detect` too). Where it finds the texts of two
 licences or more (licences of one text count as one), the results stand
 only when the first text found is the answer's; otherwise there is no
-answer (`REASON=several texts`). In a file of several texts the longest
+answer (`REASON=several texts`), unless the input states a choice of them
+([tags and markers](#tags-and-markers)). In a file of several texts the longest
 tends to rank first, though a licence file gives, by habit, the
 project's own text first and the bundled ones after it. This rule only
 takes an answer away, never gives one, and only on texts found: a file

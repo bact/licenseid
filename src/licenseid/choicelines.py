@@ -6,8 +6,9 @@
 """The sentences and lines around a stated choice of licences (roadmap
 item 91, ``licenseid.choicenotice``): where a sentence or a paragraph
 starts and ends, and which lines say nothing of a choice's terms (a
-copyright line, a pointer to the licence files, a heading of the licence).
-A pure reader: standard library only.
+copyright line, a pointer to the licence files, a heading of the licence);
+and a text without its inner "Alternatively" paragraph (Linux's dual
+BSD/GPL headers). A pure reader: standard library only.
 """
 
 import re
