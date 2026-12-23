@@ -208,7 +208,7 @@ of a normal call; "old" means 0.9.4 does the same.
   fingerprint hits and the `lists` metadata are read after the snapshot ends,
   so a rebuild to another release in that gap could mix them into one call
   (not observed to change an answer).
-- Fixed 2026-12-23 (PR-D): a kept detector whose file was replaced in place
+- Fixed 2026-12-23 (PR #372): a kept detector whose file was replaced in place
   by a 0.9.x file answered names from it, and texts failed with
   `unreadable: no such table: license_texts`. A handle that only reads now
   judges its file again when `last_update_datetime` changes

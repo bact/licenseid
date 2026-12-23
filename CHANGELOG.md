@@ -15,7 +15,7 @@ and this project adheres to
 
 - A `LicenseDetector` or read-only `LicenseDatabase` whose file is replaced
   by an older build's refuses it (`build vN outdated`), as at opening,
-  instead of answering from it (PR-D)
+  instead of answering from it ([#372])
 
 ## [0.10.4] - 2026-12-23
 
