@@ -15,7 +15,9 @@ and this project adheres to
 
 - `detect(license_id=...)` and `--id` follow `resolve()`'s character rules:
   a line break or control character inside the ID gives no answer, and one
-  at its end makes the answer inexact ([#PR85])
+  at its end makes the answer inexact ([#371])
+
+[#371]: https://github.com/bact/licenseid/pull/371
 
 ## [0.10.4] - 2026-12-23
 

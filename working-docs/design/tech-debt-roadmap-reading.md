@@ -569,7 +569,8 @@ text is `detect()`'s own. Left, each an exception written as data in
   License`. Left as it is by the maintainer on 2026-12-02: design it with
   the alias names, not as a case for deprecated IDs.
 - **U+001C to U+001F in a tag or a field** read as spaces (`MIT\x1cOR ISC`
-  is `ISC OR MIT`, exact), where `resolve()` refuses a control character:
+  is `ISC OR MIT`, exact; a field `(MIT\x1f)` too, where `--id` gives none
+  since 2026-12-23), where `resolve()` refuses a control character:
   Python's `\s` and `str.split()` count them. Using `WHITE_SPACE` in
   `identifiers._Leading.read` made a field refuse but a tag answer `MIT`,
   the rest dropped: a tag needs a rule for where its value ends.
