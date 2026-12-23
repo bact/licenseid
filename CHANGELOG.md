@@ -14,7 +14,9 @@ and this project adheres to
 ### Fixed
 
 - A manifest `license` field that is a licence name with an end mark (`MIT
-  License.`) is no longer exact, as `resolve()` reads it ([#PR83])
+  License.`) is no longer exact, as `resolve()` reads it ([#366])
+
+[#366]: https://github.com/bact/licenseid/pull/366
 
 ## [0.10.4] - 2026-12-23
 
