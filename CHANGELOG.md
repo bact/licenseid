@@ -15,7 +15,9 @@ and this project adheres to
 
 - `detect(exclude=...)` gives no answer for a short text whose named licence
   is excluded, not a near text match (`CAL-1.0` for a Creative Commons
-  sentence) ([#PR])
+  sentence) ([#378])
+
+[#378]: https://github.com/bact/licenseid/pull/378
 
 ## [0.10.4] - 2026-12-23
 
