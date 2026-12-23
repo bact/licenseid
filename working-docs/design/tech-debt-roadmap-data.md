@@ -1,6 +1,6 @@
 ---
 Created: 2026-11-28
-Last-Modified: 2026-12-03
+Last-Modified: 2026-12-23
 SPDX-FileContributor: Arthit Suriyawongkul
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
@@ -184,8 +184,10 @@ tag. The MPL-2.0 `SAME_TEXT` example of `output.md` runs since PR #301.
     refused value and a `jq` line that does not show `plus_to_or_later`;
     `docs/cli.md` says a whole input is read by `resolve()`, too wide for
     a deprecated List name (reading roadmap, item 85).
-  - `Last-Modified` of a `docs/` page is tested for presence only
-    (`test_docs_status`): no check that a changed page has a new date.
+  - Done 2026-12-23: `test_docs_status` holds each `docs/` page's
+    `Last-Modified` to its last commit that changed more than that line
+    (`tests/docs_dates.py`; `docs.yml` fetches the whole history). Not
+    for `working-docs/`, which `docs.yml` tests no further.
   - `AGENTS.md`, "Reading input", still says "the two-line title of a
     licence text"; the code reads a title over any number of lines.
   - `../implementation/tech-debt-resolved-0-10.md` names a test case
