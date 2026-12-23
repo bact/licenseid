@@ -332,6 +332,16 @@ cut version is a choice, not a spelling: `Apache-1` may mean `Apache-1.0` or
   fall to the text tier (`MIT-0` at 0.914). Fixed by item 47: `License:
   MIT-`, `Licensed under the Apache-1 license`, `MVT-1`, `Sendmail-8`,
   `Apache License 1`.
+- **The cut reference, weighed 2026-12-23**: the tag reader ends a value at
+  any mark, so the same applies to IDs (`MIT>b` is `MIT`, `MIT"b` too), and
+  markup relies on it: `MIT</license>`, `LicenseRef-acme">` and `"MIT"/>`
+  answer, where `resolve()` refuses all of them. Options: (a) keep the
+  reading (a mark ends a tag; `resolve()` reads a whole value, a tag a line
+  of source); (b) refuse a mark followed by a letter or digit with no space
+  (`>b`), which also refuses `</license>` unless markup is told apart, a
+  new rule; (c) refuse only inside a `LicenseRef-*`, which leaves `MIT>b`
+  and splits one reader in two. Recommendation: (a), until a real tag of
+  the form is found; none is known (0 in the corpora of the tests).
 - Impact 1, Risk 2, Effort 2.
 
 ## 55. Publish the lists `resolve()` reads — Priority 12
