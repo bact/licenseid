@@ -13,7 +13,7 @@ import subprocess
 from pathlib import Path
 
 import pytest
-from docs_dates import has_history, last_change
+from docs_dates import has_history, last_change, plain_environment
 
 pytestmark = pytest.mark.skipif(shutil.which("git") is None, reason="no git")
 
@@ -25,7 +25,7 @@ def _git(
 ) -> None:
     stamp = stamp or f"{day}T12:00:00+0000"
     env = {
-        **os.environ,
+        **plain_environment(),
         "GIT_AUTHOR_NAME": "A",
         "GIT_AUTHOR_EMAIL": "a@example.org",
         "GIT_COMMITTER_NAME": "A",
@@ -64,6 +64,27 @@ def test_the_last_commit_that_changes_the_page_dates_it(repo: Path) -> None:
 def test_a_commit_that_only_dates_the_page_is_no_change(repo: Path) -> None:
     _commit(repo, "2026-02-03", "2026-01-01", "second")
     _commit(repo, "2026-03-04", "2026-02-03", "second")
+    assert last_change(repo, "page.md") == "2026-02-03"
+
+
+@pytest.mark.parametrize("line", ["-- x", "++ y", "--- a", "+++ b"])
+def test_a_line_like_a_diff_header_is_a_change(repo: Path, line: str) -> None:
+    _commit(repo, "2026-02-03", "2026-01-01", f"first\n{line}")
+    _commit(repo, "2026-03-04", "2026-01-01", "first")
+    assert last_change(repo, "page.md") == "2026-03-04"
+
+
+def test_the_user_settings_and_git_variables_change_nothing(
+    repo: Path, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    _commit(repo, "2026-02-03", "2026-01-01", "second")
+    config = tmp_path / "gitconfig"
+    config.write_text("[color]\n\tui = always\n[log]\n\tshowSignature = true\n")
+    monkeypatch.setenv("GIT_CONFIG_GLOBAL", str(config))
+    monkeypatch.setenv("GIT_DIR", str(tmp_path / "elsewhere"))
+    monkeypatch.setenv("HOME", str(tmp_path))
+    (tmp_path / ".gitconfig").write_text(config.read_text())
+    assert has_history(repo)
     assert last_change(repo, "page.md") == "2026-02-03"
 
 

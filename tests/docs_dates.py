@@ -8,11 +8,13 @@
 
 A commit that changes only a page's ``Last-Modified`` line is no change of
 the page: it dates the page to an earlier change. A merge is none either:
-its changes are those of the commits it brings.
+its changes are those of the commits it brings. A rename is a change: the
+page at its new path is new.
 
 A commit is dated at UTC-12, the earliest local date its author can have
 written: an author ahead of UTC writes a later date, never an earlier one."""
 
+import os
 import shutil
 import subprocess
 from datetime import datetime, timedelta, timezone
@@ -21,6 +23,16 @@ from typing import Final
 
 _DATE_LINE: Final = "Last-Modified:"
 _EARLIEST_ZONE: Final = timezone(timedelta(hours=-12))
+#: Settings of the user's that would change what git prints.
+_PLAIN: Final = ("-c", "color.ui=never", "-c", "log.showSignature=false")
+
+
+def plain_environment() -> dict[str, str]:
+    """The environment without git's own variables: a ``GIT_DIR`` set by a
+    hook would point every command at another repository."""
+    return {
+        key: value for key, value in os.environ.items() if not key.startswith("GIT_")
+    }
 
 
 def _git(root: Path, *args: str) -> str | None:
@@ -29,11 +41,13 @@ def _git(root: Path, *args: str) -> str | None:
     if git is None:
         return None
     done = subprocess.run(
-        [git, "-C", str(root), *args],
+        [git, "-C", str(root), *_PLAIN, *args],
         capture_output=True,
         text=True,
         encoding="utf-8",
+        errors="replace",
         check=False,
+        env=plain_environment(),
     )
     return done.stdout if done.returncode == 0 else None
 
@@ -46,13 +60,26 @@ def has_history(root: Path) -> bool:
 
 
 def _changes_more_than_its_date(root: Path, commit: str, page: str) -> bool:
-    diff = _git(root, "show", "--format=", "--unified=0", commit, "--", page)
+    diff = _git(
+        root,
+        "show",
+        "--format=",
+        "--unified=0",
+        "--no-color",
+        "--no-ext-diff",
+        "--no-textconv",
+        commit,
+        "--",
+        page,
+    )
     if diff is None:
         return True
+    lines = diff.splitlines()
+    # The header ends at the first hunk: a removed "-- x" is no "--- a/".
+    first = next((at for at, line in enumerate(lines) if line.startswith("@@")), 0)
     return any(
         line[:1] in "+-" and not line[1:].startswith(_DATE_LINE)
-        for line in diff.splitlines()
-        if not line.startswith(("+++ ", "--- "))
+        for line in lines[first:]
     )
 
 
