@@ -9,6 +9,14 @@ The format is based on
 and this project adheres to
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Fixed
+
+- `detect(exclude=...)` gives no answer for a short text whose named licence
+  is excluded, not a near text match (`CAL-1.0` for a Creative Commons
+  sentence) ([#PR])
+
 ## [0.10.4] - 2026-12-23
 
 ### Changed

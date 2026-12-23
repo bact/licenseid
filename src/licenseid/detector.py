@@ -510,9 +510,9 @@ class LicenseDetector:
         short_text_result = self._try_tier0_short_text(
             ctx, whole if ctx.target_text == target_text else None
         )
-        if short_text_result:  # a name hit is free text: exclude drops it
+        if short_text_result:  # exclude drops a name hit, and ends the search
             excluded = excluded_ids(ctx.request.get("exclude", []))
-            short_text_result = free_text_hits(short_text_result, excluded) or None
+            short_text_result = free_text_hits(short_text_result, excluded)
         if short_text_result and declares_a_choice(ctx.target_text):
             short_text_result = []  # one half of a choice: none, as in Tier 2
         if short_text_result is not None:

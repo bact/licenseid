@@ -508,13 +508,11 @@ def test_exclude_of_the_winner_leaves_no_tied_name(
 ) -> None:
     """The names tied below the winner are not the answer either, nor the
     fuzzy neighbour, which scores under the name excluded (``idoptions.
-    free_text_hits``; APSL-1.0 answered before)."""
+    free_text_hits``; APSL-1.0 answered before). The search ends with the
+    name excluded: no text match is tried, so no "too few words" warning."""
     text = "Licensed under the Apple Public Source License 1.2"
     assert top(detector, text, exclude=["APSL-1.2"]) is None
-    assert given.lines() == (
-        "WARNING: input: too few words for text: not found:"
-        " Licensed under the Apple Public Source License 1.2\n"
-    )
+    assert given.lines() == ""
     assert top(detector, text, exclude=["APSL-1.1"]) == Top("APSL-1.2", NAME, False)
 
 

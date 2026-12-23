@@ -1,6 +1,6 @@
 ---
 Created: 2026-08-19
-Last-Modified: 2026-12-23
+Last-Modified: 2026-12-24
 SPDX-FileContributor: Arthit Suriyawongkul
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
@@ -327,8 +327,11 @@ From the docs audit of 2026-12-03 (reported by the audit, not rerun):
 `detect(text="licensed under the GNU General Public License v2.0 only",
 exclude=["GPL-2.0-only"])` answers `3D-Slicer-1.0` by text at 0.8624, with
 `BSD-Protection` (0.8182) beside it: with the name hit excluded, nine words
-of prose reach the text tiers and a weak match clears 0.85. Measure what a
-rule "a name hit that `exclude` removed ends the search" loses.
+of prose reach the text tiers and a weak match clears 0.85. Fixed (branch
+`exclude-ends-name-search`): a name hit that `exclude` removed ends the
+search. Measured on every List name in three sentences (2,124 inputs) with
+its own ID excluded: 6 answers move, all text matches (`CAL-1.0`,
+`Community-Spec-1.0` for Creative Commons sentences) to none; none lost.
 
 Impact 2, Risk 2, Effort 3.
 
