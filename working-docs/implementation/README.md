@@ -1,6 +1,6 @@
 ---
 Created: 2026-08-19
-Last-Modified: 2026-12-20
+Last-Modified: 2026-12-23
 SPDX-FileContributor: Arthit Suriyawongkul
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
@@ -16,12 +16,14 @@ yet started, see [`../design/`](../design/).
 What each module holds: [`module-map.md`](module-map.md). The rules of the
 name tier: [`name-rules.md`](name-rules.md).
 
-## Current state (as of 2026-11-24)
+## Current state (as of 2026-12-23)
 
 - Later releases: 0.9.3, 0.9.4, 0.10.0 (the new engine, PR #249: the
-  0.10.0 rows of the chronology) and 0.10.1 (PRs #256 to #306) are in
-  `CHANGELOG.md`; the roadmap items they closed are in
-  [tech-debt-resolved-0-10.md](tech-debt-resolved-0-10.md).
+  0.10.0 rows of the chronology), 0.10.1 (PRs #256 to #306), 0.10.2 (PRs
+  #312 to #335), 0.10.3 (PRs #338 to #348) and 0.10.4 (PRs #353 to #356,
+  prepared 2026-12-23) are in `CHANGELOG.md`; the roadmap items they
+  closed are in [tech-debt-resolved-0-10.md](tech-debt-resolved-0-10.md)
+  and its successors.
 - **0.9.2** (release prepared 2026-11-24): PRs #237 to #239. `detect` on a
   licence text without its optional parts (Apache-2.0 without its appendix,
   LGPL-3.0 without the GPL-3.0 text) compares it with the licence's core

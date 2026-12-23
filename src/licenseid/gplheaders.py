@@ -67,7 +67,8 @@ _RE_GPL_OR_LATER = re.compile(
 )
 
 # After a version, a grant no reader here reads ("version 3 or greater",
-# "and later", "3+"): the notice is no sure "-only" (item 73's review).
+# "and later", "3+"): the notice is no sure "-only" (item 73's review);
+# but for a "+", its licence gets no answer (``unread_grants``, item 92).
 # Anywhere, a second licence ("dual licensed", "a dual-license model"): no
 # sure grant, "or later" or not (item 88).
 _RE_UNREAD_GRANT = re.compile(

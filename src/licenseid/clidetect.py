@@ -64,7 +64,8 @@ def _no_answer_reason(
     asked only where it holds a text), or where it holds *texts* and no
     candidate stands: those of several licences (``licenseid.firsttext``),
     or one beside another licence's notice or a choice, every candidate
-    held back (``licenseid.markerfloor``, ``gplheaders.offers_a_choice``);
+    held back (``licenseid.markerfloor``, ``gplheaders.leaves_no_answer``,
+    ``choicematch.choice_result`` for half a choice);
     none at all; none at *threshold*; or (so ``--exact`` removed them) none
     exact."""
     if not candidates:

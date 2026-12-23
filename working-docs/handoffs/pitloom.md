@@ -1,6 +1,6 @@
 ---
 Created: 2026-12-06
-Last-Modified: 2026-12-20
+Last-Modified: 2026-12-23
 SPDX-FileContributor: Arthit Suriyawongkul
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
@@ -33,6 +33,32 @@ This file is the one place for what licenseid tells Pitloom back.
 | A file of one `SPDX-License-Identifier` line | 81 | resolved; `tech-debt-resolved-0-10.md` |
 
 ## Notes
+
+### 2026-12-23: release 0.10.4
+
+```text
+licenseid 0.10.4 holds PRs #353 to #356 (on PyPI once tagged). It fits
+Pitloom 0.25.1 and 0.25.2, whose requirement is licenseid >=0.10, <0.11:
+no public name is removed or renamed, and the database build is
+unchanged, so no licenseid update is needed after the upgrade. Answers
+that move:
+
+- A choice stated in prose beside the texts it offers answers as one
+  expression ("dual-licensed under the ISC and MIT licenses" with both
+  texts: ISC OR MIT); a choice the input holds half of answers none.
+- A Linux kernel dual BSD/GPL header, its "Alternatively, ... GPL"
+  paragraph inside the BSD text, answers the choice
+  (BSD-3-Clause OR GPL-2.0-only, or -or-later where it grants later
+  versions).
+- A GNU grant of "version 3 or greater" (or higher, above, and later)
+  gives no answer, not -only; "This project is not dual-licensed" no
+  longer holds a GNU notice back.
+- Still none: dulwich's "Dulwich is dual-licensed under the Apache
+  License, Version 2.0 and the GNU General Public License ..." (its
+  Apache text is not in the file); planned for a later release.
+
+Details: CHANGELOG.md, section 0.10.4.
+```
 
 ### 2026-12-20: release 0.10.3
 

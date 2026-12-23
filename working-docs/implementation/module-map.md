@@ -1,6 +1,6 @@
 ---
 Created: 2026-12-02
-Last-Modified: 2026-12-21
+Last-Modified: 2026-12-23
 SPDX-FileContributor: Arthit Suriyawongkul
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
@@ -52,19 +52,25 @@ module is split, moved or given a new job.
   `candidates` (its helpers), `gplheaders` (GNU notice headers, each licence
   once by its surest grant, `licence_grants`; a grant sentence, `granted`; a
   short input that is one: `sole_grant`; one half of a choice,
-  `offers_a_choice`; a choice Tier 0 checks, `declares_a_choice`),
+  `offers_a_choice`; a choice Tier 0 checks, `declares_a_choice`; a grant
+  sentence with words after its version that no reader reads ("version 3
+  or greater"), `unread_grants`; whether the text tiers get no answer,
+  `leaves_no_answer`),
   `choicenotice` (a choice of licences stated in prose: its statements, one
   row per phrasing; whose choice it is), `choicelines` (the sentences,
   paragraphs and lines around it: where they start and end, and the lines
   that say nothing of its terms: a copyright line, a pointer, a heading of
-  the licence), `choiceoffer` (the licences a statement offers, read
+  the licence; the text without its inner "Alternatively" paragraph,
+  `without_alternative`), `choiceoffer` (the licences a statement offers, read
   by fixed shapes only, `offer_of`; any other sentence is one not read),
   `choicenames` (each name of an offer: the licence it reads, versions
   included, and the words no slot of a name holds), `choiceanswer` (its
   parties: the texts held whole, each one the offer names, and the GNU
   grants of the offer; two, every sentence read and no word left over
   answer `X OR Y`, else none) and
-  `choicematch` (its result, as `detect_read` writes it), `otherterms`
+  `choicematch` (its result, as `detect_read` writes it; the texts held
+  once an inner "Alternatively" is cut, `held_round_alternative`),
+  `otherterms`
   (an exception or another licence in licence wording anywhere in an input),
   `mplheaders` (MPL notices; `mplblock`, whether an input is one alone),
   `noticegrants` (a text match a GNU notice contradicts), `markerfloor` (when a
