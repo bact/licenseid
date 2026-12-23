@@ -218,8 +218,19 @@ Open:
   `*Apache License 2.0*.` (marks after an end mark) and `1. Apache License
   2.0` (a list number): `Apache-2.0`, exact, by name.
 - **A `license` field with a mark only at the end** (`Apache License 2.0*`)
-  still answers `Apache-2.0`, exact, where `resolve()` and `detect` on a text
-  refuse it.
+  still answers `Apache-2.0`, where `resolve()` and `detect` on a text
+  refuse it; since item 83 (2026-12-23) not exact. A List name with any tail
+  the name lookup drops (`MIT License!`, `MIT License]`, `MIT License...`,
+  `MIT License -->`, a deprecated name with `..`) answers, inexact, where the
+  same field holding the ID (`MIT!`) gets none: refuse where `resolve()`
+  refuses the value as written (review of item 83; 0 values of the PyPI
+  sample and the parity corpus end so).
+- **A field URL with an end mark** (`https://opensource.org/licenses/MIT.`)
+  answers `MIT`, exact, where the whole input is not exact:
+  `resolveurl.urls_as_ids` rewrites the value before the cut check of
+  `ruleread.tag_inexact`. Passing the value as written instead made the
+  deprecated names with `..` exact again (`resolve()` refuses a run of end
+  marks, so reports no cut); fix both with the refusal above.
 - **A sentence of 10 to 29 words with `MIT++`** is matched by name still
   (`MIT`, inexact; under 10 words it has no answer): only a word ending in
   "+" under 10 words is refused, so a README line with `C++` keeps its
