@@ -58,9 +58,11 @@ The last row is on purpose: LicenseID prefers no answer to a doubtful guess.
 - Prints parseable, line-delimited output.
 
 **Speed:** about 0.2 to 0.3 s for one licence file, start-up included.
-1,000 licence files (7 MB; half verbatim SPDX texts, half slightly altered)
-take about 21 s in one process and 6 s in four
-(LicenseID 0.10.4, Python 3.13, Apple M4).
+20,000 real files (173 MB, a random sample of the
+[Software Heritage License Dataset][swh-dataset]) take about 7 minutes in one
+process and 2 minutes in four (LicenseID 0.10.4, Python 3.13, Apple M4).
+
+[swh-dataset]: https://doi.org/10.5281/zenodo.8200352
 
 *Used as a licence detection engine for [Pitloom] software bill of materials
 generator.*
