@@ -463,6 +463,14 @@ Open:
 - A short choice in prose (`MIT License or GNU General Public License
   version 2`) is still none: the name tier, the notice reader and the text
   tier each give none, where `resolve()` reads `MIT OR GPL-2.0-only`.
+- dulwich's header (34 real headers; "Dulwich is dual-licensed under the
+  Apache License, Version 2.0 and the GNU General Public License ...
+  version 2.0 or (at your option) any later version") gives none: its
+  plain-name subject opens no input (a file title line comes first), a
+  sentence after it restates the choice, and Apache-2.0 is no party, as
+  its text is not held. A start is on branch `dulwich-dual-licence`;
+  taking a List name with its version as a party is a design change
+  (it also reaches the short choice below), planned for 0.10.5.
 - A name as subject is a product name (a capital or a digit after its
   first letter: "JSZip"), taken as the work only where nothing but
   copyright lines, licence headings and the name alone come before it in
