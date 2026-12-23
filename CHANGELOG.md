@@ -9,6 +9,13 @@ The format is based on
 and this project adheres to
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Fixed
+
+- Ctrl-C while the `licenseid` command starts exits 130 with no traceback
+  (PR-A)
+
 ## [0.10.4] - 2026-12-23
 
 ### Changed

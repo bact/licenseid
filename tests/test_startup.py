@@ -47,8 +47,10 @@ _CHILD = (
     "atexit.register(dump)\n"
     "{body}"
 )
+# The console script's entry point (``project.scripts``).
 _CLI = (
-    "from licenseid.cli import main\nsys.argv = ['licenseid', *sys.argv[2:]]\nmain()\n"
+    "from licenseid.clistart import main\n"
+    "sys.argv = ['licenseid', *sys.argv[2:]]\nmain()\n"
 )
 _IMPORT = "import licenseid\n"
 

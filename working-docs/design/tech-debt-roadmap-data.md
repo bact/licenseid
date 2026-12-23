@@ -1,6 +1,6 @@
 ---
 Created: 2026-11-28
-Last-Modified: 2026-12-03
+Last-Modified: 2026-12-23
 SPDX-FileContributor: Arthit Suriyawongkul
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
@@ -86,7 +86,8 @@ and signal cases (closed streams, a closed pipe, an output write error,
 Ctrl-C) were fixed on 2026-10-02 (`tech-debt-resolved.md`); a replaced
 database in 0.4.2 (`database-readiness-gate.md`); a data directory `update`
 cannot make, a `file://localhost/` path and symlink loops in PR #209
-(2026-11-15, `tech-debt-resolved-0-5.md`). Open: the three cases below.
+(2026-11-15, `tech-debt-resolved-0-5.md`), Ctrl-C during imports in PR-A.
+Open: the first two cases below.
 
 - **A valid but read-only database** (a read-only mount, a root-owned
   install): every database licenseid writes is in WAL mode, and SQLite must
@@ -106,9 +107,10 @@ cannot make, a `file://localhost/` path and symlink loops in PR #209
   may be anybody's and deleting one needs no lock at all. The probe waits
   `_BUSY_WAIT` (1 s), not SQLite's default 5 s, since the command that
   follows waits again.
-- **Ctrl-C during imports** (the first ~30 ms, before click runs): Python
-  prints a `KeyboardInterrupt` traceback and dies by SIGINT, which the shell
-  reports as 130. Found in review of PR #70; `main` is the same.
+- **Ctrl-C during imports** (the first ~30 ms, before click runs): fixed
+  2026-12-23 (PR-A). The console script is `clistart.main`, which imports
+  the CLI inside a `try` and exits 130 quietly. Python's own start-up and
+  `import licenseid` (a few names, no module of the CLI) stay outside it.
 - **Decided 2026-12-02: no `immutable=1` to read a database.** A reader
   that another user (root, a package manager) updates under it gets torn
   reads, which is why `database-readiness-gate.md` dropped it; only a
