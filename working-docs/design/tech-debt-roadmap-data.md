@@ -1,6 +1,6 @@
 ---
 Created: 2026-11-28
-Last-Modified: 2026-12-03
+Last-Modified: 2026-12-23
 SPDX-FileContributor: Arthit Suriyawongkul
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
@@ -270,9 +270,18 @@ tested, or the item is closed with the numbers that say it does not pay.
 Measured 2026-11-30 (`../paper-notes/results-0-10.md`, "how often a
 declared value repeats"): 95 % of declared values in the PyPI sample repeat
 one seen before, but a repeated `resolve()` or `detect(license_id=...)`
-costs 0.2 to 0.6 ms, so a cache of declared values does not pay. Open: the
-share of licence files that repeat byte for byte (a text costs 35 to 133
-ms), which needs a sample of licence files by package; then a decision by
-the maintainer on a cache of texts alone.
+costs 0.2 to 0.6 ms, so a cache of declared values does not pay.
+
+Measured 2026-12-23 (same note, "how often a licence file repeats"): of the
+5,165 licence files in the wheels of the top 5,000 PyPI projects, 31.3 %
+repeat one seen before byte for byte; they are mostly long texts, so a cache
+by bytes would save 42 % of `detect()`'s time there (110 of 260 s, about
+21 ms a file). Open: the maintainer's decision on a cache of texts alone.
+Recommended (2026-12-23, for that decision): not by default; if built,
+opt-in, in a module of its own beside `keptdetector` (not `detector.py`),
+keyed by the SHA-256 of the decoded text, every option and both stamps
+(`listsource.file_stamp` and the database's `last_update_datetime` with its
+build and normalisation versions), LRU with about 256 entries and 16 MB, no
+entry for an input over about 1 MB; the fetcher then joins `tools/`.
 
 Impact 3, Risk 2, Effort 3.
