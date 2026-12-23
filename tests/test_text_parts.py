@@ -333,7 +333,9 @@ def test_the_parts_are_read_once_and_follow_a_rebuild(tmp_path: Path) -> None:
     first = text_parts(db)
     assert text_parts(db) is first  # read once
     same = words(40)
-    db._write_db_records(build_records(data_of({"A": same, "B": same}), {}), None)
+    db._write_db_records(
+        build_records(data_of({"A": same, "B": same}), {}), None, version=None
+    )
     assert text_parts(db) == {
         "A": TextParts(None, None, ("A", "B")),
         "B": TextParts(None, None, ("A", "B")),

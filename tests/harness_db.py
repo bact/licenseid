@@ -14,12 +14,11 @@ from functools import lru_cache
 from conftest import make_memory_db_path
 from long_text_db import LONG_TEXTS, long_text_detector
 from resolver_corpus import NEIGHBOURS, corpus_db_path
-from seed_sql import INSERT_INDEX
+from seed_sql import INSERT_INDEX, store_fingerprints
 from sqlite_closing import committing
 
 from licenseid.database import LicenseDatabase
 from licenseid.detector import LicenseDetector
-from licenseid.fingerprintstore import write_fingerprints
 from licenseid.normalize import normalize_text
 
 #: The golden kinds whose input is a declared value, an ID or a name.
@@ -52,9 +51,7 @@ def value_detector() -> LicenseDetector:
             texts.append((data["license_id"], normalize_text(data["license_text"])))
     with committing(path, uri=True) as conn:
         conn.executemany(INSERT_INDEX, texts)
-    # pylint: disable-next=protected-access
-    with manager._connections.connection(write=True) as conn:
-        write_fingerprints(conn)
+        store_fingerprints(conn)
     return LicenseDetector(path)
 
 

@@ -113,10 +113,11 @@ module is split, moved or given a new job.
   `dbschema` (the one shape, its stamps, the retired tables), `dbverdict`
   (whether a file is ready: the `Refusal` of a connection), `dbcheck`
   (paths, files, both policies), `dbclear` (`clear-cache`), `datadir`,
-  `records` (rows), `spdxdata` (a release as data; no `requests`, `click` or
-  `rapidfuzz`), `releasesource`, `spdx_source`, `textinput` (bytes to text),
-  `manifest` (the `license` field of package.json, pyproject.toml, Cargo.toml,
-  setup.cfg; a TOML basic string decoded, a literal one not).
+  `records` (rows, and their insert), `spdxdata` (a release as data; no
+  `requests`, `click` or `rapidfuzz`), `releasesource`, `spdx_source`,
+  `textinput` (bytes to text), `manifest` (the `license` field of
+  package.json, pyproject.toml, Cargo.toml, setup.cfg; a TOML basic string
+  decoded, a literal one not).
 - CLI: `cli` (group, `main`), `clicommands` (the command table, loaded at use),
   `cliinput` (one of file, value, `--text`, `--id`,
   `-`), `clidetect` (`detect`, `is-*`), `cliupdate` (`update`, `clear-cache`),

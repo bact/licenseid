@@ -46,11 +46,15 @@ from licenseid.dbverdict import (
     rebuild_refusal,
 )
 from licenseid.errors import DatabaseNotReadyError, LicenseIdError, typed
-from licenseid.fingerprintstore import fingerprint_hits, write_fingerprints
+from licenseid.fingerprintstore import (
+    fingerprint_hits,
+    fingerprint_rows,
+    write_fingerprints,
+)
 from licenseid.gramselect import ListFlags
 from licenseid.gramstore import write_postings
 from licenseid.listlookup import ListedUrl
-from licenseid.records import Records, build_records
+from licenseid.records import Records, build_records, insert_records
 from licenseid.spdxdata import SpdxData
 from licenseid.textentries import write_checks
 from licenseid.textgrams import GramTable
@@ -363,7 +367,7 @@ class LicenseDatabase(DatabaseHandle):
         """Write the rows of *data*, its fingerprints and version stamp, and
         compact the file."""
         records = build_records(data, popularity_map)
-        self._write_db_records(records, release_date, data.version)
+        self._write_db_records(records, release_date, version=data.version)
         self._compact()
 
     def _compact(self) -> None:
@@ -377,7 +381,11 @@ class LicenseDatabase(DatabaseHandle):
             warn("database", "compact failed", typed(exc))
 
     def _write_db_records(
-        self, records: Records, release_date: str | None, version: str | None = None
+        self,
+        records: Records,
+        release_date: str | None,
+        *,
+        version: str | None,
     ) -> None:
         """Replace every table, and all licence, exception, text, URL,
         metadata, postings and fingerprint rows, and stamp *version* (none
@@ -386,6 +394,8 @@ class LicenseDatabase(DatabaseHandle):
         the file as it was."""
         status(f"\nInserting {len(records.licenses)} records into database...")
         self._ensure_schema()
+        # Before the transaction: no reader waits for the computing.
+        fingerprints = fingerprint_rows(records.index_entries)
         with self._connection(write=True) as conn:
             conn.execute("BEGIN TRANSACTION")
             try:
@@ -404,50 +414,13 @@ class LicenseDatabase(DatabaseHandle):
                     metadata_items,
                 )
 
-                conn.executemany(
-                    """
-                    INSERT INTO licenses (
-                        license_id, name, is_spdx,
-                        is_osi_approved, is_fsf_libre, is_high_usage,
-                        is_deprecated, superseded_by,
-                        pop_score, word_count,
-                        norm_license_id, norm_name,
-                        core_text, core_word_count, same_text
-                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-                """,
-                    records.licenses,
-                )
-                conn.executemany(  # text_id: 1, 2, ... in List order
-                    "INSERT INTO license_texts (license_id, search_text) VALUES (?, ?)",
-                    records.index_entries,
-                )
-                conn.executemany(
-                    "INSERT INTO exceptions "
-                    "(exception_id, name, is_deprecated, superseded_by) "
-                    "VALUES (?, ?, ?, ?)",
-                    records.exceptions,
-                )
-                conn.executemany(  # text_id: 1, 2, ... in List order
-                    "INSERT INTO exception_texts (exception_id, search_text)"
-                    " VALUES (?, ?)",
-                    records.exception_texts,
-                )
-                conn.executemany(
-                    "INSERT INTO license_urls (owner_id, is_exception, url)"
-                    " VALUES (?, ?, ?)",
-                    records.urls,
-                )
-                conn.executemany(
-                    "INSERT INTO text_codes (kind, owner_id, body) VALUES (?, ?, ?)",
-                    records.texts,
-                )
+                insert_records(conn, records)
                 # Read back as a lookup reads them, with the rows' time.
                 write_checks(conn, now)
                 # Read back from the rows just written: the postings are
                 # those of the texts a lookup reads, stamped with them.
                 write_postings(conn, now)
-                # Read back from the texts just written.
-                write_fingerprints(conn)
+                write_fingerprints(conn, fingerprints)  # of the texts just written
                 if version is not None:  # last: it marks a finished update
                     conn.execute(
                         "INSERT INTO db_metadata (key, value) VALUES (?, ?)",

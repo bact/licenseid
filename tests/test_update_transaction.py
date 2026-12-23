@@ -25,8 +25,9 @@ from release_fakes import (
 from licenseid import spdx_source
 from licenseid.database import LicenseDatabase
 from licenseid.dbcheck import check_database_ready
+from licenseid.dbconnection import Connections
 from licenseid.errors import LicenseIdError
-from licenseid.fingerprintstore import write_fingerprints
+from licenseid.fingerprintstore import FingerprintRow, write_fingerprints
 
 # The steps of `update`, called on their own: their warnings are printed as
 # the command prints them, in order with its progress lines.
@@ -55,9 +56,15 @@ def _stamps(path: Path) -> dict[str, str]:
 
 
 def _rows(path: Path) -> dict[str, list[tuple[object, ...]]]:
-    """Every row of the metadata, licences and texts of the file at *path*,
-    with their rowids."""
-    tables = ("db_metadata", "licenses", "license_texts")
+    """Every row of the metadata, licences, texts, postings and fingerprints
+    of the file at *path*, with their rowids."""
+    tables = (
+        "db_metadata",
+        "licenses",
+        "license_texts",
+        "text_postings",
+        "license_fingerprints",
+    )
     with contextlib.closing(sqlite3.connect(path)) as conn:
         return {
             table: conn.execute(f"SELECT rowid, * FROM {table}").fetchall()
@@ -78,10 +85,10 @@ def test_a_fresh_open_during_an_update_sees_the_file_as_it_was(
     before = _stamps(path)
     seen: list[dict[str, str]] = []
 
-    def write(conn: sqlite3.Connection) -> None:
+    def write(conn: sqlite3.Connection, rows: list[FingerprintRow]) -> None:
         check_database_ready(path)  # raises on a file it refuses
         seen.append(_stamps(path))
-        write_fingerprints(conn)
+        write_fingerprints(conn, rows)
 
     with mock.patch(
         "licenseid.database.write_fingerprints", autospec=True, side_effect=write
@@ -136,3 +143,36 @@ def test_a_failed_update_leaves_the_file_as_it_was(
     ):
         db.update_from_remote(force=True)
     assert _rows(path) == before
+
+
+def test_the_version_is_written_in_the_transaction_of_the_rows(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """No commit between the licence rows and the version: a version marks a
+    finished update (``dbcheck``), and an open in between finds the file
+    ``empty``."""
+    statements: list[tuple[int, str]] = []
+    connect = Connections.connect
+
+    def traced(self: Connections, *args: bool, **kwargs: bool) -> sqlite3.Connection:
+        conn = connect(self, *args, **kwargs)
+        number = len(statements)  # one per connection, never reused
+        conn.set_trace_callback(lambda sql: statements.append((number, sql)))
+        return conn
+
+    db = LicenseDatabase(str(tmp_path / "licenses.db"))
+    _serve(monkeypatch)
+    with mock.patch.object(Connections, "connect", traced):
+        assert db.update_from_remote()
+    rows = next(i for i, (_, sql) in enumerate(statements) if "INTO licenses (" in sql)
+    (stamp,) = [
+        i for i, (_, sql) in enumerate(statements) if "'license_list_version'," in sql
+    ]
+    writer = statements[rows][0]
+    assert statements[stamp][0] == writer
+    ends = [
+        sql
+        for number, sql in statements[rows:stamp]
+        if number == writer and sql.split()[0].upper() in ("COMMIT", "END", "BEGIN")
+    ]
+    assert ends == []

@@ -10,6 +10,7 @@ SQL side.
 """
 
 import sqlite3
+from collections.abc import Sequence
 
 from licenseid.console import status
 from licenseid.dbconnection import Connections
@@ -17,33 +18,35 @@ from licenseid.dbschema import placeholders
 from licenseid.dbverdict import empty_refusal
 from licenseid.fingerprint import compute_idf_fingerprints, extract_ngrams
 
+#: A ``license_fingerprints`` row: licence ID, n-gram, idf_norm.
+FingerprintRow = tuple[str, str, float]
 _CHUNK = 500  # n-grams per query, well under SQLite's limit of 32,766 parameters
 
 
-def write_fingerprints(conn: sqlite3.Connection) -> None:
-    """Compute and store discriminative n-gram fingerprints for all licenses.
-
-    See ``fingerprint.compute_idf_fingerprints`` for the scoring method.
-    Read from the ``license_texts`` rows *conn* holds: inside ``update``'s
-    transaction, after the texts. Replaces any previously stored
-    fingerprints.
-    """
+def fingerprint_rows(texts: Sequence[tuple[str, str]]) -> list[FingerprintRow]:
+    """The discriminative n-gram fingerprints of *texts* (licence ID, search
+    text), as ``license_fingerprints`` rows. See
+    ``fingerprint.compute_idf_fingerprints`` for the scoring method. Computed
+    before ``update``'s transaction begins: about a second that no reader
+    need wait for."""
     status("Computing discriminative fingerprints...", end="")
-    rows: list[tuple[str, str]] = conn.execute(
-        "SELECT license_id, search_text FROM license_texts"
-    ).fetchall()
-    if not rows:
+    if not texts:
         status(" no data.")
-        return
+        return []
+    rows = compute_idf_fingerprints(list(texts))
+    status(f" {len(rows)} fingerprints for {len(texts)} licenses.")
+    return rows
 
-    fp_records = compute_idf_fingerprints(rows)
+
+def write_fingerprints(conn: sqlite3.Connection, rows: list[FingerprintRow]) -> None:
+    """Replace the stored fingerprints with *rows* (:func:`fingerprint_rows`
+    of the texts written beside them), inside ``update``'s transaction."""
     conn.execute("DELETE FROM license_fingerprints")
     conn.executemany(
         "INSERT INTO license_fingerprints (license_id, ngram, idf_norm)"
         " VALUES (?, ?, ?)",
-        fp_records,
+        rows,
     )
-    status(f" {len(fp_records)} fingerprints for {len(rows)} licenses.")
 
 
 def fingerprint_hits(connections: Connections, norm_input: str) -> dict[str, float]:

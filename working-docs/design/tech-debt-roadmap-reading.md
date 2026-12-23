@@ -1,6 +1,6 @@
 ---
 Created: 2026-11-24
-Last-Modified: 2026-12-20
+Last-Modified: 2026-12-23
 SPDX-FileContributor: Arthit Suriyawongkul
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
@@ -73,9 +73,11 @@ short-text leftovers are in `match-resolve-0-8.md`, section 7. Done: see
 `tech-debt-resolved-0-10.md`. Open:
 
 - **Readers see `database: empty` during `update`** (1,074 errors over a
-  13 s update with four reader threads; 0.6.0 does the same): the plan is a
-  single transaction, a busy timeout and an OS lock; the atomic swap needs
-  Windows care (`os.replace` fails on an open file). Design:
+  13 s update with four reader threads; 0.6.0 does the same): the single
+  transaction is built (2026-12-23, PR-B; no `empty` in a run with two
+  reader loops, 94 on `main`). Open: a busy timeout, an OS lock, and
+  `VACUUM`'s exclusive lock; the atomic swap needs Windows care
+  (`os.replace` fails on an open file). Design:
   [`concurrent-update.md`](concurrent-update.md).
 - **`only_spdx` does nothing** on a database licenseid builds (every row
   `is_spdx=1`). Keep or redesign, not remove: more lists will come
