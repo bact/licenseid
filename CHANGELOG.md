@@ -9,6 +9,14 @@ The format is based on
 and this project adheres to
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Fixed
+
+- A short value `resolve()` refuses but `detect` reads by a grant beside a
+  bare deprecated ID (`licensed under GPL-2.0 or later`) is no longer exact
+  ([#PR50])
+
 ## [0.10.4] - 2026-12-23
 
 ### Changed

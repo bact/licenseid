@@ -53,9 +53,9 @@ from licenseid.ruleread import declared_values, detect_read
 from licenseid.shorttext import (
     EXACT_MATCH_SCORE,
     SHORT_TEXT_WORDS,
-    exact_id_match,
     match_name_tier,
     match_version_key,
+    read_id_match,
 )
 from licenseid.similarity import (
     boost_by_fingerprint,
@@ -228,7 +228,7 @@ class LicenseDetector:
         if disambiguated == "":
             return []  # resolve() refuses it ("GPL-2.0; or later"): no reading
         if disambiguated:
-            match = read_from([exact_id_match(disambiguated)], ctx.target_text)[0]
+            match = read_from([read_id_match(disambiguated)], ctx.target_text)[0]
             set_flags(match, self.markers.license_flags(disambiguated))
             return [match]
         if refuses_text_match(reason, ctx.target_text):
