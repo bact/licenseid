@@ -59,6 +59,17 @@ NOT_READ: Final = "(a sentence not read)"
 
 _FLAGS: Final = re.IGNORECASE | re.ASCII
 
+# A sentence after an offer that only says the work may be used under the
+# licences offered ("You can redistribute it and/or modify it under the
+# terms of either of these two licenses."): no offer of its own, no terms.
+_RE_RESTATES: Final = re.compile(
+    r"you (?:can|may) (?:(?:redistribute it(?: and/or modify it)?|use (?:it|this"
+    r" (?:software|code|program|file|library|project))) under(?: the terms of)?"
+    r"|choose|select) either(?: licen[cs]e| of (?:these|the|them)"
+    r"(?: two)?(?: licen[cs]es)?)(?:,? at your (?:option|choice))?\.?",
+    _FLAGS,
+)
+
 # Comment marks and white space, one space; a "/" stays where it joins two
 # words ("BSD/GPLv2", "and/or") or is of a web address ("https://").
 _RE_MARKS: Final = re.compile(
@@ -93,12 +104,13 @@ _RE_EITHER_LATER: Final = re.compile(
 # brackets), the "(at your option)" of a GNU grant of later versions.
 _RE_ASIDES: Final = re.compile(
     r",? (?:available from the file COPYING in the main directory of this"
-    r" source tree|as published by the Free Software Foundation|in which case"
+    r" source tree|as publi(?:shed|c) by the Free Software Foundation|in which case"
     r" the provisions of the GPL apply instead of those given above)"
     r"|,? \(the \"?License\"?\)|; you may not use this file except in"
     r" compliance with the License"
     r"|(?<= or) \(at your option\)(?= any later\b)"
-    r"|,? \((?:see )?(?:https?://|www\.)[^\s()]*\)",
+    r"|,? \((?:see )?(?:https?://|www\.)[^\s()]*\)"
+    r"| as shown at (?:https?://|www\.)[^\s()]*(?<![.,])",
     _FLAGS,
 )
 
@@ -108,7 +120,7 @@ _RE_ASIDES: Final = re.compile(
 _RE_LEAD: Final = re.compile(
     r"[,:]? ?(?:(?:at your (?:choice|option),? )?you (?:may|can)"
     r" (?:choose to be licensed|use (?:it|this software)|redistribute it"
-    r"(?: and/or modify it)?) )?(?:licen[cs]ed )?(?:under |subject to )?"
+    r"(?: and/or modify it)?) )?(?:licen[cs]ed )?(?:(?:to you )?under |subject to )?"
     r"(?:the (?:terms|conditions) of )?",
     _FLAGS,
 )
@@ -321,8 +333,13 @@ def offer_of(statement: str) -> list[str]:
     (or a "may also be") beside the one the sentence before grants the work;
     where that sentence
     grants none (a condition of a licence text), or there is none,
-    :data:`UNREAD` and its words stand for that one."""
+    :data:`UNREAD` and its words stand for that one. A sentence after the
+    first that only restates the choice (:data:`_RE_RESTATES`) is left
+    out."""
     sentences = _sentences(statement) or [_plain(statement)]
+    sentences = sentences[:1] + [
+        sentence for sentence in sentences[1:] if not _RE_RESTATES.fullmatch(sentence)
+    ]
     head: list[str] = []
     if _beside_a_grant(sentences[0]):
         head = [UNREAD]

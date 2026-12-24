@@ -15,7 +15,11 @@ from typing_extensions import Unpack
 
 from licenseid.answercache import AnswerCache, TextMatch
 from licenseid.candidates import as_matches
-from licenseid.choicematch import choice_result, held_round_alternative
+from licenseid.choicematch import (
+    choice_result,
+    held_round_alternative,
+    short_choice,
+)
 from licenseid.database import judged_database
 from licenseid.datadir import get_default_db_path
 from licenseid.dbcheck import check_database_ready, reject_blank_path, require_path
@@ -484,6 +488,10 @@ class LicenseDetector:
             # the length once normalised; say why
             too_short(whole, ctx.norm_input, whole=ctx.target_text == target_text)
             return []
+        # A choice of two licences by name is no text and no one name.
+        chosen = short_choice(self.db, self.markers.license_flags, ctx)
+        if chosen:
+            return chosen
         # *whole* is the resolution of the input, unless a tag was taken out.
         short_text_result = named = self._try_tier0_short_text(
             ctx, whole if ctx.target_text == target_text else None

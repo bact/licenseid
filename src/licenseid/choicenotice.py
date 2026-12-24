@@ -139,7 +139,8 @@ _RE_NOT_NOW: Final = re.compile(
 # name a part ("Examples", "Documentation").
 _RE_PLAIN_NAME: Final = re.compile(
     r"(?!(?:examples?|samples?|documentation|docs|templates?|tests?|data|"
-    r"images?|fonts?|assets?|artwork|contents?|its|their|these|those|it|"
+    r"images?|fonts?|assets?|artwork|contents?|icons?|logos?|parts?|portions?|"
+    r"sections?|modifications?|nothing|none|neither|some|its|their|these|those|it|"
     r"this|that|they|we|the|you)\b)(?-i:[A-Z][a-z]+)(?! are\b)" + _LINK,
     re.IGNORECASE | re.ASCII,
 )
@@ -405,7 +406,9 @@ def _of_the_work(words: str, clause: bool) -> bool:
     if clause:
         words = words.split(";", 1)[0]
     words = MARKS.sub(" ", words).strip(" ,")
-    return not words or _is_subject(words)
+    # A plain name ("Dulwich is") is the work only where it opens the input
+    # (:func:`_a_part_named`).
+    return not words or _is_subject(words) or _of_a_name(words, False)
 
 
 def negated(text: str, at: int) -> bool:
