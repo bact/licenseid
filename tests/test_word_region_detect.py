@@ -57,7 +57,7 @@ PROSE = (
 FRAGMENTS = {
     "head": _text("BSD-3-Clause")[:700],
     "middle": APACHE[3000:6000],
-    "tail": _text("MIT")[-500:],
+    "tail": _text("ISC")[-500:],  # MIT's is in other texts word for word
     "in-prose": PROSE + APACHE[6000:7500] + " " + PROSE,
     "long-middle": _text("EPL-2.0")[6000:8500],
     "japanese": _text("CC-BY-SA-2.1-JP")[1500:3200],

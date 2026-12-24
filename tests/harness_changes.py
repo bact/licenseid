@@ -32,6 +32,7 @@ from harness_changes_resolvefirst import RESOLVE_FIRST_CHANGES
 from harness_changes_review090 import REVIEW090_CHANGES
 from harness_changes_shortnotice import SHORT_NOTICE_CHANGES
 from harness_changes_slash import SLASH_CHANGES
+from harness_changes_ties import TIES_CHANGES
 from harness_changes_urls import URL_CHANGES
 from harness_changes_variant import VARIANT_CHANGES, VARIANT_CLI_CHANGES
 from harness_changes_versioned import VERSIONED_CHANGES
@@ -60,6 +61,7 @@ DETECT_CHANGES: dict[str, tuple[str, str]] = {
     **NOTICE_CHANGES,  # a GNU notice's grant sentence without "or later"
     **SHORT_NOTICE_CHANGES,  # a short input that is one GNU notice
     **CHOICE_CHANGES,  # a choice stated in prose
+    **TIES_CHANGES,  # last: a fragment another licence's text fits as well
 }
 CLI_CHANGES: dict[str, tuple[str, str]] = {
     "detect-name#text": ("bea927311e33", _FIRST),

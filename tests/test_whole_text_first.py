@@ -223,7 +223,8 @@ def test_several_texts_found_keep_the_selection_whatever_the_first() -> None:
 
 
 def test_no_text_found_keeps_the_selection() -> None:
-    text = " ".join(normalize_text(_text("Apache-2.0")).split()[100:160])
+    # Not Apache-2.0's: ECL-2.0 and ImageMagick hold those words too
+    text = " ".join(normalize_text(_text("EPL-2.0")).split()[100:160])
     detector = long_text_detector()
     found = _candidates(detector.db, text)
     assert found.narrowed is None and found.found

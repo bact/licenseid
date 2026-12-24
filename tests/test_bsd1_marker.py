@@ -171,19 +171,20 @@ TRUNCATED = {
 
 # What Tiers 1 and 2 answer for them, which the marker leaves alone: a BSD-4
 # text cut after its condition 1 is the BSD-1-Clause text, word for word,
-# but for the clause count.
+# but for the clause count. Unfilled, the other BSD texts hold the cut text
+# word for word as well: no answer (``textties``).
 TRUNCATED_ANSWERS = {
-    "BSD-2-Clause before 2": "BSD-2-Clause",
+    "BSD-2-Clause before 2": "",
     "BSD-2-Clause before 2, filled": "BSD-2-Clause-pkgconf-disclaimer",
-    "BSD-2-Clause 3 paragraphs": "BSD-2-Clause",
+    "BSD-2-Clause 3 paragraphs": "",
     "BSD-2-Clause 3 paragraphs, filled": "BSD-2-Clause-pkgconf-disclaimer",
-    "BSD-3-Clause before 2": "BSD-2-Clause",
+    "BSD-3-Clause before 2": "",
     "BSD-3-Clause before 2, filled": "BSD-2-Clause-pkgconf-disclaimer",
-    "BSD-3-Clause 3 paragraphs": "BSD-2-Clause",
+    "BSD-3-Clause 3 paragraphs": "",
     "BSD-3-Clause 3 paragraphs, filled": "BSD-2-Clause-pkgconf-disclaimer",
-    "BSD-4-Clause before 2": "BSD-1-Clause",
+    "BSD-4-Clause before 2": "",
     "BSD-4-Clause before 2, filled": "BSD-1-Clause",
-    "BSD-4-Clause 3 paragraphs": "BSD-1-Clause",
+    "BSD-4-Clause 3 paragraphs": "",
     "BSD-4-Clause 3 paragraphs, filled": "BSD-1-Clause",
 }
 

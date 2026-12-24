@@ -72,6 +72,7 @@ NO_ANSWER_REASONS = (
     "below threshold",
     "not exact",
     "no match",
+    "several licenses fit",
     "several texts",
     "exception text",
 )

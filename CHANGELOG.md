@@ -16,6 +16,10 @@ and this project adheres to
 - **Behaviour change:** `detect` gives no answer (`REASON=several texts`)
   for a text that holds one licence's text whole and resembles another's
   (an Apache-2.0 notice, then the BSD-3-Clause text) ([#376])
+- **Behaviour change:** `detect` gives no answer for a fragment that the
+  texts of several licences hold word for word (a BSD disclaimer, the end of
+  the GPL-2.0 text) and that names none of them, not the one the sort
+  picked; `REASON=several licenses fit` ([#380])
 
 ### Fixed
 
@@ -59,6 +63,7 @@ and this project adheres to
 [#377]: https://github.com/bact/licenseid/pull/377
 [#378]: https://github.com/bact/licenseid/pull/378
 [#379]: https://github.com/bact/licenseid/pull/379
+[#380]: https://github.com/bact/licenseid/pull/380
 
 ## [0.10.4] - 2026-12-23
 
