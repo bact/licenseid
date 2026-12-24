@@ -30,6 +30,9 @@ and this project adheres to
 - `detect(license_id=...)` and `--id` follow `resolve()`'s character rules:
   a line break or control character inside the ID gives no answer, and one
   at its end makes the answer inexact ([#371])
+- A `LicenseDetector` or read-only `LicenseDatabase` whose file is replaced
+  by an older build's refuses it (`build vN outdated`), as at opening,
+  instead of answering from it ([#372])
 
 [#365]: https://github.com/bact/licenseid/pull/365
 [#366]: https://github.com/bact/licenseid/pull/366
@@ -37,6 +40,7 @@ and this project adheres to
 [#369]: https://github.com/bact/licenseid/pull/369
 [#370]: https://github.com/bact/licenseid/pull/370
 [#371]: https://github.com/bact/licenseid/pull/371
+[#372]: https://github.com/bact/licenseid/pull/372
 
 ## [0.10.4] - 2026-12-23
 

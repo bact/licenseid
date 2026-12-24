@@ -109,9 +109,10 @@ module is split, moved or given a new job.
   bundle in memory), `listsource` (database or packaged), `listrules`
   (entries kept, deprecated targets).
 - Data: `database`, `dbconnection`, `dbhandle` (the type `resolve(db=...)`
-  names, base of `LicenseDatabase`; no database import), `dbcache`,
-  `dbschema` (the one shape, its stamps, the retired tables), `dbverdict`
-  (whether a file is ready: the `Refusal` of a connection), `dbcheck`
+  names, base of `LicenseDatabase`; no database import), `dbcache`
+  (whole-table reads; judges a rebuilt file again), `dbschema` (the one
+  shape, its stamps, the retired tables), `dbverdict` (whether a file is
+  ready: the `Refusal` of a connection), `dbcheck`
   (paths, files, both policies), `dbclear` (`clear-cache`), `datadir`,
   `records` (rows, and their insert), `spdxdata` (a release as data; no
   `requests`, `click` or `rapidfuzz`), `releasesource`, `spdx_source`,

@@ -333,8 +333,9 @@ def test_the_parts_are_read_once_and_follow_a_rebuild(tmp_path: Path) -> None:
     first = text_parts(db)
     assert text_parts(db) is first  # read once
     same = words(40)
-    db._write_db_records(
-        build_records(data_of({"A": same, "B": same}), {}), None, version=None
+    # Another handle's update: the one that reads judges the file again.
+    LicenseDatabase(str(path))._write_db_records(
+        build_records(data_of({"A": same, "B": same}), {}), None, version="1"
     )
     assert text_parts(db) == {
         "A": TextParts(None, None, ("A", "B")),

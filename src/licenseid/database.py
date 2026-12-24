@@ -436,6 +436,7 @@ class LicenseDatabase(DatabaseHandle):
     def find_fingerprint_hits(self, norm_input: str) -> dict[str, float]:
         """Map each licence ID to the best idf_norm of the fingerprint n-grams it
         shares with *norm_input* (see ``fingerprintstore.fingerprint_hits``)."""
+        self._tables._check_stamp()  # pylint: disable=protected-access
         return fingerprint_hits(self._connections, norm_input)
 
     def get_license_details(self, license_id: str) -> LicenseDetails | None:
@@ -457,19 +458,19 @@ class LicenseDatabase(DatabaseHandle):
         clean_name = name.strip()
         if not clean_name:
             return None
+        self._tables._check_stamp()  # pylint: disable=protected-access
         with self._connection() as conn:
             conn.row_factory = sqlite3.Row
             row = conn.execute(
                 "SELECT * FROM licenses WHERE name = ? COLLATE NOCASE",
                 (clean_name,),
             ).fetchone()
-            if not row:
-                return None
-            return cast_license_details(row, self._connections.label)
+            return cast_license_details(row, self._connections.label) if row else None
 
     def get_exception_details(self, exception_id: str) -> ExceptionDetails | None:
         """Get full metadata for an exception (case-insensitive lookup)."""
         clean_id = exception_id.strip()
+        self._tables._check_stamp()  # pylint: disable=protected-access
         with self._connection() as conn:
             conn.row_factory = sqlite3.Row
             row = conn.execute(
@@ -535,6 +536,7 @@ class LicenseDatabase(DatabaseHandle):
 
     def get_metadata(self) -> DatabaseMetadata:
         """Get database metadata."""
+        self._tables._check_stamp()  # pylint: disable=protected-access
         with self._connection() as conn:
             return _metadata(conn)
 
