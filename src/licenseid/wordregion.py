@@ -30,7 +30,7 @@ A corpus restored from damaged stored codes is built again in memory
 Han and kana characters are tokens of their own (``textgrams.split_words``),
 so for Japanese and Chinese the padding is PAD_WORDS characters.
 
-Both numbers are those of ``working-docs/design/speed-0-10-plan.md`` (3.2),
+Both numbers are those of ``working-docs/implementation/speed-0-10-plan.md`` (3.2),
 measured in ``working-docs/implementation/word-region.md``.
 """
 

@@ -12,7 +12,7 @@ SPDX-License-Identifier: Apache-2.0
 Status (2026-12-24): built, in 0.10.2. D1 to D4 are merged (PRs #325
 to #327) and item 70 is resolved; the record is in
 [`tech-debt-resolved-0-10.md`](tech-debt-resolved-0-10.md),
-the fields in `docs/output.md`. This note is kept for the decisions, the
+the fields in `docs/detect-record.md`. This note is kept for the decisions, the
 paths rejected and the count D3 rests on
 ([The count before D3](#the-count-before-d3), a dated count, kept as
 measured).

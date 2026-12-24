@@ -162,7 +162,7 @@ generator (`README.md` L14).
   alignment threshold" (`src/licenseid/similarity.py` L20-28; `R2` L15-16).
   ~48.6% of gated candidates pass (`DES/probe-anchored-windowing-plan.md` L51).
 - Composite score (`src/licenseid/similarity.py` `calculate_final_score`,
-  L401; `docs/output.md` `SCORE`): similarity − coverage penalty + coverage
+  L401; `docs/detect-record.md` `SCORE`): similarity − coverage penalty + coverage
   bonus (+ marker boost or floor), then (+ popularity) after the floor (PR
   #344).
   - Coverage penalty is 0 for fragments (coverage < 0.5), `(1−coverage)×0.02`

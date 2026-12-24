@@ -3,9 +3,10 @@
 # SPDX-FileType: SOURCE
 # SPDX-License-Identifier: Apache-2.0
 
-"""The gate "Storage alone" (plan section 6.2): a change of storage alone,
-such as task T7's plain table of texts, moves no answer of any set and no
-core CPU beyond the noise of two runs of the base.
+"""The gate "Storage alone" (``working-docs/implementation/speed-0-10-plan.md``,
+section 6.2): a change of storage alone, such as task T7's plain table of
+texts, moves no answer of any set and no core CPU beyond the noise of two runs
+of the base.
 
 ``compare --storage-alone BASE CAND --twin TWIN``: BASE and TWIN are two runs
 of the tree before the change, CAND one of the tree after it."""

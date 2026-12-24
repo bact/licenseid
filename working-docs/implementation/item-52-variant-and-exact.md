@@ -23,8 +23,8 @@ Roadmap item 52 of
 Built in two pull requests: PR #211 (merged 2026-11-16) makes `exclude` and
 `hint` act on free text only; PR #212 (merged 2026-11-16) adds `detect
 --variant`, the record field `VARIANT_STATED` and the `EXACT` rule below.
-User docs: `docs/cli.md`, `docs/output.md`, `docs/python-api.md`,
-`docs/resolve.md`.
+User docs: `docs/cli.md`, `docs/detect-record.md`,
+`docs/detect-options.md`, `docs/resolve.md`.
 
 ## The problem
 

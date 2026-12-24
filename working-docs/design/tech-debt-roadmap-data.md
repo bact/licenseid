@@ -104,3 +104,18 @@ changes under a kept detector or a running call:
 Done when: each is fixed, or decided not to be, with a test.
 
 Impact 2, Risk 3, Effort 4.
+
+## 96. `bench_single.py` no longer runs — Priority 12
+
+Found by the reading of item 95 (2026-12-24). `benchmarks/bench_single_db.py`
+fills an in-memory database without the build stamp and the norm columns, so
+`LicenseDetector` refuses it (`database: build v1 outdated: current v12`).
+`bench_compare.py` uses the same modules (not run).
+`bench_single_matcher.py`, which repeats the steps of `detect` to trace the
+tiers, also takes under 20 words as a short text, where
+`shorttext.SHORT_TEXT_WORDS` is 30.
+
+- **Fix**: retire both for `benchmarks/speedgate`, once what only they
+  measure (recall by fixture family, the tier trace) is in `speedgate` or
+  judged not needed; or build the database with `tests/packaged_list.py`.
+- Impact 2, Risk 1, Effort 2.

@@ -8,7 +8,7 @@ input, and the searches made on it.
 
 The search of ``TEXTS`` (``licenseid.wholetexts.found_texts``) reads the
 texts of a candidate set, not of the whole List
-(``working-docs/design/speed-0-10-plan.md``, section 3.1, step 5): the texts
+(``working-docs/implementation/speed-0-10-plan.md``, section 3.1, step 5): the texts
 that share the most word 3-grams with the input and every text it holds half
 of (``licenseid.gramselect.searched``). The set is made
 once per input from its gram score table, unfiltered (``exclude``,

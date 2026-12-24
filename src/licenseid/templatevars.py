@@ -22,7 +22,7 @@ matched tokens or none. The template of the List is read the one way
 ``licenseid.coretext`` reads it (``coretext.pieces``).
 
 Measurements: roadmap item 64 (PR #247),
-``working-docs/implementation/whole-texts.md`` section 10.
+``working-docs/implementation/template-variables.md``.
 """
 
 import re

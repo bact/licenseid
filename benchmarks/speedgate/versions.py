@@ -4,7 +4,8 @@
 # SPDX-License-Identifier: Apache-2.0
 
 """The Versions set: the side on a database of the last tag, and the last
-tag on the side's database (plan section 6.2, gate "Versions").
+tag on the side's database (``working-docs/implementation/speed-0-10-plan.md``,
+section 6.2, gate "Versions").
 
 The side on a copy of the old database: every lookup (``detect``,
 ``resolve``, the ``is-*`` commands, the API) exits 2 with ``database: build

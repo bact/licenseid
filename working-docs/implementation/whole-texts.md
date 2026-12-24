@@ -78,7 +78,7 @@ Real files (the user's six, from the Pitloom handoff):
 | python-dateutil 3.0.0 | Apache-2.0 | `[BSD-3-Clause]` |
 
 B3 needs no new METHOD: a notice is "TEXTS without the answer and COVERAGE
-below 0.8". B5 is answered in `docs/output.md`, "Which field to read": the
+below 0.8". B5 is answered in `docs/detect-record.md`, "Which field to read": the
 answer is the exit code or `--threshold` on SCORE (SCORE only ranks); fit is
 SIMILARITY; whole or fragment is COVERAGE; the whole texts held are TEXTS.
 A caller declares EXPRESSION when METHOD is not `text`, or when TEXTS is

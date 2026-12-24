@@ -7,7 +7,7 @@
 as ``licenseid.gramselect`` selects them, and the hinted candidates,
 filtered the same way.
 
-Whole text first (``working-docs/design/speed-0-10-plan.md``, section 3.1,
+Whole text first (``working-docs/implementation/speed-0-10-plan.md``, section 3.1,
 steps 5 to 7): when the
 search of ``TEXTS`` (``licenseid.textcandidates``) finds exactly one text in
 the input, Tier 2 scores that text's same-text group and three runner-ups
