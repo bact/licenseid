@@ -48,9 +48,9 @@ __all__ = [
     "both_apply",
     "choice_statements",
     "doubtful_statements",
-    "grants_more",
     "grants_the_work",
     "negated",
+    "of_one_entry",
 ]
 
 # A run of white space or comment marks between two words of a phrase; one
@@ -343,30 +343,38 @@ def _states_a_choice(
     return False
 
 
-# A sentence that grants a licence with a subject of its own ("MyApp is
-# licensed under GPL-3.0-only."), not a notice of a licence offered
-# ("Licensed under the Apache License, Version 2.0").
-_RE_ITS_GRANT: Final = re.compile(
-    r"(?:[^.;:]|\.(?=\w)){1,80}?\b(?:is|are)(?: (?:also|hereby|now))?"
-    r" (?:released|licen[cs]ed|distributed|available|provided|offered)"
-    r"(?: to you)? under\b",
+# A licence spoken of beside a choice: a grant "under" anything but "the
+# License" of a notice, in words with their marks one space; and as written,
+# a "License: MIT" line or an ID with its version ("AGPL-3.0-only"), which is
+# no piece of a web address or file name ("licenses/LICENSE-2.0").
+_RE_OTHER_GRANT: Final = re.compile(
+    r"\b(?:licen[cs]ed|released|distributed|available|provided|offered|is|are|"
+    r"terms of|modify it) under (?!the licen[cs]es?\b)",
     re.IGNORECASE | re.ASCII,
 )
+_RE_OTHER_LICENCE: Final = re.compile(
+    r"^[ \t*#/]*(?i:licen[cs]e):[ \t]*\w"
+    r"|(?<![\w/.-])(?!LICEN[CS]E)[A-Z][A-Za-z]+-[0-9]+(?:\.[0-9]+)*(?![\w.]*/)\b",
+    re.ASCII | re.MULTILINE,
+)
+
+# A statement whose subject is plainly the work: "This software", "You may".
+_RE_THIS_WORK: Final = re.compile(r"(?:this|you)\b", re.IGNORECASE | re.ASCII)
 
 
-def grants_more(text: str, statements: list[str]) -> bool:
-    """Whether a sentence of *text* outside its *statements* of a choice
-    grants something a licence (:data:`_RE_ITS_GRANT`): the choice may be
-    of one entry of a list ("NumPy is dual licensed ... MyApp is licensed
-    under GPL-3.0-only.")."""
+def of_one_entry(text: str, statements: list[str]) -> bool:
+    """Whether the *statements* of a choice *text* holds may be of one entry
+    of a list ("NumPy is dual licensed ... MyApp is licensed under
+    GPL-3.0-only."): one has a subject other than "This software" or "You",
+    and *text* speaks of a licence outside them."""
+    if all(_RE_THIS_WORK.match(MARKS.sub(" ", s).strip()) for s in statements):
+        return False
     for statement in statements:
         text = text.replace(statement, "\n\n")
-    at = 0
-    for end in (*(m.end() for m in SENTENCE_END.finditer(text)), len(text)):
-        if _RE_ITS_GRANT.match(MARKS.sub(" ", text[at:end]).strip()):
-            return True
-        at = end
-    return False
+    return (
+        _RE_OTHER_GRANT.search(MARKS.sub(" ", text)) is not None
+        or _RE_OTHER_LICENCE.search(text) is not None
+    )
 
 
 def grants_the_work(sentence: str) -> bool:

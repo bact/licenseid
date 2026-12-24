@@ -58,7 +58,7 @@ from licenseid.choicenotice import (
     both_apply,
     choice_statements,
     doubtful_statements,
-    grants_more,
+    of_one_entry,
 )
 from licenseid.choiceoffer import NOT_READ, UNREAD, offer_of
 from licenseid.gplheaders import licence_grants
@@ -151,7 +151,7 @@ class _Offered(NamedTuple):
     after: list[str]
     forewords: list[str]
     cut: bool  # a statement goes on past the blank line it is cut at
-    others: bool  # a sentence outside the statements grants a licence
+    entry: bool  # it may be of one entry of a list of works
 
 
 #: How many words round a statement a text it leaves unnamed is looked for
@@ -317,8 +317,8 @@ def _offered(text: str, held: Held) -> _Offered | None:
         end = at + len(line)
         after.append(" ".join(text[end : end + _REACH_WORDS].split()[:WINDOW]))
         cut = cut or goes_on_below(text, at, end)
-    others = grants_more(text, statements)
-    return _Offered(texts, clauses, before, after, forewords, cut, others)
+    entry = of_one_entry(text, statements)
+    return _Offered(texts, clauses, before, after, forewords, cut, entry)
 
 
 # Words of a grant in the sentence before an "Alternatively" that grants no
@@ -369,8 +369,8 @@ def choice_of(text: str, held: Held, variant: Variant) -> Choice | None:
     windows = offered.before + offered.after
     unplaced = [lic for lic in unnamed if not any(held.near(w, lic) for w in windows)]
     named = _named(clauses, texts, held)
-    if named and offered.others:
-        return None  # only named, beside another grant: the work's or a part's
+    if named and offered.entry:
+        return None  # only named, beside another licence: a part's, maybe
     parties = list(
         (_parties(offer, texts) | {fold_case(i): i for i in named.values()}).values()
     )

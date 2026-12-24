@@ -152,6 +152,9 @@ def test_two_named(detector: LicenseDetector, text: str) -> None:
         f"This software is dual-licensed under {BOTH},\n\nExcept for src/foo.",
         f"This software is dual-licensed under {BOTH}\n\nor GPL-3.0-only.",
         f"This software is dual-licensed under {BOTH}\n\nexcept for src/foo.",
+        f"This software is dual-licensed under {BOTH}\n\nExcept for src/foo.",
+        f"This software is dual-licensed under {BOTH}\n\n(not src/foo)",
+        f"This software is dual-licensed under {BOTH}\n\nas well as the ISC.",
         f"This package uses Foobar.\nFoobar is dual-licensed under {BOTH}.",
         f"This software was dual-licensed under {BOTH}.",
         f"This software is not dual-licensed under {BOTH}.",
@@ -190,18 +193,47 @@ def test_a_name_of_a_text_held_is_that_text() -> None:
 PROSE = "\n\n" + "It reads many small things from a file and shows them. " * 4
 
 
-@pytest.mark.parametrize("grant", ["licensed", "now released", "distributed"])
-def test_another_grant_leaves_the_tiers_answer(
-    detector: LicenseDetector, grant: str
+@pytest.mark.parametrize(
+    "other",
+    [
+        "MyApp is licensed under the ISC license.",
+        "MyApp is open source software licensed under the ISC license.",
+        "MyApp has been released under the ISC license.",
+        "Licensed under the ISC license.",
+        "Server is AGPL-3.0-only.",
+        "## License\n\nGPL-3.0-only",
+        "License: ISC",
+        (
+            "MyApp is free software; you can redistribute it and/or modify it "
+            "under the terms of the GNU General Public License."
+        ),
+    ],
+)
+def test_a_name_beside_another_licence_leaves_the_tiers_answer(
+    detector: LicenseDetector, other: str
 ) -> None:
     # The first entry of a list of notices answers for no whole input.
-    text = f"Foobar is dual-licensed under {BOTH}.{PROSE}"
+    text = "{} is dual-licensed under " + f"{BOTH}.{PROSE}"
+    for name in ("Foobar", "SDK", "JSZip"):
+        assert _answer(detector, text.format(name)) == PAIR
+        named = f"{text.format(name)}\n\n{other}\n"
+        assert " OR " not in _answer(detector, named)
+
+
+@pytest.mark.parametrize(
+    "part",
+    [
+        "The bundled font is licensed under the ISC license.",
+        "Contributions are licensed under the MIT license.",
+        "The documentation is available under https://example.org/docs.",
+        f'Licensed under the {APACHE} (the "License").',
+    ],
+)
+def test_this_software_is_the_work_beside_a_part(
+    detector: LicenseDetector, part: str
+) -> None:
+    text = f"This project is dual-licensed under {BOTH}.{PROSE}\n\n{part}\n"
     assert _answer(detector, text) == PAIR
-    text += f"\n\nMyApp is {grant} under the ISC license.\n"
-    assert " OR " not in _answer(detector, text)
-    # A grant that is no other's: Oracle's header, then Apache's own words.
-    notice = f'Licensed under the {APACHE} (the "License").'
-    assert _answer(detector, f"Foobar is dual-licensed under {BOTH}.\n\n{notice}")
 
 
 def test_a_statement_with_a_full_stop_does_not_go_on(
