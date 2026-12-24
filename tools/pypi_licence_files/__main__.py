@@ -26,6 +26,7 @@ import concurrent.futures
 import functools
 import hashlib
 import json
+import lzma
 import statistics
 import sys
 import zipfile
@@ -34,6 +35,7 @@ from collections.abc import Callable, Sequence
 from pathlib import Path
 from typing import Any, Final
 
+from licenseid.errors import LicenseIdError
 from tools.pypi_licence_files.count import (
     Call,
     Project,
@@ -60,9 +62,12 @@ _BAD_REPLY: Final = (
     ReplyError,
     ValueError,
     KeyError,
+    TypeError,
     RuntimeError,
+    EOFError,
     zipfile.BadZipFile,
     zlib.error,
+    lzma.LZMAError,
 )
 #: In the folder of a sample: a line for each project, and the files.
 PROJECTS: Final = "projects.jsonl"
@@ -96,13 +101,20 @@ def read_project(row: dict[str, Any], out: Path) -> Project:
         if wheel is None:
             return project
         project["wheel"] = wheel["url"]
-        project["files"] = [
-            {"path": path, **_keep(data, out)}
-            for path, data in licence_files(wheel["url"], wheel["size"])
-        ]
+        found = _read_wheel(wheel)
     except _BAD_REPLY as exc:
         return {**project, "error": f"{type(exc).__name__}: {exc}"}
+    project["files"] = [{"path": path, **_keep(data, out)} for path, data in found]
     return project
+
+
+def _read_wheel(wheel: dict[str, Any]) -> list[tuple[str, bytes | None]]:
+    """The licence files of *wheel*. An ``OSError`` here is a broken stream
+    in the zip; one of :func:`_keep` (a full disk) ends the run."""
+    try:
+        return list(licence_files(wheel["url"], wheel["size"]))
+    except OSError as exc:
+        raise ReplyError(f"{type(exc).__name__}: {exc}") from exc
 
 
 def _keep(data: bytes | None, out: Path) -> dict[str, Any]:
@@ -118,8 +130,11 @@ def fetch(count: int, out: Path) -> None:
     status, body = get(TOP_URL)
     if status != 200:
         raise ReplyError(f"{TOP_URL}: HTTP {status}")
-    top = json.loads(body)
-    rows = top["rows"][:count]
+    try:
+        top = json.loads(body)
+        rows = top["rows"][:count]
+    except (ValueError, KeyError, TypeError) as exc:
+        raise ReplyError(f"{TOP_URL}: not the list: {exc!r}") from exc
     (out / FILES).mkdir(parents=True, exist_ok=True)
     read = functools.partial(read_project, out=out / FILES)
     with (
@@ -236,7 +251,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             fetch(args.count, args.out)
         else:
             count_sample(args.sample, args.time, args.db)
-    except (SampleError, OSError) as exc:
+    except (SampleError, ReplyError, LicenseIdError, OSError) as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 1
     return 0

@@ -90,6 +90,7 @@ PLATFORM_FILES: Final[frozenset[str]] = frozenset(
         "test_overlong_id.py",
         "test_path_argument.py",
         "test_public_surface.py",
+        "test_pypi_licence_files.py",  # files written and read back
         "test_releasebuild_dist.py",
         "test_releasebuild_pin.py",
         "test_replaced_database.py",

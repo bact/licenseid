@@ -35,9 +35,10 @@ _LICENCE_FILE: Final = re.compile(
 ReadRange = Callable[[str, int, int], bytes]
 
 
-class ReplyError(OSError):
+class ReplyError(Exception):
     """A request that failed :data:`RETRIES` times, or whose reply is not
-    what was asked for."""
+    what was asked for. No ``OSError``: ``zipfile`` reads one as "not a zip
+    file"."""
 
 
 def get(url: str, headers: dict[str, str] | None = None) -> tuple[int, bytes]:
@@ -113,7 +114,8 @@ def licence_files(
     at *url*; None for one over :data:`MAX_MEMBER`."""
     remote = io.BufferedReader(RangeFile(url, size, read), CHUNK)
     with zipfile.ZipFile(remote) as wheel:
-        for info in wheel.infolist():
+        members = {info.filename: info for info in wheel.infolist()}
+        for info in members.values():  # of one name, the last, as unzip does
             if is_licence_file(info.filename):
                 small = info.file_size <= MAX_MEMBER
                 yield info.filename, wheel.read(info) if small else None
