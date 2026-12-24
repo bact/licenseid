@@ -56,8 +56,9 @@ def fingerprint_hits(connections: Connections, norm_input: str) -> dict[str, flo
     appears in exactly one license in the corpus (maximally discriminative).
 
     Returns an empty dict when the table is empty, the input is too short to
-    form any n-grams, or no n-grams match. The table always exists: opening a
-    database creates it, so a failed query is a failed database and raises.
+    form any n-grams, or no n-grams match. A ready database always has the
+    table (``dbschema.has_shape``), so a failed query is a failed database
+    and raises.
     """
     # Distinct n-grams, a chunk at a time: a text of 33,000 words would pass
     # more parameters than one SQL statement may hold.

@@ -110,8 +110,8 @@ def _idle_wal_database(directory: Path) -> Path:
 
 @pytest.mark.parametrize("via", ["path", "symlink", "file_uri"])
 def test_a_wal_database_is_never_read_as_immutable(tmp_path: Path, via: str) -> None:
-    """Immutable turns locking off. Every database licenseid writes is in WAL
-    mode, so reading one that way would race with a running ``update``."""
+    """Immutable turns locking off, so a read of a WAL database (as earlier
+    builds wrote) that way would race with a running ``update``."""
     path = _idle_wal_database(tmp_path)
     if via == "symlink":
         if sys.platform == "win32":

@@ -136,7 +136,7 @@ _RE_NOT_NOW: Final = re.compile(
 
 # A name of one plain capitalised word ("Dulwich"), with a verb in the
 # singular: the work or a part, no reader can tell; none of the words that
-# name a part (:data:`_SUBJECT`'s "Examples", "Documentation").
+# name a part ("Examples", "Documentation").
 _RE_PLAIN_NAME: Final = re.compile(
     r"(?!(?:examples?|samples?|documentation|docs|templates?|tests?|data|"
     r"images?|fonts?|assets?|artwork|contents?|its|their|these|those|it|"

@@ -112,7 +112,7 @@ def json_line(result: Detection | Resolution | Mapping[str, object]) -> str:
     which RFC 8785 writes as it is, in UTF-8, escaping only ``"``, ``\\``
     and the control characters."""
     # Only --json needs it, so detect() and the API do not import it.
-    import rfc8785  # pylint: disable=import-outside-toplevel
+    import rfc8785
 
     # Every value of each shape is JSON; a TypedDict is no Mapping of the
     # union rfc8785 declares, to a type checker.

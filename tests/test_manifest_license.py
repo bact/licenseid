@@ -221,8 +221,8 @@ def test_a_manifest_declares_one_license_per_table(
     text: str, expected: list[str]
 ) -> None:
     """Each value costs a database lookup, so a file of thousands of license
-    lines yields one value per form and table. Only Cargo spells OR with a
-    slash."""
+    lines yields one value per form and table. A "/" is passed on as
+    written, for ``resolve()``'s rule (``licenseid.resolveslash``)."""
     assert toml_license_values(text) == expected
 
 
@@ -325,12 +325,12 @@ def test_a_manifest_value_is_read_whole(
 
 
 @pytest.mark.parametrize("kind", ["package-json", "pyproject-string"])
-def test_a_slash_elsewhere_is_not_or(db: str, tmp_path: Path, kind: str) -> None:
-    """Only Cargo spells OR with a slash; elsewhere it is no expression, and
-    answering the MIT before it would drop a license."""
+def test_a_slash_elsewhere_is_or_too(db: str, tmp_path: Path, kind: str) -> None:
+    """A "/" outside Cargo is OR too (``licenseid.resolveslash``): the MIT
+    before it alone would drop a license."""
     path = manifest(tmp_path, kind, "MIT/Apache-2.0", large=True)
     results = LicenseDetector(db).detect(file_path=path)
-    assert all(r["expression"] != "MIT" or r["score"] < 0.85 for r in results)
+    assert [r["expression"] for r in results] == ["Apache-2.0 OR MIT"]
 
 
 def test_a_name_match_needs_no_lookup_per_result(db: str, given: GivenWarnings) -> None:

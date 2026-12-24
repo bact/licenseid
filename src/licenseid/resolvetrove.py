@@ -6,9 +6,10 @@
 """The rules that read a value by the name it carries (rules T1 to T3): a
 trove classifier, and a name with its abbreviation.
 
-``resolver`` calls :func:`read_named` after a value is read as one licence
-and as a compound, and before any rule of prose, so a
-trove name the table reads as ``none`` is not read by the rules after it.
+``resolver`` calls :func:`read_named` (through
+:func:`licenseid.resolveprose.read_by_name`) after a value is read as one
+licence, as a compound and as a URL, and before the title, alias and prose
+rules, so a trove name the table reads as ``none`` is not read by them.
 
 T1, a path ``License :: OSI Approved :: X``, in its real form
 (:func:`licenseid.trovenames.strip_trove_path`), is read as ``X`` is read
@@ -142,8 +143,9 @@ def trailing_parts(text: str) -> tuple[str, str] | None:
 
 def copy_reading(found: Found, reading: Found) -> None:
     """Put the expansions, candidates and expression of *reading* in *found*;
-    its steps are set by the caller. The title reader
-    (:mod:`licenseid.resolvetitle`) takes a reading the same way."""
+    its steps are set by the caller. The table readers
+    (:func:`licenseid.resolvetable.read_as`) and the NuGet path reader
+    (:mod:`licenseid.nugetpath`) take a reading the same way."""
     found.expression = reading.expression
     found.expansions = list(reading.expansions)
     found.candidates = list(reading.candidates)

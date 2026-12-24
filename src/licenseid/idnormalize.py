@@ -33,7 +33,7 @@ from licenseid.versionkey import named_row
 # CPU time past roughly 150 unique AND/OR operands in an otherwise flat
 # chain — for large expressions; this is not an SPDX grammar limit. Real
 # SPDX expressions are virtually never this large, so expressions past the
-# cap just skip canonicalization rather than risking a slow/blocking call
+# cap just skip canonicalisation rather than risking a slow/blocking call
 # on a pathological or adversarial one.
 _MAX_CANONICALIZE_OPERATORS = 40
 
@@ -64,7 +64,7 @@ def normalize_identifier(identifier: str, db: ListLookup | None = None) -> str:
     if _is_expression(identifier):
         return _normalize_expression(identifier, db)
 
-    # 2. Handle single ID normalization
+    # 2. Handle single ID normalisation
     return _normalize_single_id(identifier, db)
 
 
@@ -199,7 +199,7 @@ def _normalize_expression(expression: str, db: ListLookup | None = None) -> str:
 
 def _with_plus_attached(tokens: list[str]) -> list[str]:
     """*tokens* with each "+" joined to the token before it ("GPL-2.0" "+"
-    is "GPL-2.0+"), but to no bracket or operator, before normalization."""
+    is "GPL-2.0+"), but to no bracket or operator, before normalisation."""
     combined = []
     i = 0
     while i < len(tokens):
@@ -214,7 +214,7 @@ def _with_plus_attached(tokens: list[str]) -> list[str]:
 
 
 def _normalized_parts(tokens: list[str], db: ListLookup | None) -> list[str]:
-    """Each of *tokens* normalized: an operator upper case, a bracket as it
+    """Each of *tokens* normalised: an operator upper case, a bracket as it
     is, the right-hand side of WITH as an exception, any other as an ID
     (possibly with "+" attached)."""
     parts = []
@@ -227,7 +227,7 @@ def _normalized_parts(tokens: list[str], db: ListLookup | None) -> list[str]:
             parts.append(token)
         elif before == "WITH":
             # An exception ID has its own DB table and casing: not run
-            # through the license-oriented normalizer.
+            # through the license-oriented normaliser.
             parts.append(_normalize_exception_id(token, db))
         else:
             parts.append(_normalize_single_id(token, db))
@@ -249,7 +249,7 @@ def _spaced(parts: list[str]) -> str:
 
 
 def _canonicalize_expression(expr: str) -> str:
-    """Best-effort structural canonicalization via ``py_spdx_license``: its
+    """Best-effort structural canonicalisation via ``py_spdx_license``: its
     ``sort()`` de-duplicates identical AND/OR operands and orders them
     (``MIT AND MIT`` -> ``MIT``). Any failure keeps the string as it is:
     the parser cannot read the legacy ``license-id"+"`` form (``CDDL-1.0+``;

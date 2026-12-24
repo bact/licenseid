@@ -79,7 +79,7 @@ _RE_COMMENT_PREFIX: Final = re.compile(
 )
 
 # A second, narrower comment-prefix stripper for a different call site:
-# retrieval.py runs strip_comment_prefixes() on raw (not yet normalized) text
+# retrieval.py runs strip_comment_prefixes() on raw (not yet normalised) text
 # before Tier 1 takes its word grams, to improve recall on Type 5 (comment-
 # wrapped) license notices — separately from _RE_COMMENT_PREFIX above, which
 # only runs inside normalize_text() itself as one step of the guideline
@@ -255,13 +255,11 @@ def normalize_text(text: str, *, line_rules: bool = True) -> str:
     Transformations, in order:
 
     1.  HTML to plain text (when HTML markup is detected).
-    2.  Code comment prefix removal (guideline 5a).  Must run before
-        copyright notice removal (step 3): a source-embedded notice like
-        "# Copyright (c) ..." has the comment marker before the word
-        "Copyright", so the notice's line-start anchor cannot match until
-        the marker is gone.  Running these in the other order means
-        comment-wrapped copyright headers — a very common real-world
-        pattern — are silently never recognised as notices.
+    2.  Code comment prefix removal (guideline 5a).  Before copyright
+        notice removal (step 3), which does not depend on it: the notice
+        rule is not anchored to a line start (see the _RE_COPYRIGHT_NOTICE
+        comment), so it finds "# Copyright (c) ..." with the marker or
+        without.
     3.  Copyright notice line removal (guideline 9) — OFF by default, see
         _STRIP_COPYRIGHT_NOTICE.
     4.  Repeated separator removal — --- / === / *** (guideline 5b).
@@ -301,8 +299,8 @@ def normalize_text(text: str, *, line_rules: bool = True) -> str:
     genuine body text following an unrelated occurrence of "copyright"
     instead of the just-emitted notice being gone already (confirmed:
     ~2% of fixture variants normalise differently on a second pass with
-    the step enabled). Every caller in this codebase normalizes fresh raw
-    text exactly once (see database.py, detector.py); if you add a new
+    the step enabled). Every caller in this codebase normalises fresh raw
+    text exactly once (see records.py, matchcontext.py); if you add a new
     caller, do the same rather than chaining through the result.
 
     With *line_rules* false, steps 2, 4 and 5 (comment prefixes, repeated
@@ -321,8 +319,7 @@ def normalize_text(text: str, *, line_rules: bool = True) -> str:
         soup = BeautifulSoup(text, "html.parser")
         text = soup.get_text(separator="\n")
 
-    # 2. Code comment prefixes (per-line; must run before copyright notice
-    # removal so a "# Copyright ..." header's line-start anchor is reachable)
+    # 2. Code comment prefixes (per-line)
     if line_rules:
         text = _RE_COMMENT_PREFIX.sub("", text)
 

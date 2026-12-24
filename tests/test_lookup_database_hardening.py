@@ -244,7 +244,7 @@ def test_a_current_database_is_opened_without_a_write(
     tmp_path: Path, connects: list[bool]
 ) -> None:
     path = make_ready_file_db(tmp_path / "s.db")
-    LicenseDatabase(str(path)).get_all_names_and_ids()  # the seed needs a backfill
+    LicenseDatabase(str(path)).get_all_names_and_ids()
     connects.clear()
     LicenseDatabase(str(path), create=False)
     assert connects

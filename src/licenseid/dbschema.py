@@ -22,7 +22,7 @@ from collections.abc import Mapping, Sized
 from licenseid.errors import one_line
 
 # Version of the normalize_text() rule set used to build the stored
-# search_text and fingerprints. Bump whenever normalization rules change: a
+# search_text and fingerprints. Bump whenever normalisation rules change: a
 # database built with the old rules is then not ready until ``update``.
 # Version 2: SPDX Matching Guidelines rules (varietal words, bullets,
 # copyright notices, comment prefixes, separators).
@@ -181,7 +181,7 @@ def stamped_rules(metadata: Mapping[str, object], newer: bool) -> list[tuple[str
     older than this licenseid's, each as a condition and its detail
     (``normalization v1 outdated``, ``current v2``), normalisation first; a
     stamp that is missing or no number counts as older. With *newer*, the
-    newer ones (``build v8 newer``): a later licenseid built it, and
+    newer ones (``build vN newer``): a later licenseid built it, and
     rebuilding would downgrade it. A stored stamp is shown as one line
     (``errors.one_line``): the file may hold any text there.
 

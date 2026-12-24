@@ -28,7 +28,7 @@ from licenseid.types import CandidateMatch, InternalMatch, TextParts
 # (~50-80 ms per candidate) because no window aligns well.  Scanning with a
 # short sample of the query first costs ~80x less, and its score tracks the
 # full-fragment score closely: in fixture sampling (incl. distorted inputs)
-# no candidate below _PROBE_GATE ever reached the 0.6 alignment threshold.
+# no candidate below PROBE_GATE ever reached the 0.6 alignment threshold.
 # Only candidates that pass the probe get the full alignment scan.
 PROBE_WORDS: int = 60  # probe sample size (words, taken from query middle)
 PROBE_GATE: float = 0.52  # min probe score to run the full alignment scan
@@ -85,7 +85,7 @@ EVIDENCE_COLUMNS: int = 40
 CORE_MIN_SHARE: float = 0.8
 
 
-class Regions(Protocol):  # pylint: disable=too-few-public-methods
+class Regions(Protocol):
     """Where a candidate's text holds the input (``licenseid.wordregion``)."""
 
     def region(self, license_id: str, text: str) -> tuple[int, int] | None:
@@ -285,7 +285,7 @@ def calculate_base_similarity(
     counted over the core's words and the core is the window. A copy that
     leaves out the optional parts (an appendix) thus has a similarity no
     lower than another licence that has none; a bonus can still rank that one
-    first (AFL-2.1's core answers AFL-2.0, as on ``main``)."""
+    first (AFL-2.1's core answers AFL-2.0)."""
     norm_input, q_len, q_tokens = query.text, query.words, query.tokens
     search_text = cand.get("search_text") or ""
     c_len = cand.get("word_count") or 0
@@ -335,7 +335,7 @@ def with_core(cand: CandidateMatch, parts: TextParts | None) -> CandidateMatch:
     """*cand* with the core of its licence (``core_text`` and
     ``core_word_count``, from *parts*, ``database.text_parts``), when it has
     one and *cand* has a text: a candidate without its text (a hinted one
-    beyond the first) is scored against nothing, its core included."""
+    beyond the first 50) is scored against nothing, its core included."""
     if parts is None or not parts.core or not parts.core_word_count:
         return cand
     if not cand.get("search_text"):

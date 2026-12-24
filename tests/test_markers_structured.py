@@ -100,8 +100,8 @@ def test_json_non_object_or_invalid_returns_nothing(
 
 
 def test_json_parse_failure_does_not_fall_through(detector: MarkerDetector) -> None:
-    """The JSON branch always returns, so INI/TOML-looking text under a
-    .json extension is never re-parsed by the other branches."""
+    """With a .json extension the JSON branch always returns, so
+    INI/TOML-looking text is never re-parsed by the other branches."""
     ini_like = "[metadata]\nlicense = MIT\n"
     toml_like = 'license = {text = "MIT"}'
     assert not _structured(detector, ini_like, ".json")

@@ -43,7 +43,7 @@ COMMANDS = ["detect", "is-osi", "is-fsf", "is-spdx"]
 INPUTS = ["arg_file", "arg_id", "text", "id", "stdin", "none", "blank", "blank_text"]
 
 # Refusal kinds. REFUSED: refused, but the contract does not fix which of the
-# three messages applies. LENIENT: a damaged file that may still be ready (a
+# four messages applies. LENIENT: a damaged file that may still be ready (a
 # flipped byte often lands in free space), so only the safety invariants (no
 # traceback, no stray exit code) are pinned.
 NOT_FOUND = "not found"

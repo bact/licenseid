@@ -27,7 +27,7 @@ control can still reorder what a reader shows after the value, a control
 character may stand for a lost field, and a run of Unicode tag characters is
 text no one sees (``MIT`` with "GPL-3.0" after it in tag characters).
 
-Standard library only.
+Standard library and ``licenseid.exprtokens`` only.
 """
 
 import unicodedata

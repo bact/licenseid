@@ -4,7 +4,7 @@
 # SPDX-License-Identifier: Apache-2.0
 
 """The 0.7.0 resolver corpus: a database of the whole 3.29.0 List, the
-fixtures that pin what ``resolve()`` 0.6.0 (now ``resolve()``) answers, and
+fixtures that pin what ``resolve()`` of 0.6.0 answered, and
 the guard that says which answers a change moved.
 
 Import as ``from resolver_corpus import ...`` (tests have no ``__init__.py``).

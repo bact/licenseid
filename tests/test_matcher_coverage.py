@@ -8,8 +8,8 @@
 Each test names the behaviour it pins, not the line it covers: the
 default-database fallback, the SPDX-tag short circuit, bare deprecated
 ID disambiguation, WITH expressions whose halves are unknown to this
-database, the deprecated-alias penalty in short-text matching, and the
-windowed keyword search used for mixed content.
+database, the deprecated-alias penalty in short-text matching, and a
+partially built database.
 """
 # pylint: disable=redefined-outer-name,duplicate-code,missing-function-docstring
 # pylint: disable=protected-access

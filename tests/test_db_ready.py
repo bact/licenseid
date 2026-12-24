@@ -5,12 +5,13 @@
 
 """Adversarial tests for the database readiness gate.
 
-READY iff tables ``licenses`` and ``db_metadata`` exist (as tables, not
-views), ``db_metadata`` holds a non-blank ``license_list_version``, and
-``licenses`` has a row with the columns every answer reads. Anything else is
-refused before the database is opened, read-only, with one stderr line and
-exit 2. Written from the contract alone, then adapted where the contract was
-open; ``tests/db_variants.py`` has every database variant.
+READY iff the file is of this build: every table, index and column of
+``licenseid.dbschema`` (tables, not views), stamps no older than this
+build's, a non-blank ``license_list_version``, a licence row and a text
+row. Anything else is refused by a read-only check, before any lookup, with
+one stderr line and exit 2. Written from the contract alone, then adapted
+where the contract was open; ``tests/db_variants.py`` has every database
+variant.
 """
 # pylint: disable=redefined-outer-name,missing-function-docstring
 

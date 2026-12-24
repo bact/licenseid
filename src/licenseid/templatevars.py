@@ -16,12 +16,13 @@ pattern; ``fill_pattern`` reads a pattern on normalised words.
 A region is found by rendering the template with a sentinel word on each side
 of every var, normalising it as the stored text was, and aligning its tokens
 to the stored ones. A var whose words do not all match one run of the stored
-text is no region (fail closed: its words are compared as today), and an
+text is no region (fail closed: its words are compared as any other), and an
 empty one (an ``original`` normalisation drops) is a point between two
 matched tokens or none. The template of the List is read the one way
 ``licenseid.coretext`` reads it (``coretext.pieces``).
 
-Prototype and measurements: roadmap item 64 (PR to be linked).
+Measurements: roadmap item 64 (PR #247),
+``working-docs/implementation/whole-texts.md`` section 10.
 """
 
 import re
@@ -136,7 +137,7 @@ def _matches(rendered: Sequence[str], stored: Sequence[str]) -> list[int] | None
     second = "".join([codes[word] for word in stored])
     # RapidFuzz loads here, not at import: only a build reads templates, and
     # a lookup imports this module through ``licenseid.records`` (start-up).
-    from rapidfuzz.distance import Indel  # pylint: disable=import-outside-toplevel
+    from rapidfuzz.distance import Indel
 
     matched = [-1] * len(rendered)
     for block in Indel.editops(first, second).as_matching_blocks():
@@ -169,8 +170,8 @@ def var_regions(
 ) -> tuple[VarRegion, ...]:
     """The vars of *template* as regions of the stored tokens *stored* (the
     normalised text, or the core when *keep_optional* is false), in order;
-    a var that maps onto no run of *stored* is left out. None of a malformed
-    template."""
+    a var that maps onto no run of *stored* is left out. No region for a
+    malformed template."""
     rendered = marked_text(template, keep_optional)
     if rendered is None:
         return ()

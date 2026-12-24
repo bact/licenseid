@@ -19,18 +19,18 @@ A region is given only on positive evidence: a word alignment of
 ACCEPT_SCORE or more with the codes of the very text the candidate holds.
 Otherwise (no codes for the candidate: an ID the corpus has no text of, a
 text other than the corpus's; or a weak alignment) there is none, and Tier
-2 scans the whole text as before. An alignment that cannot reach
+2 scans the whole text. An alignment that cannot reach
 ACCEPT_SCORE, by the count of codes the two share, is not made
 (:func:`best_possible`): the words of an English text against a Japanese
 input, one code a character, would cost as much as the character steps.
 A corpus restored from damaged stored codes is built again in memory
-(``licenseid.textstore``): its codes, and so its regions, are those of an
+(``licenseid.textentries``): its codes, and so its regions, are those of an
 ``update`` build.
 
 Han and kana characters are tokens of their own (``textgrams.split_words``),
 so for Japanese and Chinese the padding is PAD_WORDS characters.
 
-Both numbers are those of the speed plan (``speed-0-10-plan.md``, 3.2),
+Both numbers are those of ``working-docs/design/speed-0-10-plan.md`` (3.2),
 measured in ``working-docs/implementation/word-region.md``.
 """
 

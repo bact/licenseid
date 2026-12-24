@@ -28,8 +28,8 @@ The precision principle of the project: a doubtful answer is no answer.
 would have answered (score above 1), says so: the caller then gives no text
 answer either (``detector._short_text_refused``).
 
-Standard library, ``types``, ``namerules``, ``plusoperator`` (the grant stem
-of an ID) and ``resolvefirst``'s word count only.
+Standard library, ``types``, ``namerules``, ``namegnu``, ``plusoperator`` (the
+grant stem of an ID) and ``resolvefirst``'s word count only.
 """
 
 import itertools

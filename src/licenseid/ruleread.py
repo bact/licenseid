@@ -25,7 +25,7 @@ def detect_read(db: ListLookup, value: str) -> Resolution:
     declared value to ``detect()``: a name never answers a deprecated ID
     there (``AGPL-3.0-only`` with ``variant not stated``), so the value is
     read on the list without those names
-    (:class:`licenseid.listlookup.NamesInUse`), as 0.10.0 read it."""
+    (:class:`licenseid.listlookup.NamesInUse`)."""
     return resolve_with(NamesInUse(db), value)
 
 
@@ -37,7 +37,7 @@ def as_declared(db: ListLookup, value: str, found: list[RawMatch]) -> list[RawMa
     character, :data:`licenseid.resolvereason.CHARACTER_CONDITIONS`), none
     exact where it took characters off (``MIT\\x1f``: ``invisible
     characters``). ``resolve()`` is asked only for a value with such a
-    character: an ID without one is read once, as before."""
+    character: an ID without one is read once."""
     if not any(_judged(char) for char in value):
         return found
     resolution = detect_read(db, value)

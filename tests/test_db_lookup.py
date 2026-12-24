@@ -83,7 +83,7 @@ def test_license_details_ignore_ascii_case(
     [
         ("MIT", "permission is hereby"),
         ("mit", ""),  # exact case, as before
-        ("Apache-2.0", ""),  # a licence with no index row
+        ("Apache-2.0", ""),  # a licence with no text row
         ("LicenseRef-x", ""),
         ("MIT AND SK-1.0", ""),
     ],
@@ -121,7 +121,7 @@ def test_lookups_scan_each_table_once(
 
 
 def _rebuild(db: LicenseDatabase, stamp: str | None) -> None:
-    """Rewrite the index in another order, as another process's update."""
+    """Rewrite the texts in another order, as another process's update."""
     with committing(db.db_path, uri=True) as conn:
         conn.execute("DELETE FROM license_texts")
         conn.executemany(
