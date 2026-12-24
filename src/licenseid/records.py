@@ -13,6 +13,7 @@ every licence and exception is normalised once, here, into the search text
 that is stored.
 """
 
+import sqlite3
 from collections.abc import Iterable, Mapping, Sequence
 from typing import NamedTuple
 
@@ -368,4 +369,44 @@ def uneven_cores(
         license_id
         for license_id, group in same_text.items()
         if len(of_group[group]) > 1
+    )
+
+
+def insert_records(conn: sqlite3.Connection, records: Records) -> None:
+    """Insert the licence, text, exception, URL and coded-text rows of
+    *records*, inside ``update``'s transaction (``database``)."""
+    conn.executemany(
+        """
+        INSERT INTO licenses (
+            license_id, name, is_spdx,
+            is_osi_approved, is_fsf_libre, is_high_usage,
+            is_deprecated, superseded_by,
+            pop_score, word_count,
+            norm_license_id, norm_name,
+            core_text, core_word_count, same_text
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    """,
+        records.licenses,
+    )
+    conn.executemany(  # text_id: 1, 2, ... in List order
+        "INSERT INTO license_texts (license_id, search_text) VALUES (?, ?)",
+        records.index_entries,
+    )
+    conn.executemany(
+        "INSERT INTO exceptions "
+        "(exception_id, name, is_deprecated, superseded_by) "
+        "VALUES (?, ?, ?, ?)",
+        records.exceptions,
+    )
+    conn.executemany(  # text_id: 1, 2, ... in List order
+        "INSERT INTO exception_texts (exception_id, search_text) VALUES (?, ?)",
+        records.exception_texts,
+    )
+    conn.executemany(
+        "INSERT INTO license_urls (owner_id, is_exception, url) VALUES (?, ?, ?)",
+        records.urls,
+    )
+    conn.executemany(
+        "INSERT INTO text_codes (kind, owner_id, body) VALUES (?, ?, ?)",
+        records.texts,
     )

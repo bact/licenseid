@@ -1,6 +1,6 @@
 ---
 Created: 2026-09-20
-Last-Modified: 2026-12-03
+Last-Modified: 2026-12-23
 SPDX-FileContributor: Arthit Suriyawongkul
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
@@ -184,10 +184,12 @@ empty one, so the next matcher said `empty` instead of `not found`.
   `-wal`, waits for ever; `reject_blocking_file` stats the three before every
   connection, and the gate's own open (`_path_problem`) stats the sidecars
   too.
-- **Version last.** `update` stamps `license_list_version` after the
-  fingerprints. With the rollback journal a reader can fail the fingerprint
-  commit with `database is locked`; stamped first, the version would make the
-  next plain `update` skip the missing fingerprints for ever. `create_schema`
+- **Version last.** `update` stamps `license_list_version` last, after the
+  fingerprints, in the one transaction that writes the rows (since
+  2026-12-23, PR #370; before, the fingerprints and the version had commits of
+  their own, and a reader that failed the fingerprint commit with `database
+  is locked` would, with the version stamped first, have made the next plain
+  `update` skip the missing fingerprints for ever). `create_schema`
   is one `BEGIN IMMEDIATE` transaction, so two processes making the tables
   of a new file do not interleave.
 - **One path, for reads and writes.** `Connections` makes a plain relative
@@ -309,7 +311,10 @@ mode), the main file alone as `cp` leaves it.
   - Any other refusal (`empty`, `outdated`, `newer`) stands only in place
     of `unreadable`. What `_open_failure` left open for a connection that
     can write (a hot journal, a `-shm` to make) stays open: the journal may
-    hold the rows the file lacks.
+    hold the rows the file lacks. The handle judges the file once it has
+    rolled it back, even one `check_database_ready` passed
+    (`judged_database`): before 2026-12-23 that one did not, and answered
+    from an outdated file with a hot journal.
   - A lock stays `unknown`, unread: somebody is writing the file.
 - **Both policies, unchanged in code.** Read: refuses the stored refusal
   where it refused `unreadable`, and `invalid` where it had no verdict.
@@ -364,7 +369,10 @@ mode), the main file alone as `cp` leaves it.
   of `unreadable`: where the read-only open left the file open
   (`failure is None`), licenseid's outdated file with a hot journal is
   still judged by the handle after its rollback, as before this change
-  (second review, 2026-12-02; no wrong write follows from it).
+  (second review, 2026-12-02; no wrong write follows from it). Decided
+  2026-12-23 (roadmap item 75): kept. The rolled-back file is the one to
+  trust; the copy is not taken atomically, and the two verdicts differ only
+  under a concurrent writer. Pinned in `tests/test_decided_limits.py`.
 - A ready licenseid database in WAL mode without its `-wal` (built before
   0.4.2, copied) is `unreadable` to a lookup on macOS's SQLite, with no
   action named; `update` rebuilds it and takes it out of WAL mode.

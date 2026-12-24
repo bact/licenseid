@@ -293,7 +293,8 @@ A fast path for inputs under 30 words (names, IDs, brief expressions):
 
 - Case-insensitive exact ID match.
 - Prose-context disambiguation for bare deprecated IDs (e.g.
-  `"licensed under GPL-2.0 or later"` → `GPL-2.0-or-later`).
+  `"licensed under GPL-2.0 or later"` → `GPL-2.0-or-later`, not exact:
+  the answer drops the words round the ID).
 - For a licence name with no grant, `-only` first, said with a warning
   (see the deprecated IDs above).
 - A name the input holds whole is dropped when the words beside it name

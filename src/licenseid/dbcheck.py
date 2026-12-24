@@ -687,13 +687,13 @@ def check_database_ready(db_path: str | os.PathLike[str]) -> None:
     columns licenseid reads, the metadata holds a non-blank
     ``license_list_version``, ``licenses`` has a row, and every
     ``license_id`` is text (a NULL or blob key counts as not ready, because
-    normalising one raises). ``update`` clears the version with the old rows
-    and stamps it after the fingerprints, so a version marks a finished
-    update, and the fingerprints themselves are not checked. The build and
-    normalisation stamps are not older than this licenseid's, every table,
-    index and column of this build is there, and ``license_texts`` has a
-    row (:func:`connection_refusal`); a file without them whose stamp is
-    newer is ``build vN newer``.
+    normalising one raises). ``update`` writes the version last, in the
+    transaction of the rows and the fingerprints, so a version marks a
+    finished update, and the fingerprints themselves are not checked. The
+    build and normalisation stamps are not older than this licenseid's,
+    every table, index and column of this build is there, and
+    ``license_texts`` has a row (:func:`connection_refusal`); a file without
+    them whose stamp is newer is ``build vN newer``.
 
     The file is opened read-only and is never created or written. A
     write-ahead-log file may get -shm and -wal files beside it, which stay

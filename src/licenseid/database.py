@@ -46,11 +46,15 @@ from licenseid.dbverdict import (
     rebuild_refusal,
 )
 from licenseid.errors import DatabaseNotReadyError, LicenseIdError, typed
-from licenseid.fingerprintstore import fingerprint_hits, store_fingerprints
+from licenseid.fingerprintstore import (
+    fingerprint_hits,
+    fingerprint_rows,
+    write_fingerprints,
+)
 from licenseid.gramselect import ListFlags
 from licenseid.gramstore import write_postings
 from licenseid.listlookup import ListedUrl
-from licenseid.records import Records, build_records
+from licenseid.records import Records, build_records, insert_records
 from licenseid.spdxdata import SpdxData
 from licenseid.textentries import write_checks
 from licenseid.textgrams import GramTable
@@ -148,14 +152,14 @@ class LicenseDatabase(DatabaseHandle):
     def _check_ready(self) -> DatabaseMetadata:
         """Without *create*: raise the refusal of a file that cannot answer
         (``dbverdict.connection_refusal``, unless :func:`judged_database`
-        opened it), else read its metadata, through this handle's own connection.
-        Its tables are never written: a lookup never writes."""
+        opened a file it need not recover), else read its metadata, through
+        this handle's own connection. A lookup never writes its tables."""
         try:
             judged = self._judged()
         except DatabaseNotReadyError as exc:
             if needs_writing(exc.__cause__):  # a hot journal, or a WAL's -shm
                 self._connections.recover()
-                judged = self._judged()
+                judged = self._judged(judge=True)  # not the file judged before
             elif is_absent(str(self.db_path)):
                 raise not_found_error(str(self.db_path)) from exc
             else:
@@ -164,10 +168,12 @@ class LicenseDatabase(DatabaseHandle):
             raise judged[1]
         return judged
 
-    def _judged(self) -> Refusal | DatabaseMetadata:
-        """The refusal of the file, or its metadata, in one read."""
+    def _judged(self, judge: bool = False) -> Refusal | DatabaseMetadata:
+        """The refusal of the file, or its metadata, in one read; judged if
+        this handle judges, or if *judge* (a file just recovered, which
+        ``check_database_ready`` could not read)."""
         with self._connection() as conn:
-            if self._judge:
+            if self._judge or judge:
                 refusal = connection_refusal(conn, str(self.db_path))
                 if refusal is not None:
                     return refusal
@@ -360,18 +366,10 @@ class LicenseDatabase(DatabaseHandle):
         popularity_map: dict[str, int],
         release_date: str | None,
     ) -> None:
-        """Write the rows of *data*, then its fingerprints and version stamp,
-        and compact the file."""
-        self._write_db_records(build_records(data, popularity_map), release_date)
-
-        # Fingerprints in a transaction of their own, read from the texts
-        # the one before committed.
-        store_fingerprints(self._connections)
-        with self._connection(write=True) as conn:
-            conn.execute(
-                "INSERT OR REPLACE INTO db_metadata (key, value) VALUES (?, ?)",
-                ("license_list_version", data.version),
-            )
+        """Write the rows of *data*, its fingerprints and version stamp, and
+        compact the file."""
+        records = build_records(data, popularity_map)
+        self._write_db_records(records, release_date, version=data.version)
         self._compact()
 
     def _compact(self) -> None:
@@ -384,14 +382,22 @@ class LicenseDatabase(DatabaseHandle):
         except sqlite3.Error as exc:
             warn("database", "compact failed", typed(exc))
 
-    def _write_db_records(self, records: Records, release_date: str | None) -> None:
+    def _write_db_records(
+        self,
+        records: Records,
+        release_date: str | None,
+        *,
+        version: str | None,
+    ) -> None:
         """Replace every table, and all licence, exception, text, URL,
-        metadata and postings rows, in a single transaction.
-
-        ``update`` stamps ``license_list_version`` after the fingerprints: a
-        run that fails before leaves a database it does not skip."""
+        metadata, postings and fingerprint rows, and stamp *version* (none
+        if None), in a single transaction: a fresh open never sees the rows
+        without their fingerprints or version, and a run that fails leaves
+        the file as it was."""
         status(f"\nInserting {len(records.licenses)} records into database...")
         self._ensure_schema()
+        # Before the transaction: no reader waits for the computing.
+        fingerprints = fingerprint_rows(records.index_entries)
         with self._connection(write=True) as conn:
             conn.execute("BEGIN TRANSACTION")
             try:
@@ -410,48 +416,18 @@ class LicenseDatabase(DatabaseHandle):
                     metadata_items,
                 )
 
-                conn.executemany(
-                    """
-                    INSERT INTO licenses (
-                        license_id, name, is_spdx,
-                        is_osi_approved, is_fsf_libre, is_high_usage,
-                        is_deprecated, superseded_by,
-                        pop_score, word_count,
-                        norm_license_id, norm_name,
-                        core_text, core_word_count, same_text
-                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-                """,
-                    records.licenses,
-                )
-                conn.executemany(  # text_id: 1, 2, ... in List order
-                    "INSERT INTO license_texts (license_id, search_text) VALUES (?, ?)",
-                    records.index_entries,
-                )
-                conn.executemany(
-                    "INSERT INTO exceptions "
-                    "(exception_id, name, is_deprecated, superseded_by) "
-                    "VALUES (?, ?, ?, ?)",
-                    records.exceptions,
-                )
-                conn.executemany(  # text_id: 1, 2, ... in List order
-                    "INSERT INTO exception_texts (exception_id, search_text)"
-                    " VALUES (?, ?)",
-                    records.exception_texts,
-                )
-                conn.executemany(
-                    "INSERT INTO license_urls (owner_id, is_exception, url)"
-                    " VALUES (?, ?, ?)",
-                    records.urls,
-                )
-                conn.executemany(
-                    "INSERT INTO text_codes (kind, owner_id, body) VALUES (?, ?, ?)",
-                    records.texts,
-                )
+                insert_records(conn, records)
                 # Read back as a lookup reads them, with the rows' time.
                 write_checks(conn, now)
                 # Read back from the rows just written: the postings are
                 # those of the texts a lookup reads, stamped with them.
                 write_postings(conn, now)
+                write_fingerprints(conn, fingerprints)  # of the texts just written
+                if version is not None:  # last: it marks a finished update
+                    conn.execute(
+                        "INSERT INTO db_metadata (key, value) VALUES (?, ?)",
+                        ("license_list_version", version),
+                    )
                 conn.execute("COMMIT")
             except Exception:
                 conn.execute("ROLLBACK")
@@ -462,6 +438,7 @@ class LicenseDatabase(DatabaseHandle):
     def find_fingerprint_hits(self, norm_input: str) -> dict[str, float]:
         """Map each licence ID to the best idf_norm of the fingerprint n-grams it
         shares with *norm_input* (see ``fingerprintstore.fingerprint_hits``)."""
+        self._tables._check_stamp()  # pylint: disable=protected-access
         return fingerprint_hits(self._connections, norm_input)
 
     def get_license_details(self, license_id: str) -> LicenseDetails | None:
@@ -483,19 +460,19 @@ class LicenseDatabase(DatabaseHandle):
         clean_name = name.strip()
         if not clean_name:
             return None
+        self._tables._check_stamp()  # pylint: disable=protected-access
         with self._connection() as conn:
             conn.row_factory = sqlite3.Row
             row = conn.execute(
                 "SELECT * FROM licenses WHERE name = ? COLLATE NOCASE",
                 (clean_name,),
             ).fetchone()
-            if not row:
-                return None
-            return cast_license_details(row, self._connections.label)
+            return cast_license_details(row, self._connections.label) if row else None
 
     def get_exception_details(self, exception_id: str) -> ExceptionDetails | None:
         """Get full metadata for an exception (case-insensitive lookup)."""
         clean_id = exception_id.strip()
+        self._tables._check_stamp()  # pylint: disable=protected-access
         with self._connection() as conn:
             conn.row_factory = sqlite3.Row
             row = conn.execute(
@@ -561,6 +538,7 @@ class LicenseDatabase(DatabaseHandle):
 
     def get_metadata(self) -> DatabaseMetadata:
         """Get database metadata."""
+        self._tables._check_stamp()  # pylint: disable=protected-access
         with self._connection() as conn:
             return _metadata(conn)
 
@@ -573,9 +551,9 @@ def _metadata(conn: sqlite3.Connection) -> DatabaseMetadata:
 
 class _JudgedDatabase(LicenseDatabase):
     """A handle opened right after ``check_database_ready`` judged its file
-    (:func:`judged_database`): opening reads the metadata, never the verdict
-    again. A file gone since is ``not found``, a hot journal is rolled back,
-    as for a handle that judges."""
+    (:func:`judged_database`): opening reads the metadata, not the verdict
+    again, but for a file it recovers (a hot journal rolled back), which
+    that check could not read. A file gone since is ``not found``."""
 
     _judge = False
 

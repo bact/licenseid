@@ -22,7 +22,7 @@ from typing import TypeVar, cast
 
 from licenseid.dbconnection import Connections
 from licenseid.dbschema import LICENSE_FLAGS
-from licenseid.dbverdict import empty_refusal
+from licenseid.dbverdict import connection_refusal, empty_refusal
 from licenseid.gramselect import ListFlags
 from licenseid.gramstore import GramCache
 from licenseid.listlookup import ListedUrl, UrlRow, fold_case, index_urls
@@ -100,6 +100,11 @@ class TableCache:
     ``update`` stamps every rebuild with ``last_update_datetime``. The
     stamp is read again once per ``reading()`` block, and at every lookup
     outside one: a new stamp, from this process or another, drops every read.
+    On a handle that only reads (``create=False``), a new stamp after a
+    known one is a file rebuilt or replaced since it was judged: it is
+    judged again (``dbverdict.connection_refusal``), so a file of 0.9.x put
+    in its place is ``build vN outdated``, as at opening, not read for its
+    names.
     """
 
     def __init__(self, connections: Connections) -> None:
@@ -177,21 +182,30 @@ class TableCache:
                 holder.flags = found
         return found
 
-    def _check_stamp(self, again: bool = False) -> None:
+    def _check_stamp(self, again: bool = False) -> str | None:
         """Drop every read if the tables were rebuilt since they were made;
-        read once per ``reading()`` block, unless *again*."""
+        read once per ``reading()`` block, unless *again*. The stamp read,
+        None also when it was not read."""
         block = self._connections.current_block()
         if block and getattr(self._checked, "block", 0) == block and not again:
-            return
+            return None
         with self._connections.connection() as conn:
             row = conn.execute(
                 "SELECT value FROM db_metadata WHERE key = 'last_update_datetime'"
             ).fetchone()
-        stamp = row[0] if row else None
+            stamp: str | None = row[0] if row else None
+            judge = not self._connections.create and self._stamp is not None
+            if stamp != self._stamp and judge:
+                # Before the reads are dropped: a refusal leaves the stamp
+                # known, so every later lookup is refused too.
+                refusal = connection_refusal(conn, self._connections.label)
+                if refusal is not None:
+                    raise refusal[1]
         if stamp != self._stamp:
             self.clear()
             self._stamp = stamp
         self._checked.block = block
+        return stamp
 
     def _first_rows(self, query: str, kind: type[_V]) -> dict[str, _V]:
         """Key to value for each row of *query*; the first row wins, as a
@@ -456,6 +470,12 @@ class ListTexts:
         """The coded List texts one call reads, entry by entry
         (``licenseid.textentries``)."""
         return StoredTexts(self._keyed.texts, self)
+
+    def stamp(self) -> str | None:
+        """The ``last_update_datetime`` of the database now, read again: an
+        ``update`` landed between two reads of it whose values differ. The
+        reads kept for another one are dropped."""
+        return self._tables._check_stamp(again=True)  # pylint: disable=protected-access
 
     def index_rows(self) -> Mapping[str, int]:
         """The first ``license_texts`` row of each ID, in table order."""

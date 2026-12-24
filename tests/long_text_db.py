@@ -11,12 +11,11 @@ from functools import lru_cache
 from pathlib import Path
 
 from conftest import seed_ready_metadata
-from seed_sql import INSERT_INDEX, fill_norm_columns
+from seed_sql import INSERT_INDEX, fill_norm_columns, store_fingerprints
 from sqlite_closing import committing
 
 from licenseid.database import LicenseDatabase
 from licenseid.detector import LicenseDetector
-from licenseid.fingerprintstore import store_fingerprints
 from licenseid.normalize import normalize_text
 from licenseid.records import core_of, same_text_of, uneven_cores
 
@@ -118,7 +117,7 @@ def _detector(db_path: str, extra: Path | None) -> LicenseDetector:
         conn.executemany(_LICENSE_SQL, licenses)
         conn.executemany(INSERT_INDEX, index)
         fill_norm_columns(conn)
-    store_fingerprints(manager._connections)  # pylint: disable=protected-access
+        store_fingerprints(conn)
     seed_ready_metadata(db_path)
     return LicenseDetector(db_path)
 

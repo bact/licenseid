@@ -35,6 +35,7 @@ from licenseid.exprtokens import (
     closing_brackets_end,
     continues_after,
     continues_word,
+    cut_inside_word,
     is_license_ref,
     licence_after,
     token_end,
@@ -165,6 +166,12 @@ def read_leading(value: str) -> tuple[str, int]:
         if not reader.read(token):
             break
     return reader.result()
+
+
+def cut_by_non_ascii(value: str) -> bool:
+    """Whether *value* was refused for an ID cut at a non-ASCII letter."""
+    expression, end = read_leading(value)
+    return not expression and not value.isascii() and cut_inside_word(value, end)
 
 
 class _Leading:
