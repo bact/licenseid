@@ -55,20 +55,28 @@ def match_context(
     ``LICENSE`` file is a licence text, an extension names a manifest), and
     build the immutable per-call state shared by the remaining tiers."""
     norm_input = normalize_text(target_text)
+    suffix, licence_file = name_says(file_path)
     return MatchContext(
         target_text=target_text,
         file_path=file_path,
         request=options,
-        is_pure=_is_pure(file_path, target_text),
+        is_pure=_is_pure(licence_file, target_text),
         norm_input=norm_input,
         word_count=len(norm_input.split()),
-        manifest=license_value_groups(target_text, extension(file_path)),
+        manifest=license_value_groups(target_text, suffix),
     )
 
 
-def _is_pure(file_path: str | None, text: str) -> bool:
+def name_says(file_path: str | None) -> tuple[str, bool]:
+    """All that the match of a text reads from its file's name: the
+    extension, and whether it names a licence file. A kept answer is keyed by
+    this (``licenseid.answercache``): a new use of the name joins it."""
+    return extension(file_path), names_a_licence_file(file_path)
+
+
+def _is_pure(licence_file: bool, text: str) -> bool:
     """Whether *text* is read as a whole licence text: by its content, or by
-    a licence file's name (``LICENSE``, ``COPYING``) where the text states no
+    a *licence_file*'s name (``LICENSE``, ``COPYING``) where the text states no
     grant of its own. A ``LICENSE`` file that holds a GNU notice ("version
     3", "or (at your option) any later version", "v1.0 only") is a notice:
     read as a licence text, its grant and "only" would go unread (roadmap
@@ -76,7 +84,7 @@ def _is_pure(file_path: str | None, text: str) -> bool:
     sample notice, is never read for one."""
     if is_pure_license_text(None, text):
         return True
-    if not names_a_licence_file(file_path):
+    if not licence_file:
         return False
     head = _above_terms(text)
     return not (grants(head) or onlys(head) or any(header_grants(head)))

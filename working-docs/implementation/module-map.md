@@ -14,7 +14,8 @@ What each module of `src/licenseid/` holds, by area. Moved out of
 module is split, moved or given a new job.
 
 - Detection: `detector` (the pipeline), `onebuild` (one build of the database
-  for a call), `keptdetector` (`licenseid.detect()`,
+  for a call), `answercache` (the answers a detector keeps for texts met
+  again, opt-in), `keptdetector` (`licenseid.detect()`,
   one detector per default database), `detectrequest` (checks of a call needing
   no database), `matchcontext` (the state of one call, from the input and its
   file name), `resolvefirst` (input `resolve()` reads whole; the cut of a short

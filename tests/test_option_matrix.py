@@ -24,6 +24,8 @@ as an axis (or a value on an axis) here; see AGENTS.md "Testing".
 |                      | default database x bundle                    |
 | CLI ``resolve``      | same file: --source x default database x     |
 |                      | --db x --json                                |
+| API                  | ``test_answer_cache.py``: ``keep_answers`` x |
+| ``LicenseDetector``  | options x file names x database changes     |
 | CLI ``update``       | ``test_update_matrix.py``: --source x --cache |
 |                      | x --list x --force x --json                  |
 | CLI ``clear-cache``  | ``test_clear_cache.py``: state x --json      |

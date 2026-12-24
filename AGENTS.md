@@ -502,6 +502,10 @@ and `--json`) against these rules and checks the default output against the
   (`tests/test_releasebuild_pin.py`); `scripts/check_dist_bundle.py`
   checks `dist/`.
 
+- `answercache` keeps answers only for `LicenseDetector(keep_answers=N)`. A
+  new input of a text's match (an option, a use of its file name, a context
+  variable) joins `TextMatch.key` or `matchcontext.name_says`.
+
 ## Performance
 
 - `textlocate` bounds the `TEXTS` search by counts, never a clock: past a

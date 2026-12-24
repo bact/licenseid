@@ -7,19 +7,22 @@
 One build of the database for one call of ``detect()``.
 """
 
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from typing import TypeVar
 
 from licenseid.database import LicenseDatabase, list_texts, snapshot
 from licenseid.textties import forget
-from licenseid.warning import give, held
+from licenseid.warning import Said, give, held
 
 _R = TypeVar("_R")
 _T = TypeVar("_T")
 
 
 def one_build(
-    db: LicenseDatabase, public: Callable[[_R], _T], match: Callable[[], _R]
+    db: LicenseDatabase,
+    public: Callable[[_R], _T],
+    match: Callable[[], _R],
+    keep: Callable[[_T, Sequence[tuple[Said, bool]], str | None], None] | None = None,
 ) -> _T:
     """*public* of *match* in one ``reading()`` block of *db*, from one build
     of it.
@@ -33,7 +36,8 @@ def one_build(
     transaction held through Tier 2 would hold back every ``update``'s
     commit. The warnings of the first run are held back (``warning.held``):
     given if it answers, dropped if the second run does, which gives its
-    own.
+    own. *keep* (``licenseid.answercache``) is told the answer of a first
+    run, with its warnings and the stamp of its build.
     """
     with db.reading():
         texts = list_texts(db)
@@ -42,6 +46,8 @@ def one_build(
             found = public(match())
         if texts.stamp() == first:
             give(said)
+            if keep is not None:
+                keep(found, said, first)
             return found
     forget()  # a tie of the first run
     with snapshot(db):

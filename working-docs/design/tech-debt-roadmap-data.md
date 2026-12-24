@@ -1,6 +1,6 @@
 ---
 Created: 2026-11-28
-Last-Modified: 2026-12-23
+Last-Modified: 2026-12-24
 SPDX-FileContributor: Arthit Suriyawongkul
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
@@ -321,13 +321,18 @@ Measured 2026-12-23 (same note, "how often a licence file repeats"): of the
 repeat one seen before byte for byte; they are mostly long texts, so a cache
 by bytes would save 42 % of `detect()`'s time there (110 of 260 s, 21 ms a
 file on average). About half is a few publishers' many packages: counted
-once per family of names, 18 % of calls and 25 % of the time. Open: the
-maintainer's decision on a cache of texts alone.
-Recommended (2026-12-23, for that decision): not by default; if built,
-opt-in, in a module of its own beside `keptdetector` (not `detector.py`),
-keyed by the SHA-256 of the decoded text, every option and both stamps
-(`listsource.file_stamp` and the database's `last_update_datetime` with its
-build and normalisation versions), LRU with about 256 entries and 16 MB, no
-entry for an input over about 1 MB; the fetcher then joins `tools/`.
+once per family of names, 18 % of calls and 25 % of the time. Decided
+(2026-12-24, the maintainer): build it, opt-in.
+
+Built (`answercache`, `LicenseDetector(keep_answers=N)`): keyed by the
+SHA-256 of the decoded text, what the file name says, every option and both
+stamps; LRU by count, no answer over 64 KB of JSON, texts not kept, so no
+bound on the input. The four points above are tested
+(`tests/test_answer_cache.py`). On 133 List texts, pairs of texts and short
+values under three sets of options: 399 answers and their warnings equal to
+those without it; 53 ms on average for a first call, 0.4 ms for a repeat.
+Left out: `licenseid.detect()`, whose detector the whole process shares, so
+a switch there would act on every library in it; the CLI, one call a
+process. Open: the fetcher of the licence-file count joins `tools/`.
 
 Impact 3, Risk 2, Effort 3.

@@ -11,6 +11,11 @@ and this project adheres to
 
 ## [Unreleased]
 
+### Added
+
+- `LicenseDetector(keep_answers=N)` keeps the answers of the last *N* texts,
+  so a licence file met again is not matched again ([#PRNUM])
+
 ### Changed
 
 - **Behaviour change:** `detect` gives no answer (`REASON=several texts`)

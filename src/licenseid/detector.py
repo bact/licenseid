@@ -13,6 +13,7 @@ from functools import partial
 
 from typing_extensions import Unpack
 
+from licenseid.answercache import AnswerCache, TextMatch
 from licenseid.candidates import as_matches
 from licenseid.choicematch import choice_result, held_round_alternative
 from licenseid.database import judged_database, list_texts, snapshot, text_parts
@@ -96,7 +97,9 @@ class LicenseDetector:
         db_path: PathInput | None = None,
         *,
         enable_popularity: bool = False,
+        keep_answers: int = 0,
     ):
+        self._answers = AnswerCache(keep_answers)  # none for 0
         if db_path is not None:
             require_path(db_path, "db_path")
         else:
@@ -385,7 +388,7 @@ class LicenseDetector:
         # The one exit: every tier ranks on its raw score, and only here does
         # a result take its public form. One connection serves the call's
         # lookups, about five for each tag value, of one build (one_build).
-        return one_build(
+        return self._answers.one_build(
             self.db,
             self._public,
             self._match_raw(
@@ -403,8 +406,8 @@ class LicenseDetector:
         check_request(text, None, None, {"variant": variant})
         target_text = target_text_of(text, None)  # a lone surrogate: refused
         options = DetectOptions(variant=variant)
-        match = partial(self._match_target, target_text, file_path, options)
-        return one_build(self.db, self._public, partial(read_as, variant, match))
+        match = TextMatch(self._match_target, target_text, file_path, options)
+        return one_build(self.db, self._public, match)
 
     def _public(self, raw: Sequence[RawMatch | InternalMatch]) -> list[Detection]:
         """The public form of *raw*, made inside a ``reading()`` block."""
@@ -425,13 +428,12 @@ class LicenseDetector:
         and a file read here, once, so that a second run (``one_build``)
         matches the same text and gives its warnings once."""
         file_path = check_request(text, license_id, file_path, options)
-        variant = options.get("variant", DEFAULT)
         if license_id is not None:
             explicit = partial(self._try_explicit_id_match, license_id)
-            return partial(read_as, variant, explicit)
+            return partial(read_as, options.get("variant", DEFAULT), explicit)
         target_text = target_text_of(text, file_path)
-        match = partial(self._match_target, target_text, file_path, options)
-        return partial(read_as, variant, match)
+        read = (target_text, file_path, options, self.enable_popularity)
+        return TextMatch(self._match_target, *read)
 
     def _match_target(
         self, target_text: str, file_path: str | None, options: DetectOptions
@@ -537,9 +539,7 @@ class LicenseDetector:
             settled = word_for_word(settled)
         # A text answer of a file of several licence texts stands only when its
         # text comes first (firsttext); its search gives TEXTS (none past the bound).
-        settled, found = settle_texts(
-            settled, texts, self.db, ctx.request, marker_candidates
-        )
+        settled, found = settle_texts(settled, texts, self.db, ctx.request, stated)
         chosen = choice_result(  # a choice of licences the input states
             self.db,
             self.markers.license_flags,

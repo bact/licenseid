@@ -312,7 +312,7 @@ COUNTS = {
         "output": 3,
         "skipped": 2,
     },
-    "docs/python-api.md": {"python": 5, "skipped": 3, "shape": 1},
+    "docs/python-api.md": {"python": 5, "skipped": 4, "shape": 1},
     "docs/resolve-flow.md": {"ignored": 2, "skipped": 1},
     "docs/resolve-values.md": {"json": 1},
     "docs/resolve.md": {"json": 2, "skipped": 1},
