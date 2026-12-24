@@ -112,8 +112,9 @@ def _licence_named(db: "LicenseDatabase", name: str) -> str:
     bare = _RE_PLURAL.sub("", _RE_ARTICLE.sub("", name.strip(), count=1))
     for form in (name, bare, _RE_LICENSE_END.sub("", bare)):
         read = detect_read(db, form)
-        found = read["expression"] if read and not read["expansions"] else None
-        if found and " " not in found and not is_gnu(found):
+        found = read["expression"] if read else None
+        if found and not is_gnu(found):
+            # A row of the List: no "Apache-2.0+", no "... WITH ...".
             return found if db.get_license_details(found) else ""
     return ""
 

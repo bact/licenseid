@@ -292,6 +292,11 @@ Open:
   licenses", "GPLv3"), about 38; an HTML link (`<a href=...>`), 14; "the
   BSD License", 7; "Dual-licensed to be compatible with the Rust project",
   9, which still answer one half.
+- A source file's title line does not tell a file of the project named from
+  one about another project ("install.sh -- installs Docker", then "Docker
+  is dual-licensed ..."): the choice is taken as the file's where no other
+  sentence grants anything. A short input that holds a whole List text of
+  under 30 words does not check it against the names.
 - A short choice with a GNU licence by its short name (`MIT License or GNU
   General Public License version 2`, `MIT and GPLv3`) is none: the notice
   reader takes no grant from it, where `resolve()` reads `MIT OR

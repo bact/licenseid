@@ -42,7 +42,7 @@ import re
 from collections.abc import Callable
 from typing import Final, NamedTuple
 
-from licenseid.choicelines import foreword
+from licenseid.choicelines import foreword, goes_on_below
 from licenseid.choicenames import (
     Named,
     gnu_family,
@@ -58,6 +58,7 @@ from licenseid.choicenotice import (
     both_apply,
     choice_statements,
     doubtful_statements,
+    grants_more,
 )
 from licenseid.choiceoffer import NOT_READ, UNREAD, offer_of
 from licenseid.gplheaders import licence_grants
@@ -149,6 +150,8 @@ class _Offered(NamedTuple):
     before: list[str]
     after: list[str]
     forewords: list[str]
+    cut: bool  # a statement goes on past the blank line it is cut at
+    others: bool  # a sentence outside the statements grants a licence
 
 
 #: How many words round a statement a text it leaves unnamed is looked for
@@ -197,10 +200,10 @@ def _parties(offer: str, held: list[str]) -> dict[str, str]:
 def _named(clauses: list[str], texts: list[str], held: Held) -> dict[str, str]:
     """The licences the *clauses* name in full and the input holds no text
     of, by the name: each name read whole (``Held.read``) that names no text
-    held and no GNU licence."""
+    held."""
     found: dict[str, str] = {}
     for name in " | ".join(clauses).split(" | "):
-        if gnu_names(name) or any(named_spans(t, held.name(t), name) for t in texts):
+        if any(named_spans(lic, held.name(lic), name) for lic in texts):
             continue
         licence = held.read(name)
         if licence:
@@ -298,6 +301,7 @@ def _offered(text: str, held: Held) -> _Offered | None:
     if not clauses:
         return None
     before, after, forewords = [], [], []
+    cut = False
     for line, offer in zip(statements, offers):
         at = text.find(line)
         head = text[max(0, at - _REACH_WORDS) : at].split()
@@ -312,7 +316,9 @@ def _offered(text: str, held: Held) -> _Offered | None:
         ]
         end = at + len(line)
         after.append(" ".join(text[end : end + _REACH_WORDS].split()[:WINDOW]))
-    return _Offered(texts, clauses, before, after, forewords)
+        cut = cut or goes_on_below(text, at, end)
+    others = grants_more(text, statements)
+    return _Offered(texts, clauses, before, after, forewords, cut, others)
 
 
 # Words of a grant in the sentence before an "Alternatively" that grants no
@@ -362,7 +368,9 @@ def choice_of(text: str, held: Held, variant: Variant) -> Choice | None:
     # pointing, or right before an "Alternatively" (its last sentences).
     windows = offered.before + offered.after
     unplaced = [lic for lic in unnamed if not any(held.near(w, lic) for w in windows)]
-    named = {} if not_read else _named(clauses, texts, held)
+    named = _named(clauses, texts, held)
+    if named and offered.others:
+        return None  # only named, beside another grant: the work's or a part's
     parties = list(
         (_parties(offer, texts) | {fold_case(i): i for i in named.values()}).values()
     )
@@ -378,7 +386,7 @@ def choice_of(text: str, held: Held, variant: Variant) -> Choice | None:
         len(unnamed) > _pointed(clauses) + unread,  # a text it leaves out
         len(parties) != 2,  # half a choice, or a third licence
         len(gnu) > 1,  # one evidence states one GNU form
-        not_read,
+        not_read or offered.cut,
         bool(unread) and not unnamed,
         bool(unplaced),  # a text elsewhere in the input: of a part
         _RE_VERSION_MARK.search(offer) is not None,  # "GPL v2+": a form unread

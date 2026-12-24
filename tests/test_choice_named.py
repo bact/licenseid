@@ -7,11 +7,13 @@
 license and the Apache License, Version 2.0"): ``detect()`` answers both,
 no text held (roadmap item 91). Names of works are made up, but for the
 shapes of real headers (dulwich, memchr, oracledb)."""
-# pylint: disable=missing-function-docstring
+# pylint: disable=missing-function-docstring,protected-access
 
 import pytest
+from conftest import GivenWarnings
 from template_texts import long_text, template_texts_db
 
+from licenseid import choicematch
 from licenseid.detector import LicenseDetector
 
 IDS = (
@@ -28,6 +30,7 @@ IDS = (
 
 BOTH = "the MIT license and the Apache License, Version 2.0"
 PAIR = "Apache-2.0 OR MIT"
+APACHE = "Apache License, Version 2.0"
 
 #: dulwich's header, its "as public by" as written, the name a variable.
 HEADER = """\
@@ -122,7 +125,7 @@ def test_two_named(detector: LicenseDetector, text: str) -> None:
         "This software is dual-licensed under the MIT and BSD licenses.",
         "This software is dual-licensed under the MIT License and the EPL.",
         "JSZip is dual-licensed under the MIT License and a commercial license.",
-        "Dual licensed under MIT and Foobar.",
+        "This software is dual licensed under MIT and Foobar.",
         # Three licences.
         "This software is dual-licensed under the MIT, ISC and Apache-2.0 licenses.",
         # More than a list, or terms after it.
@@ -135,6 +138,15 @@ def test_two_named(detector: LicenseDetector, text: str) -> None:
         f"The documentation is dual-licensed under {BOTH}.",
         f"Nothing is dual-licensed under {BOTH}.",
         f"Portions is dual-licensed under {BOTH}.",
+        f"Frontend is dual-licensed under {BOTH}.\n\nBackend is AGPL-3.0-only.",
+        f"Previously dual-licensed under {BOTH}.",
+        f"Formerly available under either of MIT or {APACHE}.",
+        # A source file's title is the first line of the input only.
+        f"Some words of it\nrepo.py -- For it\nFoobar is dual-licensed under {BOTH}.",
+        # A list that goes on past a blank line.
+        f"This software is dual-licensed under {BOTH},\n\nExcept for src/foo.",
+        f"This software is dual-licensed under {BOTH}\n\nor GPL-3.0-only.",
+        f"This software is dual-licensed under {BOTH}\n\nexcept for src/foo.",
         f"This package uses Foobar.\nFoobar is dual-licensed under {BOTH}.",
         f"This software was dual-licensed under {BOTH}.",
         f"This software is not dual-licensed under {BOTH}.",
@@ -159,6 +171,63 @@ def test_one_named_and_one_held(detector: LicenseDetector) -> None:
     assert result["texts"] == ["MIT"]
     # A text held that the offer leaves out: none.
     assert not _answer(detector, text.replace(long_text("MIT"), long_text("ISC")))
+
+
+PROSE = "\n\n" + "It reads many small things from a file and shows them. " * 4
+
+
+@pytest.mark.parametrize("grant", ["licensed", "now released", "distributed"])
+def test_another_grant_leaves_the_tiers_answer(
+    detector: LicenseDetector, grant: str
+) -> None:
+    # The first entry of a list of notices answers for no whole input.
+    text = f"Foobar is dual-licensed under {BOTH}.{PROSE}"
+    assert _answer(detector, text) == PAIR
+    text += f"\n\nMyApp is {grant} under the ISC license.\n"
+    assert " OR " not in _answer(detector, text)
+    # A grant that is no other's: Oracle's header, then Apache's own words.
+    notice = f'Licensed under the {APACHE} (the "License").'
+    assert _answer(detector, f"Foobar is dual-licensed under {BOTH}.\n\n{notice}")
+
+
+def test_a_statement_with_a_full_stop_does_not_go_on(
+    detector: LicenseDetector,
+) -> None:
+    text = f"This software is dual-licensed under {BOTH}"
+    assert _answer(detector, f"{text}.\n\nwith thanks to Jane Roe") == PAIR
+    assert _answer(detector, f"{text}\n\nWith thanks to Jane Roe") == PAIR
+
+
+def test_a_short_choice_not_read_says_too_few_words(
+    detector: LicenseDetector, given: GivenWarnings
+) -> None:
+    assert not detector.detect(text="Dual licensed under MIT and BSD")
+    assert given.conditions() == {"too few words for text"}
+
+
+@pytest.mark.parametrize(
+    ("name", "expected"),
+    [
+        ("the Apache License, Version 2.0", "Apache-2.0"),
+        ("The MIT licenses", "MIT"),
+        ("ISC", "ISC"),
+        ("the ISC", "ISC"),
+        ("MIT License", "MIT"),
+        # No one licence, or more than one.
+        ("the BSD license", ""),
+        ("Foobar", ""),
+        ("Apache-2.0+", ""),
+        ("Apache-2.0 WITH LLVM-exception", ""),
+        # A GNU form is read from the grant, with its guess.
+        ("GPL-2.0-only", ""),
+        ("GPLv2", ""),
+        ("LGPL-2.1+", ""),
+    ],
+)
+def test_the_licence_a_name_states_whole(
+    detector: LicenseDetector, name: str, expected: str
+) -> None:
+    assert choicematch._licence_named(detector.db, name) == expected
 
 
 def test_a_filter_that_takes_a_party_gives_none(detector: LicenseDetector) -> None:

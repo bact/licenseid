@@ -546,7 +546,10 @@ class LicenseDetector:
             too_short(whole, ctx.norm_input, whole=ctx.target_text == target_text)
             return []
         # A choice of two licences by name is no text and no one name.
-        return short_choice(self.db, self.markers.license_flags, ctx)
+        chosen = short_choice(self.db, self.markers.license_flags, ctx)
+        if chosen == []:
+            too_short(whole, ctx.norm_input, whole=ctx.target_text == target_text)
+        return chosen
 
     def _with_texts(
         self,

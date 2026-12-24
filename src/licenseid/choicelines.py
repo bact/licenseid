@@ -183,6 +183,23 @@ def _holder(words: list[str]) -> bool:
     )
 
 
+# The first word of a paragraph that goes on with the sentence before it.
+_RE_JOINS_ON: Final = re.compile(r"(?:and|but|except|excluding|or|plus|unless|with)\b")
+
+
+def goes_on_below(text: str, start: int, end: int) -> bool:
+    """Whether the statement *text* holds from *start* to *end*, cut at a
+    blank line, goes on in the paragraph after it: it ends in a comma, or
+    that one starts with a joining word in lower case ("... MIT and
+    Apache-2.0", "except the files in src/foo")."""
+    line = text[start:end].rstrip(" \t\r\n*#/")
+    after = text[end : end + REACH].lstrip(" \t\r\n*#/")
+    return bool(after) and (
+        line.endswith(",")
+        or (line[-1:].isalnum() and _RE_JOINS_ON.match(after) is not None)
+    )
+
+
 def harmless(sentence: str) -> bool:
     """Whether *sentence*, after a statement, says nothing of its terms."""
     words = _RE_LINE_MARKS.sub(" ", sentence.strip(" \t\r\n*#/"))

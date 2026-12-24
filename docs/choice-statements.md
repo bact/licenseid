@@ -13,19 +13,23 @@ When `detect()` answers two licences joined by `OR`: the last step of
 
 ## What a choice answers
 
-An input that states a choice of licences in prose ("This software is
-available to you under a choice of one of two licenses", "dual-licensed under
-the ISC and MIT licenses", "Alternatively, this software may be distributed
-under the terms of ...") answers both of them joined by `OR`, as `resolve()`
-writes it (`ISC OR MIT`), when it names two: the licences whose whole text it
-holds, the GNU licence its statement grants, the GNU form read [as for a
+An input that states a choice of licences in prose ("This software is available
+to you under a choice of one of two licenses", "dual-licensed under the ISC and
+MIT licenses", "Alternatively, this software may be distributed under the terms
+of ...") answers both of them joined by `OR`, as `resolve()` writes it (`ISC OR
+MIT`), when it names two: the licences whose whole text it holds, the GNU
+licence its statement grants, the GNU form read [as for a
 notice](how-it-works.md#tags-and-markers), from the statement alone
 ("GPL-2.0-or-later" and "; either version 2 ..., or (at your option) any later
 version" grant later versions), and a licence it only names, where the whole
 name is one licence, as `resolve()` reads it ("the Apache License, Version 2.0",
-"MIT", "the Unlicense"). A name of several licences ("the BSD License", "the
-EPL") is none of them, and an input that lists two names answers both or none.
-A short input ("Dual licensed under MIT and Apache 2") is read the same way.
+"MIT", "the Unlicense"; a GNU licence by its long name in a grant, not "GPLv3").
+A name of several licences ("the BSD License", "the EPL") is none of them, and
+an input that lists two names answers both or none. A short input ("Dual
+licensed under MIT and Apache 2") is read the same way. Where a licence is only
+named and another sentence grants something a licence ("Foobar is dual-licensed
+... MyApp is licensed under GPL-3.0-only"), the choice may be of one entry of a
+list: the text tiers answer.
 
 ## The statement speaks of the whole work
 
@@ -44,14 +48,15 @@ under the MIT license. ... Licensed under either of ...", "The bundled getopt.c
 is licensed under ..."), and a statement that is part of a licence text found
 (the "Alternatively" of the MPL 1.1's Exhibit A) state no choice.
 
-A name of one plain word ("Dulwich is dual-licensed under ...") is the work
-where it opens the input: only the title of a source file ("repo.py -- For
-dealing with git repositories."), copyright lines and headings come before it.
-Anywhere else, or where the word is no name ("Nothing is ...", "Portions is
-..."), it may be a part: where the statement names a text held, the answer is
-none (that text alone is half a choice), else the text tiers'. "This software"
-is the work whatever heading comes before it, but after a third-party word, and
-an "Alternatively" or a "may also be" goes with the grant before it.
+A name of one plain word before "is", "may" or "can" ("Dulwich is dual-licensed
+under ...") is the work where it opens the input: only the title of a source
+file ("repo.py -- For dealing with git repositories."), copyright lines and
+headings come before it. Anywhere else, or where the word is no name ("Nothing
+is ...", "Portions is ..."), it may be a part: where the statement names a text
+held, the answer is none (that text alone is half a choice), else the text
+tiers'. "This software" is the work whatever heading comes before it, but after
+a third-party word, and an "Alternatively" or a "may also be" goes with the
+grant before it.
 
 ## The sentences round the statement
 
@@ -107,7 +112,9 @@ option) any later version"); the GNU form is read from the names alone. Any
 other sentence of the statement, or any other clause after the names ("...,
 except the parser", "; you must comply with both", ", unless ..."), a word in
 another script than Latin, or a "+", ">=" or "≥" by a version in words ("the GPL
-v2+", "GPL (>= 2)"), is one not read: no answer.
+v2+", "GPL (>= 2)"), is one not read: no answer. So is a list that goes on past
+a blank line (it ends in a comma, or the next paragraph starts with "or",
+"except", "with").
 
 ## The texts the input holds
 

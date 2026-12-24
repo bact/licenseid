@@ -7,7 +7,8 @@
 
 Evidence only: this module finds the statements, not the licences they
 offer; ``licenseid.choiceanswer`` decides those from the texts the input
-holds whole and the GNU grants inside a statement. Each phrasing is a row of
+holds whole, the GNU grants inside a statement and the licences it names
+whole. Each phrasing is a row of
 :data:`CHOICE_PHRASES`, the form a notice rule of roadmap item 93 takes:
 one phrasing, one row, one test row (``tests/test_choice_notice.py``).
 
@@ -47,6 +48,7 @@ __all__ = [
     "both_apply",
     "choice_statements",
     "doubtful_statements",
+    "grants_more",
     "grants_the_work",
     "negated",
 ]
@@ -144,10 +146,14 @@ _RE_PLAIN_NAME: Final = re.compile(
     re.IGNORECASE | re.ASCII,
 )
 
-# A plain word that is no name of a work, at the start of an input too.
-_RE_NO_NAME: Final = re.compile(
-    r"(?:icons?|logos?|parts?|portions?|sections?|modifications?|nothing|none|"
-    r"neither|some)\b",
+# A plain name taken as the work where it opens the input: with a verb of
+# the present ("Dulwich is"; "Previously dual licensed" names nothing), and
+# no word of a part or of English.
+_RE_NAMED_WORK: Final = re.compile(
+    r"(?!(?:back-?end|client|code|contributions?|everything|firmware|"
+    r"front-?end|icons?|library|logos?|modifications?|modules?|most|neither|"
+    r"none|nothing|parts?|plugins?|portions?|sections?|server|some|"
+    r"upstream|vendor)\b)[a-z]+ (?:is|may|can)\b",
     re.IGNORECASE | re.ASCII,
 )
 
@@ -337,6 +343,32 @@ def _states_a_choice(
     return False
 
 
+# A sentence that grants a licence with a subject of its own ("MyApp is
+# licensed under GPL-3.0-only."), not a notice of a licence offered
+# ("Licensed under the Apache License, Version 2.0").
+_RE_ITS_GRANT: Final = re.compile(
+    r"(?:[^.;:]|\.(?=\w)){1,80}?\b(?:is|are)(?: (?:also|hereby|now))?"
+    r" (?:released|licen[cs]ed|distributed|available|provided|offered)"
+    r"(?: to you)? under\b",
+    re.IGNORECASE | re.ASCII,
+)
+
+
+def grants_more(text: str, statements: list[str]) -> bool:
+    """Whether a sentence of *text* outside its *statements* of a choice
+    grants something a licence (:data:`_RE_ITS_GRANT`): the choice may be
+    of one entry of a list ("NumPy is dual licensed ... MyApp is licensed
+    under GPL-3.0-only.")."""
+    for statement in statements:
+        text = text.replace(statement, "\n\n")
+    at = 0
+    for end in (*(m.end() for m in SENTENCE_END.finditer(text)), len(text)):
+        if _RE_ITS_GRANT.match(MARKS.sub(" ", text[at:end]).strip()):
+            return True
+        at = end
+    return False
+
+
 def grants_the_work(sentence: str) -> bool:
     """Whether *sentence* grants the whole work (an "Alternatively" offers
     the licence after it beside that one): its words up to "under", or to
@@ -417,7 +449,7 @@ def _of_the_work(words: str, clause: bool) -> bool:
     return (
         not words
         or _is_subject(words)
-        or (_of_a_name(words, False) and not _RE_NO_NAME.match(words))
+        or (_of_a_name(words, False) and _RE_NAMED_WORK.match(words) is not None)
     )
 
 
@@ -439,8 +471,9 @@ def choice_statements(text: str, terms: bool = True) -> list[str]:
 
 def doubtful_statements(text: str) -> list[str]:
     """Each statement of a choice in *text* whose subject is a name of one
-    plain word ("Dulwich may be used under ..."): the work or a part of it,
-    no reader can tell (``choiceanswer`` gives no answer where it names a
+    plain word ("Dulwich may be used under ..."), wherever it is: past the
+    opening it is the work or a part of it, no reader can tell
+    (``choiceanswer`` gives no answer where it names a
     text held, as half of a choice is none)."""
     return _statements(text, _of_a_name, True)
 
