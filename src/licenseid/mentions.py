@@ -91,18 +91,23 @@ def _license_in_lines(db: LicenseDatabase, lines: list[str]) -> LicenseDetails |
         return None
 
     for i, line in enumerate(cleaned):
-        result = _try(line, " ".join(cleaned[:i]))
+        result = _try(line, _before(cleaned, i))
         if result:
             return result
 
     # Also try adjacent-line pairs (handles wrapped "licensed \\nunder" sentences)
     for i in range(len(cleaned) - 1):
         joined = cleaned[i] + " " + cleaned[i + 1]
-        result = _try(joined, " ".join(cleaned[:i]))
+        result = _try(joined, _before(cleaned, i))
         if result:
             return result
 
     return None
+
+
+def _before(lines: list[str], at: int) -> str:
+    """The lines before line *at*: a sentence may run on into it."""
+    return "".join(f"{line}\n" for line in lines[:at])
 
 
 def _grants(text: str) -> Iterator[re.Match[str]]:

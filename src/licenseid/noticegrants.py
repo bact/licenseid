@@ -22,7 +22,7 @@ from licenseid.gplheaders import denies_a_grant, header_grants
 from licenseid.resolvefirst import MIN_TEXT_WORDS
 from licenseid.types import CandidateMatch, InternalMatch
 
-__all__ = ["held_to_notice", "short_notice"]
+__all__ = ["held_off_denied", "held_to_notice", "short_notice"]
 
 # The GNU licence an ID names: "LGPL-2.1-or-later" is ("LGPL", "2.1").
 _GNU_ID = re.compile(r"((?:A|L)?GPL)-(\d+\.\d+)", re.ASCII)
@@ -62,26 +62,41 @@ def held_to_notice(
     short: frozenset[str] = frozenset(),
 ) -> list[InternalMatch]:
     """*ranked* without the GNU licences that the GNU notices of *text* do
-    not grant; an exact match stays. A *text* that denies a GNU licence and
-    grants none leaves only those whose text it holds. A licence text
-    (*is_pure*) names other versions in its own terms: left as it is. Where a
-    short input's notice grants *short* (:func:`short_notice`), only those
-    stay."""
+    not grant; an exact match stays. A licence text (*is_pure*) names other
+    versions in its own terms: left as it is. Where a short input's notice
+    grants *short* (:func:`short_notice`), only those stay."""
     if short:
         return [match for match in ranked if match["license_id"] in short]
     if is_pure:
         return list(ranked)
     granted = {_gnu_licence(grant.license_id) for grant in header_grants(text)}
     granted.discard(None)
-    denied = not granted and denies_a_grant(text)
-    if not granted and not denied:
+    if not granted:
         return list(ranked)
     return [
         match
         for match in ranked
+        if match["exact"] or _gnu_licence(match["license_id"]) in granted | {None}
+    ]
+
+
+def held_off_denied(
+    ranked: Sequence[InternalMatch], text: str, stated: Sequence[CandidateMatch]
+) -> list[InternalMatch]:
+    """*ranked* without the GNU licences that only the words of a denial in
+    *text* are like ("not under the terms of the GNU General Public License"
+    is near the LGPL's own notice). Those *stated* in a field, under a
+    heading or in a sentence stay, and those whose text the input holds."""
+    if not denies_a_grant(text):
+        return list(ranked)
+    marked = {candidate["license_id"] for candidate in stated}
+    return [
+        match
+        for match in ranked
         if match["exact"]
-        or _gnu_licence(match["license_id"]) in granted | {None}
-        or (denied and match["coverage"] >= _HELD)
+        or match["coverage"] >= _HELD
+        or match["license_id"] in marked
+        or _gnu_licence(match["license_id"]) is None
     ]
 
 

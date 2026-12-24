@@ -48,7 +48,7 @@ from licenseid.markers import MarkerDetector
 from licenseid.matchcontext import MatchContext, match_context, without_tags
 from licenseid.namehits import refusal_answer
 from licenseid.normalize import normalize_text
-from licenseid.noticegrants import held_to_notice, short_notice
+from licenseid.noticegrants import held_off_denied, held_to_notice, short_notice
 from licenseid.onebuild import one_build
 from licenseid.ranking import apply_version_suffix_tiebreaker, ranking_key, under_found
 from licenseid.resolvefirst import as_resolved, match_of, too_short, unread_url
@@ -509,6 +509,7 @@ class LicenseDetector:
             return []
         ranked, texts = self._run_tier1_and_tier2(ctx, marker_candidates, marker_boosts)
         ranked = held_to_notice(ranked, ctx.target_text, ctx.is_pure, notice)
+        ranked = held_off_denied(ranked, ctx.target_text, marker_candidates)
         ranked = notice_beside_texts(ranked, texts, ctx.target_text, self.db)
         # One half of a choice, or a grant of "version 3 or greater": none.
         if ranked and leaves_no_answer(ctx.target_text, ranked[0]["license_id"]):

@@ -98,11 +98,6 @@ def test_a_grant_sentence_states_the_grant(text: str) -> None:
             "Q: Can I use FooLib in a project that is distributed under the "
             f"{GPL} version 3?"
         ),
-        # A negation, the version in another sentence.
-        (
-            f"This file is NOT licensed under the {GPL}. It was tested with Python "
-            "version 3 on Linux."
-        ),
         f"Nothing here is covered by the {GPL} any more. Install CMake version 3.",
         # A word between the verb and the name.
         f"This program is licensed under the MIT licence, unlike the {GPL} version 3.",
@@ -128,7 +123,6 @@ def test_a_grant_sentence_states_the_grant(text: str) -> None:
     ],
     ids=[
         "faq",
-        "negation",
         "cmake",
         "word-between",
         "no-subject",
@@ -148,6 +142,15 @@ def test_a_grant_sentence_states_the_grant(text: str) -> None:
 )
 def test_prose_near_a_gnu_name_states_no_grant(text: str) -> None:
     assert _granted(text) == [("GPL-3.0-only", False)]
+
+
+def test_a_negation_is_no_grant_at_all() -> None:
+    # The version stands in another sentence.
+    text = (
+        f"This file is NOT licensed under the {GPL}. It was tested with Python "
+        "version 3 on Linux."
+    )
+    assert _granted(text) == []
 
 
 def test_an_exception_text_states_no_grant() -> None:

@@ -18,8 +18,8 @@ from timing import slack
 from licenseid.database import LicenseDatabase
 from licenseid.denied import denied, denies_name
 from licenseid.detector import LicenseDetector
-from licenseid.noticegrants import held_to_notice
-from licenseid.types import InternalMatch
+from licenseid.noticegrants import held_off_denied
+from licenseid.types import CandidateMatch, InternalMatch
 
 pytestmark = pytest.mark.filterwarnings("ignore::licenseid.LicenseIdWarning")
 
@@ -27,6 +27,7 @@ PROSE = (
     "This is a small chart library written for fun. It draws bars and lines on "
     "a page, reads its data from a file and writes the result to a picture. "
 )
+APACHE = "Apache-2.0"
 LAYOUTS = {
     "short": "{}",
     "prose": PROSE + "{}",
@@ -59,6 +60,11 @@ def _answers(detector: LicenseDetector, text: str) -> list[str | None]:
         "This software is not relicensed under the MIT License.",
         "This software was originally released under the MIT License.",
         "Before 1.1, the package was licensed under the MIT License.",
+        "This software is not, and never was, licensed under the MIT License.",
+        "This software is not (yet) licensed under the MIT License.",
+        "Older versions were licensed under the MIT License.",
+        "In the past, Foo was licensed under the MIT License.",
+        "You may not redistribute it and/or modify it under the MIT License.",
         "It was never released under the Apache License 2.0.",
         "Not licensed under GPL 2.0",
         "It is not under the terms of the GNU General Public License v3.0.",
@@ -135,6 +141,12 @@ def test_a_text_held_whole_still_answers(
         ("knot under the ", False),
         ("not only under the ", False),
         ("not. Under the ", False),
+        ("not yet\n\nUnder the ", False),
+        ("# not\n#\n# under the ", False),
+        ("Before use, note it was under the ", False),
+        ("Versions before 2.0 are under the ", True),
+        ("Up to version 1.x, it was under the ", True),
+        ("It was once under the ", True),
         ("not, under the ", False),
         ("previously licensed under the ", True),
         ("formerly under the ", True),
@@ -152,9 +164,24 @@ def test_the_words_before(before: str, expected: bool) -> None:
     assert denied(before + "MIT", len(before)) is expected
 
 
-def test_only_a_word_of_the_name_is_judged() -> None:
-    assert denies_name("MIT License, not Apache", {"apache"})
-    assert not denies_name("MIT License, not Apache", {"mit"})
+@pytest.mark.parametrize(
+    ("text", "name", "expected"),
+    [
+        ("MIT License, not Apache", {"apache"}, True),
+        ("MIT License, not Apache", {"mit"}, False),
+        ("GNU GPL v3. Not the GNU Affero GPL", {"gnu", "gpl"}, False),
+        ("Not the GNU Affero GPL. GNU GPL v3", {"gnu", "gpl"}, False),
+        ("Not the GNU Affero GPL, GNU GPL v3", {"gnu", "affero", "gpl"}, True),
+        ("Not the GNU GPL v3", {"gnu", "gpl"}, True),
+        ("not the Apache but the MIT license", {"mit"}, False),
+        ("not the MIT Expat but the MIT license", {"mit"}, False),
+        ("MIT License", {"mit"}, False),
+    ],
+)
+def test_only_a_name_denied_wherever_it_stands(
+    text: str, name: set[str], expected: bool
+) -> None:
+    assert denies_name(text, name) is expected
 
 
 @pytest.mark.parametrize("part", ["not ", "under ", "before ", " ", "\n", "* "])
@@ -167,21 +194,63 @@ def test_the_time_is_linear(part: str) -> None:
 
 
 @pytest.mark.parametrize(
-    ("said", "kept"),
+    ("said", "stated", "kept"),
     [
-        ("It is not under the GNU General Public License.", ["LGPL-3.0-only", "MIT"]),
-        (
-            "It uses the GNU General Public License.",
-            ["GPL-3.0-only", "LGPL-3.0-only", "MIT"],
-        ),
+        ("It is not under the GNU General Public License.", set(), "LM"),
+        ("It is not under the GNU General Public License.", {"GPL-3.0-only"}, "GLM"),
+        ("It uses the GNU General Public License.", set(), "GLM"),
+        ("Not the GNU General Public License. GNU Lesser General Public License",
+         set(), "GLM"),
     ],
-)
-def test_a_denied_gnu_licence_leaves_only_texts_held(
-    said: str, kept: list[str]
+)  # fmt: skip
+def test_a_denied_gnu_licence_leaves_texts_held_and_stated(
+    said: str, stated: set[str], kept: str
 ) -> None:
     ranked = [
         cast(InternalMatch, {"license_id": name, "exact": False, "coverage": part})
         for name, part in (("GPL-3.0-only", 0.01), ("LGPL-3.0-only", 0.9), ("MIT", 0.0))
     ]
-    held = held_to_notice(ranked, said, is_pure=False)
-    assert [match["license_id"] for match in held] == kept
+    marked = [cast(CandidateMatch, {"license_id": name}) for name in stated]
+    held = held_off_denied(ranked, said, marked)
+    assert "".join(match["license_id"][0] for match in held) == kept
+
+
+@pytest.mark.parametrize(
+    ("text", "answer"),
+    [
+        ("It is not an Apache project. Licensed under the Apache License 2.0.", APACHE),
+        ("Mozilla Public License 2.0. This is not a Mozilla project.", "MPL-2.0"),
+        ("MIT License. The logo is not covered by the MIT License.", "MIT"),
+        ("The logo is not covered by the MIT License. It is under the MIT License.",
+         "MIT"),
+        ("MIT License (not MIT-0)", "MIT"),
+        ('Foo (formerly "MIT Scheme") is licensed under the MIT License', "MIT"),
+        ("- Windows: no\n- macOS: not yet\n\nReleased under the MIT License", "MIT"),
+        ("Before you use this, note that it was released under the MIT License.",
+         "MIT"),
+        ("Until 2020 this was not published and is now released under the MIT License.",
+         "MIT"),
+    ],
+)  # fmt: skip
+def test_a_denial_beside_a_grant_takes_nothing(
+    detector: LicenseDetector, text: str, answer: str
+) -> None:
+    assert _answers(detector, text)[0] == answer
+
+
+@pytest.mark.parametrize(
+    ("said", "answer"),
+    [
+        ("License: GPL-3.0-or-later\n\nThe logo is not covered by {}.",
+         "GPL-3.0-or-later"),
+        ("## License\n\nLGPL-2.1-or-later\n\nPlugins need not be licensed under {}.",
+         "LGPL-2.1-or-later"),
+        ("It is not licensed under {}.\n\nLicense: LGPL-3.0-or-later",
+         "LGPL-3.0-or-later"),
+    ],
+)  # fmt: skip
+def test_a_stated_gnu_licence_beside_a_denied_one(
+    detector: LicenseDetector, said: str, answer: str
+) -> None:
+    text = PROSE + "\n\n" + said.format("the GNU General Public License")
+    assert _answers(detector, text)[0] == answer

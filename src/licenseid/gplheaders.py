@@ -306,9 +306,10 @@ def header_grants(text: str) -> Iterator[HeaderGrant]:
 
 
 def denies_a_grant(text: str) -> bool:
-    """Whether *text* denies a GNU licence it names ("not licensed under the
-    GNU General Public License"): :func:`header_grants` reads no grant."""
-    return any(denied(text, m.start()) for m in _RE_GPL_FAMILY.finditer(text))
+    """Whether *text* names a GNU licence, and denies it wherever it does
+    ("not licensed under the GNU General Public License")."""
+    names = [denied(text, m.start()) for m in _RE_GPL_FAMILY.finditer(text)]
+    return bool(names) and all(names)
 
 
 def offers_a_choice(text: str) -> bool:

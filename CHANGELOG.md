@@ -28,7 +28,7 @@ and this project adheres to
 
 - **Behaviour change:** a licence that a text denies or puts in the past (`not
   licensed under the MIT License`, `no longer MIT`, `originally released under
-  the Apache License`) is no answer
+  the Apache License`) is no answer, unless the text also grants it
 - A word inside a longer one no longer counts: `Sublicense: GPL-3.0-only` is no
   licence field, and a text titled `Setupware License` is no README,
   so LGPL-2.1 answers `LGPL-2.1-only`, not `-or-later` ([#400])
