@@ -109,8 +109,10 @@ class MarkerDetector:
 
     # Include + to handle SPDX-legacy notation like GPL-2.0+
     # Use [ \t]* (not \s*) to prevent matching across line breaks.
+    # No letter right before the key ("sublicense:", "isAnnualLicense ="); an
+    # underscore may stand there ("$QT_BEGIN_LICENSE:BSD$").
     _RE_LICENSE_FIELD = re.compile(
-        r"license[ \t]*[:=][ \t]*['\"]?([a-zA-Z0-9.+, \t-]+)['\"]?",
+        r"(?<![a-z])license[ \t]*[:=][ \t]*['\"]?([a-zA-Z0-9.+, \t-]+)['\"]?",
         re.IGNORECASE | re.ASCII,
     )
 

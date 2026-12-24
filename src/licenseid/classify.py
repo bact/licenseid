@@ -288,14 +288,17 @@ RE_OR_LATER_SHORTHAND = re.compile(
 )
 
 # Markdown section headers that indicate the surrounding document is a
-# README/project file, not a standalone license document.
+# README/project file, not a standalone license document: a whole word, or
+# its plural or verb ("Examples", "Building"), not a name that starts with one
+# ("# Setupware License").
 _RE_NON_LICENSE_SECTION = re.compile(
     r"^#{1,6}\s*"
-    r"((?a:installation|usage|contributing|"
+    r"(?:(?a:installation|usage|contributing|"
     r"prerequisites|requirements|setup|build|deploy|example|overview|features|"
-    r"changelog|roadmap|faq|support|credits|acknowledgements?)|"
+    r"changelog|roadmap|faq|support|credits|acknowledgement)"
+    r"(?a:s|ed|ing)?|"
     r"(?a:getting)\s+(?a:started)|(?a:quick)\s+(?a:start)|"
-    r"table\s+of\s+(?a:contents))",
+    r"table\s+of\s+(?a:contents))\b",
     re.IGNORECASE,
 )
 # Openers that appear at the START of a full license document (not inside

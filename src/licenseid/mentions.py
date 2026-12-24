@@ -35,9 +35,10 @@ _RE_LINE_HEADING = re.compile(
 # License mention patterns: "licensed under the MIT License",
 # "released under Apache License, Version 2.0", etc.
 # `\s+` (not `[ \t]+`) intentionally spans newlines so "licensed \nunder" matches.
+# Not "unlicensed under"; "relicensed" and "redistributed" are grants too.
 # Capture stops at end-of-line, opening paren, or sentence-terminating punctuation.
 _RE_LICENSE_MENTION = re.compile(
-    r"(?a:licens(?:ed?|ing)|released?|distributed?)\s+under"
+    r"(?<!un)(?a:licens(?:ed?|ing)|released?|distributed?)\s+under"
     r"(?:\s+the)?(?:\s+(?a:project'?s?))?"
     r"\s+([^\n;(]{2,100})",
     re.IGNORECASE,
@@ -151,7 +152,11 @@ def _name_variants(name: str) -> list[str]:
         if "." not in ver:
             ver += ".0"
         or_later = bool(
-            re.search(r"\bor\s+(?:\w+\s+){0,2}(?:later|newer)\b", name, re.IGNORECASE)
+            re.search(
+                r"(?<![^\W\d_])or\s+(?:\w+\s+){0,2}(?:later|newer)\b",
+                name,
+                re.IGNORECASE,
+            )
         )
         gpl_id = f"{family}-{ver}-{'or-later' if or_later else 'only'}"
         variants.append(gpl_id)

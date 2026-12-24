@@ -23,8 +23,9 @@ and this project adheres to
 
 ### Fixed
 
-- A licence name is read by whole words: `Conversion 2.0` holds no `Version`,
-  and `GPL v2 for later use` is no "or later"
+- A word inside a longer one no longer counts: `Sublicense: GPL-3.0-only` is no
+  licence field, `unlicensed under` no grant, and a text titled `Setupware
+  License` no README, so LGPL-2.1 answers `LGPL-2.1-only`, not `-or-later`
 
 ## [0.10.5] - 2026-12-24
 
