@@ -16,12 +16,13 @@ roadmap; measured in ``working-docs/design/licence-headers-evidence.md``.
 
 import re
 from collections.abc import Sequence
+from typing import Final
 
-from licenseid.gplheaders import header_grants
+from licenseid.gplheaders import denies_a_grant, header_grants
 from licenseid.resolvefirst import MIN_TEXT_WORDS
 from licenseid.types import CandidateMatch, InternalMatch
 
-__all__ = ["held_to_notice", "short_notice"]
+__all__ = ["held_off_denied", "held_to_notice", "short_notice"]
 
 # The GNU licence an ID names: "LGPL-2.1-or-later" is ("LGPL", "2.1").
 _GNU_ID = re.compile(r"((?:A|L)?GPL)-(\d+\.\d+)", re.ASCII)
@@ -39,6 +40,11 @@ _FSF = frozenset(
         ("AGPL", "3.0"),
     }
 )
+
+
+# The part of a licence's text an input holds, from which on the text stands
+# for itself whatever a sentence beside it denies.
+_HELD: Final = 0.5
 
 
 def _gnu_licence(license_id: str) -> tuple[str, str] | None:
@@ -71,6 +77,26 @@ def held_to_notice(
         match
         for match in ranked
         if match["exact"] or _gnu_licence(match["license_id"]) in granted | {None}
+    ]
+
+
+def held_off_denied(
+    ranked: Sequence[InternalMatch], text: str, stated: Sequence[CandidateMatch]
+) -> list[InternalMatch]:
+    """*ranked* without the GNU licences that only the words of a denial in
+    *text* are like ("not under the terms of the GNU General Public License"
+    is near the LGPL's own notice). Those *stated* in a field, under a
+    heading or in a sentence stay, and those whose text the input holds."""
+    if not denies_a_grant(text):
+        return list(ranked)
+    marked = {candidate["license_id"] for candidate in stated}
+    return [
+        match
+        for match in ranked
+        if match["exact"]
+        or match["coverage"] >= _HELD
+        or match["license_id"] in marked
+        or _gnu_licence(match["license_id"]) is None
     ]
 
 

@@ -18,6 +18,7 @@ from typing import Final, NamedTuple
 
 from licenseid.choicenotice import negated
 from licenseid.classify import OR_LATER_PHRASE
+from licenseid.denied import denied
 from licenseid.otherterms import names_other_terms
 
 # Font-exception-2.0: "As a special exception...embed this font..."
@@ -256,7 +257,7 @@ class _Anchors(NamedTuple):
 def header_grants(text: str) -> Iterator[HeaderGrant]:
     """Each grant of a GNU notice header in *text*, in order: a licence name
     with a version after it, read "or later" where the window after the name
-    grants it. Repeats are left to the caller."""
+    grants it; none that the text denies. Repeats are left to the caller."""
     anchors = _anchors(text)
     # "This project is not dual-licensed." denies a second licence.
     dual = any(not negated(text, m.start()) for m in _RE_DUAL.finditer(text))
@@ -270,7 +271,7 @@ def header_grants(text: str) -> Iterator[HeaderGrant]:
         next_start = matches[i + 1].start() if i + 1 < len(matches) else len(text)
         window_end = min(len(text), m.end() + _WINDOW, next_start)
         version = _RE_GPL_VERSION.search(text[m.start() : window_end])
-        if not version:
+        if not version or denied(text, m.start()):
             continue
         or_later = _or_later(text, window_end, anchors, m.start())
         family = _family((m.group(1) or "").strip().lower())
@@ -302,6 +303,13 @@ def header_grants(text: str) -> Iterator[HeaderGrant]:
             stated and not (several or sample),
             unread and _grant_sentence(text, m, m.start() + version.start()),
         )
+
+
+def denies_a_grant(text: str) -> bool:
+    """Whether *text* names a GNU licence, and denies it wherever it does
+    ("not licensed under the GNU General Public License")."""
+    names = [denied(text, m.start()) for m in _RE_GPL_FAMILY.finditer(text)]
+    return bool(names) and all(names)
 
 
 def offers_a_choice(text: str) -> bool:

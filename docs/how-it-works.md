@@ -185,6 +185,17 @@ in comment marks:
   B form `MPL-2.0-no-copyleft-exception`; beside another licence's notice
   or text it gives no answer.
 
+### A licence the text denies
+
+A licence named only where the text denies it, or puts it in the past, is no
+answer: `not licensed under the MIT License`, `no longer MIT`, `originally
+released under`, `Before 1.1, Foo was licensed under`, `Older versions are
+licensed under`. This holds for a name in a short input, in a sentence or under
+a heading, and for a GNU notice. "Not only" denies nothing, and "was released
+under" alone still grants. A licence the text also names elsewhere stays the
+answer (`MIT License. The logo is not covered by the MIT License.`). Not every
+wording is read: `The MIT License no longer applies` still answers `MIT`.
+
 ### Names and IDs
 
 A fast path for inputs under 30 words (names, IDs, brief expressions):
