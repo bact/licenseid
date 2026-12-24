@@ -250,7 +250,7 @@ def test_this_software_is_the_work_beside_a_part(
 
 @pytest.mark.parametrize(
     "beside",
-    ["## License", "See COPYING for details.", "See https://example.org/license."],
+    ["## License", "See LICENSE for details.", "See https://example.org/license."],
 )
 def test_a_name_beside_a_pointer_answers(
     detector: LicenseDetector, beside: str
