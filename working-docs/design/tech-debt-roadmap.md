@@ -351,7 +351,10 @@ List name in three sentences (2,220 inputs), 40 answers move, all wrong, to
 none (`CAL-1.0`, `3D-Slicer-1.0`, `Brian-Gladman-3-Clause`); 3,490 fragments
 of 12 to 28 words of the List texts, 1 moves, `NPL-1.0` for a heading of
 MPL-1.0. Ending the search there instead lost 71 right answers (the heading
-of CC-BY-SA-4.0, whose name hit is `CC-BY-4.0`).
+of CC-BY-SA-4.0, whose name hit is `CC-BY-4.0`). The price is on fragments
+that are not verbatim (one word replaced in half of 2,705): 79 right and 47
+wrong answers go to none. Kept: a List text that quotes the excluded
+licence's notice (FSL-1.1-ALv2 for Apache-2.0's), a tie, as in Tier 1.
 
 Impact 2, Risk 2, Effort 3.
 

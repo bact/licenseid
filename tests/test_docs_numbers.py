@@ -104,7 +104,7 @@ def test_each_number_the_prose_states_is_the_code(
     )
 
 
-_STAMP = re.compile(r"build v(\d+) (outdated|newer): current v(\d+)")
+_STAMP = re.compile(r"build\s+v(\d+)\s+(outdated|newer):\s+current\s+v(\d+)")
 
 
 def test_each_build_stamp_the_docs_show_is_of_this_build() -> None:
