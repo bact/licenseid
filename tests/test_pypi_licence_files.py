@@ -107,7 +107,7 @@ def _http_error(status: int) -> urllib.error.HTTPError:
     return urllib.error.HTTPError(WHEEL_URL, status, "", Message(), io.BytesIO())
 
 
-def test_a_wheel_that_lies_about_a_member_is_refused() -> None:
+def test_a_server_that_ignores_the_range_is_reported_as_that() -> None:
     def ignored(_url: str, _first: int, _last: int) -> bytes:
         raise wheel.ReplyError("range 0-9: HTTP 200, 99 bytes")
 
@@ -340,7 +340,7 @@ def _sample(folder: Path, files: list[bytes]) -> Path:
         sha = hashlib.sha256(data).hexdigest()
         (folder / "files" / sha).write_bytes(data)
         lines.append(
-            json.dumps({"name": f"p{number}", "wheel": "u", "files": [{"sha256": sha}]})
+            json.dumps({"name": f"kin-p{number}", "wheel": "u", "files": [{"sha256": sha}]})
         )
     (folder / "projects.jsonl").write_text("\n".join(lines) + "\n", "utf-8")
     return folder
@@ -355,6 +355,7 @@ def test_each_key_has_its_count(
     assert "  same bytes: 1 of 4 (25.0%)\n" in printed
     assert "  white space folded: 2 of 4 (50.0%)\n" in printed
     assert "  and no copyright lines: 3 of 4 (75.0%)\n" in printed
+    assert "  same bytes, once a family: 0 of 3 (0.0%)\n" in printed
 
 
 def test_the_time_of_a_sample(
