@@ -28,7 +28,7 @@ and this project adheres to
 
 - **Behaviour change:** a licence that a text denies or puts in the past (`not
   licensed under the MIT License`, `no longer MIT`, `originally released under
-  the Apache License`) is no answer, unless the text also names it
+  the Apache License`) is no answer, unless the text also names it ([#401])
 - A word inside a longer one no longer counts: `Sublicense: GPL-3.0-only` is no
   licence field, and a text titled `Setupware License` is no README,
   so LGPL-2.1 answers `LGPL-2.1-only`, not `-or-later` ([#400])
@@ -100,6 +100,7 @@ and this project adheres to
 [#398]: https://github.com/bact/licenseid/pull/398
 [#399]: https://github.com/bact/licenseid/pull/399
 [#400]: https://github.com/bact/licenseid/pull/400
+[#401]: https://github.com/bact/licenseid/pull/401
 
 ## [0.10.4] - 2026-12-23
 
