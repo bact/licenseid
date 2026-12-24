@@ -60,7 +60,8 @@ from licenseid.resolvecompound import (
     read_compound,
     trust_of,
 )
-from licenseid.resolveleaf import Found, category_of, read_leaf, refuse_dropped
+from licenseid.resolvefound import Found, category_of, refuse_dropped
+from licenseid.resolveleaf import read_leaf
 from licenseid.resolveprose import read_by_name
 from licenseid.resolvereason import EMPTY, no_reading, too_long
 from licenseid.resolverinfo import (

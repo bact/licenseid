@@ -43,7 +43,7 @@ from typing import Final, NamedTuple
 
 from licenseid.dropguard import trim_end_mark
 from licenseid.resolvecompound import operand_of
-from licenseid.resolveleaf import Found
+from licenseid.resolvefound import Found
 from licenseid.resolvertypes import Operand
 
 #: The reason of a value of several licences with no stated operator.

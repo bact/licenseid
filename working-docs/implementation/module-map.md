@@ -155,7 +155,10 @@ public name and loads it at first use.
 - `nugetpath`: the expression in the path of a `licenses.nuget.org` URL.
 - `resolvealias`: other names of a licence (data).
 - `resolvecompound`: the operands of a value and a compound of them.
-- `resolveleaf`: one value, one licence.
+- `resolvefound`: what a reading decided (`Found`), and its refusals.
+- `resolvegrant`: a value of one licence and its "or later" grant.
+- `resolveid`: the listed ID a text names, and its deprecation.
+- `resolveleaf`: one value, one licence, with its "+" and its exception.
 - `resolveprose`: the prose form of one ID (rules P1 to P3:
   `BSD 3-Clause License`).
 - `resolver`: a value to an expression and its steps.

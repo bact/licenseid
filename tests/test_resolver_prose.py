@@ -16,7 +16,7 @@ from release_fakes import ship
 from timing import slack
 
 from licenseid import LicenseDatabase, resolve
-from licenseid.resolveleaf import Found
+from licenseid.resolvefound import Found
 from licenseid.resolveprose import read_alone, read_prose
 from licenseid.resolvertypes import Resolution
 from licenseid.trovenames import TROVE_NAMES

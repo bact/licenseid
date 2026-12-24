@@ -58,7 +58,7 @@ from licenseid.listlookup import ListedUrl, ListLookup
 from licenseid.nugetpath import DETAIL as _EXPRESSION
 from licenseid.nugetpath import decoded_path, read_expression
 from licenseid.plusoperator import plus_after_qualifier, strip_plus_operator
-from licenseid.resolveleaf import Found, refuse
+from licenseid.resolvefound import Found, refuse
 from licenseid.resolvertypes import Step, step
 from licenseid.resolvetable import read_as
 from licenseid.urlkey import url_key

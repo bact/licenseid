@@ -20,7 +20,7 @@ from matcher_db import Lic, seeded_db
 from licenseid import LicenseDatabase, resolve
 from licenseid.detector import LicenseDetector
 from licenseid.exprtokens import PLAIN_SPACES
-from licenseid.resolveleaf import Found
+from licenseid.resolvefound import Found
 from licenseid.resolvetitle import TITLES, read_title
 
 TEXTS = Path(__file__).parent / "fixtures" / "license-text-long"

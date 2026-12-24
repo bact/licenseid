@@ -45,11 +45,11 @@ one lower.
 | Returns | ≤6 | 6 (at target) | 6 |
 | Statements | ≤50 | 35 (config) | 35 (`tests/test_update_matrix.py::test_update_matrix`) |
 | McCabe | ≤10 | 10 (at target) | 10 (`choicematch.choice_result`, `detector._match_text`, `scripts/generate_fixtures.py::_run_types`, `tests/test_readers_case.py::_folded`) |
-| Cognitive | ≤15 | 18 | 18 (`choicelines`, `ranking`, `resolveleaf`, `templatevars`); next 17 (in nine files) |
+| Cognitive | ≤15 | 18 | 18 (`choicelines`, `ranking`, `resolvegrant`, `templatevars`); next 17 (in nine files) |
 | Module lines | soft 400-500 / hard 800 | 704 (config) | 704 (`detector.py`); next `database.py` 693 |
 
 Each ceiling is an exact ratchet. Cognitive to 17 needs `choicelines.py`,
-`ranking.py`, `resolveleaf.py` and `templatevars.py`, on the matching path:
+`ranking.py`, `resolvegrant.py` and `templatevars.py`, on the matching path:
 run `tools.golden`. Locals to 18 needs eight functions; module lines under
 704 needs `detector.py` shorter.
 
@@ -70,7 +70,6 @@ after 0.10.4:
 | 681 | `tests/test_variant.py` |
 | 678 | `working-docs/paper-notes/ai-sessions-recent.md` |
 | 675 | `working-docs/implementation/resolver-0-7-decisions.md` |
-| 668 | `src/licenseid/resolveleaf.py` |
 | 664 | `src/licenseid/variants.py` |
 | 664 | `tests/conftest.py` |
 | 659 | `tests/test_clear_cache.py` |
@@ -111,17 +110,6 @@ reads all of it. `tests/test_agent_instructions.py` fails past 800.
 - **Fix**: a rule that binds one module only goes in `agent-rules.md`, with
   one line and a pointer in `AGENTS.md`.
 - Impact 2, Risk 0, Effort 2.
-
-### 3. `resolveleaf.py` nears the hard limit (Priority 8)
-
-668 lines on 2026-12-24, as on 2026-12-03: PRs #286 and #287 each added a
-reader of the form of a grant. It holds a Cognitive 18 function too.
-
-- **Fix**: move the grant readers (`_grant_form`, `_grant_to_licence`,
-  `_before_grant_words`, the grant branch of `_single`) to a module of
-  their own, `resolvegrant`, behind characterization tests
-  (`tests/test_grant_spaces.py`, `tests/test_resolver_or_later_marks.py`).
-- Impact 1, Risk 1, Effort 2.
 
 ### 4. Two records near the hard limit (Priority 8)
 

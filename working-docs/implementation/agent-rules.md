@@ -148,7 +148,7 @@ be: [spdx-expression-reading.md](spdx-expression-reading.md).
   end (`or later-`, `?`) is refused by `looseid.disambiguate_whole`
   (`dropguard.glued_marks`) as by `resolve()`. So is a run of end marks
   (`or later..`, `or later.;`; `dropguard.grant_end_marks`, one reader for
-  `resolveleaf._single`, `disambiguate_whole` and a whole field in
+  `resolvegrant.read_single`, `disambiguate_whole` and a whole field in
   `looseid.drops_words`); a tag still reads it
   (`tests/test_grant_glued_marks.py`). Keywords match in ASCII case only
   (`(?a:...)` or `re.ASCII`; `tests/test_readers_case.py`).
@@ -174,7 +174,7 @@ be: [spdx-expression-reading.md](spdx-expression-reading.md).
   (`exprtokens.expression_tokens`).
 - Cut ID: a bare major (the last number all digits) whose key has a sibling
   minor on the List names no row (`versionkey.ambiguous_ids`: `loose_id`
-  gives None, `resolveleaf._base` raises `_Ambiguous`, reason `version
+  gives None, `resolveid.listed_id` raises `Ambiguous`, reason `version
   ambiguous: <IDs>`, in `resolvereason._NO_TEXT_CONDITIONS`). Where a grant
   was read off the text (`_plus`, `_single`) `_base(granted=True)` exempts
   it. A run of `-`/`_` joined to the end of a loose ID is a dropped

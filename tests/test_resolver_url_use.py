@@ -26,7 +26,7 @@ from licenseid import LicenseDatabase, resolve
 from licenseid.cli import cli
 from licenseid.detector import LicenseDetector
 from licenseid.resolvefirst import unread_url
-from licenseid.resolveleaf import Found
+from licenseid.resolvefound import Found
 from licenseid.resolver import MAX_EXPRESSION_CHARS
 from licenseid.resolveurl import (
     URL_ALIASES,

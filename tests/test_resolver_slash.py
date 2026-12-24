@@ -19,7 +19,7 @@ from licenseid import LicenseDatabase, resolve, resolveslash
 from licenseid.exprtokens import PLAIN_SPACES
 from licenseid.resolvecompound import Compound
 from licenseid.resolvecompound import read_compound as real_compound
-from licenseid.resolveleaf import Found
+from licenseid.resolvefound import Found
 from licenseid.resolver import MAX_EXPRESSION_CHARS
 from licenseid.resolvertypes import CATEGORY_ORDER
 from licenseid.resolveslash import slash_parts

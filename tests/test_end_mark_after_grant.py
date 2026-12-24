@@ -10,7 +10,7 @@
 ``stated_qualifier`` and ``detect()`` said ``exact``: the argument, a
 ``license`` field and a compound operand dropped the mark in silence, where
 ``MIT.`` and ``MIT;`` took a ``separator`` step, "end mark", and were not
-exact. The grant reader (``resolveleaf._single``) now takes one end mark off
+exact. The grant reader (``resolvegrant.read_single``) now takes one end mark off
 as they do, and a field is judged by it too (``ruleread.tag_inexact``,
 ``resolvefirst.was_cut``). A tag keeps its answer: it runs on into prose.
 

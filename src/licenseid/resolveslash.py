@@ -41,7 +41,7 @@ from typing import Final
 from licenseid.listlookup import ListLookup, fold_case
 from licenseid.plusoperator import strip_plus_operator
 from licenseid.resolvecompound import read_compound
-from licenseid.resolveleaf import Found
+from licenseid.resolvefound import Found
 from licenseid.resolvertypes import SLASH_DETAIL, Operand, step
 from licenseid.resolvesemicolon import Part
 from licenseid.urlkey import is_url
