@@ -1,6 +1,6 @@
 ---
 Created: 2026-08-19
-Last-Modified: 2026-12-23
+Last-Modified: 2026-12-24
 SPDX-FileContributor: Arthit Suriyawongkul
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
@@ -617,13 +617,12 @@ Found by the reviews of 2026-12-17 and 2026-12-18, left for a later release:
   named `LICENSE` (a JSON list of licences) answers its notices; the
   runner-up of a text with a GPL clause (Vim, ESA-PL) rises to 0.874, so
   `--top 2` prints it.
-- Pitloom (2026-12-23): "version 3 of the License or greater" and "either
-  version 3 of the License, or any version greater" (also "any greater
-  version", "any higher version") still answer `GPL-3.0-only` (0.836,
-  0.874): `gplheaders._RE_UNREAD_GRANT` reads only words right after the
-  version. Counted: 0 of 3,019 headers, 0 of 1,013 licence files. For
-  0.10.5: let the reader skip "of the License" and read "any (version)
-  greater/higher (version)".
+- Fixed (branch `greater-grant-words`): "version 3 of the License or
+  greater" and "either version 3 of the License, or any version greater"
+  (Pitloom, 2026-12-23; 0 of 3,019 headers, 0 of 1,013 licence files) give
+  no answer, as "version 3 or greater". So does "version 3 of the License,
+  or later" (it answered `-only`, 0.836): "or later" after "of the
+  License" is in no phrase every reader reads.
 - A notice of one licence beside the whole text of another, read as a
   text with no name (`detect(text=...)`, standard input): python-dateutil
   3.0.0's `LICENSE` (an Apache-2.0 notice, then the BSD-3-Clause text)

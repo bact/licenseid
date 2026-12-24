@@ -21,10 +21,14 @@ and this project adheres to
   by a grant beside a bare deprecated ID (`licensed under GPL-2.0 or later`,
   `# GPL-2.0 or later`) is no longer exact, so `--exact` gives no answer
   for it ([#368])
+- `detect` gives no answer for a GNU grant of "version 3 of the License or
+  greater" or "or any version greater", as for "version 3 or greater"
+  ([#369])
 
 [#365]: https://github.com/bact/licenseid/pull/365
 [#366]: https://github.com/bact/licenseid/pull/366
 [#368]: https://github.com/bact/licenseid/pull/368
+[#369]: https://github.com/bact/licenseid/pull/369
 
 ## [0.10.4] - 2026-12-23
 
