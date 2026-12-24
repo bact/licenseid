@@ -176,8 +176,8 @@ be: [spdx-expression-reading.md](spdx-expression-reading.md).
   minor on the List names no row (`versionkey.ambiguous_ids`: `loose_id`
   gives None, `resolveid.listed_id` raises `Ambiguous`, reason `version
   ambiguous: <IDs>`, in `resolvereason._NO_TEXT_CONDITIONS`). Where a grant
-  was read off the text (`_plus`, `_single`) `_base(granted=True)` exempts
-  it. A run of `-`/`_` joined to the end of a loose ID is a dropped
+  was read off the text (`_plus`, `read_single`) `listed_id(granted=True)`
+  exempts it. A run of `-`/`_` joined to the end of a loose ID is a dropped
   character (`dropguard.trailing_joiners`; on a head before a grant only a
   run of two or more: `least=2`).
 - "/" is OR only in a whole value (`resolveslash.slash_parts`): each piece

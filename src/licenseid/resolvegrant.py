@@ -4,9 +4,11 @@
 # SPDX-License-Identifier: Apache-2.0
 
 """
-A declared value of one licence with no "+" at its end (:func:`read_single`):
-the "or later" grant it states, or the ID alone.
+A declared value of one licence that the "+" reader (``resolveleaf._plus``) did
+not read (:func:`read_single`): the "or later" grant it states, or the ID alone.
 """
+
+import re
 
 from licenseid.dropguard import grant_end_marks, trim_end_mark
 from licenseid.exprtokens import is_license_ref
@@ -20,7 +22,6 @@ from licenseid.looseid import (
 )
 from licenseid.resolvefound import Dropped, Found
 from licenseid.resolveid import (
-    RE_TRAILING,
     apply_deprecation,
     canonical_id,
     in_use,
@@ -29,6 +30,10 @@ from licenseid.resolveid import (
 )
 from licenseid.resolvereason import on_reference, stated_twice
 from licenseid.resolvertypes import Step, step
+
+# Characters that end a value after its last "+": white space and "+" itself.
+# Runs only after read_leaf's MAX_KEY_INPUT gate, so its run is bounded.
+RE_TRAILING = re.compile(r"[\s+]+\Z")
 
 
 def read_single(db: ListLookup, text: str, found: Found) -> bool:

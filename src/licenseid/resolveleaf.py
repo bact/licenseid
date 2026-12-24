@@ -30,9 +30,8 @@ from licenseid.listlookup import ListLookup
 from licenseid.looseid import WITH_OPERATOR
 from licenseid.plusoperator import plus_apart
 from licenseid.resolvefound import Ambiguous, Dropped, Found, refuse_dropped
-from licenseid.resolvegrant import grant_to_licence, read_single
+from licenseid.resolvegrant import RE_TRAILING, grant_to_licence, read_single
 from licenseid.resolveid import (
-    RE_TRAILING,
     apply_deprecation,
     canonical_id,
     in_use,

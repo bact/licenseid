@@ -26,9 +26,6 @@ _RE_NUMBERS = re.compile(r"\d+(?:\.\d+)*")
 _RE_VERSION = re.compile(r"[vV]?\d+(?:\.\d+)*")
 # Brackets other than around the whole value: "[MIT]", "MIT)" are no ID.
 _RE_BRACKET = re.compile(r"[()\[\]{}]")
-# Characters that end a value after its last "+": white space and "+" itself.
-# Runs only after read_leaf's MAX_KEY_INPUT gate, so its run is bounded.
-RE_TRAILING = re.compile(r"[\s+]+\Z")
 
 
 def listed_id(

@@ -111,7 +111,7 @@ reads all of it. `tests/test_agent_instructions.py` fails past 800.
   one line and a pointer in `AGENTS.md`.
 - Impact 2, Risk 0, Effort 2.
 
-### 4. Two records near the hard limit (Priority 8)
+### 3. Two records near the hard limit (Priority 8)
 
 `tech-debt-resolved-0-10.md` (747) and `declared-value-resolver-0-7.md`
 (710) are closed records; nothing new goes into them
