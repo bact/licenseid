@@ -8,7 +8,9 @@ grant's ID, the window that bounds it, the parts of a licence text that
 speak of "or later" without granting it, and the font exception."""
 # pylint: disable=missing-function-docstring
 
+import json
 import time
+from pathlib import Path
 
 import pytest
 from timing import slack
@@ -176,10 +178,62 @@ def test_a_denied_dual_licence_doubts_no_grant(after: str, doubted: bool) -> Non
         (" or later.", set()),
         (".", set()),
         (". Python 3.8 or higher is needed.", set()),
+        (" of the License or greater.", {"GPL-3.0-only", "GPL-3.0-or-later"}),
+        (
+            " of the License, or any version greater.",
+            {"GPL-3.0-only", "GPL-3.0-or-later"},
+        ),
+        (
+            ", or (at your option) any higher version.",
+            {"GPL-3.0-only", "GPL-3.0-or-later"},
+        ),
+        (" of the License, or (at your option) any later version.", set()),
     ],
-    ids=["greater", "higher", "and-later", "plus", "later", "plain", "elsewhere"],
+    ids=[
+        "greater",
+        "higher",
+        "and-later",
+        "plus",
+        "later",
+        "plain",
+        "elsewhere",
+        "of-the-license",
+        "any-version",
+        "option-any",
+        "any-later",
+    ],
 )
 def test_words_that_grant_more_than_a_version(after: str, ids: set[str]) -> None:
     text = GRANT.format("General Public License") + ", version 3" + after
     assert unread_grants("You can redistribute it and/or modify it " + text) == ids
     assert not unread_grants(f"Tools {text}")  # no grant sentence
+
+
+@pytest.mark.parametrize(
+    "after",
+    [" of the License, or any version greater.", " of the License, or later."],
+)
+def test_either_with_words_no_reader_reads(after: str) -> None:
+    """ "either version 3" reads "or later" here, but no phrase every reader
+    reads grants it: neither ID is sure (both are the base, never
+    "-or-later-only")."""
+    text = GRANT.format("General Public License") + ", either version 3" + after
+    assert unread_grants("You can redistribute it and/or modify it " + text) == {
+        "GPL-3.0-only",
+        "GPL-3.0-or-later",
+    }
+
+
+@pytest.mark.parametrize(
+    "license_id",
+    ["GPL-3.0-only", "AGPL-3.0-only", "LGPL-2.1-only", "GPL-2.0-only"],
+)
+def test_a_full_text_and_its_own_appendix_grant_nothing_unread(
+    license_id: str,
+) -> None:
+    """The appendix of a GNU text ("either version 3 of the License, or (at
+    your option) any later version") is read "or later" by the phrase every
+    reader reads: no grant of it is unread."""
+    path = Path(__file__).parent / "fixtures/license-text-long" / f"{license_id}.json"
+    text = json.loads(path.read_text("utf-8"))["license_text"]
+    assert unread_grants(text) == frozenset()

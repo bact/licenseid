@@ -282,17 +282,20 @@ def test_no_operand_dropped_beside_a_grant(
 
 
 @pytest.mark.parametrize(
-    "value",
+    ("value", "exact"),
     [
-        "GPL-2.0 or later",
-        "GPL-2.0 or later (GPL-2.0-or-later)",  # its own ID again
-        "Licensed under GPL-2.0 or any later version",
+        ("GPL-2.0 or later", True),
+        ("GPL-2.0 or later (GPL-2.0-or-later)", True),  # its own ID again
+        # resolve() refuses it: the answer drops words, so is not exact
+        # (roadmap item 50)
+        ("Licensed under GPL-2.0 or any later version", False),
     ],
 )
 def test_a_granted_deprecated_id_alone_still_answers(
-    corpus_db: LicenseDatabase, value: str
+    corpus_db: LicenseDatabase, value: str, exact: bool
 ) -> None:
-    assert _text(corpus_db, value) == ("GPL-2.0-or-later", True)
+    assert _text(corpus_db, value) == ("GPL-2.0-or-later", exact)
+    assert (resolve(value, corpus_db)["expression"] is not None) is exact
 
 
 # --- 5: an "or later" after an ID that has no -or-later form, in resolve() -------

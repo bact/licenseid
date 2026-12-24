@@ -1,6 +1,6 @@
 ---
 Created: 2026-10-29
-Last-Modified: 2026-12-03
+Last-Modified: 2026-12-23
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
 SPDX-License-Identifier: Apache-2.0
@@ -117,9 +117,10 @@ page](lists.md):
   manifest's `license` field; the channel decides only where the value
   starts and ends. A tag and a field still read U+001C to U+001F between
   two words as white space, and a tag's value ends at a CR or LF only.
-  `license_id` declares one licence, judged as `--id` is, not by these
-  rules: a line break or U+001C to U+001F before its `WITH` reads as white
-  space, and a zero-width character at its end is refused. `detect()`
+  `license_id` declares one licence, judged as `--id` is, and follows
+  these rules too: a line break or U+001C to U+001F before its `WITH` gives
+  no answer, and U+001C to U+001F at its end make it inexact; a zero-width
+  character at its end is still refused, as it is no ID's shape. `detect()`
   reads an input, a file's text, whose lines are its layout: there a line
   break still reads as a space, but not in a manifest's `license` field,
   which is one declared value, refused as here;
@@ -328,9 +329,9 @@ LicenseID built it. With no database file it reads the shipped list; with a
 database that is there but unusable, the shipped list after one warning,
 `database: <condition>: <detail>; using packaged data v<version>`. A database an
 older LicenseID built is unusable, whatever List it holds (`database: build v7
-outdated: current v11; using packaged data v3.29.0`), as an empty one is, until
+outdated: current v12; using packaged data v3.29.0`), as an empty one is, until
 `licenseid update` builds it again. So is one a newer LicenseID built in a shape
-this version cannot read (`database: build v12 newer: current v11; using
+this version cannot read (`database: build v13 newer: current v12; using
 packaged data v3.29.0`). `source="database"` reads only the database (and raises
 for one that cannot answer, as `auto` would call it unusable) and
 `source="packaged"` only the shipped list. The answer is the same from either,
@@ -347,7 +348,7 @@ one tick.
 A warning is a `licenseid.LicenseIdWarning` given through Python's `warnings`
 (see [the Python API](python-api.md#warnings)), never a line written to standard
 error: the fallback above, a database built by a newer LicenseID (`database:
-build v12 newer: current v11`) and an unusable shipped list
+build v13 newer: current v12`) and an unusable shipped list
 (`spdx-bundle.json.gz: invalid: ...`). Each is given once per process, not once
 per value, unless the caller's warnings filter asks for every one
 ([the Python API](python-api.md#warnings)); `licenseid resolve` prints each

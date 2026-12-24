@@ -1,6 +1,6 @@
 ---
 Created: 2026-11-03
-Last-Modified: 2026-12-23
+Last-Modified: 2026-12-24
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
 SPDX-License-Identifier: Apache-2.0
@@ -144,7 +144,9 @@ expression, a licence URL), an `SPDX-License-Identifier` tag, a manifest's
 `exclude` says. They act on free text: the candidates of the word search, and
 what a title or a version phrase names. So
 `exclude=["MIT"]` removes MIT from the answers for the MIT License text with
-its title.
+its title. Where `exclude` removes the name a short text holds, the search
+ends there: the words left are not matched as a text, so a sentence naming
+an excluded licence gives no answer rather than a near one.
 
 `exclude` and `hint` compare IDs in any ASCII case (`"mit"` is MIT). A bare
 deprecated ID, such as `GPL-2.0` or `AGPL-1.0`, is ambiguous: it stands for
@@ -324,11 +326,13 @@ from the message, and are `None` when nothing was said. A `file_path` or
 `TypeError`.
 Any later call, such as `detect()`, raises `DatabaseNotReadyError` too if the
 file is deleted, truncated or damaged in the meantime; then the `sqlite3`
-error is its `__cause__`. A licence row whose normalised ID or name is not
-text, found when a lookup first reads the names, raises it with condition
-`empty`. A lookup creates nothing and writes nothing: it
-reads only a database of this version's build, so a program that upgrades
-LicenseID runs `licenseid update` (or
+error is its `__cause__`. A file rebuilt or replaced since (a new
+`last_update_datetime`) is judged again as at opening: one of an older build
+put in its place raises it with condition `build v7 outdated`. A licence
+row whose normalised ID or name is not text, found when a lookup first reads
+the names, raises it with condition `empty`. A lookup creates nothing and
+writes nothing: it reads only a database of this version's build, so a
+program that upgrades LicenseID runs `licenseid update` (or
 `LicenseDatabase(path).update_from_remote()`) once before its first lookup.
 
 `licenseid.get_default_db_path()` returns the path used when none is given

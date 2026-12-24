@@ -53,14 +53,15 @@ def _file(tmp_path: Path, name: str) -> Path:
 
 @pytest.mark.parametrize(
     ("name", "answer"),
-    [("LICENSE", ""), ("NOTES.txt", "Apache-2.0")],
+    [("LICENSE", ""), ("NOTES.txt", "")],
 )
 @pytest.mark.parametrize("command", ["detect", "is-osi"])
 def test_the_cli_reads_a_file_as_the_api_does(
     tmp_path: Path, name: str, answer: str, command: str
 ) -> None:
-    """``detect`` and ``is-*`` answer as ``detect(file_path=...)``: the same
-    text named ``LICENSE`` is a licence text, and gives no answer."""
+    """``detect`` and ``is-*`` answer as ``detect(file_path=...)``. Named
+    ``LICENSE`` the text is a licence text; under any name its BSD-3-Clause
+    text found whole refuses the Apache-2.0 notice's answer (half of it)."""
     path = _file(tmp_path, name)
     api = long_text_detector().detect(file_path=path)
     expected = api[0]["expression"] if api and api[0]["score"] >= 0.85 else ""
@@ -75,7 +76,7 @@ def test_standard_input_has_no_name(tmp_path: Path) -> None:
     text = _file(tmp_path, "LICENSE").read_text("utf-8")
     long_text_detector()  # builds the shared database
     result = CliRunner().invoke(cli, ["--db", DB_PATH, "detect"], input=text)
-    assert result.stdout.startswith("EXPRESSION=Apache-2.0\t")
+    assert result.stdout.startswith("EXPRESSION=\t")
 
 
 def _read(text: str) -> list[tuple[str, float, bool | None]]:

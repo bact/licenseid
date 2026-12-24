@@ -17,6 +17,7 @@ import json
 from collections.abc import Generator
 from pathlib import Path
 from typing import Any
+from unittest.mock import patch
 
 import pytest
 from conftest import GivenWarnings
@@ -344,3 +345,17 @@ def test_a_declaration_is_no_bar_and_never_cut() -> None:
     assert found == [read]
     found = free_text_hits([_hit("A", 1.01, similarity=None), _hit("B", 0.94)], {"a"})
     assert [m["license_id"] for m in found] == ["A", "B"]
+
+
+def test_a_name_hit_that_exclude_removed_ends_the_search(
+    detector: LicenseDetector,
+) -> None:
+    """With the name the input holds excluded, the words left are no text to
+    match: the text tiers would find a nearer miss (on the full List,
+    ``CAL-1.0`` for "licensed under the Creative Commons Attribution 4.0
+    International" without ``CC-BY-4.0``; roadmap item 74)."""
+    text = f"licensed under the {GPL} only"
+    assert answers(detector, text=text)[:1] == [ONLY]
+    with patch.object(LicenseDetector, "_run_tier1_and_tier2", autospec=True) as tiers:
+        assert detector.detect(text=text, exclude=[ONLY]) == []
+    tiers.assert_not_called()

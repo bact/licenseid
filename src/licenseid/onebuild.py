@@ -1,0 +1,46 @@
+# SPDX-FileContributor: Arthit Suriyawongkul
+# SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
+# SPDX-FileType: SOURCE
+# SPDX-License-Identifier: Apache-2.0
+
+"""
+One build of the database for one call of ``detect()``.
+"""
+
+from collections.abc import Callable
+from typing import TypeVar
+
+from licenseid.database import LicenseDatabase, list_texts, snapshot
+from licenseid.warning import give, held
+
+_R = TypeVar("_R")
+_T = TypeVar("_T")
+
+
+def one_build(
+    db: LicenseDatabase, public: Callable[[_R], _T], match: Callable[[], _R]
+) -> _T:
+    """*public* of *match* in one ``reading()`` block of *db*, from one build
+    of it.
+
+    An ``update`` that lands during the block (the stamps read at its start
+    and at its end differ, ``dbcache.ListTexts.stamp``) can mix two builds'
+    reads: the reads outside Tier 1's transaction (the
+    fingerprint hits, the ``lists`` metadata) may be the new build's. Then
+    both run once more, in one read transaction (``snapshot``), which an
+    ``update`` cannot cross. Not the first time: in rollback-journal mode a
+    transaction held through Tier 2 would hold back every ``update``'s
+    commit. The warnings of the first run are held back (``warning.held``):
+    given if it answers, dropped if the second run does, which gives its
+    own.
+    """
+    with db.reading():
+        texts = list_texts(db)
+        first = texts.stamp()
+        with held() as said:
+            found = public(match())
+        if texts.stamp() == first:
+            give(said)
+            return found
+    with snapshot(db):
+        return public(match())

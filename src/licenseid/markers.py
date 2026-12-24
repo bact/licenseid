@@ -27,7 +27,7 @@ from licenseid.exprflags import (
     judged_flags,
     with_judged_flags,
 )
-from licenseid.exprtokens import PLAIN_SPACES, cut_inside_word
+from licenseid.exprtokens import PLAIN_SPACES
 from licenseid.gplheaders import (
     HeaderGrant,
     has_font_exception,
@@ -37,10 +37,10 @@ from licenseid.gplheaders import (
 from licenseid.grantchain import chain_read
 from licenseid.hiddenchars import space_out_hidden, strip_hidden
 from licenseid.identifiers import (
+    cut_by_non_ascii,
     leading_expression,
     names_only_listed,
     qualify_trailing_grant,
-    read_leading,
 )
 from licenseid.idnormalize import normalize_identifier
 from licenseid.looseid import drops_words, mark_guessed, read_inexactly
@@ -48,18 +48,17 @@ from licenseid.manifest import extension, license_value_groups
 from licenseid.mplheaders import MplNotice, mpl_notice
 from licenseid.resolveslash import slash_expression
 from licenseid.resolveurl import urls_as_ids
-from licenseid.ruleread import declared_values, hidden_cut, tag_inexact
+from licenseid.ruleread import (
+    decided_if,
+    declared_values,
+    hidden_cut,
+    tag_inexact,
+)
 from licenseid.textinput import has_lone_surrogate
 from licenseid.types import CandidateMatch, LicenseDetails, LicenseFlags
 from licenseid.variants import notice_id as variant_notice_id
 from licenseid.variants import only_by_name, qualify_trailing_only, read_from
 from licenseid.warning import warn
-
-
-def _cut_by_non_ascii(value: str) -> bool:
-    """Whether *value* was refused for an ID cut at a non-ASCII letter."""
-    expression, end = read_leading(value)
-    return not expression and not value.isascii() and cut_inside_word(value, end)
 
 
 def notice_id(grant: HeaderGrant, text: str) -> str:
@@ -272,10 +271,12 @@ class MarkerDetector:
         lic_id = normalize_identifier(expression, self.db)
         # The name comes first: the expression can be a prefix of the value,
         # and "MIT No Attribution" is MIT-0, not MIT.
-        named = self.db.get_license_by_name(without_name_tail(val))
+        name = without_name_tail(val)
+        named = self.db.get_license_by_name(name)
         guessed = False
-        if named and not named["is_deprecated"]:
-            return read_from([self._candidate_without_text(named, score)], val)
+        if named and not named["is_deprecated"]:  # a field cut is inexact
+            found = [self._candidate_without_text(named, score)]
+            return read_from(decided_if(whole and name != val, found), val)
         if named:
             # A deprecated ID keeps the name of the ID that replaced it.
             lic_id, guessed = only_by_name(
@@ -391,7 +392,7 @@ class MarkerDetector:
         # 1. SPDX-License-Identifier
         # A bundle can repeat one tag thousands of times; one lookup does.
         for value in dict.fromkeys(self._spdx_tag_values(text)):
-            if _cut_by_non_ascii(value):
+            if cut_by_non_ascii(value):
                 # Refused whole (no guess), but said: no match is not silence.
                 warn("input", "invalid", one_line(value))
             found = hidden_cut(value, self.resolve_license_value(value, 1.0))

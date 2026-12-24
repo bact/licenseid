@@ -295,7 +295,8 @@ A fast path for inputs under 30 words (names, IDs, brief expressions):
 
 - Case-insensitive exact ID match.
 - Prose-context disambiguation for bare deprecated IDs (e.g.
-  `"licensed under GPL-2.0 or later"` → `GPL-2.0-or-later`).
+  `"licensed under GPL-2.0 or later"` → `GPL-2.0-or-later`, not exact:
+  the answer drops the words round the ID).
 - For a licence name with no grant, `-only` first, said with a warning
   (see the deprecated IDs above).
 - A name the input holds whole is dropped when the words beside it name
@@ -428,10 +429,14 @@ only when the first text found is the answer's; otherwise there is no
 answer (`REASON=several texts`), unless the input states a choice of them
 ([tags and markers](#tags-and-markers)). In a file of several texts the longest
 tends to rank first, though a licence file gives, by habit, the
-project's own text first and the bundled ones after it. This rule only
-takes an answer away, never gives one, and only on texts found: a file
-that holds one text whole besides an own text not found keeps its
-answer; with two or more found, the first decides. It has no coverage
+project's own text first and the bundled ones after it. Where it finds
+one text only, of another licence than the answer's, there is no answer
+either, unless that text explains less of the input than another
+candidate does (a part of the answer's own text that holds it): an
+Apache-2.0 notice before the whole BSD-3-Clause text grants both, and
+`Apache-2.0` alone would be half of it. This rule only takes an answer
+away, never gives one, and only on texts found; with two or more found,
+the first decides. It has no coverage
 gate: a short text before a long one (MIT, then the GPL-3.0) gives the
 long one a coverage of about 1.03 before the cap.
 

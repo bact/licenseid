@@ -158,7 +158,7 @@ def test_a_deprecated_name_of_its_own_is_exact(db: str, given: GivenWarnings) ->
 
 def test_the_cap_keeps_the_ranking_order(db: str) -> None:
     matcher = LicenseDetector(db)
-    raw = matcher._match_raw("MIT-License")  # pylint: disable=protected-access
+    raw = matcher._match_raw("MIT-License")()  # pylint: disable=protected-access
     assert [r["score"] for r in raw][:2] == [1.02, 1.01]
     assert [r["license_id"] for r in raw] == [
         r["expression"] for r in matcher.detect("MIT-License")
@@ -333,7 +333,7 @@ def test_the_diff_pair_is_what_ranking_aligned(db: str, text: str) -> None:
     the input Tier 2 read, widened to whole words (it cut "alphaj" and
     "betah"). (Characterisation: reads the internal window.)"""
     matcher = LicenseDetector(db)
-    raw = matcher._match_raw(text)  # pylint: disable=protected-access
+    raw = matcher._match_raw(text)()  # pylint: disable=protected-access
     assert (raw[0]["license_id"], raw[0]["method"]) == ("Long-1.0", "text")
     # A window of its own, not the whole text, cut inside a word at each end.
     middle = "alphak alphal alpham alphan alphao betaa betab betac betad betae betaf"

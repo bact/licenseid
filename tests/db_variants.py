@@ -538,3 +538,19 @@ NOT_READY_NAMES = [
     for name in BUILDERS
     if name not in READY_NAMES and name not in LENIENT_NAMES
 ]
+
+
+def crashed(path: Path, *statements: str) -> Path:
+    """*path* after a writer crashed between writing its pages to the file
+    and deleting its journal: SQLite's own hot journal of a real
+    transaction, which holds the pages as they were before it."""
+    journal = path.with_name(path.name + "-journal")
+    with contextlib.closing(sqlite3.connect(path, isolation_level=None)) as conn:
+        conn.execute("PRAGMA synchronous = OFF")  # the pages reach the file now
+        conn.execute("BEGIN IMMEDIATE")
+        for statement in statements:
+            conn.execute(statement)
+        kept = journal.read_bytes()
+        conn.execute("COMMIT")
+    journal.write_bytes(kept)
+    return path

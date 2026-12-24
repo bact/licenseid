@@ -20,8 +20,13 @@ the answer's
 replacement, an exception dropped). Otherwise there is no answer
 (``REASON=several texts`` on the CLI record).
 
-The rule only refuses, never makes an answer, and acts only on positive
-evidence: no text found, or the texts of one group, keep the results. A
+One text found of another licence than the answer's refuses it too,
+unless that text explains less of the input than another candidate
+(``gramselect.guarded``): python-dateutil's ``LICENSE``, an Apache-2.0
+notice before the whole BSD-3-Clause text, answered ``Apache-2.0``, half of
+what it grants. The rule only refuses, never makes an answer, and acts
+only on positive evidence: no text found, or one text of the answer's
+group, keeps the results. A
 coverage gate would miss a short text before a long one (MIT, then the
 GPL-3.0: the top's coverage is about 1.03), so there is none. An exact answer
 is the whole input, one text, and is not searched.
@@ -53,6 +58,7 @@ from typing import TYPE_CHECKING, Final, NamedTuple
 from licenseid.database import LicenseDatabase
 from licenseid.exceptiontexts import exception_beside
 from licenseid.gramselect import guarded
+from licenseid.idoptions import excluded_ids
 from licenseid.listlookup import fold_case
 from licenseid.markerfloor import found_in
 from licenseid.normalize import normalize_text
@@ -67,6 +73,7 @@ from licenseid.wholetexts import Found
 
 if TYPE_CHECKING:
     from licenseid.markers import MarkerDetector
+    from licenseid.types import DetectOptions
 
 __all__ = ["Stated", "first_stands", "settle_texts", "with_floor"]
 
@@ -224,11 +231,16 @@ def first_stands(
 
 
 def settle_texts(
-    settled: list[RawMatch | InternalMatch], texts: TextCandidates, db: LicenseDatabase
+    settled: list[RawMatch | InternalMatch],
+    texts: TextCandidates,
+    db: LicenseDatabase,
+    options: "DetectOptions | None" = None,
 ) -> tuple[list[RawMatch | InternalMatch], Found | None]:
     """*settled*, or no results where another licence's text fits as well
     as its top (``textties.tied_with_another``), :func:`first_stands` refuses
-    its top or an exception text lies right beside the first text found
+    its top, the one text found is another licence's
+    (:func:`_beside_one_text`; not one the ``exclude`` of *options* names),
+    or an exception text lies right beside the first text found
     (``exceptiontexts.exception_beside``), and the search of *texts* made
     (None: none made, or nothing found). Only
     a top that is a text match, not exact, of an input of ``MIN_TOKENS``
@@ -243,7 +255,33 @@ def settle_texts(
     if found is None:
         return settled, None
     groups = text_groups(db, [found.first])
-    stands = first_stands(found, answer, groups) and not exception_beside(
-        db, found, found.first, texts.norm_input
+    excluded = excluded_ids((options or {}).get("exclude", []))
+    stands = (
+        first_stands(found, answer, groups)
+        and not _beside_one_text(found, answer, groups, texts, excluded)
+        and not exception_beside(db, found, found.first, texts.norm_input)
     )
     return (settled if stands else []), found
+
+
+def _beside_one_text(
+    found: Found,
+    answer: str,
+    groups: Mapping[str, Sequence[str]],
+    texts: TextCandidates,
+    excluded: frozenset[str],
+) -> bool:
+    """Whether the one text *found* is another licence's than *answer*'s and
+    explains the input as well as any text does (``gramselect.guarded`` is
+    false): the input holds that licence whole and only resembles the
+    answer's, half of what it grants (python-dateutil's ``LICENSE``: an
+    Apache-2.0 notice, then the BSD-3-Clause text). A fragment of the
+    answer's own text that holds the found one (OpenSSH's text holds a BSD
+    text) shares more grams with the input: the answer stands."""
+    first = [found.first]
+    if found_in(first, answer, groups):
+        return False
+    # The caller excluded that licence: its text found says nothing more.
+    if any(fold_case(i) in excluded for i in groups.get(found.first) or first):
+        return False
+    return not guarded(texts.table.rows, groups.get(found.first) or first)

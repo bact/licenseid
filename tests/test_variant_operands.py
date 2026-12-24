@@ -127,7 +127,7 @@ def test_every_form_the_option_decided_is_marked(
         warnings.simplefilter("ignore")
         raw = detector._match_raw(  # pylint: disable=protected-access
             text=CHANNELS[channel](value), variant=variant
-        )
+        )()
     if not raw:
         pytest.skip("no answer")
     held = {token.casefold() for token in RE_TOKEN.findall(raw[0]["license_id"])}
