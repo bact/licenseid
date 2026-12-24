@@ -7,7 +7,8 @@
 input and its file name, read by every tier."""
 
 import re
-from dataclasses import dataclass
+from collections.abc import Callable
+from dataclasses import dataclass, replace
 from typing import Final
 
 from licenseid.classify import is_pure_license_text, names_a_licence_file
@@ -15,6 +16,7 @@ from licenseid.gplheaders import header_grants
 from licenseid.grantsubject import grants, onlys
 from licenseid.manifest import extension, license_value_groups
 from licenseid.normalize import normalize_text
+from licenseid.shorttext import SHORT_TEXT_WORDS
 from licenseid.types import DetectOptions
 
 # The headings of a GNU licence's own text (GPL, LGPL, AGPL, GFDL) that stand
@@ -64,6 +66,26 @@ def match_context(
         norm_input=norm_input,
         word_count=len(norm_input.split()),
         manifest=license_value_groups(target_text, suffix),
+    )
+
+
+def without_tags(ctx: MatchContext, strip: Callable[[str], str]) -> MatchContext:
+    """A short *ctx* without its SPDX-License-Identifier tags, which
+    *strip* takes out (``MarkerDetector.without_spdx_tags``). Tier 0.5
+    read them, so one left named no license, and is neither a name nor
+    text to match: "SPDX-License-Identifier: LicenseRef-MIT+" is not MIT.
+    A long input keeps them: its tags are a small part of its text."""
+    if ctx.word_count >= SHORT_TEXT_WORDS:
+        return ctx
+    text = strip(ctx.target_text)
+    if text == ctx.target_text:
+        return ctx
+    norm_input = normalize_text(text)
+    return replace(
+        ctx,
+        target_text=text,
+        norm_input=norm_input,
+        word_count=len(norm_input.split()),
     )
 
 

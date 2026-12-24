@@ -126,6 +126,7 @@ public name and loads it at first use.
 - `textties`: no answer where another licence's text fits a fragment as
   well.
 - `wholetexts`: the whole-text search: key, overlap, spans kept.
+- `textdiff`: the two sides of the word diff of `detect --diff`.
 - `wordregion`: where a fragment sits in a text, by its words.
 
 ## Reading an ID or an expression
@@ -196,7 +197,7 @@ public name and loads it at first use.
 
 ## Data: database, sources, input
 
-- `database`: `LicenseDatabase`: update and the query methods.
+- `database`: `LicenseDatabase`: opening, update and the query methods.
 - `datadir`: the default data directory.
 - `dbcache`: whole-table reads kept until a rebuild (`TableCache`).
 - `dbcheck`: whether a database is ready, before anything opens it: files,
@@ -207,6 +208,7 @@ public name and loads it at first use.
   no database import.
 - `dbpath`: what a path or `file:` URI names (`os_file`, `named_file`), and
   the URI SQLite opens to read (`open_uri`).
+- `dbreads`: what the matching tiers read of a `LicenseDatabase`.
 - `dbschema`: the one shape: tables, indexes, stamps, the retired tables.
 - `dbverdict`: what the contents of an open file call for (the `Refusal`
   of a connection; what `update` rebuilds).

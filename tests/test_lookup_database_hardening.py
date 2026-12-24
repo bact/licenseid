@@ -32,11 +32,13 @@ from db_variants import IS_ROOT, create_database, make_ready_file_db, writer
 
 from licenseid import DatabaseNotReadyError, LicenseDetector
 from licenseid.cli import cli
-from licenseid.database import LicenseDatabase, gram_scores
+from licenseid.database import LicenseDatabase
 from licenseid.dbcheck import lookup_error, reject_blocking_file
 from licenseid.dbconnection import Connections
 from licenseid.dbpath import open_uri, pin_relative_uri
+from licenseid.dbreads import gram_scores
 from licenseid.errors import LicenseIdError
+from licenseid.textdiff import diff_pair
 
 TEXT = "Permission is hereby granted, free of charge, to any person obtaining a copy"
 
@@ -72,7 +74,7 @@ ENTRY_POINTS: dict[str, Callable[[LicenseDetector, Path], Any]] = {
     "is_spdx": lambda m, p: m.is_spdx(license_id="MIT"),
     "is_osi": lambda m, p: m.is_osi("MIT"),
     "resolve_record": lambda m, p: m._resolve_record(TEXT * 3),
-    "diff_pair": lambda m, p: m._diff_pair(TEXT, "MIT"),
+    "diff_pair": lambda m, p: diff_pair(m.markers, TEXT, "MIT"),
     "get_metadata": lambda m, p: m.db.get_metadata(),
     "get_all_names_and_ids": lambda m, p: m.db.get_all_names_and_ids(),
     "get_license_details": lambda m, p: m.db.get_license_details("MIT"),

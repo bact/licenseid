@@ -45,7 +45,8 @@ elsewhere in the file leaves the answer. That search runs whatever
 from collections.abc import Sequence
 from typing import Final
 
-from licenseid.database import LicenseDatabase, list_texts
+from licenseid.database import LicenseDatabase
+from licenseid.dbreads import list_texts
 from licenseid.detectrequest import PathInput, check_request, target_text_of
 from licenseid.normalize import normalize_text
 from licenseid.textcorpus import TextCorpus

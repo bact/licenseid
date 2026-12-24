@@ -19,7 +19,7 @@ from conftest import make_memory_db_path
 from seed_sql import fill_norm_columns
 from sqlite_closing import committing
 
-from licenseid import database, retrieval
+from licenseid import dbreads, retrieval
 from licenseid.detector import LicenseDetector
 from licenseid.textgrams import GramTable
 from licenseid.textnames import text_groups
@@ -85,7 +85,7 @@ def _gram_texts(
 ) -> list[tuple[str, int | None]]:
     """Each text Tier 1 looks the grams of up, with its bound."""
     calls: list[tuple[str, int | None]] = []
-    original = database.gram_scores
+    original = dbreads.gram_scores
 
     def spy(db: Any, norm_text: str, limit: int | None = None) -> GramTable:
         calls.append((norm_text, limit))

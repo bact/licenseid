@@ -7,7 +7,7 @@
 (``licenseid.textgrams.GramTable``), with no database and no detector state.
 
 Tier 1 looks the word 3-grams of the input up in the stored postings
-(``licenseid.database.gram_scores``, once per ``detect()`` call); every text
+(``licenseid.dbreads.gram_scores``, once per ``detect()`` call); every text
 that shares a gram has a score, ``shared / min(grams of the input, grams of
 the text)``. Then, in this order
 (``working-docs/implementation/gram-candidates.md``):

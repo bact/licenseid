@@ -20,8 +20,8 @@ from db_asserts import safe_home  # noqa: F401  # pylint: disable=unused-import
 from long_text_db import DB_PATH, long_text_detector
 
 from licenseid.cli import cli
-from licenseid.database import text_parts
 from licenseid.dbcache import ListTexts
+from licenseid.dbreads import text_parts
 from licenseid.detector import LicenseDetector
 from licenseid.textties import noted, tied_with_another
 

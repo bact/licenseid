@@ -19,7 +19,8 @@ from db_asserts import safe_home  # noqa: F401  # pylint: disable=unused-import
 from packaged_list import database_of, fixture_bundle, fixture_data
 from sqlite_closing import committing
 
-from licenseid.database import LicenseDatabase, candidate_rows
+from licenseid.database import LicenseDatabase
+from licenseid.dbreads import candidate_rows
 from licenseid.fingerprint import compute_idf_fingerprints
 from licenseid.records import build_records
 from licenseid.textentries import read_rows

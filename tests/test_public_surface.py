@@ -311,11 +311,10 @@ def test_resolver_and_component_are_one_type() -> None:
 
 def test_the_cli_helpers_are_private() -> None:
     """Was: ``resolve_record`` and ``diff_pair`` public; now the helpers
-    the CLI reads are ``_resolve_record`` and ``_diff_pair``."""
+    the CLI reads are ``_resolve_record`` and ``textdiff.diff_pair``."""
     assert not hasattr(LicenseDetector, "resolve_record")
     assert not hasattr(LicenseDetector, "diff_pair")
     assert hasattr(LicenseDetector, "_resolve_record")
-    assert hasattr(LicenseDetector, "_diff_pair")
 
 
 def test_the_public_surface() -> None:

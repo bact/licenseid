@@ -14,7 +14,8 @@ from typing import Any
 import pytest
 
 from licenseid import textentries
-from licenseid.database import LicenseDatabase, list_texts, snapshot
+from licenseid.database import LicenseDatabase
+from licenseid.dbreads import list_texts, snapshot
 from licenseid.textcorpus import TextCorpus, TextRow
 from licenseid.textstore import RawEntry
 

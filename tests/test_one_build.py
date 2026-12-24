@@ -21,8 +21,9 @@ from db_variants import writer
 from packaged_list import UNNAMED_TEXT, two_licences_database
 
 from licenseid import warning
-from licenseid.database import LicenseDatabase, list_texts
+from licenseid.database import LicenseDatabase
 from licenseid.dbcache import TableCache
+from licenseid.dbreads import list_texts
 from licenseid.detector import LicenseDetector
 from licenseid.detectrequest import target_text_of
 

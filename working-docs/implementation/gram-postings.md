@@ -15,7 +15,7 @@ Status (2026-12-24): current. It covers what `update` stores for Tier 1
 when a lookup trusts it. Task T2 of the 0.10.0 speed plan
 (`working-docs/implementation/speed-0-10-plan.md`, sections 3.1 to 3.3), released
 in 0.10.0 (PR #249). Tier 1 reads the postings through
-`database.gram_scores`: [gram-candidates.md](gram-candidates.md).
+`dbreads.gram_scores`: [gram-candidates.md](gram-candidates.md).
 
 Changed since: the texts are read from `license_texts` (build 10,
 [plain-text-table.md](plain-text-table.md)), which keeps the row order of
@@ -102,7 +102,7 @@ rows are no condition of readiness.
 
 `dbcache.TableCache` owns one `gramstore.GramCache` per generation of its
 reads (`_Keyed`, replaced by `clear()`), never keyed by path. A call
-(`database.gram_scores`) reads `last_update_datetime`, the ids (when it
+(`dbreads.gram_scores`) reads `last_update_datetime`, the ids (when it
 loads) and the postings in one read transaction (`BEGIN` on the shared
 connection of a `reading()` block), so an `update` cannot land between them;
 the state is kept for the `last_update_datetime` it was loaded at. It is

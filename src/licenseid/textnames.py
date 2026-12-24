@@ -32,7 +32,8 @@ import re
 from collections.abc import Iterable, Iterator, Mapping, Sequence
 from typing import TYPE_CHECKING, Final
 
-from licenseid.database import LicenseDatabase, text_parts
+from licenseid.database import LicenseDatabase
+from licenseid.dbreads import text_parts
 from licenseid.textcorpus import input_tokens
 from licenseid.types import InternalMatch, RawMatch, Variant
 from licenseid.variants import replacement_of

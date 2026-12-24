@@ -14,7 +14,7 @@ from typing import TYPE_CHECKING, Final
 
 from licenseid.choiceanswer import Held, choice_of, shares_words
 from licenseid.choicelines import without_alternative
-from licenseid.database import list_flags
+from licenseid.dbreads import list_flags
 from licenseid.exceptiontexts import input_exceptions
 from licenseid.gramselect import passes
 from licenseid.normalize import normalize_text

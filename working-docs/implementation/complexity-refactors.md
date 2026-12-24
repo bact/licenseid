@@ -461,3 +461,8 @@ Pure moves: every function body is as it was, names aside.
   (`resolvefound.py`), the listed ID a text names and its deprecation
   (`resolveid.py`), and the "or later" grant (`resolvegrant.py`). It keeps
   the "+", the WITH and the end marks.
+- `database.py`, 693 to 575 lines: the functions through which the matching
+  tiers read a database (`dbreads.py`). The class keeps opening, `update` and
+  its public query methods.
+- `detector.py`, 704 to 660 lines: the pair `--diff` shows (`textdiff.py`),
+  and a short input without its tags (`matchcontext.without_tags`).

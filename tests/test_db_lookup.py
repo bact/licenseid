@@ -20,9 +20,10 @@ from matcher_db import Lic, seeded_db
 from seed_sql import fill_norm_columns
 from sqlite_closing import committing
 
-from licenseid.database import LicenseDatabase, exception_words
+from licenseid.database import LicenseDatabase
 from licenseid.dbcache import TableCache
 from licenseid.dbconnection import Connections
+from licenseid.dbreads import exception_words
 from licenseid.records import LicenseInsertRecord, Records
 
 ROWS = (

@@ -17,13 +17,8 @@ or a hint names them (``ranking.under_found``); otherwise the selection."""
 from collections.abc import Collection, Iterable, Sequence
 from typing import Final, NamedTuple
 
-from licenseid.database import (
-    LicenseDatabase,
-    candidate_rows,
-    gram_scores,
-    list_flags,
-    list_texts,
-)
+from licenseid.database import LicenseDatabase
+from licenseid.dbreads import candidate_rows, gram_scores, list_flags, list_texts
 from licenseid.exprflags import with_judged_flags
 from licenseid.gramselect import (
     GRAM_LIMIT,

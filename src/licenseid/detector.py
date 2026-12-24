@@ -16,9 +16,10 @@ from typing_extensions import Unpack
 from licenseid.answercache import AnswerCache, TextMatch
 from licenseid.candidates import as_matches
 from licenseid.choicematch import choice_result, held_round_alternative
-from licenseid.database import judged_database, list_texts, snapshot, text_parts
+from licenseid.database import judged_database
 from licenseid.datadir import get_default_db_path
 from licenseid.dbcheck import check_database_ready, reject_blank_path, require_path
+from licenseid.dbreads import snapshot, text_parts
 from licenseid.detectrequest import PathInput, check_request, target_text_of
 from licenseid.errors import invalid_id_error
 from licenseid.exceptiontexts import with_exceptions
@@ -40,7 +41,7 @@ from licenseid.looseid import (
 )
 from licenseid.markerfloor import doubt_floors, notice_beside_texts
 from licenseid.markers import MarkerDetector
-from licenseid.matchcontext import MatchContext, match_context
+from licenseid.matchcontext import MatchContext, match_context, without_tags
 from licenseid.namehits import refusal_answer
 from licenseid.normalize import normalize_text
 from licenseid.noticegrants import held_to_notice, short_notice
@@ -67,7 +68,6 @@ from licenseid.shorttext import (
 )
 from licenseid.similarity import (
     boost_by_fingerprint,
-    calculate_base_similarity,
     query_of,
     score_candidates,
     with_core,
@@ -252,24 +252,6 @@ class LicenseDetector:
             return refusal_answer(ctx.word_count)
         # A confident ID or name hit scores above 1; an expression has no flags.
         return self._with_flags(found) if found and found[0]["score"] > 1.0 else None
-
-    def _without_tags(self, ctx: MatchContext) -> MatchContext:
-        """A short *ctx* without its SPDX-License-Identifier tags. Tier 0.5
-        read them, so one left named no license, and is neither a name nor
-        text to match: "SPDX-License-Identifier: LicenseRef-MIT+" is not MIT.
-        A long input keeps them: its tags are a small part of its text."""
-        if ctx.word_count >= SHORT_TEXT_WORDS:
-            return ctx
-        text = self.markers.without_spdx_tags(ctx.target_text)
-        if text == ctx.target_text:
-            return ctx
-        norm_input = normalize_text(text)
-        return replace(
-            ctx,
-            target_text=text,
-            norm_input=norm_input,
-            word_count=len(norm_input.split()),
-        )
 
     def _try_manifest_value(self, ctx: MatchContext) -> list[RawMatch] | None:
         """Tier 0 on a manifest's license value that did not resolve as an ID,
@@ -493,7 +475,7 @@ class LicenseDetector:
 
         # Tier 0, for a short input, without its tags (read above): one left
         # named no licence, and is no text to match.
-        ctx = self._without_tags(ctx)
+        ctx = without_tags(ctx, self.markers.without_spdx_tags)
         # Free text from here: upgrade the options' deprecated IDs, once.
         ctx = replace(ctx, request=upgraded_options(ctx.request))
         if is_qualified_plus(ctx.target_text) or is_plus_refusal(whole["reason"]):
@@ -606,32 +588,6 @@ class LicenseDetector:
         if not results or results[0]["score"] < 0.85:
             return None
         return results[0]
-
-    def _diff_pair(self, text: str, license_id: str) -> tuple[str, str]:
-        """The two sides of a word diff of *text* against *license_id*: the
-        normalised input Tier 2 read (a short one without its tags) and the
-        part of the license's normalised text it aligned with, widened to
-        whole words. ("", "") if the license has no text. The alignment Tier
-        2 makes, made again for one license."""
-        with snapshot(self.db):
-            # A "WITH Font-exception-2.0" the License List has no row for is
-            # ranked on its license's text (markers, the font-exception rule).
-            details = self.db.get_license_details(
-                license_id
-            ) or self.db.get_license_details(license_id.split(" WITH ")[0])
-            if not details:
-                return "", ""
-            ctx = match_context(text, None, DetectOptions())
-            candidate = with_core(
-                self.markers.to_candidate(details, 0.0),
-                text_parts(self.db).get(details["license_id"]),
-            )
-            norm_input = self._without_tags(ctx).norm_input
-            # Read here, in the one transaction.
-            corpus = list_texts(self.db).source().corpus([details["license_id"]])
-        regions = WordRegions(norm_input, lambda: corpus)
-        query = query_of(norm_input, regions, snap=True)
-        return norm_input, calculate_base_similarity(query, candidate)[2]
 
     def is_spdx(
         self,

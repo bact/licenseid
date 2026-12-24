@@ -10,7 +10,8 @@ from typing import Final
 
 from rapidfuzz import fuzz, process
 
-from licenseid.database import LicenseDatabase, exception_words, name_index
+from licenseid.database import LicenseDatabase
+from licenseid.dbreads import exception_words, name_index
 from licenseid.exprflags import judged_id
 from licenseid.looseid import loose_id, mark_guessed, resolved_id
 from licenseid.namehits import NameHits, settle

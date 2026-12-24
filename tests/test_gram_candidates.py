@@ -30,7 +30,7 @@ from long_text_db import LONG_TEXTS, long_text_detector
 from matcher_db import PROSE
 from timing import slack
 
-from licenseid import database, retrieval
+from licenseid import dbreads, retrieval
 from licenseid.gramselect import GRAM_LIMIT
 from licenseid.retrieval import gram_text
 from licenseid.textgrams import input_grams
@@ -70,7 +70,7 @@ def test_one_gram_lookup_and_one_connection(
 ) -> None:
     detector = long_text_detector()
     detector.detect(MIT)  # the lazy reads of a first call
-    looked = mock.Mock(wraps=database.gram_scores)
+    looked = mock.Mock(wraps=dbreads.gram_scores)
     monkeypatch.setattr("licenseid.retrieval.gram_scores", looked)
     opened.clear()
 
@@ -98,7 +98,7 @@ def test_an_input_of_no_gram_keeps_its_name_answer(
     monkeypatch: pytest.MonkeyPatch, text: str
 ) -> None:
     assert not input_grams(gram_text(text))
-    looked = mock.Mock(wraps=database.gram_scores)
+    looked = mock.Mock(wraps=dbreads.gram_scores)
     monkeypatch.setattr("licenseid.retrieval.gram_scores", looked)
     assert rows(text)[0][0] == text.split()[0]
     looked.assert_not_called()

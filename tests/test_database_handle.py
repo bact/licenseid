@@ -42,8 +42,8 @@ from licenseid import (
     detect,
     resolve,
 )
-from licenseid.database import gram_scores
 from licenseid.dbcheck import check_database_ready, is_built
+from licenseid.dbreads import gram_scores
 from licenseid.errors import InvalidInputError
 
 # --- 1. LicenseDatabase(path): another program's file, and a missing one ---
