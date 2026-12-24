@@ -189,8 +189,8 @@ other fields that may hold a value. Its values:
 - `not exact`: `--exact` removed every result; the threshold is read first.
 - `several texts`: no result at all, and the input holds a licence text
   beside another licence. The top result was a text match whose text is not
-  the first text in the file; or the one text found is another licence's (an
-  Apache-2.0 notice, then the BSD-3-Clause text); or every candidate was
+  the first text in the file; or it is one licence but the one whole text
+  found is another's (python-dateutil's `LICENSE`); or every candidate was
   held back, because none of the texts found was a candidate or because the
   text stands beside another licence's notice, a choice of licences, or a
   GNU grant whose words after its version no reader reads ("version 3 or
@@ -346,7 +346,8 @@ EXPRESSION=MPL-2.0-no-copyleft-exception	METHOD=text	EXACT=true	SCORE=1.0000	SIM
 - Which whole texts does the file hold? `TEXTS`.
 - Which licence exceptions does it hold? `EXCEPTIONS`.
 
-A caller that declares one licence for a file can use this rule: declare
+A caller that declares one licence for a file can use this rule. In Python,
+first drop a result with a `score` under 0.85, as the command does. Declare
 `EXPRESSION` when `METHOD` is not `text`, or when `TEXTS` is exactly
 `EXPRESSION`. Otherwise read `TEXTS`:
 

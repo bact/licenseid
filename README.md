@@ -132,7 +132,8 @@ licenseid is-osi MIT >/dev/null && echo "OSI-approved"
 ```python
 from licenseid import detect, resolve
 
-detect(file_path="LICENSE")[0]["expression"]  # "Apache-2.0"
+results = detect(file_path="LICENSE")  # best first; empty for no match
+results[0]["expression"]  # "Apache-2.0"; trust a "score" of 0.85 or more
 resolve("GPLv2 or later")["expression"]  # "GPL-2.0-or-later"
 ```
 
@@ -154,7 +155,7 @@ Apache-2.0
 If you use this software, please cite it as follows:
 
 > Suriyawongkul, A. (2026). LicenseID - A portable SPDX licence identification
-> tool (Version 0.10.4) [Computer software].
+> tool (Version 0.10.5) [Computer software].
 > <https://doi.org/10.5281/zenodo.19881009>
 
 BibTeX:
@@ -167,7 +168,7 @@ BibTeX:
     month = dec,
     title = {{LicenseID - A portable SPDX licence identification tool}},
     url = {https://github.com/bact/licenseid.git},
-    version = {0.10.4},
+    version = {0.10.5},
     year = {2026}
 }
 ```

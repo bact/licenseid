@@ -9,7 +9,7 @@ The format is based on
 and this project adheres to
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [0.10.5] - 2026-12-24
 
 ### Added
 
@@ -19,12 +19,12 @@ and this project adheres to
 ### Changed
 
 - **Behaviour change:** `detect` gives no answer (`REASON=several texts`)
-  for a text that holds one licence's text whole and resembles another's
-  (an Apache-2.0 notice, then the BSD-3-Clause text) ([#376])
+  where its best match is one licence but the one whole text found is
+  another's (python-dateutil's `LICENSE`) ([#376])
 - **Behaviour change:** `detect` gives no answer for a fragment that the
-  texts of several licences hold word for word (a BSD disclaimer, the end of
-  the GPL-2.0 text) and that names none of them, not the one the sort
-  picked; `REASON=several licenses fit` ([#380])
+  texts of several licences hold word for word (a BSD disclaimer, the last
+  sections of the GPL-2.0 terms) and that names none of them, not the one
+  the sort picked; `REASON=several licenses fit` ([#380])
 - Python 3.11 and later need RapidFuzz 4.0.1 or later: faster on long texts;
   a text's score can differ slightly from Python 3.10's ([#383])
 
@@ -32,8 +32,9 @@ and this project adheres to
 
 - Ctrl-C while the `licenseid` command starts exits 130 with no traceback
   ([#365])
-- A manifest `license` field that is a licence name with an end mark (`MIT
-  License.`) is no longer exact, as `resolve()` reads it ([#366])
+- **Behaviour change:** a manifest `license` field that is a licence name
+  with an end mark (`MIT License.`) is no longer exact, as `resolve()` reads
+  it, so `--exact` gives no answer for it ([#366])
 - **Behaviour change:** a short value `resolve()` refuses but `detect` reads
   by a grant beside a bare deprecated ID (`licensed under GPL-2.0 or later`,
   `# GPL-2.0 or later`) is no longer exact, so `--exact` gives no answer
@@ -44,9 +45,9 @@ and this project adheres to
 - A `detect` or `resolve` started while `update` runs no longer finds the
   database `empty`, and an `update` that fails leaves the database as it was
   ([#370])
-- `detect(license_id=...)` and `--id` follow `resolve()`'s character rules:
-  a line break or control character inside the ID gives no answer, and one
-  at its end makes the answer inexact ([#371])
+- **Behaviour change:** `detect(license_id=...)` and `--id` follow
+  `resolve()`'s character rules: a line break before `WITH` gives no answer,
+  and a control character U+001C to U+001F at an end is not exact ([#371])
 - A `LicenseDetector` or read-only `LicenseDatabase` whose file is replaced
   by an older build's refuses it (`build vN outdated`), as at opening,
   instead of answering from it ([#372])
@@ -1507,6 +1508,7 @@ materials (SBOM) embedded in the wheel.
 
 [#3]: https://github.com/bact/licenseid/pull/3
 
+[0.10.5]: https://github.com/bact/licenseid/compare/v0.10.4...v0.10.5
 [0.10.4]: https://github.com/bact/licenseid/compare/v0.10.3...v0.10.4
 [0.10.3]: https://github.com/bact/licenseid/compare/v0.10.2...v0.10.3
 [0.10.2]: https://github.com/bact/licenseid/compare/v0.10.1...v0.10.2
