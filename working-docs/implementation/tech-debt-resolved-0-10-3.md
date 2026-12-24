@@ -402,9 +402,9 @@ licences.
   holds it. With the licence stated, 0 of 2,096 windows are refused.
 - Not taken: asking whether a text "holds the input" by a similarity of 1
   (`token_sort_ratio` ignores word order), and giving the fingerprint bonus to
-  every text that holds a phrase, or to none (both lose real files). The cap of 20 candidates
-  can cut inside a group of equal gram scores; the rule refuses every such
-  input.
+  every text that holds a phrase, or to none (both lose real files). The cap of
+  20 candidates can cut inside a group of equal gram scores; the rule refuses
+  every such input.
 
 A cut that is no tie may still answer another licence: item 28.
 
@@ -533,7 +533,7 @@ CLI, one call a process. The tool that counts the files is
   right and 47 wrong go to none. Kept: a List text that quotes the excluded
   licence's notice (FSL-1.1-ALv2 for Apache-2.0's).
 - **Item 92**: "version 3 or greater" and its kin give no answer (PRs #355,
-  #369); reading "or higher" as "or later" is decided against (none of the 463
+  #369); reading "or higher" as "or later" is decided against (none of the 462
   PyPI values has it, and it is the usual wording of a tool requirement).
   An Apache-2.0 notice before the BSD-3-Clause text (python-dateutil 3.0.0)
   gives `several texts` (PR #376): 25 of 1,013 licence files and 1 of 3,019
