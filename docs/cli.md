@@ -37,7 +37,7 @@ LIST=spdx-license-list	VERSION=3.29.0	STATUS=updated	PATH=/home/me/.local/share/
 `unchanged` when the database already had that release. A database an
 older LicenseID built is built again from nothing, even at the release it
 holds; one a newer LicenseID built is left as it is: `unchanged` at the
-release it holds, else `ERROR: database: build v12 newer: current v11`
+release it holds, else `ERROR: database: build v13 newer: current v12`
 (exit 1). `--force` builds it again.
 
 Advanced update options:
@@ -142,27 +142,27 @@ Common options:
   command that reads it exits 2 with `database: empty`.
 - `--id <id>`: Explicitly treat input as one SPDX License ID (bypasses
   file/text matching). It declares a single licence, so it takes an ID, a
-  `LicenseRef-*`, an ID with `+` (a `LicenseRef-*` takes none, nor does an
-  ID that ends in `-only` or `-or-later`), and either
-  `WITH <exception>`, in
-  brackets or not: `MIT`, `(MIT)`, `Apache-2.0+`,
-  `MIT WITH Font-exception-2.0`, `spdx:MIT` (the SPDX prefix). It does not take
-  an `AND`/`OR` expression, a licence name, a URL
-  (`https://spdx.org/licenses/MIT`) or prose — those name no single
-  licence, so they exit 2 with
-  `ERROR: option: invalid: --id: <value>; pass one license ID`. A file's tag
-  may still hold any expression. Input that is, as a whole, one declared
-  value, whether an argument, `--text`, standard input or a file, is read
-  by `resolve()` (`--text GPL-2.0+` is `GPL-2.0-or-later`, `MIT OR ISC` is
-  `ISC OR MIT`); anything else is matched as text from 10 words on (any
-  length when nine in ten letters are Han or kana), unless a licence name
-  matches it:
-  `MIT but modified heavily by us` has no answer, not MIT.
-  An argument that names no file is first checked for the shape of a path
-  (see above). A value that is no licence, such as `GPL-2.0-only+` (a "+"
-  after a stated qualifier), is a "no" as text (exit 1, and `detect()`
-  returns no result; so is a short text with a "+" that is no operator, such
-  as `"MIT++"` or `MIT License++`) and a usage error as `--id` (exit 2).
+  `LicenseRef-*`, an ID with `+` (a `LicenseRef-*` takes none, nor does an ID
+  that ends in `-only` or `-or-later`), and either `WITH <exception>`, in
+  brackets or not: `MIT`, `(MIT)`, `Apache-2.0+`, `MIT WITH
+  Font-exception-2.0`, `spdx:MIT` (the SPDX prefix). It does not take an
+  `AND`/`OR` expression, a licence name, a URL
+  (`https://spdx.org/licenses/MIT`) or prose — those name no single licence,
+  so they exit 2 with `ERROR: option: invalid: --id: <value>; pass one license
+  ID`. A file's tag may still hold any expression. Input that is, as a whole,
+  one declared value, whether an argument, `--text`, standard input or a file,
+  is read by `resolve()` (`--text GPL-2.0+` is `GPL-2.0-or-later`, `MIT OR
+  ISC` is `ISC OR MIT`), except the name of a licence whose List ID is
+  deprecated: `detect` may give its `-only` twin (`GNU Affero General Public
+  License v3.0` is `AGPL-3.0-only`) or no answer (`GNU General Public License
+  v2.0 w/Classpath exception`); anything else is matched as text from 10 words
+  on (any length when nine in ten letters are Han or kana), unless a licence
+  name matches it: `MIT but modified heavily by us` has no answer, not MIT. An
+  argument that names no file is first checked for the shape of a path (see
+  above). A value that is no licence, such as `GPL-2.0-only+` (a "+" after a
+  stated qualifier), is a "no" as text (exit 1, and `detect()` returns no
+  result; so is a short text with a "+" that is no operator, such as `"MIT++"`
+  or `MIT License++`) and a usage error as `--id` (exit 2).
 - `--text <text>`: Match the given text, taken as written: a backslash is
   a backslash (`C:\temp\new` is that path), and `\n` is two characters.
   For a line break, pass one (`--text "$(printf 'a\nb')"`) or pipe the
@@ -412,7 +412,7 @@ and finds no match.
 A database is not ready when it is missing, empty (no licences, or a table
 of this version's database missing), invalid (another program's file),
 unreadable (a symlink loop included), or built by an older LicenseID
-(`database: build v10 outdated: current v11`, or `normalization vN
+(`database: build v11 outdated: current v12`, or `normalization vN
 outdated`). Where `update` can put it right, the line ends in the action
 `run 'licenseid update', or offline 'licenseid update --source packaged'`:
 the second command needs no network. The API raises the same line. `detect`

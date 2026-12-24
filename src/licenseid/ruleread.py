@@ -103,19 +103,30 @@ def tag_inexact(
     is an expression ``resolve()`` gave, which no rule reads
     (``tests/test_resolve_first_once.py``): it is not read again. A field is
     given as *raw*, its whole value: it is not exact either when ``resolve()``
-    cut it (``MIT or later.`` leaves its end mark off, as ``MIT.`` does)."""
+    cut it (``MIT or later.`` leaves its end mark off, as ``MIT.`` does), on
+    the whole List: the List name of a deprecated ID (``wxWindows Library
+    License.``) is cut too (roadmap item 83)."""
     if expression != granted:
         return True
     if resolved:
         return False
-    return rule_read(db, granted) or (raw is not None and was_cut(detect_read(db, raw)))
+    return rule_read(db, granted) or (
+        raw is not None and was_cut(resolve_with(db, raw))
+    )
+
+
+def decided_if(cut: bool, found: list[CandidateMatch]) -> list[CandidateMatch]:
+    """*found*, none exact if *cut*: the reader left characters off the value
+    (an end mark of ``MIT License.`` in a field), as ``resolve()`` judges
+    the argument (``separator``, roadmap item 83)."""
+    if cut:
+        for match in found:
+            match["decided"] = True
+    return found
 
 
 def hidden_cut(value: str, found: list[CandidateMatch]) -> list[CandidateMatch]:
     """*found*, the candidates of a tag or field *value*, none exact if the
     reader left off a hidden character of *value* that is not zero-width, as
     ``resolve()`` judges the argument (``invisible characters``)."""
-    if cuts_hidden(value):
-        for match in found:
-            match["decided"] = True
-    return found
+    return decided_if(cuts_hidden(value), found)

@@ -13,10 +13,25 @@ and this project adheres to
 
 ### Fixed
 
+- Ctrl-C while the `licenseid` command starts exits 130 with no traceback
+  ([#365])
+- A manifest `license` field that is a licence name with an end mark (`MIT
+  License.`) is no longer exact, as `resolve()` reads it ([#366])
+- **Behaviour change:** a short value `resolve()` refuses but `detect` reads
+  by a grant beside a bare deprecated ID (`licensed under GPL-2.0 or later`,
+  `# GPL-2.0 or later`) is no longer exact, so `--exact` gives no answer
+  for it ([#368])
+- `detect` gives no answer for a GNU grant of "version 3 of the License or
+  greater" or "or any version greater", as for "version 3 or greater"
+  ([#369])
 - `detect(license_id=...)` and `--id` follow `resolve()`'s character rules:
   a line break or control character inside the ID gives no answer, and one
   at its end makes the answer inexact ([#371])
 
+[#365]: https://github.com/bact/licenseid/pull/365
+[#366]: https://github.com/bact/licenseid/pull/366
+[#368]: https://github.com/bact/licenseid/pull/368
+[#369]: https://github.com/bact/licenseid/pull/369
 [#371]: https://github.com/bact/licenseid/pull/371
 
 ## [0.10.4] - 2026-12-23

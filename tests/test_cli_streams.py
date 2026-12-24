@@ -280,3 +280,58 @@ def test_ctrl_c_before_a_command_exits_130() -> None:
     ):
         cli_main()
     assert exit_info.value.code == 130
+
+
+# The child stops at the import of the CLI, says "ready" there and waits on
+# standard input, so the signal comes while the CLI loads.
+_LOADING = """
+import signal, sys
+
+class Stop:
+    def find_spec(self, name, path=None, target=None):
+        if name == "licenseid.cli":
+            sys.stderr.write("ready\\n")
+            sys.stderr.flush()
+            sys.stdin.read()
+        return None
+
+signal.signal(signal.SIGINT, signal.default_int_handler)
+sys.meta_path.insert(0, Stop())
+from licenseid.clistart import main
+main()
+"""
+
+
+@posix_only
+def test_ctrl_c_while_the_cli_loads_exits_130(tmp_path: Path) -> None:
+    """The console script's entry point catches it: no traceback."""
+    with subprocess.Popen(
+        [sys.executable, "-c", _LOADING],
+        stdin=subprocess.PIPE,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        env=_environ(tmp_path),
+    ) as proc:
+        assert proc.stderr is not None
+        assert proc.stderr.readline() == b"ready\n"
+        proc.send_signal(signal.SIGINT)
+        proc.wait(timeout=30)
+        out, err = proc.communicate(timeout=30)
+    assert (proc.returncode, out, err) == (130, b"", b"")
+
+
+def test_the_console_script_runs_the_cli(tmp_path: Path) -> None:
+    """``licenseid`` (``project.scripts``) is ``clistart.main``, which runs
+    the CLI."""
+    proc = subprocess.run(
+        [sys.executable, "-c", "from licenseid.clistart import main; main()", "-V"],
+        capture_output=True,
+        env=_environ(tmp_path),
+        check=False,
+        timeout=60,
+    )
+    assert (proc.returncode, proc.stderr) == (0, b"")
+    assert proc.stdout.startswith(b"licenseid ")
+    pyproject = Path(__file__).resolve().parent.parent / "pyproject.toml"
+    script = 'licenseid = "licenseid.clistart:main"'
+    assert script in pyproject.read_text(encoding="utf-8").splitlines()
