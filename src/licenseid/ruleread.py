@@ -7,12 +7,16 @@
 (:func:`detect_read`), and whether it read it by a rewrite rule, for
 the ``EXACT`` of a tag or a field (roadmap item 52)."""
 
+import unicodedata
+
+from licenseid.exprtokens import LINE_BREAKS
 from licenseid.hiddenchars import cuts_hidden
 from licenseid.listlookup import ListLookup, NamesInUse
 from licenseid.resolvefirst import is_exact, was_cut
 from licenseid.resolver import as_read, line_break, resolve_with
+from licenseid.resolvereason import CHARACTER_CONDITIONS
 from licenseid.resolvertypes import Resolution
-from licenseid.types import CandidateMatch
+from licenseid.types import CandidateMatch, RawMatch
 
 
 def detect_read(db: ListLookup, value: str) -> Resolution:
@@ -23,6 +27,33 @@ def detect_read(db: ListLookup, value: str) -> Resolution:
     read on the list without those names
     (:class:`licenseid.listlookup.NamesInUse`), as 0.10.0 read it."""
     return resolve_with(NamesInUse(db), value)
+
+
+def as_declared(db: ListLookup, value: str, found: list[RawMatch]) -> list[RawMatch]:
+    """*found*, the results of *value*, a declared ID (``license_id``,
+    ``--id``), held to ``resolve()``'s rules for characters as every declared
+    value is (roadmap item 85): none where it refuses the value for them (a
+    line break inside it, :func:`broken_field`; a control or format
+    character, :data:`licenseid.resolvereason.CHARACTER_CONDITIONS`), none
+    exact where it took characters off (``MIT\\x1f``: ``invisible
+    characters``). ``resolve()`` is asked only for a value with such a
+    character: an ID without one is read once, as before."""
+    if not any(_judged(char) for char in value):
+        return found
+    resolution = detect_read(db, value)
+    reason = resolution["reason"] or ""
+    if reason.partition(":")[0] in CHARACTER_CONDITIONS or broken_field(db, value):
+        return []
+    if was_cut(resolution):
+        for match in found:
+            match["exact"] = False
+    return found
+
+
+def _judged(char: str) -> bool:
+    """Whether ``resolve()`` may refuse or cut a value for *char*: a line
+    break, a control, format or surrogate character."""
+    return char in LINE_BREAKS or unicodedata.category(char) in ("Cc", "Cf", "Cs")
 
 
 def broken_field(db: ListLookup, value: str) -> bool:

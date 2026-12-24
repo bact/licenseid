@@ -117,9 +117,10 @@ page](lists.md):
   manifest's `license` field; the channel decides only where the value
   starts and ends. A tag and a field still read U+001C to U+001F between
   two words as white space, and a tag's value ends at a CR or LF only.
-  `license_id` declares one licence, judged as `--id` is, not by these
-  rules: a line break or U+001C to U+001F before its `WITH` reads as white
-  space, and a zero-width character at its end is refused. `detect()`
+  `license_id` declares one licence, judged as `--id` is, and follows
+  these rules too: a line break or U+001C to U+001F before its `WITH` gives
+  no answer, and U+001C to U+001F at its end make it inexact; a zero-width
+  character at its end is still refused, as it is no ID's shape. `detect()`
   reads an input, a file's text, whose lines are its layout: there a line
   break still reads as a space, but not in a manifest's `license` field,
   which is one declared value, refused as here;

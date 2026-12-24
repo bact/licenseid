@@ -49,7 +49,7 @@ from licenseid.retrieval import (
     get_candidates,
     text_candidates,
 )
-from licenseid.ruleread import declared_values, detect_read
+from licenseid.ruleread import as_declared, declared_values, detect_read
 from licenseid.shorttext import (
     EXACT_MATCH_SCORE,
     SHORT_TEXT_WORDS,
@@ -122,7 +122,8 @@ class LicenseDetector:
             or self._resolve_loose_with(license_id)
             or self._as_resolve_reads(license_id)
         )
-        return declared or self._with_flags(match_version_key(self.db, license_id))
+        found = declared or self._with_flags(match_version_key(self.db, license_id))
+        return as_declared(self.db, license_id, found)  # resolve()'s characters
 
     def _with_flags(self, matches: list[RawMatch]) -> list[RawMatch]:
         """*matches*, each given the flags of its expression if it has none
@@ -456,9 +457,7 @@ class LicenseDetector:
     def _as_resolve_reads(self, value: str) -> list[RawMatch]:
         """*value* as resolve() reads it, or nothing if it refuses it."""
         resolution = detect_read(self.db, value)
-        if resolution["expression"] is None:
-            return []
-        return self._answer_of(resolution)
+        return self._answer_of(resolution) if resolution["expression"] else []
 
     def _answer_of(self, resolution: Resolution) -> list[RawMatch]:
         """The results of *resolution*'s expression, made what the resolution
