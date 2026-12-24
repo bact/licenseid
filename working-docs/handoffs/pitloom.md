@@ -74,12 +74,14 @@ report, all in detect():
 - "Sublicense: GPL-3.0-only" in prose is no longer read as a licence
   field (PR #400).
 
-Known limits: a README that states a choice for "This project" and ends it in a
-later paragraph ("As of version 2.0, foo is licensed under the GPL-3.0-only")
-answers the choice; 0.10.5 answered the later licence. We found no real case in
-21,432 texts. "The MIT License no longer applies" still answers MIT. A few rare
-sentences lose a right answer: "In the past year the project was relicensed
-under the MIT License" gives none.
+A choice that the same README ends elsewhere ("As of version 2.0, foo is
+licensed under the GPL-3.0-only") gives no answer; 0.10.5 answered the later
+licence for some of these (PR #403).
+
+Known limits: some ends are missed ("Foo is not dual-licensed any more"), and
+the choice is still the answer. "The MIT License no longer applies" still
+answers MIT. A few rare sentences lose a right answer: "In the past year the
+project was relicensed under the MIT License" gives none.
 
 If a package you scan lost an answer it should have, please send its text.
 

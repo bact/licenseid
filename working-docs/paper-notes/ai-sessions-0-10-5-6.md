@@ -55,6 +55,21 @@ Version 2 is the lesson: its defect came from taking up the reviewer's list of
 missed denials, none of them blocking. A wider rule needs a new review, also
 when the reviewer asked for it.
 
+PR #403 (a choice of licences that the input ends) repeated it before the
+release: four rounds by one resumed reviewer, the author's tests and the real
+texts green in each. None of the 1,273 real texts that state a choice moved
+under any version, so only made-up input found these:
+
+| Version | What it lost |
+| --- | --- |
+| 1 | choices whose own text says "You may no longer exercise" (AFL, OSL); a part's new licence became the answer |
+| 2 | "Switched to OpenSSL 3" ended a choice; one word of 80,000 characters took 169 s |
+| 3 | nothing blocking; "Lesser GPL" read as the GPL, "MIT License alone" as an end |
+| 4 | nothing blocking; rare sentences, recorded |
+
+Each step made the rule narrower. A sweep of all licence texts and long words
+without a space are now tests.
+
 ## Mistakes
 
 - **A check that hid its own failure.** The script that runs the golden

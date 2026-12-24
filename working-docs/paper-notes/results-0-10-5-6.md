@@ -11,7 +11,7 @@ SPDX-License-Identifier: Apache-2.0
 
 0.10.5 was released on 2026-12-24 (`v0.10.5`, PR #391); its changes to the code
 are in the PRs from #365 to #390. 0.10.6 was prepared the same day and holds
-PRs #392 to #401. Sources, unless another is named: `CHANGELOG.md` (sections
+PRs #392 to #401 and #403. Sources, unless another is named: `CHANGELOG.md` (sections
 `[0.10.5]` and `[0.10.6]`); the PR bodies (`gh api
 repos/bact/licenseid/pulls/N`); `working-docs/design/tech-debt-roadmap.md`
 (roadmap) items 91 and 92. All comparisons are List 3.29.0, answer bar 0.85,
@@ -126,11 +126,13 @@ bounds how often a rule acts, not whether it is right where it does.
 
 ## Negative results and limits
 
-- New wrong answers, found by the release review with made-up READMEs: a
-  choice stated for "This project" stands although a later paragraph ends it
-  ("As of version 2.0, foo is licensed under the GPL-3.0-only"). 0.10.5
-  answered the later licence. None was seen in the 21,432 texts; shipped as a
-  known gap (roadmap item 91).
+- New wrong answers, found by the release review with made-up READMEs before
+  the release: a choice stated for "This project" stood although a later
+  paragraph ended it ("As of version 2.0, foo is licensed under the
+  GPL-3.0-only"), where 0.10.5 answered the later licence. Now none (PR #403).
+  None was seen in the 21,432 texts, of which 1,273 state a choice, so neither
+  the harm nor the fix is measured on real text. Some ends are still missed
+  (roadmap item 91).
 - A denial after the name ("The MIT License no longer applies") still
   answers. A few rare sentences lose a right answer (roadmap item 92).
 - "[MIT](LICENSE-MIT) or [Apache 2.0](LICENSE-APACHE)" with no words of a
@@ -151,7 +153,7 @@ bounds how often a rule acts, not whether it is right where it does.
 0.10.5: three independent reviews of all since 0.10.4, golden unchanged but
 for listed rows, CLI matrix clean on Python 3.10 and 3.14, the full benchmark
 on `main` (PR #391). 0.10.6: a full CI run on Linux and Windows for each of
-PRs #398 to #401 (the last three: 23,700, 23,739 and 23,893 tests passed on
-Windows); one independent review of all since 0.10.5; 4,603 of the texts read
-by 0.10.5 and 0.10.6: 37 answers moved, 36 to a choice of two licences and one
-wrong answer to none.
+PRs #398 to #401 and #403 (the last four: 23,700, 23,739, 23,893 and 24,564
+tests passed on Windows); one independent review of all since 0.10.5; 4,603 of
+the texts read by 0.10.5 and 0.10.6: 37 answers moved, 36 to a choice of two
+licences and one wrong answer to none.
