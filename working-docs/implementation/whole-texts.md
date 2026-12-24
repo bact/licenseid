@@ -1,6 +1,6 @@
 ---
 Created: 2026-11-24
-Last-Modified: 2026-11-27
+Last-Modified: 2026-12-24
 SPDX-FileContributor: Arthit Suriyawongkul
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
@@ -10,30 +10,58 @@ title: "TEXTS: the licence texts an input holds whole"
 
 ## TEXTS: the licence texts an input holds whole
 
-Status: implemented on branch `detect-text-signals` (after 0.9.2), not yet
-released. Measurements are from 2026-11-24: Apple M4, Python 3.10, RapidFuzz
-3.14.5, SPDX License List 3.29.0 (708 texts, 442 cores).
+Status (2026-12-24): current for the search itself (`textlocate`,
+`wholetexts`, `textdoubt`, `textmask`, `templatevars`: sections 2 to 7 and
+10), the marker floor (section 8) and the first-text rule (section 9).
+Released in 0.9.3 (sections 1 to 8, PRs #241 and #243) and 0.9.4 (sections 9
+and 10, PRs #246 and #247). Each section is the record of its day; the
+measurements are from 2026-11-24 unless a section says otherwise: Apple M4,
+Python 3.10, RapidFuzz 3.14.5, SPDX License List 3.29.0 (708 texts, 442
+cores).
+
+Changed since, and where to read on:
+
+- **Who asks the search, and on which texts** (0.10.0): every reader asks
+  `textcandidates.TextCandidates`, once a call, before Tier 2, and the search
+  reads the texts `gramselect.searched` names, not the whole corpus:
+  [whole-text-first.md](whole-text-first.md). The gates of section 2 (the
+  top result is a text match, `textnames.skipped`) now decide only what is
+  printed, as section 9 says.
+- **How the codes are stored and read** (0.10.0): per candidate, each entry
+  with its own check in `text_code_checks`; the storage is `textstore` and
+  `textentries`: [texts-per-candidate.md](texts-per-candidate.md). The
+  whole-corpus `check` row, `TextCorpus.restore` and the corpus kept whole
+  in `dbcache.TableCache` of section 2 are gone, and a database of an older
+  build is not ready (exit 2), no longer coded in memory.
+- **Tier 1** as sections 1 and 6 describe it (a query of 20 words, head and
+  tail) is gone: [gram-candidates.md](gram-candidates.md).
+- **`TEXTS` as ranking evidence** (section 7, item 68) is built:
+  [whole-text-first.md](whole-text-first.md), sections 1, 10 and 11.
+- **Exception texts** (sections 3 and 7) are in the database since 0.10.2
+  (`exception_texts`, build 12). The same search finds them
+  (`exceptiontexts`), for the field `EXCEPTIONS`, which stands before
+  `TEXTS` in the record.
 
 ### 1. What TEXTS is and why
 
 `detect()` gives one answer for an input. Pitloom's handoff showed three
 cases where one answer misleads a caller:
 
-- B2: one file holds several licence texts (a bundle). Tier 1 searches the
-  head (words 0 to 99) and the tail (last 20 words) only, and Tier 2
-  compares a long input whole, so nothing locates a text inside a longer
-  input. numpy's `LICENSE.txt` scored BSD-3-Clause 0.93 at similarity 0.06:
-  the marker floor in `calculate_final_score`, not a match.
+- B2: one file holds several licence texts (a bundle). Tier 1 (of 0.9.2)
+  searched the head (words 0 to 99) and the tail (last 20 words) only, and
+  Tier 2 compared a long input whole, so nothing located a text inside a
+  longer input. numpy's `LICENSE.txt` scored BSD-3-Clause 0.93 at
+  similarity 0.06: the marker floor in `calculate_final_score`, not a match.
 - B3: a notice (an Apache-2.0 appendix paragraph) scored as the full text:
   similarity 0.92, coverage 0.057, lifted to 1 by the marker floor.
 - B5: the meaning of SCORE, SIMILARITY, COVERAGE and EXACT was not clear to
   callers.
 
-`TEXTS` is a new last field of the `detect` record (after `REASON`), JSON
-key `texts`, API `Detection.texts: list[str] | None`. It lists the IDs of the
-List texts the input holds whole: sorted (in file order since item 59,
-section 9), space-separated as `SAME_TEXT` is,
-or `null`. It is a fact about the input; it does not change the answer, the
+`TEXTS` is the last field of the `detect` record (after `REASON` and, since
+0.10.2, `EXCEPTIONS`), JSON key `texts`, API `Detection.texts: list[str] |
+None`. It lists the IDs of the List texts the input holds whole: sorted (in
+file order since item 59, section 9), space-separated as `SAME_TEXT` is, or
+`null`. It is a fact about the input; it does not change the answer, the
 ranking or `resolve()`.
 
 Real files (the user's six, from the Pitloom handoff):
@@ -60,13 +88,15 @@ several IDs mean several texts.
 
 ### 2. Algorithm and modules
 
-Run only when the top result (after `settle_free_text`) is a text match and
-the input has at least 40 tokens, or the answer is exact (then TEXTS is
-`[answer]` whatever the length); otherwise null. It is also skipped where
-TEXTS is never printed (`textnames.skipped`: the `is-*` commands, `is_*()`,
-terse `detect` without `-v` or `--json`), so TEXTS is filled for `-v`,
-`--json` and the API. Every result of one call
-carries its own copy of the same list.
+As first built (0.9.3); the Status above says what 0.9.4 and 0.10.0 changed
+in the gate and the storage. `textlocate`, `wholetexts` and `textdoubt` are
+as described. Run only when the top result (after `settle_free_text`) is a
+text match and the input has at least 40 tokens, or the answer is exact
+(then TEXTS is `[answer]` whatever the length); otherwise null. It is also
+skipped where TEXTS is never printed (`textnames.skipped`: the `is-*`
+commands, `is_*()`, terse `detect` without `-v` or `--json`), so TEXTS is
+filled for `-v`, `--json` and the API. Every result of one call carries its
+own copy of the same list.
 
 - `textcorpus.py`: codes each distinct word of the List as one code point,
   so a text of 7,244 words is a string of 7,244 characters. The corpus
@@ -74,8 +104,8 @@ carries its own copy of the same list.
   generation in `dbcache.TableCache` (same invalidation as `text_parts`),
   immutable. Database build 6 stores the codes in `text_codes` (the
   vocabulary as one JSON row, the codes of each text and core as one row
-  each; `TextCorpus.stored_rows`, `TextCorpus.restore`), so the first use
-  reads in 20 ms instead of coding the texts (150 to 160 ms); a database of
+  each; `stored_rows`, now in `textstore`, and a `restore`), so the first
+  use reads in 20 ms instead of coding the texts (150 to 160 ms); a database of
   build 5, or a damaged table, is coded in memory and never written. A
   `check` row holds a SHA-256 of `CODING_VERSION`, the token pattern, the
   vocabulary and, per group, its name, text, core and codes (hashed from
@@ -143,8 +173,8 @@ in the docs, never partial; ranking unchanged here.
 - The nearest candidate (a text that scores below the bar) is refused: precision
   over recall. To see it, `--threshold 0 --top 1 -v`.
 - No new METHOD for notices (B3), see section 1.
-- Exception texts are out of scope: they are not in the database (numpy's
-  GCC runtime exception is not listed).
+- Exception texts are out of scope: they were not in the database until
+  0.10.2 (numpy's GCC runtime exception is not listed in `TEXTS`).
 - Skip gate: only when the answer is exact (then TEXTS is `[answer]`, even
   under 40 words: a List text under 40 words is listed only as the whole
   input). No 1.1x gate (see section 6).
@@ -408,15 +438,16 @@ then JSON.
 - The look-alike rule loses 7 right names (section 5); the variable parts
   left out of the fit (item 64, section 10) recover them.
 - Concurrent first calls each load the text corpus (no lock): wasted work
-  only (roadmap item 65).
+  only (roadmap item 65; closed 2026-11-30, the store of 0.10.0 loads under
+  a lock: [`tech-debt-resolved-0-10.md`](tech-debt-resolved-0-10.md)).
 - Six BSD-3-Clause files with "MAY NOT" wording are empty: the span ratio is
   0.97 but `not` (a critical word) occurs once more than in the List text.
   By design.
 - Apache-2.0 notice-only files (about 17 to 20) are empty by design: the
   notice is not found against the core (coverage 0.06). Also four MPL-2.0
   notices, two GPL notices, a docutils fragment, a psycopg2 notice.
-- Exception texts are not in the database, so a bundled exception is not
-  listed.
+- Exception texts were not in the database (until 0.10.2), so a bundled
+  exception is not listed in `TEXTS`.
 - MIT x 280 (47,600 tokens) is under the token limit and answers; the
   adversarial inputs past a limit (same family at 49k tokens: windows;
   long licences with 1 to 4 percent noise: word cells) give null, not
@@ -425,7 +456,8 @@ then JSON.
   answers one List text and TEXTS names the right one (for example
   BSD-2-Clause answered as BSD-2-Clause-pos-unchanged, MIT as JSON). Using
   TEXTS as ranking evidence would fix them; it is a later change, because
-  it changes answers.
+  it changes answers (built in 0.10.0 and 0.10.1: item 68,
+  [whole-text-first.md](whole-text-first.md)).
 - Not measured: Linux, Windows, coverage runs, Python 3.14; filled-in
   placeholders and re-wrapped clauses; input built to defeat the vote
   windows.
@@ -447,7 +479,8 @@ Without that, a look-alike the file does not hold answered once the floor
 was gone: a BSD-3-Clause text and a BSD-2-Clause text gave `Sleepycat`
 0.9103, BSD-3 and BSD-4 `Sleepycat` 0.9264 (review of PR #243).
 
-- **Direct call.** The check calls `wholetexts.found_rows`, not
+- **Direct call.** The check asks the search itself (`wholetexts.found_rows`
+  as built; since 0.10.0 `TextCandidates.found`), not
   `textnames.held_texts`, which `textnames.skipped()` turns off for terse
   `detect`, `is-*` and `is_*()`: a check that depended on printing `TEXTS`
   would give those another answer than `-v`. `TEXTS` then searches again with
@@ -659,10 +692,11 @@ Storage (`textstore`, split from `textcorpus`, which keeps the coding): one
 row of the distinct patterns (`patterns`) and one row per text or core with
 regions (`textvars`, `corevars`: `[start, end, pattern number]`), not the
 templates (5.1 MB). The check covers the regions, `CODING_VERSION` 2,
-`records.BUILD_VERSION` 7. A build-6 database fails the check: its corpus is
-coded in memory without regions, the search of before, with `build v6
-outdated`; `update` rebuilds. A damaged regions row gives the same, and a
-lookup never writes.
+`BUILD_VERSION` 7 (now in `dbschema`). In 0.9.4 a build-6 database failed
+the check: its corpus was coded in memory without regions, the search of
+before, with `build v6 outdated`; since 0.10.0 an older build is not ready.
+A damaged regions row still gives a corpus coded in memory, without
+regions, and a lookup never writes.
 
 Measured on the build (worktree `template-texts` against f050bd6: base the
 build-6 database of List 3.29.0, branch build 7 from the same bundle and

@@ -1,6 +1,6 @@
 ---
 Created: 2026-12-08
-Last-Modified: 2026-12-08
+Last-Modified: 2026-12-24
 SPDX-FileContributor: Arthit Suriyawongkul
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
@@ -8,6 +8,10 @@ SPDX-License-Identifier: Apache-2.0
 ---
 
 # Exception texts in real licence files: the count before D3
+
+Status (2026-12-24): a dated count, kept as measured. The rule it was made
+for is built (D3, PR #327, `exceptiontexts.beside`): the record is item 70 in
+[`../implementation/tech-debt-resolved-0-10.md`](../implementation/tech-debt-resolved-0-10.md).
 
 D3 of [`exception-texts.md`](exception-texts.md) refuses a text answer when
 an exception text sits right beside the answered licence text. The design

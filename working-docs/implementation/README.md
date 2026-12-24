@@ -1,6 +1,6 @@
 ---
 Created: 2026-08-19
-Last-Modified: 2026-12-23
+Last-Modified: 2026-12-24
 SPDX-FileContributor: Arthit Suriyawongkul
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
@@ -11,12 +11,43 @@ SPDX-License-Identifier: Apache-2.0
 
 This directory is a chronological record of what was built, decided, and
 why — not a user manual and not a roadmap. For planned/deferred work not
-yet started, see [`../design/`](../design/).
+yet started, see [`../design/`](../design/). Some notes also hold rules
+that `AGENTS.md` sends a reader to (the rules of the readers, the name
+rules, the Windows rules, the packaged list): those bind as `AGENTS.md`
+does, and the note says so.
 
-What each module holds: [`module-map.md`](module-map.md). The rules of the
-name tier: [`name-rules.md`](name-rules.md).
+## Find a note by subject
 
-## Current state (as of 2026-12-23)
+- Modules, each with its job: [module-map.md](module-map.md).
+- Releasing: [release-process.md](release-process.md), and for a release of
+  many changes [pre-release-review.md](pre-release-review.md).
+- Database: readiness and the write guard,
+  [database-readiness-gate.md](database-readiness-gate.md); the tables,
+  [plain-text-table.md](plain-text-table.md),
+  [texts-per-candidate.md](texts-per-candidate.md),
+  [gram-postings.md](gram-postings.md).
+- Sources and caches of `update`:
+  [data-fetching-and-caching.md](data-fetching-and-caching.md).
+- Windows, paths and `file:` URIs: [cross-platform.md](cross-platform.md).
+- CLI output: [terse-cli-output.md](terse-cli-output.md).
+- Reading a declared value: the rules of the readers,
+  [spdx-expression-reading.md](spdx-expression-reading.md); the resolver,
+  [declared-value-resolver.md](declared-value-resolver.md) and
+  [declared-value-resolver-0-7.md](declared-value-resolver-0-7.md); URLs,
+  [licence-urls.md](licence-urls.md); families,
+  [licence-families.md](licence-families.md); `variant`, `exact` and
+  `evidence`, [item-52-variant-and-exact.md](item-52-variant-and-exact.md).
+- The name tier: [name-rules.md](name-rules.md).
+- Text matching: Tier 1, [gram-candidates.md](gram-candidates.md); Tier 2,
+  [word-region.md](word-region.md); whole texts,
+  [whole-text-first.md](whole-text-first.md) and
+  [whole-texts.md](whole-texts.md); accuracy,
+  [accuracy-optimizations.md](accuracy-optimizations.md).
+- A closed roadmap item: `tech-debt-resolved*.md`, split by date (rows of
+  the chronology). Complexity refactors:
+  [complexity-refactors.md](complexity-refactors.md).
+
+## Current state (as of 2026-12-24)
 
 - Later releases: 0.9.3, 0.9.4, 0.10.0 (the new engine, PR #249: the
   0.10.0 rows of the chronology), 0.10.1 (PRs #256 to #306), 0.10.2 (PRs
@@ -120,10 +151,10 @@ name tier: [`name-rules.md`](name-rules.md).
 
 - **Pipeline**: a whole input `resolve()` reads (0.7.2) → Tier 0.5 (marker
   detection: tags, then a manifest's `license` field) → Tier 0 (short-text
-  ID/name shortcut) → Tier 1 (SQLite FTS5 recall; stored word 3-grams from
-  0.10.0, [gram-candidates.md](gram-candidates.md)) → Tier 2 (RapidFuzz
-  ranking). Tier 0 first asks `resolve()` about a "+": a value under 30
-  words refused with a reason of that family
+  ID/name shortcut) → Tier 1 (recall by stored word 3-grams since 0.10.0,
+  [gram-candidates.md](gram-candidates.md); SQLite FTS5 before) → Tier 2
+  (RapidFuzz ranking). Tier 0 first asks `resolve()` about a "+": a value
+  under 30 words refused with a reason of that family
   (`resolvereason.is_plus_refusal`) skips the text tiers (2026-11-09, item
   44 of the tech-debt roadmap).
   The optional Tier 3 (Java `tools-java` validation) was removed on
@@ -179,8 +210,9 @@ name tier: [`name-rules.md`](name-rules.md).
   licence ID reads each table's IDs once (`dbcache.py`), dropped when a
   rebuild changes `last_update_datetime`; see items 29 and 37 in
   [tech-debt-resolved.md](tech-debt-resolved.md).
-- **Public result** (PR #68, 2026-10-02): every match has the same eleven
-  keys (`lists` since 0.7.0, `variant_stated` since 0.9.0), built once by
+- **Public result** (PR #68, 2026-10-02): every match has the same fourteen
+  keys (`lists` since 0.7.0, `variant_stated` since 0.9.0, then `same_text`,
+  `texts` and `exceptions`), built once by
   `result.public_result` at the exit of `detect()`; the score is capped to 0-1
   and `exact` tells results at 1 apart. Ranking reads the raw records. `--json`
   prints RFC 8785 JSON Lines; see item 22 in [tech-debt-resolved.md](tech-debt-resolved.md).
@@ -227,6 +259,8 @@ name tier: [`name-rules.md`](name-rules.md).
 | 2026-11-27 | [whole-text-first.md](whole-text-first.md) | implemented (0.10.0 task T5, PR #249) | The whole-text search runs first, on one candidate set an input (the top 20 by gram score and every text held at half, cores counted); one text found narrows Tier 2 to its group and three runner-ups, which rank under it or are left out; the guard; measures, the JSON-over-MIT files, item 68. |
 | 2026-11-27 | [texts-per-candidate.md](texts-per-candidate.md) | implemented (0.10.0 task T6, PR #249) | A call reads the coded texts it searches and scores, in one transaction, each checked by its own SHA-256 in `text_code_checks` (build 9); damage builds the corpus in memory for that database; the store of loaded entries is filled under a lock; measures. |
 | 2026-11-27 | [plain-text-table.md](plain-text-table.md) | implemented (0.10.0 task T7, PR #249) | The texts in a plain table, `license_texts` (build 10), the FTS5 table dropped: 28 to 18 MB; a file of 0.9.x is `outdated`, not `invalid`, and `update` drops its tables; the readiness verdict made once per call, the norm columns checked where they are read; the Versions and Storage alone gates. |
+| 2026-12-02 | [module-map.md](module-map.md) | record | What each module of `src/licenseid/` holds, by area; moved out of `AGENTS.md`. |
+| 2026-12-03 | [name-rules.md](name-rules.md) | record | The rules of the name tier (`namehits`, `namerules`, `namegnu`): tied names, what drops a hit, what follows a drop, how to add a rule. |
 | 2026-12-07 | [licence-families.md](licence-families.md) | implemented (PRs #323, #334, roadmap items 79, 87) | `family_of()` and `in_family()`: families by name and steward, named by trove classifier or List prefix; the decisions and the PyPI evidence. |
 | 2026-12-16 | [tech-debt-resolved-0-10-3.md](tech-debt-resolved-0-10-3.md) | record | The roadmap items resolved from item 89 (2026-12-16) on, split from `tech-debt-resolved-0-10.md` at the size limit. |
 

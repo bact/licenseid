@@ -1,6 +1,6 @@
 ---
 Created: 2026-11-27
-Last-Modified: 2026-11-28
+Last-Modified: 2026-12-24
 SPDX-FileContributor: Arthit Suriyawongkul
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
@@ -8,6 +8,11 @@ SPDX-License-Identifier: Apache-2.0
 ---
 
 # Evidence for the 0.10.0 speed plan
+
+Status (2026-12-24): a dated record of measurements, kept as measured. The
+plan it fed is built and released as 0.10.0; "present" below is 0.9.4, and
+"prototype" is not the code that shipped (the built engine's numbers are in
+the Outcome of the plan and in `../implementation/`).
 
 What thirteen rounds of profiling and prototyping measured, on 2026-11-26 and
 2026-11-27. Input to [`speed-0-10-plan.md`](speed-0-10-plan.md); no code
@@ -493,4 +498,4 @@ the stress run made again under the final settings.
 Scratch scripts, copied on 2026-11-27 to `.claude/speed-prototype-2026-11-27/`
 in the maintainer's checkout (ignored by git; its `README.txt` maps the
 files). They are dense monkeypatches, not code to merge. The benchmark of the
-plan's first task replaces them.
+plan's first task replaced them (`benchmarks/speedgate`).

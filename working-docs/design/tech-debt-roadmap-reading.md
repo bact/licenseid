@@ -28,8 +28,8 @@ the maintainer before a public name or a return shape changes (an addition is
 free); never edit Pitloom's files; end with a report for Pitloom (what changed
 and in which release, new signatures, which of its workarounds and ledger
 entries can go, what could not be reproduced), kept in
-[`../handoffs/pitloom.md`](../handoffs/pitloom.md). Pitloom 0.25.0 pins
-`licenseid>=0.9.4,<0.10`; 0.25.1 is to pin `>=0.10.0,<0.11`.
+[`../handoffs/pitloom.md`](../handoffs/pitloom.md). Pitloom 0.25.1 and
+0.25.2 ask for `licenseid>=0.10,<0.11`.
 
 ## 26. Relax the parser guard once the parser is linear — Priority 10
 
@@ -211,8 +211,8 @@ Open:
 
 - **`markers.resolve_license_value` and `_first_resolved`** still hold a
   reader of their own for a tag and a field (`MIT OR MirOS` order, a title
-  and an alias are not read by a tag); route them through `resolve()` once
-  item 43 has landed in `markers.py`.
+  and an alias are not read by a tag); route them through `resolve()` (the
+  delegation of `match-resolve-0-8.md`, section 3).
 - **`identifiers.is_qualified_plus`** (the guard of `_match_text`) repeats a
   "+" refusal of `resolve()` for a value too large to parse; `is_stray_plus`
   is gone (#232, item 58).

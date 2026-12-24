@@ -33,8 +33,8 @@ Full run with no flags takes about 2 hours.
 - **`bench_single.py`** — runs one branch's evaluation in a subprocess
   (`sys.path.insert(0, <src_path>)` picks up whichever tree it's pointed
   at). Builds its own in-memory SQLite DB directly from the SPDX data
-  tarball, bypassing `LicenseDatabase._update_db_records` — schema fields
-  that a fixture or matcher path depends on must degrade gracefully or be
+  tarball, bypassing the store path of `update` (`LicenseDatabase._store`)
+  — schema fields that a fixture or matcher path depends on must degrade or be
   built lazily, since this path won't populate them the way the real CLI
   does. Wraps the matcher in `InstrumentedMatcher` to record which tier
   (0 / 0.5 / 1 / 2) resolved each query. Measures wall time with
@@ -303,11 +303,17 @@ HOME="$W/home" "$W/venv/bin/python" benchmarks/time_corpus.py "$W/corpus"
 
 ## Other paths worth knowing
 
-- Real (non-benchmark) on-disk DB: `~/.local/share/licenseid/licenses.db`,
-  built from `spdx-data-v3.29.0.tar.gz` in the same directory.
+- Real (non-benchmark) on-disk DB: `~/.local/share/licenseid/licenses.db`.
+  The tarball `bench_single.py` reads (`spdx-data-v<ver>.tar.gz`) is in the
+  same directory only after `licenseid update --source upstream`: the
+  default `update` takes the compact bundle and leaves no tarball.
 - Failure diffing: compare the `failures_sample` arrays (the first ten
   failures) between the two branches' JSON files in `benchmarks/outputs/`.
 
 ## Also in this directory
 
-- `summary.md` — output of the most recent `bench_compare.py` run.
+- `summary.md` — output of the most recent `bench_compare.py` run. Not kept
+  in the repository since 0.9.0 (the last one kept: `git show
+  v0.8.4:benchmarks/summary.md`).
+- `compare_hayaku.py` — times `detect()` beside Hayaku on one corpus; setup
+  and caveats in `working-docs/paper-notes/results-hayaku-speed.md`.

@@ -22,7 +22,7 @@ not symmetric:
 - **Read** (`detect`, the `is-*` commands, the API constructor) is
   **fail-open**: `check_database_ready` refuses only a condition it is sure
   of. A wrong refusal costs the user an answer they could have had.
-- **Write and delete** (`update`, `--clear-cache`,
+- **Write and delete** (`update`, `clear-cache`,
   `LicenseDatabase.clear_cache`) are **fail-closed**:
   `reject_foreign_database` refuses anything it could not inspect. A wrong
   acceptance destroys or overwrites somebody else's file.
@@ -54,7 +54,7 @@ Each of these cost at least one review round.
   call site instead of at the resolver.
 - **`file::memory:NAME` is a file on disk**, not a memory database. Only
   `mode=memory` and the exact base `file::memory:` are memory. Treating the
-  prefix as memory made `--clear-cache` silently do nothing and a read
+  prefix as memory made `clear-cache` silently do nothing and a read
   create a file.
 - **Two notions of "the path" are needed**, and merging them broke a
   legitimate case. `_os_file` is what the OS would open (used for the
@@ -62,11 +62,11 @@ Each of these cost at least one review round.
   is what licenseid may act on, and is `None` for a URI with its own VFS,
   another host or in-memory. Deleting what `_os_file` returns would delete
   a file a `vfs=memdb` database never used.
-- **`mode=ro` cannot create `-shm` or replay a hot journal.** Every
-  database licenseid writes is in WAL mode, so a read-only mount fails at
-  the real open with `attempt to write a readonly database`. The gate gives
-  no verdict for that text (`_NEEDS_WRITING`), deliberately: refusing there
-  would also block `--clear-cache` from removing a damaged WAL database.
+- **`mode=ro` cannot create `-shm` or replay a hot journal.** Until 0.4.2
+  every database was in WAL mode ("No WAL" below), so a read-only mount
+  fails at the real open with `attempt to write a readonly database`. The
+  gate gives no verdict for that text (`_NEEDS_WRITING`), deliberately:
+  refusing there would also stop `clear-cache` removing a damaged WAL file.
   `immutable=1` was tried and dropped — it turns locking off, so a read
   during an `update` could see a torn file.
 - **`database is locked` is not an error to report.** It means "ask again
@@ -198,8 +198,9 @@ empty one, so the next matcher said `empty` instead of `not found`.
   path is refused, as SQLite would read the name up to it.
 - **Left open.** A lock is worded `unreadable` (a new condition would change
   the closed set in `AGENTS.md`); a hot journal that appears after the
-  constructor is not healed; a read-only database that lacks `idx_licenses_name`
-  or the fingerprint table is refused, as it was before; a lookup on a
+  constructor is not healed; a database that lacks `idx_licenses_name`
+  or the fingerprint table is refused (`empty` since 0.10.0, "One shape"
+  below, and `update` rebuilds it); a lookup on a
   database an earlier version left in WAL mode creates `-shm` and `-wal`
   (the read-only connection cannot remove them) until `update` converts it.
 

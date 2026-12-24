@@ -1,6 +1,6 @@
 ---
 Created: 2026-12-03
-Last-Modified: 2026-12-17
+Last-Modified: 2026-12-24
 SPDX-FileContributor: Arthit Suriyawongkul
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
@@ -12,8 +12,9 @@ SPDX-License-Identifier: Apache-2.0
 The name tier reads a licence name held whole in an input as the input's
 name. `namehits.settle` drops that hit where the rest of the input names
 something else: `namehits` picks among tied names, `namerules` judges the
-words that touch the name. The rule as binding is in `AGENTS.md`
-("Expression readers"); the history, with examples, is item 47 in
+words that touch the name. These rules bind as those of `AGENTS.md` do:
+its section "Expression readers" names the readers and sends a change of
+the name tier here. The history, with examples, is item 47 in
 [`tech-debt-resolved-0-9.md`](tech-debt-resolved-0-9.md).
 
 ## Tied names (`namehits`)
@@ -65,8 +66,8 @@ Generic words (`namerules.GENERIC`) are no evidence.
 ## After a drop
 
 A dropped hit that scored above 1 is final from 10 words on: Tier 1 does
-not run. Under 10 words, `too_short` warns `too few words for text`. A
-dropped hit below 1 goes on to Tier 1.
+not run. Under 10 words, `resolvefirst.too_short` warns
+`too few words for text`. A dropped hit below 1 goes on to Tier 1.
 
 ## Adding a rule
 

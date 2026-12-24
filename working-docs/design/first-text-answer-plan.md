@@ -1,6 +1,6 @@
 ---
 Created: 2026-11-28
-Last-Modified: 2026-12-08
+Last-Modified: 2026-12-24
 SPDX-FileContributor: Arthit Suriyawongkul
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
@@ -10,12 +10,17 @@ status: the floor of section 5.3 built 2026-12-02 (section 12), in 0.10.1
 
 # Plan: the first whole text of a file gives no answer
 
-Roadmap item 82 (built for 0.10.1 and closed:
-[tech-debt-resolved-0-10.md](../implementation/tech-debt-resolved-0-10.md)), with
-question 5 of
-[texts-ranking-evidence-plan.md](texts-ranking-evidence-plan.md). Section 12
-says what was built. The measures come from a prototype kept outside the
-repository (section 10).
+Status (2026-12-24): built, in 0.10.1; roadmap item 82 is closed
+([tech-debt-resolved-0-10.md](../implementation/tech-debt-resolved-0-10.md)).
+What was built is the floor of section 5.3, not the documentation-only
+recommendation of sections 5.1 and 9: section 12 says how, and the record is
+[`whole-text-first.md`](../implementation/whole-text-first.md), section 11.
+Sections 1 to 11 are the plan as it was put, with its counts; "today" in
+them is 2026-11-28.
+
+The plan answered roadmap item 82 and question 5 of
+[texts-ranking-evidence-plan.md](texts-ranking-evidence-plan.md). The
+measures come from a prototype kept outside the repository (section 10).
 
 Short answer: on 500 real licence files, 38 have no answer though the
 search finds a text whole. In 12 the top row names that text under 0.85, and
@@ -400,17 +405,9 @@ answers and loses sympy and four more real files. Never an answer for (c).
 
 ## 10. Where the prototype is
 
-Outside the repository, in a scratch folder a reboot may clear:
-
-<!-- markdownlint-disable MD013 -->
-
-```text
-/private/tmp/claude-501/-Users-arthit-projects-licenseid/94735f6a-7da4-47fd-95d1-deaec6fe3175/scratchpad
-```
-
-<!-- markdownlint-enable MD013 -->
-
-`base/` and `proto/` are the two trees (`diff -ru base/src proto/src`: 83
+Outside the repository, in a scratch folder of the maintainer's machine
+that a reboot clears; it is not kept. `base/` and `proto/` are the two
+trees (`diff -ru base/src proto/src`: 83
 lines, in `wholetexts.py` and `firsttext.py`; the switch is
 `LICENSEID_PROTO=all` or `one`); `scripts/` holds the runs and counts;
 `out/` their results by file key (rows and counts, no file content).

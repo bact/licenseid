@@ -1,6 +1,6 @@
 ---
 Created: 2026-11-27
-Last-Modified: 2026-12-17
+Last-Modified: 2026-12-24
 SPDX-FileContributor: Arthit Suriyawongkul
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
@@ -10,13 +10,30 @@ title: "Whole text first (0.10.0 task T5)"
 
 ## Whole text first (0.10.0 task T5)
 
-Status: task T5 of the 0.10.0 speed plan
-(`working-docs/design/speed-0-10-plan.md`, sections 3.1 steps 5 to 7 and
-3.5), built 2026-11-27 on the T4 tree ([word-region.md](word-region.md)),
-not merged. Measurements: Apple M-series, Python 3.10, SPDX License List
-3.29.0, the harness of `.claude/speed-0-10` (side `T5-1`) against layer 10
-(the T4 tree, side `L10`) and the 0.9.4 baseline, and runs of the harness
-sets on both trees side by side in one session.
+Status (2026-12-24): current. It covers how `detect()` uses the whole-text
+search (`TEXTS`, [whole-texts.md](whole-texts.md)) to rank: the search
+before Tier 2 and the narrowing (sections 1 to 9: task T5 of the 0.10.0
+speed plan, `working-docs/design/speed-0-10-plan.md`, sections 3.1 steps 5
+to 7 and 3.5; released in 0.10.0, PR #249), the runner-ups left out
+(section 10: 0.10.1, PR #256) and the floor for the first text (section 11:
+0.10.1, PRs #282 and #290). Each section is the record of its day; the
+later one decides where two differ (section 10 replaces the `under_found`
+rule of section 1).
+
+Changed since (for 0.10.5, in `tech-debt-resolved-0-10-3.md`): a fragment
+that the texts of several licences hold gives no answer (`textties`,
+`REASON=several licenses fit`, PR #380), so a "tie ranked by ID" in the
+measurements below may now be no answer; a text that holds one licence's
+text whole and resembles another's gives `several texts` (PR #376), which
+takes the answer from the two guarded files of section 6 (`83a1fcfd`,
+`f3b34c66`).
+
+Measurements of sections 1 to 9: built 2026-11-27 on the T4 tree
+([word-region.md](word-region.md)); Apple M-series, Python 3.10, SPDX
+License List 3.29.0; the speed gate harness (now `benchmarks/speedgate`; its
+runs were kept outside the repository, in `.claude/speed-0-10`), side
+`T5-1` against layer 10 (the T4 tree, side `L10`) and the 0.9.4 baseline,
+and runs of the harness sets on both trees side by side in one session.
 
 ### 1. What was built
 

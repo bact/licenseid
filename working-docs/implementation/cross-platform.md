@@ -1,6 +1,6 @@
 ---
 Created: 2026-10-06
-Last-Modified: 2026-12-03
+Last-Modified: 2026-12-24
 SPDX-FileContributor: Arthit Suriyawongkul
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
@@ -52,9 +52,10 @@ were fine. Found in Pitloom's Windows CI.
   `db_path`, so `--help` and a bare run still work.
 - **Windows file handles.** `update` never replaces or deletes the `.db`
   file; cache files are written to a unique `.tmp` and `os.replace`d after
-  the handle is closed; the extraction directory is removed with
-  `ignore_cleanup_errors=True`, so antivirus holding an extracted file cannot
-  fail a finished update. A refused tarball write is `cache write failed`.
+  the handle is closed. The tarball is read member by member, in memory
+  (`spdxdata`, `tar.extractfile`, since PR #85): no file is extracted, so
+  antivirus cannot hold one and fail a finished update. A refused tarball
+  write is `cache write failed`.
 - **Output.** (0.7.0, PR #138, which replaced the stream-wide handler of
   0.6.0.) `console.emit` writes both streams as bytes under the text
   stream: a character the encoding cannot hold (a cp1252 or cp932 pipe) is
@@ -158,9 +159,12 @@ Every case passed on macOS; the label `test-all-os` showed them.
   package to that answer. Other interpreters on one machine carry other
   SQLite versions, enough for the probe.
 
-## Detail moved from AGENTS.md (2026-12-03)
+## Rules and detail moved from AGENTS.md (2026-12-03)
 
-`AGENTS.md` kept the rule; this is the detail it gave, as written.
+These bind as `AGENTS.md` does. It keeps the rule of `--db` and of the
+Windows run in short, and sends a change of `dbcheck.py`, a database path
+or `file:` URI, `Path.home()`, a POSIX-only test or a test Windows runs
+here; this is the text it gave, as written.
 
 ### Database: --db
 

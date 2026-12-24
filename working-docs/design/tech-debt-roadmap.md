@@ -106,8 +106,9 @@ as texts in the fuzzy tiers they were not measured.
 
 The List gives a `standardLicenseHeader` for 79 licences in use (3.29.0): the
 notice a source file carries. The database holds none (only each licence's text
-and its core), and hand-written rules in `markers` read the GNU ones alone (12
-of the 79). Measured while 0.10.0 was built (the 79 headers as given; right,
+and its core), and hand-written rules read the GNU ones (`gplheaders`; 12 of
+the 79) and MPL-2.0's (`mplheaders`, item 69). Measured while 0.10.0 was
+built (the 79 headers as given; right,
 wrong, no answer at 0.85, same-text twins counted as one): 0.9.4 56, 11, 12; the
 0.10.0 engine 54, 10, 15. With the placeholder lines taken out: 52, 13, 14 and
 49, 15, 15. Wrong on both: the GFDL-1.2 and 1.3 `-only` headers answer the
@@ -241,8 +242,8 @@ Impact 2, Risk 2, Effort 4.
 
 Item 88 is resolved (2026-12-16): no half of a choice answers from a GNU
 notice or a name joined to a GNU licence. A choice stated in prose beside
-the texts it offers is read as one expression (2026-12-21, branch
-`choice-reader`): `choicenotice` finds the statement ("a choice of one of
+the texts it offers is read as one expression (0.10.4, PR #353):
+`choicenotice` finds the statement ("a choice of one of
 two licenses", "dual-licensed", "Alternatively, this software may be
 distributed under"), `choiceanswer` takes as parties the List texts the
 input holds whole and the GNU licence the statement grants, and two

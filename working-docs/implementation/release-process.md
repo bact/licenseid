@@ -1,6 +1,6 @@
 ---
 Created: 2026-10-22
-Last-Modified: 2026-12-20
+Last-Modified: 2026-12-24
 SPDX-FileContributor: Arthit Suriyawongkul
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
@@ -70,9 +70,10 @@ the dates in `codemeta.json` and `CHANGELOG.md` before tagging.
   (`githubv4.Query: Something went wrong`) while the code is fine: re-run it.
 - `data` branch: the pinned bundle answers at
   `https://raw.githubusercontent.com/bact/licenseid/refs/heads/data/spdx/format-1/v<BUNDLE_VERSION>.json.gz`.
-  Since 0.9.2 it holds the licence templates (an additive key, same
-  format); after a change of the build, run `spdx-bundle.yml` once with
-  `rebuild` ticked, and check that the file's SHA-256 is `BUNDLE_SHA256`.
+  Since 0.9.2 it holds the licence templates and since 0.10.2 the
+  exception texts (additive keys, same format); after a change of the
+  build, run `spdx-bundle.yml` once with `rebuild` ticked, and check that
+  the file's SHA-256 is `BUNDLE_SHA256`.
   The release build downloads it (never `latest.json`) and fails without it
   (`LICENSEID_REQUIRE_BUNDLE=1`). The branch must exist before the first
   build: `build.yml` also requires the bundle, and failed with a 404 until
@@ -84,8 +85,9 @@ the dates in `codemeta.json` and `CHANGELOG.md` before tagging.
 - Build the wheel and sdist as the release does, with a local copy of the
   pinned bundle (any other is refused):
   `LICENSEID_BUNDLE=<bundle> LICENSEID_REQUIRE_BUNDLE=1 uv build`. Both must
-  hold `spdx-bundle.json.gz` (1,327,781 bytes for 3.29.0 since 0.9.2;
-  980,375 before the templates). The sdist holds
+  hold `spdx-bundle.json.gz` (1,350,608 bytes for 3.29.0 since 0.10.2,
+  with the exception texts; 1,327,781 from 0.9.2; 980,375 before the
+  templates). The sdist holds
   only its allowlist (`only-include` in `pyproject.toml`, pinned by
   `tests/test_sdist_contents.py`): list it with `tar -tzf` and look for
   anything new. Build with `--python 3.10`: a local 3.14 could not resolve
@@ -168,6 +170,24 @@ a newer list and its compact bundle is published (`spdx-bundle.yml`):
 Keep the pin when no new list is wanted: a release does not have to ship the
 latest SPDX list, and `licenseid update` fetches a newer one.
 
+Rules of the hook and of tests of the packaged list (they bind as those of
+`AGENTS.md`, which kept one line of them on 2026-12-24):
+
+- `hatch_build.py` imports the standard library only. It puts the bundle in
+  the wheel and the sdist (`src/licenseid/data/`, gitignored), steered by
+  `LICENSEID_BUNDLE=skip|<path>` and `LICENSEID_REQUIRE_BUNDLE=1`; a CI job
+  that only installs the package sets `skip`.
+- An editable install ships none; only an unpacked sdist (it has `PKG-INFO`)
+  uses that folder.
+- The `offline` fixture hides the packaged bundle.
+  `listindex.packaged_index()` keeps one per process; `offline` and
+  `release_fakes.ship` forget it (`listindex.reset_packaged_index`).
+- The hook repeats URLs and names of `spdx_source` and `spdxdata`, which it
+  cannot import: `tests/test_hatch_build.py` holds the copies equal.
+- Raise `BUNDLE_VERSION` and `BUNDLE_SHA256` with the snapshots in
+  `tests/fixtures/license-list/` (`tests/test_releasebuild_pin.py`);
+  `scripts/check_dist_bundle.py` checks `dist/`.
+
 ## Traps seen
 
 - An outside review after the last planned merge of 0.6.0 found four bugs,
@@ -175,7 +195,7 @@ latest SPDX list, and `licenseid update` fetches a newer one.
   tests could not show (#101). Before the tag, probe each new input shape on
   a full database built by `update`, against the last release.
 - The release planned as 0.5.1 became 0.6.0 after its preparation PR was
-  open: a new public API (`resolve()`, now `match()`) is a minor release.
+  open: a new public API (`resolve()`) is a minor release.
   Rename the version in docs and comments too, not only in the three
   version files.
 - A fix PR after the preparation PR goes into the open release section;
@@ -251,4 +271,51 @@ latest SPDX list, and `licenseid update` fetches a newer one.
   the CI of the commit the tag will take; a draft release that targets
   `main` tags its tip at publication.
 - The speed gate was skipped for 0.10.1 by the maintainer; the release
-  notes claim no speed. Run it for the next release against `v0.10.0`.
+  notes claim no speed. None is recorded for 0.10.2 and 0.10.3 either
+  (`working-docs/paper-notes/results-0-10-2-3.md`): run the next one against
+  the last tag that had a run.
+
+## Reasons behind rules of AGENTS.md
+
+`AGENTS.md` states these rules without their reasons (cut on 2026-12-24
+to keep that file under its size limit). The reasons, by its sections:
+
+- **Exit codes.** A failing standard error is pointed at the null device
+  because Python flushes it again at exit, and a flush that fails there
+  turns every status into 120.
+- **Diagnostics.** `console.emit` writes bytes because the text layer of
+  Windows writes `\r\n`, which breaks `awk` in Git Bash. Tests simulate
+  Windows with `TextIOWrapper(..., newline="\r\n")`
+  (`tests/test_output_encoding.py`). A test of "once per process" makes one
+  call a block: in one block Python's own registry hides a repeat from the
+  same line.
+- **Reading input.** SPDX data files stay strict UTF-8: a Latin-1 fallback
+  would hide a corrupt download.
+- **Database.** No `PRAGMA mmap_size`: a file cut by another program (`cp`,
+  `truncate`) under a mapped page kills the process with SIGBUS, no message
+  ([cross-platform.md](cross-platform.md)). No `LIKE` or `GLOB` pattern from
+  input: over 50,000 bytes SQLite refuses the pattern, which read as a
+  broken database
+  ([database-readiness-gate.md](database-readiness-gate.md)). A FIFO given
+  as `--db` hangs a read-only open.
+- **Lint.** CI's ruff is newer than a local one, so run `ruff check
+  --select I` too. pylint runs twice because R0801 compares files within
+  one run. `mypy` with the tree root on `PYTHONPATH` counts a module found
+  in `benchmarks/` as installed and drops its errors.
+- **Testing.** `with sqlite3.connect()` only commits; it does not close.
+  A second `autospec=True` patch over the `offline` mock fails on Python
+  3.14. A shared-cache memory database dies with its last connection, hence
+  the keep-alive connection of `make_memory_db_path`. BSD `sed -i` fails
+  and leaves a mutant unapplied, which then passes for a survivor. Windows
+  caps the length of an environment variable, and `PYTEST_CURRENT_TEST`
+  holds the test ID, hence `conftest.MAX_TEST_ID`. A mutant runs with the
+  tests and the golden runs of its own copy.
+- **User docs.** The blocks `test_docs_examples` runs: `$ licenseid`,
+  `licenseid ...  # result`, Python, `resolve()` JSON, and the worked
+  examples of `docs/resolve-flow.md`. `docs/lists.md` holds the lists
+  `resolve()` reads (`ALIASES`, `TITLES`, `TROVE_NAMES`, the `resolveurl`
+  and `resolveslash` tables, `VERSIONED_NAMES`) and the named rules (T1 to
+  T3, P1 to P3), each table read from its code object and each rule linked
+  to its function.
+- **Environment.** Without `UV_PROJECT_ENVIRONMENT`, uv makes a `.venv`.
+  The label is made once with `gh label create test-all-os`.

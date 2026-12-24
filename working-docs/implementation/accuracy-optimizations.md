@@ -1,6 +1,6 @@
 ---
 Created: 2026-05-07
-Last-Modified: 2026-12-17
+Last-Modified: 2026-12-24
 SPDX-FileContributor: Arthit Suriyawongkul
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
@@ -10,8 +10,24 @@ title: "Accuracy optimisations — May 2026"
 
 ## Accuracy optimisations — May 2026
 
-Optimisations driven by benchmark analysis of the `20260505T095558Z` run.
-All changes target accuracy without sacrificing performance.
+Status (2026-12-24): a record in thirteen dated sections, May to November
+2026. Sections 1 to 9 are of May (driven by the benchmark run
+`20260505T095558Z`); 10 to 13 carry their dates. Other notes cite the
+sections by number, so the numbers stay. `detector.py` in the older
+headings is the pipeline of that day; the modules of today are named below.
+
+| Section | Today |
+| --- | --- |
+| 1. Deprecated IDs | The redirect of a `+` ID (`superseded_by`) and `identifiers.disambiguate_deprecated_id` stand. A bare `GPL-2.0` declared as written is kept since 0.9.0: [item-52-variant-and-exact.md](item-52-variant-and-exact.md). The prefix lookup went in 0.6.0 |
+| 2, 8, 9, 13. FTS5 queries (word cap, head and tail, 20 terms, the notice-free head) | Gone in 0.10.0: Tier 1 reads the stored word 3-grams of the whole input, [gram-candidates.md](gram-candidates.md). Kept as the record of what was measured |
+| 3. Exact ID whatever its case | Stands (`shorttext`, `EXACT_MATCH_SCORE` 1.02) |
+| 4. Prose fast path in Tier 0 | Replaced: `resolve()` reads a whole input first (0.7.2, `resolvefirst`) |
+| 5. Marker boost from 0.85 | Stands (`similarity`, `marker_conf < 0.85`) |
+| 6. Comment prefixes | Stands as `normalize.strip_comment_prefixes`, called once on the whole input by `retrieval`; the call per section went with the mixed-content search in 0.10.0 |
+| 7. Tier 0 under 30 words | Stands (`shorttext.SHORT_TEXT_WORDS`) |
+| 10. `-only` / `-or-later` tie-breaker | Stands (`ranking`). `PHRASES` is now in `tests/ordering_helpers.py` |
+| 11. Loose IDs | The key stands (`versionkey`, `looseid`). Several answers of the section changed with `resolve()` first (0.7.2) and item 52 (0.9.0): see its first paragraph |
+| 12. Core text | Stands (`coretext`, `similarity.core_similarity`, `records.uneven_cores`). A copy of a core that two licences share (OLDAP-1.1 and 1.2) now gives no answer, `several licenses fit` (PR #380, roadmap item 61) |
 
 ## Changes
 
@@ -192,7 +208,7 @@ granting language around the text is the only evidence, and
   `or newer` differently. A bare `or later` needs a number before it (`sooner
   or later` is not a grant) and `not`/`no` directly before the phrase turns it
   off. Add a phrasing there and in `PHRASES` in
-  `tests/test_match_ordering.py`, not in a fourth regex.
+  `tests/ordering_helpers.py`, not in a fourth regex.
 - **Trade-off found by the before/after run.** The GNU Free Documentation
   License's own text says "or any later version", so a slice or distorted copy
   of it (not recognised as a pure license text) now resolves to
@@ -202,6 +218,21 @@ granting language around the text is the only evidence, and
   `-or-later` rows gained it). The GPL family already behaved this way.
 
 ### 11. Loose license IDs in Tier 0 (`looseid.py`, 2026-10-25)
+
+Read with care: the key and its steps are as below, the answers of
+2026-10-25 are not all those of today. `resolve()` now reads a whole input
+before Tier 0 (0.7.2) and a declared bare ID is kept (item 52), so `GPL3`
+answers `GPL-3.0` with no warning (it was `GPL-3.0-only` with one),
+`Apache2 or any later version` answers `Apache-2.0+` (it had no answer),
+`Apache2 OR MIT` answers `Apache-2.0 OR MIT`, `BSD3` answers `BSD-3-Clause`
+through an alias, and `GPL-2.0 +` has no answer. The warning's subject is
+`input` (`input: variant not stated`), no longer `match`. Names moved:
+`shorttext.match_short_text` is `shorttext.match_version_key` and
+`match_name_tier`, `identifiers.replace_plus_operator` is in
+`plusoperator`, `looseid.shown` is `errors.shown`, `matcher` is `detector`,
+and mixed content has no sections since 0.10.0. Today's rules:
+[declared-value-resolver-0-7.md](declared-value-resolver-0-7.md) and
+`AGENTS.md` ("Expression readers").
 
 `Apache2`, `GPL3`, `MPL2` and `EPL2` found no license, and `GPLv3` and
 `GPL-2` were answered by a text match with another license (LiLiQ-R-1.1,
@@ -362,6 +393,14 @@ Against the core the two scored 0.9911 and 0.996.
   database stores the cores: `licenseid update` rebuilds an older one.
 
 ### 13. A head query without copyright notices (`retrieval.py`, 2026-11-24)
+
+Removed in 0.10.0 with the FTS5 queries (`ftsquery`,
+`retrieval._notice_free_candidates`, `normalize.notice_free_head` and
+`tests/test_notice_query.py` are gone): the word grams of a whole input
+reach past a long copyright notice without a second query, and
+`tests/test_notice_recall.py` keeps the cases
+([gram-candidates.md](gram-candidates.md), section 2). The record stays for
+its measurements.
 
 Tier 1 queries the first 20 normalised words (`ftsquery.MAX_TERMS`). A title
 and a long copyright line can fill them: MIT under "The MIT License (MIT)"

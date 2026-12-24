@@ -1,6 +1,6 @@
 ---
 Created: 2026-10-29
-Last-Modified: 2026-11-24
+Last-Modified: 2026-12-24
 SPDX-FileContributor: Arthit Suriyawongkul
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
@@ -9,14 +9,23 @@ SPDX-License-Identifier: Apache-2.0
 
 # Detection and declared values
 
-Status: draft of 2026-10-29, partly built (checked 2026-11-18). It answers
-"do we need both `match()` and `resolve()`?", proposes how they fit
-together, and renames them. Built in 0.7.0 (T10a, T10b): the names (section
-2, D1, D6), D8 (0.7.1) and D10 (#158). Built for a whole input only: the
-delegation of section 3 (`resolvefirst.py`, 0.7.2; Tier 0 through
-`resolve()`, 0.8.4). Not built: the delegation of a tag and a field
-(roadmap item 50), D4 and D5. In this note `matcher.py` is now
-`detector.py`, and `docs/match.md` is `docs/resolve.md`.
+Status (2026-12-24): draft of 2026-10-29, mostly built; two parts are still
+open. It answers "do we need both `match()` and `resolve()`?", proposes how
+they fit together, and renames them.
+
+- Built: the names (section 2, D1, D6; 0.7.0), D8 (0.7.1), D9, D10 (#158);
+  the delegation of section 3 for a whole input (`resolvefirst.py`, 0.7.2;
+  Tier 0 through `resolve()`, 0.8.4) and for `license_id`
+  (`ruleread.as_declared`, 2026-12-23).
+- Open: the delegation of a tag and a field (roadmap item 50), and the
+  reader leftovers of section 7 (roadmap item 46). Both items are in
+  [`tech-debt-roadmap-reading.md`](tech-debt-roadmap-reading.md).
+- Not built, and in no roadmap item: D4 (a `resolution` key in a `detect`
+  result). D5 was replaced by D8.
+
+In this note `matcher.py` is now `detector.py`, and `docs/match.md` is
+`docs/resolve.md`. Where sections 1 and 3 speak of the full-text index, the
+texts have been matched through stored word 3-grams since 0.10.0.
 
 ## 1. Two questions
 
@@ -255,7 +264,22 @@ names.
 ## 7. Leftovers of the 0.7.0 resolver and readers reviews
 
 Seen in the whole-release review (2026-11-02 to 11-03), not fixed in 0.7.0.
-One line each, with the pull request that found it. Checked again on the
+One line each, with the pull request that found it.
+
+Checked on 0.10.4 (2026-12-24), the tag and text lines only. Gone: a tag
+`GPL-2.0-only or not later`, `GPL-2.0 or later+` and `(MIT OR GPL-2.0) or
+later` give no answer; `detect` of `GPL-2.0 +` gives none; `detect --text
+'MIT or later'` is `MIT+`; `--id $'\x1fMIT'` is not exact. Changed: a tag
+`GPL-2.0, version 3 or later` is `GPL-2.0`, exact (`resolve()` refuses it).
+Still so: a tag `(MIT) or later` is `MIT+`; `(GPL-2.0) or later`, `GPL-2.0
+or later -`, `GPL-2.0 or later-ish` and `GPL-2.0 or later ISC` answer
+`GPL-2.0-or-later`; `MIT, see LICENSE or later` is `MIT`; `GPL-2.0 (at your
+option) any later version` answers (not exact); `Apache2` and `MIT WITH
+AdditionRef-x` are refused in a tag and read by `resolve()`; `GPL-2.0
+or–later` (U+2013) is no grant in a tag. The field, TOML and resolver lines
+were not run again: read each against the code before acting on it.
+
+Checked before that on the
 0.9.0 candidate (2026-11-18), five of them: `GPL-2.0 or-later OR MIT` in a tag
 now keeps MIT; `Intel, GPL-2.0 or later` gives no answer (#221); a field
 `Apache 2.0 or later` is `Apache-2.0+`; but a tag `(MIT) or later` is still
@@ -335,5 +359,6 @@ License`) now have no answer, and the LGPL names are the `-only` guess,
 said aloud. `New BSD` and the other BSD aliases were lost, for `resolve()`
 to read; it reads them since PR #170, from a table (`alias_name`). The rest
 are item 47 of [`tech-debt-roadmap-reading.md`](tech-debt-roadmap-reading.md).
-Phrases of ten words or more that several licences share still answer 1.0
-(item 28 of [`tech-debt-roadmap.md`](tech-debt-roadmap.md)).
+A phrase of ten words or more that several licences hold gives no answer
+since PR #380; what is left is item 28 of
+[`tech-debt-roadmap.md`](tech-debt-roadmap.md).

@@ -1,6 +1,6 @@
 ---
 Created: 2026-11-08
-Last-Modified: 2026-12-03
+Last-Modified: 2026-12-24
 SPDX-FileContributor: Arthit Suriyawongkul
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
@@ -168,11 +168,12 @@ dropped as in every key.
 The `license_urls` table (`owner_id`, `is_exception`, `url`) keeps the
 List's pages as written, in List order, licences then exceptions; the key is
 computed in memory (`ListLookup.get_ids_by_url(key)`, one index per key
-function), so a change to the key needs no rebuild. `records.BUILD_VERSION`
-is now `"4"`: a database of build 3 or older warns `build vN outdated` and
-`update` rebuilds it. The packaged index (`listindex.py`) builds the same
-index from the shipped bundle. `tests/fixtures/license-list/spdx-see-also.json`
-holds the pages of 3.29.0 for the tests.
+function), so a change to the key needs no rebuild. The table came with
+build 4 (`dbschema.BUILD_VERSION`, now 12): a database of an older build is
+`build vN outdated`, not ready, and `update` rebuilds it. The packaged index
+(`listindex.py`) builds the same index from the shipped bundle.
+`tests/fixtures/license-list/spdx-see-also.json` holds the pages of 3.29.0
+for the tests.
 
 ## Measured on List 3.29.0
 
@@ -221,17 +222,17 @@ sensitive). The survey had 1 of 183 such URLs as a compound
   `urlkey.url_key` still decodes nothing (`tests/test_urlkey.py` pins it).
 - **Rejected: an allow-list of escapes** (`%20`, `%28`, `%29`, `%2B`): it
   needs a second list to keep in step with the first.
-- **Operators are upper case**, as the service is case sensitive; IDs are   read
-  case-folded as the ID alone is (`/mit` reads). A word is an exact   List
-  licence ID or, after `WITH`, an exception ID (checked against the   List, then
-  read by the leaf reader). A loose spelling (`Apache2`,   `GPLv3`, `MIT.` as a
-  word of the path), a phrase (`or later`), a   `LicenseRef-*`, `UNLICENSED`,
-  `MIT++` and an unknown ID name nothing here (`not found`), as the   single-ID
-  page: the first version read every word loosely, as `resolve()`   does, and
-  answered pages NuGet never serves (found in review). A   qualifier the grammar
-  refuses (`GPL-2.0-only+`) and a broken expression   (`(MIT`, `MIT%20OR`) are
-  refused with the reason `resolve()` gives the   decoded text, and with no
-  step.
+- **Operators are upper case**, as the service is case sensitive; IDs are
+  read case-folded as the ID alone is (`/mit` reads). A word is an exact
+  List licence ID or, after `WITH`, an exception ID (checked against the
+  List, then read by the leaf reader). A loose spelling (`Apache2`,
+  `GPLv3`, `MIT.` as a word of the path), a phrase (`or later`), a
+  `LicenseRef-*`, `UNLICENSED`, `MIT++` and an unknown ID name nothing here
+  (`not found`), as the single-ID page: the first version read every word
+  loosely, as `resolve()` does, and answered pages NuGet never serves
+  (found in review). A qualifier the grammar refuses (`GPL-2.0-only+`) and
+  a broken expression (`(MIT`, `MIT%20OR`) are refused with the reason
+  `resolve()` gives the decoded text, and with no step.
 - **The ID page comes first.** `/MIT`, `/mit`, `/GPL-2.0+` and
   `/FLTK-exception` keep their answers; `/MIT+` was `not found` and is
   `MIT+` now (detail `expression in path`).

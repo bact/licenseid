@@ -1,6 +1,6 @@
 ---
 Created: 2026-05-08
-Last-Modified: 2026-11-16
+Last-Modified: 2026-12-24
 SPDX-FileContributor: Arthit Suriyawongkul
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
@@ -10,7 +10,29 @@ status: implemented
 
 # Speed optimisation plan — 7 May 2026
 
-Implemented as PR #19 (RapidFuzz probe-gate) and PR #21
+Status (2026-12-24): the plan of 2026-05-07, kept as written. It is not
+the code of today, and two of its proposals were later found harmful: do
+not build from it. What became of each part:
+
+| Part of the plan | Outcome |
+| --- | --- |
+| 1. Fingerprints | Built as an additive tie-breaker in Tier 2 only: `fingerprint` (`FINGERPRINT_TOP_N` 20), `fingerprintstore`, `database.find_fingerprint_hits`, `similarity.boost_by_fingerprint` (`FP_BOOST` 0.05). The short-circuit before RapidFuzz and an `exception_fingerprints` table were not built. Fingerprint hits as candidates were measured and rejected ([whole-texts.md](whole-texts.md), section 6) |
+| 2b. Length filter | Not built. PR #19 built the probe gate instead (`similarity.build_probe`, `PROBE_GATE`), which since 0.10.0 guards only a candidate that gets no word region ([word-region.md](word-region.md)) |
+| 2c. `score_cutoff` | **Rejected** for the alignment: it flattens the scores of the candidates under the cut-off and loses their order ([speed-optimizations-round-2.md](speed-optimizations-round-2.md), "Rejected"). Used only where a score under the bar is never ranked: the Tier 0 scorers (`shorttext`), `similarity.core_similarity`, the whole-text search |
+| 2d, 2e. `processor=None`, `process.extract` | Built for Tier 0 only (`shorttext`). Tier 2 keeps its loop: its branches differ per candidate |
+| 3. A generated `char_count` column | Not built |
+| 3. `PRAGMA mmap_size` | Built in round 2, **reverted** on 2026-11-15: a file cut by another program kills the process with SIGBUS. Never set it (`AGENTS.md`, "Database") |
+| Tier 0 precomputed columns (PR #21) | Stand: `norm_license_id`, `norm_name` |
+| Benchmark subset | Built: `--subset N` of `benchmarks/bench_single.py` and `bench_compare.py` |
+
+The Tier 1 this plan describes (FTS5 `search_candidates`, the virtual table
+`license_index`) was replaced in 0.10.0 by stored word 3-grams
+([gram-candidates.md](gram-candidates.md),
+[plain-text-table.md](plain-text-table.md)), which made `detect()` 17 times
+faster on licence texts (a real licence file: median 329 ms to 9 ms); the
+plan's goal of under 100 ms a query was met there, not here.
+
+Implemented in part as PR #19 (RapidFuzz probe-gate) and PR #21
 (normalize-guidelines refactor + Tier-0 precomputed columns); see
 [`speed-optimizations-round-2.md`](speed-optimizations-round-2.md)
 for the results write-up. This document is the original plan.

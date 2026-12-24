@@ -1,6 +1,6 @@
 ---
 Created: 2026-10-28
-Last-Modified: 2026-11-18
+Last-Modified: 2026-12-24
 SPDX-FileContributor: Arthit Suriyawongkul
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
@@ -9,9 +9,22 @@ SPDX-License-Identifier: Apache-2.0
 
 # Review of T0 to T4 before T5 to T7
 
-Status: decisions taken by the maintainer on 2026-10-28; the task changes
-below are folded into [`resolver-0-7-plan.md`](resolver-0-7-plan.md)
-(sections 3, 8, 10 and 11).
+Status (2026-12-24): a record, closed with 0.7.0. It is the decision log of
+the 0.7.0 resolver: Q10 to Q24 (the maintainer, 2026-10-28, section 4) and
+P1 to P203 (taken while building, section 6), which
+[`../implementation/declared-value-resolver-0-7.md`](../implementation/declared-value-resolver-0-7.md)
+cites by number. A decision here says what was decided then; a later one may
+have replaced it. The table marks those replaced before 0.7.0 (P34, P64,
+P92, P95 to P99, P107, P142, P170); later releases replaced more, unmarked:
+P140 by D8 of [`match-resolve-0-8.md`](match-resolve-0-8.md) (0.7.1), the
+`--id-only` of P150 and P151 (gone in 0.8.2), "/" as OR (P31; 0.8.4). File
+and line references are those of October 2026.
+The "For 0.8" lists (sections 6 and 8) are not a backlog: what is still
+open of them is in roadmap items 46 and 50
+([`tech-debt-roadmap-reading.md`](tech-debt-roadmap-reading.md)).
+
+The task changes below were folded into
+[`resolver-0-7-plan.md`](resolver-0-7-plan.md) (sections 3, 8, 10 and 11).
 
 Names are those of 0.7.0: `match()` was renamed `resolve()` before the tag
 (T10c), the matcher is `detector.py`, and `docs/match.md` is

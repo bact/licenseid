@@ -1,6 +1,6 @@
 ---
 Created: 2026-10-06
-Last-Modified: 2026-11-18
+Last-Modified: 2026-12-24
 SPDX-FileContributor: Arthit Suriyawongkul
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
@@ -9,14 +9,16 @@ SPDX-License-Identifier: Apache-2.0
 
 # Cross-platform roadmap: open items
 
+Status (2026-12-24): open; none of the items below is built or decided. No
+roadmap item holds them: this file is their list.
+
 What was built is in
 [`../implementation/cross-platform.md`](../implementation/cross-platform.md).
 This lists the findings from the review rounds on PR #77 and the Windows
-review after it that no PR has fixed yet (read again 2026-11-18; an invalid
-UTF-8 argument was in this list and is fixed, PR #94: `input: invalid`, exit
-2). Each item says how sure we are: *confirmed* (shown by a run or a
-simulation) or *plausible* (read from code or documentation, not run on
-Windows). Nothing here is a decision; items may be
+review after it that no PR has fixed yet (read again 2026-12-24 against the
+code; nothing was run on Windows). Each item says how sure we are:
+*confirmed* (shown by a run or a simulation) or *plausible* (read from code
+or documentation, not run on Windows). Nothing here is a decision; items may be
 dropped.
 
 Order within a section is by value, highest first.
@@ -63,8 +65,10 @@ Order within a section is by value, highest first.
   escape processing on `win32`, or leave `--diff` plain there.
 - **Windows device names** (plausible). `licenseid detect CON` finds that
   `os.path.exists("CON")` is true and reads the console.
-- **Ctrl-C while modules load** (plausible, low). It exits with
-  `0xC000013A`, not 130, because it comes before `main()`'s `try`.
+- **Ctrl-C while modules load** (plausible, low). `clistart` now catches an
+  interrupt while the CLI's modules load and exits 130, on every OS (not
+  run on Windows). One that comes earlier, while Python itself starts, still
+  exits with `0xC000013A` there.
 - **Drive-relative paths on Python 3.10 and 3.11** (plausible). `Path("C:x")
   .absolute()` stays `C:x` when the current directory is on another drive;
   3.12 and later resolve it. The URI becomes `file:///C:x`.
@@ -79,16 +83,13 @@ Order within a section is by value, highest first.
   `database: invalid` (a file licenseid did not build) and the read check
   says `unreadable`, for a name that cannot be decoded. Safe, but `not found`
   would be more exact.
-- **`--clear-cache` with a held tarball.** The database, `licenses.json` and
-  `popularity.csv` are deleted, then the tarball delete fails, reported as
-  `database: delete failed: …` where the grammar wants the cache file name
-  as the subject (`spdx-data-v<ver>.tar.gz`). Recoverable.
 - **`update` for a URI that names no file** (a `vfs=` URI, another host, an
   undecodable name, `mode=memory`) still takes the cache directory from
   `Path(<URI>)`. The CLI's write guard refuses these; direct API callers do
   not get that.
-- **Newlines** (not re-checked 2026-11-18). The positional argument (`cli.py`)
-  and `detect(text=…)` skip `normalize_newlines`, which `--text` applies. CRLF
+- **Newlines.** The positional argument (`cliinput.get_input_content`) and
+  `detect(text=…)` skip `normalize_newlines`, which `--text`, a file and
+  standard input apply. CRLF
   changed no result over 359 fixtures, but `normalize.strip_comment_prefixes`
   leaves the comment closer `*/`, with the space before it, on CRLF input.
 
@@ -98,9 +99,6 @@ Order within a section is by value, highest first.
   3.13 changed `ntpath.isabs`; consider 3.14 as well or instead.
 - **Tarball member `C:\…`.** The absolute-name case checks the refusal on
   Windows; a `/evil.txt` member is tested on every OS.
-- **`truncated_1` on Windows.** It expects `unreadable` there because SQLite's
-  Unix file layer reads a 1-byte file as empty and the Windows layer does
-  not; say so in the comment next to the variant.
 - **Real tests of the Windows-only paths.** The `file:` URI cases build
   their text with `Path.as_posix()`; add a case with a UNC path when a
   Windows runner can open one without a network lookup.

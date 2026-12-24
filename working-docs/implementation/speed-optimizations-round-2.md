@@ -1,6 +1,6 @@
 ---
 Created: 2026-07-20
-Last-Modified: 2026-11-28
+Last-Modified: 2026-12-24
 SPDX-FileContributor: Arthit Suriyawongkul
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
@@ -9,6 +9,26 @@ status: implemented
 ---
 
 # Speed optimisations round 2 — 20 July 2026
+
+Status (2026-12-24): a record of 2026-07-20 (items 1 to 5, the rejected
+`score_cutoff` and the lessons) with one later item (6, of 0.10.0). The
+rejected path and the lessons hold; of the accepted items:
+
+| Item | Today |
+| --- | --- |
+| 1. Index on `licenses.name` | Stands (`dbschema.INDEXES`); `_init_db` is now `dbschema.create_schema`, and no older database is migrated: `update` rebuilds it |
+| 2. Duplicate lookups in `markers` | Stands |
+| 3. Lazy imports of `requests` and `bs4` | Stand, and more: `tests/test_startup.py` lists what must stay unloaded |
+| 4. Names cached on the instance | Replaced by `dbcache.TableCache` (PR #72): the table was not static |
+| 5. `PRAGMA mmap_size` | **Reverted** on 2026-11-15 (SIGBUS): never set it. It also disproves lesson 3 below as written: a change at the level of SQLite can change more than speed |
+| 6. Imports of a text-file call | Stands |
+| Probe-anchored windowing ("Investigated") | Closed, not built (roadmap item 11): the word region of 0.10.0 took its cost away, [word-region.md](word-region.md) |
+
+`fragment_similarity()` and its alignment are those of
+[word-region.md](word-region.md) now; the warning against `score_cutoff`
+is still in its docstring. `_connect()` and one connection per query are
+gone: a `detect()` call reads on one connection
+(`LicenseDatabase.reading()`).
 
 Follow-up to [`speed-optimizations.md`](speed-optimizations.md)
 (planned) and the work merged in PR #19 (RapidFuzz probe-gate) and PR #21
@@ -165,7 +185,9 @@ unaffected.
 
 Reverted 2026-11-15: a file cut by another program killed the process with
 SIGBUS, and without the pragma no match was measurably slower (see
-`tech-debt-resolved-0-5.md`, item 40).
+[`tech-debt-resolved-0-5.md`](tech-debt-resolved-0-5.md), item 40). What
+follows is the case made for it in July, kept to show why "Risk: none" was
+wrong.
 
 **File:** `database.py`
 

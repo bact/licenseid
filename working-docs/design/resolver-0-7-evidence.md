@@ -1,6 +1,6 @@
 ---
 Created: 2026-10-28
-Last-Modified: 2026-11-18
+Last-Modified: 2026-12-24
 SPDX-FileContributor: Arthit Suriyawongkul
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
@@ -9,7 +9,13 @@ SPDX-License-Identifier: Apache-2.0
 
 # Evidence for the 0.7.0 resolver
 
-The design it feeds, the proposal of 2026-10-28, was removed in 0.9.0:
+Status (2026-12-24): a dated record of three measurements (0.6.0 on
+2026-10-28, `main` on 2026-10-29, 0.7.0 on 2026-11-03), kept as measured;
+the resolver they fed is built. To measure a later release, run
+`pytest tests/test_resolver_sample.py` (the frozen sample) or the tool of
+`tools/pypi_licence_sample/README.md` (a fresh one).
+
+The design it fed, the proposal of 2026-10-28, was removed in 0.9.0:
 `git show v0.8.4:working-docs/design/expression-resolution.md`.
 
 What `resolve()` 0.6.0 does on licence values that real packages declare,

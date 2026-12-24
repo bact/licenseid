@@ -1,6 +1,6 @@
 ---
 Created: 2026-04-28
-Last-Modified: 2026-11-18
+Last-Modified: 2026-12-24
 SPDX-FileContributor: Arthit Suriyawongkul
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
@@ -9,12 +9,17 @@ SPDX-License-Identifier: Apache-2.0
 
 # New matcher design
 
-Status: sketch of 2026-04-28, mostly built (checked 2026-11-18). Built: the
-pipeline of section 1 (SQLite FTS5 recall in `retrieval.py`, RapidFuzz
-ranking in `similarity.py`) and the coverage metric. Not built: the "Base +
-Delta" variant analysis (critical legal tokens, paragraph-level comparison);
-`--diff` shows a word diff of the best match only. The `Apache-2.0` and
-`Pixar` confusion is roadmap item 13. Statistics are those of List 3.28.0.
+Status (2026-12-24): superseded; kept only as the first sketch of the
+matcher (2026-04-28). The pipeline of section 1 was built (FTS5 recall,
+RapidFuzz ranking, the coverage metric) and then replaced in 0.10.0: Tier 1
+reads stored word 3-grams and Tier 2 aligns on a word region
+([`gram-candidates.md`](../implementation/gram-candidates.md),
+[`word-region.md`](../implementation/word-region.md)); nothing reads FTS5.
+Never built: the "Base + Delta" variant analysis (critical legal tokens,
+paragraph-level comparison); `--diff` shows a word diff of the best match
+only. The `Apache-2.0` and `Pixar` confusion is settled (roadmap item 13,
+PR #256): a text found whole lists no look-alike. Statistics are those of
+List 3.28.0. For how matching works now: `docs/how-it-works.md`.
 
 There is an issue with licenses that slightly modified from another license.
 Like small revision in one section or an additional of only one clause.

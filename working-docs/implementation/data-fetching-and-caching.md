@@ -1,6 +1,6 @@
 ---
 Created: 2026-09-18
-Last-Modified: 2026-12-08
+Last-Modified: 2026-12-24
 SPDX-FileContributor: Arthit Suriyawongkul
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
@@ -330,10 +330,10 @@ matching guidelines). The bundle carries every licence template.
 ## Exception texts in the bundle
 
 Since build 12 the database keeps the text of each exception (table
-`exception_texts`, normalised as `license_texts` is, in List order), so that
-a later change can name an exception text that a file holds (roadmap item
-70; the plan is `working-docs/design/exception-texts.md`). Nothing reads the
-table yet.
+`exception_texts`, normalised as `license_texts` is, in List order).
+`exceptiontexts` reads it to name the exception texts a file holds
+(`detect`'s `EXCEPTIONS`; roadmap item 70, resolved, in
+[`tech-debt-resolved-0-10.md`](tech-debt-resolved-0-10.md)).
 
 - **Additive key, no format bump**, as for templates: each exception entry
   of the bundle has a `text` key, a string or null. The format stays 1;

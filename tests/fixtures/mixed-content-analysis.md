@@ -100,3 +100,11 @@ LLM-derived **templates**:
 
 By randomly combining a target license's data with these templates, we will
 accurately mimic the real-world dataset distribution.
+
+## What was built
+
+The templates are in `scripts/fixture_mixed.py` under other names:
+`PY_HEADER_TEMPLATE`, `README_TEMPLATE`, `PACKAGE_JSON_TEMPLATE`,
+`HTML_TEMPLATE` and `YAML_TEMPLATE` (no `pyproject.toml` template). The
+proportions above were written with the plan and name no source: read them
+as the mix the fixtures aim at, not as a measurement.

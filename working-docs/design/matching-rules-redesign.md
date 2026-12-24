@@ -47,7 +47,7 @@ Decide:
   `versionkey.version_key`); a non-ASCII letter refuses the value (item 33,
   done);
 - one depth cap on every Python version (item 19, done: 150 operators
-  and 150 brackets, `identifiers.parse_expression`);
+  and 150 brackets, `exprparse.parse_expression`);
 - whether to delegate to `py_spdx_license` once it parses "+" in linear
   time (item 26).
 
@@ -60,7 +60,7 @@ from the bugs.
 
 ## 2. Certainty: who may answer, and how sure
 
-Items 93, 28, 35.
+Items 93 and 28 (item 35 is closed).
 
 Missing taxonomy: the kinds of evidence (declaration, exact ID or name,
 look-alike name, phrase, whole text, close text) and the strongest answer
@@ -76,8 +76,8 @@ Decide:
   text, while the SPDX guidelines let replaceable and omittable text differ
   (a filled-in copyright line, a title); for a declared value item 52
   settled it (exact where a list defines the reading);
-- whether a deprecated row with no text stays a Tier 2 candidate (item 35;
-  one case closed by PR #212).
+- whether a deprecated row with no text stays a Tier 2 candidate (the case
+  of item 35 is closed, PR #212).
 
 ## 3. Ranking: certainty apart from closeness
 
@@ -121,5 +121,5 @@ to standard error (item 12, PR #73). Every `sqlite3.Error` of a read becomes
 
 ## Not part of this redesign
 
-Fixes that need no new rule: speed (items 27, 29, 23, and 11 with its
-own plan), upstream waits (items 2 and 26).
+Fixes that need no new rule: speed (items 27, 29, 23 and 11, all closed),
+upstream waits (items 2 and 26, open).

@@ -1,6 +1,6 @@
 ---
 Created: 2026-11-17
-Last-Modified: 2026-11-28
+Last-Modified: 2026-12-24
 SPDX-FileContributor: Arthit Suriyawongkul
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
@@ -13,7 +13,8 @@ Items of [`../design/tech-debt-roadmap.md`](../design/tech-debt-roadmap.md)
 resolved from 2026-11-17 on, in the order they were resolved. The earlier
 ones are in [`tech-debt-resolved-0-5.md`](tech-debt-resolved-0-5.md); this
 part was split from it when it passed the file size limit. Item numbers are
-the roadmap's.
+the roadmap's. Which log holds which dates: "The five logs" at the end of
+[`tech-debt-resolved.md`](tech-debt-resolved.md).
 
 ## Items 50, 51, 54 (marks on a value, PR #220, 2026-11-17)
 
@@ -778,7 +779,8 @@ the marker reads one of them and answers for the file: Pillow 11.2.1's
   a candidate); tied to item 59.
 - **Left, old database**: a database older than build 5 has no `same_text`
   groups, so `--top` drops the other `-only`/`-or-later` twin of a text found
-  (the printed answer is unchanged; the database warns `build vN outdated`).
+  (the printed answer is unchanged; the database warns `build vN outdated`;
+  since 0.10.0 such a file is not ready and `update` rebuilds it).
 
 Item 35's last open bullet (`LICENSE`, Apache-2.0, three times over answered
 `BSD-4-Clause` 0.9025 through the floor) was fixed by PR #242: on 4c5d13e and

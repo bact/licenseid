@@ -1,6 +1,6 @@
 ---
 Created: 2026-11-16
-Last-Modified: 2026-11-17
+Last-Modified: 2026-12-24
 SPDX-FileContributor: Arthit Suriyawongkul
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
@@ -13,7 +13,10 @@ Items of [`../design/tech-debt-roadmap.md`](../design/tech-debt-roadmap.md)
 resolved from 2026-10-22 (0.5.0) on, in the order they were resolved. The
 older ones are in [`tech-debt-resolved.md`](tech-debt-resolved.md); this
 part was split from it on 2026-11-16, when it passed the file size limit.
-Item numbers are the roadmap's.
+Item numbers are the roadmap's. The entries up to "Item 46, part" have no
+heading: each is a bullet at the left margin that names its item in its
+first lines. Which log holds which dates: "The five logs" at the end of
+[`tech-debt-resolved.md`](tech-debt-resolved.md).
 
 - Two named-pipe tests could hang the suite (item 38, Priority 15;
   2026-10-22). `test_a_named_pipe_is_refused_rather_than_waited_on` and
@@ -276,7 +279,9 @@ Item numbers are the roadmap's.
     process hangs).
   - Still open: SQLite maps the `-shm` file of a WAL database whatever
     `mmap_size` says; a cut `-shm` of a database left in WAL by an old version
-    still kills the process (item 53). Not measured: a cold page cache, Linux.
+    still kills the process (item 53, closed as a known limit on
+    2026-11-18: [`tech-debt-resolved-0-9.md`](tech-debt-resolved-0-9.md),
+    "Small leftovers"). Not measured: a cold page cache, Linux.
   - Tests: `test_file_cut_between_queries_of_a_block` (child process; cut to
     0, 1 byte, a page, mid-page, cut and extended, half rewritten, replaced)
     and `test_file_cut_while_a_statement_runs`, in
@@ -393,6 +398,9 @@ Item numbers are the roadmap's.
     fails it: re-decide), and times a 60,000-character word on the
     real-sized fixture database (`tests/long_text_db.py`): a 5-row index ran
     the same query in 0.04 s on `main`, so it cannot fail there.
+  - Gone since 0.10.0: the FTS5 table is not read
+    ([`plain-text-table.md`](plain-text-table.md)), and `ftsquery`, its
+    test and `benchmarks/bench_fts5_recall.py` went with it.
 
 ## Item 56 (2026-11-16)
 

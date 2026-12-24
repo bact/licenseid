@@ -1,6 +1,6 @@
 ---
 Created: 2026-05-07
-Last-Modified: 2026-11-16
+Last-Modified: 2026-12-24
 SPDX-FileContributor: Arthit Suriyawongkul
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
@@ -9,6 +9,18 @@ title: "Threshold optimisations — 7 May 2026"
 ---
 
 ## Threshold optimisations — 7 May 2026
+
+Status (2026-12-24): a record of 2026-05-07, kept for its figures and for
+why Tier 0 ends at 30 words. `detector.py` and `_match_short_text` are the
+names of that day; "FTS5" is the Tier 1 of then, replaced in 0.10.0
+([gram-candidates.md](gram-candidates.md)).
+
+| Here | Today |
+| --- | --- |
+| Change 1: Tier 0 only under 30 words | Stands: `shorttext.SHORT_TEXT_WORDS`. Since 0.7.2 `resolve()` reads a whole input first, and an input under 10 words that nothing reads gets no text match (`resolvefirst`) |
+| Change 2: no marker scan under 30 words | Stands, narrowed: a short input is still read for a tag, a manifest's licence field and a GNU notice that stands alone (`MarkerDetector.detect_short`) |
+| Next steps 1 and 2 (exact ID whatever its case, deprecated ID) | Built: [accuracy-optimizations.md](accuracy-optimizations.md), sections 1 and 3 |
+| Next steps 3 to 5 (tail recall, head and tail re-ranking, FTS5 terms under distortion) | Not built as proposed; the questions went with the FTS5 queries in 0.10.0 |
 
 Driven by the `20260507T120849Z` full-coverage benchmark run
 (695 SPDX 3.28.0 licences, both `license-marker` and `main` branches).

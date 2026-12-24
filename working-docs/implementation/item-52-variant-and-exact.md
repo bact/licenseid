@@ -1,6 +1,6 @@
 ---
 Created: 2026-11-16
-Last-Modified: 2026-12-03
+Last-Modified: 2026-12-24
 SPDX-FileContributor: Arthit Suriyawongkul
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
@@ -8,6 +8,15 @@ SPDX-License-Identifier: Apache-2.0
 ---
 
 # Item 52: the variant option and `EXACT`
+
+Status (2026-12-24): current, with the changes listed here. Released in
+0.9.0. It covers `--variant`, `VARIANT_STATED`, the `EXACT` rule and
+`exclude`/`hint` on free text (`variants`, `variantstated`, `looseid`,
+`resolvefirst.is_exact`). Changed since: `VARIANT_STATED` is no longer the
+last field (`SAME_TEXT`, `REASON`, `EXCEPTIONS` and `TEXTS` follow it); a
+hint obeys `exclude` (PR #224); the mixed-content search and its
+fewer-than-5 test are gone (0.10.0); a tag refuses an "only" after an
+operand of a list (`variants.qualify_trailing_only`).
 
 Roadmap item 52 of
 [`../design/tech-debt-roadmap-reading.md`](../design/tech-debt-roadmap-reading.md).
@@ -56,9 +65,10 @@ never gives a deprecated ID, and says it is a decision.
   (`variants.output_bar`: `--threshold`, `--exact`, `--top`; 0.85 in the
   API), a text's guess only at `variants.ANSWER_SCORE` (0.85) or more. The
   DETAIL is the licence (`GPL-2.0`), never the text.
-- **Output**: `VARIANT_STATED` is the last field of the `detect` record
-  (JSON `variant_stated`): `true` when the input's words or an
-  `-only`/`-or-later` ID state it, `false` for a guess or a bare ID kept,
+- **Output**: `VARIANT_STATED` was then the last field of the `detect`
+  record (JSON `variant_stated`; later fields follow it now): `true` when
+  the input's words or an `-only`/`-or-later` ID state it, `false` for a
+  guess or a bare ID kept,
   empty where no licence has a variant (`MIT`); a compound is `false` when
   any operand is. `is-*` records have no such field.
 - **`is-osi` and `is-fsf`** judge a kept bare or `-with-` ID by its `-only`
@@ -113,10 +123,11 @@ One reader judges it: `variants.stated_of` (the field) and
 `variants.guessed_of` (rule (c), the warnings, the override). A form is
 stated only by the input's words: the ID itself, "only", a grant read by
 `classify.grant_end`, a "+", each beside its own licence in a compound
-(`_supports`, `_family_pattern` with re-spellings such as `GPLv2` and `GPL
-2.0`; another version's words, `GPL-2.0 version 3 only`, state nothing).
+(`variantstated.supports`, `_family_pattern` with re-spellings such as
+`GPLv2` and `GPL 2.0`; another version's words, `GPL-2.0 version 3 only`,
+state nothing).
 No evidence states nothing. A form in `decided` is never stated, whatever
-another operand says: `identifiers` merges equal operands, so
+another operand says: `idnormalize` merges equal operands, so
 `GPL-2.0-only AND GPL-2.0` reads as one `GPL-2.0-only`, and only the mark
 can tell that the second was decided.
 
@@ -141,15 +152,17 @@ added once. A bare deprecated ID stands for both twins (`GPL-2.0+` for the
 option: deprecated ID: exclude GPL-2.0; using GPL-2.0-only,
 GPL-2.0-or-later` (`idoptions.upgraded_options`, once per call). A form the
 option chose after `exclude` ran is no excluded ID
-(`variants.settle_free_text`). Still pinned `# BUG:` (roadmap item 46): a
-hint undoes `exclude`; a hint counts towards the fewer-than-5 test.
+(`variants.settle_free_text`). The two cases pinned `# BUG:` then (roadmap
+item 46: a hint undid `exclude`; a hint counted towards the fewer-than-5
+test of the mixed-content search) are closed: PR #224, and the search went
+in 0.10.0.
 
 ## Paths rejected
 
 - **A `variant_guessed` flag** set at each reader: review rounds 7 to 9
   kept finding a reader that forgot it. Replaced by `evidence` and one
   fail-closed reader (I3 breaks in a probe: 14 to 0).
-- **Counting heuristics**: `_supports` counted the places a value names a
+- **Counting heuristics**: `supports` counted the places a value names a
   family against the operands of the form; each fix (rounds 15 to 18) broke
   a re-spelt copy (`(GPL-2.0-only OR MIT) AND (GPLv2-only OR X)`). Replaced
   by the operand marks of `decided`.
@@ -180,17 +193,18 @@ invariant.
   with a false warning; the `-or-later` row scores far lower, so it is no
   peer to swap with. Widening the signal to the marker's own words would
   fix it; reading the whole input would flip the Python case above.
-- `test_a_tag_reads_an_only_after_an_operand_of_a_list`
-  (`tests/test_variant_operands.py`): a tag answers `MIT OR GPL-2.0 only`
-  as `main` did; the argument and a field refuse it (I1). Refusing would
-  lose an answer `main` gave.
+- Closed since: a tag answered `MIT OR GPL-2.0 only` as `main` did, where
+  the argument and a field refused it (I1). A tag refuses it too now
+  (`test_a_tag_refuses_an_only_after_an_operand_of_a_list`,
+  `tests/test_variant_operands.py`).
 - `tests/test_variant_invariants.py`: a deprecated List name (AGPL)
   answers `-only` as the argument under `auto`, the bare ID in a tag or a
   field (I1); one name reader needs a larger change.
 - Not pinned: `eCos 2.0` (`deprecated_ambiguous` and `separator`) stays
-  exact, as on `main`; `--id GPL2+` is exact where the argument is not; a
-  notice before a full GPL text is not read for its grant (the pure-text
-  rule); an ID a marker finds in prose counts as declared.
+  exact, as on `main`; `--id GPL2+` was exact where the argument was not
+  (both are inexact now); a notice before a full GPL text is not read for
+  its grant (the pure-text rule); an ID a marker finds in prose counts as
+  declared.
 
 ## Measured
 
@@ -208,7 +222,7 @@ invariant.
   (`gpl-3.0.html` is `GPL-3.0`); one operand order in a field or tag, as
   the argument; `or-later` decides two junk text matches below the
   warning bar. Four cases are in `tests/test_variant_registry_values.py`.
-- Cost: `_supports` splits lines only for a declared value; a text's
+- Cost: `supports` splits lines only for a declared value; a text's
   evidence returns first (a split per result cost 2.5 times `main` on
   400,000 blank lines).
 

@@ -1,6 +1,6 @@
 ---
 Created: 2026-10-27
-Last-Modified: 2026-12-02
+Last-Modified: 2026-12-24
 SPDX-FileContributor: Arthit Suriyawongkul
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
@@ -12,14 +12,18 @@ SPDX-License-Identifier: Apache-2.0
 The 0.7.0 state (compounds, prose and trove names, the packaged list, the
 rename) is in
 [declared-value-resolver-0-7.md](declared-value-resolver-0-7.md). The names
-below are those of 0.6.0.
+below are those of 0.6.0: `match()` is `resolve()` since 0.7.0, and
+`detect` then meant the old matcher. Points a later release changed are
+marked "since".
 
 `licenseid.match(value)` (`resolver.py`, types in `resolvertypes.py`)
 answers which SPDX expression a declared licence value stands for, and
 lists each step taken. `detect` answers which licence a text is. The two
 differ on purpose in one place: `match` never narrows a bare deprecated ID
 (`GPL-3.0` is category `assumed_only`, both variants offered), while `detect`
-narrows it to `-only` and warns.
+narrowed it to `-only` and warned (since 0.9.0, roadmap item 52, `detect`
+keeps a declared value as written under the default `--variant auto`:
+[item-52-variant-and-exact.md](item-52-variant-and-exact.md)).
 
 ## Decisions from the pre-release review
 
@@ -31,13 +35,16 @@ seven more. What was decided:
   exception by its ID, with its case and deprecation read as a licence's.
   Only AND and OR make an `expression` of several licences. An unknown
   exception gives `unresolved`. A grant written after the exception
-  (`GPL-2.0 WITH Classpath-exception-2.0 or later`) is also `unresolved`:
-  `detect` gives that grant to the licence, but `match` does not move
-  words.
+  (`GPL-2.0 WITH Classpath-exception-2.0 or later`) was also `unresolved`:
+  `detect` gave that grant to the licence, but `match` did not move
+  words (today `resolve()` reads it too, as `GPL-2.0-or-later WITH
+  Classpath-exception-2.0`: with WITH the grant belongs to the licence).
 - **LicenseRef.** A whole `LicenseRef-*` (with `DocumentRef-*:`, idstrings
   as SPDX defines them, so no "_") names itself, as written: category
-  `exact`. It takes no "+" (`malformed`) and has no `-or-later`
-  (`unresolved`). The predicate is `identifiers.is_license_ref`.
+  `exact`. It takes no "+" (`malformed`) and had no `-or-later`
+  (`unresolved`; today a grant in words after it is `malformed`, and
+  `LicenseRef-x-or-later` is a reference of that name, `exact`).
+  The predicate is `exprtokens.is_license_ref`.
 - **A qualifier stated twice** is `malformed` on every path: "+" twice,
   a grant twice, a "+" and then a grant (`GPLv3+ or later`), and
   `-only`/`-or-later` with either. A value that names no licence stays
@@ -93,9 +100,11 @@ seven more. What was decided:
 - **Older databases.** The rename successor is written at build time.
   Before, a database already at the release `update` found was skipped,
   and nothing told the user to rebuild. Each build now stores
-  `build_version` (`records.BUILD_VERSION`) beside `normalization_version`.
-  An older stamp, or none, warns
-  `database: build v1 outdated: current v2; run 'licenseid update'`, and
+  `build_version` (`dbschema.BUILD_VERSION`) beside `normalization_version`.
+  An older stamp, or none, warned
+  `database: build v1 outdated: current v2; run 'licenseid update'` (since
+  0.10.0 it is not ready, exit 2:
+  [database-readiness-gate.md](database-readiness-gate.md), "One shape"), and
   `update` rebuilds such a database at the release it has. The
   normalisation stamp works the same way now, so neither needs `--force`.
 - **A "+" after a qualifier in an expression.** `MIT OR GPL-2.0-only+`
@@ -104,7 +113,7 @@ seven more. What was decided:
   answers None for both. `--id GPL-2.0-only+` is a usage error (exit 2):
   `is_simple_expression` refuses it. `--id MI+` is well formed and names
   no licence, so it exits 1, as `--id Foo` does.
-- **A path that names no file** (`cli.get_input_content`,
+- **A path that names no file** (`cliinput.get_input_content`,
   `textinput.looks_like_path`). A URL without its scheme
   (`www.apache.org/licenses/LICENSE-2.0`) is no path: a host name before
   the first "/" says so. Licence IDs joined by "/" (`MIT/Apache-2.0`) are

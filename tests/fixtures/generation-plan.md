@@ -140,3 +140,16 @@ After the generation scripts are implemented and run:
 - The `tests/fixtures/README.md` will be updated to document these
   characteristics, generation techniques, and known limitations to aid future
   developers and AI assistants.
+
+## What was built
+
+This plan was followed and is kept as a record; `README.md` describes the
+fixtures as they are. Where the script differs from the plan:
+
+- Type 3 has one file for every licence in use (695), not a sample, with
+  heads and tails of 300, 500, 700, 800, 900, 1000, 1500 and 2000
+  characters; no 3000 and no `head_X_tail_Y` keys.
+- Types 1 and 2 hold 60 and 59 entries; type 5 has 183 files in 60 folders.
+- The script reads the texts from the SPDX release it downloads, not from
+  `license-text-long/`; it is split over `scripts/generate_fixtures.py`,
+  `fixture_distort.py`, `fixture_mixed.py` and `fixture_dirs.py`.

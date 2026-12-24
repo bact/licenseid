@@ -1,6 +1,6 @@
 ---
 Created: 2026-04-28
-Last-Modified: 2026-11-16
+Last-Modified: 2026-12-24
 SPDX-FileContributor: Arthit Suriyawongkul
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
@@ -8,6 +8,19 @@ SPDX-License-Identifier: Apache-2.0
 ---
 
 # Performance Optimization Walkthrough
+
+Status (2026-12-24): a record of 2026-04-28, the first tuning of the
+matcher, kept for its figures. It does not describe the code of today, and
+`detector.py` here means the whole pipeline, now split over `retrieval`,
+`similarity`, `ranking` and `records`.
+
+| Here | Today |
+| --- | --- |
+| FTS5 query cut to 100 words, 50 candidates, the retrieval test | Gone in 0.10.0. Tier 1 reads the stored word 3-grams of the whole input and gives Tier 2 at most 20 candidates: [gram-candidates.md](gram-candidates.md) |
+| Rule 1 (full) and Rule 2 (a fragment under 500 words) | The two rules stand (`similarity.alignment_affordable`, `ALIGN_MAX_WORDS` 500). A fragment is aligned on the region its words locate, not on the whole text: [word-region.md](word-region.md) |
+| Composite scoring | Stands: the coverage bonus and penalty of `similarity.calculate_final_score` |
+| Bulk inserts, `is_high_usage` | Stand: `records.insert_records`, called by `database._write_db_records` |
+| Verification results | Figures of that day, on the fixtures of that day |
 
 ## Improvements
 

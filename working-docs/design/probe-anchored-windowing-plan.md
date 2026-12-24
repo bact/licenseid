@@ -1,17 +1,25 @@
 ---
 Created: 2026-07-20
-Last-Modified: 2026-11-16
+Last-Modified: 2026-12-24
 SPDX-FileContributor: Arthit Suriyawongkul
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
 SPDX-License-Identifier: Apache-2.0
-status: planned
+status: superseded, not built
 ---
 
 # Probe-anchored windowing — plan
 
-See also: [`tech-debt-roadmap.md`](tech-debt-roadmap.md) for priority
-among deferred work.
+Status (2026-12-24): superseded and never built; roadmap item 11 is closed
+([`tech-debt-resolved-0-10-3.md`](../implementation/tech-debt-resolved-0-10-3.md)).
+The cost it aimed at is gone: since 0.10.0 Tier 2 aligns a fragment on the
+region of the text that its words locate
+([`word-region.md`](../implementation/word-region.md); `wordregion`,
+`regionalign`), which took the two inputs of the item from 17.79 s to
+0.05 s. The probe (`similarity.build_probe`, `PROBE_GATE`) remains for a
+candidate with no stored codes or a weak word alignment. What still holds
+from below is the warning of "Risks", point 1: a change to the window shows
+in `--diff`.
 
 **Changed since this plan (2026-09-30, roadmap item 16).** The probe is no
 longer always 60 whole words of a 120-499-word query. `build_probe()` also
@@ -125,7 +133,7 @@ Unlike `score_cutoff` (which only affected an internal ranking value for
 already-rejected candidates), this changes **which substring of the candidate is
 aligned** for *any* candidate scored this way — including the eventual winner.
 The window stays internal, but `--diff` recomputes it
-(`AggregatedLicenseMatcher.diff_pair`) and `cli.py`'s `show_diff()` renders a
+(`LicenseDetector._diff_pair`) and the CLI's `show_diff()` renders a
 word-by-word diff against it. An estimated window that's shifted from the true
 optimal alignment would produce a visibly worse or misleading diff even in cases
 where the *score* comes out fine. The recall benchmarks (`bench_compare.py`) do
@@ -202,9 +210,6 @@ in the matching pipeline. Do not treat this number as reliable; it is a
 projection from the query-length-vs-cost data above, not a measurement of
 the actual implementation, which does not exist yet.
 
-## Status
+## Outcome
 
-Not started. Next step, if picked up: prototype the lower-risk "larger
-probe" variant first, measure its actual speedup, and decide whether the
-full estimated-window version is worth the additional risk and validation
-cost before attempting it.
+Not built: see the status at the top.

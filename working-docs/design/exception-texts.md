@@ -1,6 +1,6 @@
 ---
 Created: 2026-12-08
-Last-Modified: 2026-12-08
+Last-Modified: 2026-12-24
 SPDX-FileContributor: Arthit Suriyawongkul
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
@@ -9,11 +9,13 @@ SPDX-License-Identifier: Apache-2.0
 
 # Exception texts in a file: design for item 70
 
-Built: D1 to D4 are merged (PRs #325 to #327) and item 70 is resolved; the
-record is in
-[`../implementation/tech-debt-resolved-0-10.md`](../implementation/tech-debt-resolved-0-10.md).
+Status (2026-12-24): built, in 0.10.2. D1 to D4 are merged (PRs #325
+to #327) and item 70 is resolved; the record is in
+[`../implementation/tech-debt-resolved-0-10.md`](../implementation/tech-debt-resolved-0-10.md),
+the fields in `docs/output.md`. This note is kept for the decisions and the
+paths rejected.
 
-Item 70 of [`tech-debt-roadmap.md`](tech-debt-roadmap.md), asked by Pitloom
+Item 70 of the roadmap, asked by Pitloom
 (handoffs of 2026-11-26, C5, and 2026-11-28, D4): numpy's `LICENSE.txt`
 holds the whole GCC Runtime Library Exception 3.1 beside the GPL-3.0 text,
 and `TEXTS` names no exception. Can licenseid find exception texts and name
@@ -27,20 +29,21 @@ text under 40 words (`GNOME-examples-exception`,
 `GStreamer-exception-2005`) is never
 listed: the `TEXTS` search names no shorter text.
 
-## What licenseid has today
+## What licenseid had before
 
-Checked on `main` after PR #324, with the SPDX License List 3.29.0:
+Checked on `main` after PR #324, before D1, with the SPDX License List
+3.29.0:
 
 - numpy 2.2.6 (`numpy-2.2.6.dist-info/LICENSE.txt`, 47,755 bytes): no
   answer, `REASON=several texts`,
   `TEXTS=BSD-3-Clause BSD-3-Clause-Open-MPI GPL-3.0-only`. The exception
-  (lines 201 to 280) is named nowhere; `docs/output.md` says so.
-- The database keeps each exception's ID, name, deprecation and pages
+  (lines 201 to 280) was named nowhere.
+- The database kept each exception's ID, name, deprecation and pages
   (tables `exceptions` and `license_urls`), never its text.
 - The texts exist upstream: all 86 exceptions of 3.29.0 have one
   (`licenseExceptionText`, and `text/<ID>.txt` in the release tarball).
-  `spdxdata._of_licenses` keeps only the texts whose ID is a licence, so
-  `update` drops them on every source.
+  `spdxdata._of_licenses` kept only the texts whose ID is a licence, so
+  `update` dropped them on every source.
 - Their size: 83 KB of text, 21 KB gzipped, about 1.6 % of the 1.3 MB
   compact bundle. The shortest is 30 words, the median 108, the longest
   667; none is under `resolvefirst.MIN_TEXT_WORDS`.

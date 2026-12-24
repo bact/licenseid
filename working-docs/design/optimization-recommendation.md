@@ -9,9 +9,16 @@ SPDX-License-Identifier: Apache-2.0
 
 # Benchmark analysis and optimisation recommendation
 
-> **Status note (2026-11-18):** the figures and function names (`matcher.py`,
-> `_match_short_text`, `_calculate_final_score`) are those of May 2026 and
-> were not re-benchmarked. Built, as recorded in
+> **Status (2026-12-24):** superseded; a dated benchmark analysis of May
+> 2026, kept for its figures. What it recommended was built or dropped by
+> 0.9.0 (below), and the engine it measured (FTS5 recall, a head and tail
+> query, alignment on a whole text) was replaced in 0.10.0
+> ([`gram-candidates.md`](../implementation/gram-candidates.md),
+> [`word-region.md`](../implementation/word-region.md)).
+>
+> The figures and function names (`matcher.py`, `_match_short_text`,
+> `_calculate_final_score`) are those of May 2026 and were not
+> re-benchmarked. Built, as recorded in
 > [`../implementation/accuracy-optimizations.md`](../implementation/accuracy-optimizations.md)
 > (sections 2, 3, 5, 6, 8): items 1 and 2 of "Remaining open issues" (the
 > case-fold exact ID, 2026-08-19; the deprecated-ID redirect, first through
@@ -19,7 +26,8 @@ SPDX-License-Identifier: Apache-2.0
 > cap back to 100, the comment-prefix stripper and the dual head and tail
 > query. Not built as proposed: head and tail scored apart (Tier 2 aligns a
 > fragment to the best window of a licence, `similarity.py`) and the
-> head-and-tail re-ranking (item 6). The tail recall floor (item 7) is closed;
+> head-and-tail re-ranking (item 6). The tail recall floor (item 5; roadmap
+> item 7) is closed;
 > item 3 (type 4 at 5% distortion) was not re-measured. Since roadmap item 52
 > (PR #212) a bare `GPL-2.0` declared as written stays `GPL-2.0`; only
 > `--variant only` reads it as `GPL-2.0-only`

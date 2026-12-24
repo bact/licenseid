@@ -1,6 +1,6 @@
 ---
 Created: 2026-11-27
-Last-Modified: 2026-12-03
+Last-Modified: 2026-12-24
 SPDX-FileContributor: Arthit Suriyawongkul
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
@@ -10,13 +10,31 @@ title: "Tier 2 on the word region (0.10.0 task T4)"
 
 ## Tier 2 on the word region (0.10.0 task T4)
 
-Status: task T4 of the 0.10.0 speed plan
-(`working-docs/design/speed-0-10-plan.md`, section 3.2), built 2026-11-27
-on the T3 tree ([gram-candidates.md](gram-candidates.md)), not merged.
-Measurements: Apple M-series, Python 3.10, SPDX License List 3.29.0, the
-harness of `.claude/speed-0-10` (sides `T4-1` to `T4-3`) against side
-`T3-2` and the 0.9.4 baseline, and runs of the harness sets on the T3 tree
-(`base`) and this one, side by side.
+Status (2026-12-24): current. It covers how Tier 2 scores a fragment (an
+input shorter than a candidate's text): `wordregion`, `regionalign` and
+`similarity.fragment_similarity`. Task T4 of the 0.10.0 speed plan
+(`working-docs/design/speed-0-10-plan.md`, section 3.2), released in 0.10.0
+(PR #249). It replaced the scan of the whole text by
+`partial_ratio_alignment`, whose record is
+[performance-optimization.md](performance-optimization.md) and
+[speed-optimizations-round-2.md](speed-optimizations-round-2.md); the probe
+gate of that scan (`similarity.build_probe`) still guards a candidate that
+gets no region, and probe-anchored windowing (roadmap item 11) is closed,
+not built.
+
+Changed since: Python 3.11 and later run RapidFuzz 4.0.1 or later (PR #383),
+which is faster on long texts and can score a text slightly differently
+from Python 3.10's 3.14.5; a fragment that the texts of several licences
+hold word for word gives no answer (`textties`, PR #380). The ties of
+section 6 were not measured again.
+
+Measurements: built 2026-11-27 on the T3 tree
+([gram-candidates.md](gram-candidates.md)); Apple M-series, Python 3.10,
+SPDX License List 3.29.0; the speed gate harness (now
+`benchmarks/speedgate`; its runs were kept outside the repository, in
+`.claude/speed-0-10`), sides `T4-1` to `T4-3` against side `T3-2` and the
+0.9.4 baseline, and runs of the harness sets on the T3 tree (`base`) and
+this one, side by side.
 
 ### 1. What was built
 

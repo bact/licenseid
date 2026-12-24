@@ -1,6 +1,6 @@
 ---
 Created: 2026-11-26
-Last-Modified: 2026-12-23
+Last-Modified: 2026-12-24
 SPDX-FileContributor: Arthit Suriyawongkul
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
@@ -10,7 +10,7 @@ SPDX-License-Identifier: Apache-2.0
 # Resolved tech debt, from item 64 (2026-11-26)
 
 Items of [`../design/tech-debt-roadmap.md`](../design/tech-debt-roadmap.md)
-resolved from item 64 on, split from
+resolved from 2026-11-26 on (item 64 first, older ones too), split from
 [`tech-debt-resolved-0-9.md`](tech-debt-resolved-0-9.md) at the size limit.
 
 ## Item 64: template variables in the search of whole texts (2026-11-26)
@@ -157,8 +157,8 @@ twins (`variants`). Nothing in `src/`, `tools/`, `scripts/` or
 
 From Pitloom (2026-11-28; its `upstream-issues.md`, each finding with a
 reproducer, last checked on 0.8.4). All findings are built or documented,
-in PRs #257, #284, #286 and #287; what they left open is items 83, 84 and
-85 of the roadmap.
+in PRs #257, #284, #286 and #287; what they left open is items 83 (closed
+since, on 2026-12-23), 84 and 85 of the roadmap.
 
 - 2, white space: it is Unicode's `White_Space` (`exprtokens.WHITE_SPACE`),
   and a declared value is one line: a line break inside it is refused,

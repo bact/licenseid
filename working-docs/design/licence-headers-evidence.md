@@ -1,6 +1,6 @@
 ---
 Created: 2026-12-03
-Last-Modified: 2026-12-21
+Last-Modified: 2026-12-24
 SPDX-FileContributor: Arthit Suriyawongkul
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
@@ -8,6 +8,10 @@ SPDX-License-Identifier: Apache-2.0
 ---
 
 # Licence headers in real files: evidence for item 71
+
+Status (2026-12-24): a dated measurement, kept as measured; "Since" at the
+end says what was built from it (items 86 and 89). Item 71 itself is open
+and waits on step 2 of item 93.
 
 Item 71 of [`tech-debt-roadmap.md`](tech-debt-roadmap.md) asks whether to
 store the List's standard licence headers as texts, and says to measure real

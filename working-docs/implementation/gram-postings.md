@@ -1,6 +1,6 @@
 ---
 Created: 2026-11-27
-Last-Modified: 2026-12-23
+Last-Modified: 2026-12-24
 SPDX-FileContributor: Arthit Suriyawongkul
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
@@ -10,11 +10,20 @@ title: "Word-gram postings of the List texts (build 8)"
 
 ## Word-gram postings of the List texts (build 8)
 
-Status: task T2 of the 0.10.0 speed plan
-(`working-docs/design/speed-0-10-plan.md`, sections 3.1 to 3.3), built
-2026-11-27, not merged. `update` stores the postings; nothing in detection
-reads them yet (task T3 will). Measurements: Apple M-series, Python 3.10,
-SPDX License List 3.29.0, a machine under load (load average 6 to 11).
+Status (2026-12-24): current. It covers what `update` stores for Tier 1
+(`textgrams`, `gramstore`: the word 3-gram postings and their stamp) and
+when a lookup trusts it. Task T2 of the 0.10.0 speed plan
+(`working-docs/design/speed-0-10-plan.md`, sections 3.1 to 3.3), released
+in 0.10.0 (PR #249). Tier 1 reads the postings through
+`database.gram_scores`: [gram-candidates.md](gram-candidates.md).
+
+Changed since: the texts are read from `license_texts` (build 10,
+[plain-text-table.md](plain-text-table.md)), which keeps the row order of
+the FTS5 table `license_index` that sections 1, 2 and 6 name; the build is
+now 12, so "a file of build 7" in section 3 stands for any older build.
+
+Measurements: built 2026-11-27; Apple M-series, Python 3.10, SPDX License
+List 3.29.0, a machine under load (load average 6 to 11).
 
 ### 1. What is stored
 

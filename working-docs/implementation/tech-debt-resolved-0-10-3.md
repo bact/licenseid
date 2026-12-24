@@ -10,7 +10,7 @@ SPDX-License-Identifier: Apache-2.0
 # Resolved tech debt, from item 89 (2026-12-16)
 
 Items of [`../design/tech-debt-roadmap.md`](../design/tech-debt-roadmap.md)
-resolved from item 89 on, split from
+resolved from 2026-12-16 on (item 89 first, older ones too), split from
 [`tech-debt-resolved-0-10.md`](tech-debt-resolved-0-10.md) at the size limit.
 
 ## Item 89: a GNU notice's "-only" needs a grant sentence (2026-12-16)

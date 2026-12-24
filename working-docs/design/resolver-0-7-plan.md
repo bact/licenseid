@@ -1,6 +1,6 @@
 ---
 Created: 2026-10-28
-Last-Modified: 2026-11-18
+Last-Modified: 2026-12-24
 SPDX-FileContributor: Arthit Suriyawongkul
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
@@ -9,13 +9,19 @@ SPDX-License-Identifier: Apache-2.0
 
 # Plan for the 0.7.0 resolver
 
-Status (2026-11-18): built and released as 0.7.0 (2026-11-03), PRs #106
-to #154, except T10 (deferred to 0.8, Q3) and the Pitloom tasks T13 and T14 (see
-their rows). The record is
-[`../implementation/declared-value-resolver-0-7.md`](../implementation/declared-value-resolver-0-7.md);
-this plan is kept for the tasks, decisions and traps. Names are those of the
-time: `matcher.py` is `detector.py`, `match()` is `resolve()` (T10c), and
-`docs/match.md` is `docs/resolve.md`.
+Status (2026-12-24): built and released as 0.7.0 (2026-11-03), PRs #106
+to #154. Not built: T10 (assumed trove readings, Q3; "deferred to 0.8", and
+in no roadmap item since: `Apache Software License` still reads as no
+licence). T13 and T14 are Pitloom's (see their rows). The record is
+[`../implementation/declared-value-resolver-0-7.md`](../implementation/declared-value-resolver-0-7.md),
+the fields for users `docs/resolve.md`; this plan is kept for the findings
+(section 1), the decisions (D1, section 8) and the task list. Sections 2 to
+6 and 11 describe the code as planned on 2026-10-28, not as it is: line
+counts, module contents and several names have moved (`proseforms.py` was
+built as `resolveprose.py`; `Step.by` is gone; the trove table is read
+through `resolvetrove.py`). Names are those of the time: `matcher.py` is
+`detector.py`, `match()` is `resolve()` (T10c), and `docs/match.md` is
+`docs/resolve.md`.
 Drafted on 2026-10-28 by an Opus planning agent from the code of both
 repositories, then edited. The maintainer confirmed every answer of section
 8 on 2026-10-28. A review of T0 to T4 against T5 to T7, and decisions Q10 to
