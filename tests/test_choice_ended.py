@@ -26,7 +26,7 @@ CHOICE = (
 )
 PROSE = "It reads many small things from a file and shows them. " * 4
 PAIR = "Apache-2.0 OR MIT"
-IDS = {"mit", "isc", "apache-2.0", "gpl-3.0-only"}
+IDS = {"mit", "isc", "apache-2.0", "gpl-3.0-only", "ruby", "zlib", "openssl"}
 
 ENDED = [
     "As of version 2.0, foo is licensed under the GPL-3.0-only.",
@@ -41,12 +41,12 @@ ENDED = [
     "## From version 2.\n\nLicensed under the ISC License.",
     "Foo is now licensed under the ISC License.",
     "Foo is now only available under the ISC License.",
+    "Foo is now distributed under the GPL.",
     "The project was relicensed under the ISC License in 2023.",
     "The project has been relicensed from MIT/Apache-2.0 to the GPL-3.0-only.",
     "- Relicensed under the ISC License.\n- Faster.",
     "- Faster\n- Relicensed under the ISC License",
     "We changed the license to ISC in 2.0.",
-    "We switched to the GPL-3.0-only in version 3.",
     "This software is no longer dual-licensed.",
     "This choice is no longer offered.",
     "It is no longer licensed under the MIT License.",
@@ -80,9 +80,14 @@ STANDS = [
     "As of version 1.0, foo is available under either license.",
     "As of version 1.0, foo is licensed under these terms.",
     "Foo is now licensed under both.",
+    "Foo is no longer licensed under the LGPL.",
+    "Foo is no longer licensed under the MIT License only.",
+    "Foo is no longer licensed only under Apache-2.0.",
+    "Since version 1.0, foo is released under these licenses; it was ISC before.",
+    "This project is licensed under the same terms as Rust, not the GPL.",
     "Foo is now released under these terms, moved from the GPL-3.0-only.",
     # A licence named far from the grant is not the one it grants.
-    f"Foo is now released under these terms, {'which are said ' * 6}not ISC",
+    f"Foo is now licensed under these terms {'which are said ' * 6} ISC",
     'Licensed under the Apache License, Version 2.0 (the "License").',
     "This project is licensed under the terms of either license.",
     "This project is licensed under Apache-2.0 or MIT.",
@@ -92,6 +97,17 @@ STANDS = [
     "- Python 2 is no longer supported\n- license: changed the badge",
     "Support for version 1 is no longer provided under any circumstances.",
     "This no longer applies to Windows.",
+    "Older versions needed nightly Rust. This no longer applies.",
+    "It is no longer available on PyPI.",
+    "- It no longer applies patches on Windows.",
+    "- Switched to OpenSSL 3",
+    "- We switched to zlib for compression.",
+    "- Changed to BSD sockets",
+    "- Foo no longer uses Apache Commons.",
+    "- The Apache Spark backend is no longer available.",
+    "- The MIT mirror is no longer available.",
+    "Foo is now available under GNU/Linux and Windows.",
+    "Foo is now available under Ruby 3.",
     "You no longer need to accept the license when installing.",
     "The library no longer uses the MIT-licensed parser.",
     "Moved the license to its own file.",
@@ -160,21 +176,23 @@ def test_a_sentence_before_the_choice(before: str, expected: bool) -> None:
     assert _ended(f"{before}\n\n{CHOICE}") is expected
 
 
-def test_a_gnu_licence_offered_by_its_long_name() -> None:
-    choice = "Dual-licensed under MIT and the GNU General Public License version 2."
-    text = f"{choice}\n\nThis project is licensed under GPLv2 terms."
-    assert not ended(text, [choice], lambda word: word.lower() in IDS)
-    assert ended(text.replace("GPLv2", "BSD"), [choice], lambda word: False)
-
-
-def test_a_choice_of_two_texts_held_that_has_ended(detector: LicenseDetector) -> None:
-    texts = "\n\n".join(long_text(name) for name in ("MIT", "ISC"))
-    choice = "This project is dual-licensed under the MIT and ISC licenses."
-    text = f"{choice}\n\n{{}}\n\n{texts}\n"
-    found = detector.detect(text=text.format("Foo reads files."))
-    assert found[0]["expression"] == "ISC OR MIT"
-    for result in detector.detect(text=text.format(ENDED[0])):
-        assert " OR " not in result["expression"]
+@pytest.mark.parametrize(
+    ("offer", "said", "expected"),
+    [
+        ("MIT and the GNU General Public License version 2", "GPLv2", False),
+        ("MIT and the GNU General Public License version 2", "the LGPL", True),
+        ("MIT and GPLv2+", "the GNU General Public License", False),
+        ("MIT and LGPLv3", "the GNU Lesser General Public License", False),
+        ("MIT and the Boost Software License 1.0", "BSL-1.0", False),
+        ("MIT and the Boost Software License 1.0", "BSD-3-Clause", True),
+        ("MIT and EPL-2.0", "the Eclipse Public License 2.0", False),
+        ("MIT and MPL-2.0", "the Mozilla Public License 2.0", False),
+    ],
+)
+def test_one_licence_by_two_names(offer: str, said: str, expected: bool) -> None:
+    choice = f"This project is dual-licensed under {offer}."
+    text = f"{choice}\n\nThis project is licensed under {said}."
+    assert ended(text, [choice], lambda word: word.lower() in IDS) is expected
 
 
 def test_a_long_sentence_is_no_heading() -> None:
@@ -184,7 +202,19 @@ def test_a_long_sentence_is_no_heading() -> None:
 
 @pytest.mark.parametrize(
     "part",
-    ["no longer ", "licensed under ", "as of 1 ", "since version 2 ", "a. ", "\n\n"],
+    [
+        "no longer ",
+        "licensed under ",
+        "as of 1 ",
+        "since version 2 ",
+        "a. ",
+        "\n\n",
+        "a.",
+        ".",
+        "_",
+        "7f3a",
+        "1",
+    ],
 )
 def test_the_time_is_linear(part: str) -> None:
     text = CHOICE + "\n\n" + part * (60_000 // len(part))

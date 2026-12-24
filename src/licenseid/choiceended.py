@@ -40,7 +40,8 @@ _FLAGS: Final = re.IGNORECASE | re.ASCII
 _WORK: Final = (
     r"(?:it|we|(?:this|the)\s+(?:(?:whole|entire|source)\s+)?(?:software|program"
     r"|project|package|work|library|code|tool|application|repository|crate|module)"
-    r"|(?!(?:documentation|this|that|you|which|and|or)\b)[\w.-]+(?![\w.-]|\s+are\b))"
+    r"|(?!(?:documentation|this|that|you|which|and|or)\b)"
+    r"[\w.-]{1,60}(?![\w.-]|\s+are\b))"
 )
 # From a version or a date on. Those of the first row name the versions
 # themselves; "GPL version 2 or later" is why they stand before a grant only.
@@ -59,6 +60,7 @@ _GRANT: Final = (
     r"(?:licen[cs]ed|released|distributed|available|provided|offered|published)"
     r"(?:\s+only)?\s+under\b"
 )
+_LICENCE: Final = r"licen[cs]e"
 _LINK: Final = r"(?:\s+(?:is|are|was|has\s+been|will\s+be))?(?:\s+only)?"
 
 # A grant from then on. What follows it names the licence.
@@ -68,28 +70,36 @@ _RE_FROM_THEN: Final = re.compile(
     rf"|(?:{_WORK}\s+(?:is|are)\s+)?now\s+(?:only\s+)?{_GRANT}"
     rf"|(?:{_WORK}{_LINK}\s+)?relicen[cs]ed\s+(?:from\s+(?:\S+\s+){{1,4}}?)?"
     r"(?:under|to|as)\b"
-    r"|(?:we\s+)?(?:have\s+)?(?:changed|switched|moved)\s+(?:the\s+|our\s+|its\s+)?"
-    r"(?:licen[cs]e\s+)?(?:from\s+(?:\S+\s+){1,4}?)?to\b)",
+    rf"|(?:we\s+)?(?:have\s+)?changed\s+(?:the|our|its)\s+{_LICENCE}\s+"
+    r"(?:from\s+(?:\S+\s+){1,4}?)?to\b)",
     _FLAGS,
 )
 # A grant of the work, and the time after it ("as of version 3").
 _RE_GRANT: Final = re.compile(rf"(?:{_WORK}{_LINK}\s+)?{_GRANT}", _FLAGS)
+_RE_ANY_GRANT: Final = re.compile(rf"\b{_GRANT}", _FLAGS)
 _RE_FROM: Final = re.compile(rf"\b{_FROM}", _FLAGS)
 
-# One that denies the choice itself, whatever it names.
+# One that denies the choice itself.
+_CHOICE: Final = r"(?:choice|dual[- ]licen[cs]\w+)"
 _RE_CHOICE_DENIED: Final = re.compile(
     rf"(?:{_WORK}\s+(?:is|are)\s+)?no\s+longer\s+(?:dual|multi)[- ]?licen[cs]ed\b"
-    r"|(?:this|it|the\s+above|(?:this|the)\s+(?:choice|dual[- ]licen[cs]\w+))"
-    r"(?:\s+(?:choice|dual[- ]licen[cs]\w+))?\s+(?:is\s+)?no\s+longer"
-    r"\s+(?:appl(?:y|ies)|valid|true|offered|available)\b(?!\s+(?:for|to|under)\b)",
+    rf"|(?:this|the)\s+{_CHOICE}\s+(?:is\s+)?no\s+longer"
+    r"\s+(?:applies|valid|offered|available)\b",
     _FLAGS,
 )
-# One that denies a licence: ends the choice where the choice offers it.
+# "This no longer applies since version 2.0.": of the choice only right after
+# it, and with no more words than a time.
+_RE_THIS_DENIED: Final = re.compile(
+    rf"(?:this|the\s+above)\s+no\s+longer\s+applies(?:\s+{_FROM})?[.!]?", _FLAGS
+)
+# One that denies a licence: ends the choice where the choice offers it. Not
+# "no longer under the MIT License only", which says why there is a choice.
 _RE_LICENCE_DENIED: Final = re.compile(
-    rf"(?:{_WORK}\s+(?:is\s+)?)?no\s+longer\s+(?:{_GRANT}|under\b|uses?\b)"
-    r"(?P<under>.{0,80}?)(?:\blicen[cs]es?)?[.!]?"
-    r"|the\s+(?P<subject>\w.{0,60}?)(?:\s+licen[cs]e)?\s+(?:is\s+)?no\s+longer"
-    r"\s+(?:appl(?:y|ies)|valid|offered|available)\b.{0,40}",
+    rf"(?:{_WORK}\s+(?:is\s+)?)?no\s+longer\s+(?:(?:licen[cs]ed|released"
+    r"|distributed|available)\s+under\b(?P<under>(?:(?!\sonly\b).){0,80})"
+    rf"|uses?\s+(?P<used>.{{0,60}}?)\s+{_LICENCE}[.!]?)"
+    rf"|the\s+(?P<subject>\w.{{0,60}}?)\s+{_LICENCE}\s+(?:is\s+)?no\s+longer"
+    r"\s+(?:applies|valid|offered|available)\b.{0,40}",
     _FLAGS,
 )
 # An opening word that says nothing ("Update: we no longer ...").
@@ -102,11 +112,23 @@ _RE_OPENING: Final = re.compile(
 _RE_ITEM: Final = re.compile(r"\n[ \t]*(?=(?:[-+*]|\d+[.)])[ \t])", re.ASCII)
 
 _RE_NAME: Final = re.compile(r"(?<![\w.-])[A-Za-z0-9]+(?:[.-]\w+)*", re.ASCII)
-# A licence family that a sentence names in words, not as an ID.
-_RE_FAMILY: Final = re.compile(
-    r"[al]?gpl|gnu\b|bsd|mpl|mozilla|apache|boost|eclipse|epl", re.IGNORECASE
+# The GNU licences by their names, as their short ones; "GNU" alone is none
+# ("available under GNU/Linux").
+_RE_GNU: Final = re.compile(
+    r"\b(?:gnu\s+)?(?:(affero|lesser|library)\s+)?general\s+public\b", _FLAGS
 )
-_GNU: Final = ("gnu", "gpl", "agpl", "lgpl", "gplv", "agplv", "lgplv")
+_GNU: Final = {"affero": " agpl ", "lesser": " lgpl ", "library": " lgpl "}
+# A licence family that a sentence names in words, not as an ID, and the one
+# name of two that mean one ("Boost Software License 1.0", "BSL-1.0").
+_RE_FAMILY: Final = re.compile(
+    r"[al]?gpl|bsd|bsl|mpl|mozilla|apache|boost|eclipse|epl", re.IGNORECASE
+)
+_SAME: Final = {"boost": "bsl", "eclipse": "epl", "mozilla": "mpl"}
+# Where the licence a grant names ends: more words are of something else
+# ("under these terms, not the GPL").
+_RE_CUT: Final = re.compile(r"[;,(]|\b(?:from|not|except)\b", _FLAGS)
+# A name that is a licence's for sure: "available under Ruby 3" names none.
+_RE_SURE: Final = re.compile(rf"{_LICENCE}|gpl|\w-\d", _FLAGS)
 
 #: The longest heading over the terms of some versions, and how far past a
 #: grant its licence is read, in characters.
@@ -117,62 +139,86 @@ _REACH: Final = 80
 def ended(text: str, statements: list[str], listed: Callable[[str], bool]) -> bool:
     """Whether a sentence of *text* outside the *statements* of its choice
     ends the choice. *listed* tells whether a word is an ID of the List."""
-    offer = frozenset(re.findall("[a-z]+|[0-9]+", " ".join(statements).lower()))
+    offer = _named(" ".join(statements), lambda word: True)
 
-    def names(words: str) -> tuple[bool, bool]:
-        return _names(words, offer, listed)
+    def names(words: str) -> set[str]:
+        return _named(words, listed)
 
     first = min(text.find(statement) for statement in statements)
     before, after = text[:first], text[first:]
     for statement in statements:
         after = after.replace(statement, "\n\n")
-    if any(_ends(s, over, names) for t in (before, after) for over, s in _pairs(t)):
-        return True
+    for part in (before, after):
+        for over, sentence in _pairs(part):
+            if _denies(sentence, over, offer, names) or _moves(
+                sentence, over, offer, names
+            ):
+                return True
     # Only after it: a "may also be" is beside the grant before.
     return any(
-        (grant := _RE_GRANT.search(sentence)) is not None
+        (grant := _RE_ANY_GRANT.search(sentence)) is not None
         and grants_the_work(sentence)
-        and names(sentence[grant.end() :]) == (False, True)
+        and _another(sentence, grant, offer, names)
         for _, sentence in _pairs(after)
     )
 
 
-def _ends(sentence: str, over: str, names: Callable[[str], tuple[bool, bool]]) -> bool:
-    """Whether *sentence* denies the choice, or grants the work another
-    licence from then on, by its own words or the heading *over* it."""
+def _denies(
+    sentence: str, over: str, offer: set[str], names: Callable[[str], set[str]]
+) -> bool:
+    """Whether *sentence* denies the choice, or a licence of its *offer*;
+    *over* is the sentence before, empty right after the choice."""
     if _RE_CHOICE_DENIED.match(sentence):
         return True
-    denial = _RE_LICENCE_DENIED.fullmatch(sentence)
-    if denial and names(denial["under"] or denial["subject"] or "") == (True, False):
+    if not over and _RE_THIS_DENIED.fullmatch(sentence):
         return True
+    denial = _RE_LICENCE_DENIED.fullmatch(sentence)
+    if denial is None:
+        return False
+    denied = names(denial["under"] or denial["used"] or denial["subject"] or "")
+    return bool(denied) and denied <= offer
+
+
+def _moves(
+    sentence: str, over: str, offer: set[str], names: Callable[[str], set[str]]
+) -> bool:
+    """Whether *sentence* grants the work another licence from then on, by its
+    own words or the heading *over* it."""
     grant = _RE_FROM_THEN.match(sentence)
     if grant is None and (grant := _RE_GRANT.match(sentence)):
         heading = len(over) <= HEADING and _RE_FROM.match(over) is not None
         if not heading and not _RE_FROM.search(sentence, grant.end()):
             return False
-    if grant is None:
-        return False
+    return grant is not None and _another(sentence, grant, offer, names)
+
+
+def _another(
+    sentence: str,
+    grant: re.Match[str],
+    offer: set[str],
+    names: Callable[[str], set[str]],
+) -> bool:
+    """Whether the licence that *grant* names in *sentence* is one the *offer*
+    does not hold."""
     licence = sentence[grant.end() : grant.end() + _REACH]
-    return names(re.split(r"\bfrom\b", licence, maxsplit=1)[0]) == (False, True)
+    licence = _RE_CUT.split(licence, maxsplit=1)[0]
+    if "licens" not in grant[0].lower() and not _RE_SURE.search(licence):
+        return False
+    named = names(licence)
+    return bool(named) and named.isdisjoint(offer)
 
 
-def _names(
-    words: str, offer: frozenset[str], listed: Callable[[str], bool]
-) -> tuple[bool, bool]:
-    """Whether *words* name a licence that the words of the *offer* name, and
-    one that they do not."""
-    inside = outside = False
+def _named(words: str, listed: Callable[[str], bool]) -> set[str]:
+    """The licences that *words* name, each by the first part of its name in
+    lower case ("apache", "gpl", "mit")."""
+    words = _RE_GNU.sub(lambda m: _GNU.get((m[1] or "").lower(), " gpl "), words)
+    found: set[str] = set()
     for word in _RE_NAME.findall(words):
         family = _RE_FAMILY.match(word)
-        if not (family or listed(word)):
-            inside = inside or (word.isupper() and word.lower() in offer)
-            continue
-        name = family[0].lower() if family else re.split("[-.]", word)[0].lower()
-        # "GPLv2+" is the words "gplv" and "2".
-        same = _GNU if name in _GNU else (name, f"{name}v")
-        inside = inside or not offer.isdisjoint(same)
-        outside = outside or offer.isdisjoint(same)
-    return inside, outside
+        if family or listed(word):
+            name = (family[0] if family else re.split("[-.]", word)[0]).lower()
+            found.add(_SAME.get(name, name))
+    return found
 
 
 def _pairs(text: str) -> Iterator[tuple[str, str]]:

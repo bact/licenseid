@@ -91,8 +91,8 @@ A sentence outside the statement may end the choice. Then `detect` gives no
 answer. Such a sentence does one of these:
 
 - It denies the choice, or a licence of it: "This software is no longer
-  dual-licensed", "This no longer applies", "It is no longer licensed under the
-  MIT License."
+  dual-licensed", "It is no longer licensed under the MIT License.", or "This no
+  longer applies" right after the statement.
 - It grants the work a licence that the choice does not offer, from a version or
   a date on, or now: "As of version 2.0, foo is licensed under the
   GPL-3.0-only.", "Foo was relicensed under the ISC License."
