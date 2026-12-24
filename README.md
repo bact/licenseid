@@ -12,7 +12,7 @@ from licence text, licence file, and licence URL.
 A portable SPDX licence identification tool with a command line interface
 and a Python API.
 No database daemon or server needed.
-Under half a second for one file.
+Under 0.2 second for one licence file.
 Files can be checked in parallel.
 
 [spdx-license-id]: https://spdx.org/licenses/
