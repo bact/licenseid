@@ -328,10 +328,10 @@ the whole value are no such marks.
 ### Declared values in `detect()`
 
 The rules of this page and of [the names page](resolve-names.md) hold for a
-declared value in `detect()` too, in an SPDX tag and a manifest's `license` field; the channel decides only where
-the value starts and ends. [How `detect()` uses
-`resolve()`](resolve.md#how-detect-uses-resolve) says what `detect()`
-answers for a whole input. What differs:
+declared value in `detect()` too, in an SPDX tag and a manifest's `license`
+field; the channel decides only where the value starts and ends. [How
+`detect()` uses `resolve()`](resolve.md#how-detect-uses-resolve) says what
+`detect()` answers for a whole input. What differs:
 
 - A tag or a `license` field names only IDs on the List or `LicenseRef-*`,
   so `MIT OR Apache 2.0` gives no answer there, as here. A bare "or later"

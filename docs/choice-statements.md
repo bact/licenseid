@@ -13,15 +13,15 @@ When `detect()` answers two licences joined by `OR`: the last step of
 
 ## What a choice answers
 
-An input that states a choice of licences in prose ("This software is available
-to you under a choice of one of two licenses", "dual-licensed under the ISC and
-MIT licenses", "Alternatively, this software may be distributed under the terms
-of ...") answers both of them joined by `OR`, as `resolve()` writes it (`ISC OR
-MIT`), when it names two: the licences whose whole text it holds and the GNU
-licence its statement grants, the GNU form read [as for a
-notice](how-it-works.md#tags-and-markers), from the
-statement alone ("GPL-2.0-or-later" and "; either version 2 ..., or (at your
-option) any later version" grant later versions).
+An input that states a choice of licences in prose ("This software is
+available to you under a choice of one of two licenses", "dual-licensed under
+the ISC and MIT licenses", "Alternatively, this software may be distributed
+under the terms of ...") answers both of them joined by `OR`, as `resolve()`
+writes it (`ISC OR MIT`), when it names two: the licences whose whole text it
+holds and the GNU licence its statement grants, the GNU form read [as for a
+notice](how-it-works.md#tags-and-markers), from the statement alone
+("GPL-2.0-or-later" and "; either version 2 ..., or (at your option) any later
+version" grant later versions).
 
 ## The statement speaks of the whole work
 
@@ -137,9 +137,10 @@ names no 2.1, "2.0.1" no 2.0), or "later" after a GNU name ("the Apache License
 ## Half a choice
 
 A choice of which the input gives one licence only, or whose list holds a word
-it does not know ("the EPL", "a commercial license", "version 2 or 3"), answers
-none ([`REASON`](detect-record.md#reason) is `several texts` or `no match`): half of a choice is no answer, also
-where [`exclude`, `only_common` or `only_spdx`](detect-options.md) takes the other licence out. Three
-licences or more among the texts held and the GNU licence granted, two GNU
-licences, or an exception text held whole (the choice may be of "Apache-2.0 WITH
+it does not know ("the EPL", "a commercial license", "version 2 or 3"),
+answers none ([`REASON`](detect-record.md#reason) is `several texts` or `no
+match`): half of a choice is no answer, also where [`exclude`, `only_common`
+or `only_spdx`](detect-options.md) takes the other licence out. Three licences
+or more among the texts held and the GNU licence granted, two GNU licences, or
+an exception text held whole (the choice may be of "Apache-2.0 WITH
 LLVM-exception"), give none too.

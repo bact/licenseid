@@ -45,12 +45,12 @@ JSON each key is in lower case.
 
 ### The line and its escapes
 
-One tab separates the fields; a key ends at the first `=`. Read them with
-`cut -f` or `awk -F'\t'`. A value is written as it is, except a tab, a
-carriage return, a line feed and a backslash, written `\t`, `\r`, `\n` and
-`\\`, and a character the locale of standard output cannot encode,
-written `\xHH`, `\uHHHH` or `\UHHHHHHHH`; `=`
-is not escaped, and `licenseid.result.read_text_field` gives a value back. `--json` is UTF-8 on
+One tab separates the fields; a key ends at the first `=`. Read them with `cut
+-f` or `awk -F'\t'`. A value is written as it is, except a tab, a carriage
+return, a line feed and a backslash, written `\t`, `\r`, `\n` and `\\`, and a
+character the locale of standard output cannot encode, written `\xHH`,
+`\uHHHH` or `\UHHHHHHHH`; `=` is not escaped, and
+`licenseid.result.read_text_field` gives a value back. `--json` is UTF-8 on
 every locale. The lines of `resolve -v` and of the other commands are written
 the same way.
 
