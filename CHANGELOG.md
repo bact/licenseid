@@ -20,9 +20,9 @@ and this project adheres to
 
 - **Behaviour change:** `detect` gives no answer (`REASON=several texts`)
   where its best match is one licence but the one whole text found is
-  another's (python-dateutil's `LICENSE`) ([#376])
-- **Behaviour change:** `detect` gives no answer for a fragment that the
-  texts of several licences hold word for word (a BSD disclaimer, the last
+  another's (python-dateutil's licence text on standard input) ([#376])
+- **Behaviour change:** `detect` gives no answer for a bare fragment that
+  the texts of several licences hold word for word (a BSD disclaimer, the last
   sections of the GPL-2.0 terms) and that names none of them, not the one
   the sort picked; `REASON=several licenses fit` ([#380])
 - Python 3.11 and later need RapidFuzz 4.0.1 or later: faster on long texts;

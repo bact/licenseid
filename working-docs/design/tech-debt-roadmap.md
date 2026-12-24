@@ -402,7 +402,7 @@ Open:
 
 Impact 2, Risk 2, Effort 3.
 
-## 92. Leftovers of the 0.10.3 pre-release review — Priority 9
+## 92. Leftovers of the 0.10.3 and 0.10.5 pre-release reviews — Priority 9
 
 Found by the reviews of 2026-12-17 and 2026-12-18; closed ones are in
 [`tech-debt-resolved-0-10-3.md`](../implementation/tech-debt-resolved-0-10-3.md)
@@ -416,6 +416,14 @@ Left:
   named `LICENSE` (a JSON list of licences) answers its notices; the
   runner-up of a text with a GPL clause (Vim, ESA-PL) rises to 0.874, so
   `--top 2` prints it.
+- A tie of several licences gives no answer only for the bare fragment
+  (`textties.TIE_SCORE`): a BSD disclaimer with one line of code beside it
+  still answers BSD-2-Clause, with BSD-3-Clause at the same similarity, and
+  the last tenth of CC-BY-SA-4.0 answers CC-BY-4.0 (review of 0.10.5; 0.10.4
+  does the same).
+- `variant="as-written"` still answers the bare `GPL-3.0` (0.84, under the
+  command's bar) for "version 3 of the License or greater", which the other
+  variants refuse: `gplheaders.unread_grants` holds no bare ID.
 
 Done when: each is fixed or decided not to be, with its count measured again.
 

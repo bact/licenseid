@@ -190,9 +190,10 @@ other fields that may hold a value. Its values:
 - `several texts`: no result at all, and the input holds a licence text
   beside another licence. The top result was a text match whose text is not
   the first text in the file; or it is one licence but the one whole text
-  found is another's (python-dateutil's `LICENSE`); or every candidate was
-  held back, because none of the texts found was a candidate or because the
-  text stands beside another licence's notice, a choice of licences, or a
+  found is another's (python-dateutil's licence text on standard input;
+  under its file name `LICENSE` it is `below threshold`); or every candidate
+  was held back, because none of the texts found was a candidate or because
+  the text stands beside another licence's notice, a choice of licences, or a
   GNU grant whose words after its version no reader reads ("version 3 or
   greater"), so `TEXTS` may name one text only.
 - `exception text`: no result at all, and the first licence text found in
