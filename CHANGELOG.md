@@ -18,8 +18,8 @@ and this project adheres to
   (an Apache-2.0 notice, then the BSD-3-Clause text) ([#376])
 - **Behaviour change:** `detect` gives no answer for a fragment that the
   texts of several licences hold word for word (a BSD disclaimer, the end of
-  the GPL-2.0 text), not the one the sort picked; `REASON=several licenses
-  fit` ([#380])
+  the GPL-2.0 text) and that names none of them, not the one the sort
+  picked; `REASON=several licenses fit` ([#380])
 
 ### Fixed
 

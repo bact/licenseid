@@ -220,7 +220,14 @@ alone.
   (3,019), licence files (1,013), Linux blocks (403) and 1,665 lightly
   edited whole texts: none moved. `REASON` is
   `several licenses fit` (`textties.noted`), which answers item 72's question
-  of what a tie prints; the record does not name the licences.
+  of what a tie prints; the record does not name the licences. An
+  independent review found the bare Apache-2.0 file header refused, as
+  FSL-1.1-ALv2 holds it (2 of 7,596 licence files on a disk), and 27 of
+  1,257 windows after a `License: <ID>` line: a top the input names by a
+  marker or its List name, and none of the tied, now keeps its answer. On
+  2,096 windows with their licence stated, no tie is refused; of 1,913 ties
+  of cuts and paragraphs that state none, 3 stand (1 right, 2 that quote
+  another licence's name).
 
 ## 61. Leftovers of the core text and the notice-free query — Priority 12
 

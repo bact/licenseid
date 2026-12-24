@@ -235,9 +235,11 @@ def settle_texts(
     texts: TextCandidates,
     db: LicenseDatabase,
     options: "DetectOptions | None" = None,
+    marks: Sequence[CandidateMatch] = (),
 ) -> tuple[list[RawMatch | InternalMatch], Found | None]:
     """*settled*, or no results where another licence's text fits as well
-    as its top (``textties.tied_with_another``), :func:`first_stands` refuses
+    as its top (``textties.tied_with_another``, with the *marks* the markers
+    read from the input), :func:`first_stands` refuses
     its top, the one text found is another licence's
     (:func:`_beside_one_text`; not one the ``exclude`` of *options* names),
     or an exception text lies right beside the first text found
@@ -250,7 +252,8 @@ def settle_texts(
         return settled, None
     answer = top["license_id"]
     found = texts.found(search_id(answer))
-    if tied_with_another(settled, db):  # the sort, not the text, picked it
+    # A tie: the sort, not the text, picked the top.
+    if tied_with_another(settled, db, marks, texts.norm_input):
         return [], found
     if found is None:
         return settled, None

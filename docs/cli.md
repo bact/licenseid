@@ -182,7 +182,8 @@ Common options:
   --threshold 0 --top 1 -v` shows the nearest result when there is no
   answer; the `REASON` of the record says why there was none, and `TEXTS`
   the licence texts the input holds ([output.md](output.md)). Under
-  `REASON=several texts` there is no result to show at any threshold.
+  `REASON=several texts` and `REASON=several licenses fit` there is no
+  result to show at any threshold.
 - `--top <n>`: Keep at most this many results (default 3); below 1 exits 2.
   Where the input holds one licence text whole, a look-alike of that text
   is listed only when the input names it (a tag, a notice, a licence the

@@ -449,8 +449,10 @@ deprecated ID and licences of one text count as one licence. The scores may
 differ, by bonuses that do not say which text the fragment comes from; the
 similarity is the fit. A text that another List text holds whole (GPL-3.0
 in LGPL-3.0, MPL-1.1 in NPL-1.1) keeps its answer: the fragment is of the
-text held. A whole text, even with a word changed, fits its own licence
-better and keeps its answer.
+text held. A fragment that names its licence, and none of the others, keeps
+its answer too: the Apache-2.0 file header, which the FSL-1.1-ALv2 text
+holds, or one after a `License: OLDAP-2.5` line. A whole text, even with a word
+changed, fits its own licence better and keeps its answer.
 
 The same search gives the first text a floor. Similarity is measured on
 the whole input, so a file that holds more than its first text (the MIT

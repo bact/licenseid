@@ -11,6 +11,7 @@ from collections.abc import Callable
 from typing import TypeVar
 
 from licenseid.database import LicenseDatabase, list_texts, snapshot
+from licenseid.textties import forget
 from licenseid.warning import give, held
 
 _R = TypeVar("_R")
@@ -42,5 +43,6 @@ def one_build(
         if texts.stamp() == first:
             give(said)
             return found
+    forget()  # a tie of the first run
     with snapshot(db):
         return public(match())

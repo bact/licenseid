@@ -18,7 +18,10 @@ LGPL-3.0's 1.005 for the same appendix). The floor a notice marker gives
 (0.9025) is another matter (``licenseid.markerfloor``), and an exact text
 is never refused. Nor is a top whose whole text the other one holds (the
 GPL-3.0 text in the LGPL-3.0 one, MPL-1.1 in NPL-1.1, roadmap item 77): the
-fragment is of the text held, whose licence it names.
+fragment is of the text held, whose licence it names. Nor is a top the input
+names, and none of those it ties with: by a marker (a notice, a ``License:``
+line) or by its List name, version included. FSL-1.1-ALv2 holds the Apache-2.0
+file header word for word, and the header of BitTorrent-1.0 fits 1.1 too.
 
 The refusal leaves ``detect()`` no result to say why: :func:`noted` tells the
 CLI, which prints ``REASON=several licenses fit``.
@@ -26,18 +29,22 @@ CLI, which prints ``REASON=several licenses fit``.
 
 import contextlib
 import contextvars
+import re
 from collections.abc import Iterator, Sequence
 from math import isclose
 from typing import Final
 
 from licenseid.database import LicenseDatabase, text_parts
+from licenseid.normalize import normalize_text
 from licenseid.textnames import search_id
-from licenseid.types import InternalMatch, RawMatch
+from licenseid.types import CandidateMatch, InternalMatch, RawMatch
 
-__all__ = ["TIE_SCORE", "noted", "tied_with_another"]
+__all__ = ["TIE_SCORE", "forget", "noted", "tied_with_another"]
 
 TIE_SCORE: Final = 0.99
 _SAME: Final = 1e-4  # fits this close are the same fit, not a near one
+
+_VERSION: Final = re.compile(r"\b(?:version |v)(?=\d)")
 
 # Within noted(): the licences whose answer a tie took.
 _NOTED: contextvars.ContextVar["list[str] | None"] = contextvars.ContextVar(
@@ -57,12 +64,25 @@ def noted() -> Iterator["list[str]"]:
         _NOTED.reset(token)
 
 
+def forget() -> None:
+    """Drop what was noted: the run that noted it does not answer
+    (``licenseid.onebuild``)."""
+    ties = _NOTED.get()
+    if ties is not None:
+        ties.clear()
+
+
 def tied_with_another(
-    settled: Sequence[RawMatch | InternalMatch], db: LicenseDatabase
+    settled: Sequence[RawMatch | InternalMatch],
+    db: LicenseDatabase,
+    marks: Sequence[CandidateMatch] = (),
+    norm_input: str = "",
 ) -> bool:
     """Whether the top of *settled* is a text match, not exact, of score
     and similarity :data:`TIE_SCORE` or more, that a text match of another
-    licence ties in similarity; noted for :func:`noted`."""
+    licence ties in similarity, unless the input names the top and none of
+    those (*marks*, what the markers read from it, and its words,
+    *norm_input*); noted for :func:`noted`."""
     top = settled[0] if settled else None
     if top is None or top["method"] != "text" or top["exact"]:
         return False
@@ -70,17 +90,42 @@ def tied_with_another(
     if fit is None or fit < TIE_SCORE or top["score"] < TIE_SCORE:
         return False
     own = _licence(db, top["license_id"])
-    tied = any(
-        other["method"] == "text"
+    others = [
+        other["license_id"]
+        for other in settled[1:]
+        if other["method"] == "text"
         and isclose(other.get("similarity") or 0.0, fit, abs_tol=_SAME)
         and not own & _licence(db, other["license_id"])
         and not _holds(db, other["license_id"], top["license_id"])
-        for other in settled[1:]
-    )
+    ]
+    marked = {mark["license_id"] for mark in marks}
+    if not others or (
+        _names(db, top["license_id"], marked, norm_input)
+        and not any(_names(db, other, marked, norm_input) for other in others)
+    ):
+        return False
     ties = _NOTED.get()
-    if tied and ties is not None:
+    if ties is not None:
         ties.append(top["license_id"])
-    return tied
+    return True
+
+
+def _names(
+    db: LicenseDatabase, license_id: str, marked: set[str], norm_input: str
+) -> bool:
+    """Whether an input names *license_id*: *marked* has one of its text
+    group, or the words of *norm_input* hold its List name."""
+    group = _licence(db, license_id)
+    if any(group & _licence(db, mark) for mark in marked):
+        return True
+    row = db.get_license_details(search_id(license_id))
+    name = _spoken(normalize_text(row["name"])) if row else ""
+    return bool(name) and f" {name} " in f" {_spoken(norm_input)} "
+
+
+def _spoken(words: str) -> str:
+    """Normalised *words* with "version 1 0" and "v1 0" as "1 0"."""
+    return _VERSION.sub("", words)
 
 
 def _holds(db: LicenseDatabase, outer: str, inner: str) -> bool:

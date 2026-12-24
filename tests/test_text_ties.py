@@ -7,9 +7,11 @@
 no answer (``licenseid.textties``, roadmap items 7 and 72)."""
 # pylint: disable=missing-function-docstring,redefined-outer-name
 
+import itertools
 import json
 from pathlib import Path
 from typing import Any
+from unittest import mock
 
 import pytest
 from click.testing import CliRunner
@@ -19,6 +21,7 @@ from long_text_db import DB_PATH, long_text_detector
 
 from licenseid.cli import cli
 from licenseid.database import text_parts
+from licenseid.dbcache import ListTexts
 from licenseid.detector import LicenseDetector
 from licenseid.textties import noted, tied_with_another
 
@@ -82,6 +85,48 @@ def test_a_whole_text_with_a_word_changed_answers(
     assert "variant not stated" in given.lines()
 
 
+# The header of the Apache-2.0 appendix, without a copyright line: the
+# FSL-1.1-ALv2 text holds it word for word.
+APACHE_HEADER = """Licensed under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License.
+You may obtain a copy of the License at
+
+    http://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software
+distributed under the License is distributed on an "AS IS" BASIS,
+WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+See the License for the specific language governing permissions and
+limitations under the License."""
+BITTORRENT_HEADER = """The contents of this file are subject to the BitTorrent
+Open Source License Version 1.0 (the "License"). You may not copy or use this
+file, in either source code or executable form, except in compliance with the
+License. You may obtain a copy of the License at
+http://www.bittorrent.com/license/. Software distributed under the License is
+distributed on an "AS IS" basis, WITHOUT WARRANTY OF ANY KIND, either express
+or implied. See the License for the specific language governing rights and
+limitations under the License."""
+
+
+@pytest.mark.parametrize("prefix", ["", "# ", "// ", " * "])
+def test_a_header_that_names_its_licence_answers(
+    detector: LicenseDetector, prefix: str
+) -> None:
+    for header, license_id, other in (
+        (APACHE_HEADER, "Apache-2.0", "FSL-1.1-ALv2"),
+        (BITTORRENT_HEADER, "BitTorrent-1.0", "BitTorrent-1.1"),
+    ):
+        text = "\n".join(prefix + line for line in header.splitlines())
+        assert _answers(detector, text)[:2] == [license_id, other]
+
+
+def test_a_stated_licence_answers_its_part(detector: LicenseDetector) -> None:
+    part = _text("OLDAP-2.5")
+    part = part[len(part) // 2 :]
+    assert _answers(detector, part) == []
+    assert _answers(detector, f"License: OLDAP-2.5\n\n{part}")[:1] == ["OLDAP-2.5"]
+
+
 def _match(license_id: str, **kwargs: Any) -> dict[str, Any]:
     match = {"license_id": license_id, "method": "text", "exact": False}
     return {**match, "score": 1.0, "similarity": 1.0, **kwargs}
@@ -130,6 +175,42 @@ def test_the_tie_rule(
     assert got is tied
 
 
+@pytest.mark.parametrize(
+    ("marks", "words", "tied"),
+    [
+        ([], "", True),
+        (["BitTorrent-1.0"], "", False),
+        (["BitTorrent-1.1"], "", True),  # another is named
+        (["BitTorrent-1.0", "BitTorrent-1.1"], "", True),
+        (["MIT"], "", True),  # no word of either
+        ([], "the bittorrent open source license version 1 0 the", False),
+        ([], "the bittorrent open source license v1 0", False),
+        ([], "the bittorrent open source license 1 0", False),
+        ([], "the bittorrent open source license version 1 01", True),
+        ([], "the bittorrent open source license version 1 1 the", True),
+        ([], "bittorrent open source license 1 0 or its version 1 1", False),
+        (
+            [],
+            "bittorrent open source license 1 0 bittorrent open source license 1 1",
+            True,
+        ),
+    ],
+)
+def test_the_input_may_name_the_top(
+    detector: LicenseDetector, marks: list[str], words: str, tied: bool
+) -> None:
+    pair = [_match("BitTorrent-1.0"), _match("BitTorrent-1.1")]
+    named = [{"license_id": mark} for mark in marks]
+    got = tied_with_another(pair, detector.db, named, words)  # type: ignore[arg-type]
+    assert got is tied
+
+
+def test_a_twin_the_input_names_is_the_licence(detector: LicenseDetector) -> None:
+    pair = [_match("GPL-2.0-only"), _match("AGPL-1.0-only")]
+    named = [{"license_id": "GPL-2.0-or-later"}]
+    assert not tied_with_another(pair, detector.db, named)  # type: ignore[arg-type]
+
+
 def test_a_same_text_group_is_one_licence(detector: LicenseDetector) -> None:
     """Two IDs of one normalised text never tie (``TextParts.same_text``)."""
     groups = [p.same_text for p in text_parts(detector.db).values() if p.same_text]
@@ -156,6 +237,26 @@ def test_the_record_says_several_licences_fit(detector: LicenseDetector) -> None
     code, record = _record("--text", tail)
     assert (code, record["expression"]) == (1, None)
     assert record["reason"] == "several licenses fit"
+
+
+def test_a_tie_of_a_dropped_run_is_not_said(detector: LicenseDetector) -> None:
+    """An ``update`` landed during the first run: the second one's reason."""
+    tail = " ".join(_text("LGPL-2.1-only")[-300:].split())
+    stamps = itertools.count()
+    runs: list[int] = []
+    real = LicenseDetector._match_target  # pylint: disable=protected-access
+
+    def match(self: LicenseDetector, text: str, *rest: Any) -> Any:
+        runs.append(1)
+        return real(self, text if len(runs) == 1 else "", *rest)
+
+    with (
+        mock.patch.object(ListTexts, "stamp", lambda _: str(next(stamps))),
+        mock.patch.object(LicenseDetector, "_match_target", match),
+        noted() as ties,
+    ):
+        assert _answers(detector, tail) == []
+    assert (len(runs), ties) == (2, [])
 
 
 def test_a_tie_of_one_call_is_not_said_of_the_next(detector: LicenseDetector) -> None:
