@@ -85,6 +85,17 @@ initial, a domain or a joining word such as "and"); a paragraph longer than 400
 characters after the statement gives none; "comply with both" or "both licenses"
 anywhere in the input gives none.
 
+## A choice that the input ends
+
+A sentence outside the statement may end the choice: it says so ("This software
+is no longer dual-licensed", "This no longer applies"), it grants from a version
+or a date on, or now ("As of version 2.0, foo is licensed under the
+GPL-3.0-only.", "Foo is now licensed under ..."), or it comes after the
+statement and grants the whole work another licence ("This project is licensed
+under the ISC license."). Then the choice is no answer: the text tiers answer,
+or nothing. A grant of a part ("The bundled font is licensed under ...") or of
+the versions before ("Versions before 2.0 are licensed under ...") ends nothing.
+
 ## An "Alternatively" and the grant before it
 
 An "Alternatively", or a "may also be", offers its licence beside the one the

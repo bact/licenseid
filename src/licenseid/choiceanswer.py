@@ -42,6 +42,7 @@ import re
 from collections.abc import Callable
 from typing import Final, NamedTuple
 
+from licenseid.choiceended import ended
 from licenseid.choicelines import foreword, goes_on_below
 from licenseid.choicenames import (
     Named,
@@ -152,8 +153,8 @@ class _Offered(NamedTuple):
     before: list[str]
     after: list[str]
     forewords: list[str]
-    cut: bool  # a statement goes on past the blank line it is cut at
-    entry: bool  # it may be of one entry of a list of works
+    cut: bool  # a statement goes on past the blank line it is cut at, or ended
+    entry: bool  # it may be of one entry of a list of works, or has ended
 
 
 #: How many words round a statement a text it leaves unnamed is looked for
@@ -319,8 +320,10 @@ def _offered(text: str, held: Held) -> _Offered | None:
         end = at + len(line)
         after.append(" ".join(text[end : end + _REACH_WORDS].split()[:WINDOW]))
         cut = cut or goes_on_below(text, at, end)
-    entry = of_one_entry(text, statements, held.listed)
-    return _Offered(texts, clauses, before, after, forewords, cut, entry)
+    # An ended choice offers nothing now: the tiers answer, or none.
+    over = ended(text, statements, held.listed)
+    entry = over or of_one_entry(text, statements, held.listed)
+    return _Offered(texts, clauses, before, after, forewords, cut or over, entry)
 
 
 # Words of a grant in the sentence before an "Alternatively" that grants no

@@ -15,7 +15,8 @@ and this project adheres to
 
 - **Behaviour change:** `detect` answers a choice of two licences that are
   only named (`Dual-licensed under the MIT License and the Apache License,
-  Version 2.0`, dulwich's header), short inputs too: `Apache-2.0 OR MIT`
+  Version 2.0`, dulwich's header), short inputs too: `Apache-2.0 OR MIT`;
+  not where a later sentence ends the choice (`no longer dual-licensed`)
   ([#398])
 - **Behaviour change:** `detect` gives no answer for a short choice with one
   name it cannot read (`dual-licensed under the MIT and BSD licenses`), not
