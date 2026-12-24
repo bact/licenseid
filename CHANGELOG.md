@@ -27,7 +27,7 @@ and this project adheres to
   picked; `REASON=several licenses fit` ([#380])
 - On Python 3.11 and later LicenseID needs RapidFuzz 4.0.1 or later: the
   same answers, faster on a text that quotes a long licence; Python 3.10
-  keeps 3.14.5
+  keeps 3.14.5 ([#383])
 
 ### Fixed
 
@@ -73,6 +73,7 @@ and this project adheres to
 [#379]: https://github.com/bact/licenseid/pull/379
 [#380]: https://github.com/bact/licenseid/pull/380
 [#381]: https://github.com/bact/licenseid/pull/381
+[#383]: https://github.com/bact/licenseid/pull/383
 
 ## [0.10.4] - 2026-12-23
 
