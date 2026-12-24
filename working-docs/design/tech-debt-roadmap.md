@@ -276,7 +276,7 @@ Open:
 - The choice reader takes no part from a licence whose text the input
   does not hold whole (Linux's tipc and CAN headers), a third licence or
   two GNU licences.
-- A choice of two licences only named is read (after 0.10.5): a name that
+- A choice of two licences only named is read (0.10.6): a name that
   `resolve()` reads whole as one List licence, no GNU one, is a party
   (`choicematch._licence_named`), in a short input too (`short_choice`,
   before Tier 0). On 21,432 real texts (3,019 headers, READMEs, headers and
@@ -285,8 +285,8 @@ Open:
   rest that moved became none, none became wrong. dulwich: 29 of 34 headers.
   Left: 5 with another line before the statement (a vim modeline,
   "Author:", "Coprygith", a holder's "and others" on a line of its own).
-- A README's links and Rust's list are read as prose (`choicelinks`, after
-  0.10.5). On the same 21,432 texts 120 answers became the right pair (2
+- A README's links and Rust's list are read as prose (`choicelinks`,
+  0.10.6). On the same 21,432 texts 120 answers became the right pair (2
   of them were half, 1 was wrong) and no other moved. Of 379 READMEs of
   packages that declare an `OR` and speak of a licence, 140 answer it (21
   before). The others by the form near the statement: a link or a badge,
@@ -448,6 +448,14 @@ Left:
 - `variant="as-written"` still answers the bare `GPL-3.0` (0.84, under the
   command's bar) for "version 3 of the License or greater", which the other
   variants refuse: `gplheaders.unread_grants` holds no bare ID.
+- A denied licence (`denied`, PR #401). Still answered: a denial after the
+  name ("The MIT License no longer applies"), a plain new line before "Older
+  versions were licensed under", "older versions of the Foo library were".
+  Lost, though right: "Before using version 2, note that Foo was released
+  under", "In the past year the project was relicensed under", and two
+  statements joined by a line break alone ("Before 1.0 the API was unstable",
+  then "The library was released under"). None is in the 656 real texts with
+  such words.
 
 Done when: each is fixed or decided not to be, with its count measured again.
 
