@@ -30,8 +30,7 @@ and this project adheres to
 
 ### Fixed
 
-- Ctrl-C while the `licenseid` command starts exits 130 with no traceback
-  ([#365])
+- Ctrl-C while the command line loads exits 130 with no traceback ([#365])
 - **Behaviour change:** a manifest `license` field that is a licence name
   with an end mark (`MIT License.`) is no longer exact, as `resolve()` reads
   it, so `--exact` gives no answer for it ([#366])
@@ -48,9 +47,9 @@ and this project adheres to
 - **Behaviour change:** `detect(license_id=...)` and `--id` follow
   `resolve()`'s character rules: a line break before `WITH` gives no answer,
   and a control character U+001C to U+001F at an end is not exact ([#371])
-- A `LicenseDetector` or read-only `LicenseDatabase` whose file is replaced
-  by an older build's refuses it (`build vN outdated`), as at opening,
-  instead of answering from it ([#372])
+- A `LicenseDetector` or read-only `LicenseDatabase` in use whose file is
+  replaced by an older build's refuses it (`build vN outdated`) at the next
+  lookup, instead of answering from it ([#372])
 - `detect()` and the `detect` command match again on the new database when
   an `update` lands during the match, not from a mix of both ([#377])
 - `detect(exclude=...)`: with the name a short text holds excluded, a text
