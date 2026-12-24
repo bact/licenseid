@@ -222,7 +222,7 @@ def test_a_named_runner_up_stays_only_under_the_answer(
 )
 def test_a_name_stands_for_both_twins(named: str) -> None:
     """A bare deprecated ID, either twin, any case: the pair stays, so the
-    tie-breaker and ``variants`` read both rows."""
+    tie-breaker and ``variantsettle`` read both rows."""
     ranked = [
         match("F", 0.95),
         match("GPL-2.0-only", 0.6),
