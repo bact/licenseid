@@ -343,38 +343,59 @@ def _states_a_choice(
     return False
 
 
-# A licence spoken of beside a choice: a grant "under" anything but "the
-# License" of a notice, in words with their marks one space; and as written,
-# a "License: MIT" line or an ID with its version ("AGPL-3.0-only"), which is
-# no piece of a web address or file name ("licenses/LICENSE-2.0").
-_RE_OTHER_GRANT: Final = re.compile(
-    r"\b(?:licen[cs]ed|released|distributed|available|provided|offered|is|are|"
-    r"terms of|modify it) under (?!the licen[cs]es?\b)",
-    re.IGNORECASE | re.ASCII,
-)
-_RE_OTHER_LICENCE: Final = re.compile(
-    r"^[ \t*#/]*(?i:licen[cs]e):[ \t]*\w"
-    r"|(?<![\w/.-])[A-Z][A-Za-z]+-[0-9]+(?:\.[0-9]+)*(?![\w.]*/)\b",
-    re.ASCII | re.MULTILINE,
+# Any word of a licence beside a choice ("license", "BSD-licensed", "GPLv3",
+# "AGPL-3.0-only", "public domain").
+_RE_LICENCE_WORD: Final = re.compile(
+    r"(?i:licen[cs]|copyleft|public domain|proprietary)|GPL|\b(?:MIT|BSD|MPL|"
+    r"Apache|Mozilla)\b|(?<![\w.-])[A-Z][A-Za-z]+-[0-9]+\.[0-9]",
+    re.ASCII,
 )
 
-# A statement whose subject is plainly the work: "This software", "You may".
-_RE_THIS_WORK: Final = re.compile(r"(?:this|you)\b", re.IGNORECASE | re.ASCII)
+# The sentences with such a word that speak of the licences offered, whole:
+# a heading, and the Apache notice's and the GNU notice's closing words, as
+# dulwich's header holds them.
+_RE_OF_THE_OFFER: Final = re.compile(
+    r"licen[cs](?:es?|ing)"
+    r"|(?:unless required by applicable law or agreed to in writing, )?software"
+    r" distributed under the licen[cs]e is distributed on an \"as is\" basis,"
+    r" without warranties or conditions of any kind, either express or implied\."
+    r"|see the licen[cs]e for the specific language governing permissions and"
+    r" limitations under the licen[cs]e\."
+    r"|you should have received a copy of the licen[cs]es; if not, see [<> ]*for a"
+    r" copy of the gnu general public licen[cs]e and [<> ]*for a copy of the"
+    r" apache licen[cs]e, version 2\.0\.",
+    re.IGNORECASE | re.ASCII,
+)
+
+_RE_ADDRESS: Final = re.compile(r"\bhttps?://[^\s<>()]*", re.IGNORECASE | re.ASCII)
+
+# A statement whose subject is plainly the whole work, a bundled part of
+# another licence or not; "This file" and "This library" may be one of many.
+_RE_WHOLE_WORK: Final = re.compile(
+    r"(?:this (?:software|program|project|package|work)|you)\b",
+    re.IGNORECASE | re.ASCII,
+)
 
 
 def of_one_entry(text: str, statements: list[str]) -> bool:
     """Whether the *statements* of a choice *text* holds may be of one entry
-    of a list ("NumPy is dual licensed ... MyApp is licensed under
-    GPL-3.0-only."): one has a subject other than "This software" or "You",
-    and *text* speaks of a licence outside them."""
-    if all(_RE_THIS_WORK.match(MARKS.sub(" ", s).strip()) for s in statements):
+    of a list ("NumPy is dual licensed ... MyApp: GPLv3"): one has a subject
+    other than :data:`_RE_WHOLE_WORK`, and a sentence outside them holds a
+    word of a licence, but a pointer (:func:`choicelines.harmless`) or one
+    of :data:`_RE_OF_THE_OFFER`."""
+    if all(_RE_WHOLE_WORK.match(MARKS.sub(" ", s).strip()) for s in statements):
         return False
     for statement in statements:
         text = text.replace(statement, "\n\n")
-    return (
-        _RE_OTHER_GRANT.search(MARKS.sub(" ", text)) is not None
-        or _RE_OTHER_LICENCE.search(text) is not None
-    )
+    at = 0
+    for end in (*(m.end() for m in SENTENCE_END.finditer(text)), len(text)):
+        sentence, at = text[at:end], end
+        if not _RE_LICENCE_WORD.search(sentence) or harmless(sentence):
+            continue
+        words = MARKS.sub(" ", _RE_ADDRESS.sub("", sentence)).strip()
+        if _RE_LICENCE_WORD.search(words) and not _RE_OF_THE_OFFER.fullmatch(words):
+            return True
+    return False
 
 
 def grants_the_work(sentence: str) -> bool:

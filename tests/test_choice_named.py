@@ -154,6 +154,11 @@ def test_two_named(detector: LicenseDetector, text: str) -> None:
         f"This software is dual-licensed under {BOTH}\n\nexcept for src/foo.",
         f"This software is dual-licensed under {BOTH}\n\nExcept for src/foo.",
         f"This software is dual-licensed under {BOTH}\n\n(not src/foo)",
+        f"This software is dual-licensed under {BOTH}\n\nFor non-commercial use.",
+        (
+            "This software is dual-licensed under the MIT License (MIT) and the "
+            "Apache License (Version 2.0)\n\nexcept the files in vendor/."
+        ),
         f"This software is dual-licensed under {BOTH}\n\nas well as the ISC.",
         f"This package uses Foobar.\nFoobar is dual-licensed under {BOTH}.",
         f"This software was dual-licensed under {BOTH}.",
@@ -203,6 +208,13 @@ PROSE = "\n\n" + "It reads many small things from a file and shows them. " * 4
         "Server is AGPL-3.0-only.",
         "## License\n\nGPL-3.0-only",
         "License: ISC",
+        "**License:** GPLv3",
+        "MyApp: GPLv3",
+        "MyApp is covered by the GNU General Public License version 3 or later.",
+        "Barlib is BSD-licensed.",
+        "MyApp is in the public domain.",
+        "MyApp is EPL-2.0.",
+        "See the License for MyApp.",
         (
             "MyApp is free software; you can redistribute it and/or modify it "
             "under the terms of the GNU General Public License."
@@ -214,7 +226,7 @@ def test_a_name_beside_another_licence_leaves_the_tiers_answer(
 ) -> None:
     # The first entry of a list of notices answers for no whole input.
     text = "{} is dual-licensed under " + f"{BOTH}.{PROSE}"
-    for name in ("Foobar", "SDK", "JSZip"):
+    for name in ("Foobar", "SDK", "JSZip", "This library"):
         assert _answer(detector, text.format(name)) == PAIR
         named = f"{text.format(name)}\n\n{other}\n"
         assert " OR " not in _answer(detector, named)
@@ -236,12 +248,24 @@ def test_this_software_is_the_work_beside_a_part(
     assert _answer(detector, text) == PAIR
 
 
+@pytest.mark.parametrize(
+    "beside",
+    ["## License", "See COPYING for details.", "See https://example.org/license."],
+)
+def test_a_name_beside_a_pointer_answers(
+    detector: LicenseDetector, beside: str
+) -> None:
+    text = f"Foobar is dual-licensed under {BOTH}.{PROSE}\n\n{beside}\n"
+    assert _answer(detector, text) == PAIR
+
+
 def test_a_statement_with_a_full_stop_does_not_go_on(
     detector: LicenseDetector,
 ) -> None:
     text = f"This software is dual-licensed under {BOTH}"
     assert _answer(detector, f"{text}.\n\nwith thanks to Jane Roe") == PAIR
-    assert _answer(detector, f"{text}\n\nWith thanks to Jane Roe") == PAIR
+    assert _answer(detector, f"{text}\n\nThanks to Jane Roe") == PAIR
+    assert _answer(detector, f"{text}.\n\nWith thanks to Jane Roe") == PAIR
 
 
 def test_a_short_choice_not_read_says_too_few_words(

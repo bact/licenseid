@@ -27,10 +27,11 @@ name is one licence, as `resolve()` reads it ("the Apache License, Version 2.0",
 A name of several licences ("the BSD License", "the EPL") is none of them, and
 an input that lists two names answers both or none. A short input ("Dual
 licensed under MIT and Apache 2") is read the same way. The exception is a list
-of works: where a licence is only named, the subject is not "This software" or
-"You", and the input speaks of a licence elsewhere ("Foobar is dual-licensed ...
-MyApp is licensed under GPL-3.0-only"), the choice may be of one entry, and the
-text tiers answer.
+of works: where a licence is only named, the subject is not "This software" (or
+program, project, package, work) or "You", and any other sentence has a word of
+a licence ("Foobar is dual-licensed ... MyApp: GPLv3") but a heading, a pointer
+to a file or the closing words of the Apache and GNU notices, the choice may be
+of one entry, and the text tiers answer.
 
 ## The statement speaks of the whole work
 
@@ -115,7 +116,8 @@ except the parser", "; you must comply with both", ", unless ..."), a word in
 another script than Latin, or a "+", ">=" or "≥" by a version in words ("the GPL
 v2+", "GPL (>= 2)"), is one not read: no answer. So is a list that goes on past
 a blank line (it ends in a comma, or has no end mark and the next paragraph
-starts in lower case, with a bracket or with "Except").
+starts in lower case, with a bracket or with a joining word such as "Except",
+"For" or "With").
 
 ## The texts the input holds
 

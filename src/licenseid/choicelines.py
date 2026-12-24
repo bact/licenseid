@@ -184,19 +184,21 @@ def _holder(words: list[str]) -> bool:
 
 
 # The start of a paragraph that goes on with the sentence before it.
-_RE_JOINS_ON: Final = re.compile(r"[a-z(]|(?:But|Except|Excluding|Unless)\b")
+_RE_JOINS_ON: Final = re.compile(
+    r"[a-z(]|(?:And|AND|But|Except|Excluding|For|Or|OR|Unless|With)\b"
+)
 
 
 def goes_on_below(text: str, start: int, end: int) -> bool:
     """Whether the statement *text* holds from *start* to *end*, cut at a
     blank line, goes on in the paragraph after it: it ends in a comma, or
     in no end mark where that one starts in lower case, with a bracket or
-    with "Except" ("... MIT and Apache-2.0", "for non-commercial use")."""
+    with a joining word ("... MIT and Apache-2.0", "for non-commercial use")."""
     line = text[start:end].rstrip(" \t\r\n*#/")
     after = text[end : end + REACH].lstrip(" \t\r\n*#/")
     return bool(after) and (
         line.endswith(",")
-        or (line[-1:].isalnum() and _RE_JOINS_ON.match(after) is not None)
+        or (line[-1:] not in ".!?:;" and _RE_JOINS_ON.match(after) is not None)
     )
 
 
