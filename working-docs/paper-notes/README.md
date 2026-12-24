@@ -17,8 +17,8 @@ timestamp) so that it can be checked before it is cited.
 
 Covers 2026-04-27 (first commit) to 2026-11-18 (0.9.0 prepared; its release PR
 is #228 and it holds PRs #201 to #227), then releases 0.10.0, 0.10.1, 0.10.2
-(2026-12-10), 0.10.3 (2026-12-20) and 0.10.4 (2026-12-23), and
-two comparisons with other tools
+(2026-12-10), 0.10.3 (2026-12-20), 0.10.4 (2026-12-23), 0.10.5 and 0.10.6
+(2026-12-24), and two comparisons with other tools
 (the Hayaku scanner, ScanCode's rules; 2026-12-20 and 2026-12-21). Coverage is
 uneven: the older files stop at 2026-10-07 (v0.4.3), `ai-sessions-0-5-0.md` at
 2026-10-22 (v0.5.0), the 0.7.0 work (PRs #106 to #139, v0.6.0 PRs #96 to #101)
@@ -55,6 +55,8 @@ at 2026-11-03, the start of 0.8 (PRs #160 to #164) at 2026-11-06, and the
 | [ai-sessions-0-10-1.md](ai-sessions-0-10-1.md) | Human–AI work and findings, release 0.10.1 (2 to 3 December): one rule for declared values, measured before a refusal; a small fix reviewed anyway; gates as a difference; user docs audited line by line (examples passed, rules were stale); mistakes |
 | [ai-sessions-0-10-4.md](ai-sessions-0-10-4.md) | Human–AI work for 0.10.4 (2026-12-20 to 23): evidence first and a closed list of shapes, decisions delegated with a revert path, a second model consulted, what reviews caught, mistakes, a speed claim kept to licenseid |
 | [results-0-10-4.md](results-0-10-4.md) | Release 0.10.4 (2026-12-23): a choice of licences in prose beside its texts, the kernel's dual BSD/GPL text, "version 3 or greater"; sets and numbers; negative results (shapes counted and left); gates |
+| [results-0-10-5-6.md](results-0-10-5-6.md) | Releases 0.10.5 and 0.10.6 (2026-12-24): no answer where two licences fit, RapidFuzz 4, kept answers, 20,000 real files; choices that are only named or written as links; a word inside a word; a denied licence, and what a sample of real texts cannot show; limits; threats |
+| [ai-sessions-0-10-5-6.md](ai-sessions-0-10-5-6.md) | Human–AI work, 0.10.5 and 0.10.6 (23 to 24 December): merges delegated under conditions, one report become a class of defects, three review rounds of one rule, a check that hid its own failure, mistakes |
 | [results-0-10-2-3.md](results-0-10-2-3.md) | Releases 0.10.2 and 0.10.3 (untagged on 2026-12-20): GNU and MPL notices, exception texts, families, a grant sentence, no half of a choice, the file name in the CLI; sets and numbers; negative results (the "-only" score reverted before 0.10.2, the tie nudge kept, a fix dropped); gates; threats |
 | [ai-sessions-0-10-2-3.md](ai-sessions-0-10-2-3.md) | Human–AI work, 0.10.2 and 0.10.3 (3 to 20 December): review yield per PR, super-linear regexes found only by review, a blocker found by a downstream-style docs reviewer, reviewers' claims checked, measurement before refusal, maintainer decisions, mistakes |
 | [dataset-licence-values.md](dataset-licence-values.md) | A dataset of declared licence values (PyPI top 10,000, parity corpus): content, uses, what publication needs; plan for a question, answer and reason corpus across package managers (MSR 2027 Data and Tool Showcase) |

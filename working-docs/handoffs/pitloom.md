@@ -33,7 +33,7 @@ This file is the one place for what licenseid tells Pitloom back.
 | A file of one `SPDX-License-Identifier` line | 81 | resolved; `tech-debt-resolved-0-10.md` |
 | Notes on 0.10.4, 1: "version 3 of the License or greater" | 92 | PR #369, 0.10.5; note of 2026-12-24 |
 | Notes on 0.10.4, 2: python-dateutil 3.0.0 `LICENSE` as a text | 92 | PR #376, 0.10.5; note of 2026-12-24 |
-| Notes on 0.10.4, 3: dulwich's "dual-licensed" header | 91 | read, not released; note to write with the release |
+| Notes on 0.10.4, 3: dulwich's "dual-licensed" header | 91 | PR #398, 0.10.6; note of 2026-12-24 (0.10.6) |
 
 Open on our side: `relation()` (item 79, waits for Pitloom to ask with the
 packages that need it), the leftovers of the
@@ -42,6 +42,51 @@ contract findings (items 84 and 85). Roadmap items are in
 `working-docs/implementation/tech-debt-resolved*.md`.
 
 ## Notes
+
+### 2026-12-24: release 0.10.6
+
+Draft, not sent: to send once 0.10.6 is on PyPI.
+
+```text
+licenseid 0.10.6 is on PyPI. It fits Pitloom 0.25.2, whose requirement is
+licenseid >=0.10.1, <0.11: no public name is removed or renamed, and the
+database build is unchanged, so no licenseid update is needed after an
+upgrade from 0.10.5. resolve() is unchanged. What can change what you
+report, all in detect():
+
+- Point 3 of your notes on 0.10.4 is in it (PR #398): dulwich's
+  "dual-licensed" header answers Apache-2.0 OR GPL-2.0-or-later. 29 of its
+  34 headers do, each read alone as a comment block; the other 5 have
+  another line before the statement and give none. A header read with the
+  code after it still gives none.
+- The same for two licences named in full in such a sentence ("the MIT
+  License and the Apache License, Version 2.0"), and for a README that
+  writes the choice as links or as Rust's "Licensed under either of" list
+  (PR #399). An SBOM may now hold an OR expression where it held none or
+  one of the two. These answers have method "text" and exact false.
+- A short choice with a name licenseid cannot read ("dual-licensed under
+  the MIT License and the BSD License") gives no answer. It gave MIT at
+  score 1 (PR #398).
+- A licence that a text denies or puts in the past is no answer (PR #401):
+  "not licensed under the MIT License", "no longer the MIT License", "originally
+  released under the MIT License". One named outside the denial stays:
+  "MIT License. The logo is not covered by the MIT License." is MIT.
+- "Sublicense: GPL-3.0-only" in prose is no longer read as a licence
+  field (PR #400).
+
+A choice that the same README ends elsewhere ("As of version 2.0, foo is
+licensed under the GPL-3.0-only") gives no answer; 0.10.5 answered the later
+licence for some of these (PR #403).
+
+Known limits: some ends are missed ("Foo is not dual-licensed any more"), and
+the choice is still the answer. "The MIT License no longer applies" still
+answers MIT. A few rare sentences lose a right answer: "In the past year the
+project was relicensed under the MIT License" gives none.
+
+If a package you scan lost an answer it should have, please send its text.
+
+Details: CHANGELOG.md, section 0.10.6.
+```
 
 ### 2026-12-24: release 0.10.5
 

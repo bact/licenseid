@@ -9,7 +9,7 @@ The format is based on
 and this project adheres to
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [0.10.6] - 2026-12-24
 
 ### Changed
 
@@ -17,22 +17,24 @@ and this project adheres to
   only named (`Dual-licensed under the MIT License and the Apache License,
   Version 2.0`, dulwich's header), short inputs too: `Apache-2.0 OR MIT`;
   not where another sentence ends the choice (`no longer dual-licensed`)
-  ([#398])
+  ([#398], [#403])
 - **Behaviour change:** `detect` gives no answer for a short choice with one
-  name it cannot read (`dual-licensed under the MIT and BSD licenses`), not
-  the other name at score 1 ([#398])
+  name it cannot read (`dual-licensed under the MIT License and the BSD
+  License`), not `MIT` at score 1 ([#398])
 - **Behaviour change:** `detect` answers a README's choice of two licences
-  written as links (`[MIT](LICENSE-MIT) or [Apache 2.0](LICENSE-APACHE)`) or as
-  Rust's `Licensed under either of` list: `Apache-2.0 OR MIT` ([#399])
+  written as links (`Dual-licensed under [MIT](LICENSE-MIT) or [Apache
+  2.0](LICENSE-APACHE)`) or as Rust's `Licensed under either of` list:
+  `Apache-2.0 OR MIT` ([#399])
 
 ### Fixed
 
 - **Behaviour change:** a licence that a text denies or puts in the past (`not
-  licensed under the MIT License`, `no longer MIT`, `originally released under
-  the Apache License`) is no answer, unless the text also names it ([#401])
-- A word inside a longer one no longer counts: `Sublicense: GPL-3.0-only` is no
-  licence field, and a text titled `Setupware License` is no README,
-  so LGPL-2.1 answers `LGPL-2.1-only`, not `-or-later` ([#400])
+  licensed under the MIT License`, `no longer the MIT License`, `originally
+  released under the Apache License 2.0`) is no answer, unless the text also
+  names it ([#401])
+- A word inside a longer one no longer counts: `Sublicense: GPL-3.0-only` in a
+  longer text is no licence field, and a text headed `# Setupware License` is
+  no README, so LGPL-2.1 answers `LGPL-2.1-only`, not `-or-later` ([#400])
 
 ## [0.10.5] - 2026-12-24
 
@@ -102,6 +104,7 @@ and this project adheres to
 [#399]: https://github.com/bact/licenseid/pull/399
 [#400]: https://github.com/bact/licenseid/pull/400
 [#401]: https://github.com/bact/licenseid/pull/401
+[#403]: https://github.com/bact/licenseid/pull/403
 
 ## [0.10.4] - 2026-12-23
 
@@ -1536,6 +1539,7 @@ materials (SBOM) embedded in the wheel.
 
 [#3]: https://github.com/bact/licenseid/pull/3
 
+[0.10.6]: https://github.com/bact/licenseid/compare/v0.10.5...v0.10.6
 [0.10.5]: https://github.com/bact/licenseid/compare/v0.10.4...v0.10.5
 [0.10.4]: https://github.com/bact/licenseid/compare/v0.10.3...v0.10.4
 [0.10.3]: https://github.com/bact/licenseid/compare/v0.10.2...v0.10.3
