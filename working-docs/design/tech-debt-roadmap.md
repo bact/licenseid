@@ -286,11 +286,11 @@ Open:
   Left: 5 with another line before the statement (a vim modeline,
   "Author:", "Coprygith", a holder's "and others" on a line of its own).
 - A README's links and Rust's list are read as prose (`choicelinks`, after
-  0.10.5). On the same 21,432 texts 121 answers became the right pair (2
+  0.10.5). On the same 21,432 texts 120 answers became the right pair (2
   of them were half, 1 was wrong) and no other moved. Of 379 READMEs of
-  packages that declare an `OR` and speak of a licence, 141 answer it (21
+  packages that declare an `OR` and speak of a licence, 140 answer it (21
   before). The others by the form near the statement: a link or a badge,
-  111; plain text, 59; a list, 53; HTML, 15. Often the statement comes
+  111; plain text, 59; a list, 54; HTML, 15. Often the statement comes
   first and the README goes on ("Dual-licensed under MIT or the
   [UNLICENSE](...)", then "Documentation"); or it is in no phrase row
   ("Licensed under the Apache License, Version 2.0 ... or the MIT license,

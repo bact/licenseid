@@ -78,6 +78,7 @@ def _answer(detector: LicenseDetector, text: str) -> str:
         "<http://www.apache.org/licenses/LICENSE-2.0>)\n"
         "- MIT ([`LICENSE-MIT`](LICENSE-MIT) / <http://opensource.org/licenses/MIT>)\n",
         RUST + CONTRIBUTION,
+        RUST.replace("\n", "\r\n"),
         LINKS,
         REFERENCES,
         HTML,
@@ -87,7 +88,7 @@ def _answer(detector: LicenseDetector, text: str) -> str:
     ],
     ids=[
         "list", "no-close", "loose-list", "subject", "files", "slash",
-        "contribution", "links", "references", "html", "readme",
+        "contribution", "crlf", "links", "references", "html", "readme",
     ],
 )  # fmt: skip
 def test_a_linked_choice_answers_both(detector: LicenseDetector, text: str) -> None:
@@ -128,6 +129,48 @@ def test_a_doubtful_linked_choice_answers_none(
     assert " OR " not in _answer(detector, text)
 
 
+@pytest.mark.parametrize(
+    "after",
+    [
+        ", [except the parser](#parser).",
+        " [with some exceptions](#third-party-code).",
+        ". [See the exceptions](#third-party-code).",
+        " ![for the docs only](x.png).",
+        "[*](#exceptions).",
+        ".\n\n[gpl]: COPYING\n",
+        ".\n\n[![License](https://example.org/license-WTFPL.svg)](x)\n",
+    ],
+)
+def test_a_condition_in_a_link_answers_none(
+    detector: LicenseDetector, after: str
+) -> None:
+    text = LINKS.replace("Dual-licensed", "This project is dual-licensed")
+    assert _answer(detector, text) == PAIR
+    # "Dual-licensed ..." with no subject: what comes after it counts too.
+    text = LINKS if "\n" in after else text
+    assert " OR " not in _answer(detector, text.removesuffix(".") + after)
+
+
+@pytest.mark.parametrize(
+    "after",
+    [
+        "\nat your option.\nCommercial use requires a paid license.",
+        "\nat your option.\nThis applies only to the library.",
+        "Non-commercial use only.",
+        "\n   Only for the documentation.",
+        "\n\n * ISC",
+        "<!-- more -->\n * [ISC](c)",
+        "\n      * ISC",
+        "\n1. ISC",
+    ],
+)
+def test_what_goes_on_with_the_list_is_read(
+    detector: LicenseDetector, after: str
+) -> None:
+    assert _answer(detector, WORK + APACHE + MIT) == PAIR
+    assert " OR " not in _answer(detector, WORK + APACHE + MIT + after + "\n")
+
+
 def test_a_half_never_answers_where_the_text_as_written_gives_none(
     detector: LicenseDetector,
 ) -> None:
@@ -158,7 +201,7 @@ def test_text_without_links_or_a_list_is_left_alone(text: str) -> None:
 def test_a_list_becomes_one_sentence() -> None:
     assert plain_choice(RUST) == (
         "Licensed under either of Apache License, Version 2.0 or MIT license at"
-        " your option.\n\n\n"
+        " your option.\n"
     )
 
 
