@@ -57,8 +57,9 @@ pytest --run-benchmark
 The user docs (`README.md` and `docs/`) are tested against the code: each
 option, field and number a page states, its links, and the examples that
 show a result. After a change to a page, run
-`pytest tests/test_docs_*.py tests/test_lists_page.py` and the Markdown
-linter, `npx markdownlint-cli2 "**/*.md"`; CI runs both. `mkdocs build
+`pytest tests/test_docs_*.py tests/test_lists_page.py
+tests/test_resolver_shapes.py` and the Markdown linter, `npx
+markdownlint-cli2 "**/*.md"`; CI runs both. `mkdocs build
 --strict` (group `docs`) builds the site as CI publishes it.
 
 [lists.md](lists.md) is generated: change the code, then write the page

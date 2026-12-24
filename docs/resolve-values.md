@@ -90,20 +90,18 @@ What it reads, and the section that holds each rule:
 
 ### Classifier names, titles and BSD names
 
-- The PyPI trove classifier names of the `License ::` family are read from
-  a table that records what each name states (`GNU General Public License
-  v3 or later (GPLv3+)` is `GPL-3.0-or-later`, category `trove_name`);
-  a name that writes a version but not "only" or "or later" (`... v3
-  (GPLv3)`) is the bare ID, `assumed_only`; a name that names no single
-  licence (`BSD License`, `W3C License`) or only by usage (`Apache
-  Software License`) stays `unresolved`; a name with no version is
-  `unresolved` too, even where the List holds one version (`Common Public
-  License`), except `Universal Permissive License (UPL)`, which is
-  `UPL-1.0`. The table matches case and
-  spacing exactly, except that a name it reads as no licence is refused
-  however it is written. A path in its real form
-  (`License :: OSI Approved :: MIT License`) is read as its name is
-  read alone, with a `trove_path` step.
+- The PyPI trove classifier names of the `License ::` family are read from a
+  table that records what each name states (`GNU General Public License v3 or
+  later (GPLv3+)` is `GPL-3.0-or-later`, category `trove_name`); a name that
+  writes a version but not "only" or "or later" (`... v3 (GPLv3)`) is the bare
+  ID, `assumed_only`; a name that names no single licence (`BSD License`, `W3C
+  License`) or only by usage (`Apache Software License`) stays `unresolved`; a
+  name with no version is `unresolved` too, even where the List holds one
+  version (`Common Public License`), except `Universal Permissive License
+  (UPL)`, which is `UPL-1.0`. The table matches case and spacing exactly,
+  except that a name it reads as no licence is refused however it is written. A
+  path in its real form (`License :: OSI Approved :: MIT License`) is read as
+  its name is read alone, with a `trove_path` step.
 - The title a licence's own text gives itself is read as that licence,
   from a table (category `text_title`, a `text_title` step): `CC0 1.0
   Universal` is `CC0-1.0`, `Mulan PSL v2` is `MulanPSL-2.0`, and the title
@@ -111,21 +109,19 @@ What it reads, and the section that holds each rule:
   `GPL-3.0`, `assumed_only`, on one line or several as the text writes it,
   and `CC0` is `CC0-1.0`, the only CC0. Case does not matter, in ASCII
   only, and a run of white space reads as one space.
-- Another name a BSD licence is known by is read as that licence, from a
-  table (category `alias_name`, an `alias_name` step): `New BSD`, `Revised
-  BSD`, `Modified BSD`, `3-clause BSD`, `BSD-3`, `BSD 3`, `BSD3`,
-  `BSD (3 clause)` and `BSD (3-clause)` are `BSD-3-Clause`;
-  `Simplified BSD`, `2-clause BSD` and `Two-clause BSD` are
-  `BSD-2-Clause`. Each word is the List's (`BSD 3-Clause "New" or
-  "Revised" License`) or the OSI's, or the clause count of the ID. A final
-  `License` is read as a [prose form](#prose-forms): `New BSD License` is
-  `New BSD`, and
-  `New BSD License (BSD-3-Clause)` is read as a prose form with its short
-  form, while `New BSD (BSD-3-Clause)` is not. A name with no clause count
-  (`BSD`, `BSD License`), `FreeBSD` (the List's `FreeBSD-DOC` too) and a
+- Another name a BSD licence is known by is read as that licence, from a table
+  (category `alias_name`, an `alias_name` step): `New BSD`, `Revised BSD`,
+  `Modified BSD`, `3-clause BSD`, `BSD-3`, `BSD 3`, `BSD3`, `BSD (3 clause)`
+  and `BSD (3-clause)` are `BSD-3-Clause`; `Simplified BSD`, `2-clause BSD` and
+  `Two-clause BSD` are `BSD-2-Clause`. Each word is the List's (`BSD 3-Clause
+  "New" or "Revised" License`) or the OSI's, or the clause count of the ID. A
+  final `License` is read as a [prose form](#prose-forms): `New BSD License` is
+  `New BSD`, and `New BSD License (BSD-3-Clause)` is read as a prose form with
+  its short form, while `New BSD (BSD-3-Clause)` is not. A name with no clause
+  count (`BSD`, `BSD License`), `FreeBSD` (the List's `FreeBSD-DOC` too) and a
   spelling no project declares (`BSD 2`, `BSD 4`) are not read; nor is a
-  version (`BSD License v3`). Case does not matter, in ASCII only, and a
-  run of white space reads as one space (`New  BSD`).
+  version (`BSD License v3`). Case does not matter, in ASCII only, and a run of
+  white space reads as one space (`New BSD`).
 
 ### Licence URLs
 
@@ -246,6 +242,129 @@ of a compound (`BSD 3-Clause License OR MIT`: `operand of several words`).
   slash](#ids-joined-by-a-slash)); a `;` between licences states no
   operator ([licences joined by a
   semicolon](#licences-joined-by-a-semicolon)).
+
+### IDs joined by a slash
+
+`MIT/Apache-2.0` and `Apache-2.0/MIT` are `Apache-2.0 OR MIT`: Cargo documents
+the form, and the crates that declare it are many (`winapi`,
+`filetime_creation`, `sourcefile`). The rule is narrow, as a `/` is also in
+names and paths.
+
+The whole value must be two or more pieces cut at `/`, with white space
+around each piece dropped (`MIT / Apache-2.0`), and every piece one of:
+
+- a List licence ID spelt exactly as listed, with a `+` if the "+" rule takes
+  one (not after `-only` or `-or-later`): `zlib/libpng` is not read, as case
+  would make it `Libpng OR Zlib` and the author means the one licence
+  `zlib-acknowledgement`;
+- `LicenseRef-` and letters, digits, `.` and `-`, with no `+`.
+
+At least one piece is a List ID, there are at most 150, and no piece is empty
+(`MIT//ISC`, `/MIT`, `MIT/`). The value is then read as `A OR B` is: canonical
+order, a repeat dropped (`MIT/MIT` is `MIT`), a deprecated ID kept as
+`assumed_only`. One `separator` step comes first (`from` the value, `to` the
+`OR` form, detail `slash as OR`), then the compound's own; the category is the
+weaker of `separator` and the compound's. Each operand is one piece, at its span
+in the value.
+
+Anything else keeps its answer. Not read: an operand that is no exact ID
+(`MIT/Apache`, `Apache2/MIT`, `BSD/MIT`, `MIT/NONE`), an exception
+(`MIT/Classpath-exception-2.0`), only `LicenseRef-*` operands, a `/` that is not
+ASCII (U+2215, U+FF0F), a URL or a path (`LICENSE/MIT`,
+`opensource.org/licenses/MIT`), and a `/` mixed with another operator or `;`
+(`MIT/ISC OR Zlib`, `MIT/ISC; Apache-2.0`). A text that holds the value (a
+licence text, a sentence) is not a whole value. A tag never reads a `/` (its
+value can run on into prose); a `license` field of `package.json`,
+`pyproject.toml`, `Cargo.toml` and `setup.cfg` answers as `resolve()` does, and
+lower case in a `Cargo.toml` (`mit/apache-2.0`) is refused. `--id` still
+declares one licence.
+
+A value with both IDs of a pair that is one licence under a name with a `/` is
+refused, in any order and place (`MIT/X11/ISC`, `X11/MIT`), by a table
+(`resolveslash.REFUSED_PAIRS`, with its reasons in [the lists
+page](lists.md#ids-joined-by-a-slash)); another pair needs a measured count. A
+value of two IDs that is also one List ID with a `/` for its `-` is refused too,
+as either may be meant: `HPND/DOC` (`HPND-doc`) and `HPND/Intel` (`HPND-Intel`)
+are `character dropped: U+002F`, while `DOC/HPND` is `DOC OR HPND`. The value is
+also refused when its `OR` form is over 2,000 characters.
+
+### Licences joined by a semicolon
+
+A `;` between licences says there are several and not how they combine:
+`MIT ; Apache 2` may be `Apache-2.0 AND MIT` or `Apache-2.0 OR MIT`.
+`resolve()` does not choose. The value is `unresolved`, `expression` is
+`None`, `reason` is `operator not stated: ;`, and `operands` holds one entry
+for each part, in order, each read as the same text would be alone (so a part
+that is a compound, `MIT OR ISC`, is read as that compound, and a part that
+cannot be read keeps its own category and `reason`). A caller that asks only
+whether every licence is OSI approved has an answer whatever the operator.
+For `resolve("MIT ; Apache 2")`, shortened:
+
+```json
+{
+  "input": "MIT ; Apache 2",
+  "expression": null,
+  "category": "unresolved",
+  "trust": "none",
+  "operands": [
+    {"text": "MIT", "span": [0, 3], "expression": "MIT",
+     "category": "exact", "...": "..."},
+    {"text": "Apache 2", "span": [6, 14], "expression": "Apache-2.0",
+     "category": "version_spelling", "...": "..."}
+  ],
+  "reason": "operator not stated: ;",
+  "...": "..."
+}
+```
+
+The rule is narrow. The `;` must stand outside brackets, with a non-empty
+part on each side: `MIT;;Apache-2.0` and `; MIT` are refused, and
+one `;` at the very end is an ending (`MIT; ISC;` is two parts). At least two
+parts must name a licence, or would but for a mark they drop (`Apache
+2.0?`), and one must resolve: `MIT; Copyright (c) 2016` and `-MIT ; -MIT`
+stay `unresolved`, with the reason they had. A `;` beside an operator word
+(in any case) means one was stated: `MIT; OR ISC` is `ISC OR MIT`, and
+`MIT; OR ISC; Apache-2.0` is no list. A value that reads whole as a name
+(`MIT; (MIT)`) is read as that name. A comma and `/` are not separators here
+(`not an SPDX operator: ,`; a `/` between IDs is read first, below). A part
+is not split again, so a `;` in brackets inside a part is not read as a list.
+`steps` holds only what was done to the whole before the split (`trim`,
+`unquote`, `brackets`).
+
+### Quote marks
+
+Quote marks that delimit the whole value are no marks to drop: the `unquote`
+step takes them off first, and the inside is read as it would be alone.
+
+- **A pair.** Two marks of one kind, double (`"`, `“ ”`, `„ “`, `« »`; the
+  corner brackets `「」` and `『』` quote too, but only as a pair, opener
+  first) or single (`'`, `‘ ’`, `‹ ›`, the grave accent and the other quotes
+  `normalize_text` folds), delimit it, whichever opens; nested pairs
+  (`'"MIT"'`) all come off, with `detail` `balanced, 2 layers`.
+- **One end only.** A quotation mark on one end only is taken off too, with
+  `detail` `unbalanced, start` or `unbalanced, end`; the answer is
+  `separator` at best (`resolver_rule`) and not exact, because the value may
+  be cut: `"MIT'"` is read, `"MIT'` (two kinds) is not. A prime or a
+  modifier letter (`GPL-2.0′`) is never taken off alone.
+- **Around an operand.** The marks around each operand of a compound come
+  off too (`"MIT" or "Apache-2.0"`), a balanced pair only.
+- **Refused.** The marks of two kinds (`"MIT'`), or inside a word (`Apache
+  "2.0"`), stay, and the value is refused ([marks and end
+  marks](#marks-and-end-marks)); so are quote marks around a bracketed
+  operand (`"(MIT)" OR Zlib`: `character dropped: U+0022`). An apostrophe
+  inside a word (`AMD's`) is not a mark.
+- **An end mark after them.** One `.`, `,`, `;` or `:` after the closing
+  marks (`"MIT".`, `'MIT';`) is an ending: a `separator` step comes first,
+  then `unquote`. The marks may be on one end only (`MIT".`,
+  `Apache-2.0'.`). Two marks (`"MIT"..`), or a mark inside the quote marks
+  as well, even behind a bracket (`"MIT.".`, `"(MIT;)".`), are refused.
+- **A hidden character inside them.** A format character inside the marks,
+  at an end of the value they quote, is left off after `unquote`, as it is
+  outside them (`"MIT\u200b"`: a `trim` step, see [hidden
+  characters](#hidden-characters)): white space if it is zero-width
+  (`lexical` at best), else a cut (`separator` at best, not exact). With a
+  mark inside as well as one after the quotes (`"MIT.\u200b".`) the value is
+  still refused.
 
 ### Marks and end marks
 
@@ -409,126 +528,3 @@ Each is given once per process, not once per value, unless the caller's
 warnings filter asks for every one ([the Python
 API](python-api.md#warnings)); `licenseid resolve` prints each as a
 `WARNING:` line. Opening a database writes nothing.
-
-## Licences joined by a semicolon
-
-A `;` between licences says there are several and not how they combine:
-`MIT ; Apache 2` may be `Apache-2.0 AND MIT` or `Apache-2.0 OR MIT`.
-`resolve()` does not choose. The value is `unresolved`, `expression` is
-`None`, `reason` is `operator not stated: ;`, and `operands` holds one entry
-for each part, in order, each read as the same text would be alone (so a part
-that is a compound, `MIT OR ISC`, is read as that compound, and a part that
-cannot be read keeps its own category and `reason`). A caller that asks only
-whether every licence is OSI approved has an answer whatever the operator.
-For `resolve("MIT ; Apache 2")`, shortened:
-
-```json
-{
-  "input": "MIT ; Apache 2",
-  "expression": null,
-  "category": "unresolved",
-  "trust": "none",
-  "operands": [
-    {"text": "MIT", "span": [0, 3], "expression": "MIT",
-     "category": "exact", "...": "..."},
-    {"text": "Apache 2", "span": [6, 14], "expression": "Apache-2.0",
-     "category": "version_spelling", "...": "..."}
-  ],
-  "reason": "operator not stated: ;",
-  "...": "..."
-}
-```
-
-The rule is narrow. The `;` must stand outside brackets, with a non-empty
-part on each side: `MIT;;Apache-2.0` and `; MIT` are refused, and
-one `;` at the very end is an ending (`MIT; ISC;` is two parts). At least two
-parts must name a licence, or would but for a mark they drop (`Apache
-2.0?`), and one must resolve: `MIT; Copyright (c) 2016` and `-MIT ; -MIT`
-stay `unresolved`, with the reason they had. A `;` beside an operator word
-(in any case) means one was stated: `MIT; OR ISC` is `ISC OR MIT`, and
-`MIT; OR ISC; Apache-2.0` is no list. A value that reads whole as a name
-(`MIT; (MIT)`) is read as that name. A comma and `/` are not separators here
-(`not an SPDX operator: ,`; a `/` between IDs is read first, below). A part
-is not split again, so a `;` in brackets inside a part is not read as a list.
-`steps` holds only what was done to the whole before the split (`trim`,
-`unquote`, `brackets`).
-
-## IDs joined by a slash
-
-`MIT/Apache-2.0` and `Apache-2.0/MIT` are `Apache-2.0 OR MIT`: Cargo documents
-the form, and the crates that declare it are many (`winapi`,
-`filetime_creation`, `sourcefile`). The rule is narrow, as a `/` is also in
-names and paths.
-
-The whole value must be two or more pieces cut at `/`, with white space
-around each piece dropped (`MIT / Apache-2.0`), and every piece one of:
-
-- a List licence ID spelt exactly as listed, with a `+` if the "+" rule takes
-  one (not after `-only` or `-or-later`): `zlib/libpng` is not read, as case
-  would make it `Libpng OR Zlib` and the author means the one licence
-  `zlib-acknowledgement`;
-- `LicenseRef-` and letters, digits, `.` and `-`, with no `+`.
-
-At least one piece is a List ID, there are at most 150, and no piece is empty
-(`MIT//ISC`, `/MIT`, `MIT/`). The value is then read as `A OR B` is: canonical
-order, a repeat dropped (`MIT/MIT` is `MIT`), a deprecated ID kept as
-`assumed_only`. One `separator` step comes first (`from` the value, `to` the
-`OR` form, detail `slash as OR`), then the compound's own; the category is the
-weaker of `separator` and the compound's. Each operand is one piece, at its span
-in the value.
-
-Anything else keeps its answer. Not read: an operand that is no exact ID
-(`MIT/Apache`, `Apache2/MIT`, `BSD/MIT`, `MIT/NONE`), an exception
-(`MIT/Classpath-exception-2.0`), only `LicenseRef-*` operands, a `/` that is not
-ASCII (U+2215, U+FF0F), a URL or a path (`LICENSE/MIT`,
-`opensource.org/licenses/MIT`), and a `/` mixed with another operator or `;`
-(`MIT/ISC OR Zlib`, `MIT/ISC; Apache-2.0`). A text that holds the value (a
-licence text, a sentence) is not a whole value. A tag never reads a `/` (its
-value can run on into prose); a `license` field of `package.json`,
-`pyproject.toml`, `Cargo.toml` and `setup.cfg` answers as `resolve()` does, and
-lower case in a `Cargo.toml` (`mit/apache-2.0`) is refused. `--id` still
-declares one licence.
-
-A value with both IDs of a pair that is one licence under a name with a `/` is
-refused, in any order and place (`MIT/X11/ISC`, `X11/MIT`), by a table
-(`resolveslash.REFUSED_PAIRS`, with its reasons in [the lists
-page](lists.md#ids-joined-by-a-slash)); another pair needs a measured count. A
-value of two IDs that is also one List ID with a `/` for its `-` is refused too,
-as either may be meant: `HPND/DOC` (`HPND-doc`) and `HPND/Intel` (`HPND-Intel`)
-are `character dropped: U+002F`, while `DOC/HPND` is `DOC OR HPND`. The value is
-also refused when its `OR` form is over 2,000 characters.
-
-## Quote marks
-
-Quote marks that delimit the whole value are no marks to drop: the `unquote`
-step takes them off first, and the inside is read as it would be alone.
-
-- **A pair.** Two marks of one kind, double (`"`, `“ ”`, `„ “`, `« »`; the
-  corner brackets `「」` and `『』` quote too, but only as a pair, opener
-  first) or single (`'`, `‘ ’`, `‹ ›`, the grave accent and the other quotes
-  `normalize_text` folds), delimit it, whichever opens; nested pairs
-  (`'"MIT"'`) all come off, with `detail` `balanced, 2 layers`.
-- **One end only.** A quotation mark on one end only is taken off too, with
-  `detail` `unbalanced, start` or `unbalanced, end`; the answer is
-  `separator` at best (`resolver_rule`) and not exact, because the value may
-  be cut: `"MIT'"` is read, `"MIT'` (two kinds) is not. A prime or a
-  modifier letter (`GPL-2.0′`) is never taken off alone.
-- **Around an operand.** The marks around each operand of a compound come
-  off too (`"MIT" or "Apache-2.0"`), a balanced pair only.
-- **Refused.** The marks of two kinds (`"MIT'`), or inside a word (`Apache
-  "2.0"`), stay, and the value is refused ([marks and end
-  marks](#marks-and-end-marks)); so are quote marks around a bracketed
-  operand (`"(MIT)" OR Zlib`: `character dropped: U+0022`). An apostrophe
-  inside a word (`AMD's`) is not a mark.
-- **An end mark after them.** One `.`, `,`, `;` or `:` after the closing
-  marks (`"MIT".`, `'MIT';`) is an ending: a `separator` step comes first,
-  then `unquote`. The marks may be on one end only (`MIT".`,
-  `Apache-2.0'.`). Two marks (`"MIT"..`), or a mark inside the quote marks
-  as well, even behind a bracket (`"MIT.".`, `"(MIT;)".`), are refused.
-- **A hidden character inside them.** A format character inside the marks,
-  at an end of the value they quote, is left off after `unquote`, as it is
-  outside them (`"MIT\u200b"`: a `trim` step, see [hidden
-  characters](#hidden-characters)): white space if it is zero-width
-  (`lexical` at best), else a cut (`separator` at best, not exact). With a
-  mark inside as well as one after the quotes (`"MIT.\u200b".`) the value is
-  still refused.

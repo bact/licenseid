@@ -323,8 +323,8 @@ alone (`assumed_only`, `deprecated_ambiguous`). It is compared by its key
 fragment, a trailing `/` and one page suffix such as `.html` are dropped. A
 key can so name a page that does not exist (`licenses.nuget.org/mit`). The
 reader tries, in this order, a page whose path holds an ID, an expression in
-a NuGet path, a page that offers a choice, and the List's own pages with the
-pages read as one licence; a refusal claims the value, so no later reader
+a NuGet path, a page that offers a choice, the List's own pages and the
+table of pages read as one licence; a refusal claims the value, so no later reader
 guesses at it. `EXACT` is `detect()`'s: a variant the value does
 not state is not exact (`https://licenses.nuget.org/GPL-2.0%2B` states
 `GPL-2.0+`, as the URL with a literal "+" does).

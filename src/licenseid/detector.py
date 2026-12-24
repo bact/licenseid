@@ -92,13 +92,12 @@ class LicenseDetector:
     markers (Tier 0.5), IDs and names (Tier 0), word-gram recall (Tier 1) and
     RapidFuzz ranking (Tier 2).
 
-    *db_path* is the database to read (a str or an os.PathLike of one; None:
-    the default path), *enable_popularity* the default of the option of that
-    name of :meth:`detect`, *keep_answers* how many answers to keep for texts
-    met again (0: none; see ``licenseid.answercache``). Raises
-    licenseid.errors.DatabaseNotReadyError for a database that is missing,
-    empty, invalid, unreadable or of an older build, :class:`TypeError` for
-    a *db_path* or *keep_answers* of another type, and
+    *db_path* is the database to read (a str or an os.PathLike of one; None: the default
+    path), *enable_popularity* the default of the option of that name of :meth:`detect`,
+    *keep_answers* how many answers to keep for texts met again (0: none; see
+    ``licenseid.answercache``). Raises licenseid.errors.DatabaseNotReadyError for a
+    database that cannot be read (its docstring lists the conditions),
+    :class:`TypeError` for a *db_path* or *keep_answers* of another type, and
     licenseid.errors.InvalidInputError for a blank *db_path* or a negative
     *keep_answers*."""
 
@@ -176,19 +175,16 @@ class LicenseDetector:
     def _try_tier0_5_markers(
         self, ctx: MatchContext
     ) -> tuple[list[CandidateMatch], dict[str, float], list[RawMatch] | None]:
-        """Tier 0.5: Marker Detection.
+        """Tier 0.5: the markers of the input.
 
-        Detects explicit license identifiers and context clues in the
-        text. SPDX-License-Identifier is an unambiguous machine tag, so
-        it's returned as a final answer (the third tuple element). All
-        other markers (name fields, headings, first-line) go into the
-        candidate pool and influence ranking via a confidence bonus. A short
-        input (SHORT_TEXT_WORDS) is read only for what it declares, a
-        manifest's license field or an SPDX-License-Identifier tag, which is
-        certain, and for a GNU notice it is alone (item 47): the other
-        markers add overhead without benefit there, and Tier 0 handles the
-        rest. A small package.json or a header line would otherwise be
-        matched by name, and wrongly."""
+        What it declares for certain (score 1.0: an SPDX-License-Identifier
+        tag, a manifest's licence field) is the final answer, the third
+        element. The other markers (name fields, headings, the first line)
+        join the candidate pool and lift their licence in the ranking. A
+        short input (SHORT_TEXT_WORDS) is read only for what it declares and
+        for a GNU notice it is alone (item 47): Tier 0 handles the rest, and
+        a small package.json or a header line would otherwise be matched by
+        name, and wrongly."""
         if ctx.word_count >= SHORT_TEXT_WORDS:
             marker_candidates = self.markers.detect(
                 ctx.target_text, file_path=ctx.file_path, manifest=ctx.manifest
@@ -199,9 +195,7 @@ class LicenseDetector:
         if spdx_exact:
             return marker_candidates, {}, as_matches(spdx_exact)
 
-        # Build a marker-boost map: license_id -> marker confidence score.
-        # Used later in ranking to signal which candidates are
-        # marker-confirmed.
+        # The confidence of each licence a marker names, for the ranking.
         marker_boosts = {
             c["license_id"]: c.get("score", 0.0) for c in marker_candidates
         }
@@ -214,14 +208,13 @@ class LicenseDetector:
 
         Inputs under SHORT_TEXT_WORDS words (~200 chars) are likely bare IDs
         or short names: exact/fuzzy name matching answers them without Tiers
-        1 and 2. A low threshold keeps ~50-word licence preambles (head_300 inputs)
-        away from the name matcher, which returns the generic parent of
-        variant licences (MIT-STK, MIT-enna). A lone SPDX expression
-        answers as license_id would. None (fall through to Tier 1) for
-        inputs at or above the threshold, or below it with no confident match.
-        *read* is what resolve() made of ``ctx.target_text`` in this call, if
-        the caller has it: the value is not resolved a second time.
-        """
+        1 and 2. A low threshold keeps ~50-word licence preambles away from
+        the name matcher, which returns the generic parent of variant
+        licences (MIT-STK, MIT-enna). A lone SPDX expression answers as
+        license_id would. None (fall through to Tier 1) for inputs at or
+        above the threshold, or below it with no confident match. *read* is
+        what resolve() made of ``ctx.target_text`` in this call, if the
+        caller has it: the value is not resolved a second time."""
         if ctx.word_count >= SHORT_TEXT_WORDS:  # matched whatever its "+" (C++)
             return None
         # What resolve() reads is the answer, whatever wraps it ("GPL-2.0+,",
@@ -371,9 +364,8 @@ class LicenseDetector:
         file_path: PathInput | None = None,
         **options: Unpack[DetectOptions],
     ) -> list[Detection]:
-        """
-        Identify license text and return ranked matches, each with the same
-        keys (see licenseid.types.Detection).
+        """Identify license text and return ranked matches, each with the
+        same keys (see licenseid.types.Detection).
 
         Give exactly one of text, license_id or file_path. The *options*
         (licenseid.types.DetectOptions) are checked for every input but act
@@ -393,8 +385,7 @@ class LicenseDetector:
         prose), or a file_path that is binary, missing or no readable file.
         An overlong licence ID, as license_id or in a text, is no match, not
         DatabaseNotReadyError, which means only that the database itself
-        cannot be read.
-        """
+        cannot be read."""
         # The one exit: every tier ranks on its raw score, and only here does
         # a result take its public form. One connection serves the call's
         # lookups, about five for each tag value, of one build (one_build).
@@ -490,9 +481,7 @@ class LicenseDetector:
         its markers, a manifest's field, Tier 0's names, then Tiers 1 and 2."""
         target_text = ctx.target_text
 
-        # Tier 0.5: Marker Detection — SPDX-License-Identifier is
-        # unambiguous and short-circuits; other markers feed the
-        # candidate pool and ranking boost.
+        # Tier 0.5: what a marker declares for certain is the answer.
         marker_candidates, marker_boosts, spdx_exact = self._try_tier0_5_markers(ctx)
         if spdx_exact is not None:
             return spdx_exact
@@ -502,10 +491,8 @@ class LicenseDetector:
         if field_result is not None:
             return field_result
 
-        # Tier 0: Short-Text Shortcut — bare IDs/names below the word
-        # threshold are resolved without entering Tiers 1 and 2.
-        # A short input is matched without its tags, read above: one left
-        # named no license, and is no text to match.
+        # Tier 0, for a short input, without its tags (read above): one left
+        # named no licence, and is no text to match.
         ctx = self._without_tags(ctx)
         # Free text from here: upgrade the options' deprecated IDs, once.
         ctx = replace(ctx, request=upgraded_options(ctx.request))

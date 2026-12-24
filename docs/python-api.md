@@ -66,8 +66,8 @@ none, or two, raise `licenseid.InvalidInputError` (a `RuntimeError`); a
 `file_path` that is missing, is not a regular file, cannot be read, or is
 binary raises `InvalidInputError` too (`input: not found: <path>`,
 `input: unreadable: <path>: <reason>`, `input: binary file: <path>`).
-`license_id` declares one licence, an ID with or without `WITH` an
-exception: an `AND` or `OR` expression, a name or a URL there raises
+`license_id` declares one licence, as `--id` does ([cli.md](cli.md)): an
+`AND` or `OR` expression, a name of several words or a URL there raises
 `InvalidInputError` (`option: invalid: license_id: ...`); pass such a
 value as `text`.
 `is_osi()`, `is_fsf()` and `is_spdx()` take the same inputs and no
@@ -85,7 +85,7 @@ look-alike of it), more for a fragment.
 Filter
 on `score` and `exact` yourself; the `is_*()` predicates use a bar of 0.85.
 A file of the texts of several licences whose first text is not the top
-result's returns `[]` ([output.md](output.md), `TEXTS`). A file that holds
+result's returns `[]` ([output.md](output.md#texts), `TEXTS`). A file that holds
 more than its first text (a project's text, then a second grant or bundled
 texts) answers that text, where it is the top result and the file names no
 other licence (in a notice or a licence field such as `License: Apache
@@ -273,9 +273,9 @@ as written (`detect(license_id="GPL-2.0")` is `GPL-2.0`, `variant_stated`
 variant win, with `option: overridden by input: --variant only; using
 GPL-2.0-or-later` (the API names the CLI option too). The API warns for results
 scoring 0.85 or more (the CLI: those it prints). `variant_stated` reads as
-`VARIANT_STATED` does ([output.md](output.md)): `True` when the input states
-the variant, `False` for a guess or a bare ID kept, `None` where no licence of
-the answer has a variant (`MIT`). `resolve()` takes no `variant`.
+`VARIANT_STATED` does ([output.md](output.md#variant_stated)): `True` when the
+input states the variant, `False` for a guess or a bare ID kept, `None` where
+no licence of the answer has a variant (`MIT`). `resolve()` takes no `variant`.
 
 ### `hint`
 
@@ -416,10 +416,11 @@ The types of a result and of the options are exported, for annotations:
 `licenseid.InvalidInputError` and `licenseid.DatabaseNotReadyError`. The
 `LicenseDetector` constructor raises `DatabaseNotReadyError` when the
 database is missing, empty, invalid (another program's file), unreadable,
-or built by an older LicenseID, for example before the first `licenseid
-update` or after an upgrade; its `condition` (`not found`, `empty`,
-`invalid`, `unreadable`, `build v10 outdated`) and `detail` say which, apart
-from the message, and are `None` when nothing was said. A `file_path` or
+built by an older LicenseID, or built by a newer one in a shape this one
+cannot read, for example before the first `licenseid update` or after an
+upgrade; its `condition` (`not found`, `empty`, `invalid`, `unreadable`,
+`build v10 outdated`, `build v13 newer`) and `detail` say which, apart from
+the message, and are `None` when nothing was said. A `file_path` or
 `db_path` takes a `str` or an `os.PathLike[str]`; any other type raises
 `TypeError`.
 Any later call, such as `detect()`, raises `DatabaseNotReadyError` too if the

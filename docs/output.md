@@ -57,7 +57,7 @@ The fields of a record, in their order (in JSON each key is in lower case):
 [Which field to read](#which-field-to-read) says which of them answers which
 question.
 
-### The line
+### The line and its escapes
 
 One tab separates the fields; a key ends at the first `=`. Read them with
 `cut -f` or `awk -F'\t'`. A value is written as it is, except a tab, a
@@ -115,8 +115,8 @@ counts two). It then takes:
 - a penalty of up to 0.01 for a `COVERAGE` from 0.5 to 0.8;
 - a bonus of 0.005 for a `COVERAGE` from 0.95 to 1.05;
 - a bonus of up to 0.05 for a phrase that few licences share;
-- with `--pop`, 0.0001 for each power of ten of the licence's popularity,
-  after the marker's floor.
+- last, after the marker's floor below, with `--pop` a bonus of 0.0001 for
+  each power of ten of the licence's popularity.
 
 A marker of confidence 0.85 or more adds to the score, and a short, mixed
 or structural one (a notice, a heading) sets it to at least 0.95 of its

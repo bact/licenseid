@@ -389,8 +389,7 @@ is a property a reviewer should know.
 
 - **A name that reads wins over a list, and a list over a compound's
   refusal** ([the order inside `_read_text`](#the-order-inside-_read_text)):
-  `MIT; (MIT)` is the name and its short form, `MIT`; `MIT; ISC License
-  (ISCL)` is a list, `operator not stated: ;`.
+  `MIT; ISC License (ISCL)` is a list, `operator not stated: ;`.
 - **A trove name read as `none` is claimed, then reported as "not found".**
   `License :: OSI Approved :: Apache Software License` and `BSD License`
   both give `not found: <value>`: the trove reader claims them so that no
