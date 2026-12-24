@@ -21,11 +21,10 @@ Item numbers are the roadmap's own and never reused: a gap is an item in the
 reading file or the data file below, or a resolved item, kept in the files
 under "Already resolved" at the end. Each open item says where it came from.
 
-**Next** (2026-12-24): item 95, the reading of every doc and comment, before
-0.10.5 is released. After it: dulwich's choice (item 91), `relation()` (item
-79, which needs its rules decided first), and the first step of item 93, on
-which item 71 waits. Item 2 (data file) waits on an upstream release, item 94
-on a real case.
+**Next** (2026-12-24): the release of 0.10.5. After it: dulwich's choice (item
+91), `relation()` (item 79, which needs its rules decided first), and the
+first step of item 93, on which item 71 waits. Item 2 (data file) waits on an
+upstream release, item 94 on a real case.
 
 The open items on reading a declared value or a name (`resolve()`, the
 name tier, `--variant`, `EXACT`: items 26, 46, 47, 49, 50, 52, 54, 63, 79,
@@ -462,37 +461,6 @@ Done when: step 1 is built, each later step has its plan, and each point
 taken from item 31 is built, planned as a step, or dropped with its reason.
 
 Impact 5, Risk 3, Effort 4.
-
-## 95. Read every doc and comment before 0.10.5 — blocks the release
-
-Asked by the maintainer (2026-12-24): one serious update of the docs,
-`working-docs/` and the code comments **before the release of 0.10.5**, which
-waits for it. About 100 Markdown pages in `docs/` and `working-docs/`, with
-`README.md`, `AGENTS.md`, the tools' READMEs and the comments and docstrings
-of `src/`, `tests/`, `tools/`, `scripts/` and `benchmarks/`.
-
-1. **Read, one by one.** Fable and subagents each take a few files, read them
-   whole against the code of `main`, and report: a statement no longer true
-   (run what can be run), a number or name that moved, a plan written as
-   open that is built or dropped, history where a decision would do.
-2. **Links and references.** Every link, anchor, path, PR, issue and roadmap
-   item number: valid, not redundant, and no two pages that disagree. A
-   script lists the dead ones; a reader judges the rest.
-3. **Reorganise for finding a fact.** One home for each fact, the others
-   link to it; split what is over the size limit, join what is scattered,
-   move finished design notes to `implementation/` or drop them; indexes and
-   headings that say what a page answers, for people and AI agents.
-4. **Check.** The doc tests, `markdownlint`, `mkdocs`, and a reader who was
-   not the writer; small pull requests by area.
-
-A comment changes no code; a bug found on the way is its own pull request.
-`paper-notes/` keeps its dated measurements as they are: only its links and
-index change. Records of what was measured or decided are not rewritten.
-
-Done when: each file in scope has been read by one reader and its changes by
-another, and the reference script finds nothing dead.
-
-Impact 4, Risk 2, Effort 5: by the score 6, but the release waits for it.
 
 ## Already resolved
 

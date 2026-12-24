@@ -60,8 +60,8 @@ after 0.10.4:
 | Lines | File |
 | --- | --- |
 | 1,548 | `CHANGELOG.md` (one file by design) |
-| 817 | `AGENTS.md` (also `CLAUDE.md`, `GEMINI.md`, `.github/copilot-instructions.md`) |
 | 747 | `working-docs/implementation/tech-debt-resolved-0-10.md` |
+| 723 | `AGENTS.md` (also `CLAUDE.md`, `GEMINI.md`, `.github/copilot-instructions.md`) |
 | 710 | `working-docs/implementation/declared-value-resolver-0-7.md` |
 | 707 | `src/licenseid/dbcheck.py` |
 | 705 | `src/licenseid/markers.py` |
@@ -83,10 +83,10 @@ after 0.10.4:
 | 617 | `tests/test_markers_structured.py` |
 | 612 | `tests/harness_changes_grams.py` |
 
-`AGENTS.md` (817) is over the hard limit, and nothing checks it: item 2
-below. Within 100 lines of the limit: `tech-debt-resolved-0-10.md` (747),
-`declared-value-resolver-0-7.md` (711), `dbcheck.py` (707), `markers.py` (705) and
-`detector.py` (704, with its own rule to stay under 800).
+Within 100 lines of the hard limit: `tech-debt-resolved-0-10.md` (747),
+`AGENTS.md` (723; item 2 below), `declared-value-resolver-0-7.md` (710),
+`dbcheck.py` (707), `markers.py` (705) and `detector.py` (704, with its own
+rule to stay under 800).
 
 ## Backlog, priority order
 
@@ -105,17 +105,15 @@ offender; a file-size problem only.
   re-exported from `database.py`, if the file grows past the hard limit.
 - Impact 1, Risk 1, Effort 2.
 
-### 2. Nothing checks the size of `AGENTS.md` (Priority 20)
+### 2. `AGENTS.md` is over the soft limit (Priority 8)
 
-817 lines on 2026-12-24 (889 on 2026-12-03, 941 before the module map
-moved to `../implementation/module-map.md`): every agent session reads all
-of it. The file-size rule covers all files; no test or linter checks
-Markdown length, so nothing stops it.
+723 lines on 2026-12-24 (815 before the detail of its rules moved to
+`../implementation/agent-rules.md`; 889 on 2026-12-03): every agent session
+reads all of it. `tests/test_agent_instructions.py` fails past 800.
 
-- **Fix**: move rationale sentences that a rule does not need into
-  `working-docs/` (15 lines to go to the hard limit, about 300 to the soft
-  one); a split by topic if that is not enough.
-- Impact 2, Risk 2, Effort 3.
+- **Fix**: a rule that binds one module only goes in `agent-rules.md`, with
+  one line and a pointer in `AGENTS.md`.
+- Impact 2, Risk 0, Effort 2.
 
 ### 3. `resolveleaf.py` nears the hard limit (Priority 8)
 

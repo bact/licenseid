@@ -110,6 +110,7 @@ In a log without headings, search for `tem N`, which finds "item N" and
 | 90 | Unclosed SQLite connections | 0-10 |
 | 91 (parts; item open) | Notice review leftovers, tie nudge | 0-10-3, "Items 89 and 91", "Item 91" |
 | 92 (part; item open) | 0.10.3 review leftovers | 0-10-5, "Parts of open items" |
+| 95 | Every doc and comment read | 0-10-5 |
 
 Open, in the roadmap: 2, 26, 28, 46, 47, 49, 50, 52, 54, 63, 71, 74, 75, 77,
-78, 79, 84, 85, 91, 92, 93, 94, 95.
+78, 79, 84, 85, 91, 92, 93, 94, 96.
