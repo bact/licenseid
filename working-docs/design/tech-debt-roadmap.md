@@ -21,10 +21,10 @@ Item numbers are the roadmap's own and never reused: a gap is an item in the
 reading file or the data file below, or a resolved item, kept in the files
 under "Already resolved" at the end. Each open item says where it came from.
 
-**Next** (2026-12-24): the release of 0.10.5. After it: dulwich's choice (item
-91), `relation()` (item 79, which needs its rules decided first), and the
-first step of item 93, on which item 71 waits. Item 2 (data file) waits on an
-upstream release, item 94 on a real case.
+**Next** (2026-12-24): dulwich's choice (item 91), `relation()` (item 79,
+which needs its rules decided first), and the first step of item 93, on which
+item 71 waits. Item 2 (data file) waits on an upstream release, item 94 on a
+real case.
 
 The open items on reading a declared value or a name (`resolve()`, the
 name tier, `--variant`, `EXACT`: items 26, 46, 47, 49, 50, 52, 54, 63, 79,
@@ -286,7 +286,7 @@ Open:
   sentence after it restates the choice, and Apache-2.0 is no party, as
   its text is not held. A start is on branch `dulwich-dual-licence`;
   taking a List name with its version as a party is a design change
-  (it also reaches the short choice above), planned for 0.10.5.
+  (it also reaches the short choice above), planned for a release after 0.10.5.
 - A name as subject is a product name (a capital or a digit after its
   first letter: "JSZip"), taken as the work only where nothing but
   copyright lines, licence headings and the name alone come before it in

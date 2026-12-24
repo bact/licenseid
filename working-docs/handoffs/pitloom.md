@@ -31,8 +31,8 @@ This file is the one place for what licenseid tells Pitloom back.
 | Licence families (2026-11-28) | 79, 87 | PRs #323 and #334, 0.10.2; `in_family()` gives None for a text variant, PR #342, 0.10.3; notes of 2026-12-08 and 2026-12-20; `relation()` open |
 | Findings 2 to 10 on the contract | 80 | resolved; `tech-debt-resolved-0-10.md`; its leftovers are items 84 and 85, open |
 | A file of one `SPDX-License-Identifier` line | 81 | resolved; `tech-debt-resolved-0-10.md` |
-| Notes on 0.10.4, 1: "version 3 of the License or greater" | 92 | PR #369, unreleased (0.10.5); note of 2026-12-24 |
-| Notes on 0.10.4, 2: python-dateutil 3.0.0 `LICENSE` as a text | 92 | PR #376, unreleased (0.10.5); note of 2026-12-24 |
+| Notes on 0.10.4, 1: "version 3 of the License or greater" | 92 | PR #369, 0.10.5; note of 2026-12-24 |
+| Notes on 0.10.4, 2: python-dateutil 3.0.0 `LICENSE` as a text | 92 | PR #376, 0.10.5; note of 2026-12-24 |
 | Notes on 0.10.4, 3: dulwich's "dual-licensed" header | 91 | open, after 0.10.5 |
 
 Open on our side: `relation()` (item 79, waits for Pitloom to ask with the
@@ -42,6 +42,43 @@ contract findings (items 84 and 85). Roadmap items are in
 `working-docs/implementation/tech-debt-resolved*.md`.
 
 ## Notes
+
+### 2026-12-24: release 0.10.5
+
+Sent 2026-12-24.
+
+```text
+licenseid 0.10.5 is on PyPI (2026-12-24). It fits Pitloom 0.25.2, whose
+requirement is licenseid >=0.10.1, <0.11: no public name is removed or
+renamed, and the database build is unchanged, so no licenseid update is
+needed after an upgrade from 0.10.4. Python 3.11 and later now need
+RapidFuzz 4.0.1 or later. What can change what you report:
+
+- Points 1 and 2 of your notes on 0.10.4 are in it (PRs #369, #376):
+  "version 3 of the License or greater" gives no answer, and
+  python-dateutil's LICENSE read as a text with no file name gives none,
+  REASON=several texts.
+- A bare fragment that several licences hold word for word (a BSD
+  disclaimer alone) gives no answer, REASON=several licenses fit, a new
+  value of that field (PR #380).
+- `exact` is false for more values: "MIT License." in a manifest field
+  (PR #366), and a grant beside a bare deprecated ID that resolve()
+  refuses, "licensed under GPL-2.0 or later" (PR #368). The licence
+  answered is the same. resolve() itself answers as in 0.10.4.
+- detect(license_id=...) gives no answer for an ID with a line break
+  before WITH (PR #371).
+
+New, and perhaps of use to you: LicenseDetector(keep_answers=N) keeps the
+answers of the last N texts, so a LICENSE file met again in many packages
+is not matched again (PR #381; docs/python-api.md, "Keeping answers").
+A lookup during a licenseid update no longer finds the database empty
+(PR #370).
+
+Still none: dulwich's "dual-licensed" header (point 3 of your notes);
+planned for a later release.
+
+Details: CHANGELOG.md, section 0.10.5.
+```
 
 ### 2026-12-24: points 1 and 2 of your notes on 0.10.4 (PRs #369, #376)
 
