@@ -357,6 +357,10 @@ tag's grant followed by an operator as `resolve()` does
 ([what `resolve()` reads](resolve-values.md#what-resolve-reads)). Both follow
 its rules for characters: a tag reads `MIT\u00a0License` as `MIT`, and a
 `license` field with a line break inside gives no answer.
+A field that is a licence name with an end mark (`MIT License.`,
+`wxWindows Library License.`) answers the name, not exact, as the end mark
+left off makes `resolve()`'s reading inexact; a tag is judged by its leading
+expression, so `SPDX-License-Identifier: MIT License.` is `MIT`, exact.
 
 ## Reasons for a refusal
 

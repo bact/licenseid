@@ -15,8 +15,11 @@ and this project adheres to
 
 - Ctrl-C while the `licenseid` command starts exits 130 with no traceback
   ([#365])
+- A manifest `license` field that is a licence name with an end mark (`MIT
+  License.`) is no longer exact, as `resolve()` reads it ([#366])
 
 [#365]: https://github.com/bact/licenseid/pull/365
+[#366]: https://github.com/bact/licenseid/pull/366
 
 ## [0.10.4] - 2026-12-23
 

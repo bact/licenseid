@@ -338,13 +338,14 @@ _DETECTED_FORMS: list[tuple[str, str | None, str | None, bool | None, str | None
      _SHORT.format("not found: wxWindows Library License or later")),
     ("Nunit License.", "Nunit", "name", False, None),
     ("The Nunit License", "Nunit", "name", True, None),
-    # A field and a tag declare the ID by its name, as they did; a field is
-    # exact with an end mark too, as it was (and as "MIT License." is).
+    # A field and a tag declare the ID by its name, as they did; a field with
+    # an end mark is not exact, as "MIT License." is not (roadmap item 83).
     ('{"license": "GNU Free Documentation License v1.3"}', "GFDL-1.3", "field",
      True, None),
     ('{"license": "GNU Free Documentation License v1.3."}', "GFDL-1.3", "field",
-     True, None),
-    ('{"license": "wxWindows Library License."}', "wxWindows", "field", True, None),
+     False, None),
+    ('{"license": "wxWindows Library License."}', "wxWindows", "field", False,
+     None),
     ("SPDX-License-Identifier: GNU Free Documentation License v1.3", "GFDL-1.3",
      "tag", True, None),
     # A field the marker reader does not take is read as a whole input is:
