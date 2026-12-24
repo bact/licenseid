@@ -77,7 +77,10 @@ public name and loads it at first use.
 - `grantsubject`: whose grant an "or later" phrase is.
 - `markerfloor`: when a marker's floor speaks for a whole input; an MPL
   notice beside half of another licence's text.
-- `markers`: tags, headings and structured fields (`MarkerDetector`).
+- `markers`: tags and structured fields, and the candidates of every
+  marker (`MarkerDetector`).
+- `mentions`: a licence named in prose: under a heading, in a sentence, on
+  the first line.
 - `mplblock`: whether an input is an MPL notice alone.
 - `mplheaders`: MPL notices (Exhibit A of each version).
 - `noticegrants`: a text match that a GNU notice of the input contradicts.

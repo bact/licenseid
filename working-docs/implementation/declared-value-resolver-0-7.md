@@ -566,7 +566,7 @@ same value in different ways. The maintainer's rule: they agree, and where
   does not; `(MIT) or later` in a tag reads as `MIT+`; a tag `MIT/Apache-2.0`
   or `MIT, Apache-2.0` answers `MIT` (as 0.6.0 did); `AdditionRef-*` after WITH
   is refused by a tag and exact in `match()`; the inline grant regex in
-  `markers._name_variants` is a second reader. Checked 2026-12-24 (0.10.4): the
+  `mentions._name_variants` is a second reader. Checked 2026-12-24 (0.10.4): the
   text `MIT or later` answers `MIT+`; the tags `MIT/Apache-2.0` and `MIT,
   Apache-2.0` give no answer; the tag `(MIT) or later` still reads as `MIT+`;
   the field with prose round the grant still answers (`GPL-2.0-or-later`, not
