@@ -7,7 +7,7 @@
 (``licenseid.gramselect``): the texts the whole-text search reads, the
 guard, the narrowing and its runner-ups; the rule that leaves out a
 runner-up nothing names beside the text found (``ranking.under_found``); and
-``variants`` sorting with the one ranking key. Numbers are written
+``variantsettle`` sorting with the one ranking key. Numbers are written
 literally."""
 # pylint: disable=missing-function-docstring
 
