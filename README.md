@@ -132,13 +132,14 @@ licenseid is-osi MIT >/dev/null && echo "OSI-approved"
 ```python
 from licenseid import detect, resolve
 
-results = detect(file_path="LICENSE")  # best first; empty for no match
-results[0]["expression"]  # "Apache-2.0"; trust a "score" of 0.85 or more
+results = detect(file_path="LICENSE")
+results[0]["expression"]  # "Apache-2.0"
 resolve("GPLv2 or later")["expression"]  # "GPL-2.0-or-later"
 ```
 
-Use `detect()` to scan files and `resolve()` to record what a package
-declares, as an SBOM tool does.
+`detect()` returns the best match first, or an empty list; the command takes
+a result only from a score of 0.85. Use `detect()` to scan files and
+`resolve()` to record what a package declares, as an SBOM tool does.
 
 ## Documentation
 
