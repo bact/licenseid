@@ -198,3 +198,17 @@ CLI, one call a process. The tool that counts the files is
   and other text gives none, decided: no real input has the shape.
   `CNRI-Python-GPL-Compatible` as a runner-up of "GPL v3 compatible MIT
   License" is left, decided: the answer is `MIT`.
+
+## Item 95: every doc and comment read before 0.10.5 (2026-12-24)
+
+Each file was read by one reader against the code and its changes by another:
+the user docs (PR #386, split by topic in #388), the comments and docstrings
+of `src/`, `tests/`, `tools/`, `scripts/` and `benchmarks/` (#387), the
+working notes (#389), and `AGENTS.md`, whose rules in full are now in
+[`agent-rules.md`](agent-rules.md). No bug of the package was found; the
+benchmark that no longer runs is item 96.
+
+What was learned: a comment ages faster than the code beside it where it names
+a function, a file or a plan, or says "today"; a rule told on two pages
+drifts apart; and a reviewer who did not write the text found a false
+statement in every part but the split of the pages.

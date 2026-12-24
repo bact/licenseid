@@ -70,6 +70,11 @@ Markdown tables in `summary.md`.
 
 ## How `--subset N` picks its fixtures
 
+**`bench_single.py` does not run** (2026-12-24): its database has no build
+stamp, so licenseid refuses it. Roadmap item 96
+(`working-docs/design/tech-debt-roadmap-data.md`) decides whether to repair it
+or retire it for `speedgate/`.
+
 `select_benchmark_subset` (`bench_single_fixtures.py`) is deterministic: no
 random seed. It sorts the fixture files of Type 3 and Type 4 by family (the
 leading letters of the file name: `GPL`, `MIT`, `CC`, `BSD`) and then by

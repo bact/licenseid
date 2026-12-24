@@ -13,12 +13,12 @@ title: "Tier 1 from word grams (0.10.0 task T3)"
 Status (2026-12-24): current. It covers Tier 1, how `detect()` finds the
 candidates of a free text: `retrieval.get_candidates`, `gramselect` and the
 stored word 3-grams ([gram-postings.md](gram-postings.md)). Task T3 of the
-0.10.0 speed plan (`working-docs/implementation/speed-0-10-plan.md`, sections 3.1
-and 3.5), released in 0.10.0 (PR #249). It replaced the FTS5 queries, whose
-record is [accuracy-optimizations.md](accuracy-optimizations.md), sections
-2, 8, 9 and 13 (section 2 below lists what was removed). Where the input
-holds one text whole, the selection of section 1 gives way to the narrowing
-of [whole-text-first.md](whole-text-first.md).
+0.10.0 speed plan (`working-docs/implementation/speed-0-10-plan.md`, sections
+3.1 and 3.5), released in 0.10.0 (PR #249). It replaced the FTS5 queries, whose
+record is [matching-before-0-10.md](matching-before-0-10.md) (section 2 below
+lists what was removed). Where the input holds one text whole, the selection of
+section 1 gives way to the narrowing of
+[whole-text-first.md](whole-text-first.md).
 
 Changed since: the FTS5 table itself went in the same release
 ([plain-text-table.md](plain-text-table.md)); under `exclude`, a name hit in
