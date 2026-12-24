@@ -84,7 +84,7 @@ those of one run):
 | `operands` | each licence the value names ([operands](#operands-and-components)) | `{"text": "Apache2", ...}` |
 | `resolver` | LicenseID: `name`, `version`, `url` of its release, `purl` | `"pkg:pypi/licenseid@0.10.4"` |
 | `components` | the other tools that took part, with the keys of `resolver` | the parser `py-spdx-license` |
-| `lists` | each list the answer rests on: `id`, `name`, `version`, `source` (`database` or `packaged`), `url` of its release, `license` of its data, `provides` (what it gives: `ids`, `names`, `texts`, `deprecation`), `id_authority` (whether it defines IDs) | `"source": "database"` |
+| `lists` | each list the value was read against, for an answer or a refusal: `id`, `name`, `version`, `source` (`database` or `packaged`), `url` of its release, `license` of its data, `provides` (what it gives: `ids`, `names`, `texts`, `deprecation`), `id_authority` (whether it defines IDs) | `"source": "database"` |
 | `reason` | why there is no answer ([reasons](#reasons-for-a-refusal)), or `null` | `null` |
 
 A step holds its `kind`, `applied` (false for a step declined or a reading
@@ -186,10 +186,13 @@ each with the expression before and after. `components` names a tool besides
 LicenseID only when it took part in the reading: the parser, `py-spdx-license`,
 when it parsed the value or a part of it (a value with `AND` or `OR`, read or
 refused: `MIT AND`); none for `MIT`, `Apache-2.0 WITH LLVM-exception`, `MIT;
-Apache-2.0` or `Apache 2.0 OR MIT` (refused first). Every step is LicenseID's
-own. A compound's top-level `candidates` is empty: the candidates of a bare
-deprecated ID inside it are its operand's, in `operands[*].candidates` (`GPL-2.0
-OR MIT`: `GPL-2.0-only` and `GPL-2.0-or-later` on its first operand). For
+Apache-2.0`, `Apache 2.0 OR MIT` (refused first) or a NuGet licence URL whose
+path holds a `%20`-escaped expression, read or refused
+(`https://licenses.nuget.org/MIT%20OR%20Apache-2.0`).
+Every step is LicenseID's own. A compound's top-level `candidates` is empty:
+the candidates of a bare deprecated ID inside it are its operand's, in
+`operands[*].candidates` (`GPL-2.0 OR MIT`: `GPL-2.0-only` and
+`GPL-2.0-or-later` on its first operand). For
 `resolve("GPLv2+ or MIT")`, shortened (the parser's version is that of one run):
 
 ```json
@@ -354,6 +357,10 @@ tag's grant followed by an operator as `resolve()` does
 ([what `resolve()` reads](resolve-values.md#what-resolve-reads)). Both follow
 its rules for characters: a tag reads `MIT\u00a0License` as `MIT`, and a
 `license` field with a line break inside gives no answer.
+A field that is a licence name with an end mark (`MIT License.`,
+`wxWindows Library License.`) answers the name, not exact, as the end mark
+left off makes `resolve()`'s reading inexact; a tag is judged by its leading
+expression, so `SPDX-License-Identifier: MIT License.` is `MIT`, exact.
 
 ## Reasons for a refusal
 
