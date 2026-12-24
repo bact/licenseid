@@ -46,12 +46,12 @@ one lower.
 | Statements | ≤50 | 35 (config) | 35 (`tests/test_update_matrix.py::test_update_matrix`) |
 | McCabe | ≤10 | 10 (at target) | 10 (`choicematch.choice_result`, `detector._match_text`, `scripts/generate_fixtures.py::_run_types`, `tests/test_readers_case.py::_folded`) |
 | Cognitive | ≤15 | 18 | 18 (`choicelines`, `ranking`, `resolveleaf`, `templatevars`); next 17 (in nine files) |
-| Module lines | soft 400-500 / hard 800 | 705 (config) | 705 (`markers.py`); next `detector.py` 704 |
+| Module lines | soft 400-500 / hard 800 | 704 (config) | 704 (`detector.py`); next `database.py` 693 |
 
 Each ceiling is an exact ratchet. Cognitive to 17 needs `choicelines.py`,
 `ranking.py`, `resolveleaf.py` and `templatevars.py`, on the matching path:
 run `tools.golden`. Locals to 18 needs eight functions; module lines under
-705 needs `markers.py` shorter.
+704 needs `detector.py` shorter.
 
 Files of 600 lines or more (`wc -l`; the four names of `AGENTS.md` are one
 file; generated outputs and fixtures left out), 2026-12-24, on the tree
@@ -63,7 +63,6 @@ after 0.10.4:
 | 747 | `working-docs/implementation/tech-debt-resolved-0-10.md` |
 | 723 | `AGENTS.md` (also `CLAUDE.md`, `GEMINI.md`, `.github/copilot-instructions.md`) |
 | 710 | `working-docs/implementation/declared-value-resolver-0-7.md` |
-| 705 | `src/licenseid/markers.py` |
 | 704 | `src/licenseid/detector.py` |
 | 693 | `src/licenseid/database.py` |
 | 690 | `working-docs/paper-notes/results-and-findings.md` |
@@ -84,8 +83,7 @@ after 0.10.4:
 
 Within 100 lines of the hard limit: `tech-debt-resolved-0-10.md` (747),
 `AGENTS.md` (723; item 2 below), `declared-value-resolver-0-7.md` (710),
-`markers.py` (705) and `detector.py` (704, with its own
-rule to stay under 800).
+and `detector.py` (704, with its own rule to stay under 800).
 
 ## Backlog, priority order
 

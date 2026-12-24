@@ -3,7 +3,8 @@
 # SPDX-FileType: SOURCE
 # SPDX-License-Identifier: Apache-2.0
 
-"""Logic for detecting explicit license markers and headings in text."""
+"""Logic for detecting explicit license markers in text: tags, licence
+fields, notices and the names in prose (``mentions``)."""
 
 import re
 from collections.abc import Iterator
@@ -45,6 +46,7 @@ from licenseid.identifiers import (
 from licenseid.idnormalize import normalize_identifier
 from licenseid.looseid import drops_words, mark_guessed, read_inexactly
 from licenseid.manifest import extension, license_value_groups
+from licenseid.mentions import in_sentences, on_first_line, under_headings
 from licenseid.mplheaders import MplNotice, mpl_notice
 from licenseid.resolveslash import slash_expression
 from licenseid.resolveurl import urls_as_ids
@@ -105,13 +107,6 @@ class MarkerDetector:
     )
     _RE_LINE_BREAK = re.compile(r"[\r\n]")
 
-    # "Apache License, Version 2.0" → "Apache License 2.0". A run of white
-    # space is tried from its first character only: ",?\s*Version" retries
-    # it from every one and is quadratic (3 s at 40,000 spaces).
-    _RE_VERSION_WORD = re.compile(
-        r"(?:,\s*|(?<![\s,])\s+)?(?a:Version)\s+", re.IGNORECASE
-    )
-
     # Include + to handle SPDX-legacy notation like GPL-2.0+
     # Use [ \t]* (not \s*) to prevent matching across line breaks.
     _RE_LICENSE_FIELD = re.compile(
@@ -128,35 +123,6 @@ class MarkerDetector:
     _RE_FIELD_KEY = re.compile(
         r"\blicen[sc]e(?:-expression)?['\"]?[ \t]*(?::|=(?!=))[ \t]*",
         re.IGNORECASE | re.ASCII,
-    )
-
-    # Heading patterns — allow optional words after "License/Licensing"
-    # so "## License Agreement" and "## Licensing Information" both match.
-    _RE_MD_HEADING = re.compile(
-        r"^#+\s*(?a:Licens(?:e|ing))(?:\s+\w+)*\s*$", re.MULTILINE | re.IGNORECASE
-    )
-    _RE_LINE_HEADING = re.compile(
-        r"^\s*(?a:Licens(?:e|ing))(?:\s+\w+)*\s*$", re.MULTILINE | re.IGNORECASE
-    )
-
-    # License mention patterns: "licensed under the MIT License",
-    # "released under Apache License, Version 2.0", etc.
-    # `\s+` (not `[ \t]+`) intentionally spans newlines so "licensed \nunder" matches.
-    # Capture stops at end-of-line, opening paren, or sentence-terminating punctuation.
-    _RE_LICENSE_MENTION = re.compile(
-        r"(?a:licens(?:ed?|ing)|released?|distributed?)\s+under"
-        r"(?:\s+the)?(?:\s+(?a:project'?s?))?"
-        r"\s+([^\n;(]{2,100})",
-        re.IGNORECASE,
-    )
-    # What is cut from a mentioned name: "project's", a trailing "License".
-    _RE_PROJECT_WORD = re.compile(r"\b(?a:project'?s?)\s+", re.IGNORECASE)
-    _RE_LICENSE_TAIL = re.compile(r"\s+(?a:Licen[sc]e[s]?)\s*$", re.IGNORECASE)
-    # "GPL License version 3.0 or any version later" is GPL-3.0-or-later.
-    _RE_GPL_NAME = re.compile(
-        r"\b(GPL|LGPL|AGPL)\s+(?:(?a:License)\s+)?(?:(?a:version)\s+)?"
-        r"v?(\d+(?:\.\d+)?)",
-        re.IGNORECASE,
     )
 
     def __init__(self, db: LicenseDatabase):
@@ -181,9 +147,7 @@ class MarkerDetector:
             self._detect_explicit_identifiers(text, read_fields=not any(manifest)),
             *self._detect_notices(text),
             self._detect_bsd_headers(text),
-            self._detect_headings(text),
-            self._detect_license_mentions(text),
-            self._detect_first_line(text),
+            *self._named_in_prose(text),
         )
 
         # A license value's candidate has no search text yet: a bundle can
@@ -535,148 +499,15 @@ class MarkerDetector:
         details = self.db.get_license_details(lic_id) if lic_id else None
         return [self.to_candidate(details, 0.95)] if details else []
 
-    def _detect_headings(self, text: str) -> list[CandidateMatch]:
-        """Detect license headings and extract the license name from nearby lines."""
-        candidates: list[CandidateMatch] = []
-        lines = text.splitlines()
-        for i, line in enumerate(lines):
-            if self._is_heading(line):
-                search_lines = lines[i + 1 : min(i + 6, len(lines))]
-                details = self._extract_license_from_lines(search_lines)
-                if details:
-                    candidates.append(self.to_candidate(details, 0.9))
-        return candidates
-
-    def _extract_license_from_lines(self, lines: list[str]) -> LicenseDetails | None:
-        """Try to identify a license from a block of lines near a heading."""
-        cleaned = [line.strip() for line in lines]
-
-        def _try(text: str) -> LicenseDetails | None:
-            # Skip decorative separator lines (all "=", "-", "*", "#", or space)
-            if not text or re.match(r"^[=\-*#\s]+$", text):
-                return None
-            # 1. Direct lookup + name variants (the first variant is the
-            # text as it is).
-            details = self._try_license_lookup(text)
-            if details:
-                return details
-            # 2. Extract "under X License" mention from the line
-            mention = self._extract_mentioned_license(text)
-            if mention:
-                return self._try_license_lookup(mention)
-            return None
-
-        for line in cleaned:
-            result = _try(line)
-            if result:
-                return result
-
-        # Also try adjacent-line pairs (handles wrapped "licensed \\nunder" sentences)
-        for i in range(len(cleaned) - 1):
-            joined = cleaned[i] + " " + cleaned[i + 1]
-            result = _try(joined)
-            if result:
-                return result
-
-        return None
-
-    def _extract_mentioned_license(self, text: str) -> str | None:
-        """Extract and clean a license name/ID from 'under the X License' pattern."""
-        m = self._RE_LICENSE_MENTION.search(text)
-        if not m:
-            return None
-        # Truncate at sentence boundary then clean
-        candidate = re.split(r"\.\s", m.group(1), maxsplit=1)[0].strip().rstrip(".,; ")
-        candidate = self._RE_PROJECT_WORD.sub("", candidate)
-        candidate = self._RE_LICENSE_TAIL.sub("", candidate)
-        return candidate.strip() if candidate.strip() else None
-
-    def _try_license_lookup(self, name: str) -> LicenseDetails | None:
-        """Try multiple name/ID variants to resolve a license mention."""
-        for candidate in self._name_variants(name):
-            details = self.db.get_license_details(
-                candidate
-            ) or self.db.get_license_by_name(candidate)
-            if details:
-                return details
-        return None
-
-    def _name_variants(self, name: str) -> list[str]:
-        """Generate lookup variants for a captured license name/ID."""
-        variants = [name, name + " License", name + " Licence"]
-        # "The FreeBSD Documentation License" → "FreeBSD Documentation License"
-        if name.lower().startswith("the "):
-            rest = name[4:]
-            variants += [rest, rest + " License"]
-            if rest.lower().endswith(" license"):
-                variants.append(rest[:-8].strip())
-        no_version_word = self._RE_VERSION_WORD.sub(" ", name).strip()
-        if no_version_word != name:
-            variants += [no_version_word, no_version_word + " License"]
-        # "Mozilla Public License v2.0" → "Mozilla Public License 2.0"
-        stripped_v = re.sub(r"\bv(\d)", r"\1", name, flags=re.IGNORECASE)
-        if stripped_v != name:
-            variants += [stripped_v, stripped_v + " License"]
-            no_v_no_ver = self._RE_VERSION_WORD.sub(" ", stripped_v).strip()
-            if no_v_no_ver != stripped_v:
-                variants += [no_v_no_ver, no_v_no_ver + " License"]
-        # "MIT License" → also try bare "MIT"
-        if name.lower().endswith(" license"):
-            variants.append(name[:-8].strip())
-        # "GPL License version 3.0 or any version later" → "GPL-3.0-or-later"
-        gpl_m = self._RE_GPL_NAME.search(name)
-        if gpl_m:
-            family = gpl_m.group(1).upper()
-            ver = gpl_m.group(2)
-            if "." not in ver:
-                ver += ".0"
-            or_later = bool(
-                re.search(r"or\s+(?:\w+\s+){0,2}(?:later|newer)\b", name, re.IGNORECASE)
-            )
-            gpl_id = f"{family}-{ver}-{'or-later' if or_later else 'only'}"
-            variants.append(gpl_id)
-        return variants
-
-    def _detect_license_mentions(self, text: str) -> list[CandidateMatch]:
-        """Detect 'licensed under X License' style mentions in plain text.
-
-        Joins soft-wrapped lines (single \\n → space) first so "licensed \\nunder"
-        and "Mozilla\\nPublic License" are treated as one phrase.
-        """
-        # Soft line-join: replace single newlines (not paragraph breaks) with a space
-        joined = re.sub(r"(?<!\n)\n(?!\n)", " ", text)
-        candidates: list[CandidateMatch] = []
-        seen: set[str] = set()
-        for m in self._RE_LICENSE_MENTION.finditer(joined):
-            # Truncate at sentence boundary (". " ends the license name phrase)
-            raw = re.split(r"\.\s", m.group(1), maxsplit=1)[0].strip().rstrip(".,; ")
-            raw = self._RE_PROJECT_WORD.sub("", raw)
-            # Try with and without trailing "License" word
-            core = self._RE_LICENSE_TAIL.sub("", raw).strip()
-            details = self._try_license_lookup(core) or self._try_license_lookup(raw)
-            if details and details["license_id"] not in seen:
-                candidates.append(self.to_candidate(details, 0.92))
-                seen.add(details["license_id"])
-        return candidates
-
-    def _is_heading(self, line: str) -> bool:
-        """Whether *line* is a licence heading."""
-        return bool(
-            self._RE_MD_HEADING.match(line) or self._RE_LINE_HEADING.match(line)
-        )
-
-    def _detect_first_line(self, text: str) -> list[CandidateMatch]:
-        """Check if the first non-empty line is a known license ID or name."""
-        for line in text.splitlines():
-            clean_line = line.strip()
-            if not clean_line:
-                continue
-            # Its first variant is the line as it is: a direct lookup too.
-            details = self._try_license_lookup(clean_line)
-            if details:
-                return [self.to_candidate(details, 0.85)]
-            break
-        return []
+    def _named_in_prose(self, text: str) -> list[list[CandidateMatch]]:
+        """The licences *text* names under a heading, in a sentence and on
+        its first line (``licenseid.mentions``), as candidates."""
+        found = [
+            [self.to_candidate(d, 0.9) for d in under_headings(self.db, text)],
+            [self.to_candidate(d, 0.92) for d in in_sentences(self.db, text)],
+        ]
+        first = on_first_line(self.db, text)
+        return [*found, [self.to_candidate(first, 0.85)] if first else []]
 
     def to_candidate(
         self, details: LicenseDetails, base_score: float

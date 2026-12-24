@@ -10,16 +10,16 @@ version, a mention wrapped over two lines, a heading, a blank first line."""
 import pytest
 
 from licenseid.database import LicenseDatabase
-from licenseid.markers import MarkerDetector
-from licenseid.types import CandidateMatch
+from licenseid.mentions import (
+    _name_variants,
+    in_sentences,
+    on_first_line,
+    under_headings,
+)
+from licenseid.types import LicenseDetails
 
 
-@pytest.fixture(name="markers", scope="module")
-def _markers(corpus_db: LicenseDatabase) -> MarkerDetector:
-    return MarkerDetector(corpus_db)
-
-
-def _ids(found: list[CandidateMatch]) -> list[str]:
+def _ids(found: list[LicenseDetails]) -> list[str]:
     return [c["license_id"] for c in found]
 
 
@@ -31,22 +31,20 @@ def _ids(found: list[CandidateMatch]) -> list[str]:
         ("AGPL version 3.0 or newer", "AGPL-3.0-or-later"),
     ],
 )
-def test_a_gpl_name_with_a_version_is_tried_as_its_id(
-    markers: MarkerDetector, name: str, variant: str
-) -> None:
-    assert markers._name_variants(name)[-1] == variant
+def test_a_gpl_name_with_a_version_is_tried_as_its_id(name: str, variant: str) -> None:
+    assert _name_variants(name)[-1] == variant
 
 
-def test_a_mention_of_a_gpl_name_answers_its_id(markers: MarkerDetector) -> None:
+def test_a_mention_of_a_gpl_name_answers_its_id(corpus_db: LicenseDatabase) -> None:
     text = "This library is licensed under the GPL License version 3 or any later."
-    assert _ids(markers._detect_license_mentions(text)) == ["GPL-3.0-or-later"]
+    assert _ids(in_sentences(corpus_db, text)) == ["GPL-3.0-or-later"]
 
 
 def test_a_mention_wrapped_under_a_heading_is_read_whole(
-    markers: MarkerDetector,
+    corpus_db: LicenseDatabase,
 ) -> None:
     text = "## License\nThis project is licensed\nunder the MIT License.\n"
-    assert _ids(markers._detect_headings(text)) == ["MIT"]
+    assert _ids(under_headings(corpus_db, text)) == ["MIT"]
 
 
 @pytest.mark.parametrize(
@@ -63,11 +61,11 @@ def test_a_mention_wrapped_under_a_heading_is_read_whole(
     ids=["markdown", "line", "underline", "crlf", "box", "words-before", "colon"],
 )
 def test_a_heading_is_a_line_of_license_and_words(
-    markers: MarkerDetector, text: str, found: list[str]
+    corpus_db: LicenseDatabase, text: str, found: list[str]
 ) -> None:
     """An underline or a box around it changes nothing."""
-    assert _ids(markers._detect_headings(text)) == found
+    assert _ids(under_headings(corpus_db, text)) == found
 
 
-def test_a_text_of_blank_lines_has_no_first_line(markers: MarkerDetector) -> None:
-    assert not markers._detect_first_line("\n  \n\t\n")
+def test_a_text_of_blank_lines_has_no_first_line(corpus_db: LicenseDatabase) -> None:
+    assert not on_first_line(corpus_db, "\n  \n\t\n")

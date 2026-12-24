@@ -319,7 +319,7 @@ def _create_objects(conn: sqlite3.Connection) -> None:
         CREATE INDEX IF NOT EXISTS idx_fp_ngram
         ON license_fingerprints(ngram)
     """)
-    # get_license_by_name(), and through it markers' _try_license_lookup()
+    # get_license_by_name(), and through it mentions' _look_up()
     # (about 10 name variants per marker candidate), query
     # "name COLLATE NOCASE": this index lets SQLite seek, not scan.
     conn.execute("""

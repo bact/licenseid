@@ -7,8 +7,8 @@
 Content classification heuristics: what kind of input is this?
 
 Pure regex-based text classification with no database or detector instance
-dependency -- distinct from markers.py, which extracts license *identity*
-from structured markers (headings, SPDX tags, field values). These
+dependency -- distinct from markers.py and mentions.py, which extract license
+*identity* (SPDX tags, field values; headings and sentences). These
 functions instead classify the input's *shape* (standalone license
 document vs. source file/README; explicit -or-later grant present or not),
 which ``matchcontext`` uses to choose a matching strategy. Where a grant

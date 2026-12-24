@@ -287,7 +287,7 @@ each a decision:
   licence it names, `licenseid.grantsubject`; see
   [`tech-debt-resolved-0-9.md`](../implementation/tech-debt-resolved-0-9.md)):
   `gplheaders._or_later` and
-  `_detect_license_mentions` read a grant of any subject (a bias, settled by
+  `mentions.in_sentences` read a grant of any subject (a bias, settled by
   `variants.settle_text`); `or any version later` is no phrase of
   `OR_LATER_PHRASE` (`has_unowned_phrase` keeps an `-or-later` answer);
   `GFDL-1.3+` is no shorthand grant; a tool's `version N` with no word naming

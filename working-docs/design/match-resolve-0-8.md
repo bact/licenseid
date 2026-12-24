@@ -305,7 +305,7 @@ Readers (#149, #147):
   field and `resolve()`. `(MIT OR GPL-2.0) or later` is exact in a tag,
   refused in `resolve()`.
 - A quoted TOML `EUPL 1.1+` drops the "+". The inline grant regex in
-  `markers._name_variants` is a second reader of "or later".
+  `mentions._name_variants` is a second reader of "or later".
 - A tag `GPL-2.0, version 3 or later` is
   `GPL-2.0-or-later` (the grant belongs to version 3); `GPL-2.0-only or not
   later` reads `GPL-2.0-only OR not`; `MIT, see LICENSE or later` is `MIT`.

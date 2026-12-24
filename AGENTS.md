@@ -36,13 +36,13 @@ Edit `AGENTS.md`: `CLAUDE.md`, `GEMINI.md` and
   one closes).
 - User docs: `README.md` and `docs/` (rules in "User docs"). Test fixtures:
   `tests/fixtures/README.md`.
-- Read the note first (each in `working-docs/implementation/`): a rule kept
-  here in a line, `agent-rules.md` (by the sections of this file); a release,
+- Read the note first (each in `working-docs/implementation/`): a rule kept here
+  in a line, `agent-rules.md` (by the sections of this file); a release,
   `release-process.md` (gates compare with the last tag, not only `main`; review
-  habits), and for one of many changes `pre-release-review.md`; `dbcheck.py`, a
-  database path or `file:` URI, `Path.home()`, a POSIX-only test or one Windows
-  runs, `cross-platform.md`; the sources and caches of `update` (their terms
-  too), `data-fetching-and-caching.md`; a closed roadmap item,
+  habits), and for one of many changes `pre-release-review.md`; `dbcheck.py`,
+  `dbpath.py`, a database path or `file:` URI, `Path.home()`, a POSIX-only test
+  or one Windows runs, `cross-platform.md`; the sources and caches of `update`
+  (their terms too), `data-fetching-and-caching.md`; a closed roadmap item,
   `tech-debt-resolved-index.md`. Other sections name their notes.
 
 ### Modules (`src/licenseid/`)
