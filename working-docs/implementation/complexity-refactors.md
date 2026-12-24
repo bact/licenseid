@@ -449,7 +449,7 @@ Items 2 and 4 of the roadmap of 2026-12-03, closed.
 
 Pure moves: every function body is as it was, names aside.
 
-- `dbcheck.py`, 707 to 515 lines: what a path or `file:` URI names is in
+- `dbcheck.py`, 707 to 519 lines: what a path or `file:` URI names is in
   `dbpath.py` (`_os_file` and `_has_own_vfs` are now `os_file` and
   `has_own_vfs`). Module lines ceiling 707 to 705.
 - `markers.py`, 705 to 536 lines: a licence named under a heading, in

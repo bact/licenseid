@@ -502,12 +502,12 @@ class MarkerDetector:
     def _named_in_prose(self, text: str) -> list[list[CandidateMatch]]:
         """The licences *text* names under a heading, in a sentence and on
         its first line (``licenseid.mentions``), as candidates."""
-        first = on_first_line(self.db, text)
-        return [
+        found = [
             [self.to_candidate(d, 0.9) for d in under_headings(self.db, text)],
             [self.to_candidate(d, 0.92) for d in in_sentences(self.db, text)],
-            [self.to_candidate(first, 0.85)] if first else [],
         ]
+        first = on_first_line(self.db, text)
+        return [*found, [self.to_candidate(first, 0.85)] if first else []]
 
     def to_candidate(
         self, details: LicenseDetails, base_score: float

@@ -432,7 +432,7 @@ The label is made once with `gh label create test-all-os`.
     POSIX/Windows difference. `tests/test_platform_files.py` is only a
     heuristic; a missed file fails late, on `main`. Say in the PR which you
     chose.
-  - Before touching `dbcheck.py`, a database path or `file:` URI,
+  - Before touching `dbcheck.py`, `dbpath.py`, a database path or `file:` URI,
     `Path.home()`, or a POSIX-only test (chmod, symlinks, signals,
     `/bin/sh`), read `working-docs/implementation/cross-platform.md`. Mark
     such a test `posix_only`; build a `file://` URI with `Path.as_posix()`.
