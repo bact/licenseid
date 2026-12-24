@@ -299,7 +299,7 @@ _RE_NON_LICENSE_SECTION = re.compile(
     r"changelog|roadmap|faq|support|credits|acknowledgement)"
     r"(?a:s|ed|ing)?|"
     r"(?a:getting)\s+(?a:started)|(?a:quick)\s+(?a:start)|"
-    r"table\s+of\s+(?a:contents))(?![a-z])",
+    r"table\s+of\s+(?a:contents))(?a:(?![a-z]))",
     re.IGNORECASE,
 )
 # Openers that appear at the START of a full license document (not inside

@@ -72,6 +72,7 @@ def test_unlicensed_is_no_grant(words: str, mention: bool) -> None:
         ("# Setup\u8aac\u660e", True),
         ("# Build2", True),
         ("# Usage_notes", True),
+        ("# Setup\u0131", True),
         ("## Getting started", True),
         ("# Setupware License", False),
         ("# Buildroot", False),
