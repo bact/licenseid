@@ -1,6 +1,6 @@
 ---
 Created: 2026-10-02
-Last-Modified: 2026-11-18
+Last-Modified: 2026-12-24
 SPDX-FileContributor: Arthit Suriyawongkul
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
@@ -18,9 +18,10 @@ decision before any fix. Once an area has its rule, its items become test
 cases for it, not separate fixes. Written from a roadmap review on
 2026-10-02, after PR #68 (item 22).
 
-Status (2026-11-18): areas 1 to 3 are open (roadmap item 31); areas 4 to 6
-are decided and built (items 34, 32, 5, 10, 12). They stay below for the
-decision they record.
+Status (2026-12-24): what is left of areas 1 to 3 is part of roadmap item 93
+(evidence, then a decision); item 31, which held them, is closed, and so is
+item 7. Areas 4 to 6 are decided and built (items 34, 32, 5, 10, 12). They
+stay below for the decision they record.
 
 ## Order
 

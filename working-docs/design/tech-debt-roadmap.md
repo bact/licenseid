@@ -18,217 +18,55 @@ Priority = (Impact + Risk) × (6 − Effort), each scored 1-5; same scale as
 the complexity roadmap, so the two lists can be read together.
 
 Item numbers are the roadmap's own and never reused: a gap is an item in the
-reading file or the data file below, or a resolved item, kept in the five
-files under "Already resolved" at the end. Each open item says where it
-came from. Item 51 (decided
-and pinned, 2026-11-17), 53 (a known limit, 2026-11-18), 56 (a hang in the
-CLI matrix, found 2026-11-16), 35 and 67 (the marker floor, 2026-11-25) are
-resolved. Items 55 (PR #214, 2026-11-16), 54 (PR #217, 2026-11-16), 47
-(PR #219, 2026-11-17) and 57 (2026-11-26) are built; their leftovers stay open.
-Item 2 (data file) waits on an upstream release. Release 0.10.0 (2026-11-28)
-is the new detection engine (PR #249). Items 13 and 68 are resolved for 0.10.1
-(PR #256, 2026-11-28: no look-alike that nothing names beside a text found
-whole). Item 82 is resolved (PRs #282, #290, #298). Items 80 and 81 are
-resolved (PRs #257, #284, #286, #287; they left items 83 to 85). Item 69 is
-resolved (PR #320). Item 70 is resolved (PRs #325 to #327, 2026-12-08);
-item 87 is resolved (PR #334). Release 0.10.2 (2026-12-10) holds items 69,
-70, 79's families and 87. Items 88 to 90 are resolved (2026-12-16) but for
-their leftovers, item 91; release 0.10.3 (2026-12-20, PRs #338 to #348)
-holds them and item 78's file name in the CLI, and its review left item
-92. A choice stated in prose beside its texts is read as one expression
-(item 91, PR #353; its short and GNU-only choices stay open). Release
-0.10.4 (2026-12-23, PRs #353 to #356) holds item 91's reader, the kernel
-BSD "Alternatively" text and item 92's "version 3 or greater" fix. Next:
-dulwich's choice (item 91, 0.10.5); then items 79 (`relation()`), 84 and
-85. Item 83 is resolved (2026-12-23), item 61
-(2026-12-24). Item 93 (2026-12-21) plans to split
-evidence from decision: item 91's reader is the shape of its first step,
-and item 71 waits on its second. Items 71 to
-75 were found while that engine was built; 72 waits on 71. Items 76 to 78
-(2026-11-28) are for after 0.10.0. The open items that need a rule or a
-decision before a fix are grouped in
-[`matching-rules-redesign.md`](matching-rules-redesign.md) (2026-10-02);
-item 31 is that revision.
+reading file or the data file below, or a resolved item, kept in the files
+under "Already resolved" at the end. Each open item says where it came from.
+
+**Next** (2026-12-24): item 95, the reading of every doc and comment, before
+0.10.5 is released. After it: dulwich's choice (item 91), `relation()` (item
+79, which needs its rules decided first), and the first step of item 93, on
+which item 71 waits. Item 2 (data file) waits on an upstream release, item 94
+on a real case.
 
 The open items on reading a declared value or a name (`resolve()`, the
-name tier, `--variant`, `EXACT`, the lists page: items 26, 46, 47, 49, 50,
-52, 54, 55, 58, 63, 79, 84, 85) are in
+name tier, `--variant`, `EXACT`: items 26, 46, 47, 49, 50, 52, 54, 63, 79,
+84, 85) are in
 [`tech-debt-roadmap-reading.md`](tech-debt-roadmap-reading.md), split
 2026-11-24 at the size limit.
 
-The open items on the database, the environment, the cost of a call and
-the user docs (items 2, 10, 57, 75, 76) are in
-[`tech-debt-roadmap-data.md`](tech-debt-roadmap-data.md), split
-2026-11-28 at the size limit. This file keeps text matching.
+The one open item on the environment (item 2) is in
+[`tech-debt-roadmap-data.md`](tech-debt-roadmap-data.md), split 2026-11-28
+at the size limit, where new items on the database, the cost of a call and
+the user docs go. This file keeps text matching.
 
-## 28. A two- or three-word phrase from a licence text scores 1.0 — Priority 16
+## 28. A short cut of a licence text answers another licence — Priority 10
 
-Any short phrase found verbatim in a licence text answers that licence with
-certainty. `license identifier`, or an `SPDX-License-Identifier:` tag with
-no value, answers `CAL-1.0` at 1.0, and `is-osi` then says yes. `main`
-behaves the same; found in review of PR #66 (2026-10-01).
+What is left of "a two- or three-word phrase scores 1.0" (review of PR #66,
+2026-10-01). Every phrase the item named gives no answer now: `license
+identifier`, an empty tag, `MIT OR` in a tag, `BSD`, `the` (PRs #67, #161, #168),
+and the BSD and MIT grant phrases that several texts hold (PR #380).
 
-A tag that is no expression used to fall through to Tier 0 the same way:
-under 30 words, `SPDX-License-Identifier: MIT OR` answered MIT at 1.01.
-Fixed in PR #67, where refusing `LicenseRef-MIT+` made its tag answer MIT
-too: Tier 0 now matches the input without its tags, which Tier 0.5 has
-read (`MarkerDetector.without_spdx_tags`).
+Left: a cut that one text holds, or nearly holds, may answer a licence that
+is not among those that hold it. Measured 2026-12-24 on 14,943 random cuts
+of the List texts (holder: a text that has the cut's normalised words in one
+run, or the one it was cut from; answer at 0.85 or more):
 
-A single word that is part of a licence's name answered it at 1.0 the same
-way, through the token-set name match (review of item 22, 2026-10-02):
-`BSD` answered `0BSD`, `the` answered `MirOS`. Fixed in PR #168: words a
-longer name only holds are no name. Under ten words, PR #161 already gives
-no text match to an input `resolve()` refuses, so what is left here is a
-phrase of ten words or more that several licences share
-(`Redistribution and use in source and binary forms, with or without
-modification, are permitted` answers BSD-2-Clause at 1.0). The leftovers of
-PR #168 are item 47.
+| Words | Cuts | No answer | Another licence | Of them, at 0.99 or more |
+| --- | --- | --- | --- | --- |
+| 10 | 2,586 | 1,462 | 57 | 9 |
+| 14 | 2,536 | 1,268 | 85 | 18 |
+| 20 | 2,508 | 1,075 | 120 | 30 |
+| 28 | 2,486 | 876 | 164 | 42 |
+| 40 | 2,413 | 766 | 189 | 30 |
+| 60 | 2,414 | 595 | 251 | 26 |
 
-- **Measured 2026-11-25** (plan of item 67): this is not the marker floor. The
-  phrase scores 1.0 in Tier 2 (fragment similarity 1.0, `text_evidence` 1
-  from 40 characters, coverage 0.07), and several licences tie at 1.0 (the
-  BSD phrase: BSD-2-Clause and BSD-2-Clause-Darwin; the MIT grant phrase and
-  the warranty line: Clips). The rule "a fragment that several unrelated
-  texts hold at 1.0 gives no answer", on the short fixtures: 569 answers tie
-  at public score 1.0 with another text group; it would remove 327 wrong
-  answers and lose 242 right ones, and move hundreds of `detect_short.tsv`
-  rows. Its own PR under item 31 (certainty of a fragment), with a rule that
-  keeps a fragment's unique words as evidence: Effort 4, Risk 3.
-- **Direction**: a verbatim hit on a few words is evidence, not an answer.
-  Cap the score of a Tier 0 text hit below 1.0 when the phrase is shorter
-  than some minimum, or require it to cover a share of the licence's
-  distinctive words, so `is-*` answers no for it.
-- Impact 2, Risk 2, Effort 2.
+So 866 of 8,901 answers (10 %). Those looked at are near texts of one family
+(`Zlib` and `Cube`, two Creative Commons ports). No real input of this kind is
+known: a file holds a whole text, a notice or a name.
 
-## 31. Revise the matching rules: grammar, certainty, ranking — Priority 12
-
-Come back to this and think it through systematically, for one consistent
-answer: so far each fix has patched the one case that was found. Whether a
-value is an SPDX expression is decided in several places, each with its own
-partial grammar:
-
-- `identifiers.leading_expression` (where an expression ends in a value);
-- `identifiers.is_simple_expression` and `_SIMPLE_SHAPES` (one license);
-- `plusoperator.PLUS_OPERATOR` and `strip_plus_operator` (which "+" is
-  the operator, since `py_spdx_license` cannot parse it);
-- `exprparse.parse_expression` (`py_spdx_license` with unknown IDs
-  allowed, behind the cost budget of item 26);
-- `exprflags.expression_flags` and `markers._synthetic_candidate` (a
-  recognised ID);
-- `identifiers.qualify_trailing_grant` and the deprecated-ID tables.
-
-Cases found one at a time: a "+" after an exception (PR #61), a dangling
-operator or an unbalanced bracket (PR #61), a "+" after a `LicenseRef-*`
-(review of PR #67: it answered as a valid SPDX license from a tag, `--id`
-and text), and "or later" after an ID with no or-later form (review of
-PR #68: `SPDX-License-Identifier: MIT or later` answers `MIT OR later`,
-as if `or` were the operator and `later` an ID). Each time the rule went
-into one place, and the others were checked by hand. Found on 2026-10-01;
-the user asked to return to it.
-
-**Decided (2026-10-01)**: no more one-off fixes of these edge cases. The
-last were in PR #67 (a "+" after a `LicenseRef-*`, and a short input's
-refused tag matched as a name). The next step is a revision of the
-license matching rules as a whole, of which this grammar is one part:
-which tier may answer what, and with how much certainty (item 28 is the
-same question for short text; item 30, resolved, was another).
-
-**Ranking (2026-10-02)**: rethink the internal ranking in the same
-revision. Each tier ranks on a key of its own scale (a tag 1.0, an exact
-name or ID 1.0 or 1.02, a look-alike name 1.01, a text match up to about
-1.08 with its bonuses), and the tiers never meet in one list, so the scales
-were never made comparable. Item 22 caps the public score to 0-1 and adds
-`exact`, which keeps the order but shows several answers at 1. Separate
-certainty (how the answer was found, and whether exactly) from closeness
-(how alike), and rank on both, so that a capped score is no longer needed.
-Decide there too what an exact text is: item 22 asks for the whole input
-equal to the License List's text after normalisation, so a filled-in
-copyright line or a title makes a real licence file not exact, where the
-SPDX matching guidelines let both differ (replaceable and omittable text).
-A text with a leading byte order mark (BOM) given as `--text` keeps it and
-is not exact, though the same file is.
-
-- **Areas and decisions**: grammar, certainty and ranking are areas 1-3 of
-  [`matching-rules-redesign.md`](matching-rules-redesign.md).
-- **Direction**: one reader for the SPDX grammar (Annex D:
-  `license-id ["+"]`, `license-ref`, `WITH`, `AND`, `OR`, brackets, and the
-  case rules for operators and prefixes) that returns a typed tree, with
-  the other judges derived from it; and a table-driven conformance test
-  written from the grammar, not from the bugs. Decide `NONE` and
-  `NOASSERTION` there too. Weigh delegating to `py_spdx_license` once it
-  parses "+" (upstream issue #1) in linear time (item 26).
-- Impact 2, Risk 2, Effort 3.
-
-## 11. Probe-anchored windowing — Priority 15
-
-The one large remaining lever on `fragment_similarity`'s dominant cost:
-reuse the existing 60-word probe's match location instead of re-running
-a full realignment scan. Deliberately deferred because it changes
-the window that the CLI's `--diff` flag shows (recomputed through
-`diff_pair`), not just an internal ranking score — needs its own
-validation cycle (a `bench_compare.py` run plus a manual `--diff` output
-quality check).
-
-- Re-scored 2026-09-30 (Impact 2 → 3): ordinary license text pays for it,
-  not only crafted input. On the real database a 3,000-character slice of
-  Apache-2.0 (a probed query) takes 9 s, because many similar licenses pass
-  the probe and each gets a full scan of the whole query. The scan's cost
-  follows the query's characters (item 16), and item 16's guard does not
-  apply: this query is prose, and its fixture twins (`head_3000`) must keep
-  their answers. Blob around a licence-like middle pays it too: 200 words of
-  Apache-2.0 among 120 random 25-character tokens (4,426 characters) takes
-  134 s, as 141 candidates pass the probe and each scan takes about 1 s.
-- `--diff` shows the window as RapidFuzz aligned it, which can start or end
-  inside a word, so its first and last lines can be word fragments (review
-  of item 22, 2026-10-02). Snap the window to word boundaries here too.
-- Impact 3, Risk 2, Effort 3.
-- Full plan:
-After the engine of 0.10.0 (2026-11-28): the two inputs of the CPU table
-(`roadmap:11`) take 17.79 s to 0.05 s in the final gate run
-(`L27-vs-0.9.4-final.txt`, against 0.9.4). Tier 2 aligns a region the word codes
-locate (`../implementation/word-region.md`), and `--diff` widens its
-window to whole tokens. Open: the by-hand read of `--diff` output on
-fragments, which the final run did not measure.
-
-## 7. GPL/LGPL/AGPL family disambiguation (tail recall floor) — Priority 12
-
-`tail_300`-`tail_500` benchmark subcategories lose 28-35 fixtures out of
-top-50: GPL/LGPL/AGPL family members share boilerplate warranty text, so
-a short tail-only fragment can't distinguish them by text similarity
-alone.
-
-- **Fix**: family-aware disambiguation using version number and/or the
-  supersession chain (`superseded_by`) already in the DB schema, as a
-  tie-breaker when top candidates are all in the same license family.
-- Impact 3, Risk 3, Effort 4.
-- See [`optimization-recommendation.md`](optimization-recommendation.md)
-  ("Remaining open issues", item 5) for the original benchmark analysis
-  this is based on — note that document predates the deprecated-ID fixes
-  described in its own status note and has not been re-benchmarked since.
-- Measured 2026-12-24 on the tails (300 to 800 characters) of the 17 GNU
-  family texts: 39 of 68 answered another licence at 1.0, because the texts
-  hold them word for word (LGPL-3.0 holds the GPL-3.0 text). No version or
-  family rule can tell them apart. Fixed (PR #380) by item
-  72's rule, built narrowly in `textties`: a non-exact text top (score and
-  similarity 0.99 or more) whose similarity another licence's text match
-  ties gives no answer, unless the other text holds the top's whole (GPL-3.0
-  in LGPL-3.0, MPL-1.1 in NPL-1.1: the 13 pairs of item 77). The tails: 17
-  that answered another licence give none, the 8 of LGPL-3.0 answer
-  GPL-3.0, whose text they are; the rest answer the `-only` twin of an
-  `-or-later` text. List windows (head, middle, tail of every text; 3,849):
-  1,070 to none, 729 of them wrong answers, 341 right by the sort. Golden:
-  67 `short` fragments to none (44 answered another licence). Real headers
-  (3,019), licence files (1,013), Linux blocks (403) and 1,665 lightly
-  edited whole texts: none moved. `REASON` is
-  `several licenses fit` (`textties.noted`), which answers item 72's question
-  of what a tie prints; the record does not name the licences. An
-  independent review found the bare Apache-2.0 file header refused, as
-  FSL-1.1-ALv2 holds it (2 of 7,596 licence files on a disk), and 27 of
-  1,257 windows after a `License: <ID>` line: a top the input names by a
-  marker or its List name, and none of the tied, now keeps its answer. On
-  2,096 windows with their licence stated, no tie is refused; of 1,913 ties
-  of cuts and paragraphs that state none, 3 stand (1 right, 2 that quote
-  another licence's name).
+- **Direction**: a near rival under the top by a few points is a doubt, as a
+  tie is (`textties`; item 94 is the same question). Count the right answers
+  such a margin loses before building it.
+- Impact 2, Risk 3, Effort 4.
 
 ## 94. A changed Apache-2.0 header answers FSL-1.1-ALv2 — Priority 10
 
@@ -305,71 +143,24 @@ and 52 right with no more wrong.
 
 Impact 4, Risk 3, Effort 4.
 
-## 72. A fragment that several List texts hold names one of them — Priority 18
-
-Next: after item 71 (decided 2026-11-27: not in 0.10.0).
-
-A fragment that two licences' texts hold word for word scores the same
-against both; the sort decides which ID is printed. Measured on 12,136
-slices of List texts (8 to 120 words; truth: the texts that hold the slice
-whole), 2,557 of them held by several licences: 0.9.4 names one holder in
-1,953 and another licence in 30; the 0.10.0 engine 1,989 and 3. The MIT grant
-sentence answers `Clips`; a BSD disclaimer paragraph `BSD-2-Clause`.
-
-Rule measured, not built: no answer when another licence's text scores the
-same, or both hold the input whole (same-text twins and the `-only` and
-`-or-later` forms are one licence; an exact text is exempt). It takes 1,963
-of the 1,989 away and no real file of 300 moves, but it also refuses the
-standard `GPL-3.0-or-later` header (`LGPL-3.0-or-later` holds the GPL's
-text), the `BitTorrent-1.0` header and the Apache-2.0 header without its
-copyright line (`FSL-1.1-ALv2` holds it). No reader of today settles those:
-the name tier reads a bag of words, and `grantsubject.grants` loses the family
-at "either version". Hence item 71 first. Also measured:
-
-- "Holds the input" must ask the stored word codes (the input's codes as one
-  run of the text's), not a similarity of 1: `token_sort_ratio` ignores word
-  order and a window can end inside a word, which cost 4 right answers.
-- The fingerprint bonus goes to the one text that lists a phrase several
-  hold; giving it to all, or to none, loses real files (labels agree 187 to
-  182 to 185): leave it.
-- The cap of 20 candidates can cut inside a group of equal gram scores (81
-  texts hold one BSD disclaimer); the rule above refuses every such input.
-- What a tie prints is open: a new `REASON`, or the rows without an answer.
-- Seen again in the docs audit of 2026-12-03, on 0.10.1: the ten words
-  `Permission is hereby granted, free of charge, to any person` answer
-  `Adobe-Glyph`, `SCORE=1.0000`, `COVERAGE=0.0392`, exit 0, with `BSL-1.0`
-  and `Bitstream-Vera` at the same score. First of the audit's findings to
-  take up after 0.10.1.
-
-Impact 3, Risk 3, Effort 3.
-
 ## 74. Filters of `detect()`: names under `only_common`, markers — Priority 12
 
 Left by the filter rule of 0.10.0 (2026-11-27; `gramselect.beyond_bar`,
 `idoptions.free_text_hits`; `../implementation/gram-candidates.md`, section
-8). `only_common` does not act on name hits: of 1,416 sentences naming a
-List licence, 828 that name a rare one still answer it. A marker candidate
-is not cut with its text: the `GPL-3.0-only` text with both GPL-3.0 IDs
-excluded answers `AGPL-3.0-only` (0.99), because the text names it; cutting
-every marker whose text was cut removes 7 wrong answers and 5 right ones on
-the whole-text sets, so it needs a better rule. `exclude` with a `hint` of
-the near text answers it: the caller's own choice, left.
+8). The part on `exclude` and a name hit is built (PR #378; see
+[`tech-debt-resolved-0-10-3.md`](../implementation/tech-debt-resolved-0-10-3.md)).
+Both points measured again on 2026-12-24:
 
-From the docs audit of 2026-12-03 (reported by the audit, not rerun):
-`detect(text="licensed under the GNU General Public License v2.0 only",
-exclude=["GPL-2.0-only"])` answers `3D-Slicer-1.0` by text at 0.8624, with
-`BSD-Protection` (0.8182) beside it: with the name hit excluded, nine words
-of prose reach the text tiers and a weak match clears 0.85. Fixed in
-PR #378: then only a text that holds the words as written answers
-(`idoptions.word_for_word`). Measured with the name's ID excluded: every
-List name in three sentences (2,220 inputs), 40 answers move, all wrong, to
-none (`CAL-1.0`, `3D-Slicer-1.0`, `Brian-Gladman-3-Clause`); 3,490 fragments
-of 12 to 28 words of the List texts, 1 moves, `NPL-1.0` for a heading of
-MPL-1.0. Ending the search there instead lost 71 right answers (the heading
-of CC-BY-SA-4.0, whose name hit is `CC-BY-4.0`). The price is on fragments
-that are not verbatim (one word replaced in half of 2,705): 79 right and 47
-wrong answers go to none. Kept: a List text that quotes the excluded
-licence's notice (FSL-1.1-ALv2 for Apache-2.0's), a tie, as in Tier 1.
+- `only_common` does not act on name hits: of the 708 sentences "This
+  project is licensed under the ..." with a List name, 706 answer with it on, 518
+  of them a licence that is not common.
+- A marker candidate is not cut with its text: the `GPL-3.0-only` text with
+  both GPL-3.0 IDs excluded answers `AGPL-3.0-only` (0.99), because the text
+  names it. Cutting every marker whose text was cut removes 7 wrong answers
+  and 5 right ones on the whole-text sets, so it needs a better rule.
+
+`exclude` with a `hint` of the near text answers it: the caller's own choice,
+left.
 
 Impact 2, Risk 2, Effort 3.
 
@@ -425,46 +216,26 @@ inputs no file has.
 
 Impact 2, Risk 3, Effort 3.
 
-## 78. Engine leftovers of the 0.10.0 review — Priority 12
+## 78. Engine leftovers of the 0.10.0 review — Priority 8
 
-Found 2026-11-28 in the review of the 0.10.0 engine; left to after it. The
-figures are CPU time of one call, measured on 0.10.0 and 0.9.4.
+Found 2026-11-28 in the review of the 0.10.0 engine, measured again on
+2026-12-24. Closed: a short text that quotes a long licence
+(`freertos-exception-2.0`, 3 % of its words changed) takes 0.52 s with
+RapidFuzz 3.14.5 and 0.04 s with 4.0.1, which Python 3.11 and later now get;
+`real:f3b34c66` was accepted (211 ms); memory is near 0.9.4's (300,000 Han
+characters 86 MB against 69, 1 MB of two-letter words 103 against 118);
+`EUPL-1.2` cuts answer `EUPL-1.1` no more (0 of 465); the four Han and kana
+texts wrapped again at 17 characters answer their own ID (0.86 to 0.98);
+`83a1fcfd` and `f3b34c66` give no answer (PR #376). Left, each old:
 
-- A short text that quotes a long licence costs whole alignments:
-  `freertos-exception-2.0` with 3 % of its words changed takes 0.18 s, 2.6
-  times 0.9.4 (0.07 s). The gram score selects three GNU texts of 19,000 to
-  25,000 characters, the words do not place the input in them (word
-  alignment under 60), and each gets a character alignment of about 70 ms;
-  0.9.4 only probed them. A cure moves scores.
-- The real file `real:f3b34c66` (from item 68) spends its time in one alignment
-  of the whole Apache-2.0 text, the same call 0.9.4 makes: no bound by counts
-  keeps the score (under 0.6 the alignment score is the similarity). It takes
-  211 ms against the plan's limit of 200 (2,059 ms in 0.9.4): accepted for
-  0.10.0 by the maintainer on 2026-11-28.
-- Memory on a very long input stays above 0.9.4: 300,000 Han characters peak
-  at 90 MB against 69 MB; 1 MB of two-letter words at 121 to 138 MB against
-  118 MB.
-- Old, same in 0.9.4: a 3.6 MB minified blob with no white space answers
-  `MIT` (0.9025) through the name tier (1.8 s now, 49.7 s in 0.9.4); a Han or
-  kana text wrapped again every 17 characters scores 0.49 to 0.85; fragments
-  of `EUPL-1.2` answer `EUPL-1.1` (0.89).
-- Under the answer bar, on 12 many-text files distorted by 5 %, no text is
-  found whole and the rows are what the selection gives; lower thresholds
-  (0.8, 0.75) answer 17 and 18 files right and 8 and 9 wrong, about as 0.9.4
-  (20 and 22 right, 8 and 10 wrong).
-
-- From item 68 (closed 2026-11-28): two real files answer a licence a
-  marker names, beside another text found whole, and the guard of 0.10.0
-  keeps them as they were: `83a1fcfd` (`LGPL-2.1-or-later` 0.9187,
-  `TEXTS=NCL`, labelled `LGPL-2.1-or-later`) and `f3b34c66` (`Apache-2.0`
-  0.9187, `TEXTS=BSD-3-Clause`, no label). Decided (branch
-  `text-beside-another-text`, item 92): neither answers; a licence the input
-  only resembles gives no answer beside another licence's text found whole,
-  unless that text explains less of the input (`gramselect.guarded`).
+- A 3.6 MB minified script that holds the word `MIT` answers `MIT` (0.9025)
+  through the name tier.
+- On 12 many-text files distorted by 5 %, no text is found whole: 17 to 18
+  right and 8 to 9 wrong at a lower threshold, about as 0.9.4.
 
 Done when: each is fixed or decided not to be, with its number measured again.
 
-Impact 2, Risk 2, Effort 3.
+Impact 2, Risk 2, Effort 4.
 
 ## 91. Leftovers of item 88: a choice of licences in prose — Priority 12
 
@@ -570,10 +341,13 @@ Open:
   libfoo:") is not judged: the "Alternatively" answers. A slice of a List
   text whose own terms offer the GPL (Brian Gladman's "ALTERNATIVELY,
   ...") gives none: the statement is checked against held texts only.
-- A full licence text beside a GNU notice that offers it as the choice
-  ("version 2, or the MIT License"; item 92): no real input of 1,013
-  licence files and 3,019 headers holds one (2026-12-22), so it stays
-  unanswered until one turns up.
+- A full licence text beside a GNU notice that offers it as the choice: the
+  MIT text, then "published by the Free Software Foundation; version 2, or
+  the MIT License", gives none (`several texts`), but with the short notice
+  "under the terms of the GNU General Public License version 2, or the MIT
+  License" it answers `MIT` at 1.0, half of the choice (the same in 0.10.2).
+  No real input of 1,013 licence files and 3,019 headers holds one
+  (2026-12-22).
 - Half answers as on `main`, left by item 91: Qt's header (Commercial,
   LGPL-3, then GPL "Alternatively" blocks under "... Usage" headings with
   no stop, which join the "Alternatively" sentence as its subject) answers
@@ -628,64 +402,22 @@ Open:
 
 Impact 2, Risk 2, Effort 3.
 
-## 92. Leftovers of the 0.10.3 pre-release review — Priority 16
+## 92. Leftovers of the 0.10.3 pre-release review — Priority 9
 
-Found by the reviews of 2026-12-17 and 2026-12-18, left for a later release:
+Found by the reviews of 2026-12-17 and 2026-12-18; closed ones are in
+[`tech-debt-resolved-0-10-3.md`](../implementation/tech-debt-resolved-0-10-3.md).
+Left:
 
-- Docs fixed (2026-12-23): the order of the composite score, `-only` as
-  the `auto` guess of a one-version GNU grant, `several texts` with one
-  text in `TEXTS`, the wording of `in_family()` and `family_of()`, and the
-  Apache look-alikes in `--top`. The name `several texts` stays.
-- An input of 10 to 29 words that holds a GNU grant sentence and other text
-  gets no answer: the notice reader doubts it and the text tiers have too
-  few words. Counted (2026-12-23): no real input has this shape (0 of 3,019
-  headers, 0 of 1,013 licence files, 0 of the 462 PyPI values); the one
-  short GNU header with no answer names its licence without a grant
-  sentence ("License terms: GNU General Public License (GPL) version 2",
-  Linux's `caif_socket.h`). Left until an input shows it.
-- Fixed (PR #355): "not dual-licensed" no longer doubts a GNU notice;
-  "version 3 or greater" ("or higher", "or above", "and later") gives no
-  answer instead of `-only`. Reading these words as "or later" in
-  `classify.OR_LATER_PHRASE` (every reader, `resolve()` included) waits for
-  a PyPI count: "or higher" is the usual wording of a tool requirement.
-- A whole input that holds a full licence text and a GNU notice offering a
-  choice (the MIT text, then "version 2, or the MIT License") gets no answer
-  (`REASON=several texts`, `TEXTS=MIT`). Decided (2026-12-20): kept, as
-  answering the text found would drop the other half. Counted
-  (2026-12-22): no real input holds one (0 of 1,013 licence files, 0 of
-  3,019 headers); left until one turns up (item 91).
 - A licence file read by its name (`matchcontext._is_pure`): a GNU text cut
   to a part with none of its headings left (three 10 % distorted GFDL
   fragments) is read for a grant in its own terms; a file of another kind
   named `LICENSE` (a JSON list of licences) answers its notices; the
   runner-up of a text with a GPL clause (Vim, ESA-PL) rises to 0.874, so
   `--top 2` prints it.
-- Fixed (PR #369): "version 3 of the License or
-  greater" and "either version 3 of the License, or any version greater"
-  (Pitloom, 2026-12-23; 0 of 3,019 headers, 0 of 1,013 licence files) give
-  no answer, as "version 3 or greater". So does "version 3 of the License,
-  or later" (it answered `-only`, 0.836): "or later" after "of the
-  License" is in no phrase every reader reads.
-- A notice of one licence beside the whole text of another, read as a
-  text with no name (`detect(text=...)`, standard input): python-dateutil
-  3.0.0's `LICENSE` (an Apache-2.0 notice, then the BSD-3-Clause text)
-  answered `Apache-2.0` (0.9187, `TEXTS=BSD-3-Clause`), half of what the
-  file grants. Fixed (PR #376, decided with the
-  advice of a second model): one text found of another licence refuses a
-  text answer, unless it explains less of the input than another
-  candidate (`gramselect.guarded`: a part of the answer's own text that
-  holds it). Counted, text read with no name: 25 of 1,013 licence files
-  move to none, all Debian `copyright` files of several licences (a DEP-5
-  first stanza is a default, not the package's licence); 1 of 3,019
-  headers (`sys/quota.h`, LGPL-2.1 notice and a BSD text); golden and
-  403 Linux blocks unchanged. libstdc++ headers (GPL-3.0 notice and the
-  HP text) keep `GPL-3.0-or-later`: the notice shares more grams.
-- "GPL v3 compatible MIT License" lists `CNRI-Python-GPL-Compatible`
-  (0.8627, by name) in `--top 3`.
 
 Done when: each is fixed or decided not to be, with its count measured again.
 
-Impact 2, Risk 2, Effort 2.
+Impact 1, Risk 2, Effort 3.
 
 ## 93. Evidence first, then a decision — Priority 16
 
@@ -708,9 +440,51 @@ from confidence; a budget for hand-written readers. Notice data (decided
 2026-12-21): our own rule files in ScanCode's format, with ScanCode's rules
 as a reference, not a source.
 
+It takes over what item 31 left open
+([`matching-rules-redesign.md`](matching-rules-redesign.md), areas 1 to 3):
+
+- one reader of the SPDX grammar that returns a typed tree, where today
+  several readers are held to one table by tests;
+- how sure each kind of evidence may be, apart from how alike two texts
+  are, so that a capped score is not needed;
+- what an exact text is: today the whole input equal to the List's text
+  after normalisation, though the SPDX guidelines let a copyright line or a
+  title differ.
+
 Done when: step 1 is built and each later step has its plan.
 
 Impact 5, Risk 3, Effort 4.
+
+## 95. Read every doc and comment before 0.10.5 — blocks the release
+
+Asked by the maintainer (2026-12-24): one serious update of the docs,
+`working-docs/` and the code comments **before the release of 0.10.5**, which
+waits for it. About 100 Markdown pages in `docs/` and `working-docs/`, with
+`README.md`, `AGENTS.md`, the tools' READMEs and the comments and docstrings
+of `src/`, `tests/`, `tools/`, `scripts/` and `benchmarks/`.
+
+1. **Read, one by one.** Fable and subagents each take a few files, read them
+   whole against the code of `main`, and report: a statement no longer true
+   (run what can be run), a number or name that moved, a plan written as
+   open that is built or dropped, history where a decision would do.
+2. **Links and references.** Every link, anchor, path, PR, issue and roadmap
+   item number: valid, not redundant, and no two pages that disagree. A
+   script lists the dead ones; a reader judges the rest.
+3. **Reorganise for finding a fact.** One home for each fact, the others
+   link to it; split what is over the size limit, join what is scattered,
+   move finished design notes to `implementation/` or drop them; indexes and
+   headings that say what a page answers, for people and AI agents.
+4. **Check.** The doc tests, `markdownlint`, `mkdocs`, and a reader who was
+   not the writer; small pull requests by area.
+
+A comment changes no code; a bug found on the way is its own pull request.
+`paper-notes/` keeps its dated measurements as they are: only its links and
+index change. Records of what was measured or decided are not rewritten.
+
+Done when: each file in scope has been read by one reader and its changes by
+another, and the reference script finds nothing dead.
+
+Impact 4, Risk 2, Effort 5: by the score 6, but the release waits for it.
 
 ## Already resolved
 

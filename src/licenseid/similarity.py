@@ -459,7 +459,7 @@ def score_candidates(
                 method="text",
                 # The whole input is the License List's text, both
                 # normalised. Stricter than SPDX matching, which lets a
-                # copyright line differ (roadmap item 31). An input that
+                # copyright line differ (roadmap item 93). An input that
                 # normalises to nothing equals no text: a hinted
                 # candidate has none.
                 exact=bool(norm_input) and norm_input == cand.get("search_text"),

@@ -1,6 +1,6 @@
 ---
 Created: 2026-11-09
-Last-Modified: 2026-12-23
+Last-Modified: 2026-12-24
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
 SPDX-License-Identifier: Apache-2.0
@@ -16,8 +16,8 @@ format of what they print is in [output.md](output.md). The
 ## Update the licence database
 
 Before matching, you need to build the local licence index, and to build
-it again after each upgrade of LicenseID: a lookup reads only a database
-its own version built.
+it again after each upgrade of LicenseID: a lookup refuses a database an
+older build made.
 
 ```bash
 licenseid update
@@ -424,6 +424,7 @@ database` asks for the database. After an upgrade of LicenseID, run
 `licenseid update` once. A database a newer LicenseID built is read, with
 the warning `database: build vN newer: current vM` (or `normalization vN
 newer`); one in a shape this version cannot read is not ready, with that
-line as an `ERROR`, and no `update` to run: use the newer LicenseID.
+line as an `ERROR`, and no `update` to run: use the newer LicenseID. One
+without the tables this version knows LicenseID's files by is `invalid`.
 
 `licenseid --version` prints `licenseid <version>`.

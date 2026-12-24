@@ -1,6 +1,6 @@
 ---
 Created: 2026-11-09
-Last-Modified: 2026-12-03
+Last-Modified: 2026-12-24
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
 SPDX-License-Identifier: Apache-2.0
@@ -23,9 +23,9 @@ uv tool install licenseid
 ```
 
 Then build the licence database with `licenseid update`, and build it again
-after each upgrade of LicenseID: a lookup reads only a database its own
-version built, and refuses an older one with `database: build vN outdated`
-(exit 2) until then. See [the command line reference](cli.md).
+after each upgrade of LicenseID: a lookup refuses a database an older build
+made, with `database: build vN outdated` (exit 2), until then. See
+[the command line reference](cli.md).
 
 ## Two versions on one machine
 
