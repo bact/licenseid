@@ -49,6 +49,7 @@ PLATFORM_FILES: Final[frozenset[str]] = frozenset(
         "test_db_ready_adversarial.py",
         "test_dbcheck_uri.py",
         "test_dbcheck_windows.py",
+        "test_decided_limits.py",
         "test_declared_channels.py",  # manifests written in text mode (CRLF)
         "test_default_db_path.py",
         "test_deprecated_names.py",

@@ -1,6 +1,6 @@
 ---
 Created: 2026-11-27
-Last-Modified: 2026-12-03
+Last-Modified: 2026-12-23
 SPDX-FileContributor: Arthit Suriyawongkul
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
@@ -145,6 +145,12 @@ with `TOK=cjk`: 0 differences in 1,208 inputs.
   text that holds both, so the index stays the one of distinct hashes.
 - Not detected: a number changed to another in range inside a blob of the
   right length; checking that each blob ascends costs a pass per read.
+- Not detected (decided 2026-12-23, roadmap item 75): blobs swapped between
+  grams. The answer stays; `TEXTS` and the runner-ups can change. A check
+  over every blob would read all ~142,000 rows in each process; a check per
+  blob (a CRC beside `h`) keeps reads lazy for about 0.5 MB more and a new
+  `BUILD_VERSION`, and is the shape if it is ever wanted. Pinned in
+  `tests/test_decided_limits.py`.
 
 ## Detail moved from AGENTS.md (2026-12-03)
 

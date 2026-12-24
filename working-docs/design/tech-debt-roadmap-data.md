@@ -87,7 +87,7 @@ Ctrl-C) were fixed on 2026-10-02 (`tech-debt-resolved.md`); a replaced
 database in 0.4.2 (`database-readiness-gate.md`); a data directory `update`
 cannot make, a `file://localhost/` path and symlink loops in PR #209
 (2026-11-15, `tech-debt-resolved-0-5.md`), Ctrl-C during imports in PR #365.
-Open: the first two cases below.
+The other two cases below are decided (2026-12-23).
 
 - **A valid but read-only database** (a read-only mount, a root-owned
   install): every database licenseid writes is in WAL mode, and SQLite must
@@ -97,7 +97,10 @@ Open: the first two cases below.
   `run 'licenseid update'` hint, which could not help). Main crashed here
   too, in `LicenseDatabase`. Fix options: copy the file, or open it with
   `immutable=1` when the directory is not writable (safe then, since no
-  `update` can be running there).
+  `update` can be running there). **Decided 2026-12-23: closed as it is**
+  (no `immutable=1`, below; a copy would be a second read path for files
+  built before 0.4.2, a set that only shrinks). The message is SQLite's own
+  and true, with no action. Pinned in `tests/test_decided_limits.py`.
 - **Lock contention** (`database is locked`, for example the first `update`
   that switches a database to WAL, during a `detect`): the readiness check
   cannot tell a busy database from a hot rollback journal it may not replay,
@@ -106,7 +109,14 @@ Open: the first two cases below.
   `update` and `--clear-cache` refuse, because a file they could not inspect
   may be anybody's and deleting one needs no lock at all. The probe waits
   `_BUSY_WAIT` (1 s), not SQLite's default 5 s, since the command that
-  follows waits again.
+  follows waits again. **Decided 2026-12-23: kept as `unreadable`.** The
+  detail says `database is locked`, the exit code would be 2 either way and
+  a read waits 5 s first; a new condition would widen the closed set for a
+  state a script handles the same way (it retries), and "retry" is neither
+  a fallback nor a command, so no ACTION fits. If wanted later: one branch
+  in `dbcheck.lookup_error` and the list in `AGENTS.md`. Pinned by
+  `test_locked_database_names_no_command`
+  (`tests/test_lookup_database_errors.py`).
 - **Ctrl-C during imports** (the first ~30 ms, before click runs): fixed
   2026-12-23 (PR #365). The console script is `clistart.main`, which imports
   the CLI inside a `try` and exits 130 quietly. Python's own start-up and
@@ -220,15 +230,25 @@ of a normal call; "old" means 0.9.4 does the same.
   without the `build vN newer` warning given at opening; another program's
   file reads `unreadable: no such table: db_metadata` (the stamp query fails
   before the verdict), not `invalid`.
-- An outdated file in an install without the packaged bundle (editable,
-  `LICENSEID_BUNDLE=skip`) makes `resolve` exit 2; 0.9.4 warned and answered.
-  With the wheel it falls back to the packaged list.
-- A text edited by hand without a new `last_update_datetime` is caught only
-  when read; the answer can show `COVERAGE` above 1 (stale core text, word
-  count and fingerprints beside the new text).
-- The postings blobs carry no content check: swapped blobs keep the answer
-  but `TEXTS` becomes none and the runner-ups change (the limit stated in
-  the gram postings note).
+- Decided 2026-12-23, kept: an outdated file in an install without the
+  packaged bundle (editable, `LICENSEID_BUNDLE=skip`) makes `resolve` exit
+  2; 0.9.4 warned and answered. With the wheel it falls back to the
+  packaged list. Answering would need a reader of an older shape, which
+  "one shape" forbids, and an older normalisation can give a doubtful
+  answer; the line names the fix. Pinned by
+  `test_resolve_reads_the_bundle_instead_as_for_an_empty_file`
+  (`tests/test_older_database.py`).
+- Decided 2026-12-23, not fixed: a text edited by hand without a new
+  `last_update_datetime` is caught only when read (its coded copy fails its
+  check), and its stale core text, word count and fingerprints stay beside
+  it. A hand edit is outside the contract, and `COVERAGE` is now capped at
+  1 (`result._capped`); a check at opening would hash every text in every
+  process. Pinned in `tests/test_decided_limits.py`.
+- Decided 2026-12-23, not fixed: the postings blobs carry no content check;
+  swapped blobs keep the top answer, but the runner-ups and `TEXTS` can
+  change. The options and their cost are in the gram postings note
+  (`gram-postings.md`, "Decisions"). Pinned in
+  `tests/test_decided_limits.py`.
 
 Done when: each is fixed or decided not to be, with a test.
 
@@ -236,7 +256,11 @@ Done when: each is fixed or decided not to be, with a test.
   (licenseid's own outdated file): the verdict of its recovered copy
   (`outdated`, `empty`, `newer`) is not used, the handle judges after its
   own rollback, as before PR #294. No wrong write follows
-  (`database-readiness-gate.md`, "Left open").
+  (`database-readiness-gate.md`, "Left open"). Decided 2026-12-23: kept;
+  the reason is there. Pinned in `tests/test_decided_limits.py`, which
+  found that the handle `judged_database` opens did not judge after its
+  rollback: `detect` and `is-*` answered from the outdated file. Fixed the
+  same day (`LicenseDatabase._check_ready` judges a file it recovered).
 
 Impact 2, Risk 3, Effort 4.
 

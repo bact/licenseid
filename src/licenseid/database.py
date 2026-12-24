@@ -152,14 +152,14 @@ class LicenseDatabase(DatabaseHandle):
     def _check_ready(self) -> DatabaseMetadata:
         """Without *create*: raise the refusal of a file that cannot answer
         (``dbverdict.connection_refusal``, unless :func:`judged_database`
-        opened it), else read its metadata, through this handle's own connection.
-        Its tables are never written: a lookup never writes."""
+        opened a file it need not recover), else read its metadata, through
+        this handle's own connection. A lookup never writes its tables."""
         try:
             judged = self._judged()
         except DatabaseNotReadyError as exc:
             if needs_writing(exc.__cause__):  # a hot journal, or a WAL's -shm
                 self._connections.recover()
-                judged = self._judged()
+                judged = self._judged(judge=True)  # not the file judged before
             elif is_absent(str(self.db_path)):
                 raise not_found_error(str(self.db_path)) from exc
             else:
@@ -168,10 +168,12 @@ class LicenseDatabase(DatabaseHandle):
             raise judged[1]
         return judged
 
-    def _judged(self) -> Refusal | DatabaseMetadata:
-        """The refusal of the file, or its metadata, in one read."""
+    def _judged(self, judge: bool = False) -> Refusal | DatabaseMetadata:
+        """The refusal of the file, or its metadata, in one read; judged if
+        this handle judges, or if *judge* (a file just recovered, which
+        ``check_database_ready`` could not read)."""
         with self._connection() as conn:
-            if self._judge:
+            if self._judge or judge:
                 refusal = connection_refusal(conn, str(self.db_path))
                 if refusal is not None:
                     return refusal
@@ -549,9 +551,9 @@ def _metadata(conn: sqlite3.Connection) -> DatabaseMetadata:
 
 class _JudgedDatabase(LicenseDatabase):
     """A handle opened right after ``check_database_ready`` judged its file
-    (:func:`judged_database`): opening reads the metadata, never the verdict
-    again. A file gone since is ``not found``, a hot journal is rolled back,
-    as for a handle that judges."""
+    (:func:`judged_database`): opening reads the metadata, not the verdict
+    again, but for a file it recovers (a hot journal rolled back), which
+    that check could not read. A file gone since is ``not found``."""
 
     _judge = False
 

@@ -311,7 +311,10 @@ mode), the main file alone as `cp` leaves it.
   - Any other refusal (`empty`, `outdated`, `newer`) stands only in place
     of `unreadable`. What `_open_failure` left open for a connection that
     can write (a hot journal, a `-shm` to make) stays open: the journal may
-    hold the rows the file lacks.
+    hold the rows the file lacks. The handle judges the file once it has
+    rolled it back, even one `check_database_ready` passed
+    (`judged_database`): before 2026-12-23 that one did not, and answered
+    from an outdated file with a hot journal.
   - A lock stays `unknown`, unread: somebody is writing the file.
 - **Both policies, unchanged in code.** Read: refuses the stored refusal
   where it refused `unreadable`, and `invalid` where it had no verdict.
@@ -366,7 +369,10 @@ mode), the main file alone as `cp` leaves it.
   of `unreadable`: where the read-only open left the file open
   (`failure is None`), licenseid's outdated file with a hot journal is
   still judged by the handle after its rollback, as before this change
-  (second review, 2026-12-02; no wrong write follows from it).
+  (second review, 2026-12-02; no wrong write follows from it). Decided
+  2026-12-23 (roadmap item 75): kept. The rolled-back file is the one to
+  trust; the copy is not taken atomically, and the two verdicts differ only
+  under a concurrent writer. Pinned in `tests/test_decided_limits.py`.
 - A ready licenseid database in WAL mode without its `-wal` (built before
   0.4.2, copied) is `unreadable` to a lookup on macOS's SQLite, with no
   action named; `update` rebuilds it and takes it out of WAL mode.
