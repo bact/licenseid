@@ -34,6 +34,38 @@ This file is the one place for what licenseid tells Pitloom back.
 
 ## Notes
 
+### 2026-12-23: your notes on 0.10.4
+
+```text
+licenseid, on your notes back on 0.10.4 (2026-12-23):
+
+1. "version 3 of the License or greater" and "... or any version
+   greater" answering GPL-3.0-only: confirmed. Our reader of those words
+   reads only what comes right after the version number. No real header
+   or licence file we hold has these forms (0 of 3,019 headers, 0 of
+   1,013 licence files). Planned for 0.10.5.
+
+2. python-dateutil 3.0.0 LICENSE: detect(file_path=...) returns
+   BSD-3-Clause at score 0.733, under the answer bar of 0.85. detect()
+   returns candidates below the bar; the CLI shows none for them
+   (REASON=below threshold). So the CLI and file_path agree: no answer.
+   Read an API result as an answer only at score >= 0.85. The text path
+   (detect(text=...), no file name) answers Apache-2.0 at 0.9187 with
+   TEXTS=BSD-3-Clause: the file's Apache notice, half of what it grants.
+   A text with no name is not read as a licence file; we will measure
+   whether a notice answer should stand beside another licence's whole
+   text (0.10.5).
+
+3. dulwich: our note meant its source headers ("Dulwich is dual-licensed
+   under the Apache License, Version 2.0 and the GNU General Public
+   License ..."), which give none. Its COPYING holds both texts and
+   answers Apache-2.0 OR GPL-2.0-or-later, as you found.
+
+4. Exception texts: Apache-2.0 then the LLVM exception gives no licence by
+   design (REASON=exception text, EXCEPTIONS=LLVM-exception,
+   TEXTS=Apache-2.0); reading "exceptions" would let loom project say why.
+```
+
 ### 2026-12-23: release 0.10.4
 
 ```text
