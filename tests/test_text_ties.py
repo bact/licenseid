@@ -85,19 +85,10 @@ def test_a_whole_text_with_a_word_changed_answers(
     assert "variant not stated" in given.lines()
 
 
-# The header of the Apache-2.0 appendix, without a copyright line: the
+# The header of the Apache-2.0 appendix, without its copyright line: the
 # FSL-1.1-ALv2 text holds it word for word.
-APACHE_HEADER = """Licensed under the Apache License, Version 2.0 (the "License");
-you may not use this file except in compliance with the License.
-You may obtain a copy of the License at
-
-    http://www.apache.org/licenses/LICENSE-2.0
-
-Unless required by applicable law or agreed to in writing, software
-distributed under the License is distributed on an "AS IS" BASIS,
-WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-See the License for the specific language governing permissions and
-limitations under the License."""
+APACHE_HEADER = _text("Apache-2.0").rpartition("Licensed under the Apache")[2].strip()
+APACHE_HEADER = f"Licensed under the Apache {APACHE_HEADER}"
 BITTORRENT_HEADER = """The contents of this file are subject to the BitTorrent
 Open Source License Version 1.0 (the "License"). You may not copy or use this
 file, in either source code or executable form, except in compliance with the
