@@ -412,7 +412,7 @@ def test_the_diff_window_ends_on_whole_words() -> None:
     first = next(at for at in long_words if at > 3000) + 3
     last = next(at for at in long_words if at > first + 2500) + 3
     norm, window = diff_pair(
-        detector.markers,  # pylint: disable=protected-access
+        detector.markers,
         text[first:last],
         "Apache-2.0",
     )

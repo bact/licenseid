@@ -247,7 +247,7 @@ def test_the_diff_shows_the_core_it_was_compared_with(
     """``--diff`` makes Tier 2's comparison again: against the core."""
     detector = LicenseDetector(apache_family_db)
     norm_input, window = diff_pair(
-        detector.markers,  # pylint: disable=protected-access
+        detector.markers,
         APACHE_CORE,
         "Apache-2.0",
     )
