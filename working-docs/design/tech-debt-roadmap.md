@@ -633,6 +633,20 @@ Found by the reviews of 2026-12-17 and 2026-12-18, left for a later release:
   named `LICENSE` (a JSON list of licences) answers its notices; the
   runner-up of a text with a GPL clause (Vim, ESA-PL) rises to 0.874, so
   `--top 2` prints it.
+- Pitloom (2026-12-23): "version 3 of the License or greater" and "either
+  version 3 of the License, or any version greater" (also "any greater
+  version", "any higher version") still answer `GPL-3.0-only` (0.836,
+  0.874): `gplheaders._RE_UNREAD_GRANT` reads only words right after the
+  version. Counted: 0 of 3,019 headers, 0 of 1,013 licence files. For
+  0.10.5: let the reader skip "of the License" and read "any (version)
+  greater/higher (version)".
+- A notice of one licence beside the whole text of another, read as a
+  text with no name (`detect(text=...)`, standard input): python-dateutil
+  3.0.0's `LICENSE` (an Apache-2.0 notice, then the BSD-3-Clause text)
+  answers `Apache-2.0` (0.9187, `TEXTS=BSD-3-Clause`), half of what the
+  file grants. Named `LICENSE` it gives none (`firsttext`). For 0.10.5:
+  count such files, then decide whether a notice answer stands beside
+  another licence's whole text.
 - "GPL v3 compatible MIT License" lists `CNRI-Python-GPL-Compatible`
   (0.8627, by name) in `--top 3`.
 
