@@ -27,7 +27,7 @@ version") is no row: it chooses a version, not a licence.
 """
 
 import re
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
 from typing import Final, NamedTuple
 
 from licenseid.choicelines import (
@@ -351,7 +351,7 @@ _RE_LICENCE_WORD: Final = re.compile(
     re.ASCII,
 )
 
-# The sentences with such a word that speak of the licences offered, whole:
+# The sentences beside a choice that speak of the licences offered, whole:
 # a heading, and the Apache notice's and the GNU notice's closing words, as
 # dulwich's header holds them.
 _RE_OF_THE_OFFER: Final = re.compile(
@@ -380,22 +380,30 @@ _RE_WHOLE_WORK: Final = re.compile(
 def of_one_entry(text: str, statements: list[str]) -> bool:
     """Whether the *statements* of a choice *text* holds may be of one entry
     of a list ("NumPy is dual licensed ... MyApp: GPLv3"): one has a subject
-    other than :data:`_RE_WHOLE_WORK`, and a sentence outside them holds a
-    word of a licence, but a pointer (:func:`choicelines.harmless`) or one
-    of :data:`_RE_OF_THE_OFFER`."""
+    other than :data:`_RE_WHOLE_WORK`, and *text* says more than the offer
+    does (:func:`_says_more`): before the first, a word of a licence; after
+    it, anything, as no list of words holds every name of a licence."""
     if all(_RE_WHOLE_WORK.match(MARKS.sub(" ", s).strip()) for s in statements):
         return False
+    first = min(text.find(statement) for statement in statements)
+    before, after = text[:first], text[first:]
     for statement in statements:
-        text = text.replace(statement, "\n\n")
+        after = after.replace(statement, "\n\n")
+    return any(
+        _RE_LICENCE_WORD.search(words) is not None for words in _says_more(before)
+    ) or any(_RE_WORD.search(words) is not None for words in _says_more(after))
+
+
+def _says_more(text: str) -> Iterator[str]:
+    """The words of each sentence of *text* but a pointer
+    (:func:`choicelines.harmless`) and those of :data:`_RE_OF_THE_OFFER`."""
     at = 0
     for end in (*(m.end() for m in SENTENCE_END.finditer(text)), len(text)):
         sentence, at = text[at:end], end
-        if not _RE_LICENCE_WORD.search(sentence) or harmless(sentence):
-            continue
-        words = MARKS.sub(" ", _RE_ADDRESS.sub("", sentence)).strip()
-        if _RE_LICENCE_WORD.search(words) and not _RE_OF_THE_OFFER.fullmatch(words):
-            return True
-    return False
+        words = MARKS.sub(" ", sentence).strip()
+        plain = MARKS.sub(" ", _RE_ADDRESS.sub("", sentence)).strip()
+        if not harmless(sentence) and not _RE_OF_THE_OFFER.fullmatch(plain):
+            yield words
 
 
 def grants_the_work(sentence: str) -> bool:

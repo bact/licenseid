@@ -368,9 +368,8 @@ def choice_of(text: str, held: Held, variant: Variant) -> Choice | None:
     # pointing, or right before an "Alternatively" (its last sentences).
     windows = offered.before + offered.after
     unplaced = [lic for lic in unnamed if not any(held.near(w, lic) for w in windows)]
-    named = _named(clauses, texts, held)
-    if named and offered.entry:
-        return None  # only named, beside another licence: a part's, maybe
+    # Of one entry of a list, maybe: a licence only named is no party.
+    named = {} if offered.entry else _named(clauses, texts, held)
     parties = list(
         (_parties(offer, texts) | {fold_case(i): i for i in named.values()}).values()
     )
@@ -378,7 +377,7 @@ def choice_of(text: str, held: Held, variant: Variant) -> Choice | None:
         # None read: a licence the statement offers unread (random.c's
         # "ALTERNATIVELY, ... the GNU General Public License"), or two it
         # names, make the one the tiers may find a half.
-        half = unread or not_read or " | " in offer
+        half = unread or not_read or (" | " in offer and not offered.entry)
         return Choice("", Evidence()) if half else None
     gnu = [party for party in parties if party.startswith("GNU:")]
     doubts = (

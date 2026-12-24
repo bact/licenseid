@@ -292,6 +292,10 @@ Open:
   licenses", "GPLv3"), about 38; an HTML link (`<a href=...>`), 14; "the
   BSD License", 7; "Dual-licensed to be compatible with the Rust project",
   9, which still answer one half.
+- Beside a named subject ("JSZip is dual-licensed ...") or none ("Dual
+  licensed under ..."), any sentence after the statement leaves the
+  answer of `main`, half a choice included (`MIT` for a README that goes on
+  after "Licensed under either of [MIT](LICENSE-MIT) or ...").
 - A source file's title line does not tell a file of the project named from
   one about another project ("install.sh -- installs Docker", then "Docker
   is dual-licensed ..."): the choice is taken as the file's where no other

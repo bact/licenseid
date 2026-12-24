@@ -214,6 +214,11 @@ PROSE = "\n\n" + "It reads many small things from a file and shows them. " * 4
         "Barlib is BSD-licensed.",
         "MyApp is in the public domain.",
         "MyApp is EPL-2.0.",
+        # No list of words holds every name: any sentence after it is one.
+        "## License\n\nWTFPL",
+        "MyApp: https://www.gnu.org/licenses/gpl-3.0.html",
+        "MyApp: Artistic 2.0",
+        "MyApp: agplv3",
         "See the License for MyApp.",
         (
             "MyApp is free software; you can redistribute it and/or modify it "
@@ -225,11 +230,12 @@ def test_a_name_beside_another_licence_leaves_the_tiers_answer(
     detector: LicenseDetector, other: str
 ) -> None:
     # The first entry of a list of notices answers for no whole input.
-    text = "{} is dual-licensed under " + f"{BOTH}.{PROSE}"
+    text = "{} is dual-licensed under " + f"{BOTH}."
     for name in ("Foobar", "SDK", "JSZip", "This library"):
         assert _answer(detector, text.format(name)) == PAIR
-        named = f"{text.format(name)}\n\n{other}\n"
-        assert " OR " not in _answer(detector, named)
+        for prose in ("", PROSE):
+            named = f"{text.format(name)}{prose}\n\n{other}\n"
+            assert " OR " not in _answer(detector, named)
 
 
 @pytest.mark.parametrize(
@@ -248,6 +254,14 @@ def test_this_software_is_the_work_beside_a_part(
     assert _answer(detector, text) == PAIR
 
 
+def test_a_bare_statement_after_prose_answers(detector: LicenseDetector) -> None:
+    # A README's last section: the prose before it has no word of a licence.
+    text = f"# foobar{PROSE}\n\n## License\n\nDual licensed under MIT and Apache 2\n"
+    assert _answer(detector, text) == PAIR
+    other = text.replace("## License", "Barlib is GPLv3.\n\n## License")
+    assert " OR " not in _answer(detector, other)
+
+
 @pytest.mark.parametrize(
     "beside",
     ["## License", "See LICENSE for details.", "See https://example.org/license."],
@@ -255,7 +269,7 @@ def test_this_software_is_the_work_beside_a_part(
 def test_a_name_beside_a_pointer_answers(
     detector: LicenseDetector, beside: str
 ) -> None:
-    text = f"Foobar is dual-licensed under {BOTH}.{PROSE}\n\n{beside}\n"
+    text = f"Foobar is dual-licensed under {BOTH}.\n\n{beside}\n"
     assert _answer(detector, text) == PAIR
 
 
