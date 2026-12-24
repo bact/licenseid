@@ -11,6 +11,12 @@ and this project adheres to
 
 ## [Unreleased]
 
+### Changed
+
+- **Behaviour change:** `detect` gives no answer (`REASON=several texts`)
+  for a text that holds one licence's text whole and resembles another's
+  (an Apache-2.0 notice, then the BSD-3-Clause text) ([#376])
+
 ### Fixed
 
 - Ctrl-C while the `licenseid` command starts exits 130 with no traceback
@@ -46,6 +52,7 @@ and this project adheres to
 [#370]: https://github.com/bact/licenseid/pull/370
 [#371]: https://github.com/bact/licenseid/pull/371
 [#372]: https://github.com/bact/licenseid/pull/372
+[#376]: https://github.com/bact/licenseid/pull/376
 [#377]: https://github.com/bact/licenseid/pull/377
 [#379]: https://github.com/bact/licenseid/pull/379
 
