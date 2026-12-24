@@ -1,6 +1,6 @@
 ---
 Created: 2026-11-28
-Last-Modified: 2026-12-02
+Last-Modified: 2026-12-23
 SPDX-FileContributor: Arthit Suriyawongkul
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
@@ -261,6 +261,51 @@ number. Method: the repeat share counts, in the fixture's `projects`
 column, every call after the first of each value; the times are
 `time.perf_counter()` around one call, after a first call that loads the
 detector and the texts.
+
+## After 0.10.4: how often a licence file repeats (item 76)
+
+Measured 2026-12-23 on `main` at `dcc9e15` (0.10.4), List 3.29.0, a
+database `update` built, Python 3.10 on Linux, one detector kept loaded,
+one call per distinct file. Frame: the top 5,000 PyPI projects of the
+`top-pypi-packages` list (hugovk; downloads; its `last_update` read the same
+day as 2026-12-01); for each, the latest release on PyPI that day and its
+smallest `none-any` wheel if any, else its smallest wheel, yanked ones left
+out. Its licence files are the members, in any case, `licenses/**` of the
+root `*.dist-info/` and `LICEN[CS]E*`, `COPYING*`, `NOTICE*`, `COPYRIGHT*`
+and `UNLICEN[CS]E*` there, read from the wheel by HTTP range requests; a
+file is its bytes (SHA-256).
+
+| Measure | Value |
+| --- | --- |
+| Projects with a licence file; no wheel; a wheel without one; failed | 4,275; 171; 553; 1 |
+| Licence files, distinct | 5,165; 3,549 |
+| Calls that repeat a file seen before, in one pass | 1,616 (31.3 %) |
+| The same, white space folded | 1,798 (34.8 %) |
+| The same, lines with `copyright`, `(c)` or `©` dropped and white space folded | 3,708 (71.8 %) |
+| Repeats, a file counted once per family of names (`types-*`, `mypy-boto3-*` and `boto3-stubs*` one family, else the first word of the name) | 794 of 4,343 (18.3 %) |
+| Distinct files seen once; of them, the same as another without copyright lines | 3,183 (89.7 %); 1,970 |
+| Most repeated | two Apache-2.0 texts (11,357 and 11,358 bytes) 217 and 196 times; MIT of `boto3-stubs` 91, of Azure 89; typeshed's Apache-2.0 (mypy, `types-*`) 59 |
+| `detect(text=...)` per distinct file | median 19 ms, 90th percentile 65 ms; the most repeated Apache-2.0 texts 42 to 99 ms |
+| All 5,163 calls (two binary files left out); saved by an answer kept by bytes | 260 s (50 ms a call); 110 s (42.4 %) |
+| The same, a file counted once per family | 198 s; 49 s (24.6 %) |
+
+A licence file repeats far less often than a declared value (31 % of calls
+against 95 %), but a repeated file is mostly a long one, so a cache keyed by
+the bytes would save 42 % of the time of `detect()` over the files of these
+packages: about 21 ms a file on average, 68 ms for each repeated one. About
+half the share is a few publishers' many packages (boto3 stubs, typeshed's
+`types-*`, Azure, Google, Airflow providers): counted once per family of
+names it is 18 %, and the saving 25 %. Folding white space adds 3.5 points;
+the copyright lines are what keeps most files apart (dropped, 72 % of calls
+repeat), and a key that drops them would no longer be the input. One CLI call
+gains nothing.
+Method: the share counts every file after the first of its SHA-256; the
+saving sums, for each distinct file, its time times its repeats; the time is
+`time.perf_counter()` round one `detect(text=...)` of the text
+`textinput.decode_input` reads, after a first call loads the detector; a
+file with a NUL is binary and left out. The fetcher (range reads with
+Python's `zipfile`) and its sample are not in the repository; whether to
+keep text answers is the maintainer's decision (roadmap item 76).
 
 ## After 0.10.0: a whole text found and no answer (item 82)
 
