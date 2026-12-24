@@ -305,8 +305,9 @@ def test_an_alternatively_of_it_is_none() -> None:
             "",
         ),
         ("Nothing is dual licensed under the MIT and ISC licenses.", ("MIT",), ""),
-        # It names no text held, or its subject is a part: no opinion.
-        ("Foo is dual licensed under the MIT and ISC licenses.", ("Apache-2.0",), None),
+        # Its subject is a part: no opinion.
+        # At the start of the input a name is the work: a text left out.
+        ("Foo is dual licensed under the MIT and ISC licenses.", ("Apache-2.0",), ""),
         ("Examples are dual licensed under the MIT and ISC licenses.", ("MIT",), None),
         ("The Documentation is dual licensed under MIT and ISC.", ("MIT",), None),
         ("Foo was dual licensed under the MIT and ISC licenses.", ("MIT",), None),

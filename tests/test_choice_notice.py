@@ -85,7 +85,6 @@ def test_the_whole_work_as_subject(text: str) -> None:
         "The Logo may be used under either of two licenses, MIT or ISC.",
         "Windows Binaries may be used under either of two licenses, MIT or ISC.",
         "Nothing is dual licensed under the MIT and ISC licenses.",
-        "Dulwich may be used under either license.",
         "This product includes libfoo. It is dual licensed under MIT and ISC.",
         # The work, not a part of it.
         "The example code is dual licensed under the ISC and MIT licenses.",
@@ -270,18 +269,13 @@ def test_a_statement_holds_the_next_sentence() -> None:
         (("ISC", "MIT"), "ISC OR MIT"),
         (("MIT",), ""),  # half a choice: none
         (("ISC", "MIT", "X11"), ""),  # a text it leaves out: none
-        ((), None),
+        ((), ""),  # neither read (``Held.read``): one the tiers find is half
     ],
 )
-def test_the_parties_are_the_held_texts(
-    held: tuple[str, ...], expected: str | None
-) -> None:
+def test_the_parties_are_the_held_texts(held: tuple[str, ...], expected: str) -> None:
     text = "This software is dual-licensed under the ISC and MIT licenses."
     choice = choice_of(text, held_of(*held), "auto")
-    if expected is None:
-        assert choice is None
-    else:
-        assert choice is not None and choice.expression == expected
+    assert choice is not None and choice.expression == expected
 
 
 def test_the_evidence_is_the_text() -> None:

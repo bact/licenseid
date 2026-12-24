@@ -14,14 +14,17 @@ from typing import TYPE_CHECKING, Final
 
 from licenseid.choiceanswer import Held, choice_of, shares_words
 from licenseid.choicelines import without_alternative
+from licenseid.choicenames import is_gnu
 from licenseid.dbreads import list_flags
 from licenseid.exceptiontexts import input_exceptions
 from licenseid.gramselect import passes
+from licenseid.listlookup import fold_case
 from licenseid.normalize import normalize_text
 from licenseid.plusoperator import grant_stem
 from licenseid.resolvefirst import match_of
 from licenseid.retrieval import filters_of, text_candidates
 from licenseid.ruleread import detect_read
+from licenseid.shorttext import SHORT_TEXT_WORDS
 from licenseid.textgrams import gram_strings
 from licenseid.textnames import input_texts
 from licenseid.variants import DEFAULT, warn_guess
@@ -31,7 +34,7 @@ if TYPE_CHECKING:
     from licenseid.matchcontext import MatchContext
     from licenseid.types import InternalMatch, LicenseFlags, RawMatch, Variant
 
-__all__ = ["choice_result", "held_round_alternative", "list_name"]
+__all__ = ["choice_result", "held_round_alternative", "list_name", "short_choice"]
 
 # A sentence of this many words or more shares a word 3-gram with the
 # licence text it is part of.
@@ -98,6 +101,45 @@ def _fills(words: str, search_text: str) -> bool:
     return True
 
 
+_RE_ARTICLE: Final = re.compile(r"the\s+", re.IGNORECASE | re.ASCII)
+_RE_PLURAL: Final = re.compile(r"(?<=\slicen[cs]e)s$", re.IGNORECASE | re.ASCII)
+
+
+def _licence_named(db: "LicenseDatabase", name: str) -> str:
+    """The one List licence, no GNU one, that *name* of an offer states
+    whole, as ``resolve()`` reads it, or ``""``: a name of several licences
+    ("the BSD license", "the MPL") states none. A list shares its article
+    and its "licenses" ("the ISC and MIT licenses")."""
+    bare = _RE_PLURAL.sub("", _RE_ARTICLE.sub("", name.strip(), count=1))
+    for form in (name, bare):
+        read = detect_read(db, form)
+        found = read["expression"] if read else None
+        if found and not is_gnu(found):
+            # A row of the List: no "Apache-2.0+", no "... WITH ...".
+            return found if db.get_license_details(found) else ""
+    return ""
+
+
+# The family of an ID, by its short name: "EPL" of ``EPL-2.0``, "CC0".
+_RE_FAMILY: Final = re.compile(r"^(?:[A-Z]{2,}L|CC0)(?=-)", re.ASCII)
+
+
+def _listed(db: "LicenseDatabase") -> Callable[[str], bool]:
+    """Whether a word is an ID of the List in any case ("isc"), or the short
+    name of a family of them ("EPL" 2.0, "CC0"; not the "C" of ``C-UDA``):
+    the ``Held.listed`` of *db*, its IDs read at the first word."""
+    known: set[str] = set()
+
+    def listed(word: str) -> bool:
+        if not known:
+            for row in db.get_all_names_and_ids():
+                known.add(fold_case(row["license_id"]))
+                known.update(_RE_FAMILY.findall(row["license_id"]))
+        return word in known or fold_case(word) in known
+
+    return listed
+
+
 def held_round_alternative(
     db: "LicenseDatabase", text: str, variant: "Variant"
 ) -> list[str] | None:
@@ -108,6 +150,20 @@ def held_round_alternative(
     if cut is None:
         return None
     return input_texts(db, text_candidates(db, cut), variant)
+
+
+def short_choice(
+    db: "LicenseDatabase",
+    flags: Callable[[str], "LicenseFlags"],
+    ctx: "MatchContext",
+) -> "list[RawMatch | InternalMatch] | None":
+    """:func:`choice_result` of an input too short to hold a licence text
+    ("Dual-licensed under the MIT and ISC licenses."), before the name tier
+    answers one half of it; None for a longer one
+    or for one that states no choice."""
+    if ctx.word_count >= SHORT_TEXT_WORDS:
+        return None
+    return choice_result(db, flags, ctx, lambda variant: None)
 
 
 def choice_result(
@@ -143,7 +199,15 @@ def choice_result(
     def fills(words: str, lic_id: str) -> bool:
         return _fills(words, db.get_search_text(lic_id))
 
-    names = Held(texts_held, quoted, lambda lic_id: list_name(db, lic_id), near, fills)
+    names = Held(
+        texts_held,
+        quoted,
+        lambda lic_id: list_name(db, lic_id),
+        near,
+        fills,
+        lambda name: _licence_named(db, name),
+        _listed(db),
+    )
     choice = choice_of(ctx.target_text, names, variant)
     if choice is None:
         return None

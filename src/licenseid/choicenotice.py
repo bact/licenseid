@@ -7,7 +7,8 @@
 
 Evidence only: this module finds the statements, not the licences they
 offer; ``licenseid.choiceanswer`` decides those from the texts the input
-holds whole and the GNU grants inside a statement. Each phrasing is a row of
+holds whole, the GNU grants inside a statement and the licences it names
+whole. Each phrasing is a row of
 :data:`CHOICE_PHRASES`, the form a notice rule of roadmap item 93 takes:
 one phrasing, one row, one test row (``tests/test_choice_notice.py``).
 
@@ -26,7 +27,7 @@ version") is no row: it chooses a version, not a licence.
 """
 
 import re
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
 from typing import Final, NamedTuple
 
 from licenseid.choicelines import (
@@ -49,6 +50,7 @@ __all__ = [
     "doubtful_statements",
     "grants_the_work",
     "negated",
+    "of_one_entry",
 ]
 
 # A run of white space or comment marks between two words of a phrase; one
@@ -141,6 +143,17 @@ _RE_PLAIN_NAME: Final = re.compile(
     r"(?!(?:examples?|samples?|documentation|docs|templates?|tests?|data|"
     r"images?|fonts?|assets?|artwork|contents?|its|their|these|those|it|"
     r"this|that|they|we|the|you)\b)(?-i:[A-Z][a-z]+)(?! are\b)" + _LINK,
+    re.IGNORECASE | re.ASCII,
+)
+
+# A plain name taken as the work where it opens the input: with a verb of
+# the present ("Dulwich is"; "Previously dual licensed" names nothing), and
+# no word of a part or of English.
+_RE_NAMED_WORK: Final = re.compile(
+    r"(?!(?:back-?end|client|code|contributions?|everything|firmware|"
+    r"front-?end|icons?|library|logos?|modifications?|modules?|most|neither|"
+    r"none|nothing|parts?|plugins?|portions?|sections?|server|some|"
+    r"upstream|vendor)\b)[a-z]+ (?:is|may|can)\b",
     re.IGNORECASE | re.ASCII,
 )
 
@@ -330,6 +343,76 @@ def _states_a_choice(
     return False
 
 
+# Any word of a licence beside a choice ("license", "BSD-licensed", "GPLv3",
+# "AGPL-3.0-only", "public domain").
+_RE_LICENCE_WORD: Final = re.compile(
+    r"(?i:licen[cs]|copyleft|public domain|proprietary)|GPL|\b(?:MIT|BSD|MPL|"
+    r"Apache|Mozilla)\b|(?<![\w.-])[A-Z][A-Za-z]+-[0-9]+\.[0-9]",
+    re.ASCII,
+)
+
+# The sentences beside a choice that speak of the licences offered, whole:
+# a heading, and the Apache notice's and the GNU notice's closing words, as
+# dulwich's header holds them.
+_RE_OF_THE_OFFER: Final = re.compile(
+    r"licen[cs](?:es?|ing)"
+    r"|(?:unless required by applicable law or agreed to in writing, )?software"
+    r" distributed under the licen[cs]e is distributed on an \"as is\" basis,"
+    r" without warranties or conditions of any kind, either express or implied\."
+    r"|see the licen[cs]e for the specific language governing permissions and"
+    r" limitations under the licen[cs]e\."
+    r"|you should have received a copy of the licen[cs]es; if not, see [<> ]*for a"
+    r" copy of the gnu general public licen[cs]e and [<> ]*for a copy of the"
+    r" apache licen[cs]e, version 2\.0\.",
+    re.IGNORECASE | re.ASCII,
+)
+
+# A word that may be an ID ("ISC", "CC-BY-4.0"), a full stop after it aside.
+_RE_ID: Final = re.compile(r"[A-Za-z0-9]+(?:[.-][A-Za-z0-9]+)*", re.ASCII)
+
+_RE_ADDRESS: Final = re.compile(r"\bhttps?://[^\s<>()]*", re.IGNORECASE | re.ASCII)
+
+# A statement whose subject is plainly the whole work, a bundled part of
+# another licence or not; "This file" and "This library" may be one of many.
+_RE_WHOLE_WORK: Final = re.compile(
+    r"(?:this (?:software|program|project|package|work)|you)\b",
+    re.IGNORECASE | re.ASCII,
+)
+
+
+def of_one_entry(
+    text: str, statements: list[str], listed: Callable[[str], bool]
+) -> bool:
+    """Whether the *statements* of a choice *text* holds may be of one entry
+    of a list ("NumPy is dual licensed ... MyApp: GPLv3"): one has a subject
+    other than :data:`_RE_WHOLE_WORK`, and *text* says more than the offer
+    does (:func:`_says_more`): before the first, a word of a licence or an
+    ID of the List (*listed*), as prose stands there too; after it, anything,
+    as no list of words holds every name of a licence."""
+    if all(_RE_WHOLE_WORK.match(MARKS.sub(" ", s).strip()) for s in statements):
+        return False
+    first = min(text.find(statement) for statement in statements)
+    before, after = text[:first], text[first:]
+    for statement in statements:
+        after = after.replace(statement, "\n\n")
+    told = " ".join(_says_more(before))
+    if _RE_LICENCE_WORD.search(told) or any(map(listed, set(_RE_ID.findall(told)))):
+        return True
+    return any(_RE_WORD.search(words) is not None for words in _says_more(after))
+
+
+def _says_more(text: str) -> Iterator[str]:
+    """The words of each sentence of *text* but a pointer
+    (:func:`choicelines.harmless`) and those of :data:`_RE_OF_THE_OFFER`."""
+    at = 0
+    for end in (*(m.end() for m in SENTENCE_END.finditer(text)), len(text)):
+        sentence, at = text[at:end], end
+        words = MARKS.sub(" ", sentence).strip()
+        plain = MARKS.sub(" ", _RE_ADDRESS.sub("", sentence)).strip()
+        if not harmless(sentence) and not _RE_OF_THE_OFFER.fullmatch(plain):
+            yield words
+
+
 def grants_the_work(sentence: str) -> bool:
     """Whether *sentence* grants the whole work (an "Alternatively" offers
     the licence after it beside that one): its words up to "under", or to
@@ -405,7 +488,13 @@ def _of_the_work(words: str, clause: bool) -> bool:
     if clause:
         words = words.split(";", 1)[0]
     words = MARKS.sub(" ", words).strip(" ,")
-    return not words or _is_subject(words)
+    # A plain name ("Dulwich is") is the work only where it opens the input
+    # (:func:`_a_part_named`).
+    return (
+        not words
+        or _is_subject(words)
+        or (_of_a_name(words, False) and _RE_NAMED_WORK.match(words) is not None)
+    )
 
 
 def negated(text: str, at: int) -> bool:
@@ -426,8 +515,9 @@ def choice_statements(text: str, terms: bool = True) -> list[str]:
 
 def doubtful_statements(text: str) -> list[str]:
     """Each statement of a choice in *text* whose subject is a name of one
-    plain word ("Dulwich may be used under ..."): the work or a part of it,
-    no reader can tell (``choiceanswer`` gives no answer where it names a
+    plain word ("Dulwich may be used under ..."), wherever it is: past the
+    opening it is the work or a part of it, no reader can tell
+    (``choiceanswer`` gives no answer where it names a
     text held, as half of a choice is none)."""
     return _statements(text, _of_a_name, True)
 

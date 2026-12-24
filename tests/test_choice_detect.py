@@ -53,11 +53,10 @@ def test_detect_two_texts_and_a_statement(detector: LicenseDetector) -> None:
 
 
 def test_detect_half_a_choice_is_none(detector: LicenseDetector) -> None:
-    text = (
-        "This software is dual-licensed under the ISC and MIT licenses.\n\n"
-        f"{long_text('MIT')}"
-    )
-    assert not _answer(detector, text)
+    # "The BSD license" is no one licence; the ISC, only named, is one.
+    text = "This software is dual-licensed under the {} and MIT licenses.\n\n"
+    assert not _answer(detector, text.format("BSD") + long_text("MIT"))
+    assert _answer(detector, text.format("ISC") + long_text("MIT")) == ["ISC OR MIT"]
     assert _answer(detector, long_text("MIT")) == ["MIT"]
 
 
