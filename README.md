@@ -87,9 +87,9 @@ Build the local licence index once:
 licenseid update
 ```
 
-Run it again after each upgrade of LicenseID: a lookup reads only a database its
-own version built (`database: build vN outdated`, exit 2). Installs of two
-versions that share the default database cannot both read it, and the older
+Run it again after each upgrade of LicenseID: a lookup refuses a database an
+older build made (`database: build vN outdated`, exit 2). Installs of two
+versions that share the default database may not both read it, and the older
 one may say `database: invalid`, which its `update --force` does not mend:
 upgrade them together, or give each its own file with `--db`
 ([installation][doc-installation]).

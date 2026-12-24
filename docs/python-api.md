@@ -333,7 +333,7 @@ error is its `__cause__`. A file rebuilt or replaced since (a new
 put in its place raises it with condition `build v7 outdated`. A licence
 row whose normalised ID or name is not text, found when a lookup first reads
 the names, raises it with condition `empty`. A lookup creates nothing and
-writes nothing: it reads only a database of this version's build, so a
+writes nothing: it refuses a database that an older build made, so a
 program that upgrades LicenseID runs `licenseid update` (or
 `LicenseDatabase(path).update_from_remote()`) once before its first lookup.
 
