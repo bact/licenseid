@@ -18,7 +18,7 @@ from db_asserts import safe_home  # noqa: F401  # pylint: disable=unused-import
 from matcher_db import Lic, seeded_db
 from test_variant_invariants import ROWS as FAMILY_ROWS
 
-from licenseid import variants
+from licenseid import variants, variantsettle
 from licenseid.detector import LicenseDetector
 from licenseid.exprtokens import RE_TOKEN
 from licenseid.types import Variant
@@ -110,11 +110,11 @@ def test_every_form_the_option_decided_is_marked(
     channel: str,
     variant: Variant,
 ) -> None:
-    """The guard: a form ``variants._decide`` chose and the answer holds has a
+    """The guard: a form ``variants.decide`` chose and the answer holds has a
     mark in ``evidence.decided`` (a reader that decides without marking would
     let another operand of the value state it)."""
     chosen: set[str] = set()
-    real = variants._decide  # pylint: disable=protected-access
+    real = variants.decide
 
     def spy(lic_id: str, option: Variant) -> str | None:
         out = real(lic_id, option)
@@ -122,7 +122,8 @@ def test_every_form_the_option_decided_is_marked(
             chosen.add(RE_TOKEN.findall(out)[0].casefold())
         return out
 
-    monkeypatch.setattr(variants, "_decide", spy)
+    for module in (variants, variantsettle):  # both readers of the option
+        monkeypatch.setattr(module, "decide", spy)
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")
         raw = detector._match_raw(  # pylint: disable=protected-access

@@ -466,3 +466,6 @@ Pure moves: every function body is as it was, names aside.
   its public query methods.
 - `detector.py`, 704 to 660 lines: the pair `--diff` shows (`textdiff.py`),
   and a short input without its tags (`matchcontext.without_tags`).
+- `variants.py`, 664 to 374 lines: the variant a text or a name match
+  answers (`variantsettle.py`). It keeps the option, its warnings and what a
+  result states.

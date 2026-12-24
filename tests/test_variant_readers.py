@@ -20,12 +20,11 @@ from licenseid.variants import (
     _chosen_by,
     _is_only,
     _prefer_or_later,
-    settle_free_text,
-    settle_text,
     stated_of,
     warn_overridden,
     warned_licence,
 )
+from licenseid.variantsettle import settle_free_text, settle_text
 
 
 @pytest.mark.parametrize(

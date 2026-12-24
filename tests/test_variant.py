@@ -30,10 +30,10 @@ from licenseid.variants import (
     _states,
     qualify_trailing_only,
     read_as,
-    settle_text,
     warn_guess,
     warned_licence,
 )
+from licenseid.variantsettle import settle_text
 
 GPL_TEXT = (
     "GNU GENERAL PUBLIC LICENSE Version 2 June 1991 The licenses for most "

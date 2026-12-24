@@ -20,7 +20,7 @@ from licenseid.grantsubject import Signals, constant
 from licenseid.ranking import under_found
 from licenseid.textcorpus import TextCorpus, TextRow
 from licenseid.textgrams import GramScore
-from licenseid.variants import settle_text
+from licenseid.variantsettle import settle_text
 
 
 def row(license_id: str, shared: int, size: int, score: float = 0.5) -> GramScore:

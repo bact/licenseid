@@ -82,7 +82,7 @@ would hide a corrupt download.
 - `variant` (`--variant auto|as-written|only|or-later`, API `variant=`,
   `licenseid.variants`): under `auto` a declared value stays as written
   (bare `GPL-2.0`, `-with-` IDs); under `auto`, `only` and `or-later` a text
-  or name match never answers a deprecated ID (`variants.settle_text`:
+  or name match never answers a deprecated ID (`variantsettle.settle_text`:
   `-or-later` first where `ranking.or_later_signal` finds a grant of that
   licence, else `-only` first, also for an `-or-later` top no grant chose
   whose ID is unwritten); `as-written` leaves a text's twins as the bare ID.

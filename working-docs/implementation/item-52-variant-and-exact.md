@@ -45,7 +45,7 @@ never gives a deprecated ID, and says it is a decision.
   `resolve()` reads): under `auto` (the default) a bare ID and a `-with-` ID
   stay as written, exact, `VARIANT_STATED=false`, no warning.
 - **Text or name match**: never a deprecated ID under `auto`, `only` and
-  `or-later`. `variants.settle_text` replaces a deprecated row by its twin
+  `or-later`. `variantsettle.settle_text` replaces a deprecated row by its twin
   (`_replaced`), puts `-or-later` first where the input grants later
   versions (`ranking.or_later_signal`) and `-only` first where it says
   "only" after a version (`ranking.only_signal`), else `-only` first with
@@ -152,7 +152,7 @@ added once. A bare deprecated ID stands for both twins (`GPL-2.0+` for the
 option: deprecated ID: exclude GPL-2.0; using GPL-2.0-only,
 GPL-2.0-or-later` (`idoptions.upgraded_options`, once per call). A form the
 option chose after `exclude` ran is no excluded ID
-(`variants.settle_free_text`). The two cases pinned `# BUG:` then (roadmap
+(`variantsettle.settle_free_text`). The two cases pinned `# BUG:` then (roadmap
 item 46: a hint undid `exclude`; a hint counted towards the fewer-than-5
 test of the mixed-content search) are closed: PR #224, and the search went
 in 0.10.0.

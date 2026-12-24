@@ -82,7 +82,8 @@ from licenseid.types import (
     RawMatch,
     Variant,
 )
-from licenseid.variants import DEFAULT, read_as, read_from, settle_free_text
+from licenseid.variants import DEFAULT, read_as, read_from
+from licenseid.variantsettle import settle_free_text
 from licenseid.wholetexts import Found
 from licenseid.wordregion import WordRegions
 
