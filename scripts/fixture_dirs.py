@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: 2026 Art
+# SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 # SPDX-FileType: SOURCE
 # SPDX-License-Identifier: Apache-2.0
 

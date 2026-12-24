@@ -45,8 +45,6 @@ contract findings (items 84 and 85). Roadmap items are in
 
 ### 2026-12-24: points 1 and 2 of your notes on 0.10.4 (PRs #369, #376)
 
-Not sent: for the maintainer to read and paste.
-
 ```text
 licenseid, on points 1 and 2 of your notes back on 0.10.4. Both are
 merged and unreleased; they come with 0.10.5.
