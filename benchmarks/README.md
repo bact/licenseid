@@ -318,7 +318,7 @@ curl -L -o "$W/sample.tar.zst" \
 # MD5 ecf08711ecf9f07fa589980012756a42; tar needs zstd support
 tar -xf "$W/sample.tar.zst" -C "$W/corpus"
 uv venv --python 3.13 "$W/venv"
-uv pip install --python "$W/venv/bin/python" licenseid==0.10.4
+uv pip install --python "$W/venv/bin/python" licenseid==0.10.5
 HOME="$W/home" "$W/venv/bin/licenseid" update
 HOME="$W/home" "$W/venv/bin/python" benchmarks/time_corpus.py "$W/corpus"
 ```

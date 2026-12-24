@@ -57,10 +57,10 @@ The last row is on purpose: LicenseID prefers no answer to a doubtful guess.
   (`BSD 3-Clause License`) and trove classifiers.
 - Prints parseable, line-delimited output.
 
-**Speed:** about 0.2 to 0.3 s for one licence file, start-up included.
+**Speed:** under 0.2 s for a file with the Apache-2.0 text, start-up included.
 20,000 real files (173 MB, a random sample of the
 [Software Heritage License Dataset][swh-dataset]) take about 7 minutes in one
-process and 2 minutes in four (LicenseID 0.10.4, Python 3.13, Apple M4).
+process and 2 minutes in four (LicenseID 0.10.5, Python 3.13, Apple M4).
 
 [swh-dataset]: https://doi.org/10.5281/zenodo.8200352
 
@@ -132,12 +132,14 @@ licenseid is-osi MIT >/dev/null && echo "OSI-approved"
 ```python
 from licenseid import detect, resolve
 
-detect(file_path="LICENSE")[0]["expression"]  # "Apache-2.0"
+results = detect(file_path="LICENSE")
+results[0]["expression"]  # "Apache-2.0"
 resolve("GPLv2 or later")["expression"]  # "GPL-2.0-or-later"
 ```
 
-Use `detect()` to scan files and `resolve()` to record what a package
-declares, as an SBOM tool does.
+`detect()` returns the best match first, or an empty list; the command takes
+a result only from a score of 0.85. Use `detect()` to scan files and
+`resolve()` to record what a package declares, as an SBOM tool does.
 
 ## Documentation
 
@@ -154,7 +156,7 @@ Apache-2.0
 If you use this software, please cite it as follows:
 
 > Suriyawongkul, A. (2026). LicenseID - A portable SPDX licence identification
-> tool (Version 0.10.4) [Computer software].
+> tool (Version 0.10.5) [Computer software].
 > <https://doi.org/10.5281/zenodo.19881009>
 
 BibTeX:
@@ -167,7 +169,7 @@ BibTeX:
     month = dec,
     title = {{LicenseID - A portable SPDX licence identification tool}},
     url = {https://github.com/bact/licenseid.git},
-    version = {0.10.4},
+    version = {0.10.5},
     year = {2026}
 }
 ```

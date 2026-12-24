@@ -319,8 +319,9 @@ The file is still read. A few things are never kept: a declared
 `license_id`, an answer over 64 KB as JSON, and any answer of an in-memory
 database. The texts themselves are not kept. Threads may share the detector.
 
-The default is 0: nothing is kept. `licenseid.detect()` and the command
-line keep none.
+The default is 0: nothing is kept. A negative number raises
+`InvalidInputError`, anything but an `int` raises `TypeError`.
+`licenseid.detect()` and the command line keep none.
 
 ## Reading the database
 

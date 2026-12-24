@@ -82,7 +82,7 @@ the en dash `–` in `Data licence Germany – attribution – version 2.0`).
 
 What is left of the 0.10.0 review; the rest is in
 [`tech-debt-resolved-0-10-5.md`](../implementation/tech-debt-resolved-0-10-5.md).
-None changes an answer of a normal call. All but the last are about a file that
+None changes an answer of a normal call. Most are about a file that
 changes under a kept detector or a running call:
 
 - A readable file of a newer build put in its place is read without the
@@ -100,6 +100,16 @@ changes under a kept detector or a running call:
   `empty; run 'licenseid update'`, though that `update` refuses to write a
   file of a newer build. `build vN newer`, as for the other tables, would be
   true (found 2026-12-24).
+- A file replaced after the handle was built and before its first lookup is
+  not judged: `TableCache._stamp` is unknown until then, so `detect("MIT")`
+  answers from an older build. Give the stamp `_check_ready` read to the
+  cache (review of 0.10.5).
+- A reader of 0.10.5 beside an `update` of 0.10.4 on the same file raises
+  `database: empty` between that update's transactions, where 0.10.4 answered,
+  at times wrongly. It ends when both are 0.10.5: likely decided as it is.
+- Ctrl-C in the first milliseconds, while `licenseid/__init__.py` imports
+  `typing`, still prints a traceback (5 of 120 runs): a plain
+  `TYPE_CHECKING = False` there would close it.
 
 Done when: each is fixed, or decided not to be, with a test.
 
