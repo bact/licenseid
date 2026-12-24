@@ -1,6 +1,6 @@
 ---
 Created: 2026-11-08
-Last-Modified: 2026-12-03
+Last-Modified: 2026-12-24
 SPDX-FileContributor: Arthit Suriyawongkul
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
@@ -91,13 +91,10 @@ the value comes off, with the white space beside it (step `trim`). A
 zero-width character (U+200B, U+200C, U+200D, U+2060, U+FEFF, U+00AD) is white
 space: detail `zero-width characters`, category `lexical` at best.
 Any other is a cut: detail `invisible characters`, the answer `separator`,
-`resolver_rule`. *Reason:* nothing that shows is lost at an end, since no text
-stands beyond it for a bidi control to reorder; but only a zero-width
-character says nothing at all: a bidi control can reorder what is shown after
-the value, and a run of Unicode tag characters is text no one sees. A bidi
-control at the start (`U+202E`, which shows as `TIM`) is not left off but
-refused by rule A4. *Source:*
-[`hiddenchars.strip_hidden`](../src/licenseid/hiddenchars.py).
+`resolver_rule`. A bidi control at the start (`U+202E`, which shows as `TIM`)
+is not left off but refused by rule A4. *Reason:* [hidden
+characters](resolve-values.md#hidden-characters) gives it, with every case.
+*Source:* [`hiddenchars.strip_hidden`](../src/licenseid/hiddenchars.py).
 *Example:* `MIT\u200b` and `\ufeffMIT` give `MIT`, `lexical`; `MIT\x07` gives
 `MIT`, `separator`. Inside quote marks round the whole value such a
 character comes off too (`"MIT\u200b"`: steps `unquote`, `trim`).
@@ -105,10 +102,10 @@ Inside the value, a format character (`Cf`, not a bidi control) in a run that
 touches white space is made a space, one code point for one
 ([`hiddenchars.space_out_hidden`](../src/licenseid/hiddenchars.py)): `MIT
 OR\u200b ISC` gives `ISC OR MIT`, with a `trim` step (white space or a cut,
-as at the ends).
-*Reason:* the run joins no words, since a space stands beside it. A run
-between two other characters (`M\u200bIT`), a control character and a bidi
-control (`MIT OR\u202e ISC` shows the rest reversed) are refused by rule A4.
+as at the ends): the run joins no words, since a space stands beside it. A
+run between two other characters (`M\u200bIT`), a control character and a
+bidi control (`MIT OR\u202e ISC` shows the rest reversed) are refused by rule
+A4.
 *Test:* [`test_hiddenchars.py`](../tests/test_hiddenchars.py),
 [`test_zero_width.py`](../tests/test_zero_width.py).
 *Spec:* not addressed.
@@ -426,7 +423,9 @@ r["expression"], [s["kind"] for s in r["steps"]]
 
 With no `db`, `resolve()` reads the database at the default path or the List
 in the wheel, whichever is newer (an editable install ships none); with
-`db`, that database. The outputs above do not depend on the List version,
+`db`, that database ([which list, and its
+warnings](resolve-values.md#which-list-and-its-warnings)). The outputs
+above do not depend on the List version,
 except that `plus_to_or_later` needs the `-or-later` ID to be listed.
 
 [mixed-case]: https://github.com/bact/licenseid/blob/a6f9921d8dd87fc7f74289a40382371ae67cade4/tests/test_resolver_compound_limits.py#L26

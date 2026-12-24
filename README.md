@@ -88,11 +88,9 @@ licenseid update
 ```
 
 Run it again after each upgrade of LicenseID: a lookup refuses a database an
-older build made (`database: build vN outdated`, exit 2). Installs of two
-versions that share the default database may not both read it, and the older
-one may say `database: invalid`, which its `update --force` does not mend:
-upgrade them together, or give each its own file with `--db`
-([installation][doc-installation]).
+older build made (`database: build vN outdated`, exit 2). Two versions on one
+machine share the default database: upgrade them together, or give each its
+own file with `--db` ([installation][doc-installation]).
 
 Then ask a question. `detect` finds the licence in a file, an ID or a text;
 `resolve` reads a declared value and, from a wheel, needs no database. Each

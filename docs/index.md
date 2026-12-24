@@ -1,6 +1,6 @@
 ---
 Created: 2026-12-02
-Last-Modified: 2026-12-03
+Last-Modified: 2026-12-24
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
 SPDX-License-Identifier: Apache-2.0
@@ -26,8 +26,12 @@ licenseid resolve "GPLv2 or later"
 - [Installation](installation.md) and the [command line](cli.md).
 - [Output](output.md): the text record, JSON and error lines.
 - [Python API](python-api.md).
-- [What `resolve()` reads](resolve-values.md) and
-  [its result](resolve.md).
+- [What `resolve()` reads](resolve-values.md),
+  [its result](resolve.md) and [its reading flow](resolve-flow.md).
+- [Expression canonicalisation](expression-canonicalisation.md): the
+  order and form of an answer.
+- [Lists](lists.md): the aliases, titles, classifiers, URLs and named rules
+  `resolve()` reads, generated from the code.
 - [How it works](how-it-works.md).
 - [Development](development.md).
 

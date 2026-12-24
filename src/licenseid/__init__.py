@@ -95,8 +95,9 @@ def __dir__() -> list[str]:
     return sorted({*globals(), *_HOME})
 
 
-# LicenseDatabase is exported as an opaque handle: open one to pass to
-# resolve(db=...) or LicenseDetector, never to query.
+# LicenseDatabase is exported to be opened and passed to resolve(db=...) or
+# LicenseDetector: of its methods, only the reads that docs/python-api.md
+# names are stable.
 __all__ = [
     "Category",
     "DatabaseNotReadyError",

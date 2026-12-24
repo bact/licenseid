@@ -74,7 +74,7 @@ Two commands answer two questions (as `detect()` and `resolve()` do in the
 licenseid detect LICENSE.txt
 
 # Which SPDX expression does this declared value stand for? The expression,
-# or an empty line for a refusal; no database needed.
+# or an empty line for a refusal. An install from a wheel needs no database.
 licenseid resolve "GPLv2 or later"
 
 # The detail behind either answer (score, steps, reason): add -v.
@@ -85,8 +85,10 @@ licenseid resolve -v "GPLv2 or later"
 By default both print the SPDX expression alone, one line per result
 (`detect --top` may give several; an empty line when there is no answer;
 exit 1). `-v` / `--verbose` prints the full
-record, as [Output formats](output.md) describes. `-V` prints the
+record, as [Output formats](output.md) describes. `licenseid -V` prints the
 version.
+
+### One input: a file, a value or standard input
 
 `detect` identifies licence text from a file, an ID, or a string:
 
@@ -127,16 +129,39 @@ is read as a licence text unless it states a grant of its own (a GNU
 notice's "version 3", "or any later version", "v1.0 only"): a notice in a
 `LICENSE` file is read as a notice. A manifest is read by its extension.
 
-`detect`, `resolve` and `is-*` read IDs spelt as listed and joined by `/`
-as `OR` (`MIT/Apache-2.0` is `Apache-2.0 OR MIT`); `--id` still takes one
-licence only.
-
 Input is read as UTF-8. Text that is not valid UTF-8 is read as Latin-1,
 with a warning on standard error; binary data is rejected (exit code 2).
 
-Common options:
+### A declared value, a name or a text
 
-- `--db <path>`: Use a custom database path (global option).
+Input that is, as a whole, one declared value, whether an argument,
+`--text`, standard input or a file, is read by `resolve()`: `--text
+GPL-2.0+` is `GPL-2.0-or-later`, `MIT OR ISC` is `ISC OR MIT`. `detect`,
+`resolve` and `is-*` read IDs spelt as listed and joined by `/` as `OR`
+(`MIT/Apache-2.0` is `Apache-2.0 OR MIT`).
+
+The exception is the name of a licence whose List ID is deprecated: `detect`
+may give its `-only` twin (`GNU Affero General Public License v3.0` is
+`AGPL-3.0-only`) or no answer (`GNU General Public License v2.0 w/Classpath
+exception`).
+
+The whole rule is in
+[resolve.md](resolve.md#how-detect-uses-resolve), and what a declared value
+may look like in [resolve-values.md](resolve-values.md).
+
+Anything else is matched as text from 10 words on (any length when nine in
+ten letters are Han or kana), unless a licence name matches it: `MIT but
+modified heavily by us` has no answer, not MIT.
+
+A value that is no licence, such as `GPL-2.0-only+` (a "+" after a stated
+qualifier), is a "no" as text (exit 1, and `detect()` returns no result; so
+is a short text with a "+" that is no operator, such as `"MIT++"` or `MIT
+License++`) and a usage error as `--id` (exit 2).
+
+### Common options
+
+- `--db <path>`: Use a custom database path (global option: it goes before
+  the command, `licenseid --db my.db detect MIT`).
   Supports SQLite `file:` URIs. An in-memory URI
   (`file:test?mode=memory&cache=shared`) names an empty database: a
   command that reads it exits 2 with `database: empty`.
@@ -149,20 +174,7 @@ Common options:
   `AND`/`OR` expression, a licence name, a URL
   (`https://spdx.org/licenses/MIT`) or prose — those name no single licence,
   so they exit 2 with `ERROR: option: invalid: --id: <value>; pass one license
-  ID`. A file's tag may still hold any expression. Input that is, as a whole,
-  one declared value, whether an argument, `--text`, standard input or a file,
-  is read by `resolve()` (`--text GPL-2.0+` is `GPL-2.0-or-later`, `MIT OR
-  ISC` is `ISC OR MIT`), except the name of a licence whose List ID is
-  deprecated: `detect` may give its `-only` twin (`GNU Affero General Public
-  License v3.0` is `AGPL-3.0-only`) or no answer (`GNU General Public License
-  v2.0 w/Classpath exception`); anything else is matched as text from 10 words
-  on (any length when nine in ten letters are Han or kana), unless a licence
-  name matches it: `MIT but modified heavily by us` has no answer, not MIT. An
-  argument that names no file is first checked for the shape of a path (see
-  above). A value that is no licence, such as `GPL-2.0-only+` (a "+" after a
-  stated qualifier), is a "no" as text (exit 1, and `detect()` returns no
-  result; so is a short text with a "+" that is no operator, such as `"MIT++"`
-  or `MIT License++`) and a usage error as `--id` (exit 2).
+  ID`. A file's tag may still hold any expression.
 - `--text <text>`: Match the given text, taken as written: a backslash is
   a backslash (`C:\temp\new` is that path), and `\n` is two characters.
   For a line break, pass one (`--text "$(printf 'a\nb')"`) or pipe the
@@ -181,7 +193,7 @@ Common options:
   1 (default 0.85). A value outside 0 to 1 exits 2. `licenseid detect
   --threshold 0 --top 1 -v` shows the nearest result when there is no
   answer; the `REASON` of the record says why there was none, and `TEXTS`
-  the licence texts the input holds ([output.md](output.md)). Under
+  the licence texts the input holds ([output.md](output.md#reason)). Under
   `REASON=several texts` and `REASON=several licenses fit` there is no
   result to show at any threshold.
 - `--top <n>`: Keep at most this many results (default 3); below 1 exits 2.
@@ -191,12 +203,13 @@ Common options:
   ([how-it-works.md](how-it-works.md)). A licence whose text holds another's
   is listed beside it: an Apache-2.0 notice alone gives `Apache-2.0`, then
   `FSL-1.1-ALv2` and `ECL-2.0`.
-- `--exact`: Keep only exact results (`EXACT=true`, see [output.md](output.md)).
+- `--exact`: Keep only exact results (`EXACT=true`, see
+  [output.md](output.md#exact)).
 - `--pop/--no-pop`: Weigh results by popularity, or not (default off).
 - `--variant auto|as-written|only|or-later`: What to answer for a licence
   that has an `-only` and an `-or-later` form when the input does not say
   which (`GPL-2.0`, the text of the GPL). `VARIANT_STATED`
-  ([output.md](output.md)) says whether the input said it.
+  ([output.md](output.md#variant_stated)) says whether the input said it.
   - `auto` (default) keeps a declared value as written (`GPL-2.0` stays
     `GPL-2.0`, as `resolve` gives it, with `VARIANT_STATED=false`). For a
     licence text or name it answers `-or-later` first where the input
@@ -230,12 +243,14 @@ Common options:
   no `--variant`: `is-osi` and `is-fsf` judge a bare deprecated ID by its
   `-only` twin. `resolve` has none.
 
-The system uses a **composite score** (similarity + coverage bonus/penalty +
-marker confidence boost + optional popularity weight, in that order) to
-prefer the tightest match. For example, it distinguishes a short permissive
-licence from a superset that shares the same preamble. The score ranks
-candidates; it does not measure fit: [output](output.md) says what `SCORE`,
-`SIMILARITY` and `COVERAGE` measure.
+### The score
+
+`detect` ranks its results by a composite score: the similarity, then small
+terms for coverage, a marker's confidence, a phrase few licences share and,
+with `--pop`, popularity. It prefers the tightest match: a short permissive
+licence, not a superset that shares the same preamble. The score ranks
+candidates; it does not measure fit: [output](output.md#score) says what
+`SCORE`, `SIMILARITY` and `COVERAGE` measure.
 
 ## Resolve a declared value
 
@@ -262,8 +277,8 @@ STEP=plus_to_or_later	FROM=GPLv2+	TO=GPL-2.0-or-later
 - `STEP=` lines are the steps applied, in order, then the qualifiers
   (`-or-later`) applied; a step that was declined is not printed.
 - `REASON=` says why a value was refused (`character dropped: U+003F`).
-- `OPERAND=`, `EXPRESSION=` and `CATEGORY=` lines follow for licences
-  joined by `;` (`MIT ; Apache 2`), which say no operator.
+- `OPERAND=` lines follow, each with its `EXPRESSION=` and `CATEGORY=`, for
+  licences joined by `;` (`MIT ; Apache 2`), which say no operator.
 - The fields are separated by one tab, as in `detect`'s lines
   ([Output formats](output.md)); read them with `cut -f` or
   `awk -F'\t'`. `--json` prints the whole result instead, as one RFC 8785
@@ -310,7 +325,8 @@ variant not stated: GPL-2.0; using GPL-2.0-only`.
 
 ## Cache management
 
-LicenseID maintains a local cache of remote data to save bandwidth.
+LicenseID keeps the data it downloads in a cache beside the database, to
+save bandwidth.
 
 - `latest.json` (the compact bundle's version pointer) and `licenses.json`
   (spdx.org's): Cached for 45 days each. `--source upstream` asks spdx.org
