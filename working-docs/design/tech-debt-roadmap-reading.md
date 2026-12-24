@@ -236,11 +236,18 @@ Open:
   "+" under 10 words is refused, so a README line with `C++` keeps its
   answer.
 - **`EXACT` of a short value `resolve()` refuses** (docs audit,
-  2026-12-03): `licensed under GPL-2.0 or later` answers
-  `GPL-2.0-or-later`, method `id`, `EXACT=true`, though the answer drops
-  "licensed under" and `resolve()` refuses the value
-  (`detector._short_text_refused` makes it with `exact_id_match`). A cut
-  value is not exact by the rule of item 58.
+  2026-12-03): fixed 2026-12-23. `licensed under GPL-2.0 or later`, read by
+  `detector._short_text_refused` through `looseid.disambiguate_whole`, is
+  not exact now (`shorttext.read_id_match`); a whole value `resolve()` reads
+  (`GPL-2.0 or later`) stays exact. The same holds in a file (`// Licensed
+  under GPL-2.0 or later`, a grant wrapped onto a comment line). No value of
+  the PyPI sample or the parity corpus moved, nor the golden run; the pins
+  of `tests/test_readers_grants.py` flipped on purpose.
+- **A comment-wrapped deprecated ID with a grant** (review of the fix
+  above): `# GPL-2.0 or later` answers `GPL-2.0-or-later` (inexact), where
+  `# GPL-2.0-or-later`, `# GPL-2.0+` and `# MIT` give no answer;
+  `looseid.disambiguate_whole` reads what `resolve()` refuses as `character
+  dropped`. Refusing it there would match them; measure first.
 
 - Impact 2, Risk 2, Effort 3.
 

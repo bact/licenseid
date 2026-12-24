@@ -53,16 +53,17 @@ def _file(corpus_db: LicenseDatabase, tmp_path: Path, content: str) -> Answer:
 PROSE = {
     # Round 3 gave none: Intel, Nokia, fair, doc, Ruby and curl are IDs of
     # the List, and each was read as a second licence. In prose they are
-    # words; only a listed one counts (looseid._lists_another).
-    "Copyright Intel Corp. GPL-2.0 or later": ("GPL-2.0-or-later", True),
-    "(c) Nokia 2009, LGPL-2.1 or any later version": ("LGPL-2.1-or-later", True),
+    # words; only a listed one counts (looseid._lists_another). Not exact:
+    # resolve() refuses the value, and the answer drops its prose (item 50).
+    "Copyright Intel Corp. GPL-2.0 or later": ("GPL-2.0-or-later", False),
+    "(c) Nokia 2009, LGPL-2.1 or any later version": ("LGPL-2.1-or-later", False),
     "Distributed under GPL-3.0 or later; fair use applies": (
         "GPL-3.0-or-later",
-        True,
+        False,
     ),
-    "GPL-2.0 only, see the doc folder": ("GPL-2.0-only", True),
-    "GPL-2.0 or later, the same as Ruby": ("GPL-2.0-or-later", True),
-    "LGPL-2.1 or later (see LICENSE). Uses curl.": ("LGPL-2.1-or-later", True),
+    "GPL-2.0 only, see the doc folder": ("GPL-2.0-only", False),
+    "GPL-2.0 or later, the same as Ruby": ("GPL-2.0-or-later", False),
+    "LGPL-2.1 or later (see LICENSE). Uses curl.": ("LGPL-2.1-or-later", False),
 }
 
 
@@ -79,7 +80,7 @@ def test_an_id_word_in_prose(
 
 def test_an_id_word_in_a_header(corpus_db: LicenseDatabase, tmp_path: Path) -> None:
     header = "// Copyright 2015 Intel Corporation\n// Licensed under GPL-2.0 or later\n"
-    assert _file(corpus_db, tmp_path, header) == ("GPL-2.0-or-later", True)
+    assert _file(corpus_db, tmp_path, header) == ("GPL-2.0-or-later", False)
 
 
 @pytest.mark.parametrize(
@@ -142,7 +143,7 @@ WRAPPED = [
 def test_a_grant_wrapped_onto_a_comment_line(
     corpus_db: LicenseDatabase, tmp_path: Path, content: str
 ) -> None:
-    assert _file(corpus_db, tmp_path, content) == ("GPL-2.0-or-later", True)
+    assert _file(corpus_db, tmp_path, content) == ("GPL-2.0-or-later", False)  # item 50
 
 
 @pytest.mark.parametrize(
