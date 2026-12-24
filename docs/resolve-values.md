@@ -327,8 +327,8 @@ the whole value are no such marks.
 
 ### Declared values in `detect()`
 
-The rules of this page hold for a declared value in `detect()` too, in an
-SPDX tag and a manifest's `license` field; the channel decides only where
+The rules of this page and of [the names page](resolve-names.md) hold for a
+declared value in `detect()` too, in an SPDX tag and a manifest's `license` field; the channel decides only where
 the value starts and ends. [How `detect()` uses
 `resolve()`](resolve.md#how-detect-uses-resolve) says what `detect()`
 answers for a whole input. What differs:

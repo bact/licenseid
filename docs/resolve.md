@@ -242,25 +242,25 @@ find the SPDX list by its `id`, not by position). The
 `category` of a result is the weakest of its steps, and of a compound the
 weakest of its operands, in this order (strongest first):
 
-| Category | Trust | `EXACT` | The value | Given by |
-| --- | --- | --- | --- | --- |
-| `exact` | `identity` | yes | is a listed ID as written | no step at all |
-| `lexical` | `identity` | yes | differs in case, spacing, brackets, quotes, order, a repeat, a classifier prefix, an agreeing parenthesis or a zero-width character at an end | `trim`, `unquote`, `brackets`, `id_case`, `operator_case`, `whitespace`, `reorder`, `dedupe`, `trailing_name`, `trove_path` |
-| `listed_name` | `list_data` | yes | is the List's name of a licence | the value is a List name |
-| `deprecated_equal_successor` | `list_data` | yes | is a renamed deprecated ID | the List says what replaced a deprecated ID |
-| `plus_to_or_later` | `list_data` | yes | is `X+`, read as `X-or-later` | `X+` read as `X-or-later` |
-| `stated_qualifier` | `author_words` | yes | states "or later" in words | the author wrote "or later" |
-| `separator` | `resolver_rule` | no | is an ID with other separators, or with another hidden character at an end | a loose ID, an end mark, an unbalanced quote, a hidden character at an end that is not zero-width |
-| `version_spelling` | `resolver_rule` | no | is an ID with its version re-spelt | `Apache2`, `GPLv3` (not a bare major with another minor, `Apache-1`: refused) |
-| `prose_form` | `resolver_rule` | no | is an ID in a prose form (`BSD 3-Clause License`, `Apache License, Version 2.0`) | `BSD 3-Clause License` |
-| `text_title` | `resolver_rule` | yes | is the title a licence's text gives itself (`CC0 1.0 Universal`) | `CC0 1.0 Universal` |
-| `alias_name` | `resolver_rule` | yes | is another name of a BSD licence (`New BSD`, `BSD-3`) | `New BSD` |
-| `license_url` | `resolver_rule` | yes | is the URL of a licence (`https://spdx.org/licenses/MIT`, `spdx:MIT`, a page the List gives it) | `https://spdx.org/licenses/MIT` |
-| `trove_name` | `resolver_rule` | yes | is a PyPI trove classifier name that states one licence | a trove classifier name |
-| `deprecated_ambiguous` | `list_data` | yes | is deprecated, with no successor | a deprecated ID with no known successor |
-| `assumed_only` | `none` | yes | is a bare split ID (`GPL-3.0`), kept | a deprecated ID the List split (`GPL-3.0`) |
-| `malformed` | `none` | — | states a qualifier twice, or breaks the grammar | the value breaks a rule (`MIT +`, `MIT AND`) |
-| `unresolved` | `none` | — | names no licence | nothing read |
+| Category | Trust | `EXACT` | The value |
+| --- | --- | --- | --- |
+| `exact` | `identity` | yes | is a listed ID as written (no step) |
+| `lexical` | `identity` | yes | differs in case, spacing, brackets, quotes, order, a repeat, a classifier prefix, an agreeing parenthesis or a zero-width character at an end (steps `trim`, `unquote`, `brackets`, `id_case`, `operator_case`, `whitespace`, `reorder`, `dedupe`, `trailing_name`, `trove_path`) |
+| `listed_name` | `list_data` | yes | is the List's name of a licence |
+| `deprecated_equal_successor` | `list_data` | yes | is a renamed deprecated ID |
+| `plus_to_or_later` | `list_data` | yes | is `X+`, read as `X-or-later` |
+| `stated_qualifier` | `author_words` | yes | states "or later" in words |
+| `separator` | `resolver_rule` | no | is an ID with other separators, an end mark or an unbalanced quote, or with a hidden character at an end that is not zero-width |
+| `version_spelling` | `resolver_rule` | no | is an ID with its version re-spelt (`Apache2`, `GPLv3`; a bare major with another minor, `Apache-1`, is refused) |
+| `prose_form` | `resolver_rule` | no | is an ID in a prose form (`BSD 3-Clause License`, `Apache License, Version 2.0`) |
+| `text_title` | `resolver_rule` | yes | is the title a licence's text gives itself (`CC0 1.0 Universal`) |
+| `alias_name` | `resolver_rule` | yes | is another name of a BSD licence (`New BSD`, `BSD-3`) |
+| `license_url` | `resolver_rule` | yes | is the URL of a licence (`https://spdx.org/licenses/MIT`, `spdx:MIT`, a page the List gives it) |
+| `trove_name` | `resolver_rule` | yes | is a PyPI trove classifier name that states one licence |
+| `deprecated_ambiguous` | `list_data` | yes | is deprecated, with no successor |
+| `assumed_only` | `none` | yes | is a bare split ID (`GPL-3.0`), kept |
+| `malformed` | `none` | — | states a qualifier twice, or breaks the grammar (`MIT +`, `MIT AND`) |
+| `unresolved` | `none` | — | names no licence |
 
 A consumer ignores a step kind it does not know. A result's `trust` is the
 weakest (the levels below, strongest first) of its category's and of the

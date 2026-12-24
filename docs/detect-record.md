@@ -231,7 +231,7 @@ printed by `-v`, `--json` and the API, as `TEXTS` is.
 It is a fact about the input: an answer never joins an exception it lists,
 and a declared value keeps its own `WITH`. A text answer whose licence text
 has an exception text right beside it is no answer (`REASON=exception
-text`): a file of the Apache License 2.0 text followed by the LLVM
+text`; `[]` in the API): a file of the Apache License 2.0 text followed by the LLVM
 exception gives no answer, with `EXCEPTIONS=LLVM-exception` and
 `TEXTS=Apache-2.0`. An exception text elsewhere in the file leaves the
 answer as it is.

@@ -178,7 +178,7 @@ def test_each_step_kind_of_the_table_is_one_the_code_has() -> None:
     )
     stale = set(_detail_rows()) - code - {"drop"}
     assert not stale, f"docs/resolve.md: step kinds {stale} are not in the code"
-    given = _category_rows()[1]["Given by"]
+    given = _category_rows()[1]["The value"]
     assert set(re.findall(r"`(\w+)`", given)) <= code
 
 
@@ -318,8 +318,8 @@ def test_the_category_table_of_resolve_is_the_code() -> None:
     got = [(unticked(r["Category"]), unticked(r["Trust"])) for r in rows]
     want = [(c, resolvertypes.TRUST[c]) for c in resolvertypes.CATEGORY_ORDER]
     assert got == want, "docs/resolve.md: the category table is not CATEGORY_ORDER"
-    assert all(r["Given by"] for r in rows), "docs/resolve.md: an empty Given by"
-    lexical = set(re.findall(r"`(\w+)`", rows[1]["Given by"]))
+    assert all(r["The value"] for r in rows), "docs/resolve.md: an empty cell"
+    lexical = set(re.findall(r"`(\w+)`", rows[1]["The value"]))
     assert lexical == set(resolvertypes.LEXICAL_KINDS), "docs/resolve.md: lexical"
 
 

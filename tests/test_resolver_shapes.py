@@ -334,7 +334,7 @@ def test_a_name_held_by_a_deprecated_row_only_is_read_as_its_id() -> None:
 
 def test_the_docs_list_every_category_in_order_with_its_trust_and_exact() -> None:
     """The one category table of the docs (``docs/resolve.md``; the flow page
-    links to it). ``test_docs_vocabulary`` holds its "Given by" column."""
+    links to it). ``test_docs_vocabulary`` holds the steps of ``lexical``."""
     doc = Path(__file__).parents[1] / "docs" / "resolve.md"
     rows = re.findall(
         r"^\| `(\w+)` \| `(\w+)` \| (yes|no|—) \|",

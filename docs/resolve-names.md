@@ -153,7 +153,8 @@ The prose form of one licence is read last, as category `prose_form` (a
 - a leading `The` goes with either, or with a List name (`The MIT License`;
   `The MIT` is not read).
 
-One mark at the end is left off, as for any value (`MIT License.`, `MIT
+One [mark at the end](resolve-values.md#marks-and-end-marks) is left off, as for
+any value (`MIT License.`, `MIT
 License;`). A name that states no licence (`BSD License`, `W3C License`)
 and a bare family (`BSD`) stay `unresolved`, and a prose form is no operand
 of a compound (`BSD 3-Clause License OR MIT`: `operand of several words`).

@@ -179,8 +179,8 @@ License++`) and a usage error as `--id` (exit 2).
   a backslash (`C:\temp\new` is that path), and `\n` is two characters.
   For a line break, pass one (`--text "$(printf 'a\nb')"`) or pipe the
   text.
-- `-v`, `--verbose`: Print the full record of each result ([output.md](output.md)),
-  not the expression alone. It changes nothing with `--json`, which always
+- `-v`, `--verbose`: Print the full record of each result
+  ([its fields](detect-record.md)), not the expression alone. It changes nothing with `--json`, which always
   prints the full record.
 - `--diff`: Show a word-by-word diff between the input and the top
   result, when it was matched as text and is not exact, on standard error:
