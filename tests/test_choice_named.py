@@ -10,10 +10,12 @@ shapes of real headers (dulwich, memchr, oracledb)."""
 # pylint: disable=missing-function-docstring,protected-access
 
 import pytest
+from choice_helpers import held_of
 from conftest import GivenWarnings
 from template_texts import long_text, template_texts_db
 
 from licenseid import choicematch
+from licenseid.choiceanswer import choice_of
 from licenseid.detector import LicenseDetector
 
 IDS = (
@@ -125,7 +127,7 @@ def test_two_named(detector: LicenseDetector, text: str) -> None:
         "This software is dual-licensed under the MIT and BSD licenses.",
         "This software is dual-licensed under the MIT License and the EPL.",
         "JSZip is dual-licensed under the MIT License and a commercial license.",
-        "This software is dual licensed under MIT and Foobar.",
+        "This software is dual licensed under the MIT and Foobar licenses.",
         # Three licences.
         "This software is dual-licensed under the MIT, ISC and Apache-2.0 licenses.",
         # More than a list, or terms after it.
@@ -142,7 +144,10 @@ def test_two_named(detector: LicenseDetector, text: str) -> None:
         f"Previously dual-licensed under {BOTH}.",
         f"Formerly available under either of MIT or {APACHE}.",
         # A source file's title is the first line of the input only.
-        f"Some words of it\nrepo.py -- For it\nFoobar is dual-licensed under {BOTH}.",
+        (
+            "Copyright 2020 Jane Roe\nrepo.py -- For it\n\n"
+            f"Foobar is dual-licensed under {BOTH}."
+        ),
         # A list that goes on past a blank line.
         f"This software is dual-licensed under {BOTH},\n\nExcept for src/foo.",
         f"This software is dual-licensed under {BOTH}\n\nor GPL-3.0-only.",
@@ -171,6 +176,15 @@ def test_one_named_and_one_held(detector: LicenseDetector) -> None:
     assert result["texts"] == ["MIT"]
     # A text held that the offer leaves out: none.
     assert not _answer(detector, text.replace(long_text("MIT"), long_text("ISC")))
+
+
+def test_a_name_of_a_text_held_is_that_text() -> None:
+    # The offer's "MIT" is the text held, whatever List ID the name reads as.
+    text = "This software is dual-licensed under the ISC and MIT licenses."
+    read = {"the ISC": "ISC", "MIT licenses": "MIT-0"}
+    held = held_of("MIT")._replace(read=lambda name: read.get(name, ""))
+    choice = choice_of(text, held, "auto")
+    assert choice is not None and choice.expression == "MIT OR ISC"
 
 
 PROSE = "\n\n" + "It reads many small things from a file and shows them. " * 4

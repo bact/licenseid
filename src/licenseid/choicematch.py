@@ -110,16 +110,13 @@ def _licence_named(db: "LicenseDatabase", name: str) -> str:
     ("the BSD license", "the MPL") states none. A list shares its article
     and its "licenses" ("the ISC and MIT licenses")."""
     bare = _RE_PLURAL.sub("", _RE_ARTICLE.sub("", name.strip(), count=1))
-    for form in (name, bare, _RE_LICENSE_END.sub("", bare)):
+    for form in (name, bare):
         read = detect_read(db, form)
         found = read["expression"] if read else None
         if found and not is_gnu(found):
             # A row of the List: no "Apache-2.0+", no "... WITH ...".
             return found if db.get_license_details(found) else ""
     return ""
-
-
-_RE_LICENSE_END: Final = re.compile(r"\slicen[cs]e$", re.IGNORECASE | re.ASCII)
 
 
 def held_round_alternative(
