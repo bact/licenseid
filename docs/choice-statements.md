@@ -30,9 +30,9 @@ licensed under MIT and Apache 2") is read the same way. The exception is a list
 of works: where a licence is only named, the subject is not "This software" (or
 program, project, package, work) or "You", and any sentence comes after the
 statement ("Foobar is dual-licensed ... MyApp: GPLv3"), or one with a word of a
-licence before it, but a licence heading, a pointer to a file or the closing
-words of the Apache and GNU notices, the choice may be of one entry, and the
-text tiers answer.
+licence or an SPDX ID before it, but a licence heading, a copyright line, a
+pointer to a file or the closing words of the Apache and GNU notices, the choice
+may be of one entry, and the text tiers answer.
 
 ## The statement speaks of the whole work
 

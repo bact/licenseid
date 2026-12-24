@@ -136,6 +136,8 @@ class Held(NamedTuple):
     #: The one licence, no GNU one, a name states whole ("the Apache License,
     #: Version 2.0"), or empty ("the BSD license", "the MPL").
     read: Callable[[str], str] = lambda name: ""
+    #: Whether a word is an ID of the List, or a family's name ("EPL").
+    listed: Callable[[str], bool] = lambda word: False
 
 
 class _Offered(NamedTuple):
@@ -317,7 +319,7 @@ def _offered(text: str, held: Held) -> _Offered | None:
         end = at + len(line)
         after.append(" ".join(text[end : end + _REACH_WORDS].split()[:WINDOW]))
         cut = cut or goes_on_below(text, at, end)
-    entry = of_one_entry(text, statements)
+    entry = of_one_entry(text, statements, held.listed)
     return _Offered(texts, clauses, before, after, forewords, cut, entry)
 
 

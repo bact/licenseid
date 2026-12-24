@@ -281,7 +281,7 @@ Open:
   (`choicematch._licence_named`), in a short input too (`short_choice`,
   before Tier 0). On 21,432 real texts (3,019 headers, READMEs, headers and
   licence files of 2,193 PyPI, npm and crates.io packages, Linux and GNU
-  headers) 82 answers became the right pair (13 of them were half), the
+  headers) 81 answers became the right pair (13 of them were half), the
   rest that moved became none, none became wrong. dulwich: 29 of 34 headers.
   Left: 5 with another line before the statement (a vim modeline,
   "Author:", "Coprygith", a holder's "and others" on a line of its own).
@@ -296,6 +296,9 @@ Open:
   licensed under ..."), any sentence after the statement leaves the
   answer of `main`, half a choice included (`MIT` for a README that goes on
   after "Licensed under either of [MIT](LICENSE-MIT) or ...").
+- Before a named subject or none, a word that is an ID of the List leaves
+  the answer of `main` too, also where it is no licence there ("JSON",
+  "Ruby", "curl"): 1 of the 21,432 texts.
 - A source file's title line does not tell a file of the project named from
   one about another project ("install.sh -- installs Docker", then "Docker
   is dual-licensed ..."): the choice is taken as the file's where no other

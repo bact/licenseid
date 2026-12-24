@@ -18,6 +18,7 @@ from licenseid.choicenames import is_gnu
 from licenseid.dbreads import list_flags
 from licenseid.exceptiontexts import input_exceptions
 from licenseid.gramselect import passes
+from licenseid.listlookup import fold_case
 from licenseid.normalize import normalize_text
 from licenseid.plusoperator import grant_stem
 from licenseid.resolvefirst import match_of
@@ -119,6 +120,26 @@ def _licence_named(db: "LicenseDatabase", name: str) -> str:
     return ""
 
 
+# The family of an ID, by its short name: "EPL" of ``EPL-2.0``, "CC0".
+_RE_FAMILY: Final = re.compile(r"^(?:[A-Z]{2,}L|CC0)(?=-)", re.ASCII)
+
+
+def _listed(db: "LicenseDatabase") -> Callable[[str], bool]:
+    """Whether a word is an ID of the List in any case ("isc"), or the short
+    name of a family of them ("EPL" 2.0, "CC0"; not the "C" of ``C-UDA``):
+    the ``Held.listed`` of *db*, its IDs read at the first word."""
+    known: set[str] = set()
+
+    def listed(word: str) -> bool:
+        if not known:
+            for row in db.get_all_names_and_ids():
+                known.add(fold_case(row["license_id"]))
+                known.update(_RE_FAMILY.findall(row["license_id"]))
+        return word in known or fold_case(word) in known
+
+    return listed
+
+
 def held_round_alternative(
     db: "LicenseDatabase", text: str, variant: "Variant"
 ) -> list[str] | None:
@@ -185,6 +206,7 @@ def choice_result(
         near,
         fills,
         lambda name: _licence_named(db, name),
+        _listed(db),
     )
     choice = choice_of(ctx.target_text, names, variant)
     if choice is None:

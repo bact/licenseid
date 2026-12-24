@@ -367,6 +367,9 @@ _RE_OF_THE_OFFER: Final = re.compile(
     re.IGNORECASE | re.ASCII,
 )
 
+# A word that may be an ID ("ISC", "CC-BY-4.0"), a full stop after it aside.
+_RE_ID: Final = re.compile(r"[A-Za-z0-9]+(?:[.-][A-Za-z0-9]+)*", re.ASCII)
+
 _RE_ADDRESS: Final = re.compile(r"\bhttps?://[^\s<>()]*", re.IGNORECASE | re.ASCII)
 
 # A statement whose subject is plainly the whole work, a bundled part of
@@ -377,21 +380,25 @@ _RE_WHOLE_WORK: Final = re.compile(
 )
 
 
-def of_one_entry(text: str, statements: list[str]) -> bool:
+def of_one_entry(
+    text: str, statements: list[str], listed: Callable[[str], bool]
+) -> bool:
     """Whether the *statements* of a choice *text* holds may be of one entry
     of a list ("NumPy is dual licensed ... MyApp: GPLv3"): one has a subject
     other than :data:`_RE_WHOLE_WORK`, and *text* says more than the offer
-    does (:func:`_says_more`): before the first, a word of a licence; after
-    it, anything, as no list of words holds every name of a licence."""
+    does (:func:`_says_more`): before the first, a word of a licence or an
+    ID of the List (*listed*), as prose stands there too; after it, anything,
+    as no list of words holds every name of a licence."""
     if all(_RE_WHOLE_WORK.match(MARKS.sub(" ", s).strip()) for s in statements):
         return False
     first = min(text.find(statement) for statement in statements)
     before, after = text[:first], text[first:]
     for statement in statements:
         after = after.replace(statement, "\n\n")
-    return any(
-        _RE_LICENCE_WORD.search(words) is not None for words in _says_more(before)
-    ) or any(_RE_WORD.search(words) is not None for words in _says_more(after))
+    told = " ".join(_says_more(before))
+    if _RE_LICENCE_WORD.search(told) or any(map(listed, set(_RE_ID.findall(told)))):
+        return True
+    return any(_RE_WORD.search(words) is not None for words in _says_more(after))
 
 
 def _says_more(text: str) -> Iterator[str]:

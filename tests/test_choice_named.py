@@ -16,6 +16,7 @@ from template_texts import long_text, template_texts_db
 
 from licenseid import choicematch
 from licenseid.choiceanswer import choice_of
+from licenseid.choicematch import _RE_FAMILY
 from licenseid.detector import LicenseDetector
 
 IDS = (
@@ -263,12 +264,36 @@ def test_a_choice_of_one_entry_is_no_opinion() -> None:
     assert choice_of(f"{text}\n\nMyApp: GPLv3", held_of(), "auto") is None
 
 
+@pytest.mark.parametrize(
+    ("license_id", "family"),
+    [
+        ("EPL-2.0", ["EPL"]),
+        ("CC0-1.0", ["CC0"]),
+        ("C-UDA-1.0", []),
+        ("any-OSI", []),
+        ("Linux-OpenIB", []),
+    ],
+)
+def test_the_family_of_an_id_is_a_licence_short_name(
+    license_id: str, family: list[str]
+) -> None:
+    # "Written in C, for any Linux" names no licence.
+    assert _RE_FAMILY.findall(license_id) == family
+
+
 def test_a_bare_statement_after_prose_answers(detector: LicenseDetector) -> None:
     # A README's last section: the prose before it has no word of a licence.
     text = f"# foobar{PROSE}\n\n## License\n\nDual licensed under MIT and Apache 2\n"
     assert _answer(detector, text) == PAIR
-    other = text.replace("## License", "Barlib is GPLv3.\n\n## License")
-    assert " OR " not in _answer(detector, other)
+    for other in (
+        "Barlib is GPLv3.",
+        "## License\n\nISC",
+        "MyApp: mit.",
+        "Barlib is in the public domain.",
+        "It is EPL 2.",
+    ):
+        before = text.replace("## License", f"{other}\n\n## License")
+        assert " OR " not in _answer(detector, before), other
 
 
 @pytest.mark.parametrize(
