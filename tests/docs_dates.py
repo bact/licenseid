@@ -87,10 +87,12 @@ def last_change(root: Path, page: str) -> str | None:
     """The author date (``YYYY-MM-DD`` at UTC-12) of the last commit that
     changed *page* (a path from *root*) in more than its ``Last-Modified``
     line; None for a page git does not hold."""
-    log = _git(root, "log", "--no-merges", "--format=%H %aI", "--", page)
+    # Seconds, not %aI: a newer git writes UTC as "Z", which Python 3.10's
+    # fromisoformat refuses.
+    log = _git(root, "log", "--no-merges", "--format=%H %at", "--", page)
     for line in (log or "").splitlines():
-        commit, instant = line.split()
+        commit, seconds = line.split()
         if _changes_more_than_its_date(root, commit, page):
-            when = datetime.fromisoformat(instant).astimezone(_EARLIEST_ZONE)
+            when = datetime.fromtimestamp(int(seconds), _EARLIEST_ZONE)
             return when.date().isoformat()
     return None
