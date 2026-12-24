@@ -60,7 +60,7 @@ after 0.10.4:
 | Lines | File |
 | --- | --- |
 | 1,548 | `CHANGELOG.md` (one file by design) |
-| 715 | `AGENTS.md` (also `CLAUDE.md`, `GEMINI.md`, `.github/copilot-instructions.md`) |
+| 722 | `AGENTS.md` (also `CLAUDE.md`, `GEMINI.md`, `.github/copilot-instructions.md`) |
 | 750 | `working-docs/implementation/tech-debt-resolved-0-10.md` |
 | 707 | `src/licenseid/dbcheck.py` |
 | 705 | `src/licenseid/markers.py` |
@@ -84,7 +84,7 @@ after 0.10.4:
 | 612 | `tests/harness_changes_grams.py` |
 
 Within 100 lines of the hard limit: `tech-debt-resolved-0-10.md` (750),
-`AGENTS.md` (715; item 2 below), `declared-value-resolver-0-7.md` (711),
+`AGENTS.md` (722; item 2 below), `declared-value-resolver-0-7.md` (711),
 `dbcheck.py` (707), `markers.py` (705) and `detector.py` (704, with its own
 rule to stay under 800).
 
@@ -107,7 +107,7 @@ offender; a file-size problem only.
 
 ### 2. `AGENTS.md` is over the soft limit (Priority 8)
 
-715 lines on 2026-12-24 (815 before the detail of its rules moved to
+722 lines on 2026-12-24 (815 before the detail of its rules moved to
 `../implementation/agent-rules.md`; 889 on 2026-12-03): every agent session
 reads all of it. `tests/test_agent_instructions.py` fails past 800.
 

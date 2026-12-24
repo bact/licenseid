@@ -230,4 +230,4 @@ invariant.
 
 The rules that bind (`variant`, `evidence`, the public form):
 [agent-rules.md](agent-rules.md#variant) and
-["Result values"](agent-rules.md#result-values-score-exact-evidence).
+["Result values"](agent-rules.md#result-values).

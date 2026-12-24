@@ -4,9 +4,10 @@ Each rule is binding, and so is `working-docs/implementation/agent-rules.md`,
 which holds in full what this file keeps in a line. Reasons and history are in
 `working-docs/` (internal; user docs never link into it: cite a PR or issue).
 Edit `AGENTS.md`: `CLAUDE.md`, `GEMINI.md` and
-`.github/copilot-instructions.md` are its symlinks. Under 800 lines
+`.github/copilot-instructions.md` are its symlinks. At most 800 lines
 (`tests/test_agent_instructions.py`): the detail of a rule goes in
-`agent-rules.md`.
+`agent-rules.md`. A note named without a folder is in
+`working-docs/implementation/`.
 
 ## Project
 
@@ -79,6 +80,7 @@ Unix philosophy: consistent, predictable, parseable; works with `awk`, `wc`,
   (`--top N` in rank order), an empty line for none. `-v`/`--verbose` prints the
   record. `--json` always prints the full object (`-v` beside it is a no-op).
   `is-*`, `update`, `clear-cache` take no `-v`. `-V` is `--version`.
+  `--id-only` is gone (`terse-cli-output.md`).
 - The record: one record per line. The first key names its kind (`EXPRESSION`
   the answer, first; `STEP`, `REASON`, `OPERAND`, `LIST`, `STATUS`). No answer
   still prints the record, every field empty but `REASON`, `EXCEPTIONS` and
@@ -172,8 +174,9 @@ Unix philosophy: consistent, predictable, parseable; works with `awk`, `wc`,
 - A step printing partial progress (`status(..., end="")`) that can fail calls
   `console.end_line()` in a `finally`.
 - click's usage errors use the grammar too (`ERROR: option: not found: --jsn;
-  did you mean --json`): `usage.py` re-raises them as `UsageLineError`, option
-  callbacks, an unknown command and `BadParameter` included. Wrap a command run
+  did you mean --json`): `usage.py` re-raises them as `UsageLineError` in
+  `parse_args` (option callbacks included) and in the group's `invoke` (unknown
+  command, `BadParameter`). Wrap a command run
   outside the group too. No subcommand: help to standard error, exit 2, through
   `console.write`. `--help` and `--version` go through `echo`
   (`output.EchoHelpCommand`).
@@ -216,7 +219,8 @@ Unix philosophy: consistent, predictable, parseable; works with `awk`, `wc`,
 - A declared value is one line: `resolve()` refuses a line break inside it
   (`resolver.line_break`; breaks at the ends are trimmed; a licence text's title
   is read over any number of lines). A declared value (tag, field, `license_id`,
-  a whole input) follows `resolve()`'s character rules (`exprtokens`); its
+  a whole input) follows `resolve()`'s character rules (`exprtokens`;
+  `agent-rules.md`, "A declared value and the filters"); its
   channel decides only where it starts and ends
   (`tests/test_declared_channels.py` lists what differs). A manifest with a
   broken licence field gives no field answer (`ruleread.declared_values`); a
@@ -303,7 +307,7 @@ before changing a reader or a test of one. The one reader of each thing:
   against a set of characters, never a list of escapes (`nugetpath`). The other
   rules: `agent-rules.md`, "Licence URL".
 
-### Result values: score, `exact`, `evidence`
+### Result values
 
 - `detect()` returns the public form, which `result.public_result` builds at its
   one exit and its JSON (`json_line`) and text line (`result.text_line`) print:
@@ -314,9 +318,9 @@ before changing a reader or a test of one. The one reader of each thing:
 - `exact` tells results at 1 apart. It is set where a result is made, never
   derived from the score or the trust: a text when the whole normalised input
   equals the licence's `search_text`; a declared value when a list defines its
-  reading (`resolvefirst.is_exact`), and no hidden character was left off
-  (`hiddenchars.cuts_hidden`). A variant licenseid chose is never exact
-  (`public_result`).
+  reading (`resolvefirst.is_exact`), and no hidden character but white space or
+  a zero-width one was left off (`hiddenchars.cuts_hidden`). A variant licenseid
+  chose is never exact (`public_result`).
 - Every result carries `evidence` (the value as written, or a text's signals),
   set where a result is made, never a flag. A reader that decides a form marks
   it in `evidence.decided`: a decided form is never stated, whatever another
@@ -357,7 +361,7 @@ records: `database-readiness-gate.md` (shape, stamps, `dbcheck`),
   FTS5 `license_index` (`dbschema.RETIRED_TABLES`: known only so that an older
   file is `outdated`, not `invalid`). `update` writes `text_codes` and
   `text_postings` in the transaction of the rows, each with its check
-  (`text_code_checks`; a stamp for the postings and `text_posting_ids`). A
+  (`text_code_checks`; for `text_postings` and `text_posting_ids`, a stamp). A
   lookup uses them only after that check, else it builds them in memory
   (`TextCorpus.build`, `gramstore`) and never writes them back. A call reads in
   one transaction (`TableCache.snapshot`).
@@ -448,9 +452,9 @@ records: `database-readiness-gate.md` (shape, stamps, `dbcheck`),
   scales for `coverage` and `-n`), never for a ratio of sizes. A large input or
   tight bound is `@pytest.mark.benchmark` with a small size in the normal run;
   `pytest tests/ --run-benchmark` runs them, before a release's preparation PR;
-  run a failing one on the last tag, and search `working-docs/` for its
-  name, before blaming the release. Rerun a timing failure alone before calling
-  it a regression. Details: `spdx-expression-reading.md`.
+  run a failing one on the last tag, and search `working-docs/` for its name,
+  before blaming the release or proposing a fix. Rerun a timing failure alone
+  before calling it a regression. Details: `spdx-expression-reading.md`.
 
 ## Python
 
@@ -477,8 +481,8 @@ records: `database-readiness-gate.md` (shape, stamps, `dbcheck`),
 
 - Boy Scout Rule: leave the code cleaner; refactor during small changes. Extract
   duplicated logic and cohesive pieces early; no dumping-ground modules.
-- File size, all files (source, tests, docs, this one): soft ~400-500 lines,
-  hard ~800. Split before the soft limit. Backlog:
+- File size, all files (source, tests, docs): soft ~400-500 lines, hard
+  ~800 (this file: only the hard limit). Split before the soft limit. Backlog:
   `working-docs/design/complexity-and-file-size-roadmap.md`.
 - Complexity targets (pylint defaults): Args≤5, Locals≤15, Nesting≤5,
   Branches≤12, Returns≤6, Statements≤50, McCabe≤10, Cognitive≤15. The ceilings
@@ -551,12 +555,13 @@ twice (`src/ tests/`, then the rest). Max line length 88.
   `packaged_list.database_of`); rows a test inserts by its own SQL get their
   norm columns from `seed_sql.fill_norm_columns`, else the file is `empty`.
 - Mutation-check new tests: break a line, rerun; clear `__pycache__` between
-  mutants; "no tests ran" is no kill. Run a mutant in a copy (`src`, `tests`,
-  `tools`, `pyproject.toml`) or a git worktree with `PYTHONPATH` set as in
-  "Environment and CI", made by a Python script that asserts the old text is
-  there, never `sed -i`. A survivor in a helper that tests reach only through
-  `resolve()` needs a unit row on the helper. Never run a mutation agent while
-  another edits `src/`; diff any snapshot first.
+  mutants; "no tests ran" is no kill. Run a mutant, tests and golden runs
+  included, in a copy (`src`, `tests`, `tools`, `pyproject.toml`) or a git
+  worktree with `PYTHONPATH` set as in "Environment and CI", made by a Python
+  script that asserts the old text is there, never `sed -i`. A survivor in a
+  helper that tests reach only through `resolve()` needs a unit row on the
+  helper. Never run a mutation agent while another edits `src/`; diff any
+  snapshot first.
 - A boundary test writes the number literally (48), not the constant; a timing
   test the old code also passes is inert (assert lookup counts). Heuristic code
   (name rules, readers) gets one independent adversarial review of the finished
@@ -614,7 +619,7 @@ twice (`src/ tests/`, then the rest). Max line length 88.
   version; one version everywhere (`test_docs_status`). A block that shows a
   result runs, else is marked `<!-- docs-example: skip: <why> -->`, or
   `run: <command>; head` for an output block; `COUNTS` holds the blocks of each
-  page (`test_docs_examples`).
+  page (`test_docs_examples`; which blocks run: `agent-rules.md`, "User docs").
 
 ## Environment and CI
 
@@ -680,12 +685,14 @@ twice (`src/ tests/`, then the rest). Max line length 88.
 ## Dependencies, security and boundaries
 
 - Dependencies sorted in `pyproject.toml` (no `requirements.txt` or legacy setup
-  files), each at the latest secure, compatible version, checked to exist before
-  it is suggested; prefer SemVer. Verify names (typosquatting); remove unused
-  ones; flag abandoned packages with a maintained replacement.
+  files), each at the latest secure, compatible version, updated regularly, and
+  checked to exist before it is suggested; prefer SemVer. Verify names
+  (typosquatting); remove unused ones; flag abandoned packages with a maintained
+  replacement.
 - No deprecated or insecure libraries or APIs. Validate all input (SQL
   injection, XSS, overflows, path traversal CWE-22). No secrets in code:
-  environment or secret manager. Established crypto; OAuth2/OIDC for auth.
+  environment or secret manager. Strong, established crypto; OAuth2/OIDC for
+  auth.
 - Ask first: large cross-package refactors, new dependencies with broad impact,
   destructive data or migration changes.
 - Never: commit secrets, hand-edit generated files, destructive git operations

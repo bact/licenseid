@@ -209,7 +209,7 @@ The rules of the name tier, what follows a drop and how to add a rule:
   case; a compound is no operand of a compound (`operand names an expression`);
   `url_license_id` brackets one (`(A OR B)`) so a tag keeps precedence.
 
-## Result values: score, `exact`, `evidence`
+## Result values
 
 ### `evidence`
 

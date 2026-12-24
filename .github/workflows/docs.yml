@@ -79,4 +79,5 @@ jobs:
         run: |
           pytest tests/test_docs_vocabulary.py tests/test_docs_status.py \
             tests/test_docs_examples.py tests/test_docs_numbers.py tests/test_docs_dates.py \
-            tests/test_lists_page.py tests/test_resolver_shapes.py -n auto -v --tb=short
+            tests/test_lists_page.py tests/test_resolver_shapes.py \
+            tests/test_agent_instructions.py -n auto -v --tb=short
