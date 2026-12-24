@@ -33,6 +33,8 @@ and this project adheres to
 - A `LicenseDetector` or read-only `LicenseDatabase` whose file is replaced
   by an older build's refuses it (`build vN outdated`), as at opening,
   instead of answering from it ([#372])
+- `detect()` and the `detect` command match again on the new database when
+  an `update` lands during the match, not from a mix of both ([#377])
 - `detect`, `is-*`, `detect()`, `is_*()` and `resolve()` with a database
   refuse an outdated one that a crashed writer left with a journal, as
   `build vN outdated`, instead of answering from it ([#379])
@@ -44,6 +46,7 @@ and this project adheres to
 [#370]: https://github.com/bact/licenseid/pull/370
 [#371]: https://github.com/bact/licenseid/pull/371
 [#372]: https://github.com/bact/licenseid/pull/372
+[#377]: https://github.com/bact/licenseid/pull/377
 [#379]: https://github.com/bact/licenseid/pull/379
 
 ## [0.10.4] - 2026-12-23

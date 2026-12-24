@@ -167,9 +167,9 @@ def test_a_short_text_before_a_long_one_is_refused(
     detector = long_text_detector()
     text = several_text("mit-then-gpl3")
     assert not detector.detect(text=text)
-    assert not detector._match_raw(text=text)
+    assert not detector._match_raw(text=text)()
     monkeypatch.setattr(firsttext, "first_stands", lambda *_: True)
-    top = detector._match_raw(text=text)[0]
+    top = detector._match_raw(text=text)()[0]
     assert top["license_id"] == "GPL-3.0-only"
     coverage = top["coverage"]
     assert coverage is not None and 1.0 < coverage <= 1.05

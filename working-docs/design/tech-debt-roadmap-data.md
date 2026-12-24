@@ -217,10 +217,21 @@ of a normal call; "old" means 0.9.4 does the same.
   fresh open was refused as `empty; run 'licenseid update'`, and an
   interrupted update left the file so. The rows, the fingerprints and the
   version are now one transaction (`tests/test_update_transaction.py`).
-- "One transaction a call" covers Tier 1 and the loading of entries only: the
-  fingerprint hits and the `lists` metadata are read after the snapshot ends,
-  so a rebuild to another release in that gap could mix them into one call
-  (not observed to change an answer).
+- Fixed 2026-12-23 (PR #377): "one transaction a call" covered Tier 1 and the
+  loading of entries only: the fingerprint hits and the `lists` metadata
+  were read after the snapshot ended, so a rebuild in that gap could mix
+  two builds in one call. `detect()` now reads the stamp at its start and
+  at its end (`dbcache.ListTexts.stamp`); if an `update` landed, the call
+  is matched once more in one read transaction (`onebuild.one_build`,
+  `tests/test_one_build.py`). Not a transaction held through every call:
+  in rollback-journal mode it would hold back an `update`'s commit through
+  Tier 2. The warnings of the dropped pass are held back and not given
+  (`warning.held`); a file is read once, before both passes. Left: the
+  retry holds a read lock through Tier 2, so an `update` that commits then
+  waits for it (its busy timeout, item 46); and the CLI's record of no
+  answer (`clidetect._input_searches`: `TEXTS`, `EXCEPTIONS`) is read after
+  `detect()`, in transactions of its own, so it can still see the next
+  build.
 - Fixed 2026-12-23 (PR #372): a kept detector whose file was replaced in place
   by a 0.9.x file answered names from it, and texts failed with
   `unreadable: no such table: license_texts`. A handle that only reads now

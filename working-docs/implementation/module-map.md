@@ -13,7 +13,8 @@ What each module of `src/licenseid/` holds, by area. Moved out of
 `AGENTS.md` (2026-12-02), which keeps the rules; update this map when a
 module is split, moved or given a new job.
 
-- Detection: `detector` (the pipeline), `keptdetector` (`licenseid.detect()`,
+- Detection: `detector` (the pipeline), `onebuild` (one build of the database
+  for a call), `keptdetector` (`licenseid.detect()`,
   one detector per default database), `detectrequest` (checks of a call needing
   no database), `matchcontext` (the state of one call, from the input and its
   file name), `resolvefirst` (input `resolve()` reads whole; the cut of a short
