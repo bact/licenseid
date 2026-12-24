@@ -16,12 +16,15 @@ successor is an expression) and is taken as written.
 
 from collections.abc import Iterable
 from math import isclose
+from typing import TypeVar
 
 from licenseid.deprecatedids import BARE_TO_OR_LATER, DEPRECATED_BARE_LICENSE_IDS
 from licenseid.listlookup import fold_case
 from licenseid.plusoperator import strip_plus_operator
-from licenseid.types import DetectOptions, RawMatch
+from licenseid.types import DetectOptions, InternalMatch, RawMatch
 from licenseid.warning import warn
+
+_M = TypeVar("_M", RawMatch, InternalMatch, RawMatch | InternalMatch)
 
 # Folded bare ID: (the ID as written, its -only twin, its -or-later twin).
 _TWINS: dict[str, tuple[str, str, str]] = {
@@ -77,6 +80,21 @@ def free_text_hits(matches: list[RawMatch], excluded: Iterable[str]) -> list[Raw
             fold_case(m["license_id"]) not in excluded
             and (m["score"] >= least or isclose(m["score"], least))
         )
+    ]
+
+
+def word_for_word(matches: list[_M]) -> list[_M]:
+    """The *matches* of a short text whose name hit ``exclude`` removed
+    (:func:`free_text_hits`), without a text that is only near: of a sentence
+    that names the excluded licence it is a nearer miss (``CAL-1.0`` for
+    "licensed under the Creative Commons Attribution 4.0 International"). One
+    whose words the input holds as written stays: the name was the wrong
+    reading of a heading (the CC-BY-SA-4.0 text's, read as ``CC-BY-4.0``;
+    roadmap item 74)."""
+    return [
+        m
+        for m in matches
+        if m["method"] != "text" or isclose(m["similarity"] or 0.0, 1.0)
     ]
 
 

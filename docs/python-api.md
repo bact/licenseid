@@ -1,6 +1,6 @@
 ---
 Created: 2026-11-03
-Last-Modified: 2026-12-23
+Last-Modified: 2026-12-24
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
 SPDX-License-Identifier: Apache-2.0
@@ -144,7 +144,11 @@ expression, a licence URL), an `SPDX-License-Identifier` tag, a manifest's
 `exclude` says. They act on free text: the candidates of the word search, and
 what a title or a version phrase names. So
 `exclude=["MIT"]` removes MIT from the answers for the MIT License text with
-its title.
+its title. Where `exclude` removes the name a short text holds, only a
+licence text that holds the words as written can answer: a sentence naming
+an excluded licence gives no answer rather than a near one. A text that
+quotes the sentence is a tie, as above: with `Apache-2.0` excluded, the first
+sentence of its file header answers `FSL-1.1-ALv2`, whose text holds it.
 
 `exclude` and `hint` compare IDs in any ASCII case (`"mit"` is MIT). A bare
 deprecated ID, such as `GPL-2.0` or `AGPL-1.0`, is ambiguous: it stands for

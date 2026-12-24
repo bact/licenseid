@@ -41,6 +41,9 @@ and this project adheres to
   instead of answering from it ([#372])
 - `detect()` and the `detect` command match again on the new database when
   an `update` lands during the match, not from a mix of both ([#377])
+- `detect(exclude=...)`: with the name a short text holds excluded, a text
+  that only resembles the words left is no answer (`CAL-1.0` for a Creative
+  Commons sentence) ([#378])
 - `detect`, `is-*`, `detect()`, `is_*()` and `resolve()` with a database
   refuse an outdated one that a crashed writer left with a journal, as
   `build vN outdated`, instead of answering from it ([#379])
@@ -54,6 +57,7 @@ and this project adheres to
 [#372]: https://github.com/bact/licenseid/pull/372
 [#376]: https://github.com/bact/licenseid/pull/376
 [#377]: https://github.com/bact/licenseid/pull/377
+[#378]: https://github.com/bact/licenseid/pull/378
 [#379]: https://github.com/bact/licenseid/pull/379
 
 ## [0.10.4] - 2026-12-23
