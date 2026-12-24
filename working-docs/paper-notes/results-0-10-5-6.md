@@ -9,13 +9,13 @@ SPDX-License-Identifier: Apache-2.0
 
 # Results for 0.10.5 and 0.10.6: fewer guesses, choices that are only named
 
-0.10.5 was released on 2026-12-24 (`v0.10.5`, PR #391) and holds the PRs from #365
-to #390. 0.10.6 was prepared the same day and holds PRs #392 to #401. Sources,
-unless another is named: `CHANGELOG.md` (sections `[0.10.5]` and
-`[0.10.6]`); the PR bodies (`gh api repos/bact/licenseid/pulls/N`);
-`working-docs/design/tech-debt-roadmap.md` (roadmap) items 91 and 92. All
-comparisons are List 3.29.0, answer bar 0.85, "base" is `main` at the time of
-the PR.
+0.10.5 was released on 2026-12-24 (`v0.10.5`, PR #391); its changes to the code
+are in the PRs from #365 to #390. 0.10.6 was prepared the same day and holds
+PRs #392 to #401. Sources, unless another is named: `CHANGELOG.md` (sections
+`[0.10.5]` and `[0.10.6]`); the PR bodies (`gh api
+repos/bact/licenseid/pulls/N`); `working-docs/design/tech-debt-roadmap.md`
+(roadmap) items 91 and 92. All comparisons are List 3.29.0, answer bar 0.85,
+"base" is `main` at the time of the PR.
 
 ## Sets used
 
@@ -68,7 +68,7 @@ licence (PR #391).
 - 20,000 real files (173 MB, the Software Heritage License Dataset sample):
   412 s in one process, 121 s in four; `licenseid detect LICENSE` 0.15 to
   0.17 s over five calls. One round, Python 3.13, Apple M4 (PR #391;
-  `benchmarks/README.md`, "Speed on real files"). 0.10.6 was not timed on
+  main `README.md`; the method: `benchmarks/README.md`). 0.10.6 was not timed on
   them.
 
 ## 0.10.6: a choice of licences that are only named
@@ -113,8 +113,8 @@ words back from a named licence to a denial ("not", "no longer") or a past
 | of the 656, answers moved | 1 (wrong before, none now) |
 
 The one is an npm package's `MIT`. Python's argparse text, read as a whole
-text, loses a wrong `Apache-2.0` for a licence of "before (and including)" an
-old version.
+text, also loses a wrong `Apache-2.0` for a licence of "before (and including)"
+an old version. (Both were read in the lead session; no PR names them.)
 
 What matters more is the first version of the rule. It passed the same 656
 texts with the same one change, and it lost right answers in sentences a
@@ -126,6 +126,11 @@ bounds how often a rule acts, not whether it is right where it does.
 
 ## Negative results and limits
 
+- New wrong answers, found by the release review with made-up READMEs: a
+  choice stated for "This project" stands although a later paragraph ends it
+  ("As of version 2.0, foo is licensed under the GPL-3.0-only"). 0.10.5
+  answered the later licence. None was seen in the 21,432 texts; shipped as a
+  known gap (roadmap item 91).
 - A denial after the name ("The MIT License no longer applies") still
   answers. A few rare sentences lose a right answer (roadmap item 92).
 - "[MIT](LICENSE-MIT) or [Apache 2.0](LICENSE-APACHE)" with no words of a
@@ -145,5 +150,8 @@ bounds how often a rule acts, not whether it is right where it does.
 
 0.10.5: three independent reviews of all since 0.10.4, golden unchanged but
 for listed rows, CLI matrix clean on Python 3.10 and 3.14, the full benchmark
-on `main` (PR #391). 0.10.6: each PR with a full CI run on Linux and Windows
-for PRs #399 to #401 (23,700, 23,739 and 23,893 tests passed on Windows).
+on `main` (PR #391). 0.10.6: a full CI run on Linux and Windows for each of
+PRs #398 to #401 (the last three: 23,700, 23,739 and 23,893 tests passed on
+Windows); one independent review of all since 0.10.5; 4,603 of the texts read
+by 0.10.5 and 0.10.6: 37 answers moved, 36 to a choice of two licences and one
+wrong answer to none.

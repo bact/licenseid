@@ -9,7 +9,8 @@ SPDX-License-Identifier: Apache-2.0
 # A stated choice
 
 When `detect()` answers two licences joined by `OR`: the last step of
-[finding the licence of an input](how-it-works.md#finding-the-licence-of-an-input).
+[finding the licence of an input](how-it-works.md#finding-the-licence-of-an-input),
+and the first for a short input.
 
 ## What a choice answers
 

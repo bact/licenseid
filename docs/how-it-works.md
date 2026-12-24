@@ -114,7 +114,8 @@ the input declares and answer at once; the others match it as text.
    scores of step 6 count ([tags and markers](#tags-and-markers)).
 3. **A name or an ID.** An input under 30 words, its tags taken out, is
    looked up among the List's IDs and names
-   ([names and IDs](#names-and-ids)).
+   ([names and IDs](#names-and-ids)). One that states a choice of licences
+   is read as in step 8 first.
 4. **Candidates by shared words.** Every run of three words of the input
    is looked up in an index of the List's licence texts that `licenseid
    update` stores. The texts that share most with the input are the
@@ -404,9 +405,9 @@ values, and a line that a text found holds itself (the `Licence: this
 Licence.` of the EUPL).
 
 What no field and no marker states is not seen, and the text then
-answers: prose (`Dual-licensed under MIT and GPL-3.0-or-later.`), a
-`@license` tag, a value on the line after its key, a key in another
-spelling (`Licenses:`, `license_expression:`, a key in Markdown bold).
+answers: a `@license` tag, a value on the line after its key, a key in
+another spelling (`Licenses:`, `license_expression:`, a key in Markdown
+bold).
 
 The floor comes before the `-only` or `-or-later` form is settled, so a
 guess is warned of as for any text answer. A text that is not the first

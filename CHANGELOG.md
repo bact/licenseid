@@ -28,11 +28,12 @@ and this project adheres to
 ### Fixed
 
 - **Behaviour change:** a licence that a text denies or puts in the past (`not
-  licensed under the MIT License`, `no longer MIT`, `originally released under
-  the Apache License`) is no answer, unless the text also names it ([#401])
-- A word inside a longer one no longer counts: `Sublicense: GPL-3.0-only` is no
-  licence field, and a text titled `Setupware License` is no README,
-  so LGPL-2.1 answers `LGPL-2.1-only`, not `-or-later` ([#400])
+  licensed under the MIT License`, `no longer the MIT License`, `originally
+  released under the Apache License 2.0`) is no answer, unless the text also
+  names it ([#401])
+- A word inside a longer one no longer counts: `Sublicense: GPL-3.0-only` in a
+  longer text is no licence field, and a text headed `# Setupware License` is
+  no README, so LGPL-2.1 answers `LGPL-2.1-only`, not `-or-later` ([#400])
 
 ## [0.10.5] - 2026-12-24
 

@@ -10,10 +10,10 @@ SPDX-License-Identifier: Apache-2.0
 # Human–AI work, releases 0.10.5 and 0.10.6 (23 to 24 December 2026)
 
 What the maintainer asked, what the agents did and what went wrong, from the
-tag v0.10.4 to the preparation of 0.10.6. Sources: the lead session
-`7f1c72b5` (the same as [ai-sessions-0-10-4.md](ai-sessions-0-10-4.md)); the
-PRs from #365 to #401 and their bodies; `git log v0.10.4..main`. The measured effects
-on answers are in [results-0-10-5-6.md](results-0-10-5-6.md).
+tag v0.10.4 to the preparation of 0.10.6. Sources: the lead session `7f1c72b5`
+(the same as [ai-sessions-0-10-4.md](ai-sessions-0-10-4.md)); the PRs from #365
+to #401 and their bodies; `git log v0.10.4..main`. The measured effects on
+answers are in [results-0-10-5-6.md](results-0-10-5-6.md).
 
 ## Setup
 
@@ -34,10 +34,11 @@ on answers are in [results-0-10-5-6.md](results-0-10-5-6.md).
   maintainer asked whether the fix would hold for other packages with such a
   header; the lead then measured on 21,432 texts, and the README forms
   followed (PRs #398 and #399).
-- "mpl" found inside "example.org" was one bug. The maintainer asked for
-  care, and guessed that others failed the same way. A sweep of every pattern
-  found more (PR #400). The first fix was too strict at the edges and lost
-  right answers ("License:" after a line break in a source file).
+- "mpl" found inside "example.org" was one bug (lead session; no PR names it).
+  The maintainer asked for care, and guessed that others failed the same way. A
+  sweep of every pattern found more (PR #400). The first fix was too strict at
+  the edges and lost right answers ("License:" after a line break in a source
+  file).
 
 ## What reviews and tests caught (PR #401)
 
@@ -66,9 +67,10 @@ when the reviewer asked for it.
   which held the branch. The base now has a folder of its own.
 - **A mutation run on a red baseline.** Mutants "killed" while a test was
   failing already prove nothing; the script now runs the unbroken code first.
-- **Examples not run.** Two changelog examples of 0.10.6 did not behave as
-  written: the sentence differed from the tested one by a word. They were
-  found when each claim was run on both versions for the release notes.
+- **Examples not run.** Six changelog examples of 0.10.6 did not hold as
+  written, most by a word: 0.10.5 already gave the new answer for them. The
+  lead found two by running claims on both versions; the release review, told
+  to run every one, found four more.
 
 ## Threats to validity
 

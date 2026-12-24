@@ -325,7 +325,15 @@ Open:
 - Terms in a later paragraph are read only as "comply with both" or "both
   licenses" (a licence text held after the statement speaks of terms in
   every paragraph): "Commercial users must use the ISC license." after a
-  blank line leaves the choice standing.
+  blank line leaves the choice standing. So does a paragraph that ends the
+  choice, after "This project is dual-licensed under the MIT License and the
+  Apache License, Version 2.0.": "As of version 2.0, foo is licensed under
+  the GPL-3.0-only." and "This software is no longer dual-licensed. It is
+  licensed under the MIT License." answer `Apache-2.0 OR MIT` in 0.10.6,
+  where 0.10.5 gave the right licence (`choicenotice.of_one_entry` reads
+  nothing after a subject that is the whole work). None in the 21,432 texts.
+  To do first: no choice where a later sentence denies it or grants another
+  licence (`denied`).
 - Shapes not read: a file of Rust's list with a path ("(./LICENSE-APACHE)"),
   "the CC BY 4.0" (an ID with no word of three letters), "either license"
   whose names are in the sentence before, "MIT and/or ISC".
@@ -448,14 +456,16 @@ Left:
 - `variant="as-written"` still answers the bare `GPL-3.0` (0.84, under the
   command's bar) for "version 3 of the License or greater", which the other
   variants refuse: `gplheaders.unread_grants` holds no bare ID.
-- A denied licence (`denied`, PR #401). Still answered: a denial after the
-  name ("The MIT License no longer applies"), a plain new line before "Older
+- A denied licence (`denied`, PR #401). Still answered: a denial after the name
+  ("The MIT License no longer applies"), a plain new line before "Older
   versions were licensed under", "older versions of the Foo library were".
   Lost, though right: "Before using version 2, note that Foo was released
   under", "In the past year the project was relicensed under", and two
   statements joined by a line break alone ("Before 1.0 the API was unstable",
-  then "The library was released under"). None is in the 656 real texts with
-  such words.
+  then "The library was released under"), and a past that still holds
+  ("originally licensed under the MIT License, and still is", "Previous
+  versions are licensed under the MIT License, and so is this one"). None is in
+  the 656 real texts with such words.
 
 Done when: each is fixed or decided not to be, with its count measured again.
 

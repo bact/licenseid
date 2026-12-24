@@ -56,25 +56,30 @@ report, all in detect():
 
 - Point 3 of your notes on 0.10.4 is in it (PR #398): dulwich's
   "dual-licensed" header answers Apache-2.0 OR GPL-2.0-or-later. 29 of its
-  34 file headers do; the other 5 have another line before the statement
-  and give no answer.
-- The same for any two licences only named in such a sentence, and for a
-  README that writes the choice as links or as Rust's "Licensed under
-  either of" list (PR #399). An SBOM may now hold an OR expression where
-  it held none. These answers have method "text" and exact false.
+  34 headers do, each read alone as a comment block; the other 5 have
+  another line before the statement and give none. A header read with the
+  code after it still gives none.
+- The same for two licences named in full in such a sentence ("the MIT
+  License and the Apache License, Version 2.0"), and for a README that
+  writes the choice as links or as Rust's "Licensed under either of" list
+  (PR #399). An SBOM may now hold an OR expression where it held none or
+  one of the two. These answers have method "text" and exact false.
 - A short choice with a name licenseid cannot read ("dual-licensed under
   the MIT License and the BSD License") gives no answer. It gave MIT at
   score 1 (PR #398).
 - A licence that a text denies or puts in the past is no answer (PR #401):
-  "not licensed under the MIT License", "no longer MIT", "originally
+  "not licensed under the MIT License", "no longer the MIT License", "originally
   released under the MIT License". One named outside the denial stays:
   "MIT License. The logo is not covered by the MIT License." is MIT.
 - "Sublicense: GPL-3.0-only" in prose is no longer read as a licence
   field (PR #400).
 
-Known limits: "The MIT License no longer applies" still answers MIT. A few
-rare sentences lose a right answer: "In the past year the project was
-relicensed under the MIT License" gives none.
+Known limits: a README that states a choice for "This project" and ends it in a
+later paragraph ("As of version 2.0, foo is licensed under the GPL-3.0-only")
+answers the choice; 0.10.5 answered the later licence. We found no real case in
+21,432 texts. "The MIT License no longer applies" still answers MIT. A few rare
+sentences lose a right answer: "In the past year the project was relicensed
+under the MIT License" gives none.
 
 If a package you scan lost an answer it should have, please send its text.
 
