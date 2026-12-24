@@ -22,7 +22,7 @@ and this project adheres to
   the other name at score 1 ([#398])
 - **Behaviour change:** `detect` answers a README's choice of two licences
   written as links (`[MIT](LICENSE-MIT) or [Apache 2.0](LICENSE-APACHE)`) or as
-  Rust's `Licensed under either of` list: `Apache-2.0 OR MIT`
+  Rust's `Licensed under either of` list: `Apache-2.0 OR MIT` ([#399])
 
 ## [0.10.5] - 2026-12-24
 
@@ -89,6 +89,7 @@ and this project adheres to
 [#381]: https://github.com/bact/licenseid/pull/381
 [#383]: https://github.com/bact/licenseid/pull/383
 [#398]: https://github.com/bact/licenseid/pull/398
+[#399]: https://github.com/bact/licenseid/pull/399
 
 ## [0.10.4] - 2026-12-23
 
