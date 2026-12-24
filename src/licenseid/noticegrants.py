@@ -16,8 +16,9 @@ roadmap; measured in ``working-docs/design/licence-headers-evidence.md``.
 
 import re
 from collections.abc import Sequence
+from typing import Final
 
-from licenseid.gplheaders import header_grants
+from licenseid.gplheaders import denies_a_grant, header_grants
 from licenseid.resolvefirst import MIN_TEXT_WORDS
 from licenseid.types import CandidateMatch, InternalMatch
 
@@ -41,6 +42,11 @@ _FSF = frozenset(
 )
 
 
+# The part of a licence's text an input holds, from which on the text stands
+# for itself whatever a sentence beside it denies.
+_HELD: Final = 0.5
+
+
 def _gnu_licence(license_id: str) -> tuple[str, str] | None:
     """The family and version of the GNU licence *license_id* names, or None
     for another licence."""
@@ -56,21 +62,26 @@ def held_to_notice(
     short: frozenset[str] = frozenset(),
 ) -> list[InternalMatch]:
     """*ranked* without the GNU licences that the GNU notices of *text* do
-    not grant; an exact match stays. A licence text (*is_pure*) names other
-    versions in its own terms: left as it is. Where a short input's notice
-    grants *short* (:func:`short_notice`), only those stay."""
+    not grant; an exact match stays. A *text* that denies a GNU licence and
+    grants none leaves only those whose text it holds. A licence text
+    (*is_pure*) names other versions in its own terms: left as it is. Where a
+    short input's notice grants *short* (:func:`short_notice`), only those
+    stay."""
     if short:
         return [match for match in ranked if match["license_id"] in short]
     if is_pure:
         return list(ranked)
     granted = {_gnu_licence(grant.license_id) for grant in header_grants(text)}
     granted.discard(None)
-    if not granted:
+    denied = not granted and denies_a_grant(text)
+    if not granted and not denied:
         return list(ranked)
     return [
         match
         for match in ranked
-        if match["exact"] or _gnu_licence(match["license_id"]) in granted | {None}
+        if match["exact"]
+        or _gnu_licence(match["license_id"]) in granted | {None}
+        or (denied and match["coverage"] >= _HELD)
     ]
 
 

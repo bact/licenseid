@@ -195,6 +195,10 @@ A fast path for inputs under 30 words (names, IDs, brief expressions):
   the answer drops the words round the ID).
 - For a licence name with no grant, `-only` first, said with a warning
   (see the deprecated IDs above).
+- A licence the text denies or puts in the past is no answer (`not licensed
+  under the MIT License`, `no longer MIT`, `originally released under`), at
+  any length. "Not only" denies nothing, and "was released under" alone
+  still grants.
 - A name the input holds whole is dropped when the words beside it name
   something else: a tie of two licences, a cut version, an exception, a
   fragment of a longer name, another ID or another licence's name written

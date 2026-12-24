@@ -81,6 +81,8 @@ public name and loads it at first use.
   grant with words after its version that no reader reads; whether the text
   tiers get no answer.
 - `grantsubject`: whose grant an "or later" phrase is.
+- `denied`: whether a text denies the licence it names, or names it for the
+  past; `mentions`, `namehits` and `gplheaders` ask it.
 - `markerfloor`: when a marker's floor speaks for a whole input; an MPL
   notice beside half of another licence's text.
 - `markers`: tags and structured fields, and the candidates of every

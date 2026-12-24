@@ -41,6 +41,10 @@ Only the words that touch the name count, never the whole input.
 - **Fragment**: the name is a fragment of a longer name.
 - **Another ID**: another ID written whole, joined to the name by a comma,
   slash, "and" or "or"; an acronym only so.
+- **Denied** (`denied`): the words of a grant before a word of the name
+  follow a denial or a past (`not licensed under the MIT License`, `no longer
+  MIT`, `originally released under`); "not only" denies nothing, and "was"
+  alone is no past.
 - **Glued dash**: a dash glued to a word of the name.
 - **GNU licence joined** (`namegnu`, item 88): in the name's sentence, a
   GNU licence (its short name, `GPL`, `LGPLv2.1`, or "GNU" and a word of its

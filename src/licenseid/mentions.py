@@ -12,8 +12,10 @@ candidates and their scores.
 """
 
 import re
+from collections.abc import Iterator
 
 from licenseid.database import LicenseDatabase
+from licenseid.denied import denied
 from licenseid.types import LicenseDetails
 
 # "Apache License, Version 2.0" → "Apache License 2.0". A run of white
@@ -71,9 +73,11 @@ def _license_in_lines(db: LicenseDatabase, lines: list[str]) -> LicenseDetails |
     """Try to identify a license from a block of lines near a heading."""
     cleaned = [line.strip() for line in lines]
 
-    def _try(text: str) -> LicenseDetails | None:
+    def _try(text: str, before: str) -> LicenseDetails | None:
         # Skip decorative separator lines (all "=", "-", "*", "#", or space)
         if not text or re.match(r"^[=\-*#\s]+$", text):
+            return None
+        if denied(before, len(before)):  # "It is not under the" / "MIT License"
             return None
         # 1. Direct lookup + name variants (the first variant is the
         # text as it is).
@@ -86,24 +90,36 @@ def _license_in_lines(db: LicenseDatabase, lines: list[str]) -> LicenseDetails |
             return _look_up(db, mention)
         return None
 
-    for line in cleaned:
-        result = _try(line)
+    for i, line in enumerate(cleaned):
+        result = _try(line, " ".join(cleaned[:i]))
         if result:
             return result
 
     # Also try adjacent-line pairs (handles wrapped "licensed \\nunder" sentences)
     for i in range(len(cleaned) - 1):
         joined = cleaned[i] + " " + cleaned[i + 1]
-        result = _try(joined)
+        result = _try(joined, " ".join(cleaned[:i]))
         if result:
             return result
 
     return None
 
 
+def _grants(text: str) -> Iterator[re.Match[str]]:
+    """Each mention of a licence in *text* that it does not deny. One it
+    denies may run on into the next sentence, which is read again."""
+    at = 0
+    while found := _RE_LICENSE_MENTION.search(text, at):
+        if denied(text, found.start()):
+            at = found.start() + 1
+            continue
+        yield found
+        at = found.end()
+
+
 def _mentioned_name(text: str) -> str | None:
     """Extract and clean a license name/ID from 'under the X License' pattern."""
-    m = _RE_LICENSE_MENTION.search(text)
+    m = next(_grants(text), None)
     if not m:
         return None
     # Truncate at sentence boundary then clean
@@ -146,7 +162,7 @@ def _name_variants(name: str) -> list[str]:
         variants.append(name[:-8].strip())
     # "GPL License version 3.0 or any version later" → "GPL-3.0-or-later"
     gpl_m = _RE_GPL_NAME.search(name)
-    if gpl_m:
+    if gpl_m and not denied(name, gpl_m.start()):
         family = gpl_m.group(1).upper()
         ver = gpl_m.group(2)
         if "." not in ver:
@@ -173,7 +189,7 @@ def in_sentences(db: LicenseDatabase, text: str) -> list[LicenseDetails]:
     joined = re.sub(r"(?<!\n)\n(?!\n)", " ", text)
     found: list[LicenseDetails] = []
     seen: set[str] = set()
-    for m in _RE_LICENSE_MENTION.finditer(joined):
+    for m in _grants(joined):
         # Truncate at sentence boundary (". " ends the license name phrase)
         raw = re.split(r"\.\s", m.group(1), maxsplit=1)[0].strip().rstrip(".,; ")
         raw = _RE_PROJECT_WORD.sub("", raw)
