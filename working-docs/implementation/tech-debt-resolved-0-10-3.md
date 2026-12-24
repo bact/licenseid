@@ -430,8 +430,8 @@ Not built; its cost is gone. The word region of 0.10.0
 17.79 s to 0.05 s. Slices of 3,000 characters of 13 List texts take at most
 0.58 s with RapidFuzz 3.14.5 and 0.05 s with 4.0.1. The last point, reading
 `--diff` on a fragment by hand, is done: the window starts and ends at whole
-words; a few words at its start can be marked though they stand just before it. The plan
-([`../design/probe-anchored-windowing-plan.md`](../design/probe-anchored-windowing-plan.md))
+words; a few words at its start can be marked though they stand just before it.
+The plan ([`../design/probe-anchored-windowing-plan.md`](../design/probe-anchored-windowing-plan.md))
 is history.
 
 ## Item 31: one revision of the matching rules (2026-12-24)
