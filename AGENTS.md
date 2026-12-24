@@ -708,9 +708,9 @@ twice (`src/ tests/`, then the rest). Max line length 88.
   sentence-case headings; lines ≤80; no bidi control character (GitHub warns;
   write it `\u202e`, `test_docs_status`); run `markdownlint-cli2 "**/*.md"`.
 - File headers: every source file starts with SPDX tags, keys sorted
-  (`SPDX-FileCopyrightText: <year> <name>`, `SPDX-FileType: SOURCE` or
-  `DOCUMENTATION`, `SPDX-License-Identifier: Apache-2.0`). A `working-docs/` or
-  `docs/` file carries them in its YAML front matter, with `Created` and
+  (`SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul`,
+  `SPDX-FileType: SOURCE` or `DOCUMENTATION`,
+  `SPDX-License-Identifier: Apache-2.0`). A `working-docs/` or `docs/` file carries them in its YAML front matter, with `Created` and
   `Last-Modified` (`YYYY-MM-DD`) in the same block above them, and no date in
   its name; a change to the file sets `Last-Modified` (`docs/`:
   `test_docs_status`; `docs/lists.md`: in its generator).
