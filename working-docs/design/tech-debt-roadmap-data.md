@@ -333,6 +333,6 @@ values under three sets of options: 399 answers and their warnings equal to
 those without it; 53 ms on average for a first call, 0.4 ms for a repeat.
 Left out: `licenseid.detect()`, whose detector the whole process shares, so
 a switch there would act on every library in it; the CLI, one call a
-process. Open: the fetcher of the licence-file count joins `tools/`.
+process. The licence files are counted by `tools/pypi_licence_files`.
 
 Impact 3, Risk 2, Effort 3.
