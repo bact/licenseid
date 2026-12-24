@@ -40,7 +40,8 @@ holds them and item 78's file name in the CLI, and its review left item
 0.10.4 (2026-12-23, PRs #353 to #356) holds item 91's reader, the kernel
 BSD "Alternatively" text and item 92's "version 3 or greater" fix. Next:
 dulwich's choice (item 91, 0.10.5); then items 79 (`relation()`), 84 and
-85. Item 83 is resolved (2026-12-23). Item 93 (2026-12-21) plans to split
+85. Item 83 is resolved (2026-12-23), item 61
+(2026-12-24). Item 93 (2026-12-21) plans to split
 evidence from decision: item 91's reader is the shape of its first step,
 and item 71 waits on its second. Items 71 to
 75 were found while that engine was built; 72 waits on 71. Items 76 to 78
@@ -229,24 +230,24 @@ alone.
   of cuts and paragraphs that state none, 3 stand (1 right, 2 that quote
   another licence's name).
 
-## 61. Leftovers of the core text and the notice-free query — Priority 12
+## 94. A changed Apache-2.0 header answers FSL-1.1-ALv2 — Priority 16
 
-From the review of PR #239 (2026-11-24); none answers worse than `main`.
+From the review of PR #380 (2026-12-24); older than it. The FSL-1.1-ALv2 text
+holds the Apache-2.0 file header word for word. The header as given answers
+`Apache-2.0`, but one with a few words changed answers `FSL-1.1-ALv2` at 0.95
+to 0.98, with Apache-2.0 second by 0.002 to 0.004: `v2.0` or `Version 2` for
+`Version 2.0`, no URL line, or the URL `http://aws.amazon.com/apache2.0/`. The
+tie rule (`textties`) asks a similarity of 0.99.
 
-- **Cores alike.** OLDAP-1.1/1.2 and OLDAP-2.2.2/2.3 have one core: a core
-  copy scores 1 for both. Dropping shared cores answered NBPL-1.0 instead.
-- **Not retrieved.** HPND's core under "Copyright 1995 Acme Inc." finds no
-  HPND among 96 candidates and answers HPND-Pbmplus (`main`: HPND-SMC).
+Idea: where the input names a near rival of a text top and not the top
+(`textties` already asks both), the named one answers, or none does. Same
+class: half of the OLDAP-2.6 text after a link that names 2.6 answers 2.5.
+Measure first on the real header blocks and the licence files of
+`../paper-notes/`. Also there: a heading that is a bare ID (`# OLDAP-2.6`)
+does not name the licence for the tie rule (55 of 186 fragments refused,
+1 with the ID on a plain first line).
 
-Details: `../implementation/accuracy-optimizations.md` sections 12 and 13.
-Impact 2, Risk 2, Effort 3.
-
-After the engine of 0.10.0 (2026-11-28) the cost of the notice-free query is
-gone: the nine inputs of `roadmap:61` take 3.76 s to 0.11 s
-(`L27-vs-0.9.4-final.txt`). Where the report shows a first row (MIT, ISC,
-0BSD, HPND, RHeCos-1.1 and others under copyright lines) it is the same on
-both sides. Open: cores alike (OLDAP) is untouched; the recall cases are not
-read apart from this run.
+Impact 4, Risk 4, Effort 4.
 
 ## 71. Store the List's standard licence headers — Priority 14
 

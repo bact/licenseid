@@ -669,6 +669,12 @@ def list_texts(db: LicenseDatabase) -> ListTexts:
     return db._tables.texts()  # pylint: disable=protected-access
 
 
+def in_reading(db: LicenseDatabase) -> bool:
+    """Whether the caller is inside a ``reading()`` block of *db*: what it
+    reads is of the file open there, whatever lies at the path now."""
+    return bool(db._connections.current_block())  # pylint: disable=protected-access
+
+
 def snapshot(db: LicenseDatabase) -> contextlib.AbstractContextManager[None]:
     """One read transaction for the queries of a block (see
     ``dbcache.TableCache.snapshot``): the postings, ids and coded texts of

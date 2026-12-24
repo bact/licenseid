@@ -390,6 +390,32 @@ the database's SPDX License List, its `version`, `source` `"database"`. For
 ]
 ```
 
+## Keeping answers
+
+A program that reads the licence files of many packages meets the same file
+again and again. `LicenseDetector(keep_answers=N)` keeps the answers of the
+last *N* texts, and answers a text it met before from them:
+
+<!-- docs-example: skip: needs a database holding the whole List texts -->
+
+```python
+from licenseid import LicenseDetector
+
+detector = LicenseDetector(keep_answers=256)
+detector.detect(file_path="a/LICENSE")
+detector.detect(file_path="b/LICENSE")  # the same text: not matched again
+```
+
+Only the time differs. A kept answer is for the same text, options and kind
+of file name, and an `update` or another file at the database's path ends it.
+Each call gets its own copy of the results, and gives the text's warnings.
+The file is still read. A few things are never kept: a declared
+`license_id`, an answer over 64 KB as JSON, and any answer of an in-memory
+database. The texts themselves are not kept. Threads may share the detector.
+
+The default is 0: nothing is kept. `licenseid.detect()` and the command
+line keep none.
+
 ## Reading the database
 
 Three reads of a `LicenseDatabase` are stable: a release that changes one

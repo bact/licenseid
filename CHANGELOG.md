@@ -11,6 +11,11 @@ and this project adheres to
 
 ## [Unreleased]
 
+### Added
+
+- `LicenseDetector(keep_answers=N)` keeps the answers of the last *N* texts,
+  so a licence file met again is not matched again ([#381])
+
 ### Changed
 
 - **Behaviour change:** `detect` gives no answer (`REASON=several texts`)
@@ -64,6 +69,7 @@ and this project adheres to
 [#378]: https://github.com/bact/licenseid/pull/378
 [#379]: https://github.com/bact/licenseid/pull/379
 [#380]: https://github.com/bact/licenseid/pull/380
+[#381]: https://github.com/bact/licenseid/pull/381
 
 ## [0.10.4] - 2026-12-23
 
