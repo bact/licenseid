@@ -1,6 +1,6 @@
 ---
 Created: 2026-05-06
-Last-Modified: 2026-11-18
+Last-Modified: 2026-12-24
 SPDX-FileContributor: Arthit Suriyawongkul
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
@@ -19,7 +19,7 @@ SPDX-License-Identifier: Apache-2.0
 > cap back to 100, the comment-prefix stripper and the dual head and tail
 > query. Not built as proposed: head and tail scored apart (Tier 2 aligns a
 > fragment to the best window of a licence, `similarity.py`) and the
-> head-and-tail re-ranking (item 6). The tail recall floor is roadmap item 7;
+> head-and-tail re-ranking (item 6). The tail recall floor (item 7) is closed;
 > item 3 (type 4 at 5% distortion) was not re-measured. Since roadmap item 52
 > (PR #212) a bare `GPL-2.0` declared as written stays `GPL-2.0`; only
 > `--variant only` reads it as `GPL-2.0-only`

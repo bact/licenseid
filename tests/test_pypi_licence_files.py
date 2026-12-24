@@ -7,15 +7,23 @@
 it counts them. No network: a wheel is bytes, a reply is a fake."""
 # pylint: disable=missing-function-docstring
 
+import hashlib
 import http.client
 import io
 import json
+import lzma
+import urllib.error
 import zipfile
+import zlib
+from email.message import Message
 from pathlib import Path
 from typing import Any
 from unittest import mock
 
 import pytest
+from db_asserts import safe_home  # noqa: F401  # pylint: disable=unused-import
+from list_entries import lic_entry
+from packaged_list import database_of, synthetic_bundle
 
 from tools.pypi_licence_files import __main__ as tool
 from tools.pypi_licence_files import count, wheel
@@ -60,12 +68,13 @@ def test_the_licence_files_of_a_wheel(member: str, read: bool) -> None:
 
 def test_a_wheel_is_read_by_range_not_whole() -> None:
     noise = bytes(i * i % 251 for i in range(1_000_003))
-    big = b"\0" * (wheel.MAX_MEMBER + 1)
+    big, largest = b"\0" * 2_097_153, b"\1" * 2_097_152
     data = io.BytesIO()
     with zipfile.ZipFile(data, "w") as archive:  # stored: the size is the size
         archive.writestr("a/data.bin", noise)
         archive.writestr("a-1.dist-info/LICENSE", MIT)
         archive.writestr("a-1.dist-info/NOTICE", big, zipfile.ZIP_DEFLATED)
+        archive.writestr("a-1.dist-info/COPYING", largest, zipfile.ZIP_DEFLATED)
     body = data.getvalue()
     taken = []
 
@@ -76,11 +85,15 @@ def test_a_wheel_is_read_by_range_not_whole() -> None:
         return body[first : last + 1]
 
     found = dict(wheel.licence_files(WHEEL_URL, len(body), read))
-    assert found == {"a-1.dist-info/LICENSE": MIT, "a-1.dist-info/NOTICE": None}
+    assert found == {
+        "a-1.dist-info/LICENSE": MIT,
+        "a-1.dist-info/NOTICE": None,
+        "a-1.dist-info/COPYING": largest,
+    }
     assert sum(taken) < len(body) / 3
 
 
-@pytest.mark.parametrize("reply", [(200, b"0123456789"), (206, b"01"), (404, b"")])
+@pytest.mark.parametrize("reply", [(200, b"2345"), (206, b"01"), (404, b"")])
 def test_a_reply_that_is_not_the_range_is_an_error(reply: tuple[int, bytes]) -> None:
     with mock.patch.object(wheel, "get", autospec=True, return_value=reply) as get:
         with pytest.raises(wheel.ReplyError):
@@ -90,16 +103,56 @@ def test_a_reply_that_is_not_the_range_is_an_error(reply: tuple[int, bytes]) -> 
     assert get.call_args.args[1] == {"Range": "bytes=2-5"}
 
 
+def _http_error(status: int) -> urllib.error.HTTPError:
+    return urllib.error.HTTPError(WHEEL_URL, status, "", Message(), io.BytesIO())
+
+
+def test_a_wheel_that_lies_about_a_member_is_refused() -> None:
+    def ignored(_url: str, _first: int, _last: int) -> bytes:
+        raise wheel.ReplyError("range 0-9: HTTP 200, 99 bytes")
+
+    with pytest.raises(wheel.ReplyError, match="HTTP 200"):  # not "no zip file"
+        list(wheel.licence_files(WHEEL_URL, 99, ignored))
+
+
+def test_a_member_named_twice_is_one_file() -> None:
+    data = io.BytesIO()
+    with zipfile.ZipFile(data, "w") as archive:
+        archive.writestr("a-1.dist-info/LICENSE", b"first")
+        with pytest.warns(UserWarning, match="Duplicate name"):
+            archive.writestr("a-1.dist-info/LICENSE", b"last")
+    body = data.getvalue()
+    found = list(
+        wheel.licence_files(WHEEL_URL, len(body), lambda _, a, b: body[a : b + 1])
+    )
+    assert found == [("a-1.dist-info/LICENSE", b"last")]
+
+
+def test_seek_stays_in_the_file() -> None:
+    remote = wheel.RangeFile(WHEEL_URL, 10, lambda _, a, b: b"0123456789"[a : b + 1])
+    assert remote.seek(-99, io.SEEK_END) == 0
+    assert remote.read(3) == b"012"
+    assert remote.seek(8) == remote.tell() == 8
+    assert remote.read() == b"89"
+    assert remote.read(1) == b""
+
+
 def test_a_broken_connection_is_tried_again() -> None:
     reply = mock.MagicMock()
     reply.__enter__.return_value = mock.Mock(status=200, read=lambda: b"body")
     cut = http.client.IncompleteRead(b"bo")
     with (
-        mock.patch("time.sleep", autospec=True),
+        mock.patch("time.sleep", autospec=True) as sleep,
         mock.patch("urllib.request.urlopen", autospec=True) as open_,
     ):
         open_.side_effect = [cut, TimeoutError(), reply]
         assert wheel.get(WHEEL_URL) == (200, b"body")
+        open_.side_effect = [_http_error(503), reply]
+        assert wheel.get(WHEEL_URL) == (200, b"body")
+        for gone in (404, 410):
+            open_.side_effect = [_http_error(gone)]
+            assert wheel.get(WHEEL_URL) == (gone, b"")
+        assert sleep.call_count == 3  # before each second or third try
         open_.side_effect = [cut] * RETRIES
         with pytest.raises(wheel.ReplyError, match="IncompleteRead"):
             wheel.get(WHEEL_URL)
@@ -161,6 +214,9 @@ def test_the_looser_keys() -> None:
     assert count.folded(MIT) == count.folded(MIT_WRAPPED) != count.folded(MIT_OF_B)
     assert count.without_copyright(MIT) == count.without_copyright(MIT_OF_B)
     assert count.without_copyright(MIT) != count.without_copyright(MIT + b"x")
+    for holder in ("(C) 2020 A", "© 2020 A", "COPYRIGHT A"):
+        named = f"MIT License\n{holder}\n\nPermission is granted.\n".encode()
+        assert count.without_copyright(named) == count.without_copyright(MIT)
 
 
 def test_the_saving_is_the_time_of_the_repeats() -> None:
@@ -229,6 +285,92 @@ def test_fetch_then_count(tmp_path: Path, capsys: pytest.CaptureFixture[str]) ->
         assert f"  {way}\n" in printed
     assert "licence files: 2, distinct: 1, seen once: 0\n" in printed
     assert "  same bytes: 1 of 2 (50.0%)\n" in printed
+
+
+@pytest.mark.parametrize(
+    "raised",
+    [
+        wheel.ReplyError("x"),
+        KeyError("url"),
+        TypeError("x"),
+        RuntimeError("encrypted"),
+        EOFError("x"),
+        zipfile.BadZipFile("x"),
+        zlib.error("x"),
+        lzma.LZMAError("x"),
+        OSError("Invalid data stream"),
+    ],
+)
+def test_a_wheel_that_cannot_be_read_is_one_failed_project(
+    tmp_path: Path, raised: Exception
+) -> None:
+    with (
+        mock.patch.object(tool, "get", autospec=True, side_effect=_get),
+        mock.patch.object(tool, "licence_files", side_effect=raised),
+    ):
+        project = tool.read_project(ROWS[0], tmp_path)
+    assert project["name"] == "a"
+    assert project["error"]
+    assert "files" not in project
+
+
+def test_a_disk_that_cannot_be_written_ends_the_run(tmp_path: Path) -> None:
+    with (
+        mock.patch.object(tool, "get", autospec=True, side_effect=_get),
+        mock.patch.object(tool, "licence_files", side_effect=_licence_files),
+        pytest.raises(OSError, match="No such file"),
+    ):
+        tool.read_project(ROWS[0], tmp_path / "none")
+
+
+@pytest.mark.parametrize("body", [b"<html>", b"[]", b"{}"])
+def test_a_list_that_is_no_list_is_an_error(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str], body: bytes
+) -> None:
+    with mock.patch.object(tool, "get", autospec=True, return_value=(200, body)):
+        assert tool.main(["fetch", "--out", str(tmp_path)]) == 1
+    assert capsys.readouterr().err.startswith("error: ")
+
+
+def _sample(folder: Path, files: list[bytes]) -> Path:
+    """A sample of one project a file, as ``fetch`` writes it."""
+    (folder / "files").mkdir()
+    lines = []
+    for number, data in enumerate(files):
+        sha = hashlib.sha256(data).hexdigest()
+        (folder / "files" / sha).write_bytes(data)
+        lines.append(
+            json.dumps({"name": f"p{number}", "wheel": "u", "files": [{"sha256": sha}]})
+        )
+    (folder / "projects.jsonl").write_text("\n".join(lines) + "\n", "utf-8")
+    return folder
+
+
+def test_each_key_has_its_count(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    sample = _sample(tmp_path, [MIT, MIT, MIT_WRAPPED, MIT_OF_B])
+    assert tool.main(["count", str(sample)]) == 0
+    printed = capsys.readouterr().out
+    assert "  same bytes: 1 of 4 (25.0%)\n" in printed
+    assert "  white space folded: 2 of 4 (50.0%)\n" in printed
+    assert "  and no copyright lines: 3 of 4 (75.0%)\n" in printed
+
+
+def test_the_time_of_a_sample(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """With a real detector: a file in Latin-1 is read, a binary one is not
+    timed, and the warnings of the texts are not given."""
+    bundle = synthetic_bundle((lic_entry("MIT", "MIT License"),), {"MIT": "Text."})
+    db = database_of(bundle, tmp_path / "licenses.db").db_path
+    sample = _sample(tmp_path, [MIT, MIT, b"caf\xe9 license", b"\0binary"])
+    assert tool.main(["count", str(sample), "--time", "--db", str(db)]) == 0
+    printed = capsys.readouterr().out
+    assert "detect() of a file: median 0." in printed
+    assert "  all: 3 calls, " in printed
+    assert tool.main(["count", str(sample), "--time", "--db", str(tmp_path / "x")]) == 1
+    assert capsys.readouterr().err.startswith("error: database: not found: ")
 
 
 def test_count_of_no_sample_is_an_error(

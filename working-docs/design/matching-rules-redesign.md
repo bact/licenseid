@@ -25,12 +25,12 @@ stay below for the decision they record.
 
 ## Order
 
-Areas 1 → 2 → 3 are item 31 and go together, the grammar first, as
+Areas 1 → 2 → 3 are part of item 93 and go together, the grammar first, as
 certainty and ranking build on it.
 
 ## 1. SPDX grammar: one reader
 
-Items 31, 33, 20, 26 (19, 30, 33 and 43 are done; item 20 is not built).
+Items 93, 33, 20, 26 (19, 30, 33 and 43 are done; item 20 is not built).
 
 Six places each hold part of the grammar: `leading_expression`,
 `is_simple_expression`, the "+" operator regex, `parse_expression`,
@@ -60,7 +60,7 @@ from the bugs.
 
 ## 2. Certainty: who may answer, and how sure
 
-Items 31, 28, 35.
+Items 93, 28, 35.
 
 Missing taxonomy: the kinds of evidence (declaration, exact ID or name,
 look-alike name, phrase, whole text, close text) and the strongest answer
@@ -70,19 +70,18 @@ Decide:
 
 - whether a short phrase hit is evidence or an answer: `BSD` answered `0BSD`
   at 1 (a single word of a longer name no longer does, PR #168), but a
-  phrase of ten words or more that several licences share still does (item
-  28);
+  phrase of ten words or more that several licences share gives none since
+  PR #380;
 - what an exact text is: the whole normalised input equal to the licence's
   text, while the SPDX guidelines let replaceable and omittable text differ
   (a filled-in copyright line, a title); for a declared value item 52
   settled it (exact where a list defines the reading);
-- whether a byte order mark given through `--text` changes the answer;
 - whether a deprecated row with no text stays a Tier 2 candidate (item 35;
   one case closed by PR #212).
 
 ## 3. Ranking: certainty apart from closeness
 
-Items 31, 7, 13, and the score cap of item 22.
+Items 93, 13, and the score cap of item 22.
 
 Each tier ranks on a scale of its own (1.0 to about 1.08); item 22 only
 caps what is shown.

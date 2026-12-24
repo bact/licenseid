@@ -77,3 +77,30 @@ the en dash `–` in `Data licence Germany – attribution – version 2.0`).
   eucJP locale, a cell added for 0.10.0. `E2-082` to `E2-090`, its flags up
   to 0.9.4, parse no `AND` or `OR` and pass now.
 - Impact 2, Risk 3, Effort 2.
+
+## 75. Database leftovers: a file replaced under a program — Priority 10
+
+What is left of the 0.10.0 review; the rest is in
+[`tech-debt-resolved-0-10-3.md`](../implementation/tech-debt-resolved-0-10-3.md).
+None changes an answer of a normal call. All but the last are about a program
+that keeps a detector while its database file changes:
+
+- A readable file of a newer build put in its place is read without the
+  `build vN newer` warning that opening it gives.
+- A file put in place with the same `last_update_datetime` is not seen.
+- Another program's file reads `unreadable: no such table: db_metadata` (the
+  stamp query fails before the verdict), not `invalid`.
+- The second pass of a call that an `update` landed in (`onebuild`) holds a
+  read lock through Tier 2, so another `update` then waits to commit (its busy
+  timeout: item 46).
+- The CLI's record of no answer (`clidetect._input_searches`: `TEXTS`,
+  `EXCEPTIONS`) is read after `detect()`, in transactions of its own, so it
+  can see the next build.
+- A read of a newer file without `license_texts`: it is
+  `empty; run 'licenseid update'`, though that `update` refuses to write a
+  file of a newer build. `build vN newer`, as for the other tables, would be
+  true (found 2026-12-24).
+
+Done when: each is fixed, or decided not to be, with a test.
+
+Impact 2, Risk 3, Effort 4.

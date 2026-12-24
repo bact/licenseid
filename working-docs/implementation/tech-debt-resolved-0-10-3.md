@@ -392,7 +392,7 @@ the top by a marker or its List name and none of the tied. `REASON` is
 licences.
 
 - The tails: 17 that answered another licence give none, the 8 of LGPL-3.0
-  answer GPL-3.0, whose text they are.
+  answer GPL-3.0, whose text they are; the rest answer the `-only` twin.
 - List windows (head, middle, tail of every text; 3,849): 1,070 to none, 729
   of them wrong answers, 341 right by the sort. Golden: 67 `short` fragments
   to none (44 answered another licence).
@@ -402,7 +402,9 @@ licences.
   holds it. With the licence stated, 0 of 2,096 windows are refused.
 - Not taken: asking whether a text "holds the input" by a similarity of 1
   (`token_sort_ratio` ignores word order), and giving the fingerprint bonus to
-  every text that holds a phrase, or to none (both lose real files).
+  every text that holds a phrase, or to none (both lose real files). The cap of 20 candidates
+  can cut inside a group of equal gram scores; the rule refuses every such
+  input.
 
 A cut that is no tie may still answer another licence: item 28.
 
@@ -428,7 +430,7 @@ Not built; its cost is gone. The word region of 0.10.0
 17.79 s to 0.05 s. Slices of 3,000 characters of 13 List texts take at most
 0.58 s with RapidFuzz 3.14.5 and 0.05 s with 4.0.1. The last point, reading
 `--diff` on a fragment by hand, is done: the window starts and ends at whole
-words, and only the words that differ are marked. The plan
+words; a few words at its start can be marked though they stand just before it. The plan
 ([`../design/probe-anchored-windowing-plan.md`](../design/probe-anchored-windowing-plan.md))
 is history.
 
@@ -467,7 +469,7 @@ and 0.10.2 installed from PyPI: the first three call this version's file
 calls theirs `build vN outdated` and its `update` rebuilds them; a file of a
 newer build is read with a warning, and `update` leaves it `unchanged`; a
 delete the system refuses exits 1; the kept choice of `resolve()` costs one
-`stat`. Two sentences were wrong and are fixed: 0.10.2 and this version have
+`stat`. Two statements were wrong and are fixed: 0.10.2 and this version have
 one build number and read each other's file ("only a database its own version
 built"), and a newer file without the tables LicenseID is known by is
 `invalid`.
@@ -477,31 +479,35 @@ built"), and a newer file without the tables LicenseID is known by is
 Built for 0.9.1 (PRs #230 to #233) and after (#234, #235, `grant_end_marks`
 in 0.9.2), run again on 2026-12-24: the encoded "+" of a NuGet URL is exact in
 `detect()` too; `MIT++`, `MIT +`, `GPL-2.0-only+` and `(MIT)+` warn; `MIT or
-later.` is inexact and `MIT or later..` refused. Known gaps, documented in
-`docs/resolve.md`: `MIT or later.)` is `MIT+`, exact. Kept open elsewhere: the
+later.` is inexact and `MIT or later..` refused. Known gaps: `MIT or
+later.)` is `MIT+`, exact (`docs/resolve-values.md`); `(GPL-2.0 or later).)`
+answers in `detect()`, not exact, where `resolve()` refuses it; the steps
+after the end-mark step of `GPL-2.0 - or later.` still read the mark. Other
+leftovers of that review are in the maintainer's `later.md` of the 0.9.0
+release folder (the CLI argument and `ELOOP`, `LicenseDatabase` path types,
+`SISSL`, three ScanCode keys that could be read). Kept open elsewhere: the
 tag `MIT. AND ISC` (item 46) and a tool's version read as `Python-2.0` (item
 47). Not fixed, by decision (2026-11-19): `GPL-2.0 or later MIT`, `MIT only
 AND Apache-2.0`, `GPL-2.0 only, never any later version`.
 
-## Item 75: database leftovers of the 0.10.0 review (2026-12-24)
+## Item 75, the points that are closed (2026-12-24)
 
 Fixed on 2026-12-23: `update` writes the rows, the fingerprints and the
 version in one transaction (PR #370); a call that an `update` lands in is
 matched once more in one read transaction (`onebuild`, PR #377; not one
 transaction held through every call, which would hold back the commit); a
 handle judges its file again when `last_update_datetime` changes (PR #372);
-the verdict after a rollback (PR #379). Known limits, each decided and most
-pinned in `tests/test_decided_limits.py`:
+the verdict after a rollback (PR #379). Decided the same day, with a pin in
+`tests/test_decided_limits.py` or `test_older_database.py`:
 
-- The retry holds a read lock through Tier 2, so an `update` that commits then
-  waits (its busy timeout: item 46). The CLI's record of no answer
-  (`TEXTS`, `EXCEPTIONS`) is read after `detect()` and can see the next build.
-- A file put in place with the same stamp is not seen; another program's file
-  put there reads `unreadable: no such table: db_metadata`.
 - With an outdated file and no packaged bundle `resolve` exits 2: no reader of
   an older shape.
 - A text edited by hand without a new stamp, and swapped postings blobs, are
   not caught at opening: a check would hash every text in every process.
+- The verdict of the recovered copy of a file with a hot journal is not used
+  ([`database-readiness-gate.md`](database-readiness-gate.md)).
+
+The points on a file replaced under a program that keeps a detector stay open.
 
 ## Item 76: answers of repeated inputs (PR #381, 2026-12-24)
 

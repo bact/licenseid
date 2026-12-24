@@ -1,6 +1,6 @@
 ---
 Created: 2026-11-24
-Last-Modified: 2026-12-23
+Last-Modified: 2026-12-24
 SPDX-FileContributor: Arthit Suriyawongkul
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
@@ -146,7 +146,8 @@ use):
   later to build` and `General Public License version 2.0, requires
   Python 3.8 or later` (no "GNU"; from item 58) give Python-2.0,
   `Functional Source License, Version 1.1, Apache 2.0 Future License`
-  gives Apache-2.0 (the name has `ALv2`), `Sendmail License 8 or later` and `Sax Public Domain Notice 2 or
+  gives Apache-2.0 (the name has `ALv2`), `Sendmail License 8 or later` and
+  `Sax Public Domain Notice 2 or
   later` give the ID whose name lacks the version (the `MIT License 2`
   leftover), `GNU General Public License (Lesser) v2.0 or later` and `General
   Public License, Lesser, v2.0 or later` give GPL-2.0-only (the modifier is

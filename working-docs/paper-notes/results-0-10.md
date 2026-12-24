@@ -1,6 +1,6 @@
 ---
 Created: 2026-11-28
-Last-Modified: 2026-12-23
+Last-Modified: 2026-12-24
 SPDX-FileContributor: Arthit Suriyawongkul
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
@@ -303,9 +303,12 @@ Method: the share counts every file after the first of its SHA-256; the
 saving sums, for each distinct file, its time times its repeats; the time is
 `time.perf_counter()` round one `detect(text=...)` of the text
 `textinput.decode_input` reads, after a first call loads the detector; a
-file with a NUL is binary and left out. The fetcher (range reads with
-Python's `zipfile`) and its sample are not in the repository; whether to
-keep text answers is the maintainer's decision (roadmap item 76).
+file with a NUL is binary and left out. The files are other people's, so the
+sample is not in the repository; the tool that takes and counts one is
+`tools/pypi_licence_files`. Written after this count, it gave the same
+numbers on 2026-12-24, with the same list of projects, but for the file
+counted once per family: 796 of 4,345. Decided on these numbers: an opt-in cache
+(`LicenseDetector(keep_answers=N)`, PR #381).
 
 ## After 0.10.0: a whole text found and no answer (item 82)
 

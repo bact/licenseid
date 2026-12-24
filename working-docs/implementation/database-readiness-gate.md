@@ -1,6 +1,6 @@
 ---
 Created: 2026-09-20
-Last-Modified: 2026-12-23
+Last-Modified: 2026-12-24
 SPDX-FileContributor: Arthit Suriyawongkul
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
@@ -9,9 +9,8 @@ SPDX-License-Identifier: Apache-2.0
 
 # Database readiness gate (PR #55)
 
-What shipped is in `CHANGELOG.md`; the open items are in
-[`../design/tech-debt-roadmap-data.md`](../design/tech-debt-roadmap-data.md)
-item 10.
+What shipped is in `CHANGELOG.md`; none of its items is open (item 10 in
+[`tech-debt-resolved-0-10-3.md`](tech-debt-resolved-0-10-3.md)).
 This file records what was counter-intuitive, what took several rounds to
 find, and the habits that produced or caught those findings.
 

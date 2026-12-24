@@ -33,10 +33,9 @@ name tier, `--variant`, `EXACT`: items 26, 46, 47, 49, 50, 52, 54, 63, 79,
 [`tech-debt-roadmap-reading.md`](tech-debt-roadmap-reading.md), split
 2026-11-24 at the size limit.
 
-The one open item on the environment (item 2) is in
-[`tech-debt-roadmap-data.md`](tech-debt-roadmap-data.md), split 2026-11-28
-at the size limit, where new items on the database, the cost of a call and
-the user docs go. This file keeps text matching.
+The open items on the environment and the database (items 2 and 75) are in
+[`tech-debt-roadmap-data.md`](tech-debt-roadmap-data.md), where new items on
+the cost of a call and the user docs go too. This file keeps text matching.
 
 ## 28. A short cut of a licence text answers another licence — Priority 10
 
@@ -219,11 +218,12 @@ Impact 2, Risk 3, Effort 3.
 ## 78. Engine leftovers of the 0.10.0 review — Priority 8
 
 Found 2026-11-28 in the review of the 0.10.0 engine, measured again on
-2026-12-24. Closed: a short text that quotes a long licence
-(`freertos-exception-2.0`, 3 % of its words changed) takes 0.52 s with
-RapidFuzz 3.14.5 and 0.04 s with 4.0.1, which Python 3.11 and later now get;
-`real:f3b34c66` was accepted (211 ms); memory is near 0.9.4's (300,000 Han
-characters 86 MB against 69, 1 MB of two-letter words 103 against 118);
+2026-12-24. Closed or accepted: a short text that quotes a long
+licence (`freertos-exception-2.0`, 3 % of its words changed) takes 0.04 s with
+RapidFuzz 4.0.1, which Python 3.11 and later now get, and stays at 0.52 s on
+Python 3.10, accepted;
+`real:f3b34c66` was accepted (211 ms); memory is accepted (300,000 Han
+characters 86 MB against 69 in 0.9.4, 1 MB of two-letter words 103 against 118);
 `EUPL-1.2` cuts answer `EUPL-1.1` no more (0 of 465); the four Han and kana
 texts wrapped again at 17 characters answer their own ID (0.86 to 0.98);
 `83a1fcfd` and `f3b34c66` give no answer (PR #376). Left, each old:
@@ -443,15 +443,19 @@ as a reference, not a source.
 It takes over what item 31 left open
 ([`matching-rules-redesign.md`](matching-rules-redesign.md), areas 1 to 3):
 
-- one reader of the SPDX grammar that returns a typed tree, where today
-  several readers are held to one table by tests;
+- one reader of the SPDX grammar that returns a typed tree, with a
+  conformance table written from Annex D, where today several readers are
+  held to one table by tests (whether to delegate to `py_spdx_license` is
+  item 26);
 - how sure each kind of evidence may be, apart from how alike two texts
-  are, so that a capped score is not needed;
+  are, so that a capped score is not needed, and whether the public `score`
+  stays one number;
 - what an exact text is: today the whole input equal to the List's text
   after normalisation, though the SPDX guidelines let a copyright line or a
   title differ.
 
-Done when: step 1 is built and each later step has its plan.
+Done when: step 1 is built, each later step has its plan, and each point
+taken from item 31 is built, planned as a step, or dropped with its reason.
 
 Impact 5, Risk 3, Effort 4.
 
@@ -496,5 +500,6 @@ from 2026-11-17 in
 [`tech-debt-resolved-0-9.md`](../implementation/tech-debt-resolved-0-9.md);
 from item 64 (2026-11-26) on in
 [`tech-debt-resolved-0-10.md`](../implementation/tech-debt-resolved-0-10.md);
-from item 89 (2026-12-16) on (item 90 in the file before) in
+from item 89 (2026-12-16) on (item 90 in the file before), with items 7, 10,
+11, 31, 55, 57, 58, 72 and 76, in
 [`tech-debt-resolved-0-10-3.md`](../implementation/tech-debt-resolved-0-10-3.md).
