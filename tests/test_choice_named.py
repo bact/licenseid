@@ -216,6 +216,7 @@ PROSE = "\n\n" + "It reads many small things from a file and shows them. " * 4
         "MyApp is EPL-2.0.",
         # No list of words holds every name: any sentence after it is one.
         "## License\n\nWTFPL",
+        "## License\n\nhttps://opensource.org/licenses/BSD-3-Clause",
         "MyApp: https://www.gnu.org/licenses/gpl-3.0.html",
         "MyApp: Artistic 2.0",
         "MyApp: agplv3",
@@ -252,6 +253,14 @@ def test_this_software_is_the_work_beside_a_part(
 ) -> None:
     text = f"This project is dual-licensed under {BOTH}.{PROSE}\n\n{part}\n"
     assert _answer(detector, text) == PAIR
+
+
+def test_a_choice_of_one_entry_is_no_opinion() -> None:
+    # None, not an empty answer: the tiers may find the licence of MyApp.
+    text = "JSZip is dual-licensed under the MIT and ISC licenses."
+    choice = choice_of(text, held_of(), "auto")
+    assert choice is not None and not choice.expression
+    assert choice_of(f"{text}\n\nMyApp: GPLv3", held_of(), "auto") is None
 
 
 def test_a_bare_statement_after_prose_answers(detector: LicenseDetector) -> None:
