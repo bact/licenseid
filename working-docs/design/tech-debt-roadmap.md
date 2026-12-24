@@ -208,7 +208,7 @@ alone.
 - Measured 2026-12-24 on the tails (300 to 800 characters) of the 17 GNU
   family texts: 39 of 68 answered another licence at 1.0, because the texts
   hold them word for word (LGPL-3.0 holds the GPL-3.0 text). No version or
-  family rule can tell them apart. Fixed (branch `gnu-tail-ties`) by item
+  family rule can tell them apart. Fixed (PR #380) by item
   72's rule, built narrowly in `textties`: a non-exact text top (score and
   similarity 0.99 or more) whose similarity another licence's text match
   ties gives no answer, unless the other text holds the top's whole (GPL-3.0
@@ -230,7 +230,7 @@ alone.
   of cuts and paragraphs that state none, 3 stand (1 right, 2 that quote
   another licence's name).
 
-## 94. A changed Apache-2.0 header answers FSL-1.1-ALv2 — Priority 16
+## 94. A changed Apache-2.0 header answers FSL-1.1-ALv2 — Priority 10
 
 From the review of PR #380 (2026-12-24); older than it. The FSL-1.1-ALv2 text
 holds the Apache-2.0 file header word for word. The header as given answers
@@ -242,12 +242,19 @@ tie rule (`textties`) asks a similarity of 0.99.
 Idea: where the input names a near rival of a text top and not the top
 (`textties` already asks both), the named one answers, or none does. Same
 class: half of the OLDAP-2.6 text after a link that names 2.6 answers 2.5.
-Measure first on the real header blocks and the licence files of
-`../paper-notes/`. Also there: a heading that is a bare ID (`# OLDAP-2.6`)
-does not name the licence for the tie rule (55 of 186 fragments refused,
-1 with the ID on a plain first line).
+Also there: a heading that is a bare ID (`# OLDAP-2.6`) does not name the
+licence for the tie rule (55 of 186 fragments refused, 1 with the ID on a
+plain first line).
 
-Impact 4, Risk 4, Effort 4.
+Measured 2026-12-24 on 2,162 real header blocks, 671 GNU blocks and 2,556
+licence files (a sample of those on a disk): a text top that the input does
+not name, with a named rival within 0.05 of its similarity, comes up 43
+times, 2 of them at 0.85 or more, and none is a changed Apache-2.0 header.
+The two are licences made from MPL-1.1 and not on the List (Mule 1.1.4,
+OpenI 1.0), which answer `SugarCRM-1.1.3`; the named rival, MPL-1.1, would
+be as wrong. So a rule, if a real case comes, gives no answer. Not built.
+
+Impact 2, Risk 3, Effort 4.
 
 ## 71. Store the List's standard licence headers — Priority 14
 
@@ -653,7 +660,7 @@ Found by the reviews of 2026-12-17 and 2026-12-18, left for a later release:
   named `LICENSE` (a JSON list of licences) answers its notices; the
   runner-up of a text with a GPL clause (Vim, ESA-PL) rises to 0.874, so
   `--top 2` prints it.
-- Fixed (branch `greater-grant-words`): "version 3 of the License or
+- Fixed (PR #369): "version 3 of the License or
   greater" and "either version 3 of the License, or any version greater"
   (Pitloom, 2026-12-23; 0 of 3,019 headers, 0 of 1,013 licence files) give
   no answer, as "version 3 or greater". So does "version 3 of the License,
@@ -663,7 +670,7 @@ Found by the reviews of 2026-12-17 and 2026-12-18, left for a later release:
   text with no name (`detect(text=...)`, standard input): python-dateutil
   3.0.0's `LICENSE` (an Apache-2.0 notice, then the BSD-3-Clause text)
   answered `Apache-2.0` (0.9187, `TEXTS=BSD-3-Clause`), half of what the
-  file grants. Fixed (branch `text-beside-another-text`, decided with the
+  file grants. Fixed (PR #376, decided with the
   advice of a second model): one text found of another licence refuses a
   text answer, unless it explains less of the input than another
   candidate (`gramselect.guarded`: a part of the answer's own text that
