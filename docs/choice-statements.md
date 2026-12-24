@@ -1,0 +1,146 @@
+---
+Created: 2026-12-24
+Last-Modified: 2026-12-24
+SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
+SPDX-FileType: DOCUMENTATION
+SPDX-License-Identifier: Apache-2.0
+---
+
+# A stated choice
+
+When `detect()` answers two licences joined by `OR`: the last step of
+[finding the licence of an input](how-it-works.md#finding-the-licence-of-an-input).
+
+## What a choice answers
+
+An input that states a choice of licences in prose ("This software is
+available to you under a choice of one of two licenses", "dual-licensed under
+the ISC and MIT licenses", "Alternatively, this software may be distributed
+under the terms of ...") answers both of them joined by `OR`, as `resolve()`
+writes it (`ISC OR MIT`), when it names two: the licences whose whole text it
+holds and the GNU licence its statement grants, the GNU form read [as for a
+notice](how-it-works.md#tags-and-markers), from the statement alone
+("GPL-2.0-or-later" and "; either version 2 ..., or (at your option) any later
+version" grant later versions).
+
+## The statement speaks of the whole work
+
+The statement must speak of the whole work: the words before its phrase are the
+work ("This software", or the name of a product with a capital or a digit after
+its first letter, such as "JSZip") and a plain verb in the present ("is", "may
+be used under"). A part of the work ("Examples are dual licensed", "The example
+code"), a word of English ("The Documentation", "Nothing"), a pronoun, a
+negation, a past or a plan ("is no longer dual licensed", "used to be", "is to
+be"), a name or "the" work after anything but copyright lines, headings of the
+licence ("## License") and the name alone at the start of the input ("This
+product includes Sizzle. Sizzle is ...", "Bundled libraries"), a name or "the"
+work after a third-party, "Acknowledgements" or "Credits" word anywhere before
+it, a choice after a sentence that grants anything a licence ("MyApp is released
+under the MIT license. ... Licensed under either of ...", "The bundled getopt.c
+is licensed under ..."), and a statement that is part of a licence text found
+(the "Alternatively" of the MPL 1.1's Exhibit A) state no choice.
+
+A name of one plain word ("Dulwich may be used under ...", "Nothing is ...") may
+be the work or a part: where the statement names a text held, the answer is none
+(that text alone is half a choice), else the text tiers'. "This software" is the
+work whatever heading comes before it, but after a third-party word, and an
+"Alternatively" or a "may also be" goes with the grant before it.
+
+## The sentences round the statement
+
+A sentence after a bare phrase ("This software is dual licensed. You may use it
+under ...") goes on with it only in the present; every sentence before the
+statement in its paragraph, a line ending in ":" that leads into it ("In
+src/vendor/libfoo:") or a line of no sentence past the start of the input
+("libbar 1.2.3", also over its copyright line or a paragraph of copyright lines;
+not a heading of the licence such as "## License" or "Legal", a copyright or
+author line, a web address with no path or an e-mail address under another line,
+or the first line of the input, its title), a sentence that points at a notice
+after it anywhere in its paragraph ("Its notice follows.", "The notice below
+covers src/foo."), and every sentence after it in its paragraph up to one that
+states a choice itself are part of it ("Commercial users should use ISC.",
+"Documentation: CC-BY-4.0.", "You may also use any later version of the GPL."),
+and gives no answer, except a pointer in one shape to files or web addresses
+("See COPYING for details.", "See LICENSE-MIT and LICENSE-APACHE.") or a
+copyright line of one line (a mark, years and a holder of at most six words,
+each capitalised with no digit and no word of a licence, an initial, a domain or
+a joining word such as "and"); a paragraph longer than 400 characters after the
+statement gives none; "comply with both" or "both licenses" anywhere in the
+input gives none.
+
+## An "Alternatively" and the grant before it
+
+An "Alternatively", or a "may also be", offers its licence beside the one the
+sentence before grants the work ("This software may be distributed under the
+terms of the GNU General Public License version 2", "The contents of this file
+are subject to the Mozilla Public License Version 1.1"). Where that sentence
+grants the work none but grants something ("Parts are under the MIT License",
+"The library is released under ..." after another sentence), the answer is none;
+where it grants nothing (the last condition of a BSD text), a licence text held
+is the other half, and with none held it is half a choice.
+
+## The shapes of an offer
+
+The offer is read by fixed shapes only: a phrase and the names after it, joined
+by "or", "and", "/" or a comma ("dual-licensed under the ISC and MIT licenses",
+"Dual licensed under WTFPL and MIT:"); a bare phrase, then a sentence in the
+present that names them ("You may choose to be licensed under the terms of ...,
+or ..."); "either of the following licenses" before two texts; "a dual BSD/GPLv2
+license"; an "Alternatively" with the licence of the sentence before; Xen's ";
+or, when distributed separately from the Linux kernel ..., subject to the
+following license:"; Rust's "Licensed under either of" list with no blank line
+in it, each item ending at the file that holds its text, or that file or a web
+address ("(LICENSE-MIT or ...)"). A few fixed asides are no part of a name ("as
+published by the Free Software Foundation", "available from the file COPYING in
+the main directory of this source tree", a web address in brackets), and a
+clause that says which versions is part of its name ("; either version 2 of the
+License, or (at your option) any later version"); the GNU form is read from the
+names alone. Any other sentence of the statement, or any other clause after the
+names ("..., except the parser", "; you must comply with both", ", unless ..."),
+a word in another script than Latin, or a "+", ">=" or "≥" by a version in words
+("the GPL v2+", "GPL (>= 2)"), is one not read: no answer.
+
+## The texts the input holds
+
+Each licence text the input holds must be one the offer names, by a whole word
+of its ID ("MIT", "BSD", "CC0") or its List name ("Mozilla Public License"), of
+the same version where it states one ("GPLv2" names no GPL 3.0 text), or one it
+ends by pointing at ("subject to the following license:", two for "the following
+licenses:"), starting within the 40 words after the statement; the text an
+"Alternatively" with no licence named before it goes with ends within the 40
+words before it, and only that text, its title and lines that sign it
+(copyright, author and contact lines) come before it, or between it and the
+"Alternatively": the text runs from the first to the last sentence or line of
+four words or more with half its words the text's, and no other such sentence,
+nor words of other terms, sits round it (no "This product includes code from
+libfoo:", "MyApp is licensed under ..." or "Commercial licenses:"). An
+"Alternatively" paragraph inside a text, between its conditions and its
+disclaimer (a kernel BSD text), goes with the text the input holds whole without
+that paragraph, and is judged as one after it. A title of up to 12 words with no
+article ("QorIQ FMan v3 1g port 0 device tree stub") above a copyright line is
+no part's name. A statement that offers a licence it does not read, with no text
+held, gives none. A text held that it leaves out, elsewhere in the input, or one
+it names by no List word ("the X11 license" for the MIT text), gives no answer.
+
+## The words of a name
+
+Each name names one licence and may hold only the words of its slot ("the",
+"license", "licence" and their plurals, "version", "v", "only", "of", "or",
+"clause", "following", "below"), "any" of "any later version", a qualifier of a
+BSD name of its clauses ("the new BSD license" names BSD-3-Clause, "the
+simplified BSD license" BSD-2-Clause; "the OpenIB.org BSD license"), the version
+of the licence whose name is nearest ("GPL version 2 or 3" leaves the "3"; "2.0"
+names no 2.1, "2.0.1" no 2.0), or "later" after a GNU name ("the Apache License
+2.0 or later" leaves it); a word glued to a name
+("Apache-2.0-with-LLVM-exception") counts as a word of its own.
+
+## Half a choice
+
+A choice of which the input gives one licence only, or whose list holds a word
+it does not know ("the EPL", "a commercial license", "version 2 or 3"),
+answers none ([`REASON`](detect-record.md#reason) is `several texts` or `no
+match`): half of a choice is no answer, also where [`exclude`, `only_common`
+or `only_spdx`](detect-options.md) takes the other licence out. Three licences
+or more among the texts held and the GNU licence granted, two GNU licences, or
+an exception text held whole (the choice may be of "Apache-2.0 WITH
+LLVM-exception"), give none too.

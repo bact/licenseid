@@ -137,5 +137,5 @@ def long_text_detector() -> LicenseDetector:
 @lru_cache(maxsize=1)
 def docs_text_detector() -> LicenseDetector:
     """The long-text database and the texts of ``DOCS_TEXTS`` (MPL-2.0, for
-    the example of docs/output.md); read only."""
+    the example of docs/detect-record.md); read only."""
     return _detector(DOCS_DB_PATH, DOCS_TEXTS)

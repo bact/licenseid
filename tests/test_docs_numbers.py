@@ -58,16 +58,16 @@ NUMBERS = [
     ("how-it-works.md", "in an input of {} words or more", SHORT_TEXT_WORDS),
     ("how-it-works.md", "An input under {} words, its tags", SHORT_TEXT_WORDS),
     ("how-it-works.md", "A fast path for inputs under {} words", SHORT_TEXT_WORDS),
-    ("python-api.md", "A text under {} words that is no", SHORT_TEXT_WORDS),
+    ("detect-options.md", "A text under {} words that is no", SHORT_TEXT_WORDS),
     ("how-it-works.md", "the first {} of them", candidates_module.FIELD_VALUES_READ),
     (
         "how-it-works.md",
         "the first {} licences that resolve",
         candidates_module.FIELD_LICENSES_KEPT,
     ),
-    ("output.md", "(a coverage above {} before the cap)", MAX_WHOLE_COVERAGE),
-    ("output.md", "A List text under {} words", MIN_WORDS),
-    ("output.md", "when the input has under {} words", MIN_INPUT_WORDS),
+    ("detect-record.md", "(a coverage above {} before the cap)", MAX_WHOLE_COVERAGE),
+    ("detect-record.md", "A List text under {} words", MIN_WORDS),
+    ("detect-record.md", "when the input has under {} words", MIN_INPUT_WORDS),
     ("cli.md", "matched as text from {} words on", MIN_TEXT_WORDS),
     ("cli.md", "from 0 to 1 (default {})", _default("detect", "threshold")),
     (
@@ -89,8 +89,8 @@ NUMBERS = [
     ("resolve.md", "`too many operators` (over {})", MAX_PARSE_OPERATORS),
     ("resolve.md", "`too deeply nested` (over {})", MAX_PARSE_DEPTH),
     ("resolve.md", "Under {} words it warns", MIN_TEXT_WORDS),
-    ("python-api.md", "The API warns for results scoring {} or more", ANSWER_SCORE),
-    ("python-api.md", "for the first {} entries of `hint`", MAX_HINTS_WITH_TEXT),
+    ("detect-options.md", "The API warns for results scoring {} or more", ANSWER_SCORE),
+    ("detect-options.md", "for the first {} entries of `hint`", MAX_HINTS_WITH_TEXT),
 ]
 
 
