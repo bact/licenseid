@@ -442,7 +442,10 @@ class LicenseDatabase(DatabaseHandle):
         return fingerprint_hits(self._connections, norm_input)
 
     def get_license_details(self, license_id: str) -> LicenseDetails | None:
-        """Get full metadata for a license (ASCII case-insensitive lookup)."""
+        """Get full metadata for a license (ASCII case-insensitive lookup,
+        white space round the ID left off), or None for an ID the database
+        does not hold. Public and stable: see docs/python-api.md for the
+        keys a caller may rely on."""
         found = self._tables.license_id(license_id.strip())
         return None if found is None else self._license_row(found)
 
@@ -505,7 +508,9 @@ class LicenseDatabase(DatabaseHandle):
             return row[0] if row else ""
 
     def get_all_names_and_ids(self) -> list[LicenseNameId]:
-        """Retrieve all license IDs and names for short-text matching.
+        """Retrieve all license IDs and names (deprecated IDs too, no
+        exception), as short-text matching reads them. Public and stable in
+        its keys ``license_id``, ``name`` and ``is_deprecated``.
 
         Read once per rebuild of the tables (see dbcache.TableCache): this
         is queried on every Tier-0 short-text match.
@@ -537,7 +542,8 @@ class LicenseDatabase(DatabaseHandle):
         return self._tables.deprecated()
 
     def get_metadata(self) -> DatabaseMetadata:
-        """Get database metadata."""
+        """Get database metadata, by key. Public and stable in its keys
+        ``license_list_version`` and ``release_date``."""
         self._tables._check_stamp()  # pylint: disable=protected-access
         with self._connection() as conn:
             return _metadata(conn)

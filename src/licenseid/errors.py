@@ -20,18 +20,21 @@ class LicenseIdError(RuntimeError):
 
 
 class DatabaseNotReadyError(LicenseIdError):
-    """The license database is missing, empty, invalid or unreadable, so an
-    answer from it could not be trusted. The CLI exits with code 2, not 1,
-    because 1 means "no" for ``detect`` and every ``is-*`` command.
+    """The license database is missing, empty, invalid, unreadable, of an
+    older build (``build vN outdated``) or of a newer one that this version
+    cannot read (``build vN newer``), so an answer from it could not be
+    trusted. The CLI exits with code 2, not 1, because 1 means "no" for
+    ``detect`` and every ``is-*`` command.
 
     ``resolve(source="packaged")`` raises it too when the bundle shipped in
     the wheel is missing or unusable (``spdx-bundle.json.gz: not found``):
     either way there is no list to read.
 
     ``condition`` is the CONDITION of the message (``not found``, ``empty``,
-    ``invalid``, ``unreadable``, ...) and ``detail`` its DETAIL (the path,
-    and the reason if any), so a caller can tell a database that is not
-    there from one that is there but unusable without reading the message.
+    ``invalid``, ``unreadable``, ``build vN outdated``, ``build vN newer``)
+    and ``detail`` its DETAIL (the path, and the reason if any), so a caller
+    can tell a database that is not there from one that is there but unusable
+    without reading the message.
     Each is None when the raiser did not say (nothing is never ``""``).
     """
 

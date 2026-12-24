@@ -8,9 +8,8 @@ SPDX-License-Identifier: Apache-2.0
 
 # Installation
 
-Install `licenseid` as a command line tool.
-
-Install with `pipx`:
+LicenseID needs Python 3.10 or later. Install it as a command line tool
+with `pipx`:
 
 ```bash
 pipx install licenseid
@@ -22,10 +21,14 @@ Or using `uv`:
 uv tool install licenseid
 ```
 
+For the [Python API](python-api.md), install it into the environment of
+your project: `pip install licenseid`.
+
 Then build the licence database with `licenseid update`, and build it again
 after each upgrade of LicenseID: a lookup refuses a database an older build
-made, with `database: build vN outdated` (exit 2), until then. See
-[the command line reference](cli.md).
+made, with `database: build vN outdated` (exit 2), until then. The database
+is the file `~/.local/share/licenseid/licenses.db`, on every platform, unless
+`--db` names another. See [the command line reference](cli.md).
 
 ## Two versions on one machine
 
