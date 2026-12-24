@@ -151,7 +151,7 @@ def read_projects(path: Path) -> list[Project]:
 
 #: The lines of one exported file, header comments included.
 MAX_LINES: Final = 790
-#: Comment and header lines of an exported file (the header is 6 lines, and
+#: Comment and header lines of an exported file (the header is 5 lines, and
 #: the file mark and the column row 2 more; some room is left).
 HEADER_LINES: Final = 10
 #: The files an export may use before it keeps only the values that are
@@ -375,7 +375,7 @@ def _export_header(
         ),
         (
             "# field: the source most projects used. '-' is None or empty. The"
-            " _0_6_0 columns are the answer of resolve() (now resolve())"
+            " _0_6_0 columns are the answer of resolve()"
             " before the 0.7.0 work."
         ),
         (

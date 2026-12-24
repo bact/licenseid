@@ -115,7 +115,8 @@ def given_database(ctx: click.Context, source: Source) -> "LicenseDatabase | Non
         )
     db_path = ctx.obj["db_path"]
     check_database_ready(db_path)
-    # Imported here: the module loads RapidFuzz (start-up).
+    # Imported here: resolve with no database file reads the packaged list and
+    # never loads the module (start-up).
     from licenseid.database import judged_database
 
     return judged_database(db_path)

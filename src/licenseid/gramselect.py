@@ -9,7 +9,8 @@
 Tier 1 looks the word 3-grams of the input up in the stored postings
 (``licenseid.database.gram_scores``, once per ``detect()`` call); every text
 that shares a gram has a score, ``shared / min(grams of the input, grams of
-the text)``. Then, in this order (plan of 0.10.0, section 3.1):
+the text)``. Then, in this order
+(``working-docs/implementation/gram-candidates.md``):
 
 1. **Filters.** ``exclude``, ``only_spdx`` and ``only_common`` take their IDs
    out of the table (:func:`filtered`), before any rule below reads it, so
@@ -81,7 +82,7 @@ HELD: Final = 0.5
 #: and ``decimal`` (1 ms of start-up) for two integers.
 GUARD_MARGIN: Final = (11, 10)
 #: Texts Tier 2 scores beside a text found whole, in gram order, each scoring
-#: :data:`NONE_BAR` or more (decision D3 of the plan).
+#: :data:`NONE_BAR` or more (``working-docs/implementation/whole-text-first.md``).
 RUNNER_UPS: Final = 3
 
 

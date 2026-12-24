@@ -123,7 +123,7 @@ def test_a_failed_fingerprint_write_leaves_a_database_update_does_not_skip(
 def test_a_failed_update_leaves_the_file_as_it_was(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """``update --version <old>`` never finds a half-updated database: the
+    """A failed ``update`` never leaves a half-updated database: the
     rows, the fingerprints and the version of the last update stay."""
     path = tmp_path / "licenses.db"
     db = LicenseDatabase(str(path))

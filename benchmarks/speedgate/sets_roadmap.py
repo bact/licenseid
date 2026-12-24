@@ -3,8 +3,8 @@
 # SPDX-FileType: SOURCE
 # SPDX-License-Identifier: Apache-2.0
 
-"""The inputs that the open items of the tech-debt roadmap name (11, 61, 64,
-68, 69, 70), so that the release gate can answer them."""
+"""The inputs that tech-debt roadmap items 11, 61, 64, 68, 69 and 70 name (all
+closed since), so that the release gate can answer them."""
 
 import json
 import random

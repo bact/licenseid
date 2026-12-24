@@ -11,7 +11,7 @@ dependency -- distinct from markers.py, which extracts license *identity*
 from structured markers (headings, SPDX tags, field values). These
 functions instead classify the input's *shape* (standalone license
 document vs. source file/README; explicit -or-later grant present or not),
-which LicenseDetector uses to choose a matching strategy. Where a grant
+which ``matchcontext`` uses to choose a matching strategy. Where a grant
 stands in an expression (:func:`grant_at`) and where one after an ID ends
 (:func:`grant_end`, the one probe of both ``detect()`` and ``resolve()``) are
 read here too.
@@ -25,9 +25,9 @@ from licenseid.dropguard import dropped, trailing_joiners
 from licenseid.normalize import DASHES, strip_comment_prefixes
 
 # The phrases that grant "or any later version", the one detector for prose:
-# the -only / -or-later tie-breaker (ranking), the bare-ID disambiguation
-# (identifiers) and the GPL header reader (gplheaders) all use it, so a header
-# reads the same on every path.
+# the -only / -or-later tie-breaker (ranking, through grantsubject), the
+# bare-ID disambiguation (identifiers, looseid) and the GPL header reader
+# (gplheaders) all use it, so a header reads the same on every path.
 #   - "or [(at your option)] a|any later": the words stand alone ("ora
 #     later" is none, "or\b"). Comment
 #     characters and commas may sit between them, so a header wrapped over

@@ -7,8 +7,8 @@
 item 46).
 
 Characterization tests: they pin today's answers, right or wrong. A pin
-marked ``# BUG:`` is a suspected bug, ``# DECISION:`` a behaviour to keep or
-change on purpose; fixing either moves the pin. ``exclude``, ``only_common``
+marked ``# DECISION:`` is a behaviour to keep or change on purpose; changing
+it moves the pin. ``exclude``, ``only_common``
 and ``only_spdx`` filter the score table of Tier 1 before its selection
 (``licenseid.retrieval.get_candidates``, ``licenseid.gramselect``), so the
 rows are the selection among what may answer; ``hint`` adds its IDs last,

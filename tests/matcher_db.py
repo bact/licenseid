@@ -83,7 +83,7 @@ def seeded_db(
                 if row.search_text:
                     conn.execute(INSERT_INDEX, (row.license_id, row.search_text))
             if rows and not any(row.search_text for row in rows):
-                # A database with an empty search index is not ready; this text
+                # A database with no text row is not ready; this text
                 # matches nothing the tests search for.
                 conn.execute(INSERT_INDEX, (rows[0].license_id, "unmatchable filler"))
             for exception_id in exception_ids:

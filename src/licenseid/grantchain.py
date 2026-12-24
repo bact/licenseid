@@ -8,7 +8,7 @@ Apache-2.0``), read as ``resolve()``, the argument and a field read it
 (``Apache-2.0 AND MIT+``).
 
 The tag reader ends its expression at a grant (``identifiers.leading_expression``),
-so it read the first licence and dropped the rest (0.8.4), then refused the
+so alone it would read the first licence and drop the rest, or refuse the
 value (``looseid.lists_after_grant``). :func:`operator_chain` finds the head
 of the tag's value that holds the operator chain, by the tag reader's own
 rules, and :func:`chain_read` answers what ``resolve()`` reads in it: never

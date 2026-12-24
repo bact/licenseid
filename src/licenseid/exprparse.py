@@ -17,7 +17,7 @@ if TYPE_CHECKING:
     import py_spdx_license
 
 # The most an expression may cost the parser, as the sum of its tokens'
-# squared lengths. py_spdx_license's tokenizer is quadratic in a token's
+# squared lengths. py_spdx_license's tokeniser is quadratic in a token's
 # length (7 s at 1,000,000 characters); at this budget it takes about 8 ms
 # (one token of 31,622 characters). SPDX sets no length on a LicenseRef-*,
 # so a budget on the cost, not a cap on a token, keeps every real one. A
@@ -41,7 +41,7 @@ _RE_PARSER_PART = re.compile(r"[()]|[^ \t\n\r()]+")
 
 
 def normalize_operator_casing(expression: str) -> str:
-    """Normalize the casing of SPDX operators (AND, OR, WITH) to uppercase,
+    """Normalise the casing of SPDX operators (AND, OR, WITH) to uppercase,
     avoiding matching them inside license identifiers (like LGPL-2.0-or-later).
     """
     return RE_OPERATOR.sub(lambda m: m.group(0).upper(), expression)

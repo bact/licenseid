@@ -525,7 +525,7 @@ class MarkerDetector:
 
     def _detect_bsd_headers(self, text: str) -> list[CandidateMatch]:
         """Detect BSD-style licenses by their numbered conditions
-        (`licenseid.bsdclauses.bsd_clause_id`).
+        (``licenseid.bsdclauses.bsd_clause_id``).
 
         Score 0.95 (structural, high-confidence) so it triggers the marker
         floor even on is_pure files, overriding wrong candidates like

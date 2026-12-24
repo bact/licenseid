@@ -31,8 +31,8 @@ token. Steps, cheapest first:
 Every cost is bounded by a count, never a clock (``Budget``): past one the
 search raises ``LimitReached`` and its caller answers nothing, never a
 partial list (a partial list names a look-alike on the copies the true text
-did not get to claim). Prototype and measurements: the speed study of the
-TEXTS step (PR to be linked).
+did not get to claim). Measurements (PR #241):
+``working-docs/implementation/whole-texts.md``, section 5.
 """
 
 from bisect import bisect_left
@@ -66,7 +66,7 @@ NEAR_SIMILARITY: Final = 0.93
 #: The similarity of a hit that a look-alike does not doubt. Copies of
 #: BSD-3-Clause with "the author" for "the copyright holders" fit both it and
 #: BSD-3-Clause-HP at 0.95 to 0.979; plain copies fit BSD-3-Clause at 0.98
-#: or more (TEXTS measurements, PR to be linked).
+#: or more (whole-texts.md, section 5, "Look-alike rule").
 SURE_SIMILARITY: Final = 0.98
 
 #: A text whose span misses a run of this many characters of it (about 25
@@ -75,7 +75,7 @@ SURE_SIMILARITY: Final = 0.98
 #: licence. Spread edits leave short runs. Left out of the List, texts named
 #: a look-alike missing 159 to 904 characters (CC-SA-1.0 as CC-BY-SA-1.0, 904;
 #: MS-PL as MS-LPL, 185; TCL as SWL, 159); right names in real files miss at
-#: most 104 (TEXTS measurements, PR to be linked).
+#: most 104 (whole-texts.md, section 5, "Gap guard").
 MAX_GAP_CHARS: Final = 150
 
 #: Limits of one search; past one the step answers nothing.

@@ -109,7 +109,7 @@ def get_fixtures() -> list[tuple[Path, str]]:
 @pytest.mark.filterwarnings("ignore::licenseid.LicenseIdWarning")
 def test_marker_detection_fixtures(test_db: str) -> None:
     """Benchmark marker detection across multiple mixed-content fixtures.
-    We aim for at least 60% accuracy on these real-world-style samples.
+    We aim for at least 70% accuracy on these real-world-style samples.
     """
     matcher = LicenseDetector(test_db)
     fixtures = get_fixtures()

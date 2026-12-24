@@ -122,7 +122,7 @@ class LicenseDetector:
         self.enable_popularity = enable_popularity
 
     def _try_explicit_id_match(self, license_id: str) -> list[RawMatch]:
-        """Phase 1: resolve an explicit license_id argument to a match.
+        """Resolve an explicit license_id argument to a match.
 
         A declaration names one license, so a compound expression, a license
         name and an SPDX URL are all a mistake to declare, not a value to

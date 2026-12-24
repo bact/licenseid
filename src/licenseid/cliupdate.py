@@ -76,7 +76,7 @@ def parse_lists(ctx: click.Context, values: tuple[str, ...]) -> list[ListRequest
 def make_default_db_dir(ctx: click.Context) -> None:
     """Create the directory of the default database path, if that is the one
     in use. Reading and clearing never create it; ``update`` does, because
-    ``LicenseDatabase`` opens (and so creates) the file."""
+    it writes the file there."""
     if ctx.obj["db_is_default"]:
         make_default_dir(ctx.obj["db_path"])
 

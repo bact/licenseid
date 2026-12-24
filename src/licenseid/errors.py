@@ -10,7 +10,7 @@ Exceptions raised by licenseid.
 
 class LicenseIdError(RuntimeError):
     """A failure whose message follows the ``SUBJECT: CONDITION[: DETAIL]
-    [; ACTION]`` grammar (see ``licenseid.console``), so the CLI can print it
+    [; ACTION]`` grammar (see ``docs/output.md``), so the CLI can print it
     as is after ``ERROR:``.
 
     Subclasses RuntimeError so existing ``except RuntimeError`` callers keep

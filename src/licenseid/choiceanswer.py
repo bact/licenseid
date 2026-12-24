@@ -121,7 +121,8 @@ class Held(NamedTuple):
     """What a choice asks of the texts an input holds whole: their IDs
     (*ids*, asked only where it states a choice: ``TEXTS``), whether a
     statement is *quoted* from one of them (the "Alternatively" of the
-    MPL's Exhibit A), and the List *name* of an ID."""
+    MPL's Exhibit A), the List *name* of an ID, and whether a window of
+    words is a piece of a licence's text (*near*, :func:`shares_words`)."""
 
     ids: Callable[[], list[str] | None]
     quoted: Callable[[str, list[str]], bool]

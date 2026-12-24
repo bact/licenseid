@@ -263,7 +263,7 @@ def test_an_explicit_id_reads_the_one_word_title(
 
 def test_a_tag_does_not_read_a_title(corpus_db: LicenseDatabase) -> None:
     """A tag keeps its own reader, which reads no title: documented in
-    docs/python-api.md, to change when it goes through resolve()."""
+    docs/resolve.md, to change when it goes through resolve()."""
     text = "SPDX-License-Identifier: CC0\nint main(void);\n"
     found = LicenseDetector(corpus_db.location).detect(text)
     assert "CC0-1.0" not in [result["expression"] for result in found]

@@ -451,7 +451,7 @@ class ListTexts:
         self._tables = tables
         self._keyed = keyed
         self._transaction = transaction
-        self._label = tables._connections.label  # pylint: disable=protected-access
+        self._label = tables._connections.label
 
     def connection(self) -> contextlib.AbstractContextManager[sqlite3.Connection]:
         """A connection for one query, in the read transaction of the

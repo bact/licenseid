@@ -58,9 +58,9 @@ def imported_after(statement: str, home: Path) -> set[str]:
 
 
 def imports_of(module: str) -> set[str]:
-    """Every module a source file imports, from its syntax tree (importing
-    `licenseid.<anything>` runs the package __init__, which loads the matcher,
-    so a run-time check could not tell)."""
+    """Every module a source file imports, from its syntax tree: an import
+    inside a function or under ``TYPE_CHECKING`` counts too, which a run of
+    the module would not load."""
     path = Path(str(licenseid.__path__[0])) / f"{module}.py"
     names: set[str] = set()
     for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):

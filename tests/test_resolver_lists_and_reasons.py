@@ -295,7 +295,7 @@ def test_a_compound_beside_the_misplaced_marks(
     assert _answer(corpus_db, value) == expected
 
 
-# --- "or later" (withdrawn in review; records for 0.8) ----------------------
+# --- "or later" (a loose grant past the drop guard was withdrawn) -----------
 
 
 @pytest.mark.parametrize(
@@ -329,9 +329,9 @@ def test_a_spaced_or_later_is_a_stated_qualifier(
 def test_an_or_later_in_other_separators_is_a_separator_spelling(
     corpus_db: LicenseDatabase, value: str
 ) -> None:
-    # 0.8: the loose reader reads these as a spelling of the ID, while
+    # Known gap: the loose reader reads these as a spelling of the ID, while
     # ``GPL-2.0 or later`` is a stated qualifier; one reader of the grant
-    # would make them agree (a loose grant past the drop guard was withdrawn)
+    # would make them agree
     assert _answer(corpus_db, value) == ("GPL-2.0-or-later", "separator", None)
 
 
@@ -369,7 +369,7 @@ def test_an_or_later_on_no_listed_base_is_a_separator_spelling(
 def test_a_grant_on_no_listed_base_is_not_found(
     corpus_db: LicenseDatabase, value: str
 ) -> None:
-    # 0.8: these spell no ID; the grant has no licence to qualify
+    # these spell no ID; the grant has no licence to qualify
     assert _answer(corpus_db, value) == (None, "unresolved", f"not found: {value}")
 
 
@@ -396,7 +396,7 @@ def test_a_grant_on_no_listed_base_is_not_found(
             (None, "malformed", "qualifier stated twice: GPL-2.0-only or later"),
         ),
         ("GPL-2.0 orlater", (None, "unresolved", "not found: GPL-2.0 orlater")),
-        # 0.8: "or_later" on an ID with no "-or-later" form is no grant
+        # "or_later" on an ID with no "-or-later" form is no grant
         ("MIT or_later", (None, "unresolved", "not found: MIT or_later")),
         ("MIT or later", ("MIT+", "stated_qualifier", None)),
         ("GPL-2.0 or sooner", (None, "unresolved", "not found: GPL-2.0 or sooner")),

@@ -18,8 +18,8 @@ compares the whole:
 
 * a fill counts only when its var's pattern accepts it whole
   (``templatevars.fill_matches``) and it is at most FILL_SLACK characters
-  longer than the List's words of the var, else the var's words stay in, as
-  today: a var takes no clause its pattern refuses, and at most FILL_SLACK
+  longer than the List's words of the var, else the var's words stay in:
+  a var takes no clause its pattern refuses, and at most FILL_SLACK
   characters of one an open pattern (``.*``, ``.+``) accepts. Known limit,
   chosen: a clause of fewer characters written into an open var (a
   restriction of 120 characters in BSD-3-Clause's disclaimer holder) is

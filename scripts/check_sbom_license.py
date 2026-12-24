@@ -31,8 +31,8 @@ import sys
 from pathlib import Path
 from typing import Any
 
-# Pitloom is a release-only dependency (requirements-release.txt), not in the
-# lint group, so pylint cannot resolve it.
+# Pitloom is a build requirement (``[build-system]`` in pyproject.toml), not
+# in the lint group, so pylint cannot resolve it.
 # pylint: disable=import-error,no-name-in-module
 from pitloom.core.license_individuals import INDIVIDUAL_BY_REFERENCE
 from pitloom.core.wheel_dist_info import looks_like_wheel_path
