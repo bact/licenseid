@@ -102,7 +102,7 @@ def _fills(words: str, search_text: str) -> bool:
     return True
 
 
-_RE_ARTICLE: Final = re.compile(r"the\s+", re.IGNORECASE | re.ASCII)
+_RE_ARTICLE: Final = re.compile(r"^the\s+", re.IGNORECASE | re.ASCII)
 _RE_PLURAL: Final = re.compile(r"(?<=\slicen[cs]e)s$", re.IGNORECASE | re.ASCII)
 
 

@@ -24,6 +24,12 @@ and this project adheres to
   written as links (`[MIT](LICENSE-MIT) or [Apache 2.0](LICENSE-APACHE)`) or as
   Rust's `Licensed under either of` list: `Apache-2.0 OR MIT` ([#399])
 
+### Fixed
+
+- A word inside a longer one no longer counts: `Sublicense: GPL-3.0-only` is no
+  licence field, and a text titled `Setupware License` is no README,
+  so LGPL-2.1 answers `LGPL-2.1-only`, not `-or-later` ([#400])
+
 ## [0.10.5] - 2026-12-24
 
 ### Added
@@ -90,6 +96,7 @@ and this project adheres to
 [#383]: https://github.com/bact/licenseid/pull/383
 [#398]: https://github.com/bact/licenseid/pull/398
 [#399]: https://github.com/bact/licenseid/pull/399
+[#400]: https://github.com/bact/licenseid/pull/400
 
 ## [0.10.4] - 2026-12-23
 
