@@ -13,12 +13,8 @@ from pathlib import Path
 
 from licenseid.console import status
 from licenseid.datadir import get_default_db_path
-from licenseid.dbcheck import (
-    is_built,
-    named_file,
-    reject_foreign_database,
-    require_path,
-)
+from licenseid.dbcheck import is_built, reject_foreign_database, require_path
+from licenseid.dbpath import named_file
 from licenseid.errors import DatabaseNotReadyError
 
 

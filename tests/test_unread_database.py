@@ -42,9 +42,9 @@ from licenseid.database import LicenseDatabase
 from licenseid.dbcheck import (
     _open_condition,
     check_database_ready,
-    open_uri,
     reject_foreign_database,
 )
+from licenseid.dbpath import open_uri
 from licenseid.errors import DatabaseNotReadyError
 
 # The header of a rollback journal: SQLite takes the file for a hot one.

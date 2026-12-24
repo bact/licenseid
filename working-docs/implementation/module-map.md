@@ -193,12 +193,14 @@ public name and loads it at first use.
 - `database`: `LicenseDatabase`: update and the query methods.
 - `datadir`: the default data directory.
 - `dbcache`: whole-table reads kept until a rebuild (`TableCache`).
-- `dbcheck`: whether a database is ready, before anything opens it: paths,
-  files, both policies.
+- `dbcheck`: whether a database is ready, before anything opens it: files,
+  what is stored, both policies.
 - `dbclear`: `clear-cache`.
 - `dbconnection`: SQLite connections (`Connections`).
 - `dbhandle`: the type `resolve(db=...)` names, base of `LicenseDatabase`;
   no database import.
+- `dbpath`: what a path or `file:` URI names (`os_file`, `named_file`), and
+  the URI SQLite opens to read (`open_uri`).
 - `dbschema`: the one shape: tables, indexes, stamps, the retired tables.
 - `dbverdict`: what the contents of an open file call for (the `Refusal`
   of a connection; what `update` rebuilds).

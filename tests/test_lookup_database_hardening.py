@@ -33,13 +33,9 @@ from db_variants import IS_ROOT, create_database, make_ready_file_db, writer
 from licenseid import DatabaseNotReadyError, LicenseDetector
 from licenseid.cli import cli
 from licenseid.database import LicenseDatabase, gram_scores
-from licenseid.dbcheck import (
-    lookup_error,
-    open_uri,
-    pin_relative_uri,
-    reject_blocking_file,
-)
+from licenseid.dbcheck import lookup_error, reject_blocking_file
 from licenseid.dbconnection import Connections
+from licenseid.dbpath import open_uri, pin_relative_uri
 from licenseid.errors import LicenseIdError
 
 TEXT = "Permission is hereby granted, free of charge, to any person obtaining a copy"
@@ -463,7 +459,7 @@ def test_a_nul_in_a_path_is_refused_not_cut_short() -> None:
     ],
 )
 def test_the_uri_of_a_windows_path(windows_path: str, uri: str) -> None:
-    from licenseid.dbcheck import _plain_path_uri  # pylint: disable=C0415
+    from licenseid.dbpath import _plain_path_uri  # pylint: disable=C0415
 
     assert _plain_path_uri(PureWindowsPath(windows_path)) == uri
 

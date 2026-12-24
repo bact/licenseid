@@ -28,7 +28,8 @@ from licenseid.clicommon import (
 from licenseid.console import error
 from licenseid.database import LicenseDatabase
 from licenseid.datadir import make_default_dir
-from licenseid.dbcheck import delete_failed_error, named_file, reject_foreign_database
+from licenseid.dbcheck import delete_failed_error, reject_foreign_database
+from licenseid.dbpath import named_file
 from licenseid.errors import InvalidInputError, LicenseIdError, one_line, typed
 from licenseid.resolvertypes import SPDX_LIST
 from licenseid.types import UpdateSource

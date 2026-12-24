@@ -42,9 +42,9 @@ from licenseid.dbcheck import (
     _open_condition,
     _open_failure,
     check_database_ready,
-    open_uri,
     reject_foreign_database,
 )
+from licenseid.dbpath import open_uri
 from licenseid.dbverdict import _REQUIRED_COLUMNS
 from licenseid.errors import DatabaseNotReadyError
 
@@ -464,6 +464,6 @@ def test_windows_drive_path_uri(db_path: str, expected: str) -> None:
     """Pins the Windows spelling the lookup's read-only connection opens."""
     from pathlib import PureWindowsPath  # pylint: disable=import-outside-toplevel
 
-    from licenseid.dbcheck import _plain_path_uri  # pylint: disable=C0415
+    from licenseid.dbpath import _plain_path_uri  # pylint: disable=C0415
 
     assert _plain_path_uri(PureWindowsPath(db_path)) == expected

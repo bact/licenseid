@@ -44,7 +44,7 @@ were fine. Found in Pitloom's Windows CI.
 - **`LicenseDatabase` hands a `file:` URI to SQLite as given.** `Path()`
   turned `file:///C:/x` into `file:\C:\x` on Windows (and collapsed `//` on
   POSIX, which broke `file://localhost/x`). `db_path` itself is the file the
-  URI names (`dbcheck.named_file`), so `update` writes its cache beside the
+  URI names (`dbpath.named_file`), so `update` writes its cache beside the
   database and not in a made-up `file:/…` directory.
 - **The default path needs a home directory.** `datadir.get_default_db_path`
   raises `DatabaseNotReadyError` (exit 2) when there is none, or when the

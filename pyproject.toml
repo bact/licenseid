@@ -243,6 +243,7 @@ forbidden_modules = [
     "licenseid.dbcheck",
     "licenseid.dbclear",
     "licenseid.dbconnection",
+    "licenseid.dbpath",
     "licenseid.dbschema",
     "licenseid.dbverdict",
     "requests",
@@ -259,6 +260,7 @@ forbidden_modules = [
     "licenseid.dbcheck",
     "licenseid.dbclear",
     "licenseid.dbconnection",
+    "licenseid.dbpath",
     "licenseid.dbschema",
     "licenseid.dbverdict",
     "sqlite3",
@@ -349,7 +351,7 @@ max-statements = 35            # target: 50 (below target; currently 35, tests/t
 
 [tool.pylint.format]
 max-line-length = 88
-max-module-lines = 707 # target: 800 (hard limit); soft limit 400-500; currently src/licenseid/dbcheck.py
+max-module-lines = 705 # target: 800 (hard limit); soft limit 400-500; currently src/licenseid/markers.py
 
 [tool.pytest.ini_options]
 # The repository root, so tests can import the developer tools in tools/.

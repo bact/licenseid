@@ -310,7 +310,7 @@ as `--db` hangs a read-only open.
   `db_asserts.probe_check_does_not_hang`). `file::memory:NAME` is a file on
   disk (only `mode=memory` and the exact base `file::memory:` are memory);
   `file://localhost/p` and `?vfs=` are valid. Resolve a path spelling
-  once, in `dbcheck._os_file` (`x`, `x/`, `x/.` agree). A symlink loop
+  once, in `dbpath.os_file` (`x`, `x/`, `x/.` agree). A symlink loop
   (ELOOP) at the file or above it is `unreadable` for read and write alike,
   before any download (`dbcheck._symlink_loop`); "missing" is
   `dbcheck.is_absent`, never `os.path.exists`/`lexists`, which are False on
