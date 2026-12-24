@@ -94,11 +94,22 @@ def test_an_only_notice_answers(text: str, answer: str, given: GivenWarnings) ->
     assert given.conditions() == {"variant not stated"}
 
 
-@pytest.mark.parametrize("words", ["or greater", "or higher", "or above", "and later"])
+@pytest.mark.parametrize(
+    "words",
+    [
+        " or greater",
+        " or higher",
+        " or above",
+        " and later",
+        " of the License or greater",
+        " of the License, or any version greater",
+        " of the License, or (at your option) any greater version",
+    ],
+)
 def test_a_version_with_words_no_reader_reads_answers_no_variant(
     words: str,
 ) -> None:
-    text = GPL3.replace("version 3.", f"version 3 {words}.")
+    text = GPL3.replace("version 3.", f"version 3{words}.")
     assert long_text_detector().detect(text=text) == []
 
 

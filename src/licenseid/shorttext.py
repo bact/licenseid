@@ -47,6 +47,15 @@ def exact_id_match(license_id: str) -> RawMatch:
     )
 
 
+def read_id_match(license_id: str) -> RawMatch:
+    """A result found by its ID in a value ``resolve()`` refused ("licensed
+    under GPL-2.0 or later"): not exact, as the answer is not the value as
+    written (roadmap item 50). The caller adds the flags."""
+    match = exact_id_match(license_id)
+    match["exact"] = False
+    return match
+
+
 def match_version_key(db: LicenseDatabase, text: str) -> list[RawMatch]:
     """The license *text* names loosely (see licenseid.looseid), as an ID
     match: "Apache2" is Apache-2.0."""
