@@ -1,6 +1,6 @@
 ---
 Created: 2026-11-24
-Last-Modified: 2026-12-20
+Last-Modified: 2026-12-23
 SPDX-FileContributor: Arthit Suriyawongkul
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
@@ -218,18 +218,36 @@ Open:
   `*Apache License 2.0*.` (marks after an end mark) and `1. Apache License
   2.0` (a list number): `Apache-2.0`, exact, by name.
 - **A `license` field with a mark only at the end** (`Apache License 2.0*`)
-  still answers `Apache-2.0`, exact, where `resolve()` and `detect` on a text
-  refuse it.
+  still answers `Apache-2.0`, where `resolve()` and `detect` on a text
+  refuse it; since item 83 (2026-12-23) not exact. A List name with any tail
+  the name lookup drops (`MIT License!`, `MIT License]`, `MIT License...`,
+  `MIT License -->`, a deprecated name with `..`) answers, inexact, where the
+  same field holding the ID (`MIT!`) gets none: refuse where `resolve()`
+  refuses the value as written (review of item 83; 0 values of the PyPI
+  sample and the parity corpus end so).
+- **A field URL with an end mark** (`https://opensource.org/licenses/MIT.`)
+  answers `MIT`, exact, where the whole input is not exact:
+  `resolveurl.urls_as_ids` rewrites the value before the cut check of
+  `ruleread.tag_inexact`. Passing the value as written instead made the
+  deprecated names with `..` exact again (`resolve()` refuses a run of end
+  marks, so reports no cut); fix both with the refusal above.
 - **A sentence of 10 to 29 words with `MIT++`** is matched by name still
   (`MIT`, inexact; under 10 words it has no answer): only a word ending in
   "+" under 10 words is refused, so a README line with `C++` keeps its
   answer.
 - **`EXACT` of a short value `resolve()` refuses** (docs audit,
-  2026-12-03): `licensed under GPL-2.0 or later` answers
-  `GPL-2.0-or-later`, method `id`, `EXACT=true`, though the answer drops
-  "licensed under" and `resolve()` refuses the value
-  (`detector._short_text_refused` makes it with `exact_id_match`). A cut
-  value is not exact by the rule of item 58.
+  2026-12-03): fixed 2026-12-23. `licensed under GPL-2.0 or later`, read by
+  `detector._short_text_refused` through `looseid.disambiguate_whole`, is
+  not exact now (`shorttext.read_id_match`); a whole value `resolve()` reads
+  (`GPL-2.0 or later`) stays exact. The same holds in a file (`// Licensed
+  under GPL-2.0 or later`, a grant wrapped onto a comment line). No value of
+  the PyPI sample or the parity corpus moved, nor the golden run; the pins
+  of `tests/test_readers_grants.py` flipped on purpose.
+- **A comment-wrapped deprecated ID with a grant** (review of the fix
+  above): `# GPL-2.0 or later` answers `GPL-2.0-or-later` (inexact), where
+  `# GPL-2.0-or-later`, `# GPL-2.0+` and `# MIT` give no answer;
+  `looseid.disambiguate_whole` reads what `resolve()` refuses as `character
+  dropped`. Refusing it there would match them; measure first.
 
 - Impact 2, Risk 2, Effort 3.
 
@@ -332,6 +350,16 @@ cut version is a choice, not a spelling: `Apache-1` may mean `Apache-1.0` or
   fall to the text tier (`MIT-0` at 0.914). Fixed by item 47: `License:
   MIT-`, `Licensed under the Apache-1 license`, `MVT-1`, `Sendmail-8`,
   `Apache License 1`.
+- **The cut reference, weighed 2026-12-23**: the tag reader ends a value at
+  any mark, so the same applies to IDs (`MIT>b` is `MIT`, `MIT"b` too), and
+  markup relies on it: `MIT</license>`, `LicenseRef-acme">` and `"MIT"/>`
+  answer, where `resolve()` refuses all of them. Options: (a) keep the
+  reading (a mark ends a tag; `resolve()` reads a whole value, a tag a line
+  of source); (b) refuse a mark followed by a letter or digit with no space
+  (`>b`), which also refuses `</license>` unless markup is told apart, a
+  new rule; (c) refuse only inside a `LicenseRef-*`, which leaves `MIT>b`
+  and splits one reader in two. Recommendation: (a), until a real tag of
+  the form is found; none is known (0 in the corpora of the tests).
 - Impact 1, Risk 2, Effort 2.
 
 ## 55. Publish the lists `resolve()` reads — Priority 12
@@ -467,6 +495,15 @@ Decided 2026-11-28: no answer stands until real values are counted (the
 registry entries of the sbomminbench project are one place). The item
 stays open as that measurement.
 
+Counted 2026-12-23 on the ecosyste.ms package search (all registries; it
+filters by the normalised licence, not by the value as written): 613
+packages normalise to `HPND`, 2,059 to `DOC`, none to both (neither is in
+the other's licence facet), and none to `HPND-doc` or `HPND-Intel`. The
+PyPI sample (10,000 projects) and the parity corpus hold no value with
+`HPND`. Still no real value of either reading: no answer stands. A raw
+`HPND/DOC` the search normalises to something else is not seen by this
+count; the sbomminbench registry entries are still uncounted.
+
 Impact 2, Risk 2, Effort 3.
 
 ## 79. The relation of two licences — Priority 15
@@ -498,33 +535,6 @@ Waits for Pitloom to ask, with the packages that need it.
 
 Impact 2, Risk 3, Effort 3.
 
-## 83. `EXACT` of a field that is a List name with an end mark — Priority 16
-
-Found while finding 6 of item 80 (resolved, see
-`tech-debt-resolved-0-10.md`) was built (PR #286, 2026-12-02), on 0.10.0
-as on `main`. The rule says a `license` field is not exact when `resolve()`
-cut its value (`MIT.`, an end mark left off). For a field that is a List
-name with an end mark, `detect()` does not hold to one rule (the List
-3.29.0 of the fixtures, `tests/test_deprecated_names.py` pins the first):
-
-| Field value | Answer | `exact` |
-| --- | --- | --- |
-| `wxWindows Library License.` | `wxWindows` | true |
-| `MIT License.` | `MIT` | true |
-| `Nunit License.` | `Nunit` | false |
-| `GNU General Public License v2.0 only.` | `GPL-2.0-only` | false |
-
-To do: find which reader answers each row first (the cause is not known
-yet), then decide the one rule with the maintainer; the rule as written
-says none of the four is exact. A tag is judged by its leading expression
-and is not part of this. Measure base against branch on the manifests and
-the golden before a change: an `exact` that turns false is visible to a
-caller. Of the same kind (review of 2026-12-02): `bzip2-1.0.5 License`
-answers exact, though a `prose_form` step read it into a kept deprecated
-ID.
-
-Impact 2, Risk 2, Effort 2.
-
 ## 84. A grant beside a deprecated name in a field or a tag — Priority 12
 
 Left open by PR #286 (2026-12-02). A `license` field or a tag that is the
@@ -547,6 +557,12 @@ take it (through `resolve_with` on the whole list in place of
 `ruleread.detect_read`, for a field only). First count how many real
 manifests hold such a value; none is known.
 
+Counted 2026-12-23: none of the 32 deprecated List names, in any form,
+appears among the values of the PyPI sample (10,000 projects, 462 distinct
+values) or the parity corpus (141 rows). With nothing to gain on either
+corpus, the recommendation is to keep no answer (precision over recall)
+until a value is seen; the decision stays the maintainer's.
+
 Impact 1, Risk 2, Effort 2.
 
 ## 85. Declared values: what PR #305 left — Priority 9
@@ -567,7 +583,10 @@ text is `detect()`'s own. Left, each an exception written as data in
   `3-Clause BSD License`, `Two-clause BSD license`, `New BSD license`) and
   the `detect()` text of `BSD 2-Clause FreeBSD License` and `Net-SNMP
   License`. Left as it is by the maintainer on 2026-12-02: design it with
-  the alias names, not as a case for deprecated IDs.
+  the alias names, not as a case for deprecated IDs. Of the same kind (from
+  item 83): a field `bzip2-1.0.5 License` answers exact, though a
+  `prose_form` step reads it into a kept deprecated ID (a field is judged by
+  its leading expression).
 - **U+001C to U+001F in a tag or a field** read as spaces (`MIT\x1cOR ISC`
   is `ISC OR MIT`, exact), where `resolve()` refuses a control character:
   Python's `\s` and `str.split()` count them. Using `WHITE_SPACE` in
@@ -597,10 +616,16 @@ text is `detect()`'s own. Left, each an exception written as data in
   cell at that place. Fix: ask `resolve()`'s character gate first, in one
   place, and add the cells. Left for after 0.10.1 by the maintainer.
 - **A deprecated List name as a whole input of `detect()`** (docs audit,
-  2026-12-03; reported by the audit, not rerun): `GNU General Public License
-  v2.0 w/Classpath exception` gives no match as an argument, while a tag
-  with it answers `GPL-2.0-with-classpath-exception` and `resolve()` reads
-  it. PR #286 left `detect()` as it was on purpose (`NamesInUse`); decide
+  2026-12-03): `GNU General Public License v2.0 w/Classpath exception` gives
+  no match as an argument, while a tag with it answers
+  `GPL-2.0-with-classpath-exception` and `resolve()` reads it. Rerun
+  2026-12-23 on the 32 names of deprecated List IDs (List 3.29.0,
+  `detect(text=name)` against `resolve(name)`): 18 agree; 5 give the `-only`
+  twin (AGPL-1.0, AGPL-3.0, GFDL-1.1 to 1.3); 9 give no answer (bzip2-1.0.5,
+  wxWindows, the GPL autoconf (2.0 and 3.0), bison, Classpath and font
+  exception names; the two GCC exception names only texts under the threshold,
+  `GFDL-1.1-invariants-only` first at 0.63). The names of the other List IDs
+  agree. PR #286 left `detect()` as it was on purpose (`NamesInUse`); decide
   whether a whole input follows `resolve()` here too.
 
 Done when: each cell is equal to `resolve()`'s or decided to stay.

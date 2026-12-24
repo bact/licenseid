@@ -117,7 +117,8 @@ module is split, moved or given a new job.
   `rapidfuzz`), `releasesource`, `spdx_source`, `textinput` (bytes to text),
   `manifest` (the `license` field of package.json, pyproject.toml, Cargo.toml,
   setup.cfg; a TOML basic string decoded, a literal one not).
-- CLI: `cli` (group, `main`), `clicommands` (the command table, loaded at use),
+- CLI: `clistart` (the console script: loads `cli`, Ctrl-C there exits 130),
+  `cli` (group, `main`), `clicommands` (the command table, loaded at use),
   `cliinput` (one of file, value, `--text`, `--id`,
   `-`), `clidetect` (`detect`, `is-*`), `cliupdate` (`update`, `clear-cache`),
   `cliresolve`, `clicommon`, `output`, `console`, `usage`, `errors`, `warning`.

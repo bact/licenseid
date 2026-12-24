@@ -1,6 +1,6 @@
 ---
 Created: 2026-11-28
-Last-Modified: 2026-12-03
+Last-Modified: 2026-12-23
 SPDX-FileContributor: Arthit Suriyawongkul
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
@@ -86,7 +86,8 @@ and signal cases (closed streams, a closed pipe, an output write error,
 Ctrl-C) were fixed on 2026-10-02 (`tech-debt-resolved.md`); a replaced
 database in 0.4.2 (`database-readiness-gate.md`); a data directory `update`
 cannot make, a `file://localhost/` path and symlink loops in PR #209
-(2026-11-15, `tech-debt-resolved-0-5.md`). Open: the three cases below.
+(2026-11-15, `tech-debt-resolved-0-5.md`), Ctrl-C during imports in PR #365.
+Open: the first two cases below.
 
 - **A valid but read-only database** (a read-only mount, a root-owned
   install): every database licenseid writes is in WAL mode, and SQLite must
@@ -106,9 +107,10 @@ cannot make, a `file://localhost/` path and symlink loops in PR #209
   may be anybody's and deleting one needs no lock at all. The probe waits
   `_BUSY_WAIT` (1 s), not SQLite's default 5 s, since the command that
   follows waits again.
-- **Ctrl-C during imports** (the first ~30 ms, before click runs): Python
-  prints a `KeyboardInterrupt` traceback and dies by SIGINT, which the shell
-  reports as 130. Found in review of PR #70; `main` is the same.
+- **Ctrl-C during imports** (the first ~30 ms, before click runs): fixed
+  2026-12-23 (PR #365). The console script is `clistart.main`, which imports
+  the CLI inside a `try` and exits 130 quietly. Python's own start-up and
+  `import licenseid` (a few names, no module of the CLI) stay outside it.
 - **Decided 2026-12-02: no `immutable=1` to read a database.** A reader
   that another user (root, a package manager) updates under it gets torn
   reads, which is why `database-readiness-gate.md` dropped it; only a
@@ -173,25 +175,26 @@ tag. The MPL-2.0 `SAME_TEXT` example of `output.md` runs since PR #301.
 
 - Left by the line-by-line audit before 0.10.1 (2026-12-03, PR #310;
   `../paper-notes/ai-sessions-0-10-1.md`):
-  - Not run: every claim about `update` (its record, `updated` and
-    `unchanged`, `--force`, cache times, download sizes) and about
-    `resolve()`'s fallback to the packaged List; an editable install has no
-    bundle and the audit used no network. Run them from a built wheel.
-  - Wording the audits left: `docs/resolve.md` says `lists` holds "each
-    list the answer rests on" though a refusal fills it too, and says the
-    parser is in `components` for a value with `AND` or `OR` though a NuGet
-    URL holding one gives none; `docs/output.md` has an `awk` example on a
-    refused value and a `jq` line that does not show `plus_to_or_later`;
-    `docs/cli.md` says a whole input is read by `resolve()`, too wide for
-    a deprecated List name (reading roadmap, item 85).
-  - `Last-Modified` of a `docs/` page is tested for presence only
-    (`test_docs_status`): no check that a changed page has a new date.
-  - `AGENTS.md`, "Reading input", still says "the two-line title of a
-    licence text"; the code reads a title over any number of lines.
-  - `../implementation/tech-debt-resolved-0-10.md` names a test case
-    `damaged_fts_shadow_table` that was renamed, and
-    `../implementation/release-process.md` a script `speed.py` that is not
-    in the repository: check or reword.
+  - Done 2026-12-23: every claim about `update` and about `resolve()`'s
+    fallback to the packaged List, run from a built wheel with the network
+    (the compact bundle 1,350,608 bytes, the upstream tarball 49,400,135).
+    All held but the build stamps of the sample lines (`current v11` for
+    v12); `test_docs_numbers` now holds each to `dbschema.BUILD_VERSION`.
+    Not run: what needs an older release installed (`invalid`, `update
+    --force` refused), a shape a newer build cannot read, a delete the
+    system refuses (run as root), and the `stat` per call of the kept
+    choice.
+  - Done 2026-12-23: `test_docs_status` holds each `docs/` page's
+    `Last-Modified` to its last commit that changed more than that line
+    (`tests/docs_dates.py`; `docs.yml` fetches the whole history). Not
+    for `working-docs/`, which `docs.yml` tests no further.
+  - Done 2026-12-23: the wording the audits left in `docs/resolve.md`
+    (`lists` on a refusal, no `components` for an escaped NuGet path),
+    `docs/output.md` (the `awk` example on an answered value, the `jq`
+    line over `expansions`) and `docs/cli.md` (a deprecated List name as
+    a whole input); the title rule in `AGENTS.md`; the renamed test case
+    in `../implementation/tech-debt-resolved-0-10.md`
+    (`release-process.md` no longer names `speed.py`).
 - Impact 2, Risk 3, Effort 3.
 
 ## 75. Database leftovers of the 0.10.0 review — Priority 10
@@ -270,9 +273,20 @@ tested, or the item is closed with the numbers that say it does not pay.
 Measured 2026-11-30 (`../paper-notes/results-0-10.md`, "how often a
 declared value repeats"): 95 % of declared values in the PyPI sample repeat
 one seen before, but a repeated `resolve()` or `detect(license_id=...)`
-costs 0.2 to 0.6 ms, so a cache of declared values does not pay. Open: the
-share of licence files that repeat byte for byte (a text costs 35 to 133
-ms), which needs a sample of licence files by package; then a decision by
-the maintainer on a cache of texts alone.
+costs 0.2 to 0.6 ms, so a cache of declared values does not pay.
+
+Measured 2026-12-23 (same note, "how often a licence file repeats"): of the
+5,165 licence files in the wheels of the top 5,000 PyPI projects, 31.3 %
+repeat one seen before byte for byte; they are mostly long texts, so a cache
+by bytes would save 42 % of `detect()`'s time there (110 of 260 s, 21 ms a
+file on average). About half is a few publishers' many packages: counted
+once per family of names, 18 % of calls and 25 % of the time. Open: the
+maintainer's decision on a cache of texts alone.
+Recommended (2026-12-23, for that decision): not by default; if built,
+opt-in, in a module of its own beside `keptdetector` (not `detector.py`),
+keyed by the SHA-256 of the decoded text, every option and both stamps
+(`listsource.file_stamp` and the database's `last_update_datetime` with its
+build and normalisation versions), LRU with about 256 entries and 16 MB, no
+entry for an input over about 1 MB; the fetcher then joins `tools/`.
 
 Impact 3, Risk 2, Effort 3.

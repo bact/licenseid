@@ -22,7 +22,7 @@ from timing import slack
 from licenseid import resolve
 from licenseid.cli import cli
 from licenseid.detector import LicenseDetector
-from licenseid.markers import _cut_by_non_ascii  # pylint: disable=protected-access
+from licenseid.identifiers import cut_by_non_ascii
 
 
 @pytest.fixture
@@ -105,6 +105,6 @@ def test_resolve_refuses_with_a_reason(db: str, value: str) -> None:
 @pytest.mark.parametrize("size", [2_000, 4_000])
 def test_the_check_is_not_quadratic(size: int) -> None:
     started = time.monotonic()
-    assert not _cut_by_non_ascii("x" + " " * size)
-    assert not _cut_by_non_ascii("ü" + " " * size)
+    assert not cut_by_non_ascii("x" + " " * size)
+    assert not cut_by_non_ascii("ü" + " " * size)
     assert time.monotonic() - started < slack(2)

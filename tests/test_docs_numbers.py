@@ -7,12 +7,15 @@
 57)."""
 # pylint: disable=missing-function-docstring
 
+import re
+
 import pytest
-from docs_blocks import DOCS, folded, text_of
+from docs_blocks import DOCS, folded, pages, text_of
 
 from licenseid import candidates as candidates_module
 from licenseid import spdx_source
 from licenseid.cli import cli
+from licenseid.dbschema import BUILD_VERSION
 from licenseid.exprparse import MAX_PARSE_DEPTH, MAX_PARSE_OPERATORS
 from licenseid.gramselect import GRAM_LIMIT, MARGIN, MOST, NONE_BAR, TOP
 from licenseid.markerfloor import MAX_WHOLE_COVERAGE
@@ -99,3 +102,17 @@ def test_each_number_the_prose_states_is_the_code(
     assert phrase.format(number) in text, (
         f"docs/{page}: {phrase.format('N')!r} with N = {number} not found"
     )
+
+
+_STAMP = re.compile(r"build v(\d+) (outdated|newer): current v(\d+)")
+
+
+def test_each_build_stamp_the_docs_show_is_of_this_build() -> None:
+    """A sample line ``build vN outdated|newer: current vM`` shows this
+    build as ``current`` and a stamp on the right side of it."""
+    current = int(BUILD_VERSION)
+    found = [stamp for page in pages() for stamp in _STAMP.findall(text_of(page))]
+    assert found
+    for stamp, word, shown in found:
+        assert int(shown) == current, f"current v{shown}: this build is v{current}"
+        assert (int(stamp) < current) == (word == "outdated"), f"build v{stamp} {word}"
