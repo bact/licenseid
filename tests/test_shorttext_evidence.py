@@ -408,11 +408,10 @@ def test_a_one_paragraph_licence_is_exact(db_path: str, license_id: str) -> None
     assert results[0]["score"] == 1.0
 
 
-def test_a_common_licence_phrase_answers_its_licences(db_path: str) -> None:
+def test_a_common_licence_phrase_answers_none(db_path: str) -> None:
     """Thirteen words that open many BSD-style licences: a licence text,
-    though not one licence. (The ties among them are in the order of the
-    list.)"""
-    assert "BSD-2-Clause" in answers(
+    though not one licence, so no answer (``textties``, roadmap item 72)."""
+    assert [] == answers(
         db_path,
         "Redistribution and use in source and binary forms, with or without "
         "modification, are permitted",

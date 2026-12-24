@@ -1,6 +1,6 @@
 ---
 Created: 2026-12-02
-Last-Modified: 2026-12-23
+Last-Modified: 2026-12-24
 SPDX-FileContributor: Arthit Suriyawongkul
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
@@ -39,6 +39,7 @@ module is split, moved or given a new job.
   `ListTexts.exception_corpus`; one beside a licence text, the refusal of
   `firsttext`), `textdoubt` (look-alike doubt), `textmask` and `templatevars`
   (fit without template vars), `firsttext` (1st text: its floor, the refusal),
+  `textties` (no answer where another licence's text fits a fragment as well),
   `textnames`, `idoptions` (`exclude`, `hint`: API only, free text only,
   case-folded, a bare deprecated ID stands for both twins, kept under
   `as-written`), `variants` and `variantstated` (the `variant` option: what a

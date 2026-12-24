@@ -61,6 +61,7 @@ from licenseid.ruleread import detect_read
 from licenseid.shorttext import SHORT_TEXT_WORDS
 from licenseid.textcandidates import TextCandidates
 from licenseid.textnames import search_id, text_groups
+from licenseid.textties import tied_with_another
 from licenseid.types import CandidateMatch, InternalMatch, RawMatch
 from licenseid.wholetexts import Found
 
@@ -225,8 +226,9 @@ def first_stands(
 def settle_texts(
     settled: list[RawMatch | InternalMatch], texts: TextCandidates, db: LicenseDatabase
 ) -> tuple[list[RawMatch | InternalMatch], Found | None]:
-    """*settled*, or no results where :func:`first_stands` refuses its top
-    or an exception text lies right beside the first text found
+    """*settled*, or no results where another licence's text fits as well
+    as its top (``textties.tied_with_another``), :func:`first_stands` refuses
+    its top or an exception text lies right beside the first text found
     (``exceptiontexts.exception_beside``), and the search of *texts* made
     (None: none made, or nothing found). Only
     a top that is a text match, not exact, of an input of ``MIN_TOKENS``
@@ -236,6 +238,8 @@ def settle_texts(
         return settled, None
     answer = top["license_id"]
     found = texts.found(search_id(answer))
+    if tied_with_another(settled, db):  # the sort, not the text, picked it
+        return [], found
     if found is None:
         return settled, None
     groups = text_groups(db, [found.first])

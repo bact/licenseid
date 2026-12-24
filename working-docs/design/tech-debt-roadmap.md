@@ -1,6 +1,6 @@
 ---
 Created: 2026-08-19
-Last-Modified: 2026-12-23
+Last-Modified: 2026-12-24
 SPDX-FileContributor: Arthit Suriyawongkul
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
@@ -204,6 +204,22 @@ alone.
   ("Remaining open issues", item 5) for the original benchmark analysis
   this is based on — note that document predates the deprecated-ID fixes
   described in its own status note and has not been re-benchmarked since.
+- Measured 2026-12-24 on the tails (300 to 800 characters) of the 17 GNU
+  family texts: 39 of 68 answered another licence at 1.0, because the texts
+  hold them word for word (LGPL-3.0 holds the GPL-3.0 text). No version or
+  family rule can tell them apart. Fixed (branch `gnu-tail-ties`) by item
+  72's rule, built narrowly in `textties`: a non-exact text top (score and
+  similarity 0.99 or more) whose similarity another licence's text match
+  ties gives no answer, unless the other text holds the top's whole (GPL-3.0
+  in LGPL-3.0, MPL-1.1 in NPL-1.1: the 13 pairs of item 77). The tails: 17
+  that answered another licence give none, the 8 of LGPL-3.0 answer
+  GPL-3.0, whose text they are; the rest answer the `-only` twin of an
+  `-or-later` text. List windows (head, middle, tail of every text; 3,849):
+  1,070 to none, 729 of them wrong answers, 341 right by the sort. Golden:
+  67 `short` fragments to none (44 answered another licence). Real headers
+  (3,019), licence files (1,013), Linux blocks (403) and 1,665 lightly
+  edited whole texts: none moved. Open: `REASON` says
+  `no match` (item 72's open question of what a tie prints).
 
 ## 61. Leftovers of the core text and the notice-free query — Priority 12
 

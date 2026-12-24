@@ -1,6 +1,6 @@
 ---
 Created: 2026-11-09
-Last-Modified: 2026-12-23
+Last-Modified: 2026-12-24
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
 SPDX-License-Identifier: Apache-2.0
@@ -127,7 +127,9 @@ the input declares and answer at once; the others match it as text.
    fragment where its words place it in the text, and the results are
    ranked.
 7. **First text.** In a file of several licence texts, the answer stands
-   only if its text is the first one found.
+   only if its text is the first one found. A fragment that another
+   licence's text fits as well answers none
+   ([first text](#first-text)).
 8. **A stated choice.** An input that states a choice of two licences it
    holds or grants answers both, joined by `OR`; half a choice answers
    none ([tags and markers](#tags-and-markers)).
@@ -432,6 +434,18 @@ that holds one text whole besides an own text not found keeps its
 answer; with two or more found, the first decides. It has no coverage
 gate: a short text before a long one (MIT, then the GPL-3.0) gives the
 long one a coverage of about 1.03 before the cap.
+
+A fragment that the texts of two licences or more hold word for word (a
+BSD disclaimer, the MIT warranty paragraph) fits each of them as well: when
+the top result is a text match, not exact, of score and similarity 0.99 or
+more and a text match of another licence has the same similarity, there is
+no answer (`REASON=no match`). The `-only` and `-or-later` forms, a
+deprecated ID and licences of one text count as one licence. The scores may
+differ, by bonuses that do not say which text the fragment comes from; the
+similarity is the fit. A text that another List text holds whole (GPL-3.0
+in LGPL-3.0, MPL-1.1 in NPL-1.1) keeps its answer: the fragment is of the
+text held. A whole text, even with a word changed, fits its own licence
+better and keeps its answer.
 
 The same search gives the first text a floor. Similarity is measured on
 the whole input, so a file that holds more than its first text (the MIT

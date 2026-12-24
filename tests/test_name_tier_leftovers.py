@@ -452,8 +452,9 @@ GUARDS = [
     # The whole text of HIDAPI, 22 words.
     (_search_text("HIDAPI"), Top("HIDAPI", "text", True)),
     (APACHE_NOTICE, Top("Apache-2.0", NAME, False)),
-    (window("BSD-2-Clause", 24), Top("BSD-2-Clause", "text", False)),  # "with or"
-    (window("MIT", 14, tail=True), Top("MIT", "text", False)),
+    # Held word for word by other BSD and MIT texts: none (``textties``).
+    (window("BSD-2-Clause", 24), None),  # "with or"
+    (window("MIT", 14, tail=True), None),
     (window("0BSD", 24), Top("0BSD", "text", False)),
     # Two versions written whole ("2.1 1)" holds 1.1 as words): the nearer.
     (
@@ -497,7 +498,7 @@ GUARDS = [
     ],
 )
 def test_a_short_licence_text_keeps_its_answer(
-    detector: LicenseDetector, text: str, expected: Top
+    detector: LicenseDetector, text: str, expected: Top | None
 ) -> None:
     assert 10 <= len(text.split()) < 30
     assert top(detector, text) == expected

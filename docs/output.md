@@ -1,6 +1,6 @@
 ---
 Created: 2026-11-09
-Last-Modified: 2026-12-23
+Last-Modified: 2026-12-24
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
 SPDX-License-Identifier: Apache-2.0
@@ -159,12 +159,14 @@ EXPRESSION=Apache-2.0	METHOD=text	EXACT=true	SCORE=1.0000	SIMILARITY=1.0000	COVE
   `several texts`, which it may hide) or `no match` (nothing was a
   candidate: no List text shares enough runs of three words with the input, and
   no heading, title or hint named a licence; a `WARNING` on standard error may
-  say why, such as `too few words for text`). It names no licence, as an ID in a
-  record of no answer invites a guess; to see the nearest candidate run
-  `licenseid detect --threshold 0 --top 1 -v` (under `several texts` there is
-  none: read `TEXTS`). The API `detect()` returns an empty list and has no such
-  field. The key is a field of a `detect` line, never its kind: a line starting
-  with `REASON=` is a refusal of `resolve`.
+  say why, such as `too few words for text`; or a fragment fits the texts
+  of two licences or more as well, so no text names one). It names no
+  licence, as an ID in a record of no answer invites a guess; to see the
+  nearest candidate run `licenseid detect --threshold 0 --top 1 -v` (under
+  `several texts` there is none: read `TEXTS`). The API `detect()` returns
+  an empty list and has no such field. The key is a field of a `detect`
+  line, never its kind: a line starting with `REASON=` is a refusal of
+  `resolve`.
 - `EXCEPTIONS` (JSON `exceptions`, a list of strings) lists the licence
   exceptions whose whole text the input holds, in the order the input first
   gives each, separated by one space in the record: numpy's `LICENSE.txt` gives

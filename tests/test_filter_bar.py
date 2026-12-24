@@ -100,11 +100,15 @@ def test_only_common_removing_the_holder_gives_no_answer() -> None:
 
 
 def test_a_tie_with_the_removed_text_stays() -> None:
-    both = answers(GPL_PART)
-    assert both[:2] == [("AGPL-1.0-only", 1.0), ("GPL-2.0-only", 1.0)]
-    # The one excluded and the next score the same: the filter settled it.
-    assert answers(GPL_PART, exclude=["AGPL-1.0-only"])[0] == ("GPL-2.0-only", 1.0)
-    assert answers(GPL_PART, exclude=["GPL-2.0-only"])[0] == ("AGPL-1.0-only", 1.0)
+    # Both texts hold the part word for word: no answer (``textties``).
+    assert answers(GPL_PART) == []
+    # One form excluded leaves its twin, still tied with the other licence.
+    assert answers(GPL_PART, exclude=["AGPL-1.0-only"]) == []
+    # Both forms of one excluded: the other licence alone holds it.
+    agpl = ["AGPL-1.0-only", "AGPL-1.0-or-later"]
+    assert answers(GPL_PART, exclude=agpl)[0] == ("GPL-2.0-only", 1.0)
+    gpl = ["GPL-2.0-only", "GPL-2.0-or-later"]
+    assert answers(GPL_PART, exclude=gpl)[0] == ("AGPL-1.0-only", 1.0)
 
 
 def test_a_bare_deprecated_id_in_exclude_takes_out_both_twins() -> None:

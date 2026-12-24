@@ -9,6 +9,14 @@ The format is based on
 and this project adheres to
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Changed
+
+- **Behaviour change:** `detect` gives no answer for a fragment that the
+  texts of several licences hold word for word (a BSD disclaimer, the end of
+  the GPL-2.0 text), not the one the sort picked ([#PR])
+
 ## [0.10.4] - 2026-12-23
 
 ### Changed
