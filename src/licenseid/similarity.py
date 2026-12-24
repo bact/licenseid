@@ -33,6 +33,9 @@ from licenseid.types import CandidateMatch, InternalMatch, TextParts
 PROBE_WORDS: int = 60  # probe sample size (words, taken from query middle)
 PROBE_GATE: float = 0.52  # min probe score to run the full alignment scan
 
+# The times here and below are RapidFuzz 3.14.5's, which Python 3.10 keeps;
+# 4.0.1 (Python 3.11 and later) is many times faster on the long ones.
+#
 # What the full alignment scan and the probe may cost. RapidFuzz's cost grows
 # with the query's length in CHARACTERS, whatever they are (per candidate,
 # against a licence of 18,000 characters: 700 chars 7 ms, 2,150 chars 124 ms,

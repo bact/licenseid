@@ -25,6 +25,8 @@ and this project adheres to
   texts of several licences hold word for word (a BSD disclaimer, the end of
   the GPL-2.0 text) and that names none of them, not the one the sort
   picked; `REASON=several licenses fit` ([#380])
+- Python 3.11 and later need RapidFuzz 4.0.1 or later: faster on long texts;
+  a text's score can differ slightly from Python 3.10's ([#383])
 
 ### Fixed
 
@@ -70,6 +72,7 @@ and this project adheres to
 [#379]: https://github.com/bact/licenseid/pull/379
 [#380]: https://github.com/bact/licenseid/pull/380
 [#381]: https://github.com/bact/licenseid/pull/381
+[#383]: https://github.com/bact/licenseid/pull/383
 
 ## [0.10.4] - 2026-12-23
 
