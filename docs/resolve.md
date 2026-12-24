@@ -11,14 +11,8 @@ SPDX-License-Identifier: Apache-2.0
 What `licenseid.resolve()` returns: every field, the categories and their
 trust, and the reasons for a refusal. [The values `resolve()`
 reads](resolve-values.md) says what a value may look like and how quote marks
-are read. The [Python API](python-api.md) shows how to call it. A value that
-is not a `str` (`None`, bytes, a number) raises `TypeError` before any list is
-read, as does a `db` that is neither a `LicenseDatabase` nor
-the path of one (a `str` or `os.PathLike`); a blank path raises
-`InvalidInputError` (`database: missing: db; pass a path or drop db`). A path
-is opened read-only, and
-every database is checked ready before it is read: a missing file raises
-`DatabaseNotReadyError` (`not found`) and is never created.
+are read. The [Python API](python-api.md#resolve-a-declared-value) shows how
+to call it, and what a value or a `db` of the wrong type raises.
 
 `detect()` reads a whole input with `resolve()` first:
 [how `detect()` uses `resolve()`](#how-detect-uses-resolve) says what it
@@ -151,13 +145,9 @@ each of `expansions` that was applied (`GPL-2.0+` has only its
 its `reason` alone. `REASON` is printed when `reason` is not `None`, and the
 `OPERAND` lines (one per operand, in order) only for licences joined by a
 `;`, whose reason is `operator not stated: ;`. A value is written as it
-is (`FROM=Apache License, Version 2.0`), except a tab, a carriage return, a
-line feed and a backslash, written `\t`, `\r`, `\n` and `\\`, and a
-character the locale of standard output cannot encode, written `\xHH`,
-`\uHHHH` or `\UHHHHHHHH`. So `cut -f` and `awk -F'\t'` split a line into
-its fields, and `licenseid.result.read_text_field` gives a value back; `=`
-is not escaped, as a key ends at the first one. `--json` is UTF-8 on every
-locale. The lines of `licenseid detect` are written the same way.
+is (`FROM=Apache License, Version 2.0`), with the escapes of every text line
+([the line and its escapes](output.md#the-line-and-its-escapes)), so `cut -f`
+and `awk -F'\t'` split a line into its fields.
 
 The first key of a line names its kind, and each maps to the JSON result:
 
@@ -254,14 +244,14 @@ weakest of its operands, in this order (strongest first):
 
 | Category | Trust | `EXACT` | The value |
 | --- | --- | --- | --- |
-| `exact` | `identity` | yes | is a listed ID as written |
-| `lexical` | `identity` | yes | differs in case, spacing, brackets, quotes, order, a repeat, a classifier prefix, an agreeing parenthesis or a zero-width character at an end |
+| `exact` | `identity` | yes | is a listed ID as written (no step) |
+| `lexical` | `identity` | yes | differs in case, spacing, brackets, quotes, order, a repeat, a classifier prefix, an agreeing parenthesis or a zero-width character at an end (steps `trim`, `unquote`, `brackets`, `id_case`, `operator_case`, `whitespace`, `reorder`, `dedupe`, `trailing_name`, `trove_path`) |
 | `listed_name` | `list_data` | yes | is the List's name of a licence |
 | `deprecated_equal_successor` | `list_data` | yes | is a renamed deprecated ID |
 | `plus_to_or_later` | `list_data` | yes | is `X+`, read as `X-or-later` |
 | `stated_qualifier` | `author_words` | yes | states "or later" in words |
-| `separator` | `resolver_rule` | no | is an ID with other separators, or with another hidden character at an end |
-| `version_spelling` | `resolver_rule` | no | is an ID with its version re-spelt |
+| `separator` | `resolver_rule` | no | is an ID with other separators, an end mark or an unbalanced quote, or with a hidden character at an end that is not zero-width |
+| `version_spelling` | `resolver_rule` | no | is an ID with its version re-spelt (`Apache2`, `GPLv3`; a bare major with another minor, `Apache-1`, is refused) |
 | `prose_form` | `resolver_rule` | no | is an ID in a prose form (`BSD 3-Clause License`, `Apache License, Version 2.0`) |
 | `text_title` | `resolver_rule` | yes | is the title a licence's text gives itself (`CC0 1.0 Universal`) |
 | `alias_name` | `resolver_rule` | yes | is another name of a BSD licence (`New BSD`, `BSD-3`) |
@@ -269,7 +259,7 @@ weakest of its operands, in this order (strongest first):
 | `trove_name` | `resolver_rule` | yes | is a PyPI trove classifier name that states one licence |
 | `deprecated_ambiguous` | `list_data` | yes | is deprecated, with no successor |
 | `assumed_only` | `none` | yes | is a bare split ID (`GPL-3.0`), kept |
-| `malformed` | `none` | — | states a qualifier twice, or breaks the grammar |
+| `malformed` | `none` | — | states a qualifier twice, or breaks the grammar (`MIT +`, `MIT AND`) |
 | `unresolved` | `none` | — | names no licence |
 
 A consumer ignores a step kind it does not know. A result's `trust` is the

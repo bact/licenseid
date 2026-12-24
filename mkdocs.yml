@@ -26,14 +26,19 @@ nav:
       - Installation: installation.md
       - Command line: cli.md
       - Output: output.md
+      - The record of detect: detect-record.md
       - Python API: python-api.md
+      - The options of detect(): detect-options.md
   - Resolving declared values:
       - What resolve() reads: resolve-values.md
+      - Names and URLs: resolve-names.md
       - The result of resolve(): resolve.md
       - The reading flow: resolve-flow.md
       - Expression canonicalisation: expression-canonicalisation.md
       - Lists: lists.md
-  - How it works: how-it-works.md
+  - How it works:
+      - Finding the licence: how-it-works.md
+      - A stated choice: choice-statements.md
   - Development: development.md
 
 theme:

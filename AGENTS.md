@@ -38,8 +38,10 @@ to this file: edit `AGENTS.md`.
   `docs/index.md`). Detail goes in `docs/`, not the README. A change to any
   of `resolve()`'s fields, categories, trust or refusal reasons updates
   `docs/resolve.md`, one to quote marks or what a value may look like
-  `docs/resolve-values.md` (`tests/test_resolver_shapes.py` checks the
-  category table). `docs/` is also the site
+  `docs/resolve-values.md` (names, titles and URLs: `docs/resolve-names.md`;
+  `tests/test_resolver_shapes.py` checks the category table), one to a field
+  of `detect`'s record `docs/detect-record.md`, to an option of `detect()`
+  `docs/detect-options.md`. `docs/` is also the site
   <https://bact.github.io/licenseid/> (`mkdocs.yml`, published by
   `pages.yml`): a new page joins `nav` there.
 - `docs/lists.md` is GENERATED, never edited by hand: the lists `resolve()`

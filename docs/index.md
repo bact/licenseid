@@ -24,15 +24,19 @@ licenseid resolve "GPLv2 or later"
 ## Where to go
 
 - [Installation](installation.md) and the [command line](cli.md).
-- [Output](output.md): the text record, JSON and error lines.
-- [Python API](python-api.md).
-- [What `resolve()` reads](resolve-values.md),
+- [Output](output.md): the text record, JSON and error lines, and [the
+  record of `detect`](detect-record.md), field by field.
+- [Python API](python-api.md) and [the options of
+  `detect()`](detect-options.md).
+- [What `resolve()` reads](resolve-values.md), [the names and URLs it
+  reads](resolve-names.md),
   [its result](resolve.md) and [its reading flow](resolve-flow.md).
 - [Expression canonicalisation](expression-canonicalisation.md): the
   order and form of an answer.
 - [Lists](lists.md): the aliases, titles, classifiers, URLs and named rules
   `resolve()` reads, generated from the code.
-- [How it works](how-it-works.md).
+- [How it works](how-it-works.md), and when an input states [a choice of
+  licences](choice-statements.md).
 - [Development](development.md).
 
 The source is on [GitHub](https://github.com/bact/licenseid) and the package
