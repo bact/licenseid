@@ -46,12 +46,12 @@ one lower.
 | Statements | ≤50 | 35 (config) | 35 (`tests/test_update_matrix.py::test_update_matrix`) |
 | McCabe | ≤10 | 10 (at target) | 10 (`choicematch.choice_result`, `detector._match_text`, `scripts/generate_fixtures.py::_run_types`, `tests/test_readers_case.py::_folded`) |
 | Cognitive | ≤15 | 18 | 18 (`choicelines`, `ranking`, `resolveleaf`, `templatevars`); next 17 (in nine files) |
-| Module lines | soft 400-500 / hard 800 | 707 (config) | 707 (`dbcheck.py` and `detector.py`); next `markers.py` 705 |
+| Module lines | soft 400-500 / hard 800 | 707 (config) | 707 (`dbcheck.py`); next `markers.py` 705 |
 
 Each ceiling is an exact ratchet. Cognitive to 17 needs `choicelines.py`,
 `ranking.py`, `resolveleaf.py` and `templatevars.py`, on the matching path:
 run `tools.golden`. Locals to 18 needs eight functions; module lines under
-707 needs both `dbcheck.py` and `detector.py` shorter.
+707 needs `dbcheck.py` shorter.
 
 Files of 600 lines or more (`wc -l`; the four names of `AGENTS.md` are one
 file; generated outputs and fixtures left out), 2026-12-24, on the tree
@@ -60,11 +60,11 @@ after 0.10.4:
 | Lines | File |
 | --- | --- |
 | 1,548 | `CHANGELOG.md` (one file by design) |
-| 815 | `AGENTS.md` (also `CLAUDE.md`, `GEMINI.md`, `.github/copilot-instructions.md`) |
+| 715 | `AGENTS.md` (also `CLAUDE.md`, `GEMINI.md`, `.github/copilot-instructions.md`) |
 | 750 | `working-docs/implementation/tech-debt-resolved-0-10.md` |
 | 707 | `src/licenseid/dbcheck.py` |
-| 707 | `src/licenseid/detector.py` |
 | 705 | `src/licenseid/markers.py` |
+| 704 | `src/licenseid/detector.py` |
 | 711 | `working-docs/implementation/declared-value-resolver-0-7.md` |
 | 689 | `src/licenseid/database.py` |
 | 682 | `tests/test_cli_matrix_judge.py` |
@@ -83,10 +83,10 @@ after 0.10.4:
 | 617 | `tests/test_markers_structured.py` |
 | 612 | `tests/harness_changes_grams.py` |
 
-`AGENTS.md` (815) is over the hard limit, and nothing checks it: item 2
-below. Within 100 lines of the limit: `tech-debt-resolved-0-10.md` (750),
-`declared-value-resolver-0-7.md` (711), `dbcheck.py` and `detector.py` (707;
-`detector.py` has its own rule to stay under 800), `markers.py` (705).
+Within 100 lines of the hard limit: `tech-debt-resolved-0-10.md` (750),
+`AGENTS.md` (715; item 2 below), `declared-value-resolver-0-7.md` (711),
+`dbcheck.py` (707), `markers.py` (705) and `detector.py` (704, with its own
+rule to stay under 800).
 
 ## Backlog, priority order
 
@@ -105,17 +105,15 @@ offender; a file-size problem only.
   re-exported from `database.py`, if the file grows past the hard limit.
 - Impact 1, Risk 1, Effort 2.
 
-### 2. Nothing checks the size of `AGENTS.md` (Priority 20)
+### 2. `AGENTS.md` is over the soft limit (Priority 8)
 
-815 lines on 2026-12-24 (889 on 2026-12-03, 941 before the module map
-moved to `../implementation/module-map.md`): every agent session reads all
-of it. The file-size rule covers all files; no test or linter checks
-Markdown length, so nothing stops it.
+715 lines on 2026-12-24 (815 before the detail of its rules moved to
+`../implementation/agent-rules.md`; 889 on 2026-12-03): every agent session
+reads all of it. `tests/test_agent_instructions.py` fails past 800.
 
-- **Fix**: move rationale sentences that a rule does not need into
-  `working-docs/` (15 lines to go to the hard limit, about 300 to the soft
-  one); a split by topic if that is not enough.
-- Impact 2, Risk 2, Effort 3.
+- **Fix**: a rule that binds one module only goes in `agent-rules.md`, with
+  one line and a pointer in `AGENTS.md`.
+- Impact 2, Risk 0, Effort 2.
 
 ### 3. `resolveleaf.py` nears the hard limit (Priority 8)
 
