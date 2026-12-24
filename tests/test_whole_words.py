@@ -1,0 +1,48 @@
+# SPDX-FileContributor: Arthit Suriyawongkul
+# SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
+# SPDX-FileType: SOURCE
+# SPDX-License-Identifier: Apache-2.0
+
+"""A pattern that looks for a word anywhere in a text matches the whole word,
+never a piece of another ("version" in "Conversion", "or" in "for")."""
+# pylint: disable=missing-function-docstring,protected-access
+
+import re
+
+import pytest
+
+from licenseid import choicematch, mentions
+
+
+@pytest.mark.parametrize(
+    ("pattern", "text", "left"),
+    [
+        (
+            mentions._RE_VERSION_WORD,
+            "Apache License, Version 2.0",
+            "Apache License 2.0",
+        ),
+        (mentions._RE_VERSION_WORD, "Apache License version 2.0", "Apache License 2.0"),
+        (mentions._RE_VERSION_WORD, "Foo Conversion 2.0", "Foo Conversion 2.0"),
+        (mentions._RE_VERSION_WORD, "Subversion License", "Subversion License"),
+        (choicematch._RE_ARTICLE, "The MIT license", " MIT license"),
+        (choicematch._RE_ARTICLE, "Breathe MIT license", "Breathe MIT license"),
+    ],
+)
+def test_a_word_inside_another_is_left_alone(
+    pattern: re.Pattern[str], text: str, left: str
+) -> None:
+    assert pattern.sub(" ", text) == left
+
+
+@pytest.mark.parametrize(
+    ("name", "license_id"),
+    [
+        ("GPL 2.0 or later", "GPL-2.0-or-later"),
+        ("GPL v2 or any later version", "GPL-2.0-or-later"),
+        ("GPL v2 for later use", "GPL-2.0-only"),
+        ("GPL v2 vendor newer", "GPL-2.0-only"),
+    ],
+)
+def test_only_the_word_or_grants_later_versions(name: str, license_id: str) -> None:
+    assert mentions._name_variants(name)[-1] == license_id

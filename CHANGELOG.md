@@ -21,6 +21,11 @@ and this project adheres to
   name it cannot read (`dual-licensed under the MIT and BSD licenses`), not
   the other name at score 1 ([#398])
 
+### Fixed
+
+- A licence name is read by whole words: `Conversion 2.0` holds no `Version`,
+  and `GPL v2 for later use` is no "or later"
+
 ## [0.10.5] - 2026-12-24
 
 ### Added

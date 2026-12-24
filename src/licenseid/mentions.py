@@ -19,7 +19,9 @@ from licenseid.types import LicenseDetails
 # "Apache License, Version 2.0" → "Apache License 2.0". A run of white
 # space is tried from its first character only: ",?\s*Version" retries
 # it from every one and is quadratic (3 s at 40,000 spaces).
-_RE_VERSION_WORD = re.compile(r"(?:,\s*|(?<![\s,])\s+)?(?a:Version)\s+", re.IGNORECASE)
+_RE_VERSION_WORD = re.compile(
+    r"(?:,\s*|(?<![\s,])\s+)?\b(?a:Version)\s+", re.IGNORECASE
+)
 
 # Heading patterns — allow optional words after "License/Licensing"
 # so "## License Agreement" and "## Licensing Information" both match.
@@ -149,7 +151,7 @@ def _name_variants(name: str) -> list[str]:
         if "." not in ver:
             ver += ".0"
         or_later = bool(
-            re.search(r"or\s+(?:\w+\s+){0,2}(?:later|newer)\b", name, re.IGNORECASE)
+            re.search(r"\bor\s+(?:\w+\s+){0,2}(?:later|newer)\b", name, re.IGNORECASE)
         )
         gpl_id = f"{family}-{ver}-{'or-later' if or_later else 'only'}"
         variants.append(gpl_id)
