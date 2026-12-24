@@ -87,14 +87,22 @@ anywhere in the input gives none.
 
 ## A choice that the input ends
 
-A sentence outside the statement may end the choice: it says so ("This software
-is no longer dual-licensed", "This no longer applies"), it grants from a version
-or a date on, or now ("As of version 2.0, foo is licensed under the
-GPL-3.0-only.", "Foo is now licensed under ..."), or it comes after the
-statement and grants the whole work another licence ("This project is licensed
-under the ISC license."). Then the choice is no answer: the text tiers answer,
-or nothing. A grant of a part ("The bundled font is licensed under ...") or of
-the versions before ("Versions before 2.0 are licensed under ...") ends nothing.
+A sentence outside the statement may end the choice. Then `detect` gives no
+answer. Such a sentence does one of these:
+
+- It denies the choice, or a licence of it: "This software is no longer
+  dual-licensed", "This no longer applies", "It is no longer licensed under the
+  MIT License."
+- It grants the work a licence that the choice does not offer, from a version or
+  a date on, or now: "As of version 2.0, foo is licensed under the
+  GPL-3.0-only.", "Foo was relicensed under the ISC License."
+- It comes after the statement and grants "this project" such a licence: "This
+  project is licensed under the ISC license."
+
+These end nothing: a grant of a part ("The bundled font is now licensed under
+the ISC License."), a grant of the versions before ("Versions before 2.0 are
+licensed under ..."), and the end of another licence ("Foo is no longer licensed
+under the GPL.").
 
 ## An "Alternatively" and the grant before it
 

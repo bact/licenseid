@@ -8,9 +8,12 @@
 under MIT and Apache-2.0. ... As of version 2.0, it is under the GPL"."""
 # pylint: disable=missing-function-docstring,redefined-outer-name
 
+import json
 import time
+from pathlib import Path
 
 import pytest
+from several_texts import LONG_TEXTS
 from template_texts import long_text, template_texts_db
 from timing import slack
 
@@ -29,14 +32,23 @@ ENDED = [
     "As of version 2.0, foo is licensed under the GPL-3.0-only.",
     "Starting with 2.0, the project is available under the ISC License.",
     "Since v2 the code is released under the ISC License.",
+    "From 1 January 2024 foo is licensed under the ISC License.",
     "Foo is licensed under the ISC License as of version 3.",
+    "Version 2.0 and later are licensed under the GPL-3.0-only.",
+    "Versions from 2.0 are licensed under the ISC License.",
+    "Newer versions are licensed under the ISC License.",
     "### Since version 2\n\nLicensed under the ISC License.",
     "## From version 2.\n\nLicensed under the ISC License.",
     "Foo is now licensed under the ISC License.",
     "Foo is now only available under the ISC License.",
     "The project was relicensed under the ISC License in 2023.",
+    "The project has been relicensed from MIT/Apache-2.0 to the GPL-3.0-only.",
+    "- Relicensed under the ISC License.\n- Faster.",
+    "- Faster\n- Relicensed under the ISC License",
     "We changed the license to ISC in 2.0.",
+    "We switched to the GPL-3.0-only in version 3.",
     "This software is no longer dual-licensed.",
+    "This choice is no longer offered.",
     "It is no longer licensed under the MIT License.",
     "It is no longer available under MIT.",
     "Update: we no longer use the Apache License.",
@@ -44,21 +56,48 @@ ENDED = [
     "The Apache License is no longer offered.",
     "This project is licensed under the ISC license.",
     "This project is licensed under the GPL-3.0-only.",
+    "This project is licensed under the GNU General Public License version 3.",
 ]
 STANDS = [
+    # Of a part, or of the versions before.
     "The bundled font is licensed under the ISC license.",
+    "The bundled font has been relicensed under the ISC license.",
+    "The vendored parser is now licensed under the ISC License.",
+    "The bundled font is no longer licensed under the MIT License.",
+    "Documentation is now licensed under the ISC License.",
+    "As of version 2.0, the documentation is licensed under the ISC License.",
     "Contributions are licensed under the MIT license.",
-    "Python 2 is no longer supported.",
-    "Support for version 1 is no longer provided under any circumstances.",
-    "As of version 2.0, foo needs Python 3.8.",
-    "Released in 2015.",
-    "Foo now supports Windows.",
+    "Contributions are now licensed under the ISC License.",
     "Versions before 2.0 are licensed under the ISC License.",
     "Before 2.0 it was released under the ISC License.",
+    # Of another licence, or of the choice itself.
+    "Foo is no longer licensed under the GPL.",
+    "The old GPL license no longer applies.",
+    "Foo was relicensed from the GPL-3.0-only in 2019.",
+    "We changed the license from GPL to MIT/Apache in version 0.4.",
+    "- Relicensed under MIT/Apache-2.0",
+    "Since version 0.5 the project is licensed under MIT OR Apache-2.0.",
+    "As of version 1.0, foo is available under either license.",
+    "As of version 1.0, foo is licensed under these terms.",
+    "Foo is now licensed under both.",
+    "Foo is now released under these terms, moved from the GPL-3.0-only.",
+    # A licence named far from the grant is not the one it grants.
+    f"Foo is now released under these terms, {'which are said ' * 6}not ISC",
     'Licensed under the Apache License, Version 2.0 (the "License").',
     "This project is licensed under the terms of either license.",
     "This project is licensed under Apache-2.0 or MIT.",
     "This project is licensed under the terms in LICENSE.",
+    # Of neither.
+    "Python 2 is no longer supported.",
+    "- Python 2 is no longer supported\n- license: changed the badge",
+    "Support for version 1 is no longer provided under any circumstances.",
+    "This no longer applies to Windows.",
+    "You no longer need to accept the license when installing.",
+    "The library no longer uses the MIT-licensed parser.",
+    "Moved the license to its own file.",
+    "The library is now available under the name foo2.",
+    "As of version 2.0, foo needs Python 3.8.",
+    "Foo now supports Windows.",
     "## Since version 2\n\nFoo reads files.\n\nIt is licensed under these terms.",
 ]
 
@@ -79,7 +118,7 @@ def test_a_choice_ended(detector: LicenseDetector, said: str) -> None:
     assert _ended(f"{CHOICE}\n\n{said}")
     for prose in ("", PROSE):
         text = f"# Foo\n\n{prose}\n\n## License\n\n{CHOICE}\n\n{said}\n"
-        assert all(" OR " not in r["expression"] for r in detector.detect(text=text))
+        assert not detector.detect(text=text)
 
 
 @pytest.mark.parametrize("said", STANDS)
@@ -89,9 +128,24 @@ def test_a_choice_that_stands(detector: LicenseDetector, said: str) -> None:
     assert detector.detect(text=text)[0]["expression"] == PAIR
 
 
-def test_the_licence_from_then_on_answers(detector: LicenseDetector) -> None:
-    text = f"# Foo\n\n{PROSE}\n\n## License\n\n{CHOICE}\n\n{ENDED[0]}\n"
-    assert detector.detect(text=text)[0]["expression"] == "GPL-3.0-only"
+def test_a_choice_of_texts_held_that_has_ended(detector: LicenseDetector) -> None:
+    # No answer, never one text of the two.
+    texts = "\n\n".join(long_text(name) for name in ("MIT", "ISC"))
+    choice = "This project is dual-licensed under the MIT and ISC licenses."
+    text = f"{choice}\n\n{{}}\n\n{texts}\n"
+    found = detector.detect(text=text.format("Foo is no longer under the GPL."))
+    assert found[0]["expression"] == "ISC OR MIT"
+    assert not detector.detect(text=text.format(ENDED[0]))
+
+
+@pytest.mark.parametrize(
+    "path", sorted(LONG_TEXTS.glob("*.json")), ids=lambda p: p.stem
+)
+def test_no_licence_text_ends_a_choice(path: Path) -> None:
+    # "You may no longer exercise any of the rights granted to You by this
+    # License" (AFL-3.0, OSL-3.0).
+    text = json.loads(path.read_text(encoding="utf-8"))["license_text"]
+    assert not ended(f"{CHOICE}\n\n{text}", [CHOICE], lambda word: True)
 
 
 @pytest.mark.parametrize(

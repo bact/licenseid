@@ -153,8 +153,9 @@ class _Offered(NamedTuple):
     before: list[str]
     after: list[str]
     forewords: list[str]
-    cut: bool  # a statement goes on past the blank line it is cut at, or ended
-    entry: bool  # it may be of one entry of a list of works, or has ended
+    cut: bool  # a statement goes on past the blank line it is cut at
+    entry: bool  # it may be of one entry of a list of works
+    ended: bool  # another sentence ends the choice
 
 
 #: How many words round a statement a text it leaves unnamed is looked for
@@ -320,10 +321,16 @@ def _offered(text: str, held: Held) -> _Offered | None:
         end = at + len(line)
         after.append(" ".join(text[end : end + _REACH_WORDS].split()[:WINDOW]))
         cut = cut or goes_on_below(text, at, end)
-    # An ended choice offers nothing now: the tiers answer, or none.
-    over = ended(text, statements, held.listed)
-    entry = over or of_one_entry(text, statements, held.listed)
-    return _Offered(texts, clauses, before, after, forewords, cut or over, entry)
+    return _Offered(
+        texts,
+        clauses,
+        before,
+        after,
+        forewords,
+        cut,
+        entry=of_one_entry(text, statements, held.listed),
+        ended=ended(text, statements, held.listed),
+    )
 
 
 # Words of a grant in the sentence before an "Alternatively" that grants no
@@ -355,8 +362,9 @@ def choice_of(text: str, held: Held, variant: Variant) -> Choice | None:
     it leaves out, a third licence, a sentence not read. A statement quoted
     from a held text (``Held.quoted``) states no choice of the input."""
     offered = _offered(text, held)
-    if offered is None or both_apply(text):
-        # No statement read, or "You must comply with both licenses."
+    if offered is None or offered.ended or both_apply(text):
+        # No statement read, one that has ended, or "You must comply with both
+        # licenses."
         return _doubtful(text, held) if offered is None else Choice("", Evidence())
     texts, clauses = offered.texts, offered.clauses
     # An "Alternatively" whose first licence is never read offers its own
