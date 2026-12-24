@@ -93,14 +93,23 @@ _RE_THIS_DENIED: Final = re.compile(
     rf"(?:this|the\s+above)\s+no\s+longer\s+applies(?:\s+{_FROM})?[.!]?", _FLAGS
 )
 # One that denies a licence: ends the choice where the choice offers it. Not
-# "no longer under the MIT License only", which says why there is a choice.
+# "no longer under the MIT License only" (or "alone"), which says why there is
+# a choice.
 _RE_LICENCE_DENIED: Final = re.compile(
     rf"(?:{_WORK}\s+(?:is\s+)?)?no\s+longer\s+(?:(?:licen[cs]ed|released"
-    r"|distributed|available)\s+under\b(?P<under>(?:(?!\sonly\b).){0,80})"
+    r"|distributed|available)\s+under\b(?P<under>"
+    r"(?:(?!\s(?:only|alone|just|but)\b).){0,80})"
     rf"|uses?\s+(?P<used>.{{0,60}}?)\s+{_LICENCE}[.!]?)"
     rf"|the\s+(?P<subject>\w.{{0,60}}?)\s+{_LICENCE}\s+(?:is\s+)?no\s+longer"
     r"\s+(?:applies|valid|offered|available)\b.{0,40}",
     _FLAGS,
+)
+# The words of a licence's own name in one: "the bundled Apache license" and
+# "a dependency under the MIT license" are of a part.
+_RE_OWN: Final = re.compile(
+    r"(?:(?:the|a|an|our|its)\s+)?(?:old\s+)?[A-Z0-9][\w.,+-]*"
+    r"(?:\s+v?[A-Z0-9][\w.,+-]*){0,5}",
+    re.ASCII,
 )
 # An opening word that says nothing ("Update: we no longer ...").
 _RE_OPENING: Final = re.compile(
@@ -111,11 +120,17 @@ _RE_OPENING: Final = re.compile(
 # A list item is a sentence of its own.
 _RE_ITEM: Final = re.compile(r"\n[ \t]*(?=(?:[-+*]|\d+[.)])[ \t])", re.ASCII)
 
-_RE_NAME: Final = re.compile(r"(?<![\w.-])[A-Za-z0-9]+(?:[.-]\w+)*", re.ASCII)
+# Not "GPL-compatible", "BSD-style".
+_RE_NAME: Final = re.compile(
+    r"(?<![\w.-])(?!\w+-(?:compatible|style|like)\b)[A-Za-z0-9]+(?:[.-]\w+)*",
+    re.ASCII,
+)
 # The GNU licences by their names, as their short ones; "GNU" alone is none
 # ("available under GNU/Linux").
 _RE_GNU: Final = re.compile(
-    r"\b(?:gnu\s+)?(?:(affero|lesser|library)\s+)?general\s+public\b", _FLAGS
+    r"\b(?:gnu\s+)?(?:(affero|lesser|library)\s+(?:gnu\s+)?)?"
+    r"(?:general\s+public|gpl)(?![\w-]|\.\w)",
+    _FLAGS,
 )
 _GNU: Final = {"affero": " agpl ", "lesser": " lgpl ", "library": " lgpl "}
 # A licence family that a sentence names in words, not as an ID, and the one
@@ -126,7 +141,7 @@ _RE_FAMILY: Final = re.compile(
 _SAME: Final = {"boost": "bsl", "eclipse": "epl", "mozilla": "mpl"}
 # Where the licence a grant names ends: more words are of something else
 # ("under these terms, not the GPL").
-_RE_CUT: Final = re.compile(r"[;,(]|\b(?:from|not|except)\b", _FLAGS)
+_RE_CUT: Final = re.compile(r"[;,(]|\b(?:from|not|except|instead|because|as)\b", _FLAGS)
 # A name that is a licence's for sure: "available under Ruby 3" names none.
 _RE_SURE: Final = re.compile(rf"{_LICENCE}|gpl|\w-\d", _FLAGS)
 
@@ -175,7 +190,10 @@ def _denies(
     denial = _RE_LICENCE_DENIED.fullmatch(sentence)
     if denial is None:
         return False
-    denied = names(denial["under"] or denial["used"] or denial["subject"] or "")
+    own = denial["used"] or denial["subject"]
+    if own and not _RE_OWN.fullmatch(own):
+        return False
+    denied = names(denial["under"] or own or "")
     return bool(denied) and denied <= offer
 
 

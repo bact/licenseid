@@ -83,6 +83,16 @@ STANDS = [
     "Foo is no longer licensed under the LGPL.",
     "Foo is no longer licensed under the MIT License only.",
     "Foo is no longer licensed only under Apache-2.0.",
+    "Foo is no longer licensed under the MIT License alone.",
+    "Foo is no longer licensed under just the MIT License.",
+    "Foo is no longer licensed under the MIT License, but under MIT or Apache-2.0.",
+    "Foo is now released under GPL-compatible licenses.",
+    "This project is licensed under BSD-style terms.",
+    "As of version 1.0, foo is licensed under two licenses instead of the GPL.",
+    "- Foo no longer uses a dependency under the Apache License.",
+    "- The link to the Apache license is no longer valid.",
+    "- The bundled Apache license is no longer valid.",
+    "- The vendored parser's MIT license no longer applies.",
     "Since version 1.0, foo is released under these licenses; it was ISC before.",
     "This project is licensed under the same terms as Rust, not the GPL.",
     "Foo is now released under these terms, moved from the GPL-3.0-only.",
@@ -144,6 +154,14 @@ def test_a_choice_that_stands(detector: LicenseDetector, said: str) -> None:
     assert detector.detect(text=text)[0]["expression"] == PAIR
 
 
+def test_the_end_of_the_lesser_gpl_is_not_the_gpl_s() -> None:
+    choice = "Dual-licensed under BSD-3-Clause and the GPL version 2."
+    said = "Foo is no longer licensed under the GNU {}."
+    for name, expected in (("Lesser GPL", False), ("GPL", True)):
+        text = f"{choice}\n\n{said.format(name)}"
+        assert ended(text, [choice], lambda word: False) is expected
+
+
 def test_a_choice_of_texts_held_that_has_ended(detector: LicenseDetector) -> None:
     # No answer, never one text of the two.
     texts = "\n\n".join(long_text(name) for name in ("MIT", "ISC"))
@@ -181,6 +199,8 @@ def test_a_sentence_before_the_choice(before: str, expected: bool) -> None:
     [
         ("MIT and the GNU General Public License version 2", "GPLv2", False),
         ("MIT and the GNU General Public License version 2", "the LGPL", True),
+        ("MIT and the LGPL version 2.1", "the GNU Lesser GPL", False),
+        ("MIT and GPLv2", "the Affero GNU GPL", True),
         ("MIT and GPLv2+", "the GNU General Public License", False),
         ("MIT and LGPLv3", "the GNU Lesser General Public License", False),
         ("MIT and the Boost Software License 1.0", "BSL-1.0", False),
