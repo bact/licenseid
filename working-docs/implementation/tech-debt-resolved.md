@@ -1,6 +1,6 @@
 ---
 Created: 2026-10-02
-Last-Modified: 2026-11-18
+Last-Modified: 2026-12-23
 SPDX-FileContributor: Arthit Suriyawongkul
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
@@ -515,7 +515,8 @@ roadmap's. Moved out of the roadmap on 2026-10-02. Items resolved from
   have had.
   Resolved since (checked 2026-11-18): `update` stamps `license_list_version`
   after the fingerprints (`database._update_db_records`), so a run killed in
-  between leaves an unstamped database that the next `update` rebuilds. The
+  between leaves an unstamped database that the next `update` rebuilds
+  (since 2026-12-23, PR #370, one transaction: nothing is in between). The
   reason: without fingerprints the top match changes (`MIT` became `Xnet` for
   MIT text), a different licence with no warning. A `sqlite3` failure after
   the check exits 2 on the CLI (`database: unreadable`); the API keeps raising

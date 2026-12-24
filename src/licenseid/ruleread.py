@@ -7,12 +7,16 @@
 (:func:`detect_read`), and whether it read it by a rewrite rule, for
 the ``EXACT`` of a tag or a field (roadmap item 52)."""
 
+import unicodedata
+
+from licenseid.exprtokens import LINE_BREAKS
 from licenseid.hiddenchars import cuts_hidden
 from licenseid.listlookup import ListLookup, NamesInUse
 from licenseid.resolvefirst import is_exact, was_cut
 from licenseid.resolver import as_read, line_break, resolve_with
+from licenseid.resolvereason import CHARACTER_CONDITIONS
 from licenseid.resolvertypes import Resolution
-from licenseid.types import CandidateMatch
+from licenseid.types import CandidateMatch, RawMatch
 
 
 def detect_read(db: ListLookup, value: str) -> Resolution:
@@ -23,6 +27,33 @@ def detect_read(db: ListLookup, value: str) -> Resolution:
     read on the list without those names
     (:class:`licenseid.listlookup.NamesInUse`), as 0.10.0 read it."""
     return resolve_with(NamesInUse(db), value)
+
+
+def as_declared(db: ListLookup, value: str, found: list[RawMatch]) -> list[RawMatch]:
+    """*found*, the results of *value*, a declared ID (``license_id``,
+    ``--id``), held to ``resolve()``'s rules for characters as every declared
+    value is (roadmap item 85): none where it refuses the value for them (a
+    line break inside it, :func:`broken_field`; a control or format
+    character, :data:`licenseid.resolvereason.CHARACTER_CONDITIONS`), none
+    exact where it took characters off (``MIT\\x1f``: ``invisible
+    characters``). ``resolve()`` is asked only for a value with such a
+    character: an ID without one is read once, as before."""
+    if not any(_judged(char) for char in value):
+        return found
+    resolution = detect_read(db, value)
+    reason = resolution["reason"] or ""
+    if reason.partition(":")[0] in CHARACTER_CONDITIONS or broken_field(db, value):
+        return []
+    if was_cut(resolution):
+        for match in found:
+            match["exact"] = False
+    return found
+
+
+def _judged(char: str) -> bool:
+    """Whether ``resolve()`` may refuse or cut a value for *char*: a line
+    break, a control, format or surrogate character."""
+    return char in LINE_BREAKS or unicodedata.category(char) in ("Cc", "Cf", "Cs")
 
 
 def broken_field(db: ListLookup, value: str) -> bool:
@@ -72,19 +103,30 @@ def tag_inexact(
     is an expression ``resolve()`` gave, which no rule reads
     (``tests/test_resolve_first_once.py``): it is not read again. A field is
     given as *raw*, its whole value: it is not exact either when ``resolve()``
-    cut it (``MIT or later.`` leaves its end mark off, as ``MIT.`` does)."""
+    cut it (``MIT or later.`` leaves its end mark off, as ``MIT.`` does), on
+    the whole List: the List name of a deprecated ID (``wxWindows Library
+    License.``) is cut too (roadmap item 83)."""
     if expression != granted:
         return True
     if resolved:
         return False
-    return rule_read(db, granted) or (raw is not None and was_cut(detect_read(db, raw)))
+    return rule_read(db, granted) or (
+        raw is not None and was_cut(resolve_with(db, raw))
+    )
+
+
+def decided_if(cut: bool, found: list[CandidateMatch]) -> list[CandidateMatch]:
+    """*found*, none exact if *cut*: the reader left characters off the value
+    (an end mark of ``MIT License.`` in a field), as ``resolve()`` judges
+    the argument (``separator``, roadmap item 83)."""
+    if cut:
+        for match in found:
+            match["decided"] = True
+    return found
 
 
 def hidden_cut(value: str, found: list[CandidateMatch]) -> list[CandidateMatch]:
     """*found*, the candidates of a tag or field *value*, none exact if the
     reader left off a hidden character of *value* that is not zero-width, as
     ``resolve()`` judges the argument (``invisible characters``)."""
-    if cuts_hidden(value):
-        for match in found:
-            match["decided"] = True
-    return found
+    return decided_if(cuts_hidden(value), found)

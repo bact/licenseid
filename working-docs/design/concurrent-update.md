@@ -1,6 +1,6 @@
 ---
 Created: 2026-11-03
-Last-Modified: 2026-11-18
+Last-Modified: 2026-12-23
 SPDX-FileContributor: Arthit Suriyawongkul
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
@@ -9,8 +9,10 @@ SPDX-License-Identifier: Apache-2.0
 
 # Reading the database while `update` rebuilds it
 
-Status: design. Not built: planned for 0.8, not done by 0.9.0 (`database.py`
-still commits the three steps apart; roadmap item 46). Checked 2026-11-18.
+Status: design. Proposal B step 1 is built (2026-12-23, PR #370): the rows,
+the fingerprints (computed before the transaction) and the version are one
+transaction. Steps 2 and 3, the busy timeout and `VACUUM`, are not (roadmap
+item 46). The problem below is as it stood before.
 
 ## The problem
 

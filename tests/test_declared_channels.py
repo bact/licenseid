@@ -45,6 +45,7 @@ POSITIONS = {
     "plus": "GPL-2.0{c}+",
     "glued": "MIT{c}OR ISC",
     "url": "https://opensource.org/licenses/MIT{c}License",
+    "with": "GPL-2.0-only{c}WITH Classpath-exception-2.0",
 }
 CHANNELS = ["text", "tag", "package-json", "pyproject", "license-id"]
 
@@ -72,27 +73,28 @@ EXCEPTIONS: dict[tuple[str, str, str], str] = {
         (char, position, "license-id"): _ONE_ID
         for char in CHARS
         for position in POSITIONS
-        if not (position == "end" and char in ("nbsp", "tab", "emsp", "idsp"))
-        and not (position == "end" and char in ("vt", "ls"))
+        # resolve()'s character rules, then the shape (roadmap item 85)
+        if position not in ("end", "with") or char in ("zwsp", "shy")
     },
     **{(char, "grant", "text"): _TEXT for char in ("fs", "us")},
     **{
         (char, position, "text"): _LINES
         for char in ("vt", "ls")
-        for position in ("name", "operands", "grant")
+        for position in ("name", "operands", "grant", "with")
     },
     **{
         (char, position, "tag"): _TAG_BREAK
         for char in ("vt", "ls")
-        for position in ("operands", "grant")
+        for position in ("operands", "grant", "with")
     },
     **{
         (char, position, channel): _CONTROL
         for char in ("fs", "us")
-        for position in ("operands", "grant")
+        for position in ("operands", "grant", "with")
         for channel in ("tag", "package-json", "pyproject")
     },
     **{(char, "glued", "tag"): _CUT for char in ("zwsp", "shy")},
+    **{(char, "with", "tag"): _CUT for char in ("zwsp", "shy")},
     **{(char, "plus", "tag"): _CUT for char in ("zwsp", "shy")},
     **{
         (char, "glued", channel): _CONTROL

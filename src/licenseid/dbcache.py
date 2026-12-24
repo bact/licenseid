@@ -22,7 +22,7 @@ from typing import TypeVar, cast
 
 from licenseid.dbconnection import Connections
 from licenseid.dbschema import LICENSE_FLAGS
-from licenseid.dbverdict import empty_refusal
+from licenseid.dbverdict import connection_refusal, empty_refusal
 from licenseid.gramselect import ListFlags
 from licenseid.gramstore import GramCache
 from licenseid.listlookup import ListedUrl, UrlRow, fold_case, index_urls
@@ -100,6 +100,11 @@ class TableCache:
     ``update`` stamps every rebuild with ``last_update_datetime``. The
     stamp is read again once per ``reading()`` block, and at every lookup
     outside one: a new stamp, from this process or another, drops every read.
+    On a handle that only reads (``create=False``), a new stamp after a
+    known one is a file rebuilt or replaced since it was judged: it is
+    judged again (``dbverdict.connection_refusal``), so a file of 0.9.x put
+    in its place is ``build vN outdated``, as at opening, not read for its
+    names.
     """
 
     def __init__(self, connections: Connections) -> None:
@@ -188,7 +193,14 @@ class TableCache:
             row = conn.execute(
                 "SELECT value FROM db_metadata WHERE key = 'last_update_datetime'"
             ).fetchone()
-        stamp: str | None = row[0] if row else None
+            stamp: str | None = row[0] if row else None
+            judge = not self._connections.create and self._stamp is not None
+            if stamp != self._stamp and judge:
+                # Before the reads are dropped: a refusal leaves the stamp
+                # known, so every later lookup is refused too.
+                refusal = connection_refusal(conn, self._connections.label)
+                if refusal is not None:
+                    raise refusal[1]
         if stamp != self._stamp:
             self.clear()
             self._stamp = stamp

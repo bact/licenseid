@@ -36,7 +36,7 @@ from packaged_list import database_of, synthetic_bundle
 from release_fakes import ship
 
 import licenseid
-from licenseid import database, dbcheck, dbschema, dbverdict
+from licenseid import database, dbcache, dbcheck, dbschema, dbverdict
 from licenseid.cli import cli
 from licenseid.database import LicenseDatabase
 from licenseid.detector import LicenseDetector
@@ -247,11 +247,12 @@ def test_the_fts_table_alone_is_licenseids_own(tmp_path: Path) -> None:
 
 @contextlib.contextmanager
 def _verdicts() -> Iterator[mock.Mock]:
-    """Every call of ``dbverdict.connection_refusal``, from either module."""
+    """Every call of ``dbverdict.connection_refusal``, from any module."""
     spy = mock.Mock(wraps=dbverdict.connection_refusal)
     with (
         mock.patch.object(dbcheck, "connection_refusal", spy),
         mock.patch.object(database, "connection_refusal", spy),
+        mock.patch.object(dbcache, "connection_refusal", spy),
     ):
         yield spy
 

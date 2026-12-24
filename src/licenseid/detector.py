@@ -51,13 +51,13 @@ from licenseid.retrieval import (
     get_candidates,
     text_candidates,
 )
-from licenseid.ruleread import declared_values, detect_read
+from licenseid.ruleread import as_declared, declared_values, detect_read
 from licenseid.shorttext import (
     EXACT_MATCH_SCORE,
     SHORT_TEXT_WORDS,
-    exact_id_match,
     match_name_tier,
     match_version_key,
+    read_id_match,
 )
 from licenseid.similarity import (
     boost_by_fingerprint,
@@ -124,7 +124,8 @@ class LicenseDetector:
             or self._resolve_loose_with(license_id)
             or self._as_resolve_reads(license_id)
         )
-        return declared or self._with_flags(match_version_key(self.db, license_id))
+        found = declared or self._with_flags(match_version_key(self.db, license_id))
+        return as_declared(self.db, license_id, found)  # resolve()'s characters
 
     def _with_flags(self, matches: list[RawMatch]) -> list[RawMatch]:
         """*matches*, each given the flags of its expression if it has none
@@ -230,7 +231,7 @@ class LicenseDetector:
         if disambiguated == "":
             return []  # resolve() refuses it ("GPL-2.0; or later"): no reading
         if disambiguated:
-            match = read_from([exact_id_match(disambiguated)], ctx.target_text)[0]
+            match = read_from([read_id_match(disambiguated)], ctx.target_text)[0]
             set_flags(match, self.markers.license_flags(disambiguated))
             return [match]
         if refuses_text_match(reason, ctx.target_text):
@@ -448,9 +449,7 @@ class LicenseDetector:
     def _as_resolve_reads(self, value: str) -> list[RawMatch]:
         """*value* as resolve() reads it, or nothing if it refuses it."""
         resolution = detect_read(self.db, value)
-        if resolution["expression"] is None:
-            return []
-        return self._answer_of(resolution)
+        return self._answer_of(resolution) if resolution["expression"] else []
 
     def _answer_of(self, resolution: Resolution) -> list[RawMatch]:
         """The results of *resolution*'s expression, made what the resolution
