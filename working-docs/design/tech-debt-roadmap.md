@@ -148,7 +148,7 @@ Impact 4, Risk 3, Effort 4.
 Left by the filter rule of 0.10.0 (2026-11-27; `gramselect.beyond_bar`,
 `idoptions.free_text_hits`; `../implementation/gram-candidates.md`, section
 8). The part on `exclude` and a name hit is built (PR #378; see
-[`tech-debt-resolved-0-10-3.md`](../implementation/tech-debt-resolved-0-10-3.md)).
+[`tech-debt-resolved-0-10-5.md`](../implementation/tech-debt-resolved-0-10-5.md)).
 Both points measured again on 2026-12-24:
 
 - `only_common` does not act on name hits: of the 708 sentences "This
@@ -406,7 +406,9 @@ Impact 2, Risk 2, Effort 3.
 ## 92. Leftovers of the 0.10.3 pre-release review — Priority 9
 
 Found by the reviews of 2026-12-17 and 2026-12-18; closed ones are in
-[`tech-debt-resolved-0-10-3.md`](../implementation/tech-debt-resolved-0-10-3.md).
+[`tech-debt-resolved-0-10-3.md`](../implementation/tech-debt-resolved-0-10-3.md)
+and
+[`tech-debt-resolved-0-10-5.md`](../implementation/tech-debt-resolved-0-10-5.md).
 Left:
 
 - A licence file read by its name (`matchcontext._is_pure`): a GNU text cut
@@ -442,7 +444,8 @@ from confidence; a budget for hand-written readers. Notice data (decided
 as a reference, not a source.
 
 It takes over what item 31 left open
-([`matching-rules-redesign.md`](matching-rules-redesign.md), areas 1 to 3):
+([`evidence-and-decision.md`](evidence-and-decision.md), "Decisions still
+to take on the rules"):
 
 - one reader of the SPDX grammar that returns a typed tree, with a
   conformance table written from Annex D, where today several readers are
@@ -493,14 +496,9 @@ Impact 4, Risk 2, Effort 5: by the score 6, but the release waits for it.
 
 ## Already resolved
 
-Kept out of this file to stay under the size limit: resolved before 0.5.0 in
-[`../implementation/tech-debt-resolved.md`](../implementation/tech-debt-resolved.md);
-from 0.5.0 on in
-[`../implementation/tech-debt-resolved-0-5.md`](../implementation/tech-debt-resolved-0-5.md);
-from 2026-11-17 in
-[`tech-debt-resolved-0-9.md`](../implementation/tech-debt-resolved-0-9.md);
-from item 64 (2026-11-26) on in
-[`tech-debt-resolved-0-10.md`](../implementation/tech-debt-resolved-0-10.md);
-from item 89 (2026-12-16) on (item 90 in the file before), with items 7, 10,
-11, 31, 55, 57, 58, 72 and 76, in
-[`tech-debt-resolved-0-10-3.md`](../implementation/tech-debt-resolved-0-10-3.md).
+Kept out of this file to stay under the size limit, in seven logs by the
+date an entry was resolved. Which log holds which item:
+[`tech-debt-resolved-index.md`](../implementation/tech-debt-resolved-index.md).
+A newly resolved item goes at the end of
+[`tech-debt-resolved-0-10-5.md`](../implementation/tech-debt-resolved-0-10-5.md),
+and its row into the index.

@@ -133,7 +133,7 @@ only `detect` was renamed:
   does now.
 
 This closes the gaps R7 found, without a rule of its own for each (items 2
-and 10 of the 0.8 list in `resolver-0-7-review.md`):
+and 10 of the 0.8 list in `../implementation/resolver-0-7-decisions.md`):
 
 - `licenseid resolve "Apache 2.0?"`, `"MIT*"` and `'"MIT"'` answer `METHOD=id
   EXACT=true` today, while `resolve()` refuses them or reads them with a

@@ -13,11 +13,11 @@ title: "Tier 2 on the word region (0.10.0 task T4)"
 Status (2026-12-24): current. It covers how Tier 2 scores a fragment (an
 input shorter than a candidate's text): `wordregion`, `regionalign` and
 `similarity.fragment_similarity`. Task T4 of the 0.10.0 speed plan
-(`working-docs/design/speed-0-10-plan.md`, section 3.2), released in 0.10.0
+(`working-docs/implementation/speed-0-10-plan.md`, section 3.2), released in 0.10.0
 (PR #249). It replaced the scan of the whole text by
 `partial_ratio_alignment`, whose record is
-[performance-optimization.md](performance-optimization.md) and
-[speed-optimizations-round-2.md](speed-optimizations-round-2.md); the probe
+[matching-before-0-10.md](matching-before-0-10.md) and
+[matching-before-0-10-speed.md](matching-before-0-10-speed.md); the probe
 gate of that scan (`similarity.build_probe`) still guards a candidate that
 gets no region, and probe-anchored windowing (roadmap item 11) is closed,
 not built.
@@ -233,19 +233,7 @@ selection), or a bound returned for the score.
 - The bound of section 4 holds for any RapidFuzz `partial_ratio` call; the
   character alignment could use it too (against the characters).
 
-## Detail moved from AGENTS.md (2026-12-03)
+## Rules that bind
 
-`AGENTS.md` kept the rule; this is the detail it gave, as written.
-
-### Performance: Tier 2
-
-- Tier 2 aligns a fragment's characters on a region of the text that its
-  words locate (`wordregion`: the stored codes, alignment 60 or more, 4
-  words of padding), never on the region alone: `regionalign` walls its cut
-  ends (RapidFuzz scores windows trimmed at a haystack's ends, a cost in the
-  cube of the characters) and grows it where a window runs into a wall. No
-  codes (an ID or text the corpus lacks) or a weak alignment: the whole
-  text, as before. A word alignment its shared codes cannot lift to 60 is
-  not made (`best_possible`; a Japanese input has a code a character). A
-  region never scores above the whole text; its window may differ, so a
-  change here moves near ties: run `tools.golden`.
+The rule that binds:
+[agent-rules.md](agent-rules.md#performance-tier-2).

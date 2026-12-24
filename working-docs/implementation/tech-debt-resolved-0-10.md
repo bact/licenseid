@@ -10,8 +10,8 @@ SPDX-License-Identifier: Apache-2.0
 # Resolved tech debt, from item 64 (2026-11-26)
 
 Items of [`../design/tech-debt-roadmap.md`](../design/tech-debt-roadmap.md)
-resolved from 2026-11-26 on (item 64 first, older ones too), split from
-[`tech-debt-resolved-0-9.md`](tech-debt-resolved-0-9.md) at the size limit.
+resolved from 2026-11-26 to 2026-12-16 (item 64 first, older ones too);
+before: [`tech-debt-resolved-0-9-1.md`](tech-debt-resolved-0-9-1.md).
 
 ## Item 64: template variables in the search of whole texts (2026-11-26)
 
@@ -34,7 +34,7 @@ build 7 stores the
 regions (0.34 MB). On 596 real files 22 names are gained
 in 20 files, none lost, and no answer at 0.85 moves. Details, the CJK sweep
 and the numbers:
-[`whole-texts.md`](whole-texts.md), section 10.
+[`template-variables.md`](template-variables.md).
 
 ## Item 13: Apache-2.0 and its look-alike `Pixar` (2026-11-28)
 
@@ -53,7 +53,7 @@ on the built tree against 0.10.0, one process, 1,704 speed gate inputs and
 587 gate inputs lose 1,684 rows and 311 golden texts lose 881; `tools.golden`
 moves nothing. Tests: `tests/test_whole_text_alone.py` (the rfc8785 file as
 a fixture, a real `Pixar` text still `Pixar`), `tests/test_whole_text_rules.py`.
-Plan: `../design/texts-ranking-evidence-plan.md`; as built:
+Plan: `texts-ranking-evidence-plan.md`; as built:
 [`whole-text-first.md`](whole-text-first.md), section 10.
 
 ## Item 68: `TEXTS` as ranking evidence (2026-11-28)
@@ -79,7 +79,7 @@ text in `TEXTS`: 244 answer it at 0.85 or more. Closed by the maintainer on
   `f3b34c66`: `Apache-2.0` 0.9187, `TEXTS=BSD-3-Clause`, 211 ms).
 
 Plan, measures and the rules rejected (rule B, runner-ups not scored):
-`../design/texts-ranking-evidence-plan.md`, sections 3 and 9.
+`texts-ranking-evidence-plan.md`, sections 3 and 9.
 
 ## Item 62: 100,000 `License:` lines on the test database (2026-11-30)
 
@@ -100,7 +100,7 @@ run: 20,000 lines under 1,000 statements, and under twice the count of
 Threads that made their first `detect()` call together each loaded the text
 corpus (0.9.x). Since the engine of 0.10.0 the store of entries loads under
 a lock and a call reads its candidates' entries only
-(`../implementation/texts-per-candidate.md`). The count the item left open,
+(`texts-per-candidate.md`). The count the item left open,
 taken on the full database of List 3.29.0 with 8 threads that start one MIT
 text at once behind a barrier: the head and the 33 entries are read once,
 as by one thread alone; each thread reads only the ID index of `licenses`
@@ -126,7 +126,7 @@ which every lookup, `update`, `clear-cache` and the threads test run.
 `coverage` is the input's words over the words of the text compared, so it
 passed 1 for any input longer than the licence: 1.0179 for a verbatim
 Apache-2.0 file, 2.1059 for a file twice the MIT text, 263.8 for a README
-(`../design/texts-ranking-evidence-plan.md`, section 7). Pitloom clamped
+(`texts-ranking-evidence-plan.md`, section 7). Pitloom clamped
 it. Built in PR #257: `result._capped`, called only by
 `result.public_result`, gives the value at most 1, then rounded to 4
 places; None stays None; no key changes. Every reader that ranks has the
@@ -239,7 +239,7 @@ exception read as its licence; the generic family first. Record:
 Pitloom (C5 of 2026-11-26, D4 of 2026-11-28): numpy's `LICENSE.txt` holds
 the whole GCC Runtime Library Exception 3.1 beside the GPL-3.0 text, and
 `TEXTS` named no exception. Built on the maintainer's decisions D1 to D4 of
-[`../design/exception-texts.md`](../design/exception-texts.md):
+[`exception-texts.md`](exception-texts.md):
 
 - D1 (PR #325): the database (build 12) and the compact bundle keep the text
   of each exception, `exception_texts`; the 3.29.0 bundle was rebuilt and
@@ -252,7 +252,7 @@ the whole GCC Runtime Library Exception 3.1 beside the GPL-3.0 text, and
   Counted first on 4,539 licence files (a private benchmark's packages and
   the 1,000 most downloaded PyPI projects): 12 answers move, all
   `Apache-2.0` beside `LLVM-exception`, none of them right
-  ([`../design/exception-texts-evidence.md`](../design/exception-texts-evidence.md)).
+  ([`exception-texts.md`](exception-texts.md#the-count-before-d3)).
   Two independent reviews; the second found no correctness bug.
 - D4: a declared value keeps its answer and its own `WITH`.
 
@@ -687,7 +687,7 @@ the Artistic License) any later version") are not judged.
 ## Item 82: the first whole text of a file (2026-12-06)
 
 Built in 0.10.1 (PRs #282, #290, #298): the floor on the score of the first
-text found (`firsttext.with_floor`; `whole-text-first.md`, section 11).
+text found (`firsttext.with_floor`; `first-text-floor.md`).
 What was left was the word to Pitloom on its second handoff of 2026-11-28,
 items D1 to D3. Given to the maintainer to pass on, 2026-12-06 (the note to
 paste is in [`../handoffs/pitloom.md`](../handoffs/pitloom.md)):

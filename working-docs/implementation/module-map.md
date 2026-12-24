@@ -231,17 +231,7 @@ public name and loads it at first use.
 - `warning`: the warnings licenseid gives (`LicenseIdWarning`, `warn`,
   `once`, `kept`, `again`).
 
-## Detail moved from AGENTS.md (2026-12-03)
+## Rules that bind
 
-`AGENTS.md` kept the rule; this is the detail it gave, as written.
-
-### Diagnostics: `warning.once()`
-
-- `warning.once()` is once per process only to a caller whose warnings
-  filter does not ask for every warning: under the action `always` (`all`
-  from Python 3.14) each call gives it. So a result kept between calls (a
-  database opened, a list chosen, a detector) keeps the warnings of its
-  making (`with warning.kept() as said, warning.once():`) and gives them at
-  each later call (`warning.again(said)`), as `listsource` and
-  `keptdetector` do: a cache that opens nothing must not lose a warning. A
-  warning a filter raised or ignored was not given.
+The rule of `warning.once()` and kept warnings:
+[agent-rules.md](agent-rules.md#diagnostics-warningonce).
