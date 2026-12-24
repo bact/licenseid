@@ -326,11 +326,13 @@ from the message, and are `None` when nothing was said. A `file_path` or
 `TypeError`.
 Any later call, such as `detect()`, raises `DatabaseNotReadyError` too if the
 file is deleted, truncated or damaged in the meantime; then the `sqlite3`
-error is its `__cause__`. A licence row whose normalised ID or name is not
-text, found when a lookup first reads the names, raises it with condition
-`empty`. A lookup creates nothing and writes nothing: it
-reads only a database of this version's build, so a program that upgrades
-LicenseID runs `licenseid update` (or
+error is its `__cause__`. A file rebuilt or replaced since (a new
+`last_update_datetime`) is judged again as at opening: one of an older build
+put in its place raises it with condition `build v7 outdated`. A licence
+row whose normalised ID or name is not text, found when a lookup first reads
+the names, raises it with condition `empty`. A lookup creates nothing and
+writes nothing: it reads only a database of this version's build, so a
+program that upgrades LicenseID runs `licenseid update` (or
 `LicenseDatabase(path).update_from_remote()`) once before its first lookup.
 
 `licenseid.get_default_db_path()` returns the path used when none is given

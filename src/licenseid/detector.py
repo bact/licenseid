@@ -7,8 +7,9 @@
 Aggregated license matching logic using hybrid search.
 """
 
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from dataclasses import replace
+from functools import partial
 
 from typing_extensions import Unpack
 
@@ -37,6 +38,7 @@ from licenseid.matchcontext import MatchContext, match_context
 from licenseid.namehits import refusal_answer
 from licenseid.normalize import normalize_text
 from licenseid.noticegrants import held_to_notice, short_notice
+from licenseid.onebuild import one_build
 from licenseid.ranking import apply_version_suffix_tiebreaker, ranking_key, under_found
 from licenseid.resolvefirst import as_resolved, match_of, too_short, unread_url
 from licenseid.resolvereason import is_plus_refusal, no_text_answer, refuses_text_match
@@ -49,13 +51,13 @@ from licenseid.retrieval import (
     get_candidates,
     text_candidates,
 )
-from licenseid.ruleread import declared_values, detect_read
+from licenseid.ruleread import as_declared, declared_values, detect_read
 from licenseid.shorttext import (
     EXACT_MATCH_SCORE,
     SHORT_TEXT_WORDS,
-    exact_id_match,
     match_name_tier,
     match_version_key,
+    read_id_match,
 )
 from licenseid.similarity import (
     boost_by_fingerprint,
@@ -122,7 +124,8 @@ class LicenseDetector:
             or self._resolve_loose_with(license_id)
             or self._as_resolve_reads(license_id)
         )
-        return declared or self._with_flags(match_version_key(self.db, license_id))
+        found = declared or self._with_flags(match_version_key(self.db, license_id))
+        return as_declared(self.db, license_id, found)  # resolve()'s characters
 
     def _with_flags(self, matches: list[RawMatch]) -> list[RawMatch]:
         """*matches*, each given the flags of its expression if it has none
@@ -228,7 +231,7 @@ class LicenseDetector:
         if disambiguated == "":
             return []  # resolve() refuses it ("GPL-2.0; or later"): no reading
         if disambiguated:
-            match = read_from([exact_id_match(disambiguated)], ctx.target_text)[0]
+            match = read_from([read_id_match(disambiguated)], ctx.target_text)[0]
             set_flags(match, self.markers.license_flags(disambiguated))
             return [match]
         if refuses_text_match(reason, ctx.target_text):
@@ -376,13 +379,14 @@ class LicenseDetector:
         """
         # The one exit: every tier ranks on its raw score, and only here does
         # a result take its public form. One connection serves the call's
-        # lookups, about five for each tag value, and the database is checked
-        # once for a rebuild.
-        with self.db.reading():
-            raw = self._match_raw(
+        # lookups, about five for each tag value, of one build (one_build).
+        return one_build(
+            self.db,
+            self._public,
+            self._match_raw(
                 text, license_id=license_id, file_path=file_path, **options
-            )
-            return self._public(raw)
+            ),
+        )
 
     def _detect_file(
         self, text: str, file_path: str, variant: Variant = DEFAULT
@@ -394,11 +398,8 @@ class LicenseDetector:
         check_request(text, None, None, {"variant": variant})
         target_text = target_text_of(text, None)  # a lone surrogate: refused
         options = DetectOptions(variant=variant)
-        with self.db.reading():
-            raw = read_as(
-                variant, lambda: self._match_target(target_text, file_path, options)
-            )
-            return self._public(raw)
+        match = partial(self._match_target, target_text, file_path, options)
+        return one_build(self.db, self._public, partial(read_as, variant, match))
 
     def _public(self, raw: Sequence[RawMatch | InternalMatch]) -> list[Detection]:
         """The public form of *raw*, made inside a ``reading()`` block."""
@@ -413,32 +414,24 @@ class LicenseDetector:
         license_id: str | None = None,
         file_path: PathInput | None = None,
         **options: Unpack[DetectOptions],
-    ) -> Sequence[RawMatch | InternalMatch]:
-        """detect() before the public form: each tier's own records."""
+    ) -> Callable[[], Sequence[RawMatch | InternalMatch]]:
+        """detect() before the public form, to be run: each tier's own
+        records, read as the variant in force says. The input is checked
+        and a file read here, once, so that a second run (``one_build``)
+        matches the same text and gives its warnings once."""
         file_path = check_request(text, license_id, file_path, options)
-        return read_as(
-            options.get("variant", DEFAULT),
-            lambda: self._match_by(text, license_id, file_path, options),
-        )
-
-    def _match_by(
-        self,
-        text: str | None,
-        license_id: str | None,
-        file_path: str | None,
-        options: DetectOptions,
-    ) -> Sequence[RawMatch | InternalMatch]:
-        """:meth:`_match_raw` of an input already checked, read as the
-        variant in force says."""
+        variant = options.get("variant", DEFAULT)
         if license_id is not None:
-            return self._try_explicit_id_match(license_id)
-
-        return self._match_target(target_text_of(text, file_path), file_path, options)
+            explicit = partial(self._try_explicit_id_match, license_id)
+            return partial(read_as, variant, explicit)
+        target_text = target_text_of(text, file_path)
+        match = partial(self._match_target, target_text, file_path, options)
+        return partial(read_as, variant, match)
 
     def _match_target(
         self, target_text: str, file_path: str | None, options: DetectOptions
     ) -> Sequence[RawMatch | InternalMatch]:
-        """:meth:`_match_by` of a text already read (*file_path* names it)."""
+        """:meth:`detect` of a text already read (*file_path* names it)."""
         if not target_text:
             return []
         # The whole input as one declared value first, so detect() and
@@ -456,9 +449,7 @@ class LicenseDetector:
     def _as_resolve_reads(self, value: str) -> list[RawMatch]:
         """*value* as resolve() reads it, or nothing if it refuses it."""
         resolution = detect_read(self.db, value)
-        if resolution["expression"] is None:
-            return []
-        return self._answer_of(resolution)
+        return self._answer_of(resolution) if resolution["expression"] else []
 
     def _answer_of(self, resolution: Resolution) -> list[RawMatch]:
         """The results of *resolution*'s expression, made what the resolution
@@ -539,7 +530,7 @@ class LicenseDetector:
         settled = settle_free_text(ranked, ctx.target_text, ctx.is_pure, ctx.request)
         # A text answer of a file of several licence texts stands only when its
         # text comes first (firsttext); its search gives TEXTS (none past the bound).
-        settled, found = settle_texts(settled, texts, self.db)
+        settled, found = settle_texts(settled, texts, self.db, ctx.request)
         chosen = choice_result(  # a choice of licences the input states
             self.db,
             self.markers.license_flags,

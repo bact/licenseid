@@ -13,7 +13,8 @@ What each module of `src/licenseid/` holds, by area. Moved out of
 `AGENTS.md` (2026-12-02), which keeps the rules; update this map when a
 module is split, moved or given a new job.
 
-- Detection: `detector` (the pipeline), `keptdetector` (`licenseid.detect()`,
+- Detection: `detector` (the pipeline), `onebuild` (one build of the database
+  for a call), `keptdetector` (`licenseid.detect()`,
   one detector per default database), `detectrequest` (checks of a call needing
   no database), `matchcontext` (the state of one call, from the input and its
   file name), `resolvefirst` (input `resolve()` reads whole; the cut of a short
@@ -109,15 +110,18 @@ module is split, moved or given a new job.
   bundle in memory), `listsource` (database or packaged), `listrules`
   (entries kept, deprecated targets).
 - Data: `database`, `dbconnection`, `dbhandle` (the type `resolve(db=...)`
-  names, base of `LicenseDatabase`; no database import), `dbcache`,
-  `dbschema` (the one shape, its stamps, the retired tables), `dbverdict`
-  (whether a file is ready: the `Refusal` of a connection), `dbcheck`
+  names, base of `LicenseDatabase`; no database import), `dbcache`
+  (whole-table reads; judges a rebuilt file again), `dbschema` (the one
+  shape, its stamps, the retired tables), `dbverdict` (whether a file is
+  ready: the `Refusal` of a connection), `dbcheck`
   (paths, files, both policies), `dbclear` (`clear-cache`), `datadir`,
-  `records` (rows), `spdxdata` (a release as data; no `requests`, `click` or
-  `rapidfuzz`), `releasesource`, `spdx_source`, `textinput` (bytes to text),
-  `manifest` (the `license` field of package.json, pyproject.toml, Cargo.toml,
-  setup.cfg; a TOML basic string decoded, a literal one not).
-- CLI: `cli` (group, `main`), `clicommands` (the command table, loaded at use),
+  `records` (rows, and their insert), `spdxdata` (a release as data; no
+  `requests`, `click` or `rapidfuzz`), `releasesource`, `spdx_source`,
+  `textinput` (bytes to text), `manifest` (the `license` field of
+  package.json, pyproject.toml, Cargo.toml, setup.cfg; a TOML basic string
+  decoded, a literal one not).
+- CLI: `clistart` (the console script: loads `cli`, Ctrl-C there exits 130),
+  `cli` (group, `main`), `clicommands` (the command table, loaded at use),
   `cliinput` (one of file, value, `--text`, `--id`,
   `-`), `clidetect` (`detect`, `is-*`), `cliupdate` (`update`, `clear-cache`),
   `cliresolve`, `clicommon`, `output`, `console`, `usage`, `errors`, `warning`.

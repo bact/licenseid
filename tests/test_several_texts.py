@@ -199,3 +199,38 @@ def test_a_text_beside_an_mpl_notice_is_several_texts() -> None:
         "several texts",
         "GPL-2.0-only",
     )
+
+
+REAL = "tests/fixtures/real-files/python-dateutil-3.0.0-LICENSE"
+
+
+def test_a_notice_beside_another_licence_text_is_no_answer() -> None:
+    """python-dateutil's ``LICENSE``: an Apache-2.0 notice, then the whole
+    BSD-3-Clause text. Read with no name, the notice's licence was the
+    answer, half of what the file grants; the text found refuses it."""
+    with open(REAL, encoding="utf-8") as handle:
+        text = handle.read()
+    code, record = _record(text=text)
+    assert (code, record["EXPRESSION"], record["REASON"]) == (1, "", "several texts")
+    assert record["TEXTS"] == "BSD-3-Clause"
+
+
+@pytest.mark.parametrize(
+    ("license_id", "part"),
+    [
+        ("SSH-OpenSSH", slice(0, 700)),
+        ("Unlicense", slice(-900, None)),
+        ("Linux-man-pages-copyleft", slice(0, 900)),
+    ],
+    ids=["openssh-head", "unlicense-tail", "man-pages-head"],
+)
+def test_a_part_of_a_text_that_holds_another_answers_its_own(
+    license_id: str, part: slice
+) -> None:
+    """A fragment of a List text that holds another licence's text whole
+    shares more grams with the input than that one: its own licence stands
+    (``gramselect.guarded``)."""
+    text = long_text(license_id)[part]
+    top = long_text_detector().detect(text=text)[0]
+    assert top["expression"] == license_id
+    assert top["score"] >= 0.85

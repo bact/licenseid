@@ -1,6 +1,6 @@
 ---
 Created: 2026-11-09
-Last-Modified: 2026-12-23
+Last-Modified: 2026-12-24
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
 SPDX-License-Identifier: Apache-2.0
@@ -146,7 +146,9 @@ EXPRESSION=Apache-2.0	METHOD=text	EXACT=true	SCORE=1.0000	SIMILARITY=1.0000	COVE
   none scored `--threshold`), `not exact` (`--exact` removed every result; the
   threshold is read first), `several texts` (no result at all, and the input
   holds a licence text beside another licence: the top result was a text match
-  whose text is not the first text in the file, or every candidate was held
+  whose text is not the first text in the file, or the one text found is
+  another licence's (an Apache-2.0 notice, then the BSD-3-Clause text), or
+  every candidate was held
   back, because none of the texts found was a candidate or because the text
   stands beside another licence's notice, a choice of licences, or a GNU
   grant whose words after its version no reader reads ("version 3 or
@@ -405,13 +407,14 @@ licenseid detect --top 1 LICENSE.txt                  # Apache-2.0
 licenseid is-osi MIT | cut -f2 | cut -d= -f2-          # true
 
 # The answer: the first field of the line whose first key is EXPRESSION
-# (resolve also prints EXPRESSION= after OPERAND= on a line of its own kind)
-licenseid resolve -v "MIT ; Apache 2" | awk -F'\t' '
+# (an OPERAND= line, as for a refused list, also holds EXPRESSION=)
+licenseid resolve -v "GPLv2+ or MIT" | awk -F'\t' '
   $1 ~ /^EXPRESSION=/ { print substr($1, length("EXPRESSION=") + 1); exit }'
 
 # The same with jq
 licenseid detect --json LICENSE | jq -r .expression
-licenseid resolve --json "GPLv2+" | jq -r '.steps[] | select(.applied) | .kind'
+licenseid resolve --json "GPLv2+" |
+  jq -r '(.steps + .expansions)[] | select(.applied) | .kind'
 licenseid update --json | jq -r '"\(.status) \(.version)"'
 ```
 

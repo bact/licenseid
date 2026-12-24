@@ -39,8 +39,8 @@ holds them and item 78's file name in the CLI, and its review left item
 (item 91, PR #353; its short and GNU-only choices stay open). Release
 0.10.4 (2026-12-23, PRs #353 to #356) holds item 91's reader, the kernel
 BSD "Alternatively" text and item 92's "version 3 or greater" fix. Next:
-dulwich's choice (item 91, 0.10.5); then items 79 (`relation()`) and 83 to
-85. Item 93 (2026-12-21) plans to split
+dulwich's choice (item 91, 0.10.5); then items 79 (`relation()`), 84 and
+85. Item 83 is resolved (2026-12-23). Item 93 (2026-12-21) plans to split
 evidence from decision: item 91's reader is the shape of its first step,
 and item 71 waits on its second. Items 71 to
 75 were found while that engine was built; 72 waits on 71. Items 76 to 78
@@ -51,7 +51,7 @@ item 31 is that revision.
 
 The open items on reading a declared value or a name (`resolve()`, the
 name tier, `--variant`, `EXACT`, the lists page: items 26, 46, 47, 49, 50,
-52, 54, 55, 58, 63, 79, 83, 84, 85) are in
+52, 54, 55, 58, 63, 79, 84, 85) are in
 [`tech-debt-roadmap-reading.md`](tech-debt-roadmap-reading.md), split
 2026-11-24 at the size limit.
 
@@ -419,8 +419,10 @@ figures are CPU time of one call, measured on 0.10.0 and 0.9.4.
   marker names, beside another text found whole, and the guard of 0.10.0
   keeps them as they were: `83a1fcfd` (`LGPL-2.1-or-later` 0.9187,
   `TEXTS=NCL`, labelled `LGPL-2.1-or-later`) and `f3b34c66` (`Apache-2.0`
-  0.9187, `TEXTS=BSD-3-Clause`, no label). Decide whether a marker's licence
-  answers above a text found, with these as fixtures.
+  0.9187, `TEXTS=BSD-3-Clause`, no label). Decided (branch
+  `text-beside-another-text`, item 92): neither answers; a licence the input
+  only resembles gives no answer beside another licence's text found whole,
+  unless that text explains less of the input (`gramselect.guarded`).
 
 Done when: each is fixed or decided not to be, with its number measured again.
 
@@ -620,6 +622,26 @@ Found by the reviews of 2026-12-17 and 2026-12-18, left for a later release:
   named `LICENSE` (a JSON list of licences) answers its notices; the
   runner-up of a text with a GPL clause (Vim, ESA-PL) rises to 0.874, so
   `--top 2` prints it.
+- Fixed (branch `greater-grant-words`): "version 3 of the License or
+  greater" and "either version 3 of the License, or any version greater"
+  (Pitloom, 2026-12-23; 0 of 3,019 headers, 0 of 1,013 licence files) give
+  no answer, as "version 3 or greater". So does "version 3 of the License,
+  or later" (it answered `-only`, 0.836): "or later" after "of the
+  License" is in no phrase every reader reads.
+- A notice of one licence beside the whole text of another, read as a
+  text with no name (`detect(text=...)`, standard input): python-dateutil
+  3.0.0's `LICENSE` (an Apache-2.0 notice, then the BSD-3-Clause text)
+  answered `Apache-2.0` (0.9187, `TEXTS=BSD-3-Clause`), half of what the
+  file grants. Fixed (branch `text-beside-another-text`, decided with the
+  advice of a second model): one text found of another licence refuses a
+  text answer, unless it explains less of the input than another
+  candidate (`gramselect.guarded`: a part of the answer's own text that
+  holds it). Counted, text read with no name: 25 of 1,013 licence files
+  move to none, all Debian `copyright` files of several licences (a DEP-5
+  first stanza is a default, not the package's licence); 1 of 3,019
+  headers (`sys/quota.h`, LGPL-2.1 notice and a BSD text); golden and
+  403 Linux blocks unchanged. libstdc++ headers (GPL-3.0 notice and the
+  HP text) keep `GPL-3.0-or-later`: the notice shares more grams.
 - "GPL v3 compatible MIT License" lists `CNRI-Python-GPL-Compatible`
   (0.8627, by name) in `--top 3`.
 

@@ -152,6 +152,7 @@ def test_a_rebuild_clears_what_was_read(db: LicenseDatabase) -> None:
             [],
         ),
         None,
+        version=None,
     )  # fmt: skip
     assert db.get_license_details("MIT") is None
     zlib = db.get_license_details("zlib")
@@ -267,7 +268,9 @@ def test_the_words_of_the_exceptions_are_read_once_per_rebuild(
             assert exception_words(db) == [frozenset({"linux", "note"})] * 2
         assert len(_selects(statements, "exceptions")) == 1
         db._write_db_records(
-            Records([], [], [("Qux-ex", "Qux Exception", False, None)], []), None
+            Records([], [], [("Qux-ex", "Qux Exception", False, None)], []),
+            None,
+            version=None,
         )
         assert exception_words(db) == [
             frozenset({"qux", "ex"}),
