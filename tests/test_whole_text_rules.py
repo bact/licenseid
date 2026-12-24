@@ -7,7 +7,7 @@
 (``licenseid.gramselect``): the texts the whole-text search reads, the
 guard, the narrowing and its runner-ups; the rule that leaves out a
 runner-up nothing names beside the text found (``ranking.under_found``); and
-``variants`` sorting with the one ranking key. Numbers are written
+``variantsettle`` sorting with the one ranking key. Numbers are written
 literally."""
 # pylint: disable=missing-function-docstring
 
@@ -20,7 +20,7 @@ from licenseid.grantsubject import Signals, constant
 from licenseid.ranking import under_found
 from licenseid.textcorpus import TextCorpus, TextRow
 from licenseid.textgrams import GramScore
-from licenseid.variants import settle_text
+from licenseid.variantsettle import settle_text
 
 
 def row(license_id: str, shared: int, size: int, score: float = 0.5) -> GramScore:
@@ -222,7 +222,7 @@ def test_a_named_runner_up_stays_only_under_the_answer(
 )
 def test_a_name_stands_for_both_twins(named: str) -> None:
     """A bare deprecated ID, either twin, any case: the pair stays, so the
-    tie-breaker and ``variants`` read both rows."""
+    tie-breaker and ``variantsettle`` read both rows."""
     ranked = [
         match("F", 0.95),
         match("GPL-2.0-only", 0.6),

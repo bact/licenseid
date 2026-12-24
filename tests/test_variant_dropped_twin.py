@@ -30,10 +30,11 @@ from licenseid.listlookup import fold_case
 from licenseid.normalize import normalize_text
 from licenseid.shorttext import match_name_tier
 from licenseid.types import Method, RawMatch, Variant
-from licenseid.variants import reading, settle_text, warned_licence
+from licenseid.variants import reading, warned_licence
+from licenseid.variantsettle import settle_text
 from licenseid.warning import LicenseIdWarning
 
-#: The deprecated IDs a text match never answers (``variants._REPLACED_BY``).
+#: The deprecated IDs a text match never answers (``variants.REPLACED_BY``).
 DEPRECATED = {
     fold_case(lid)
     for lid in (*DEPRECATED_BARE_LICENSE_IDS, *DEPRECATED_SPDX_LICENSE_IDS)

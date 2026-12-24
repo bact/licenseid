@@ -35,7 +35,9 @@ public name and loads it at first use.
   refused one (`too_short`); `is_exact`.
 - `result`: the public result (`public_result`), its JSON and text lines.
 - `types`: the public types.
-- `variants`: the `variant` option: what a bare ID and a text answer.
+- `variants`: the `variant` option: what a bare ID answers, its warnings,
+  and what a result states.
+- `variantsettle`: the variant a text or a name match answers.
 - `variantstated`: the words of a declared value that state its variant
   (`variant_stated`); a trailing "only".
 

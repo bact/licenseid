@@ -86,7 +86,7 @@ def _same_text(
     expression: str, method: str, twins: Mapping[str, Sequence[str]] | None
 ) -> list[str] | None:
     """The IDs of the same text as *expression*, itself left out (taken from
-    the final expression, so right after ``variants.settle_text`` switched
+    the final expression, so right after ``variantsettle.settle_text`` switched
     ``-only`` or ``-or-later``). Only a text match names them: a declared
     value or a name says nothing of the text. None when there are none, and
     for a compound, which is in no table."""

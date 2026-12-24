@@ -7,7 +7,7 @@
 
 ``Requires Python 3.8 or later`` beside a GNU name grants nothing of the GNU
 licence: the answer is ``-only``, with a warning, and ``VARIANT_STATED`` is
-false. The unit rows run :func:`licenseid.variants.settle_text` with a signal
+false. The unit rows run :func:`licenseid.variantsettle.settle_text` with a signal
 per licence; the detect rows run the whole pipeline on a small database.
 """
 # pylint: disable=redefined-outer-name,missing-function-docstring
@@ -26,7 +26,7 @@ from licenseid.detector import LicenseDetector
 from licenseid.grantsubject import GrantSignal, Signals, constant
 from licenseid.ranking import apply_version_suffix_tiebreaker
 from licenseid.types import InternalMatch, RawMatch, Variant
-from licenseid.variants import settle_free_text, settle_text
+from licenseid.variantsettle import settle_free_text, settle_text
 
 ROWS = (
     *VARIANT_ROWS,

@@ -104,7 +104,7 @@ def test_the_whole_apache_text_stays_exact(apache_family_db: str) -> None:
 def test_the_lgpl_3_alone_is_the_lgpl_3(given: GivenWarnings) -> None:
     """The LGPL-3.0 without the copy of the GPL-3.0 its List text holds,
     among every long-text fixture (GPL-3.0 and its other neighbours). The
-    text states no variant (variants.settle_text chooses one)."""
+    text states no variant (variantsettle.settle_text chooses one)."""
     core = core_text(_template("LGPL-3.0-only")) or ""
     results = long_text_detector().detect(text=core)
     assert given.conditions() == {"variant not stated"}

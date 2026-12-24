@@ -101,7 +101,7 @@ def or_later_signal(raw_text: str, is_pure: bool) -> GrantSignal:
 
 
 def leave_signal(raw_text: str, is_pure: bool) -> Callable[[], bool]:
-    """Whether ``licenseid.variants`` leaves an ``-or-later`` answer alone: the
+    """Whether ``licenseid.variantsettle`` leaves an ``-or-later`` answer alone: the
     input holds a later-version phrase no subject owns
     (:func:`licenseid.grantsubject.has_unowned_phrase`), so the licence's own
     grant may be one the subject rule cannot read, read at the first question;
@@ -199,7 +199,7 @@ def under_found(
     ID, by :func:`licenseid.plusoperator.grant_stem`) is a candidate in its
     own right: it stays where it scores under the best of *group*, as every
     runner-up did in 0.10.0, so the later steps read the rows they read then
-    (the tie-breaker, the twins ``licenseid.variants`` fills a bare ID from).
+    (the tie-breaker, the twins ``licenseid.variantsettle`` fills a bare ID from).
     A candidate that is no runner-up stays. Unchanged when no member of
     *group* is ranked."""
     best = max((m["score"] for m in ranked if m["license_id"] in group), default=None)

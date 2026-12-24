@@ -58,7 +58,7 @@ class Grant(NamedTuple):
 
 class Signals(NamedTuple):
     """What an input says of the grants of its licences, for
-    ``licenseid.variants``: asked per licence, read when first asked."""
+    ``licenseid.variantsettle``: asked per licence, read when first asked."""
 
     later: GrantSignal  # grants later versions of the licence
     only: GrantSignal = lambda _license_id: False  # states "only" of it

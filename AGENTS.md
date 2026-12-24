@@ -251,11 +251,11 @@ Unix philosophy: consistent, predictable, parseable; works with `awk`, `wc`,
 - `variant` (`--variant auto|as-written|only|or-later`, API `variant=`,
   `licenseid.variants`): under `auto` a declared value stays as written; under
   `auto`, `only` and `or-later` a text or name match never answers a deprecated
-  ID (`variants.settle_text`); `as-written` leaves a text's twins as the bare
-  ID; `only` and `or-later` decide declared values too. Stated words win, with
-  `option: overridden by input`. Both warnings are only for a printed result
-  (`variants.output_bar`); a text's guess only at `variants.ANSWER_SCORE` or
-  more. Before changing it: `agent-rules.md`, "`variant`" (the record:
+  ID (`variantsettle.settle_text`); `as-written` leaves a text's twins as the
+  bare ID; `only` and `or-later` decide declared values too. Stated words win,
+  with `option: overridden by input`. Both warnings are only for a printed
+  result (`variants.output_bar`); a text's guess only at `variants.ANSWER_SCORE`
+  or more. Before changing it: `agent-rules.md`, "`variant`" (the record:
   `item-52-variant-and-exact.md`).
 
 ### Expression readers (one reader each; do not write another)

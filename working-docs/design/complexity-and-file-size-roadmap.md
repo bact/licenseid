@@ -46,7 +46,7 @@ one lower.
 | Statements | ≤50 | 35 (config) | 35 (`tests/test_update_matrix.py::test_update_matrix`) |
 | McCabe | ≤10 | 10 (at target) | 10 (`choicematch.choice_result`, `detector._match_text`, `scripts/generate_fixtures.py::_run_types`, `tests/test_readers_case.py::_folded`) |
 | Cognitive | ≤15 | 18 | 18 (`choicelines`, `ranking`, `resolvegrant`, `templatevars`); next 17 (in nine files) |
-| Module lines | soft 400-500 / hard 800 | 681 (config) | 681 (`tests/test_variant.py`, `tests/test_cli_matrix_judge.py`); in `src/`, `variants.py` 664 |
+| Module lines | soft 400-500 / hard 800 | 681 (config) | 681 (`tests/test_variant.py`, `tests/test_cli_matrix_judge.py`); in `src/`, `detector.py` 661 |
 
 Each ceiling is an exact ratchet. Cognitive to 17 needs `choicelines.py`,
 `ranking.py`, `resolvegrant.py` and `templatevars.py`, on the matching path:
@@ -68,9 +68,8 @@ after 0.10.5:
 | 681 | `tests/test_variant.py` |
 | 678 | `working-docs/paper-notes/ai-sessions-recent.md` |
 | 675 | `working-docs/implementation/resolver-0-7-decisions.md` |
-| 664 | `src/licenseid/variants.py` |
 | 664 | `tests/conftest.py` |
-| 660 | `src/licenseid/detector.py` |
+| 661 | `src/licenseid/detector.py` |
 | 659 | `tests/test_clear_cache.py` |
 | 645 | `tests/test_namehits.py` |
 | 643 | `tests/test_speedgate.py` |
