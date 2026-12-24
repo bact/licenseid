@@ -343,6 +343,14 @@ def test_the_reason_of_no_result(
     assert _no_answer_reason([], 0.85, texts, lambda: is_beside) == reason
 
 
+@pytest.mark.parametrize(
+    ("texts", "reason"),
+    [(None, "several licenses fit"), (["A-1.0"], "several texts")],  # TEXTS says it
+)
+def test_the_reason_of_a_tie(texts: list[str] | None, reason: str) -> None:
+    assert _no_answer_reason([], 0.85, texts, lambda: False, tied=True) == reason
+
+
 def test_the_record_says_exception_text(db_path: str) -> None:
     text = f"{A}\n\n{LONG}"
     result = _run(db_path, "--text", text)

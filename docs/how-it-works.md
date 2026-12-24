@@ -444,7 +444,7 @@ A fragment that the texts of two licences or more hold word for word (a
 BSD disclaimer, the MIT warranty paragraph) fits each of them as well: when
 the top result is a text match, not exact, of score and similarity 0.99 or
 more and a text match of another licence has the same similarity, there is
-no answer (`REASON=no match`). The `-only` and `-or-later` forms, a
+no answer (`REASON=several licenses fit`). The `-only` and `-or-later` forms, a
 deprecated ID and licences of one text count as one licence. The scores may
 differ, by bonuses that do not say which text the fragment comes from; the
 similarity is the fit. A text that another List text holds whole (GPL-3.0

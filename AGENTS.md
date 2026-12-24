@@ -114,8 +114,8 @@ and `--json`) against these rules and checks the default output against the
   `TEXTS`.
   `detect`'s last fields: `SAME_TEXT` (after `VARIANT_STATED`; the other List
   IDs of a text answer's normalised text), `REASON` (CLI only: empty on an
-  answer, else `below threshold`, `not exact`, `several texts`, `exception
-  text` or `no match`), `EXCEPTIONS` (the exceptions whose whole text the
+  answer, else `below threshold`, `not exact`, `several texts`, `several
+  licenses fit`, `exception text` or `no match`), `EXCEPTIONS` (the exceptions whose whole text the
   input holds, `exceptiontexts`; never joined by `WITH`), `TEXTS` last, in
   file order (a field, not a kind).
 - Fields: `KEY=VALUE`, upper-case key, no spaces round `=`, one tab between

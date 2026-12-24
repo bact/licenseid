@@ -218,8 +218,9 @@ alone.
   1,070 to none, 729 of them wrong answers, 341 right by the sort. Golden:
   67 `short` fragments to none (44 answered another licence). Real headers
   (3,019), licence files (1,013), Linux blocks (403) and 1,665 lightly
-  edited whole texts: none moved. Open: `REASON` says
-  `no match` (item 72's open question of what a tie prints).
+  edited whole texts: none moved. `REASON` is
+  `several licenses fit` (`textties.noted`), which answers item 72's question
+  of what a tie prints; the record does not name the licences.
 
 ## 61. Leftovers of the core text and the notice-free query — Priority 12
 

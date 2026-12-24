@@ -12,13 +12,15 @@ from pathlib import Path
 from typing import Any
 
 import pytest
+from click.testing import CliRunner
 from conftest import GivenWarnings
 from db_asserts import safe_home  # noqa: F401  # pylint: disable=unused-import
-from long_text_db import long_text_detector
+from long_text_db import DB_PATH, long_text_detector
 
+from licenseid.cli import cli
 from licenseid.database import text_parts
 from licenseid.detector import LicenseDetector
-from licenseid.textties import tied_with_another
+from licenseid.textties import noted, tied_with_another
 
 LONG = Path(__file__).parent / "fixtures" / "license-text-long"
 
@@ -140,3 +142,31 @@ def test_nothing_to_judge(detector: LicenseDetector) -> None:
     assert not tied_with_another([], detector.db)
     alone = [_match("MIT")]
     assert not tied_with_another(alone, detector.db)  # type: ignore[arg-type]
+
+
+def _record(*args: str) -> tuple[int, dict[str, Any]]:
+    result = CliRunner().invoke(cli, ["--db", DB_PATH, "detect", "--json", *args])
+    return result.exit_code, json.loads(result.stdout)
+
+
+def test_the_record_says_several_licences_fit(detector: LicenseDetector) -> None:
+    """Not ``no match``: texts were found, but no one of them is it."""
+    tail = " ".join(_text("LGPL-2.1-only")[-300:].split())
+    assert _answers(detector, tail) == []
+    code, record = _record("--text", tail)
+    assert (code, record["expression"]) == (1, None)
+    assert record["reason"] == "several licenses fit"
+
+
+def test_a_tie_of_one_call_is_not_said_of_the_next(detector: LicenseDetector) -> None:
+    tail = " ".join(_text("LGPL-2.1-only")[-300:].split())
+    with noted() as ties:
+        assert _answers(detector, tail) == []
+        assert len(ties) == 1
+    assert _answers(detector, tail) == []  # outside the block: noted nowhere
+    assert len(ties) == 1
+    with noted() as ties:
+        assert _answers(detector, _text("MIT")) != []
+    assert not ties
+    gibberish = " ".join(f"zqx{n}vk" for n in range(15))
+    assert _record("--text", gibberish)[1]["reason"] == "no match"
