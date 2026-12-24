@@ -227,7 +227,7 @@ def test_clear_cache_removes_orphaned_temp_files(tmp_path: Path) -> None:
 def test_invalid_explicit_version_is_rejected(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, bad_version: str
 ) -> None:
-    """A --version value becomes a cache file name and a URL, so path
+    """An explicit version becomes a cache file name and a URL, so path
     separators and URL syntax must not get through."""
     fake = _fake_json_get(monkeypatch, _LICENSES)
     with pytest.raises(InvalidInputError, match="^version: invalid: "):

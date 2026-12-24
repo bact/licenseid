@@ -496,7 +496,7 @@ def fetch_popularity_data(
     Returns ``(popularity_map, source)`` where source is ``"cache"``,
     ``"remote"``, ``"stale cache"`` or ``"unavailable"``. Order: usable
     *local_path* data, then one download (cached only if it parses), then, if
-    *allow_stale*, a stale cache file. Every fallback prints a warning.
+    *allow_stale*, a stale cache file. Every fallback gives a warning.
     """
     local_csv = _read_local_csv(local_path) if local_path else None
     popularity_map = _aggregate_popularity(local_csv) if local_csv else {}

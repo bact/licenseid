@@ -70,7 +70,7 @@ SYNTAX = (
 
 
 def add_cells(cells: CellSet) -> None:
-    """Add families B1 to B5 to *cells*."""
+    """Add families B1 to B6 to *cells*."""
     _add_sources(cells)
     _add_precedence(cells)
     _add_match_only_flags(cells)

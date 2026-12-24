@@ -126,7 +126,7 @@ def test_no_cache_takes_the_snapshot_not_a_stale_cache(
     assert db_version(db) == "10.0"
 
 
-# --- --version ---
+# --- an explicit version ---
 
 
 def test_an_explicit_version_falls_back_to_a_snapshot_of_that_version(

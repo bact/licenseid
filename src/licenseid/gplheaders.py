@@ -274,7 +274,6 @@ def header_grants(text: str) -> Iterator[HeaderGrant]:
             continue
         or_later = _or_later(text, window_end, anchors, m.start())
         family = _family((m.group(1) or "").strip().lower())
-        # "Dual licensed" doubts an "or later" grant too: one half (item 88).
         after = _RE_UNREAD_GRANT.match(text, m.start() + version.end())
         # "either version 3, or any version greater": "either" reads as "or
         # later" here, but no phrase every reader reads grants it. Words
@@ -285,6 +284,7 @@ def header_grants(text: str) -> Iterator[HeaderGrant]:
             and not OR_LATER_PHRASE.search(after.group())
             and not (or_later and OR_LATER_PHRASE.search(text, m.start(), window_end))
         )
+        # "Dual licensed" doubts an "or later" grant too: one half (item 88).
         doubted = dual or (not or_later and (after is not None or other))
         stated, shared = _read_sentence(
             text, m, m.start() + version.start(), m.start() + version.end()

@@ -149,7 +149,7 @@ class SpdxData:
 
 def _load_document(raw: bytes) -> dict[str, Any]:
     """Gunzip (capped), parse and check the envelope of a bundle."""
-    import gzip  # pylint: disable=import-outside-toplevel  # start-up
+    import gzip  # start-up
 
     try:
         with gzip.GzipFile(fileobj=io.BytesIO(raw)) as gz:
@@ -292,7 +292,7 @@ def to_bundle(data: SpdxData) -> bytes:
     payload = json.dumps(
         doc, sort_keys=True, separators=(",", ":"), ensure_ascii=False
     ).encode("utf-8")
-    import gzip  # pylint: disable=import-outside-toplevel  # start-up
+    import gzip  # start-up
 
     buffer = io.BytesIO()
     with gzip.GzipFile(mode="wb", fileobj=buffer, mtime=0) as gz:

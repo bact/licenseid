@@ -117,7 +117,7 @@ def check_request(
 
 
 def target_text_of(text: str | None, file_path: str | None) -> str:
-    """Phase 2: read *file_path* as the CLI reads a file, or use the *text*."""
+    """Read *file_path* as the CLI reads a file, or use the *text*."""
     if file_path is not None:
         return read_text_file(file_path)
     reject_lone_surrogate(text or "")

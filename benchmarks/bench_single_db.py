@@ -95,8 +95,8 @@ def _read_rows(root_dir: Path) -> Rows:
     with open(root_dir / "json" / "licenses.json", "r", encoding="utf-8") as fh:
         licenses_list: list[dict[str, Any]] = json.load(fh).get("licenses", [])
 
-    # Pre-compute active IDs to resolve superseded_by at index time,
-    # mirroring the logic in LicenseDatabase._update_db_records().
+    # Pre-compute active IDs to resolve superseded_by at index time: the "+"
+    # case of licenseid.listrules.superseded_license() only, not renames.
     active_ids: set[str] = {
         lic["licenseId"]
         for lic in licenses_list

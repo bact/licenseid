@@ -5,9 +5,8 @@
 
 """Pure n-gram/IDF math for the discriminative license fingerprint index.
 
-Split out of ``database.py`` so the SQL-facing module stays focused on
-schema and query methods; this module has no SQLite dependency and can
-be unit-tested directly.
+No SQLite dependency, so it can be unit-tested directly: the SQL side is
+``fingerprintstore``.
 """
 
 import heapq

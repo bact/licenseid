@@ -3,10 +3,10 @@
 # SPDX-FileType: SOURCE
 # SPDX-License-Identifier: Apache-2.0
 
-"""The parity corpus pins what ``resolve()`` 0.6.0 (now ``resolve()``) answers (the
-0.7.0 plan): ``tests/fixtures/resolver_parity.tsv`` holds real and
-synthetic declared values with their 0.6.0 answers, the answer of Pitloom
-0.21.1 and the answer the plan expects of 0.7.0.
+"""The parity corpus pins what ``resolve()`` 0.6.0 answers (the 0.7.0 plan):
+``tests/fixtures/resolver_parity.tsv`` holds real and synthetic declared values
+with their 0.6.0 answers, the answer of Pitloom 0.21.1 and the answer the plan
+expects of 0.7.0.
 
 A later rule pull request changes an answer on purpose: it lists the value in
 ``resolver_corpus.EXPECTED_CHANGES``, and this file skips that row. A

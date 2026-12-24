@@ -331,8 +331,7 @@ def test_bold_text_groups_are_not_exempt_from_the_group_check() -> None:
 def test_relational_flags_predicates_that_contradict_detect(
     codes: dict[str, int], flags: tuple[bool | None, ...]
 ) -> None:
-    """Each predicate exits 0 exactly when detect's flag is true (the
-    union commands it checked are gone)."""
+    """Each predicate exits 0 exactly when detect's flag is true."""
     cells, rows = _relational_fixture(codes, flags)
     judge_mod.relational(rows, cells)
     assert all(row["verdict"] == "FLAG" for row in rows)

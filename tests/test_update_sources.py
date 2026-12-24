@@ -237,7 +237,7 @@ def test_an_older_snapshot_is_refused_unless_forced(
 def test_an_older_snapshot_named_by_version_is_installed(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """--version names the downgrade, as it does for compact and upstream."""
+    """An explicit version names the downgrade, as it does for compact and upstream."""
     db = open_db(tmp_path)
     serve(monkeypatch, online())
     assert db.update_from_remote()

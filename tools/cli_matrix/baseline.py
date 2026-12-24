@@ -5,7 +5,7 @@
 
 """The list of flags that are already known, and the diff against it.
 
-Almost a hundred cells flag on a healthy tree: they are real findings, each
+Some cells may flag on a healthy tree: they are real findings, each
 one waiting for a fix, and printing them again on every run would bury the
 one new flag that a change just introduced. The baseline records the known
 set so a run can answer the only question that matters in review -- what

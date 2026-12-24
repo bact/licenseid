@@ -9,8 +9,9 @@
 paragraph of its help (the only part the group's ``--help`` shows, cut as
 click cuts it). ``cli.cli.commands`` is a ``LazyCommands``: it lists the names
 from this table and imports a command's module only when that command is
-asked for. A run of ``--version``, ``--help`` or ``resolve`` then loads no
-detector, no database code and no RapidFuzz (start-up).
+asked for. A run of ``--version`` or ``--help`` then loads no detector, no
+database code and no RapidFuzz; ``resolve`` loads no detector and no
+RapidFuzz (start-up).
 
 A new command goes in this table (the group lists them sorted by name).
 ``tests/test_startup.py`` compares the table

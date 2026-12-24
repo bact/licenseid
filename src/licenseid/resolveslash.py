@@ -46,7 +46,7 @@ from licenseid.resolvertypes import SLASH_DETAIL, Operand, step
 from licenseid.resolvesemicolon import Part
 from licenseid.urlkey import is_url
 
-#: The most operands read (the compound reader's limit on operators).
+#: The most operands read (as many as ``exprparse.MAX_PARSE_OPERATORS``).
 MAX_OPERANDS: Final = 150
 #: The longest value read, once the "/" are ``" OR "`` (the resolver's
 #: ``MAX_EXPRESSION_CHARS``; a test holds them equal).
@@ -54,7 +54,7 @@ MAX_JOINED: Final = 2000
 #: Pairs of IDs that are one licence's name (case folded): SPDX ``X11`` is
 #: MIT plus a clause on the X Consortium's name, so ``MIT/X11`` may not mean
 #: an OR, and OSI calls Zlib "the zlib/libpng license". A value with both IDs
-#: of a pair, anywhere, is refused (``docs/resolve.md``).
+#: of a pair, anywhere, is refused (``docs/resolve-values.md``).
 REFUSED_PAIRS: Final = frozenset({("mit", "x11"), ("libpng", "zlib")})
 _RE_REF: Final = re.compile(r"LicenseRef-[A-Za-z0-9.-]+")
 _TRIM: Final = " \t"

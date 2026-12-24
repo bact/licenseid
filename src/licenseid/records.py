@@ -4,8 +4,8 @@
 # SPDX-License-Identifier: Apache-2.0
 
 """The rows of the ``licenses``, ``license_texts``, ``exceptions``,
-``exception_texts`` and ``license_urls`` tables, built in memory from one
-:class:`licenseid.spdxdata.SpdxData`.
+``exception_texts``, ``license_urls`` and ``text_codes`` tables, built in
+memory from one :class:`licenseid.spdxdata.SpdxData`.
 
 No database access and no network: whatever the source of the data (an
 upstream tarball, a bundle), the same input gives the same rows. The text of

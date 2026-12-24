@@ -51,9 +51,9 @@ class MatchContext:
 def match_context(
     target_text: str, file_path: str | None, options: DetectOptions
 ) -> MatchContext:
-    """Phase 2 (cont.): classify content, by its file name too (a
-    ``LICENSE`` file is a licence text, an extension names a manifest), and
-    build the immutable per-call state shared by the remaining tiers."""
+    """Classify the content, by its file name too (a ``LICENSE`` file is a
+    licence text, an extension names a manifest), and build the immutable
+    per-call state the tiers share."""
     norm_input = normalize_text(target_text)
     suffix, licence_file = name_says(file_path)
     return MatchContext(

@@ -7,7 +7,7 @@
 
 Written from the contract, not the code: the gate refuses with one grammar
 line and exit 2, never a traceback, and never touches the file.
-``--clear-cache`` has its own file, ``test_clear_cache.py``.
+``clear-cache`` has its own file, ``test_clear_cache.py``.
 """
 
 # pylint: disable=missing-function-docstring,redefined-outer-name
@@ -46,7 +46,7 @@ MIT_OSI = predicate_line("is-osi", "MIT", True)
 
 
 def test_index_rows_but_no_license_rows_is_refused(tmp_path: Path) -> None:
-    """The index alone cannot answer: every hit is looked up in licenses."""
+    """The texts alone cannot answer: every hit is looked up in licenses."""
     db_path = tmp_path / "licenses.db"
     make_ready_file_db(db_path)
     with writer(db_path) as conn:
@@ -257,10 +257,10 @@ def test_a_swapped_table_page_never_crashes(tmp_path: Path) -> None:
     """Swap the root page of ``licenses`` with each other page in turn (what a
     damaged disk can do). The command must end with an answer or with exit 2
     and one grammar line, never a traceback. The gate is a structural check,
-    not ``PRAGMA quick_check``, so an answer may be wrong (exit 1): roadmap
-    item 2 records that. Another table's root page is skipped: swapping two
-    whole tables gives ``licenses`` rows from ``db_metadata``, which no cheap
-    probe tells apart."""
+    not ``PRAGMA quick_check``, so an answer may be wrong (exit 1), as
+    ``working-docs/implementation/tech-debt-resolved.md`` records. Another
+    table's root page is skipped: swapping two whole tables gives ``licenses``
+    rows from ``db_metadata``, which no cheap probe tells apart."""
     source = make_ready_file_db(tmp_path / "source.db")
     with committing(str(source)) as conn:
         roots = dict(
@@ -395,7 +395,7 @@ def test_update_never_writes_into_a_foreign_database(
 
 def test_the_write_guard_allows_what_update_is_for(tmp_path: Path) -> None:
     """It must block only somebody else's file: a missing, empty, damaged or
-    ready database is exactly what update and --clear-cache are for. Called
+    ready database is exactly what update and clear-cache are for. Called
     directly, so no test reaches the network."""
     empty = tmp_path / "empty.db"
     empty.write_bytes(b"")

@@ -24,7 +24,7 @@ from the ranking): with the floor gone, a look-alike the file does not hold
 
 The rule acts only on positive evidence: a search that finds nothing (a text
 it cannot confirm, such as a BSD-3-Clause text with a copyright block inside)
-keeps the floor, as before. The search runs at most once per input, only
+keeps the floor. The search runs at most once per input, only
 where a floor binds above that coverage, in every output (terse ``detect``,
 ``is-*``, ``is_*()`` too), so each gives the same answer as ``-v``.
 Measured in ``working-docs/implementation/whole-texts.md``.
