@@ -12,8 +12,9 @@ import re
 from collections.abc import Callable
 from typing import TYPE_CHECKING, Final
 
-from licenseid.choiceanswer import Held, choice_of, shares_words
+from licenseid.choiceanswer import Choice, Held, choice_of, shares_words
 from licenseid.choicelines import without_alternative
+from licenseid.choicelinks import plain_choice
 from licenseid.choicenames import is_gnu
 from licenseid.dbreads import list_flags
 from licenseid.exceptiontexts import input_exceptions
@@ -120,6 +121,10 @@ def _licence_named(db: "LicenseDatabase", name: str) -> str:
     return ""
 
 
+# IDs that are words of any README ("doc", "JSON"): their licences are told
+# by the word "license" beside them.
+_EVERYDAY: Final = frozenset({"doc", "json"})
+
 # The family of an ID, by its short name: "EPL" of ``EPL-2.0``, "CC0".
 _RE_FAMILY: Final = re.compile(r"^(?:[A-Z]{2,}L|CC0)(?=-)", re.ASCII)
 
@@ -135,6 +140,7 @@ def _listed(db: "LicenseDatabase") -> Callable[[str], bool]:
             for row in db.get_all_names_and_ids():
                 known.add(fold_case(row["license_id"]))
                 known.update(_RE_FAMILY.findall(row["license_id"]))
+            known.difference_update(_EVERYDAY)
         return word in known or fold_case(word) in known
 
     return listed
@@ -164,6 +170,19 @@ def short_choice(
     if ctx.word_count >= SHORT_TEXT_WORDS:
         return None
     return choice_result(db, flags, ctx, lambda variant: None)
+
+
+def _stated(text: str, names: Held, variant: "Variant") -> Choice | None:
+    """The choice *text* states, its links and Rust's list read as prose
+    (``choicelinks.plain_choice``). That reading only adds an answer: where it
+    gives none, the text as written decides, never a tier's half answer."""
+    plain = plain_choice(text)
+    if plain != text:
+        choice = choice_of(plain, names, variant)
+        if choice is not None and choice.expression:
+            choice.evidence["value"] = text
+            return choice
+    return choice_of(text, names, variant)
 
 
 def choice_result(
@@ -208,7 +227,7 @@ def choice_result(
         lambda name: _licence_named(db, name),
         _listed(db),
     )
-    choice = choice_of(ctx.target_text, names, variant)
+    choice = _stated(ctx.target_text, names, variant)
     if choice is None:
         return None
     read = choice.expression and detect_read(db, choice.expression)
