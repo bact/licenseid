@@ -182,9 +182,8 @@ OUT.write_text(text, encoding="utf-8")
   sample: the 462 distinct short licence values of the 10,000 most downloaded
   PyPI projects, fetched 2026-10-28 and exported by
   `python -m tools.pypi_licence_sample export`.
-- **Description:** Frozen answers of `resolve()` 0.6.0 (now
-  `licenseid.resolve()`) on SPDX 3.29.0,
-  so that each 0.7.0 change proves what it moved
+- **Description:** Frozen answers of `resolve()` 0.6.0 on SPDX
+  3.29.0, so that each 0.7.0 change proves what it moved
   (`tests/test_resolver_parity.py`, `tests/test_resolver_sample.py`).
 - **Characteristics:** Tab-separated, one header row, `#` comment lines at the
   top. The `value` column is Python `unicode_escape` (a tab, newline,

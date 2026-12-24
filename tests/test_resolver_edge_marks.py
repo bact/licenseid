@@ -10,8 +10,7 @@ spaces, case folding outside ASCII, operand and value reasons, one end mark
 after a bracket or a name, quote marks around nothing before a mark, a
 grant after a reference).
 
-The tables were pinned first (with ``# BUG:`` marks) and flipped by the fix;
-an entry marked "Recorded, not moved" is a known gap left as it is."""
+The tables were pinned first (with ``# BUG:`` marks) and flipped by the fix."""
 # pylint: disable=redefined-outer-name,missing-function-docstring
 
 import re

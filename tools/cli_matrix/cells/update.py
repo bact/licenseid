@@ -72,7 +72,7 @@ _PACKAGED_ERR = r"WARNING: .*; using packaged data v"
 
 
 def add_cells(cells: CellSet) -> None:
-    """Add families D1 to D7 to *cells*."""
+    """Add families D1 to D8 to *cells*."""
     for net in NETS:
         for state in STATES:
             _add_update(cells, "D1", net, state)
