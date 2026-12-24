@@ -25,6 +25,9 @@ and this project adheres to
   texts of several licences hold word for word (a BSD disclaimer, the end of
   the GPL-2.0 text) and that names none of them, not the one the sort
   picked; `REASON=several licenses fit` ([#380])
+- On Python 3.11 and later LicenseID needs RapidFuzz 4.0.1 or later: the
+  same answers, faster on a text that quotes a long licence; Python 3.10
+  keeps 3.14.5
 
 ### Fixed
 
