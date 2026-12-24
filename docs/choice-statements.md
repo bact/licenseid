@@ -30,9 +30,10 @@ licensed under MIT and Apache 2") is read the same way. The exception is a list
 of works: where a licence is only named, the subject is not "This software" (or
 program, project, package, work) or "You", and any sentence comes after the
 statement ("Foobar is dual-licensed ... MyApp: GPLv3"), or one with a word of a
-licence or an SPDX ID before it, but a licence heading, a copyright line, a
-pointer to a file or the closing words of the Apache and GNU notices, the choice
-may be of one entry, and the text tiers answer.
+licence, an SPDX ID (but "DOC" and "JSON") or the short name of a family ("EPL",
+"CC0") before it, but a licence heading, a copyright line, a pointer to a file
+or the closing words of the Apache and GNU notices, the choice may be of one
+entry, and the text tiers answer.
 
 ## The statement speaks of the whole work
 
@@ -104,21 +105,37 @@ present that names them ("You may choose to be licensed under the terms of ...,
 or ..."); "either of the following licenses" before two texts; "a dual BSD/GPLv2
 license"; an "Alternatively" with the licence of the sentence before; Xen's ";
 or, when distributed separately from the Linux kernel ..., subject to the
-following license:"; Rust's "Licensed under either of" list with no blank line
-in it, each item ending at the file that holds its text, or that file or a web
-address ("(LICENSE-MIT or ...)"). A few fixed asides are no part of a name ("as
-published by the Free Software Foundation", also misspelt "as public by", "as
-shown at" a web address, "available from the file COPYING in the main directory
-of this source tree", a web address in brackets), and a clause that says which
-versions is part of its name ("; either version 2 of the License, or (at your
-option) any later version"); the GNU form is read from the names alone. Any
-other sentence of the statement, or any other clause after the names ("...,
-except the parser", "; you must comply with both", ", unless ..."), a word in
-another script than Latin, or a "+", ">=" or "≥" by a version in words ("the GPL
-v2+", "GPL (>= 2)"), is one not read: no answer. So is a list that goes on past
-a blank line (it ends in a comma, or has no end mark and the next paragraph
-starts in lower case, with a bracket or with a joining word such as "Except",
-"For" or "With").
+following license:"; Rust's "Licensed under either of" list, each item ending at
+the file that holds its text, or that file or a web address ("(LICENSE-MIT or
+...)"). A few fixed asides are no part of a name ("as published by the Free
+Software Foundation", also misspelt "as public by", "as shown at" a web address,
+"available from the file COPYING in the main directory of this source tree", a
+web address in brackets), and a clause that says which versions is part of its
+name ("; either version 2 of the License, or (at your option) any later
+version"); the GNU form is read from the names alone. Any other sentence of the
+statement, or any other clause after the names ("..., except the parser", "; you
+must comply with both", ", unless ..."), a word in another script than Latin, or
+a "+", ">=" or "≥" by a version in words ("the GPL v2+", "GPL (>= 2)"), is one
+not read: no answer. So is a list that goes on past a blank line (it ends in a
+comma, or has no end mark and the next paragraph starts in lower case, with a
+bracket or with a joining word such as "Except", "For" or "With").
+
+## A README's links and lists
+
+A name written as a link is read as its text: a Markdown link, inline or by
+reference (`[MIT](LICENSE-MIT)`, `[MIT][mit]`), or an HTML one (`<a
+href="LICENSE-MIT">MIT license</a>`). So is Rust's list in its README form:
+"Licensed under either of" on a line of its own, one bullet a licence, blank
+lines between or not, then "at your option." or nothing. Three licences in it, a
+condition in an item ("for code") or after the list ("except src/foo") give no
+answer, as in prose.
+
+Rust's usual sentence on contributions ("Unless you explicitly state otherwise
+... shall be dual licensed as above, without any additional terms or
+conditions."), a badge and a link to a heading of the same page
+(`[License](#license)`) say nothing of the choice; a badge or such a link that
+names another licence than MIT or Apache ("License: GPL v3") does. This reading
+only adds an answer: where it gives none, the text as written decides.
 
 ## The texts the input holds
 

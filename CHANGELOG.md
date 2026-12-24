@@ -20,6 +20,9 @@ and this project adheres to
 - **Behaviour change:** `detect` gives no answer for a short choice with one
   name it cannot read (`dual-licensed under the MIT and BSD licenses`), not
   the other name at score 1 ([#398])
+- **Behaviour change:** `detect` answers a README's choice of two licences
+  written as links (`[MIT](LICENSE-MIT) or [Apache 2.0](LICENSE-APACHE)`) or as
+  Rust's `Licensed under either of` list: `Apache-2.0 OR MIT`
 
 ## [0.10.5] - 2026-12-24
 

@@ -21,7 +21,7 @@ Item numbers are the roadmap's own and never reused: a gap is an item in the
 reading file or the data file below, or a resolved item, kept in the files
 under "Already resolved" at the end. Each open item says where it came from.
 
-**Next** (2026-12-24): choices named by Markdown links (item 91),
+**Next** (2026-12-24): what item 91 leaves of READMEs' choices,
 `relation()` (item 79, which needs its rules decided first), and the first
 step of item 93, on which item 71 waits. Item 2 (data file) waits on an
 upstream release, item 94 on a real case.
@@ -285,13 +285,18 @@ Open:
   rest that moved became none, none became wrong. dulwich: 29 of 34 headers.
   Left: 5 with another line before the statement (a vim modeline,
   "Author:", "Coprygith", a holder's "and others" on a line of its own).
-- Of 297 packages that declare an `OR` and say so in prose, 58 answer (10
-  before). What the others hold, by packages: a name that is a Markdown
-  link (`[MIT license](LICENSE-MIT)`, `[MIT][mit]`), about 180, the next
-  step; a GNU name with no version or as an acronym ("the MIT and GPL
-  licenses", "GPLv3"), about 38; an HTML link (`<a href=...>`), 14; "the
-  BSD License", 7; "Dual-licensed to be compatible with the Rust project",
-  9, which still answer one half.
+- A README's links and Rust's list are read as prose (`choicelinks`, after
+  0.10.5). On the same 21,432 texts 121 answers became the right pair (2
+  of them were half, 1 was wrong) and no other moved. Of 379 READMEs of
+  packages that declare an `OR` and speak of a licence, 141 answer it (21
+  before). The others by the form near the statement: a link or a badge,
+  111; plain text, 59; a list, 53; HTML, 15. Often the statement comes
+  first and the README goes on ("Dual-licensed under MIT or the
+  [UNLICENSE](...)", then "Documentation"); or it is in no phrase row
+  ("Licensed under the Apache License, Version 2.0 ... or the MIT license,
+  at your option", with "Dual-licensed to be compatible with the Rust
+  project" one half still answers); or a GNU name has no version or is an
+  acronym ("the MIT and GPL licenses").
 - Beside a named subject ("JSZip is dual-licensed ...") or none ("Dual
   licensed under ..."), any sentence after the statement leaves the
   answer of `main`, half a choice included (`MIT` for a README that goes on
@@ -321,10 +326,8 @@ Open:
   licenses" (a licence text held after the statement speaks of terms in
   every paragraph): "Commercial users must use the ISC license." after a
   blank line leaves the choice standing.
-- Shapes not read: Rust's list with a blank line after "Licensed under
-  either of" (its README form), or its file as a Markdown link with a
-  path ("(./LICENSE-APACHE)") or an autolink, "the CC BY 4.0" (an ID
-  with no word of three letters), "either license" whose names are in the
+- Shapes not read: a file of Rust's list with a path ("(./LICENSE-APACHE)"),
+  "the CC BY 4.0" (an ID with no word of three letters), "either license" whose names are in the
   sentence before, "MIT and/or ISC".
 - An "Alternatively" put inside a BSD text (the kernel's dual BSD/GPL
   header, before the disclaimer) is read as one after the text the input
