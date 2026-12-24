@@ -60,7 +60,7 @@ The last row is on purpose: LicenseID prefers no answer to a doubtful guess.
 **Speed:** about 0.2 to 0.3 s for one licence file, start-up included.
 20,000 real files (173 MB, a random sample of the
 [Software Heritage License Dataset][swh-dataset]) take about 7 minutes in one
-process and 2 minutes in four (LicenseID 0.10.4, Python 3.13, Apple M4).
+process and 2 minutes in four (LicenseID 0.10.5, Python 3.13, Apple M4).
 
 [swh-dataset]: https://doi.org/10.5281/zenodo.8200352
 
