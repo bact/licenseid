@@ -327,8 +327,8 @@ Open:
   every paragraph): "Commercial users must use the ISC license." after a
   blank line leaves the choice standing.
 - Shapes not read: a file of Rust's list with a path ("(./LICENSE-APACHE)"),
-  "the CC BY 4.0" (an ID with no word of three letters), "either license" whose names are in the
-  sentence before, "MIT and/or ISC".
+  "the CC BY 4.0" (an ID with no word of three letters), "either license"
+  whose names are in the sentence before, "MIT and/or ISC".
 - An "Alternatively" put inside a BSD text (the kernel's dual BSD/GPL
   header, before the disclaimer) is read as one after the text the input
   holds without it (0.10.4): 325 of 403 such Linux 6.12 headers answer,

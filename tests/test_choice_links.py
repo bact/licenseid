@@ -9,12 +9,15 @@ prose (``licenseid.choicelinks``, roadmap item 91)."""
 # pylint: disable=missing-function-docstring,protected-access
 
 import time
+from unittest.mock import create_autospec
 
 import pytest
 from template_texts import template_texts_db
 from timing import slack
 
 from licenseid.choicelinks import plain_choice
+from licenseid.choicematch import _listed
+from licenseid.database import LicenseDatabase
 from licenseid.detector import LicenseDetector
 
 PAIR = "Apache-2.0 OR MIT"
@@ -22,6 +25,7 @@ LEAD = "Licensed under either of\n\n"
 APACHE = " * [Apache License, Version 2.0](LICENSE-APACHE)\n"
 MIT = " * [MIT license](LICENSE-MIT)\n"
 CLOSE = "\nat your option.\n"
+WORK = LEAD.replace("Licensed", "This project is licensed")
 RUST = LEAD + APACHE + MIT + CLOSE
 LINKS = "Dual-licensed under [MIT](LICENSE-MIT) or [Apache 2.0](LICENSE-APACHE)."
 REFERENCES = """\
@@ -99,6 +103,8 @@ def test_a_linked_choice_answers_both(detector: LicenseDetector, text: str) -> N
         LEAD + APACHE.replace(")\n", ") for code\n") + MIT + CLOSE,
         LEAD + APACHE + MIT + "\nat your option, except src/foo.\n",
         LEAD + APACHE + MIT + "\nbut not vendor/\n",
+        WORK + APACHE + MIT + "\nbut not vendor/\n",
+        WORK + APACHE + MIT + "\nat your option, except src/foo.\n",
         RUST + "\nThe files in vendor/ are GPL.\n",
         "## bar\n\nGPL-3.0-only\n\n## foo\n\n" + RUST,
         RUST.replace("Licensed", "The examples are licensed"),
@@ -110,7 +116,8 @@ def test_a_linked_choice_answers_both(detector: LicenseDetector, text: str) -> N
         "* Licensed under either of\n * MIT\n * ISC, for docs and examples only\n",
     ],
     ids=[
-        "three", "one", "unknown", "condition", "except", "but", "vendor",
+        "three", "one", "unknown", "condition", "except", "but",
+        "work-but", "work-except", "vendor",
         "other-before", "part", "negated", "other-contribution", "link-except",
         "gpl-badge", "gpl-contents", "comment",
     ],
@@ -164,3 +171,15 @@ def test_a_long_input_is_rewritten_in_linear_time(unit: str) -> None:
     start = time.perf_counter()
     plain_choice(text)
     assert time.perf_counter() - start < slack(1.0)
+
+
+def test_an_everyday_word_is_no_licence_before_a_statement() -> None:
+    rows = [
+        {"license_id": lic, "name": lic, "is_deprecated": False}
+        for lic in ("DOC", "ISC", "JSON", "EPL-2.0")
+    ]
+    database = create_autospec(LicenseDatabase, instance=True)
+    database.get_all_names_and_ids.return_value = rows
+    listed = _listed(database)
+    assert [listed(word) for word in ("isc", "EPL", "epl-2.0")] == [True] * 3
+    assert [listed(word) for word in ("doc", "json", "chart")] == [False] * 3
