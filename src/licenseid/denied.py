@@ -15,8 +15,8 @@ denies it. Any other word between ends the reading ("not affiliated with
 Foo, licensed under MIT"), and so does a full stop, a comma, a semicolon or
 a blank line. "Not only" denies nothing. A past tense alone ("was released
 under") is how many a work states its licence of now, so it is no denial;
-beside a version or a date gone by it is ("Before 1.1, Foo was licensed
-under", "older versions are released under").
+in a sentence that opens with the versions or the time of before it is
+("Before 1.1, Foo was licensed under", "Older versions are released under").
 """
 
 import re
@@ -25,33 +25,39 @@ from typing import Final
 
 # White space, and the marks of a comment, a list or emphasis; no blank line
 # (nor one of comment marks alone): a paragraph of its own.
-_GAP: Final = r"(?:(?!\n[ \t*#/>]*\n)[\s*#/>_()])+"
+_GAP: Final = r"(?:(?!\n[ \t*#/>]*\n)[\s*#/>_])+"
 _DENIAL: Final = (
     r"(?:\b(?:not|never|no\s+longer|nor|neither|cannot|formerly|previously"
     r"|originally|initially|(?:was|were)\s+once|used\s+to\s+be)|n['\u2019]t)"
 )
 _GRANT_WORD: Final = (
     r"(?:be|been|being|is|are|(?:(?:never|ever)\s+)?(?:was|were),?|use[ds]?|this"
-    r"|it|copy|copied|modify|modified|currently|yet|itself|also|explicitly|made"
+    r"|it|copy|copied|modify|modified|currently|\(?yet\)?|itself|also|explicitly|made"
     r"|(?:re|sub|dual[- ]?)?licen[cs](?:ed|ing)|released?|(?:re)?distributed?"
     r"|available|covered|offered|provided|published|governed|subject|to|under|by"
     r"|the|an?|terms|conditions|of|and|or|either|gnu|original|permissive|standard)"
 )
-# The versions of before, in one sentence (a full stop has white space after
-# it): "Before (and including) foo 1.1, the package was", "In the past, Foo
-# was", "Older versions are". A "before" needs a number: "Before you use
-# this, note that it was released under" speaks of now.
-_SENTENCE: Final = r"(?:(?!\.\s|;|\n\s*\n)[\s\S])"
+# The versions of before, as the first words of a sentence or an item: "Before
+# (and including) foo 1.1, the package was", "In the past, Foo was", "Older
+# versions are". In its middle such words say something else: "supports up to
+# 100 users and is", "works with older versions and is".
+_START: Final = r"(?:^|[.;:!?)]\s|(?<!\s)\s*\n[ \t]*(?:\n|[*#/>-]))[\s*#/>(-]{0,20}"
+_NUMBER: Final = r"(?:(?!\.\s|[,;]|\n\s*\n)\D){0,40}\d(?:\w|\.(?=\w))*"
+_WORK: Final = r",?(?:(?!\.\s|[,;]|\n\s*\n|\b(?:and|is|are)\b)[\s\S]){0,60}?"
 _BEFORE: Final = (
-    rf"(?:\b(?:(?:before|until|prior\s+to|up\s+to){_SENTENCE}{{0,40}}?\d"
-    r"|in\s+the\s+past\b|(?:older|earlier|previous|prior|old)\s+"
-    rf"(?:versions?|releases?)\b){_SENTENCE}{{0,80}}?\b(?:was|were|is|are))"
+    rf"(?:{_START}(?:(?:(?:before|until|prior\s+to|up\s+to)\b{_NUMBER}"
+    rf"|in\s+the\s+past\b){_WORK}\b(?:was|were)"
+    r"|(?:(?:the|all|its)\s+)?(?:(?:older|earlier|previous|prior|old)\s+"
+    r"(?:versions?|releases?)(?:\s+of\s+\S+)?"
+    rf"|(?:versions?|releases?)\s+(?:before|until|prior\s+to|up\s+to)\b{_NUMBER})"
+    r"\s+(?:was|were|is|are)))"
 )
 _RE_DENIED: Final = re.compile(
     rf"(?:{_DENIAL}|{_BEFORE})(?:{_GAP}{_GRANT_WORD}(?!\w)){{0,12}}"
     rf"(?:{_GAP})?[\"'`\[(*_]*$",
     re.IGNORECASE | re.ASCII,
 )
+_RE_URL: Final = re.compile(r"https?://\S+", re.IGNORECASE)
 _RE_WORD: Final = re.compile(r"[^\W_]+")
 # Where the clause of a denied name ends: a mark before white space, a
 # closing bracket, a blank line, a "but".
@@ -68,8 +74,10 @@ REACH: Final = 200
 def denied(text: str, at: int) -> bool:
     """Whether the words of *text* before *at*, where a licence is named or
     granted, deny it or put it in the past."""
-    before = _RE_PREFIX.sub("", text[max(0, at - REACH) : at])
-    return _RE_DENIED.search(before) is not None
+    prefix = _RE_PREFIX.search(text, max(0, at - REACH), at)
+    end = prefix.start() if prefix else at
+    # Not a slice: the "^" of _START is the start of the text.
+    return _RE_DENIED.search(text, max(0, at - REACH), end) is not None
 
 
 def denies_name(text: str, name: Collection[str]) -> bool:
@@ -79,7 +87,9 @@ def denies_name(text: str, name: Collection[str]) -> bool:
     said: set[str] = set()
     refused: set[str] = set()
     end = 0  # of the clause a denial reaches
-    for word in _RE_WORD.finditer(text):
+    # An address beside the denial says which licence is meant, not a grant.
+    words = _RE_URL.sub(lambda url: " " * len(url[0]), text)
+    for word in _RE_WORD.finditer(words):
         found = word[0].lower()
         if found not in name:
             continue
