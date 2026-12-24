@@ -133,7 +133,7 @@ the input declares and answer at once; the others match it as text.
    licence's text fits as well answers none
    ([first text](#first-text)).
 8. **A stated choice.** An input that states a choice of two licences it
-   holds or grants answers both, joined by `OR`; half a choice answers
+   holds, grants or names answers both, joined by `OR`; half a choice answers
    none ([a stated choice](choice-statements.md)).
 
 Steps 4 to 6 are the matching engine. It reads no licence text until that

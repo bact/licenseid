@@ -474,24 +474,18 @@ class LicenseDetector:
             return spdx_exact
 
         # A manifest field that names its license loosely ("Apache 2.0").
-        field_result = self._try_manifest_value(ctx)
-        if field_result is not None:
-            return field_result
+        early = self._try_manifest_value(ctx)
+        if early is not None:
+            return early
 
         # Tier 0, for a short input, without its tags (read above): one left
         # named no licence, and is no text to match.
         ctx = without_tags(ctx, self.markers.without_spdx_tags)
         # Free text from here: upgrade the options' deprecated IDs, once.
         ctx = replace(ctx, request=upgraded_options(ctx.request))
-        if is_qualified_plus(ctx.target_text) or is_plus_refusal(whole["reason"]):
-            # "GPL-2.0-only+", "MIT +": no license, nor a near one, whatever
-            # the length once normalised; say why
-            too_short(whole, ctx.norm_input, whole=ctx.target_text == target_text)
-            return []
-        # A choice of two licences by name is no text and no one name.
-        chosen = short_choice(self.db, self.markers.license_flags, ctx)
-        if chosen:
-            return chosen
+        early = self._no_name_nor_text(ctx, whole, target_text)
+        if early is not None:
+            return early
         # *whole* is the resolution of the input, unless a tag was taken out.
         short_text_result = named = self._try_tier0_short_text(
             ctx, whole if ctx.target_text == target_text else None
@@ -539,6 +533,19 @@ class LicenseDetector:
             ),
         )
         return chosen if chosen is not None else self._with_texts(settled, ctx, found)
+
+    def _no_name_nor_text(
+        self, ctx: MatchContext, whole: Resolution, target_text: str
+    ) -> "list[RawMatch | InternalMatch] | None":
+        """The answer of an input that no name or text match may judge, or
+        None: a "+" that is no operator, and a short choice of licences."""
+        if is_qualified_plus(ctx.target_text) or is_plus_refusal(whole["reason"]):
+            # "GPL-2.0-only+", "MIT +": no license, nor a near one, whatever
+            # the length once normalised; say why
+            too_short(whole, ctx.norm_input, whole=ctx.target_text == target_text)
+            return []
+        # A choice of two licences by name is no text and no one name.
+        return short_choice(self.db, self.markers.license_flags, ctx)
 
     def _with_texts(
         self,

@@ -57,13 +57,15 @@ public name and loads it at first use.
 - `bsdclauses`: BSD-N-Clause by its numbered conditions.
 - `candidates`: helpers for the candidates a marker reader gives.
 - `choiceanswer`: the answer of a stated choice: its parties (the texts
-  held whole, each one the offer names, the GNU grants of the offer); two,
+  held whole, each one the offer names, the GNU grants of the offer, a name
+  that is one licence whole); two,
   every sentence read and no word left over answer `X OR Y`, else none.
 - `choicelines`: the sentences, paragraphs and lines around a stated choice,
   and the lines that say nothing of its terms; the text without its inner
   "Alternatively" paragraph (`without_alternative`).
 - `choicematch`: the result of a stated choice, as `detect_read` writes it;
-  the texts held once an inner "Alternatively" is cut.
+  the texts held once an inner "Alternatively" is cut; that of a short input
+  (`short_choice`, before Tier 0's names).
 - `choicenames`: each name of an offer: the licence it reads, versions
   included, and the words no slot of a name holds.
 - `choicenotice`: where an input states a choice of licences in prose: its

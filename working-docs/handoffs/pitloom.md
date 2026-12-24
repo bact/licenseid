@@ -33,10 +33,10 @@ This file is the one place for what licenseid tells Pitloom back.
 | A file of one `SPDX-License-Identifier` line | 81 | resolved; `tech-debt-resolved-0-10.md` |
 | Notes on 0.10.4, 1: "version 3 of the License or greater" | 92 | PR #369, 0.10.5; note of 2026-12-24 |
 | Notes on 0.10.4, 2: python-dateutil 3.0.0 `LICENSE` as a text | 92 | PR #376, 0.10.5; note of 2026-12-24 |
-| Notes on 0.10.4, 3: dulwich's "dual-licensed" header | 91 | open, after 0.10.5 |
+| Notes on 0.10.4, 3: dulwich's "dual-licensed" header | 91 | read, not released; note to write with the release |
 
 Open on our side: `relation()` (item 79, waits for Pitloom to ask with the
-packages that need it), dulwich's header (item 91), the leftovers of the
+packages that need it), the leftovers of the
 contract findings (items 84 and 85). Roadmap items are in
 `working-docs/design/tech-debt-roadmap*.md`; closed ones in
 `working-docs/implementation/tech-debt-resolved*.md`.

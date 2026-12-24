@@ -454,8 +454,10 @@ def test_a_statement_with_harmless_lines_is_read(text: str) -> None:
     assert choice is not None and choice.expression == "ISC OR MIT"
 
 
-def test_no_text_held_and_no_gnu_grant_is_no_opinion() -> None:
-    assert choice_of(DUAL, held_of(), "auto") is None
+def test_a_list_of_licences_none_read_gives_none() -> None:
+    # The tiers' one answer would be half of what it names.
+    choice = choice_of(DUAL, held_of(), "auto")
+    assert choice is not None and not choice.expression
 
 
 def test_an_alternative_after_the_conditions_of_a_text_held() -> None:

@@ -5,28 +5,29 @@
 
 """The answer of an input that states a choice of licences (roadmap item 91).
 
-The decision on the evidence: ``licenseid.choicenotice`` says the input
-states a choice, ``licenseid.choiceoffer`` which licences it offers, read
-by fixed shapes only ("dual licensed under MIT or ISC"; a sentence in
-none of them is one not read). The parties are the licences the input
-holds whole (its ``TEXTS``, or those it holds once an inner "Alternatively"
-paragraph is cut: ``choicematch.held_round_alternative``) and, where it
-holds no GNU text, the GNU licences the offer grants
-(``gplheaders.licence_grants``). Every text held
-must be one the offer names (``licenseid.choicenames``: a whole word of its
-ID or its List name, of its version where one is stated), or one the offer
-ends by pointing at ("the following license:", two for "the following
-licenses:"); else the statement is of a part (a third-party notice) and
-gives no opinion, as where a GNU text held is of another version than the
-offer grants. Each name of the offer holds only its slot words
-(``choicenames.SLOT_WORDS``: "the", "license", "version"), a qualifier of a
-BSD name ("new BSD") or the version of a licence offered. Two parties,
-every sentence read and nothing else in a name: the choice of both, ``A OR
-B`` (the order ``resolve()`` writes it). One party, a sentence not read, a
-word no slot holds ("the EPL", "version 2 or 3", "unless ..."), or an
-"Alternatively" whose first licence was never read: none, as half of a
-choice is no answer (roadmap item 88). None, or more than two licences
-offered: no opinion, the tiers' answer stands.
+The decision on the evidence: ``licenseid.choicenotice`` says the input states
+a choice, ``licenseid.choiceoffer`` which licences it offers, read by fixed
+shapes only ("dual licensed under MIT or ISC"; a sentence in none of them is
+one not read). The parties are the licences the input holds whole (its
+``TEXTS``, or those it holds once an inner "Alternatively" paragraph is cut:
+``choicematch.held_round_alternative``) and, where it holds no GNU text, the
+GNU licences the offer grants (``gplheaders.licence_grants``), and a licence
+it only names, where the whole name is one licence (``Held.read``: "the Apache
+License, Version 2.0", never "the BSD license"). Every text held must be one
+the offer names (``licenseid.choicenames``: a whole word of its ID or its List
+name, of its version where one is stated), or one the offer ends by pointing
+at ("the following license:", two for "the following licenses:"); else the
+statement is of a part (a third-party notice) and gives no opinion, as where a
+GNU text held is of another version than the offer grants. Each name of the
+offer holds only its slot words (``choicenames.SLOT_WORDS``: "the", "license",
+"version"), a qualifier of a BSD name ("new BSD") or the version of a licence
+offered. Two parties, every sentence read and nothing else in a name: the
+choice of both, ``A OR B`` (the order ``resolve()`` writes it). One party, a
+sentence not read, a word no slot holds ("the EPL", "version 2 or 3", "unless
+..."), or an "Alternatively" whose first licence was never read: none, as half
+of a choice is no answer (roadmap item 88), and so where it lists several
+names of which none is read. No statement, or one that lists no licence: no
+opinion, the tiers' answer stands.
 
 The variant of a GNU party is read as a text match reads it
 (``licenseid.variants``), from the offer alone (the GPL's own "How to
@@ -337,8 +338,8 @@ def choice_of(text: str, held: Held, variant: Variant) -> Choice | None:
     it (``choiceoffer.offer_of``): its parties the texts it holds whole
     (*held*, asked only where it states one: ``TEXTS``), each one the
     offer names or points at (an "Alternatively" with no licence named
-    before it points at one), and its GNU grants. None where *text* states
-    no choice, or holds no text and grants no GNU licence; none
+    before it points at one), its GNU grants, and the licences it names
+    whole. None where *text* states no choice, or lists no licence; none
     (``Choice("")``) where any of it is in doubt: half a choice, a text held
     it leaves out, a third licence, a sentence not read. A statement quoted
     from a held text (``Held.quoted``) states no choice of the input."""

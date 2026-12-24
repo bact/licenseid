@@ -21,10 +21,10 @@ Item numbers are the roadmap's own and never reused: a gap is an item in the
 reading file or the data file below, or a resolved item, kept in the files
 under "Already resolved" at the end. Each open item says where it came from.
 
-**Next** (2026-12-24): dulwich's choice (item 91), `relation()` (item 79,
-which needs its rules decided first), and the first step of item 93, on which
-item 71 waits. Item 2 (data file) waits on an upstream release, item 94 on a
-real case.
+**Next** (2026-12-24): choices named by Markdown links (item 91),
+`relation()` (item 79, which needs its rules decided first), and the first
+step of item 93, on which item 71 waits. Item 2 (data file) waits on an
+upstream release, item 94 on a real case.
 
 The open items on reading a declared value or a name (`resolve()`, the
 name tier, `--variant`, `EXACT`: items 26, 46, 47, 49, 50, 52, 54, 63, 79,
@@ -276,24 +276,33 @@ Open:
 - The choice reader takes no part from a licence whose text the input
   does not hold whole (Linux's tipc and CAN headers), a third licence or
   two GNU licences.
-- A short choice in prose (`MIT License or GNU General Public License
-  version 2`) is still none: the name tier, the notice reader and the text
-  tier each give none, where `resolve()` reads `MIT OR GPL-2.0-only`.
-- dulwich's header (34 real headers; "Dulwich is dual-licensed under the
-  Apache License, Version 2.0 and the GNU General Public License ...
-  version 2.0 or (at your option) any later version") gives none: its
-  plain-name subject opens no input (a file title line comes first), a
-  sentence after it restates the choice, and Apache-2.0 is no party, as
-  its text is not held. A start is on branch `dulwich-dual-licence`;
-  taking a List name with its version as a party is a design change
-  (it also reaches the short choice above), planned for a release after 0.10.5.
-- A name as subject is a product name (a capital or a digit after its
-  first letter: "JSZip"), taken as the work only where nothing but
-  copyright lines, licence headings and the name alone come before it in
-  the first 400 characters of the input, and no sentence before grants
-  anything a licence: a README whose first paragraph describes the
-  product before its licence gives none. A name of one plain word
-  ("Dulwich") is no subject: where its statement names a text held the
+- A choice of two licences only named is read (after 0.10.5): a name that
+  `resolve()` reads whole as one List licence, no GNU one, is a party
+  (`choicematch._licence_named`), in a short input too (`short_choice`,
+  before Tier 0). On 21,432 real texts (3,019 headers, READMEs, headers and
+  licence files of 2,193 PyPI, npm and crates.io packages, Linux and GNU
+  headers) 82 answers became the right pair (13 of them were half), the
+  rest that moved became none, none became wrong. dulwich: 29 of 34 headers.
+  Left: 5 with another line before the statement (a vim modeline,
+  "Author:", "Coprygith", a holder's "and others" on a line of its own).
+- Of 297 packages that declare an `OR` and say so in prose, 58 answer (10
+  before). What the others hold, by packages: a name that is a Markdown
+  link (`[MIT license](LICENSE-MIT)`, `[MIT][mit]`), about 180, the next
+  step; a GNU name with no version or as an acronym ("the MIT and GPL
+  licenses", "GPLv3"), about 38; an HTML link (`<a href=...>`), 14; "the
+  BSD License", 7; "Dual-licensed to be compatible with the Rust project",
+  9, which still answer one half.
+- A short choice with a GNU licence by its short name (`MIT License or GNU
+  General Public License version 2`, `MIT and GPLv3`) is none: the notice
+  reader takes no grant from it, where `resolve()` reads `MIT OR
+  GPL-2.0-only`.
+- A name as subject is a product name (a capital or a digit after its first
+  letter: "JSZip"), taken as the work only where nothing but copyright
+  lines, licence headings and the name alone come before it in the first 400
+  characters of the input, and no sentence before grants anything a licence:
+  a README whose first paragraph describes the product before its licence
+  gives none. A name of one plain word ("Dulwich") is a subject at the start
+  of the input only: elsewhere, where its statement names a text held the
   answer is none, else the tiers'. A name of two plain words ("Tokio Util")
   is neither.
 - Terms in a later paragraph are read only as "comply with both" or "both

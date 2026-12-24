@@ -18,10 +18,14 @@ available to you under a choice of one of two licenses", "dual-licensed under
 the ISC and MIT licenses", "Alternatively, this software may be distributed
 under the terms of ...") answers both of them joined by `OR`, as `resolve()`
 writes it (`ISC OR MIT`), when it names two: the licences whose whole text it
-holds and the GNU licence its statement grants, the GNU form read [as for a
+holds, the GNU licence its statement grants, the GNU form read [as for a
 notice](how-it-works.md#tags-and-markers), from the statement alone
 ("GPL-2.0-or-later" and "; either version 2 ..., or (at your option) any later
-version" grant later versions).
+version" grant later versions), and a licence it only names, where the whole
+name is one licence, as `resolve()` reads it ("the Apache License, Version 2.0",
+"MIT", "the Unlicense"). A name of several licences ("the BSD License", "the
+EPL") is none of them, and an input that lists two names answers both or none.
+A short input ("Dual licensed under MIT and Apache 2") is read the same way.
 
 ## The statement speaks of the whole work
 
@@ -40,11 +44,14 @@ under the MIT license. ... Licensed under either of ...", "The bundled getopt.c
 is licensed under ..."), and a statement that is part of a licence text found
 (the "Alternatively" of the MPL 1.1's Exhibit A) state no choice.
 
-A name of one plain word ("Dulwich may be used under ...", "Nothing is ...") may
-be the work or a part: where the statement names a text held, the answer is none
-(that text alone is half a choice), else the text tiers'. "This software" is the
-work whatever heading comes before it, but after a third-party word, and an
-"Alternatively" or a "may also be" goes with the grant before it.
+A name of one plain word ("Dulwich is dual-licensed under ...") is the work
+where it opens the input: only the title of a source file ("repo.py -- For
+dealing with git repositories."), copyright lines and headings come before it.
+Anywhere else, or where the word is no name ("Nothing is ...", "Portions is
+..."), it may be a part: where the statement names a text held, the answer is
+none (that text alone is half a choice), else the text tiers'. "This software"
+is the work whatever heading comes before it, but after a third-party word, and
+an "Alternatively" or a "may also be" goes with the grant before it.
 
 ## The sentences round the statement
 
@@ -60,13 +67,14 @@ after it anywhere in its paragraph ("Its notice follows.", "The notice below
 covers src/foo."), and every sentence after it in its paragraph up to one that
 states a choice itself are part of it ("Commercial users should use ISC.",
 "Documentation: CC-BY-4.0.", "You may also use any later version of the GPL."),
-and gives no answer, except a pointer in one shape to files or web addresses
-("See COPYING for details.", "See LICENSE-MIT and LICENSE-APACHE.") or a
-copyright line of one line (a mark, years and a holder of at most six words,
-each capitalised with no digit and no word of a licence, an initial, a domain or
-a joining word such as "and"); a paragraph longer than 400 characters after the
-statement gives none; "comply with both" or "both licenses" anywhere in the
-input gives none.
+and gives no answer, except one that only repeats the choice ("You may use this
+code under the terms of either license."), a pointer in one shape to files or
+web addresses ("See COPYING for details.", "See LICENSE-MIT and
+LICENSE-APACHE.") or a copyright line of one line (a mark, years and a holder of
+at most six words, each capitalised with no digit and no word of a licence, an
+initial, a domain or a joining word such as "and"); a paragraph longer than 400
+characters after the statement gives none; "comply with both" or "both licenses"
+anywhere in the input gives none.
 
 ## An "Alternatively" and the grant before it
 
@@ -91,14 +99,15 @@ or, when distributed separately from the Linux kernel ..., subject to the
 following license:"; Rust's "Licensed under either of" list with no blank line
 in it, each item ending at the file that holds its text, or that file or a web
 address ("(LICENSE-MIT or ...)"). A few fixed asides are no part of a name ("as
-published by the Free Software Foundation", "available from the file COPYING in
-the main directory of this source tree", a web address in brackets), and a
-clause that says which versions is part of its name ("; either version 2 of the
-License, or (at your option) any later version"); the GNU form is read from the
-names alone. Any other sentence of the statement, or any other clause after the
-names ("..., except the parser", "; you must comply with both", ", unless ..."),
-a word in another script than Latin, or a "+", ">=" or "≥" by a version in words
-("the GPL v2+", "GPL (>= 2)"), is one not read: no answer.
+published by the Free Software Foundation", also misspelt "as public by", "as
+shown at" a web address, "available from the file COPYING in the main directory
+of this source tree", a web address in brackets), and a clause that says which
+versions is part of its name ("; either version 2 of the License, or (at your
+option) any later version"); the GNU form is read from the names alone. Any
+other sentence of the statement, or any other clause after the names ("...,
+except the parser", "; you must comply with both", ", unless ..."), a word in
+another script than Latin, or a "+", ">=" or "≥" by a version in words ("the GPL
+v2+", "GPL (>= 2)"), is one not read: no answer.
 
 ## The texts the input holds
 

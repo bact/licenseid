@@ -140,8 +140,9 @@ def short_choice(
 ) -> "list[RawMatch | InternalMatch] | None":
     """:func:`choice_result` of an input too short to hold a licence text
     ("Dual-licensed under the MIT and ISC licenses."), before the name tier
-    answers one half of it; None for a longer one."""
-    if len(ctx.norm_input.split()) >= SHORT_TEXT_WORDS:
+    answers one half of it; None for a longer one
+    or for one that states no choice."""
+    if ctx.word_count >= SHORT_TEXT_WORDS:
         return None
     return choice_result(db, flags, ctx, lambda variant: None)
 
