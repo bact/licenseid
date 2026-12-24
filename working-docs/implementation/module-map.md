@@ -63,6 +63,8 @@ public name and loads it at first use.
 - `choicelines`: the sentences, paragraphs and lines around a stated choice,
   and the lines that say nothing of its terms; the text without its inner
   "Alternatively" paragraph (`without_alternative`).
+- `choiceended`: whether a sentence outside the statement ends the choice
+  ("no longer dual-licensed", "As of version 2.0, foo is licensed under").
 - `choicelinks`: a README's choice as prose: names written as links, Rust's
   list; badges and Rust's sentence on contributions left out.
 - `choicematch`: the result of a stated choice, as `detect_read` writes it;
