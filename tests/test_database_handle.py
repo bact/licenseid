@@ -140,7 +140,8 @@ def test_a_foreign_file_appearing_before_the_first_write_is_refused(
         handle.update_from_remote(source="packaged")
     assert names_in(path) == {"foo"}
     with pytest.raises(DatabaseNotReadyError, match="^database: invalid: "):
-        handle._write_db_records(NO_RECORDS, None)  # pylint: disable=protected-access
+        # pylint: disable-next=protected-access
+        handle._write_db_records(NO_RECORDS, None, version=None)
     assert names_in(path) == {"foo"}
 
 
@@ -211,7 +212,8 @@ def test_the_first_write_makes_the_file_and_its_tables(tmp_path: Path) -> None:
     path = tmp_path / "licenses.db"
     handle = LicenseDatabase(str(path))
     assert not path.exists()
-    handle._write_db_records(NO_RECORDS, None)  # pylint: disable=protected-access
+    # pylint: disable-next=protected-access
+    handle._write_db_records(NO_RECORDS, None, version=None)
     assert {"licenses", "license_texts", "db_metadata"} <= names_in(path)
     assert "release_date" in handle.get_metadata()
 

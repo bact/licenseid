@@ -1,6 +1,6 @@
 ---
 Created: 2026-09-20
-Last-Modified: 2026-12-03
+Last-Modified: 2026-12-23
 SPDX-FileContributor: Arthit Suriyawongkul
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
@@ -184,10 +184,12 @@ empty one, so the next matcher said `empty` instead of `not found`.
   `-wal`, waits for ever; `reject_blocking_file` stats the three before every
   connection, and the gate's own open (`_path_problem`) stats the sidecars
   too.
-- **Version last.** `update` stamps `license_list_version` after the
-  fingerprints. With the rollback journal a reader can fail the fingerprint
-  commit with `database is locked`; stamped first, the version would make the
-  next plain `update` skip the missing fingerprints for ever. `create_schema`
+- **Version last.** `update` stamps `license_list_version` last, after the
+  fingerprints, in the one transaction that writes the rows (since
+  2026-12-23, PR #370; before, the fingerprints and the version had commits of
+  their own, and a reader that failed the fingerprint commit with `database
+  is locked` would, with the version stamped first, have made the next plain
+  `update` skip the missing fingerprints for ever). `create_schema`
   is one `BEGIN IMMEDIATE` transaction, so two processes making the tables
   of a new file do not interleave.
 - **One path, for reads and writes.** `Connections` makes a plain relative

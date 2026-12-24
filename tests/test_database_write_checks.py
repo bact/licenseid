@@ -71,7 +71,8 @@ def test_every_write_path_refuses_a_foreign_file(tmp_path: Path) -> None:
     foreign_license_index(path)
     handle = LicenseDatabase(str(path))
     with pytest.raises(DatabaseNotReadyError, match="^database: invalid: "):
-        handle._write_db_records(NO_RECORDS, None)  # pylint: disable=protected-access
+        # pylint: disable-next=protected-access
+        handle._write_db_records(NO_RECORDS, None, version=None)
     with pytest.raises(DatabaseNotReadyError, match="^database: invalid: "):
         handle._ensure_schema()  # pylint: disable=protected-access
     assert snapshot(path) == [("X", "mine")]
@@ -89,7 +90,7 @@ def test_a_write_to_a_ready_database_is_refused_while_it_is_locked(
     holder.execute("BEGIN EXCLUSIVE")
     try:
         with pytest.raises(DatabaseNotReadyError, match="database is locked"):
-            write(NO_RECORDS, None)
+            write(NO_RECORDS, None, version=None)
     finally:
         holder.close()
 

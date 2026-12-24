@@ -13,6 +13,7 @@ it is a ``tools.cli_matrix`` helper that inserts fewer columns.
 
 import sqlite3
 
+from licenseid.fingerprintstore import fingerprint_rows, write_fingerprints
 from licenseid.normalize import normalize_text
 
 INSERT_LICENSE = (
@@ -46,3 +47,10 @@ def fill_norm_columns(conn: sqlite3.Connection) -> None:
             for rowid, license_id, name in rows
         ],
     )
+
+
+def store_fingerprints(conn: sqlite3.Connection) -> None:
+    """Write the fingerprints of the texts *conn* holds, as ``update`` writes
+    those of the texts it writes (``fingerprintstore``)."""
+    texts = conn.execute("SELECT license_id, search_text FROM license_texts").fetchall()
+    write_fingerprints(conn, fingerprint_rows(texts))

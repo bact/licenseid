@@ -181,7 +181,9 @@ def test_an_update_drops_the_pages_read(
     assert db.get_ids_by_url(no_suffix)
     _Same.stamp = db.get_metadata()["last_update_datetime"]
     monkeypatch.setattr(database_module, "datetime", _Same)
-    db._write_db_records(Records([], [], [], [("X-1.0", False, "https://x/")]), None)
+    db._write_db_records(
+        Records([], [], [], [("X-1.0", False, "https://x/")]), None, version=None
+    )
     assert db.get_metadata()["last_update_datetime"] == _Same.stamp
     assert db.get_ids_by_url(no_suffix) == {"https://x/": [lic("X-1.0")]}
 
