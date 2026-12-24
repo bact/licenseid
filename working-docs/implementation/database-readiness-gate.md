@@ -49,7 +49,7 @@ Each of these cost at least one review round.
   `licenses.db/.` are the same file to the OS; `file:`, `file://` and
   `file://localhost/` are the same file to SQLite. The first fix was an
   `endswith("/")` patch, which was wrong at the next depth (`/.`).
-  Normalise once, in `_os_file` (`str(Path(...))`), and let every caller
+  Normalise once, in `dbpath.os_file` (`str(Path(...))`), and let every caller
   read that. An anti-pattern worth naming: patching the spelling at the
   call site instead of at the resolver.
 - **`file::memory:NAME` is a file on disk**, not a memory database. Only
@@ -57,10 +57,10 @@ Each of these cost at least one review round.
   prefix as memory made `clear-cache` silently do nothing and a read
   create a file.
 - **Two notions of "the path" are needed**, and merging them broke a
-  legitimate case. `_os_file` is what the OS would open (used for the
+  legitimate case. `dbpath.os_file` is what the OS would open (used for the
   blocking-file-type check, so a `vfs=` URI is still checked); `named_file`
   is what licenseid may act on, and is `None` for a URI with its own VFS,
-  another host or in-memory. Deleting what `_os_file` returns would delete
+  another host or in-memory. Deleting what `dbpath.os_file` returns would delete
   a file a `vfs=memdb` database never used.
 - **`mode=ro` cannot create `-shm` or replay a hot journal.** Until 0.4.2
   every database was in WAL mode ("No WAL" below), so a read-only mount
@@ -130,7 +130,7 @@ raise a raw `sqlite3.Error`, and a lookup re-created a deleted file as an
 empty one, so the next matcher said `empty` instead of `not found`.
 
 - **Read-only by default.** `Connections.connect(write=False)` opens
-  `dbcheck.open_uri(path)` (`mode=ro`). A write opens the file as given only
+  `dbpath.open_uri(path)` (`mode=ro`). A write opens the file as given only
   when the database was made to `create` it (`update`, tests); the matcher's
   `create=False` opens `open_uri(path, "rw")`, which fails on a file that is
   gone. A user URI that says `mode=ro` or `immutable=1` is never upgraded. A

@@ -13,16 +13,18 @@ import weakref
 from collections.abc import Iterator
 
 from licenseid.dbcheck import (
-    absolute_path,
-    is_memory_database,
-    is_plain_path,
     lookup_error,
-    open_uri,
     os_reason,
-    pin_relative_uri,
     reject_blocking_file,
     reject_foreign_database,
     unreadable_error,
+)
+from licenseid.dbpath import (
+    absolute_path,
+    is_memory_database,
+    is_plain_path,
+    open_uri,
+    pin_relative_uri,
 )
 from licenseid.dbschema import has_shape
 from licenseid.errors import DatabaseNotReadyError

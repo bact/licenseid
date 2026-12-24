@@ -438,8 +438,17 @@ Items 2 and 4 of the roadmap of 2026-12-03, closed.
   2026-12-24.
 - `AGENTS.md`: 941 lines before 2026-12-02, 871 once the module map moved
   to [module-map.md](module-map.md), 889 on 2026-12-03, 815 on 2026-12-24
-  and 700 after that day's reading: the rules of the readers went to
+  and 723 after that day's reading: the rules of the readers went to
   [spdx-expression-reading.md](spdx-expression-reading.md), those of the
   packaged list and the reasons of other rules to
   [release-process.md](release-process.md), and rules stated twice were
-  joined. No rule was dropped. Nothing checks its size yet (roadmap item 2).
+  joined. No rule was dropped.
+  `tests/test_agent_instructions.py` holds it to 800 lines.
+
+### Done: the largest modules split (2026-12, after 0.10.5)
+
+Pure moves: every function body is as it was, names aside.
+
+- `dbcheck.py`, 707 to 515 lines: what a path or `file:` URI names is in
+  `dbpath.py` (`_os_file` and `_has_own_vfs` are now `os_file` and
+  `has_own_vfs`). Module lines ceiling 707 to 705.

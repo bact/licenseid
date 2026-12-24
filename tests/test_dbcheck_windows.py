@@ -20,12 +20,12 @@ from urllib.parse import quote
 import pytest
 from db_variants import make_ready_file_db
 
-from licenseid import LicenseDetector, dbcheck
-from licenseid.dbcheck import (
+from licenseid import LicenseDetector, dbpath
+from licenseid.dbcheck import check_database_ready
+from licenseid.dbpath import (
     _drop_drive_slash,
     _path_uri_part,
     _plain_path_uri,
-    check_database_ready,
     open_uri,
 )
 from licenseid.errors import DatabaseNotReadyError
@@ -90,25 +90,25 @@ def test_a_file_uri_with_a_byte_windows_cannot_decode_names_no_file(
         raise UnicodeDecodeError("utf-8", b"\xff", 0, 1, "invalid start byte")
 
     monkeypatch.setattr(os, "fsdecode", refuse)
-    assert dbcheck._uri_file_path("file:///C:/t/lic%FF.db") is None
+    assert dbpath._uri_file_path("file:///C:/t/lic%FF.db") is None
 
 
 def test_the_real_os_decides_whether_a_drive_slash_is_dropped() -> None:
     """No monkeypatch: a wrong ``_IS_WINDOWS`` would make the guards name a
     different file from the one SQLite opens."""
     expected = "C:/a/b.db" if os.name == "nt" else "/C:/a/b.db"
-    assert dbcheck._uri_file_path("file:///C:/a/b.db") == expected
+    assert dbpath._uri_file_path("file:///C:/a/b.db") == expected
 
 
 def test_a_file_uri_drive_path_keeps_its_drive(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    monkeypatch.setattr(dbcheck, "_IS_WINDOWS", True)
-    path = dbcheck._uri_file_path("file:///C:/a/b.db")
+    monkeypatch.setattr(dbpath, "_IS_WINDOWS", True)
+    path = dbpath._uri_file_path("file:///C:/a/b.db")
     assert path is not None
     assert PureWindowsPath(path).drive == "C:"
-    monkeypatch.setattr(dbcheck, "_IS_WINDOWS", False)
-    assert dbcheck._uri_file_path("file:///C:/a/b.db") == "/C:/a/b.db"
+    monkeypatch.setattr(dbpath, "_IS_WINDOWS", False)
+    assert dbpath._uri_file_path("file:///C:/a/b.db") == "/C:/a/b.db"
 
 
 def test_a_ready_database_opens_and_matches(tmp_path: Path) -> None:

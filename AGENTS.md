@@ -366,7 +366,7 @@ records: `database-readiness-gate.md` (shape, stamps, `dbcheck`),
   (`TextCorpus.build`, `gramstore`) and never writes them back. A call reads in
   one transaction (`TableCache.snapshot`).
 - A lookup never creates or writes. `Connections.connect` opens read-only
-  (`dbcheck.open_uri`); `LicenseDatabase(path, create=False)` only reads (but
+  (`dbpath.open_uri`); `LicenseDatabase(path, create=False)` only reads (but
   `Connections.recover` for a hot journal). `LicenseDatabase(path)` makes the
   tables of a file with none, makes a missing file at the first write
   (`_ensure_schema`), and refuses a file licenseid did not build, whatever
@@ -392,7 +392,7 @@ records: `database-readiness-gate.md` (shape, stamps, `dbcheck`),
   input: compare in memory.
 - `--db` can block or lie (a FIFO, a `file::memory:NAME` that is a file on disk,
   a symlink loop, one file spelled three ways): check `stat.S_ISREG`/`S_ISDIR`
-  before opening, resolve a path spelling once, in `dbcheck._os_file`, and ask
+  before opening, resolve a path spelling once, in `dbpath.os_file`, and ask
   `dbcheck.is_absent` for "missing", never `os.path.exists`/`lexists`; a symlink
   loop is `unreadable` for read and write alike, before any download
   (`agent-rules.md`, "Database: `--db`"). `Path.unlink(missing_ok=True)`

@@ -18,10 +18,7 @@ from typing import TYPE_CHECKING, cast
 from licenseid.console import end_line, status
 from licenseid.dbcache import ListTexts, TableCache, cast_license_details, flag
 from licenseid.dbcheck import (
-    absolute_path,
     is_absent,
-    is_memory_database,
-    named_file,
     needs_writing,
     not_found_error,
     reject_blank_path,
@@ -30,6 +27,7 @@ from licenseid.dbcheck import (
 from licenseid.dbclear import clear_database
 from licenseid.dbconnection import Connections, QueryConnection, table_shape
 from licenseid.dbhandle import DatabaseHandle
+from licenseid.dbpath import absolute_path, is_memory_database, named_file
 from licenseid.dbschema import (
     BUILD_VERSION,
     NORMALIZATION_VERSION,
