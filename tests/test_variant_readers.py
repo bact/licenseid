@@ -15,16 +15,14 @@ from conftest import GivenWarnings
 from licenseid.grantsubject import Signals, constant
 from licenseid.result import public_result
 from licenseid.types import Evidence, InternalMatch, RawMatch, Variant
-from licenseid.variants import (
-    _PENDING,
+from licenseid.variants import _PENDING, stated_of, warn_overridden, warned_licence
+from licenseid.variantsettle import (
     _chosen_by,
     _is_only,
     _prefer_or_later,
-    stated_of,
-    warn_overridden,
-    warned_licence,
+    settle_free_text,
+    settle_text,
 )
-from licenseid.variantsettle import settle_free_text, settle_text
 
 
 @pytest.mark.parametrize(
