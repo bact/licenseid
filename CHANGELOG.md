@@ -16,9 +16,10 @@ and this project adheres to
 - **Behaviour change:** `detect` answers a choice of two licences that are
   only named (`Dual-licensed under the MIT License and the Apache License,
   Version 2.0`, dulwich's header), short inputs too: `Apache-2.0 OR MIT`
+  ([#398])
 - **Behaviour change:** `detect` gives no answer for a short choice with one
   name it cannot read (`dual-licensed under the MIT and BSD licenses`), not
-  the other name at score 1
+  the other name at score 1 ([#398])
 
 ## [0.10.5] - 2026-12-24
 
@@ -84,6 +85,7 @@ and this project adheres to
 [#380]: https://github.com/bact/licenseid/pull/380
 [#381]: https://github.com/bact/licenseid/pull/381
 [#383]: https://github.com/bact/licenseid/pull/383
+[#398]: https://github.com/bact/licenseid/pull/398
 
 ## [0.10.4] - 2026-12-23
 
