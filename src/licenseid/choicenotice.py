@@ -354,7 +354,7 @@ _RE_OTHER_GRANT: Final = re.compile(
 )
 _RE_OTHER_LICENCE: Final = re.compile(
     r"^[ \t*#/]*(?i:licen[cs]e):[ \t]*\w"
-    r"|(?<![\w/.-])(?!LICEN[CS]E)[A-Z][A-Za-z]+-[0-9]+(?:\.[0-9]+)*(?![\w.]*/)\b",
+    r"|(?<![\w/.-])[A-Z][A-Za-z]+-[0-9]+(?:\.[0-9]+)*(?![\w.]*/)\b",
     re.ASCII | re.MULTILINE,
 )
 
