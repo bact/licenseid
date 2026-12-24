@@ -36,14 +36,15 @@ keeps in a line and sends a reader here for are in
   to be, [spdx-expression-reading.md](spdx-expression-reading.md); the
   resolver, [declared-value-resolver.md](declared-value-resolver.md) and
   [declared-value-resolver-0-7.md](declared-value-resolver-0-7.md), its
-  decisions by number (F, D, Q, P),
+  decisions by number (F, D, Q, P; what `;` means is P81 to P88),
   [resolver-0-7-decisions.md](resolver-0-7-decisions.md), and the PyPI
   values behind it, [resolver-0-7-evidence.md](resolver-0-7-evidence.md);
   URLs,
   [licence-urls.md](licence-urls.md); families,
   [licence-families.md](licence-families.md); `variant`, `exact` and
   `evidence`, [item-52-variant-and-exact.md](item-52-variant-and-exact.md).
-- The name tier: [name-rules.md](name-rules.md).
+- The name tier: [name-rules.md](name-rules.md). Why Tier 0 ends at 30
+  words: [accuracy-optimizations.md](accuracy-optimizations.md), section 7.
 - Text matching: Tier 1, [gram-candidates.md](gram-candidates.md); Tier 2,
   [word-region.md](word-region.md); whole texts (`TEXTS`),
   [whole-texts.md](whole-texts.md), their template variables,
@@ -52,6 +53,7 @@ keeps in a line and sends a reader here for are in
   text, [first-text-floor.md](first-text-floor.md); exception texts
   (`EXCEPTIONS`), [exception-texts.md](exception-texts.md); accuracy,
   [accuracy-optimizations.md](accuracy-optimizations.md).
+- Why FTS5 was dropped: [speed-0-10-plan.md](speed-0-10-plan.md).
 - Speed: the plan and the gates of 0.10.0,
   [speed-0-10-plan.md](speed-0-10-plan.md) and
   [speed-0-10-evidence.md](speed-0-10-evidence.md). The engine before
@@ -113,7 +115,7 @@ keeps in a line and sends a reader here for are in
     (`tools/lists_page`); the `license_urls` evidence (item 55).
   - PR #215: the CLI matrix FIFO cell no longer hangs (item 56).
   - PR #216: `detect()` on a text with one very long word is fast (the
-    full-text query cuts a word, `ftsquery`).
+    full-text query cuts a word, `ftsquery`; both removed in 0.10.0).
   - PR #217: a cut ID (`Apache-1`, `MIT-`) gets no answer (item 54).
   - PR #218: scripts, benchmarks and tools are linted in CI (item 9).
   - PR #219: the name tier refuses a doubtful name: two licences, a cut
@@ -210,7 +212,9 @@ keeps in a line and sends a reader here for are in
   `tools/build_bundle.py` builds the compact bundle and `spdx-bundle.yml`
   publishes it weekly to the `data` branch. Same document.
 - **Packaged bundle** (`hatch_build.py`): a Hatch hook adds the
-  compact bundle to the wheel and the sdist at build time. Same document.
+  compact bundle to the wheel and the sdist at build time. Raising its pin:
+  [release-process.md](release-process.md); its rules:
+  [agent-rules.md](agent-rules.md#database-the-packaged-bundle).
 - **CLI matrix** (`tools/cli_matrix/`, added 2026-09-19): a manual harness
   that runs the real CLI in real shells, locales and stdio states and
   compares against a known-flags baseline. Run it before CLI, stream or

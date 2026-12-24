@@ -37,6 +37,10 @@ fields in `docs/resolve.md`, the measurements in
 were Pitloom's (T13, read every declared value through `resolve()`: Pitloom
 PRs #437 and #440; T14, provenance per operand: open there).
 
+The reasoning behind each rule of the plan (P1 to P3, T1 to T3) is read
+with `git show v0.10.4:working-docs/design/resolver-0-7-plan.md`; the rules
+themselves are in `tools/lists_page/rules.py`.
+
 Never built: T10, the category `assumed_usage` (Q3). A trove name that
 implies one licence only by usage (`Apache Software License`, 153 projects
 of the sample; `Python Software Foundation License`, 14) was to give no

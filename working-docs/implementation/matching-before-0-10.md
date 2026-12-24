@@ -208,7 +208,7 @@ harmful: do not build from it. What became of each part:
 | 3. A generated `char_count` column | Not built |
 | 3. `PRAGMA mmap_size` | Built in round 2, **reverted** on 2026-11-15: a file cut by another program kills the process with SIGBUS. Never set it (`AGENTS.md`, "Database") |
 | Tier 0 precomputed columns (PR #21) | Stand: `norm_license_id`, `norm_name` |
-| Benchmark subset | Built: `--subset N` of `benchmarks/bench_single.py` and `bench_compare.py` |
+| Benchmark subset | Built: `--subset N` of `benchmarks/bench_single.py` and `bench_compare.py`, which no longer run (roadmap item 96) |
 
 The Tier 1 this plan describes (FTS5 `search_candidates`, the virtual table
 `license_index`) was replaced in 0.10.0 by stored word 3-grams

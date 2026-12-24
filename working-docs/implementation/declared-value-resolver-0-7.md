@@ -560,18 +560,17 @@ same value in different ways. The maintainer's rule: they agree, and where
   to U+001F as white space, as `match` does; a refused `--id` that shows no
   character names its code points. `match()` names the trove list version
   (`2026.9.21.13`) in `lists`.
-- **Recorded, not fixed (0.8).** The text path still disagrees with
-  `match()` on short grants (`MIT or later` as a text gets no CLI answer);
-  a field `Licensed under the GPL-2.0 or later, see COPYING` answers where
-  `match()` does not; `(MIT) or later` in a tag reads as `MIT+`; a tag
-  `MIT/Apache-2.0` or `MIT, Apache-2.0` answers `MIT` (as 0.6.0 did);
-  `AdditionRef-*` after WITH is refused by a tag and exact in `match()`; the
-  inline grant regex in `markers._name_variants` is a second reader.
-  Checked 2026-12-24 (0.10.4): the text `MIT or later` answers `MIT+`; the
-  tags `(MIT) or later`, `MIT/Apache-2.0` and `MIT, Apache-2.0` give no
-  answer; the field with prose round the grant still answers
-  (`GPL-2.0-or-later`, not exact), and `AdditionRef-*` after WITH is still
-  refused by a tag.
+- **Recorded, not fixed (0.8).** The text path still disagrees with `match()`
+  on short grants (`MIT or later` as a text gets no CLI answer); a field
+  `Licensed under the GPL-2.0 or later, see COPYING` answers where `match()`
+  does not; `(MIT) or later` in a tag reads as `MIT+`; a tag `MIT/Apache-2.0`
+  or `MIT, Apache-2.0` answers `MIT` (as 0.6.0 did); `AdditionRef-*` after WITH
+  is refused by a tag and exact in `match()`; the inline grant regex in
+  `markers._name_variants` is a second reader. Checked 2026-12-24 (0.10.4): the
+  text `MIT or later` answers `MIT+`; the tags `MIT/Apache-2.0` and `MIT,
+  Apache-2.0` give no answer; the tag `(MIT) or later` still reads as `MIT+`;
+  the field with prose round the grant still answers (`GPL-2.0-or-later`, not
+  exact), and `AdditionRef-*` after WITH is still refused by a tag.
 
 ## The golden harness (#150)
 
