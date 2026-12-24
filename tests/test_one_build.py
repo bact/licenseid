@@ -18,8 +18,7 @@ import pytest
 from conftest import GivenWarnings
 from db_asserts import safe_home  # noqa: F401  # pylint: disable=unused-import
 from db_variants import writer
-from list_entries import lic_entry
-from packaged_list import database_of, synthetic_bundle
+from packaged_list import UNNAMED_TEXT, two_licences_database
 
 from licenseid import warning
 from licenseid.database import LicenseDatabase, list_texts
@@ -27,20 +26,13 @@ from licenseid.dbcache import TableCache
 from licenseid.detector import LicenseDetector
 from licenseid.detectrequest import target_text_of
 
-BODY = (
-    "permission is granted to use copy modify and share this work for any"
-    " purpose provided that this notice appears in every copy of it"
-)
-RAW = synthetic_bundle(
-    (lic_entry("MIT", "MIT License"), lic_entry("ISC", "ISC License")),
-    {"MIT": BODY, "ISC": "Text of the ISC licence."},
-)
+BODY = UNNAMED_TEXT
 
 
 @pytest.fixture(name="fresh", scope="module")
 def _fresh(tmp_path_factory: pytest.TempPathFactory) -> Path:
     """A database of this build, built once: tests copy it."""
-    return database_of(RAW, tmp_path_factory.mktemp("fresh") / "licenses.db").db_path
+    return two_licences_database(tmp_path_factory.mktemp("fresh"))
 
 
 def _rebuild(path: Path, version: str) -> None:

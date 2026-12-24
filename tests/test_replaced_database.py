@@ -19,26 +19,16 @@ from db_asserts import (  # noqa: F401  # pylint: disable=unused-import
     safe_home,
 )
 from db_variants import writer
-from list_entries import lic_entry
 from older_shapes import BUILD_7
-from packaged_list import database_of, synthetic_bundle
+from packaged_list import UNNAMED_TEXT, two_licences_database
 
 from licenseid import dbcache, dbverdict
 from licenseid.database import LicenseDatabase
 from licenseid.detector import LicenseDetector
 from licenseid.errors import DatabaseNotReadyError
 
-# The texts name no licence: only the text tiers answer TEXT.
-BODY = (
-    "permission is granted to use copy modify and share this work for any"
-    " purpose provided that this notice appears in every copy of it"
-)
-RAW = synthetic_bundle(
-    (lic_entry("MIT", "MIT License"), lic_entry("ISC", "ISC License")),
-    {"MIT": BODY, "ISC": "Text of the ISC licence."},
-)
 OUTDATED_7 = f"database: build v7 outdated: current v12{UPDATE_ACTION}"
-TEXT = BODY
+TEXT = UNNAMED_TEXT
 
 CALLS: dict[str, Callable[[LicenseDetector], object]] = {
     "license_id": lambda d: d.detect(license_id="MIT"),
@@ -51,7 +41,7 @@ CALLS: dict[str, Callable[[LicenseDetector], object]] = {
 @pytest.fixture(name="fresh", scope="module")
 def _fresh(tmp_path_factory: pytest.TempPathFactory) -> Path:
     """A database of this build, built once: tests copy it."""
-    return database_of(RAW, tmp_path_factory.mktemp("fresh") / "licenses.db").db_path
+    return two_licences_database(tmp_path_factory.mktemp("fresh"))
 
 
 def _restamped(fresh: Path, path: Path, script: str = "") -> Path:
@@ -81,7 +71,7 @@ HANDLE_CALLS: dict[str, Callable[[LicenseDatabase], object]] = {
     "get_license_by_name": lambda db: db.get_license_by_name("MIT License"),
     "get_exception_details": lambda db: db.get_exception_details("X"),
     "get_metadata": lambda db: db.get_metadata(),
-    "find_fingerprint_hits": lambda db: db.find_fingerprint_hits(BODY),
+    "find_fingerprint_hits": lambda db: db.find_fingerprint_hits(TEXT),
 }
 
 

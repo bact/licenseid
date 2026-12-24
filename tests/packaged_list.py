@@ -20,6 +20,7 @@ from typing import Any
 
 import pytest
 import requests
+from list_entries import lic_entry
 from release_fakes import ship
 from resolver_corpus import (
     EXCEPTION_LIST,
@@ -33,6 +34,13 @@ from licenseid.database import LicenseDatabase
 from licenseid.spdxdata import SpdxData, to_bundle
 from licenseid.types import SpdxExceptionEntry, SpdxLicenseEntry
 from licenseid.warning import LicenseIdWarning
+
+#: The MIT text of :func:`two_licences_database`. It names no licence: only
+#: the text tiers answer it.
+UNNAMED_TEXT = (
+    "permission is granted to use copy modify and share this work for any"
+    " purpose provided that this notice appears in every copy of it"
+)
 
 
 def fixture_data() -> SpdxData:
@@ -120,6 +128,16 @@ def database_of(raw: bytes, path: Path) -> LicenseDatabase:
                 source="packaged", use_cache=False
             )
     return LicenseDatabase(str(path), create=False)
+
+
+def two_licences_database(folder: Path) -> Path:
+    """The file of a database of MIT (:data:`UNNAMED_TEXT`) and ISC in
+    *folder*, for a test that copies and changes it."""
+    raw = synthetic_bundle(
+        (lic_entry("MIT", "MIT License"), lic_entry("ISC", "ISC License")),
+        {"MIT": UNNAMED_TEXT, "ISC": "Text of the ISC licence."},
+    )
+    return database_of(raw, folder / "licenses.db").db_path
 
 
 def _no_network(*_: object, **__: object) -> None:
