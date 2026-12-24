@@ -474,6 +474,7 @@ class LicenseDetector:
             return spdx_exact
 
         # A manifest field that names its license loosely ("Apache 2.0").
+        early: Sequence[RawMatch | InternalMatch] | None
         early = self._try_manifest_value(ctx)
         if early is not None:
             return early
