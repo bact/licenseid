@@ -710,10 +710,11 @@ twice (`src/ tests/`, then the rest). Max line length 88.
 - File headers: every source file starts with SPDX tags, keys sorted
   (`SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul`,
   `SPDX-FileType: SOURCE` or `DOCUMENTATION`,
-  `SPDX-License-Identifier: Apache-2.0`). A `working-docs/` or `docs/` file carries them in its YAML front matter, with `Created` and
-  `Last-Modified` (`YYYY-MM-DD`) in the same block above them, and no date in
-  its name; a change to the file sets `Last-Modified` (`docs/`:
-  `test_docs_status`; `docs/lists.md`: in its generator).
+  `SPDX-License-Identifier: Apache-2.0`). A `working-docs/` or `docs/` file
+  carries them in its YAML front matter, with `Created` and `Last-Modified`
+  (`YYYY-MM-DD`) in the same block above them, and no date in its name; a change
+  to the file sets `Last-Modified` (`docs/`: `test_docs_status`;
+  `docs/lists.md`: in its generator).
 - Names: ASCII letters, digits, `-`, `_`; language conventions; singular for one
   entity, plural for collections and utility modules.
 - Shell: mind GNU/BSD/macOS differences; quote variables and paths; mind single
