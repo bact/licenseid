@@ -340,7 +340,9 @@ def _sample(folder: Path, files: list[bytes]) -> Path:
         sha = hashlib.sha256(data).hexdigest()
         (folder / "files" / sha).write_bytes(data)
         lines.append(
-            json.dumps({"name": f"kin-p{number}", "wheel": "u", "files": [{"sha256": sha}]})
+            json.dumps(
+                {"name": f"kin-p{number}", "wheel": "u", "files": [{"sha256": sha}]}
+            )
         )
     (folder / "projects.jsonl").write_text("\n".join(lines) + "\n", "utf-8")
     return folder
