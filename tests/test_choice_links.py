@@ -162,6 +162,7 @@ def test_a_condition_in_a_link_answers_none(
         "<!-- more -->\n * [ISC](c)",
         "\n      * ISC",
         "\n1. ISC",
+        "\n\n\u2022 ISC",
     ],
 )
 def test_what_goes_on_with_the_list_is_read(
@@ -169,6 +170,15 @@ def test_what_goes_on_with_the_list_is_read(
 ) -> None:
     assert _answer(detector, WORK + APACHE + MIT) == PAIR
     assert " OR " not in _answer(detector, WORK + APACHE + MIT + after + "\n")
+
+
+@pytest.mark.parametrize(
+    "name", ["GPLv3", "AGPLv3", "LGPLv2.1", "MPLv2", "Unlicensed", "NonCommercial"]
+)
+def test_a_badge_of_another_licence_is_kept(name: str) -> None:
+    badge = f"[![License: {name}](https://example.org/badge.svg)](LICENSE)"
+    assert name in plain_choice(badge)
+    assert "example" not in plain_choice(badge.replace(name, "MIT"))
 
 
 def test_a_half_never_answers_where_the_text_as_written_gives_none(

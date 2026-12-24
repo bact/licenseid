@@ -39,9 +39,10 @@ _RE_CONTENTS: Final = re.compile(
 # A licence other than Rust's two in a badge or a definition ("License: GPL
 # v3"): it stands, and makes the choice doubtful.
 _RE_OTHER: Final = re.compile(
-    r"(?<![a-z])(?:[al]?gpl|mpl|epl|bsd|isc|zlib|boost|bsl|unlicen[cs]e|cc0|cc-?by"
+    r"(?<![a-z])(?:[al]?gpl|mpl|epl|bsd|isc|zlib|boost|bsl|unlicen[cs]ed?|cc0|cc-?by"
     r"|creative|artistic|wtfpl|ofl|sspl|busl|eupl|cddl|cecill|proprietary"
-    r"|commercial)(?![a-z])",
+    r"|(?:non)?commercial|osl|ms-?pl|elastic|hippocratic)"
+    r"(?!(?!v\d)[a-z])",
     _FLAGS,
 )
 # The definition of a link ("[mit]: LICENSE-MIT"), on a line of its own.
@@ -94,7 +95,7 @@ _RE_BULLET: Final = re.compile(_BULLET, re.MULTILINE)
 # more bullet, or a paragraph indented as part of its last item.
 _RE_TAIL: Final = re.compile(
     r"(?:\s{0,50}<!--(?:(?!-->)[\s\S]){0,500}-->)?(?:[ \t]*\n){0,50}"
-    r"(?:[ \t]{2,}\S|[ \t]*(?:[-*+]|\d{1,3}[.)])[ \t])"
+    r"(?:[ \t]{2,}\S|[ \t]*(?:[-*+\u2022]|\d{1,3}[.)])[ \t])"
 )
 
 

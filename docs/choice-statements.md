@@ -134,9 +134,10 @@ Rust's usual sentence on contributions ("Unless you explicitly state otherwise
 ... shall be dual licensed as above, without any additional terms or
 conditions."), a line of badges alone and an entry of the page's contents for
 its licence (`- [License](#license)`) say nothing of the choice; a badge that
-names another common licence than MIT or Apache ("License: GPL v3") does, and so
-do the words of any other link (`[except the parser][parser]`). This reading
-only adds an answer: where it gives none, the text as written decides.
+names another common licence than MIT or Apache ("License: GPL v3") is kept as
+text, which leaves Rust's list without an answer, and so are the words of any
+other link (`[except the parser][parser]`). This reading only adds an answer:
+where it gives none, the text as written decides.
 
 ## The texts the input holds
 
