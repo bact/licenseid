@@ -175,27 +175,26 @@ tag. The MPL-2.0 `SAME_TEXT` example of `output.md` runs since PR #301.
 
 - Left by the line-by-line audit before 0.10.1 (2026-12-03, PR #310;
   `../paper-notes/ai-sessions-0-10-1.md`):
-  - Not run: every claim about `update` (its record, `updated` and
-    `unchanged`, `--force`, cache times, download sizes) and about
-    `resolve()`'s fallback to the packaged List; an editable install has no
-    bundle and the audit used no network. Run them from a built wheel.
-  - Wording the audits left: `docs/resolve.md` says `lists` holds "each
-    list the answer rests on" though a refusal fills it too, and says the
-    parser is in `components` for a value with `AND` or `OR` though a NuGet
-    URL holding one gives none; `docs/output.md` has an `awk` example on a
-    refused value and a `jq` line that does not show `plus_to_or_later`;
-    `docs/cli.md` says a whole input is read by `resolve()`, too wide for
-    a deprecated List name (reading roadmap, item 85).
+  - Done 2026-12-23: every claim about `update` and about `resolve()`'s
+    fallback to the packaged List, run from a built wheel with the network
+    (the compact bundle 1,350,608 bytes, the upstream tarball 49,400,135).
+    All held but the build stamps of the sample lines (`current v11` for
+    v12); `test_docs_numbers` now holds each to `dbschema.BUILD_VERSION`.
+    Not run: what needs an older release installed (`invalid`, `update
+    --force` refused), a shape a newer build cannot read, a delete the
+    system refuses (run as root), and the `stat` per call of the kept
+    choice.
   - Done 2026-12-23: `test_docs_status` holds each `docs/` page's
     `Last-Modified` to its last commit that changed more than that line
     (`tests/docs_dates.py`; `docs.yml` fetches the whole history). Not
     for `working-docs/`, which `docs.yml` tests no further.
-  - `AGENTS.md`, "Reading input", still says "the two-line title of a
-    licence text"; the code reads a title over any number of lines.
-  - `../implementation/tech-debt-resolved-0-10.md` names a test case
-    `damaged_fts_shadow_table` that was renamed, and
-    `../implementation/release-process.md` a script `speed.py` that is not
-    in the repository: check or reword.
+  - Done 2026-12-23: the wording the audits left in `docs/resolve.md`
+    (`lists` on a refusal, no `components` for an escaped NuGet path),
+    `docs/output.md` (the `awk` example on an answered value, the `jq`
+    line over `expansions`) and `docs/cli.md` (a deprecated List name as
+    a whole input); the title rule in `AGENTS.md`; the renamed test case
+    in `../implementation/tech-debt-resolved-0-10.md`
+    (`release-process.md` no longer names `speed.py`).
 - Impact 2, Risk 3, Effort 3.
 
 ## 75. Database leftovers of the 0.10.0 review — Priority 10
