@@ -57,7 +57,7 @@ The last row is on purpose: LicenseID prefers no answer to a doubtful guess.
   (`BSD 3-Clause License`) and trove classifiers.
 - Prints parseable, line-delimited output.
 
-**Speed:** about 0.2 to 0.3 s for one licence file, start-up included.
+**Speed:** under 0.2 s for a file with the Apache-2.0 text, start-up included.
 20,000 real files (173 MB, a random sample of the
 [Software Heritage License Dataset][swh-dataset]) take about 7 minutes in one
 process and 2 minutes in four (LicenseID 0.10.5, Python 3.13, Apple M4).
