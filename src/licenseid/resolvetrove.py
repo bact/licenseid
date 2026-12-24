@@ -32,7 +32,8 @@ second reader of IDs, names, ``+`` or grants.
 """
 
 from licenseid.listlookup import ListLookup
-from licenseid.resolveleaf import Found, read_leaf
+from licenseid.resolvefound import Found
+from licenseid.resolveleaf import read_leaf
 from licenseid.resolvertypes import step
 from licenseid.trovenames import TROVE_NAMES, strip_trove_path
 

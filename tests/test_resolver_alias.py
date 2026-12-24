@@ -19,7 +19,7 @@ from licenseid import LicenseDatabase, LicenseIdWarning, resolve
 from licenseid.detector import LicenseDetector
 from licenseid.exprtokens import WHITE_SPACE
 from licenseid.resolvealias import ALIASES, read_alias
-from licenseid.resolveleaf import Found
+from licenseid.resolvefound import Found
 
 #: ``{ID: (List name, deprecated)}`` of the List fixture.
 _LISTED = {

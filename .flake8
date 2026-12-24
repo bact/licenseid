@@ -18,5 +18,5 @@ per-file-ignores =
 # scripts/, benchmarks/ and tools/ before lowering one.
 # target: 10 (at target)
 max-complexity = 10
-# target: 15 (currently 18: ranking, resolveleaf, templatevars)
+# target: 15 (currently 18: ranking, resolvegrant, templatevars)
 max-cognitive-complexity = 18

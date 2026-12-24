@@ -17,7 +17,7 @@ from release_fakes import ship
 
 from licenseid import resolve
 from licenseid.resolvecompound import trust_of
-from licenseid.resolveleaf import Found
+from licenseid.resolvefound import Found
 from licenseid.resolvertypes import (
     CATEGORY_ORDER,
     TRUST,

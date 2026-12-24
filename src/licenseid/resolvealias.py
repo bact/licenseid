@@ -50,7 +50,7 @@ space (``New  BSD``), as the prose readers and the List name reader
 from typing import Final
 
 from licenseid.listlookup import ListLookup
-from licenseid.resolveleaf import Found
+from licenseid.resolvefound import Found
 from licenseid.resolvetable import read_by_table
 
 _KIND: Final = "alias_name"

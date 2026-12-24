@@ -34,7 +34,7 @@ writes it, on two lines, is the title.
 from typing import Final
 
 from licenseid.listlookup import ListLookup
-from licenseid.resolveleaf import Found
+from licenseid.resolvefound import Found
 from licenseid.resolvetable import read_by_table
 
 _KIND: Final = "text_title"

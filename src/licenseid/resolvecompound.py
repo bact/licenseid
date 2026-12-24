@@ -66,7 +66,7 @@ from licenseid.looseid import (
 )
 from licenseid.normalize import normalize_text
 from licenseid.quotes import unquote
-from licenseid.resolveleaf import Found, category_of, refuse, refuse_dropped
+from licenseid.resolvefound import Found, category_of, refuse, refuse_dropped
 from licenseid.resolveprose import read_alone
 from licenseid.resolvereason import VERSION_AMBIGUOUS, after_bracket, names_expression
 from licenseid.resolvertypes import (
@@ -91,7 +91,7 @@ _PAIRS: Final = {b: pair for pair in zip(_OPEN, _CLOSE) for b in pair}
 
 class Compound(NamedTuple):
     """What :func:`read_compound` found besides what it put in the
-    :class:`licenseid.resolveleaf.Found`: the operands, whether the
+    :class:`licenseid.resolvefound.Found`: the operands, whether the
     expression parser ran, and whether the value is a compound at all. A
     value of compound form that is not claimed may carry the refusal of its
     first refused operand in *fallback*, for when no later rule reads it."""
@@ -430,7 +430,7 @@ def _is_operand(text: str) -> bool:
 
 def _one_word(text: str) -> bool:
     """Whether *text*, without an "or later" grant or a "+" that ends it,
-    is one word: the grant read as ``resolveleaf`` reads it, the "+" after
+    is one word: the grant read as ``resolvegrant`` reads it, the "+" after
     white space too (``GPL-2.0 +``, which ``resolve`` reads alone)."""
     named = granted_id_text(text) or declared_grant_id_text(text)
     core = text if named is None else before_grant(named)

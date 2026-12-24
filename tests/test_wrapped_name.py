@@ -9,7 +9,7 @@
 ``*Apache License 2.0*`` answered ``Apache-2.0`` exact in ``detect`` while
 ``resolve()`` said ``not found``: only a name a loose ID reads (``MIT
 License``) met the guard against dropped marks, a name of the List-name table
-did not. ``resolveleaf._refuse_wrapped_name`` closes the gap in the resolver,
+did not. ``resolveid._refuse_wrapped_name`` closes the gap in the resolver,
 so ``detect`` refuses through ``resolvereason.refuses_text_match``. What stays
 read: a bracket or a quote mark round the name, one end mark, a "+", and a
 name inside a sentence.
@@ -31,7 +31,8 @@ from licenseid.detector import LicenseDetector
 from licenseid.dropguard import edge_marks
 from licenseid.listlookup import ListLookup
 from licenseid.quotes import CORNER_PAIRS
-from licenseid.resolveleaf import _Dropped, _refuse_wrapped_name
+from licenseid.resolvefound import Dropped
+from licenseid.resolveid import _refuse_wrapped_name
 
 #: ``value: reason`` of ``resolve()``, refused on every channel.
 REFUSED = {
@@ -304,7 +305,7 @@ def test_a_name_of_two_ids_is_not_refused() -> None:
     )
     _refuse_wrapped_name(lookup, "*shared name*")
     _refuse_wrapped_name(lookup, "*unlisted name*")
-    with pytest.raises(_Dropped) as refused:
+    with pytest.raises(Dropped) as refused:
         _refuse_wrapped_name(lookup, "*one name*")
     assert (refused.value.lost, refused.value.license_id) == ("*", "One-1.0")
 

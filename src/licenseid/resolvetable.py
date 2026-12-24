@@ -11,7 +11,8 @@ title table (:mod:`licenseid.resolvetitle`) and the alias table
 from collections.abc import Mapping
 
 from licenseid.listlookup import ListLookup, fold_case
-from licenseid.resolveleaf import Found, read_leaf
+from licenseid.resolvefound import Found
+from licenseid.resolveleaf import read_leaf
 from licenseid.resolvertypes import Step, step
 from licenseid.resolvetrove import copy_reading
 

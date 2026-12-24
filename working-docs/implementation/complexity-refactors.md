@@ -457,3 +457,7 @@ Pure moves: every function body is as it was, names aside.
   the database and the text; `markers` makes the candidates and scores. Of
   7,545 texts (fixtures, and names and texts of the List in eight shapes)
   every candidate is the same. Ceiling 705 to 704.
+- `resolveleaf.py`, 668 to 316 lines: what a reading decided and its refusals
+  (`resolvefound.py`), the listed ID a text names and its deprecation
+  (`resolveid.py`), and the "or later" grant (`resolvegrant.py`). It keeps
+  the "+", the WITH and the end marks.

@@ -55,7 +55,8 @@ from licenseid.dropguard import joined_marks, trim_end_mark
 from licenseid.listlookup import ListLookup, fold_case, ids_named
 from licenseid.normalize import RE_DASHES
 from licenseid.resolvealias import read_alias
-from licenseid.resolveleaf import Found, read_leaf, refuse_dropped
+from licenseid.resolvefound import Found, refuse_dropped
+from licenseid.resolveleaf import read_leaf
 from licenseid.resolvertypes import Step, step
 from licenseid.resolvetitle import read_title
 from licenseid.resolvetrove import is_no_licence, read_named, trailing_parts

@@ -53,7 +53,8 @@ from licenseid.exprcanon import (
 )
 from licenseid.listlookup import ListLookup, fold_case
 from licenseid.plusoperator import strip_plus_operator
-from licenseid.resolveleaf import Found, read_leaf, refuse
+from licenseid.resolvefound import Found, refuse
+from licenseid.resolveleaf import read_leaf
 from licenseid.resolvertypes import Category, Step, step
 from licenseid.resolvetrove import copy_reading
 
