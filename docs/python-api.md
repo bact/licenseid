@@ -10,12 +10,18 @@ SPDX-License-Identifier: Apache-2.0
 
 How to call `licenseid` from Python: `detect()` and `LicenseDetector`, the
 predicates, `resolve()`, licence families, the results, errors and warnings.
+Every public name is imported from `licenseid` itself.
 The [README](../README.md) gives the overview; [resolve.md](resolve.md)
 describes every field of `resolve()`'s result.
 
+## Detect a licence
+
 `licenseid.detect()` uses a
 `LicenseDetector` on the database at the default path, kept while that file
-is unchanged; make your own `LicenseDetector(db_path)` for another database:
+is unchanged; make your own `LicenseDetector(db_path)` for another database.
+The constructor also takes two keyword arguments: `enable_popularity`
+(`False`), the default of the `detect()` option of that name, and
+`keep_answers` (0, [Keeping answers](#keeping-answers)):
 
 ```python
 from pathlib import Path
@@ -52,17 +58,25 @@ if detector.is_spdx(text="Creative Commons Zero v1.0 Universal"):
     print("SPDX Match Found!")
 ```
 
+### One input, and what a wrong one raises
+
 `detect()` takes exactly one input, `text`, `license_id` or `file_path`:
 none, or two, raise `licenseid.InvalidInputError` (a `RuntimeError`); a
 `text` or `license_id` that is not a `str` raises `TypeError`, and a
 `file_path` that is missing, is not a regular file, cannot be read, or is
 binary raises `InvalidInputError` too (`input: not found: <path>`,
 `input: unreadable: <path>: <reason>`, `input: binary file: <path>`).
+`license_id` declares one licence, an ID with or without `WITH` an
+exception: an `AND` or `OR` expression, a name or a URL there raises
+`InvalidInputError` (`option: invalid: license_id: ...`); pass such a
+value as `text`.
 `is_osi()`, `is_fsf()` and `is_spdx()` take the same inputs and no
 options, and return `None` when no result scores 0.85 or more; `is_osi()`
 and `is_fsf()` also when an operand of the expression cannot be judged and
 the others do not decide it
 (`MIT OR LicenseRef-x` is `True`, `MIT AND LicenseRef-x` is `None`).
+
+### What `detect()` returns
 
 `detect()` applies no threshold and no top: it returns every candidate it
 ranks, best first: one for most files that hold one licence text whole (the
@@ -97,6 +111,60 @@ results[0]["method"]  # "tag"
 results[0]["exact"]  # True
 ```
 
+### The keys of a result
+
+Each result is a `licenseid.Detection` with the same keys, `expression`,
+`method` (a `licenseid.Method`), `exact`, `score`, `similarity`, `coverage`,
+`is_spdx`, `is_osi_approved`, `is_fsf_libre`, `lists`, `variant_stated`,
+`same_text`, `exceptions` and `texts`, as in the CLI's JSON
+([output.md](output.md#json)),
+which adds `reason`;
+`similarity` and `coverage` are `None` where nothing was measured. `coverage`
+is from 0 to 1, capped as `score` is: an input longer than the licence's text
+reads 1, and `texts` and `exact` say what else it holds. `same_text`
+is a list of the other List IDs whose text is identical to a text answer's
+(`MPL-2.0` for `MPL-2.0-no-copyleft-exception`), sorted, and `None` when there
+is none, for any other `method`, and for a compound. `texts` is a list of the
+List IDs whose whole licence text the input holds, in the order the input
+gives them (`None` when none was
+found, the top result is not a text match, the input has under 40 words and no
+exact answer, or is too large to search; `is_*()` does not search).
+`exceptions` is a list of the licence exceptions whose whole text the input
+holds, in the order it gives them, the same whatever the answer (`None` when
+none was found, for a `license_id`, an input under 40 words, or one too large
+to search; an exception text under 40 words is never listed); no answer joins
+one with `WITH`, and a text match whose licence text has an exception text
+right beside it is no answer (`[]`). See
+[output.md](output.md#exceptions). `lists` names the list the
+answer rests on, in the shape of `resolve()`'s `lists` (a `licenseid.ListInfo`):
+the database's SPDX License List, its `version`, `source` `"database"`. For
+`detect(text="MIT")`:
+
+<!-- docs-example: shape: licenseid.detect(text="MIT") -->
+
+```python
+[
+    {
+        "expression": "MIT",
+        "method": "id",
+        "exact": True,
+        "score": 1.0,
+        "similarity": None,
+        "coverage": None,
+        "is_spdx": True,
+        "is_osi_approved": True,
+        "is_fsf_libre": True,
+        "lists": [...],  # one ListInfo: the database's SPDX License List
+        "variant_stated": None,  # True, False, or None: no variant to judge
+        "same_text": None,  # other List IDs of the same text, or None
+        "exceptions": None,  # exceptions whose whole text the input holds
+        "texts": None,  # List IDs whose whole text the input holds, or None
+    }
+]
+```
+
+### The texts and exceptions an input holds
+
 `texts()` (`licenseid.texts()`, or `LicenseDetector.texts()`) lists the
 List texts an input holds whole, with no answer to name first, as the
 record of no answer prints them (`TEXTS`): in the order the input gives
@@ -121,6 +189,8 @@ licenseid.exceptions(file_path="LICENSE.txt")  # ["GCC-exception-3.1"]
 input holds, as the record of no answer prints them (`EXCEPTIONS`), or
 `None`. It takes one `text` or `file_path`.
 
+## The options of `detect()`
+
 `detect()` takes the keyword options `enable_popularity`, `exclude`,
 `hint`, `only_common`, `only_spdx` and `variant`, and raises
 `licenseid.InvalidInputError` for any other, such as a mistyped name. A
@@ -136,6 +206,8 @@ whose text is scored (not a short text's name or ID hit); a tie of scores
 still goes by ID. The CLI has no option for
 `exclude`, `hint`, `only_common` or `only_spdx`.
 
+### What the options act on
+
 So these have no effect on a declaration, an input answered whole: an
 explicit `license_id`, a value `resolve()` reads (an ID, a name, an
 expression, a licence URL), an `SPDX-License-Identifier` tag, a manifest's
@@ -149,6 +221,25 @@ licence text that holds the words as written can answer: a sentence naming
 an excluded licence gives no answer rather than a near one. A text that
 quotes the sentence is a tie, as above: with `Apache-2.0` excluded, the first
 sentence of its file header answers `FSL-1.1-ALv2`, whose text holds it.
+
+A text under 30 words that is no declaration, but names a licence ("released
+under the terms of the MIT License"), is free text: `exclude` drops that
+name hit too. With no options, `detect()` and `resolve()` agree on a short
+value (not on the List name of a deprecated ID, which `detect()` does not
+read as that ID), and a name hit that `resolve()` read is never dropped.
+`exclude` and `hint` are `detect()` options that `resolve()` has not, so
+`detect()` may then answer differently from `resolve()` on purpose.
+
+After an `exclude`, short prose answers no name that scores under the name
+excluded: a near name is not the name the input holds. `exclude=["GPL-2.0-only"]`
+on "licensed under the GNU General Public License v2.0 only" answers no name
+(not `GPL-1.0-only`), and from 10 words on (`v2.0` counts as two) the word
+search reads the rest. A
+text under 10 words with nothing left answers `[]` and warns `too few words
+for text`. A short text never uses `hint`: the lookup of names and IDs
+adds no candidates.
+
+### Deprecated IDs in `exclude` and `hint`
 
 `exclude` and `hint` compare IDs in any ASCII case (`"mit"` is MIT). A bare
 deprecated ID, such as `GPL-2.0` or `AGPL-1.0`, is ambiguous: it stands for
@@ -168,6 +259,8 @@ With `variant="as-written"` a bare ID in `exclude` or `hint` is kept as
 written, with no upgrade and no warning (a "+" still reads as `-or-later`);
 `exclude` still drops both twins of a bare ID.
 
+### `variant`
+
 `variant` is a `str`, one of `"auto"` (the default), `"as-written"`, `"only"`
 and `"or-later"` (another `str` raises `InvalidInputError`, `option: invalid:
 variant: ...`; a value that is no `str` raises `TypeError`). Unlike the other
@@ -184,22 +277,7 @@ scoring 0.85 or more (the CLI: those it prints). `variant_stated` reads as
 the variant, `False` for a guess or a bare ID kept, `None` where no licence of
 the answer has a variant (`MIT`). `resolve()` takes no `variant`.
 
-A text under 30 words that is no declaration, but names a licence ("released
-under the terms of the MIT License"), is free text: `exclude` drops that
-name hit too. With no options, `detect()` and `resolve()` agree on a short
-value (not on the List name of a deprecated ID, which `detect()` does not
-read as that ID), and a name hit that `resolve()` read is never dropped.
-`exclude` and `hint` are `detect()` options that `resolve()` has not, so
-`detect()` may then answer differently from `resolve()` on purpose.
-
-After an `exclude`, short prose answers no name that scores under the name
-excluded: a near name is not the name the input holds. `exclude=["GPL-2.0-only"]`
-on "licensed under the GNU General Public License v2.0 only" answers no name
-(not `GPL-1.0-only`), and from 10 words on (`v2.0` counts as two) the word
-search reads the rest. A
-text under 10 words with nothing left answers `[]` and warns `too few words
-for text`. A short text never uses `hint`: the lookup of names and IDs
-adds no candidates.
+### `hint`
 
 `hint` adds each ID it finds in the database as a candidate, after the
 others (the word search, a heading or title), so a hint never takes the place
@@ -211,6 +289,8 @@ usage, and `only_spdx` (on by default) drops one not on the SPDX License List,
 so a hint for such a row adds nothing unless `only_spdx=False` is given. A
 database built by `licenseid update` holds only List rows, so there
 `only_spdx` drops nothing.
+
+### What a filter drops
 
 The filters do not drop the same candidates. All of them drop a candidate of
 the word search and a hint. The word search scores each List text by the runs
@@ -245,6 +325,8 @@ text, with `only_common=True`, answers `JSON` first, exact, with or without
 `hint=["JSON"]`). The bar of a filter acts on the word search only: a hint
 and a heading are not cut by it.
 
+### What a hint costs
+
 A hinted candidate has its own text, so it ranks on its similarity to the
 input, as any candidate does, for the first 50 entries of `hint` (a set in
 sorted order; a bare deprecated ID counts as its two twins; an ID given
@@ -259,6 +341,8 @@ that has no text does too: a bare `GPL-2.0` (kept as written under
 `GPL-2.0-with-classpath-exception`. Under the other variants a bare deprecated
 ID stands for its two twins, which have text.
 
+## Resolve a declared value
+
 To record a licence a package *declares* (a `license` field, a model card),
 use `licenseid.resolve()`. It returns the SPDX expression and each step taken,
 so a caller can tell a changed case from a re-spelt ID. A bare deprecated ID
@@ -268,8 +352,11 @@ such as `GPL-3.0` is never narrowed to `-only`: it comes back as written
 `resolve()` needs no database, with an installed wheel (an editable install
 ships no list). With none given (`source="auto"`), it reads the
 database at the default path or the List shipped in the wheel, whichever is
-newer; `source=` picks one, and `resolve(value, db)` reads `db`, a
-`LicenseDatabase` or its path ([how it chooses][resolve-doc-list]).
+newer; `source="database"` or `source="packaged"` picks one, and
+`resolve(value, db)` reads `db`, a `LicenseDatabase` or its path
+([how it chooses][resolve-doc-list]). `resolve()` never raises for what a
+value holds: one that names nothing has the category `unresolved`. A value
+that is no `str` raises `TypeError`.
 
 ```python
 from licenseid import resolve
@@ -291,17 +378,9 @@ refusal are in [resolve.md](resolve.md); licences joined by a `;`
 ([Resolve a declared value](cli.md#resolve-a-declared-value);
 without `-v` only `r["expression"]`), and
 `licenseid resolve --json VALUE` prints the line that
-`licenseid.json_line(resolve(VALUE))` returns. The types of a result are
-exported too: `licenseid.Resolution`, `Category`, `Trust`, `Step`,
-`Operand`, `ListInfo`, `ListSource`, `Source`, `ToolInfo` (a tool of an
-answer: its `resolver` and `components`, each with `name`, `version`, `url` and
-`purl`), `Detection` and `Method`, and the types of the options of `detect()`:
-`DetectOptions` and `Variant` (the values of `variant`).
-`licenseid.LicenseDatabase(path)` is an opaque handle, to open once and pass
-to `resolve(db=...)` or `LicenseDetector`. It refuses a file LicenseID did not
-build (`DatabaseNotReadyError`, condition `invalid`), whatever `create` is. A
-missing file is made by the first write (`update`), not by opening or
-reading it: `resolve(value, handle)` on a missing file raises `not found`.
+`licenseid.json_line(resolve(VALUE))` returns.
+
+### `exact` in `detect()` and in `resolve()`
 
 `detect()` and `resolve()` both say `exact`, and the two can differ:
 `detect()`'s `exact` is per result, true when that answer was found exactly
@@ -315,6 +394,23 @@ what `detect()` answers for a whole input, for a short value `resolve()`
 refuses, and for a tag or a manifest field.
 
 [resolve-doc-list]: resolve-values.md#which-list-and-its-warnings
+
+## Exported types
+
+The types of a result and of the options are exported, for annotations:
+
+| Name | What it is |
+| - | - |
+| `Detection`, `Method` | a result of `detect()`, and the values of its `method` |
+| `DetectOptions`, `Variant` | the keyword options of `detect()`, and the values of `variant` |
+| `Resolution` | the result of `resolve()` |
+| `Category`, `Trust` | the values of its `category` and `trust` |
+| `Step`, `Operand` | an entry of its `steps` and `expansions`, and of its `operands` |
+| `ListInfo`, `ListSource` | an entry of `lists`, and the values of its `source` |
+| `Source` | the values of `resolve()`'s `source` parameter |
+| `ToolInfo` | a tool of an answer (`resolver`, an entry of `components`): `name`, `version`, `url`, `purl` |
+
+## Errors
 
 `licenseid.LicenseIdError` (a `RuntimeError`) is the base of
 `licenseid.InvalidInputError` and `licenseid.DatabaseNotReadyError`. The
@@ -339,56 +435,6 @@ program that upgrades LicenseID runs `licenseid update` (or
 
 `licenseid.get_default_db_path()` returns the path used when none is given
 (or raises `DatabaseNotReadyError` for an account with no home directory).
-
-Each result is a `licenseid.Detection` with the same keys, `expression`,
-`method` (a `licenseid.Method`), `exact`, `score`, `similarity`, `coverage`,
-`is_spdx`, `is_osi_approved`, `is_fsf_libre`, `lists`, `variant_stated`,
-`same_text`, `exceptions` and `texts`, as in the CLI's JSON
-([output.md](output.md#json)),
-which adds `reason`;
-`similarity` and `coverage` are `None` where nothing was measured. `coverage`
-is from 0 to 1, capped as `score` is: an input longer than the licence's text
-reads 1, and `texts` and `exact` say what else it holds. `same_text`
-is a list of the other List IDs whose text is identical to a text answer's
-(`MPL-2.0` for `MPL-2.0-no-copyleft-exception`), sorted, and `None` when there
-is none, for any other `method`, and for a compound. `texts` is a list of the
-List IDs whose whole licence text the input holds, in the order the input
-gives them (`None` when none was
-found, the top result is not a text match, the input has under 40 words and no
-exact answer, or is too large to search; `is_*()` does not search).
-`exceptions` is a list of the licence exceptions whose whole text the input
-holds, in the order it gives them, the same whatever the answer (`None` when
-none was found, for a `license_id`, an input under 40 words, or one too large
-to search; an exception text under 40 words is never listed); no answer joins
-one with `WITH`, and a text match whose licence text has an exception text
-right beside it is no answer (`[]`). See
-[output.md](output.md#default-and-verbose-text). `lists` names the list the
-answer rests on, in the shape of `resolve()`'s `lists` (a `licenseid.ListInfo`):
-the database's SPDX License List, its `version`, `source` `"database"`. For
-`detect(text="MIT")`:
-
-<!-- docs-example: shape: licenseid.detect(text="MIT") -->
-
-```python
-[
-    {
-        "expression": "MIT",
-        "method": "id",
-        "exact": True,
-        "score": 1.0,
-        "similarity": None,
-        "coverage": None,
-        "is_spdx": True,
-        "is_osi_approved": True,
-        "is_fsf_libre": True,
-        "lists": [...],  # one ListInfo: the database's SPDX License List
-        "variant_stated": None,  # True, False, or None: no variant to judge
-        "same_text": None,  # other List IDs of the same text, or None
-        "exceptions": None,  # exceptions whose whole text the input holds
-        "texts": None,  # List IDs whose whole text the input holds, or None
-    }
-]
-```
 
 ## Keeping answers
 
@@ -417,6 +463,12 @@ The default is 0: nothing is kept. `licenseid.detect()` and the command
 line keep none.
 
 ## Reading the database
+
+`licenseid.LicenseDatabase(path)` is a handle, to open once and pass to
+`resolve(db=...)` or `LicenseDetector`. It refuses a file LicenseID did not
+build (`DatabaseNotReadyError`, condition `invalid`), whatever `create` is. A
+missing file is made by the first write (`update`), not by opening or
+reading it: `resolve(value, handle)` on a missing file raises `not found`.
 
 Three reads of a `LicenseDatabase` are stable: a release that changes one
 says so in the changelog as a breaking change. They let a caller record the

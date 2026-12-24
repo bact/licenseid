@@ -1,6 +1,6 @@
 ---
 Created: 2026-10-29
-Last-Modified: 2026-12-23
+Last-Modified: 2026-12-24
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
 SPDX-License-Identifier: Apache-2.0
@@ -100,18 +100,26 @@ detail in its place):
 | `prose_form` | `licence word`, `version`, `leading article` | `BSD 3-Clause License`, `Apache License, Version 2.0`, `The MIT License` |
 | `stated_qualifier` | `or later stated` | `MIT or later` |
 | `license_url` | `list page`, `id in path`, `expression in path`, `see also`, `alias` | `spdx:MIT`, `https://licenses.nuget.org/MIT`, `https://licenses.nuget.org/(MIT)%20OR%20ISC`, `https://www.apache.org/licenses/LICENSE-2.0`, `https://opensource.org/license/mit-license` |
-| `drop` | the code points of the marks | `Apache 2.0?`: `U+003F` |
+| `drop` | the code points of the marks dropped, or the word dropped | `Apache 2.0?`: `U+003F` |
 
 A white space character that is no U+0020 and no line break inside the value
-(a tab, a no-break space) is read as a space by every reader: an answer
-carries one `whitespace` step for it (its operands none), `detail` `null`,
-from the value as written to
-the same with a space in each place (a run around an operator or `WITH` as one
-space, unless another step rewrote the value), after the steps that trim the
-value and take off quote marks and brackets around it (`"MIT\u00a0License"`:
-`unquote`, `whitespace`, `listed_name`). It is no rewrite rule: it lowers
-neither `trust` nor `exact`. It counts as `lexical`, so a value of listed IDs
-written so is `lexical`, not `exact` (`0BSD\u00a0OR\u00a0CC0-1.0`).
+(a tab, a no-break space) is read as a space by every reader ([white space and
+line breaks](resolve-values.md#white-space-and-line-breaks)). An answer carries
+one `whitespace` step for it, `detail` `null`, and its operands none:
+
+- it stands after the steps that trim the value and take off quote marks and
+  brackets around it, and before the reading's (`"MIT\u00a0License"`:
+  `unquote`, `whitespace`, `listed_name`);
+- it goes from the value as written to the same with a space in each place (a
+  run around an operator or `WITH` as one space, unless another step rewrote
+  the value: `MIT\u00a0\u00a0OR  GPL-2.0+`);
+- a run of U+0020 alone gives a `whitespace` step around an operator or `WITH`
+  only, and an operand with `WITH` keeps its own
+  (`MIT  WITH  Classpath-exception-2.0`); white space at an end, or in a
+  refused value, gives none;
+- it is no rewrite rule: it lowers neither `trust` nor `exact`. It counts as
+  `lexical`, so a value of listed IDs written so is `lexical`, not `exact`
+  (`0BSD\u00a0OR\u00a0CC0-1.0`).
 
 `detect()` gives each of its results `lists` in this same shape, built the
 same way: the SPDX License List of the database it read, `source`
@@ -297,18 +305,22 @@ whole licence text). The `EXACT` column says which categories
 it is exact, where a rewrite rule (`separator`, `prose_form`,
 `version_spelling`) made it, it is not; a compound is exact when every operand
 is. A bare `GPL-2.0` kept as written is exact (the answer is the declaration;
-`variant_stated` says it is ambiguous). Four exceptions to the column. A
-value that was cut is not exact, whatever its category: an end mark left
-off (a `separator` step, detail `end mark`: `New BSD.`, `GPL-3.0;`,
-`spdx:MIT.`), a quote mark with no pair (`unquote`, detail `unbalanced`:
-`"GPL-2.0 OR MIT`) or a hidden character that is not zero-width (`trim`,
-detail `invisible characters`: `CC0 1.0 Universal\u202e`). An ID that a rule
-re-spelt is not exact although it is kept (`GPL2`, `assumed_only`), nor is a
-deprecated `-with-` ID a rule re-spelt (`GPL v2 with classpath exception`,
-`deprecated_ambiguous`). IDs joined by a slash (`MIT/Apache-2.0`,
-`separator`) are exact. So `detect("GPL-2.0")` and `resolve("GPL-2.0")`
-agree: `GPL-2.0`, `assumed_only`; only `detect(..., variant="only")` narrows
-it to `GPL-2.0-only`, not exact, with a warning.
+`variant_stated` says it is ambiguous). So `detect("GPL-2.0")` and
+`resolve("GPL-2.0")` agree: `GPL-2.0`, `assumed_only`; only `detect(...,
+variant="only")` narrows it to `GPL-2.0-only`, not exact, with a warning.
+
+Four exceptions to the column:
+
+- a value that was cut is not exact, whatever its category: an end mark left
+  off (a `separator` step, detail `end mark`: `New BSD.`, `GPL-3.0;`,
+  `spdx:MIT.`), a quote mark with no pair (`unquote`, detail `unbalanced`:
+  `"GPL-2.0 OR MIT`) or a hidden character that is not zero-width (`trim`,
+  detail `invisible characters`: `CC0 1.0 Universal\u202e`);
+- an ID that a rule re-spelt is not exact although it is kept (`GPL2`,
+  `assumed_only`);
+- nor is a deprecated `-with-` ID a rule re-spelt (`GPL v2 with classpath
+  exception`, `deprecated_ambiguous`);
+- IDs joined by a slash (`MIT/Apache-2.0`, `separator`) are exact.
 
 ## How `detect()` uses `resolve()`
 
@@ -354,7 +366,8 @@ quoted INI value, a title, a name) is read by `resolve()`. Both read a
 licence URL with the reader of `resolve()`, in any word of the value
 (`SPDX-License-Identifier: https://spdx.org/licenses/MIT` is `MIT`), and a
 tag's grant followed by an operator as `resolve()` does
-([what `resolve()` reads](resolve-values.md#what-resolve-reads)). Both follow
+([declared values in `detect()`](resolve-values.md#declared-values-in-detect)).
+Both follow
 its rules for characters: a tag reads `MIT\u00a0License` as `MIT`, and a
 `license` field with a line break inside gives no answer.
 A field that is a licence name with an end mark (`MIT License.`,
@@ -365,81 +378,73 @@ expression, so `SPDX-License-Identifier: MIT License.` is `MIT`, exact.
 ## Reasons for a refusal
 
 `reason` is `None` unless the value was refused; every refusal has one, the
-whole value's and each refused operand's. It is one line, `CONDITION[: DETAIL]`.
-Once no reader has a reason of its own, it is `empty` (nothing once trimmed and
-unquoted: `""`, `' '`, `"".`), `too long: <N> characters` (over 2,000), `special
-value: NONE` or `special value: NOASSERTION` (as the SPDX specification writes
-them; `none` is not one), `exception not found: <exception>` (the licence before
-`WITH` reads, the words after it are no listed exception; a listed exception
-and more words is `not found: <value>`, and an `AND` or `OR` in capitals after
-them makes a compound: `MIT WITH Foo OR ISC` is `operand not resolved: MIT WITH
-Foo`), else `not found: <value>`. A qualifier the grammar refuses says
-which: `qualifier stated twice: GPL-2.0-only+` (also `MIT++`), `qualifier on a
-reference: LicenseRef-x+` (also `LicenseRef-x or later`, and `LicenseRef-a+-`: a
-malformed core has its own reason), `plus after a space: GPL-2.0 +`, `plus after
-an exception: MIT WITH Classpath-exception-2.0+` (also `++`) and `plus after a
-bracket: (MIT)+` (also in a compound, `(MIT)+ OR ISC`). The readers' own
-reasons, the detail of a mark in code points: `character dropped: U+003F` (the
-value would be read as a licence only by dropping a mark that is not a
-separator, such as `?`, `!`, `*` or a quote inside the value, a mark at the
-start, two or more at the end, or a lone dash, or a dash or underscore joined to
-the end of an ID (`MIT-`, `GPL-2.0 or later-`; two or more before a grant,
-`GPL-2.0-- or later`), a `+`, an exception or a prose form: `MIT+-`,
-`MIT+-?`, `MIT License--`, `MIT License_`; several are space separated, in the
-order they stand, `U+002D U+003F`), `word dropped: rem` (a comment or list
-marker that the reading would drop, in lower case), `lone surrogate`, `control
-or format character: U+200B` (U+001C to U+001F too: they are not white space;
-refused inside the value, as a first bidi control, as a NUL and alone, but left
-off at an end ([what `resolve()` reads](resolve-values.md#what-resolve-reads));
-`input` shows a lone surrogate as U+FFFD), `line break: U+000A` (a line break
-inside the value, the first one named: a declared value is one line; the
-title a licence's text writes over several lines is read); for a compound,
-`operand not resolved: <operand>` (or that operand's own reason), `operand of
-several words: <leaf>` (a leaf that reads alone, as `BSD 3-Clause` does), `not
-an SPDX operator: /` (also `|`, `&` and `,` between IDs, a `/` between pieces
-that are not all exact IDs, and `;` when fewer than
-two parts name a licence: `MIT; Foo`), `operator not stated: ;`
-([licences joined by a
-semicolon](resolve-values.md#licences-joined-by-a-semicolon)), `url
-names several licences: <IDs>` (sorted; a page the List gives to unrelated
-licences, or one that offers a choice), `url names an exception: <IDs>` (a page
-of exceptions only), `url names a licence with an exception: <licence IDs>,
-<exception IDs>` (each sorted; a page of both), `version ambiguous: <IDs>`
-(sorted: the IDs a cut ID may mean, `Apache-1` giving `Apache-1.0,
-Apache-1.1`; cut at 60 characters; given only when the cut is the value's first
-fault: `LGPL-2 WITH Classpath-exception-2.0+` is `plus after an exception`, and
-`LGPLv2 or above`, prose, is `not found`), `parse failed: <the parser's
-message>`, `mismatched brackets` (a bracket pairs only with the same kind:
-`(MIT]`), `too many operators` (over 150) and `too deeply nested` (over 150). A
-value with a part of several words (`Apache License 2.0 OR MIT`) is no compound,
-but, when its operators are in upper case, its reason names the first operand
-refused: `operand of several words: <leaf>` if that leaf reads alone, else
-`operand not resolved: <leaf>`. An operand that reads as an expression of
-several licences (a `licenses.nuget.org` URL of `MIT OR ISC`) is refused,
-`operand names an expression: <operand>`. A detail taken from the input is
-folded to one line and cut at 60 characters. One with a lower-case `or` or `and`
-whose words name nothing (`GPL-3.0 or higher`) is prose: `not found: GPL-3.0 or
-higher`, unless an operand has its own (a dropped mark). A refused value is
-category `unresolved` with no expression, or `malformed` when the compound
-breaks the grammar but names a licence (`MIT AND`). For a dropped mark, `steps`
-holds one `drop` step with `applied` false: its `to` is the listed ID the loose
-reading named (`resolve("Apache 2.0?")` would have read `Apache-2.0`; a renamed
-ID is not followed) and its `detail` the code points. White space, `_`, `.`, a
-dash (the hyphen-minus, the Unicode hyphens and dashes and the minus sign) and
-one `.` or `,` at the end are not marks; nor is one `;` or `:` there, which is
-an ending left off. The same holds after a `+`, an exception or a `LicenseRef-*`
-(`MIT+;` is `MIT+`; `GPL-2.0+?` is refused). A dot or dash that ends a
-`LicenseRef-*`, `AdditionRef-*` or `DocumentRef-*` is part of the ID, so
-`LicenseRef-a.;`, `LicenseRef-a-;` and `MIT WITH AdditionRef-x.;` read without
-the end mark; `LicenseRef-a;;` is refused. A mark after a bracket, a trove name
-or path, or a prose form in brackets that is not one ending is named: `(MIT)-`
-and `MIT License (MIT)-` are `character dropped: U+002D`, `"(MIT;)".` is
-`character dropped: U+003B U+002E`, and quote marks around a bracketed operand
-(`"(MIT)" OR Zlib`) are `character dropped: U+0022`. One end mark after
-brackets, a trove name or path or a listed name is an ending (`(MIT).`, `Apache
-License 2.0.`). A `reason` keeps the `;` of the value it names (`not found:
-Foo;Bar baz`); only the diagnostic lines of the CLI turn it into `,`. A lone
-bracket or slash at an end (`(MIT`, `MIT)`, `/MIT`, `MIT/`) is refused: it is a
-piece of a cut compound or list. A lone quote mark is read (`"MIT`). A value
-that is only quote marks, with or without an ending or a `+` (`"".`, `""+`), is
-`empty`.
+whole value's and each refused operand's. It is one line, `CONDITION[:
+DETAIL]`. A detail taken from the input is folded to one line and cut at 60
+characters. It keeps the `;` of the value it names (`not found: Foo;Bar
+baz`); only the diagnostic lines of the CLI turn it into `,`.
+
+A refused value has no expression. Its category is `malformed` when it names
+a licence but breaks the grammar: a qualifier the grammar refuses
+(`GPL-2.0-only+`), brackets of two kinds (`(MIT]`) or a compound the parser
+refuses (`MIT AND`). Any other refusal is `unresolved`.
+
+The whole value, before any reader runs:
+
+| Reason | Given when | Example |
+| --- | --- | --- |
+| `empty` | nothing is left once the value is trimmed and unquoted; a value that is only quote marks, with or without an ending or a `+`, is so too | `""`, `' '`, `"".`, `""+` |
+| `too long: <N> characters` (over 2,000) | the value is longer, once trimmed and unquoted | |
+| `lone surrogate` | the value holds a surrogate code point with no pair; `input` shows it as U+FFFD | |
+| `control or format character: U+200B` | a control or format character that is not white space (U+001C to U+001F are not) stands inside the value, is a bidi control at its start, is a NUL or is all of the value; at an end it is left off instead ([hidden characters](resolve-values.md#hidden-characters)) | `M\u200bIT`, `\u202eMIT` |
+| `line break: U+000A` | a line break stands inside the value (the first one is named): a declared value is one line; the title a licence's text writes over several lines is read | `MIT\nOR ISC` |
+
+A qualifier the grammar refuses (`malformed`):
+
+| Reason | Given when | Example |
+| --- | --- | --- |
+| `qualifier stated twice: GPL-2.0-only+` | a `+` follows `-only` or `-or-later`, or another `+` | `GPL-2.0-only+`, `MIT++` |
+| `qualifier on a reference: LicenseRef-x+` | a `+` or an "or later" follows a `LicenseRef-*`; a mark after it does not change the reason (`LicenseRef-a+-`: a malformed core has its own reason) | `LicenseRef-x+`, `LicenseRef-x or later` |
+| `plus after a space: GPL-2.0 +` | white space stands before the `+` | `GPL-2.0 +` |
+| `plus after an exception: MIT WITH Classpath-exception-2.0+` | a `+`, or `++`, follows the exception | `MIT WITH Classpath-exception-2.0+` |
+| `plus after a bracket: (MIT)+` | a `+` follows a closing bracket, in a compound too | `(MIT)+`, `(MIT)+ OR ISC` |
+
+One licence:
+
+| Reason | Given when | Example |
+| --- | --- | --- |
+| `character dropped: U+003F` | the value would be read as a licence only by dropping a mark that is no separator ([marks and end marks](resolve-values.md#marks-and-end-marks)); the detail is the code points, space separated, in the order the marks stand | `Apache 2.0?`, `MIT-`, `MIT+-?` (`U+002D U+003F`) |
+| `word dropped: rem` | the reading would drop a comment or list marker; the detail is the word, in lower case | `REM MIT` |
+| `version ambiguous: <IDs>` | the value is a cut ID that may mean several (sorted, cut at 60 characters); given only when the cut is the value's first fault: `LGPL-2 WITH Classpath-exception-2.0+` is `plus after an exception`, and `LGPLv2 or above`, prose, is `not found` | `Apache-1` (`Apache-1.0, Apache-1.1`) |
+| `exception not found: <exception>` | the licence before `WITH` reads, and the words after it are no listed exception; a listed exception and more words is `not found: <value>` | `MIT WITH Foo` |
+| `special value: NONE` | the value is `NONE` or `NOASSERTION`, as the SPDX specification writes them (`none` is not one) | `NONE`, `NOASSERTION` |
+| `not found: <value>` | no reader has a reason of its own: the value names nothing. A value with a lower-case `or` or `and` whose words name nothing is prose, and so this, unless an operand has its own reason (a dropped mark) | `GPL-3.0 or higher` |
+
+A compound, or licences in a list:
+
+| Reason | Given when | Example |
+| --- | --- | --- |
+| `operand not resolved: <operand>` | an operand of a compound names nothing; where that operand has a reason of its own, the value's reason is that one. An `AND` or `OR` in capitals after a refused `WITH` makes a compound | `MIT OR Foo`, `MIT WITH Foo OR ISC` (`operand not resolved: MIT WITH Foo`) |
+| `operand of several words: <leaf>` | a value with a part of several words is no compound, but, when its operators are in upper case, its reason names the first operand refused: this reason if that leaf reads alone (as `BSD 3-Clause` does), else `operand not resolved: <leaf>` | `Apache License 2.0 OR MIT` |
+| `operand names an expression: <operand>` | an operand reads as an expression of several licences (a `licenses.nuget.org` URL of `MIT OR ISC`) | `ISC AND licenses.nuget.org/MIT%20OR%20ISC` |
+| `not an SPDX operator: /` | a `/`, a vertical bar, `&` or `,` stands between IDs; a `/` between pieces that are not all exact IDs; a `;` when fewer than two parts name a licence | `MIT/Apache`, `MIT & ISC`, `MIT; Foo` |
+| `operator not stated: ;` | licences are joined by a `;` ([licences joined by a semicolon](resolve-values.md#licences-joined-by-a-semicolon)) | `MIT ; Apache 2` |
+| `parse failed: <the parser's message>` | the parser refuses the shape of the compound | `MIT AND` |
+| `mismatched brackets` | a bracket is closed by one of another kind: a bracket pairs only with the same kind | `(MIT]` |
+| `too many operators` (over 150) | the value has more `AND` and `OR` | |
+| `too deeply nested` (over 150) | its brackets are nested deeper | |
+
+A licence URL:
+
+| Reason | Given when | Example |
+| --- | --- | --- |
+| `url names several licences: <IDs>` | the page is one the List gives to unrelated licences, or one that offers a choice (IDs sorted) | `www.unicode.org/license.txt` |
+| `url names an exception: <IDs>` | the page is of exceptions only | `spdx.org/licenses/Classpath-exception-2.0` |
+| `url names a licence with an exception: <licence IDs>, <exception IDs>` | the page is of both (each sorted) | `opensource.org/license/wxWindows` |
+
+For a dropped mark or word, `steps` holds one `drop` step with `applied`
+false: its `to` is the listed ID the loose reading named (`resolve("Apache
+2.0?")` would have read `Apache-2.0`; a renamed ID is not followed) and its
+`detail` the code points, or the word. Which marks are separators or
+endings, and which are refused, is in [marks and end
+marks](resolve-values.md#marks-and-end-marks) and [quote
+marks](resolve-values.md#quote-marks).

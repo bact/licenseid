@@ -1,6 +1,6 @@
 ---
 Created: 2026-11-08
-Last-Modified: 2026-12-03
+Last-Modified: 2026-12-24
 SPDX-FileContributor: Arthit Suriyawongkul
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
@@ -129,7 +129,8 @@ reads the value, or when it refuses it with a reason.
 2. **Choose the list** ([`choose_list`][listsource-l117]).
    A `db` the caller gives is read as it is. Otherwise `source="auto"` reads
    the database at the default path or the bundle in the wheel, whichever
-   holds the newer List; with no database file, the bundle. The reading
+   holds the newer List; with no database file, the bundle ([which list, and
+   its warnings](resolve-values.md#which-list-and-its-warnings)). The reading
    happens in one `lookup.reading()` block
    ([`resolve_with`][resolver-l132]).
 3. **Prepare the text** ([`_prepared`][resolver-l434]),
@@ -376,7 +377,7 @@ in order, `expansions` after them.
 | `Apache License, Version 2.0` | `Apache-2.0` | prose_form | `prose_form`, `separator` | prose (P2) |
 | `The MIT License` | `MIT` | prose_form | `prose_form`, `listed_name` | prose (P3) |
 | `MIT; Apache 2` | none | unresolved | reason `operator not stated: ;`; two operands | semicolon |
-| `MIT/Apache-2.0` | `Apache-2.0 OR MIT` | separator | `separator` (detail `slash as OR`), `reorder` | slash list (#194) |
+| `MIT/Apache-2.0` | `Apache-2.0 OR MIT` | separator | `separator` (detail `slash as OR`), `reorder` | slash list (PR #194) |
 | `MIT/Apache` | none | unresolved | reason `not an SPDX operator: /` | none read |
 | `BSD License` | none | unresolved | reason `not found: BSD License` | trove claims, no reading |
 | `NONE` | none | unresolved | reason `special value: NONE` | explain |
@@ -386,12 +387,10 @@ in order, `expansions` after them.
 These are observations from running the code. None is a defect report; each
 is a property a reviewer should know.
 
-- **The precedence is in the code, not in the docstring.** The module
-  docstring of `resolver.py` names the readers but not their precedence.
-  The code puts the name readers (URL, trove, title, alias, prose) before the
-  list reader, and the list reader before a compound's refusal
-  (`MIT; (MIT)` is the name and its short form, `MIT`; `MIT; ISC License
-  (ISCL)` is a list, `operator not stated: ;`).
+- **A name that reads wins over a list, and a list over a compound's
+  refusal** ([the order inside `_read_text`](#the-order-inside-_read_text)):
+  `MIT; (MIT)` is the name and its short form, `MIT`; `MIT; ISC License
+  (ISCL)` is a list, `operator not stated: ;`.
 - **A trove name read as `none` is claimed, then reported as "not found".**
   `License :: OSI Approved :: Apache Software License` and `BSD License`
   both give `not found: <value>`: the trove reader claims them so that no

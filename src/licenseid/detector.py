@@ -90,7 +90,17 @@ from licenseid.wordregion import WordRegions
 class LicenseDetector:
     """The detection pipeline: the whole input through ``resolve()``, then
     markers (Tier 0.5), IDs and names (Tier 0), word-gram recall (Tier 1) and
-    RapidFuzz ranking (Tier 2)."""
+    RapidFuzz ranking (Tier 2).
+
+    *db_path* is the database to read (a str or an os.PathLike of one; None:
+    the default path), *enable_popularity* the default of the option of that
+    name of :meth:`detect`, *keep_answers* how many answers to keep for texts
+    met again (0: none; see ``licenseid.answercache``). Raises
+    licenseid.errors.DatabaseNotReadyError for a database that is missing,
+    empty, invalid, unreadable or of an older build, :class:`TypeError` for
+    a *db_path* or *keep_answers* of another type, and
+    licenseid.errors.InvalidInputError for a blank *db_path* or a negative
+    *keep_answers*."""
 
     def __init__(
         self,
