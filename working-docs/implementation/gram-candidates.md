@@ -34,7 +34,7 @@ and its A/A twin.
 ### 1. What was built
 
 - `retrieval.get_candidates` looks the word 3-grams of the input up once
-  (`database.gram_scores`), the text read as before: comment prefixes off,
+  (`dbreads.gram_scores`), the text read as before: comment prefixes off,
   then `normalize_text` on the whole input. It returns `Candidates(found,
   bounded)`.
 - `gramselect` (pure, standard library and `listlookup.fold_case`):
@@ -49,9 +49,9 @@ and its A/A twin.
 - The markers and the hinted licences join after the gram candidates, also
   when the bar left none (`retrieval.add_free_text`); `hinted_candidates`
   shares `gramselect.passes` with the score table.
-- `database.candidate_rows` reads the rows of the selected IDs in one query
+- `dbreads.candidate_rows` reads the rows of the selected IDs in one query
   (rowids from `dbcache.TableCache.index_rows`), in the order given;
-  `database.list_flags` reads the four flags the filters need once per cache
+  `dbreads.list_flags` reads the four flags the filters need once per cache
   generation (`TableCache.list_flags`).
 - `TEXTS` and `texts()` read no filter, as before.
 

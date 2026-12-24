@@ -333,7 +333,7 @@ def calculate_base_similarity(
 
 def with_core(cand: CandidateMatch, parts: TextParts | None) -> CandidateMatch:
     """*cand* with the core of its licence (``core_text`` and
-    ``core_word_count``, from *parts*, ``database.text_parts``), when it has
+    ``core_word_count``, from *parts*, ``dbreads.text_parts``), when it has
     one and *cand* has a text: a candidate without its text (a hinted one
     beyond the first 50) is scored against nothing, its core included."""
     if parts is None or not parts.core or not parts.core_word_count:

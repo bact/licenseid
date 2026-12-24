@@ -97,7 +97,7 @@ this is the detail it left out on 2026-12-03, brought up to date.
 
 - `SAME_TEXT` (after `VARIANT_STATED`) is empty unless a text answer shares
   its normalised text with other List IDs: `detector` passes
-  `result.public_result` the `twins` it builds from `database.text_parts`,
+  `result.public_result` the `twins` it builds from `dbreads.text_parts`,
   minus the final expression.
 - `REASON` is the CLI's only, not in `types.Detection`:
   `clidetect._no_answer_reason` chooses one of `result.NO_ANSWER_REASONS`.

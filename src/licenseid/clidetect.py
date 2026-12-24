@@ -35,7 +35,7 @@ from licenseid.cliinput import (
     exit_no_input,
     get_input_content,
 )
-from licenseid.database import snapshot
+from licenseid.dbreads import snapshot
 from licenseid.detector import LicenseDetector
 from licenseid.errors import one_line
 from licenseid.exceptiontexts import exception_beside, read_exceptions
@@ -48,6 +48,7 @@ from licenseid.result import (
     text_line,
 )
 from licenseid.retrieval import text_candidates
+from licenseid.textdiff import diff_pair
 from licenseid.textnames import skipped
 from licenseid.textties import noted
 from licenseid.types import Detection, Variant
@@ -385,8 +386,7 @@ def _show_top_diff(
     """A word diff for the top match, if it is a close text match: on
     standard error, so beside the terse output too (--json refuses it)."""
     if results and results[0]["method"] == "text" and not results[0]["exact"]:
-        # pylint: disable-next=protected-access
-        show_diff(*detector._diff_pair(license_text, results[0]["expression"]))
+        show_diff(*diff_pair(detector.markers, license_text, results[0]["expression"]))
 
 
 def _predicate_command(

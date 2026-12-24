@@ -53,7 +53,7 @@ command_class  # cli: click.Group attribute
 format_commands  # cli: click.Group method
 callback  # output: click option attribute
 commands  # cli: click.Group attribute
-row_factory  # database, dbcache, dbconnection: set per query
+row_factory  # database, dbcache, dbconnection, dbreads: set per query
 
 # Held only to keep an in-memory database alive.
 _keep_alive  # database

@@ -26,7 +26,7 @@ from conftest import GivenWarnings
 from db_asserts import safe_home  # noqa: F401  # pylint: disable=unused-import
 from timing import slack
 
-from licenseid import LicenseDatabase, database, resolve
+from licenseid import LicenseDatabase, dbreads, resolve
 from licenseid.detector import LicenseDetector
 from licenseid.dropguard import edge_marks
 from licenseid.listlookup import ListLookup
@@ -204,7 +204,7 @@ def test_the_final_refusal_is_for_a_listed_name_only(
         "OR Python-2.0 OR X11*"
     )
     assert resolve(value, corpus_db)["reason"] == "character dropped: U+002A"
-    looked = mock.Mock(wraps=database.gram_scores)
+    looked = mock.Mock(wraps=dbreads.gram_scores)
     monkeypatch.setattr("licenseid.retrieval.gram_scores", looked)
     assert not LicenseDetector(corpus_db.location).detect(text=value)
     looked.assert_called_once()

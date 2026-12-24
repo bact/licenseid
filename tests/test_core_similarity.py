@@ -28,6 +28,7 @@ from licenseid.coretext import core_text
 from licenseid.detector import LicenseDetector
 from licenseid.normalize import normalize_text
 from licenseid.records import core_of
+from licenseid.textdiff import diff_pair
 from licenseid.types import CandidateMatch, TextParts
 
 
@@ -245,8 +246,10 @@ def test_the_diff_shows_the_core_it_was_compared_with(
 ) -> None:
     """``--diff`` makes Tier 2's comparison again: against the core."""
     detector = LicenseDetector(apache_family_db)
-    norm_input, window = detector._diff_pair(  # pylint: disable=protected-access
-        APACHE_CORE, "Apache-2.0"
+    norm_input, window = diff_pair(
+        detector.markers,
+        APACHE_CORE,
+        "Apache-2.0",
     )
     assert norm_input == normalize_text(APACHE_CORE)
     assert (

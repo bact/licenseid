@@ -37,7 +37,8 @@ from dataclasses import dataclass
 from functools import partial
 from typing import Final, TypeAlias
 
-from licenseid.database import LicenseDatabase, in_reading, list_texts
+from licenseid.database import LicenseDatabase
+from licenseid.dbreads import in_reading, list_texts
 from licenseid.errors import InvalidInputError
 from licenseid.listsource import file_stamp
 from licenseid.matchcontext import name_says

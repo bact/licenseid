@@ -46,16 +46,16 @@ one lower.
 | Statements | ≤50 | 35 (config) | 35 (`tests/test_update_matrix.py::test_update_matrix`) |
 | McCabe | ≤10 | 10 (at target) | 10 (`choicematch.choice_result`, `detector._match_text`, `scripts/generate_fixtures.py::_run_types`, `tests/test_readers_case.py::_folded`) |
 | Cognitive | ≤15 | 18 | 18 (`choicelines`, `ranking`, `resolvegrant`, `templatevars`); next 17 (in nine files) |
-| Module lines | soft 400-500 / hard 800 | 704 (config) | 704 (`detector.py`); next `database.py` 693 |
+| Module lines | soft 400-500 / hard 800 | 681 (config) | 681 (`tests/test_variant.py`, `tests/test_cli_matrix_judge.py`); in `src/`, `variants.py` 664 |
 
 Each ceiling is an exact ratchet. Cognitive to 17 needs `choicelines.py`,
 `ranking.py`, `resolvegrant.py` and `templatevars.py`, on the matching path:
 run `tools.golden`. Locals to 18 needs eight functions; module lines under
-704 needs `detector.py` shorter.
+681 needs two test files shorter.
 
 Files of 600 lines or more (`wc -l`; the four names of `AGENTS.md` are one
 file; generated outputs and fixtures left out), 2026-12-24, on the tree
-after 0.10.4:
+after 0.10.5:
 
 | Lines | File |
 | --- | --- |
@@ -63,8 +63,6 @@ after 0.10.4:
 | 747 | `working-docs/implementation/tech-debt-resolved-0-10.md` |
 | 723 | `AGENTS.md` (also `CLAUDE.md`, `GEMINI.md`, `.github/copilot-instructions.md`) |
 | 710 | `working-docs/implementation/declared-value-resolver-0-7.md` |
-| 704 | `src/licenseid/detector.py` |
-| 693 | `src/licenseid/database.py` |
 | 690 | `working-docs/paper-notes/results-and-findings.md` |
 | 681 | `tests/test_cli_matrix_judge.py` |
 | 681 | `tests/test_variant.py` |
@@ -72,6 +70,7 @@ after 0.10.4:
 | 675 | `working-docs/implementation/resolver-0-7-decisions.md` |
 | 664 | `src/licenseid/variants.py` |
 | 664 | `tests/conftest.py` |
+| 660 | `src/licenseid/detector.py` |
 | 659 | `tests/test_clear_cache.py` |
 | 645 | `tests/test_namehits.py` |
 | 643 | `tests/test_speedgate.py` |
@@ -81,8 +80,7 @@ after 0.10.4:
 | 612 | `tests/harness_changes_grams.py` |
 
 Within 100 lines of the hard limit: `tech-debt-resolved-0-10.md` (747),
-`AGENTS.md` (723; item 2 below), `declared-value-resolver-0-7.md` (710),
-and `detector.py` (704, with its own rule to stay under 800).
+`AGENTS.md` (723; item 1 below) and `declared-value-resolver-0-7.md` (710).
 
 ## Backlog, priority order
 
@@ -90,18 +88,7 @@ Priority = (Impact + Risk) × (6 − Effort), same scoring as the general
 tech-debt roadmap. Refactors already done are in
 [`../implementation/complexity-refactors.md`](../implementation/complexity-refactors.md).
 
-### 1. `database.py` — split by responsibility (Priority 9)
-
-693 lines on 2026-12-24, over the 500-line soft limit. Record building is
-in `records.py` and the SPDX release reader in `spdxdata.py` (PR #85). Left
-in the file: update orchestration and the query methods. Not a complexity
-offender; a file-size problem only.
-
-- **Fix**: move the `get_*`/`search_*` query methods to their own module,
-  re-exported from `database.py`, if the file grows past the hard limit.
-- Impact 1, Risk 1, Effort 2.
-
-### 2. `AGENTS.md` is over the soft limit (Priority 8)
+### 1. `AGENTS.md` is over the soft limit (Priority 8)
 
 723 lines on 2026-12-24 (815 before the detail of its rules moved to
 `../implementation/agent-rules.md`; 889 on 2026-12-03): every agent session
@@ -111,7 +98,7 @@ reads all of it. `tests/test_agent_instructions.py` fails past 800.
   one line and a pointer in `AGENTS.md`.
 - Impact 2, Risk 0, Effort 2.
 
-### 3. Two records near the hard limit (Priority 8)
+### 2. Two records near the hard limit (Priority 8)
 
 `tech-debt-resolved-0-10.md` (747) and `declared-value-resolver-0-7.md`
 (710) are closed records; nothing new goes into them

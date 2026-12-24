@@ -116,8 +116,15 @@ GRAM_EXTRA = {
 def run_grams(args: argparse.Namespace, inputs: dict[str, Any]) -> dict[str, Any]:
     """``gram_scores`` of each input of the set and of ``GRAM_EXTRA``: a
     digest of each table (rows, grams, total) and its count of rows."""
-    from licenseid.database import LicenseDatabase, gram_scores
+    from licenseid.database import LicenseDatabase
     from licenseid.normalize import normalize_text
+
+    try:
+        from licenseid.dbreads import gram_scores
+    except ImportError:  # a tree of 0.10.5 or older, as the base of a run
+        from licenseid.database import (  # type: ignore[attr-defined,no-redef]
+            gram_scores,
+        )
 
     db = LicenseDatabase(args.db, create=False)
     texts = {c["key"]: c["text"] for c in inputs["sets"][args.set]}

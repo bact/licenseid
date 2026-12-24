@@ -44,6 +44,7 @@ from licenseid.database import LicenseDatabase
 from licenseid.dbcheck import lookup_error
 from licenseid.dbconnection import Connections
 from licenseid.errors import InvalidInputError, LicenseIdError
+from licenseid.textdiff import diff_pair
 
 
 @pytest.fixture(name="matcher_db")
@@ -240,7 +241,7 @@ def test_diff_pair_raises_database_not_ready(
     matcher, path = matcher_db
     path.unlink()
     with pytest.raises(DatabaseNotReadyError):
-        matcher._diff_pair("MIT", "MIT")
+        diff_pair(matcher.markers, "MIT", "MIT")
 
 
 @pytest.mark.parametrize(

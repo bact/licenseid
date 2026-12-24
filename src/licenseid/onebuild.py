@@ -10,7 +10,8 @@ One build of the database for one call of ``detect()``.
 from collections.abc import Callable, Sequence
 from typing import TypeVar
 
-from licenseid.database import LicenseDatabase, list_texts, snapshot
+from licenseid.database import LicenseDatabase
+from licenseid.dbreads import list_texts, snapshot
 from licenseid.textties import forget
 from licenseid.warning import Said, give, held
 

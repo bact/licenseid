@@ -33,11 +33,12 @@ from stored_texts import counting
 from timing import slack
 
 from licenseid import similarity, wordregion
-from licenseid.database import candidate_rows
+from licenseid.dbreads import candidate_rows
 from licenseid.detector import LicenseDetector
 from licenseid.normalize import normalize_text
 from licenseid.retrieval import text_candidates
 from licenseid.spdxdata import SpdxData, to_bundle
+from licenseid.textdiff import diff_pair
 from licenseid.textgrams import split_words
 from licenseid.textstore import TEXT
 from licenseid.types import CandidateMatch, DetectOptions
@@ -402,7 +403,7 @@ def test_a_japanese_text_is_not_aligned_by_words_with_an_english_one() -> None:
 
 
 def test_the_diff_window_ends_on_whole_words() -> None:
-    """--diff's window (``_diff_pair``) starts and ends on a word of the
+    """--diff's window (``textdiff.diff_pair``) starts and ends on a word of the
     text, also where the fragment cuts one."""
     detector = long_text_detector()
     text = normalize_text(APACHE)
@@ -410,8 +411,10 @@ def test_the_diff_window_ends_on_whole_words() -> None:
     long_words = [m.start() for m in re.finditer(r"\S{8,}", text)]
     first = next(at for at in long_words if at > 3000) + 3
     last = next(at for at in long_words if at > first + 2500) + 3
-    norm, window = detector._diff_pair(  # pylint: disable=protected-access
-        text[first:last], "Apache-2.0"
+    norm, window = diff_pair(
+        detector.markers,
+        text[first:last],
+        "Apache-2.0",
     )
     assert norm == text[first:last]
     assert window.split()[0].endswith(norm.split()[0])

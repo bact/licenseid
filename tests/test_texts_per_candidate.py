@@ -28,10 +28,11 @@ from stored_texts import Counts, all_texts, counting
 from template_texts import long_text, template_texts_db
 
 from licenseid import textentries
-from licenseid.database import list_texts, snapshot
+from licenseid.dbreads import list_texts, snapshot
 from licenseid.detector import LicenseDetector
 from licenseid.gramselect import searched
 from licenseid.retrieval import text_candidates
+from licenseid.textdiff import diff_pair
 from licenseid.textstore import RawEntry
 
 # The MIT text under a project's line and a copyright line.
@@ -140,7 +141,7 @@ def test_a_failed_check_mid_call_gives_that_call_the_built_corpus(
 
 def test_diff_reads_the_one_entry_it_aligns(path: Path, counts: Counts) -> None:
     detector = LicenseDetector(db_path=str(path))
-    norm, window = detector._diff_pair(MIT[:400], "MIT")
+    norm, window = diff_pair(detector.markers, MIT[:400], "MIT")
     assert norm and window
     assert counts.read == ["MIT"]
 

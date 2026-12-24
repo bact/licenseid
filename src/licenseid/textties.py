@@ -34,7 +34,8 @@ from collections.abc import Iterator, Sequence
 from math import isclose
 from typing import Final
 
-from licenseid.database import LicenseDatabase, text_parts
+from licenseid.database import LicenseDatabase
+from licenseid.dbreads import text_parts
 from licenseid.normalize import normalize_text
 from licenseid.textnames import search_id
 from licenseid.types import CandidateMatch, InternalMatch, RawMatch

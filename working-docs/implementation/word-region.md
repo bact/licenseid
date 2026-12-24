@@ -58,7 +58,7 @@ Its cost grows with the characters on both sides.
 - `similarity.fragment_similarity` takes a `Query` (`query_of`: the input,
   its words, its probe, the regions, the wall character); with no region
   it does what it did: the probe gate, then the whole text.
-- `--diff` (`detector._diff_pair`) widens the window to whole tokens
+- `--diff` (`textdiff.diff_pair`) widens the window to whole tokens
   (`textgrams.whole_tokens`, `snap=True`); the scores are not snapped.
 
 No region, the whole-text scan as before: a candidate whose ID the corpus

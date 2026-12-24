@@ -18,7 +18,8 @@ from db_variants import writer
 from list_entries import lic_entry
 from packaged_list import database_of
 
-from licenseid.database import LicenseDatabase, text_parts
+from licenseid.database import LicenseDatabase
+from licenseid.dbreads import text_parts
 from licenseid.dbschema import BUILD_VERSION
 from licenseid.errors import DatabaseNotReadyError
 from licenseid.normalize import normalize_text

@@ -21,7 +21,8 @@ from matcher_db import Lic, seeded_db
 from rapidfuzz import fuzz, process
 
 from licenseid import shorttext
-from licenseid.database import LicenseDatabase, name_index
+from licenseid.database import LicenseDatabase
+from licenseid.dbreads import name_index
 from licenseid.nameindex import build_name_index
 from licenseid.normalize import normalize_text
 from licenseid.shorttext import match_name_tier

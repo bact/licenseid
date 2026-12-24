@@ -29,7 +29,8 @@ from sqlite_closing import committing
 
 import licenseid
 from licenseid.cli import cli
-from licenseid.database import LicenseDatabase, candidate_rows, list_flags
+from licenseid.database import LicenseDatabase
+from licenseid.dbreads import candidate_rows, list_flags
 from licenseid.dbverdict import rebuild_refusal
 from licenseid.errors import DatabaseNotReadyError
 from licenseid.types import SpdxLicenseEntry

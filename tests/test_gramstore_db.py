@@ -4,7 +4,7 @@
 # SPDX-License-Identifier: Apache-2.0
 
 """The postings ``update`` stores (build 8) and a lookup reads
-(``database.gram_scores``): written in the transaction of the rows, used
+(``dbreads.gram_scores``): written in the transaction of the rows, used
 only when they are those of the rows, else built in memory from the texts,
 never written back. Units: ``test_gramstore``."""
 # pylint: disable=missing-function-docstring,protected-access
@@ -26,7 +26,8 @@ from packaged_list import database_of, synthetic_bundle
 from texts_db import texts_database
 
 from licenseid import gramstore
-from licenseid.database import LicenseDatabase, gram_scores
+from licenseid.database import LicenseDatabase
+from licenseid.dbreads import gram_scores
 from licenseid.errors import DatabaseNotReadyError, LicenseIdError
 from licenseid.gramstore import (
     STAMP_KEY,

@@ -26,6 +26,7 @@ from matcher_db import GPL2_ROWS, Lic, seeded_db
 import licenseid
 from licenseid.detector import LicenseDetector
 from licenseid.result import detect_json, json_line, public_result, text_line
+from licenseid.textdiff import diff_pair
 from licenseid.types import Detection, RawMatch
 
 # Long enough that a fragment of it is aligned to a window of its own.
@@ -339,11 +340,11 @@ def test_the_diff_pair_is_what_ranking_aligned(db: str, text: str) -> None:
     middle = "alphak alphal alpham alphan alphao betaa betab betac betad betae betaf"
     assert raw[0].get("best_window") == f"aj {middle} betag b"
     window = f"alphaj {middle} betag betah"
-    assert matcher._diff_pair(text, "Long-1.0") == (FRAGMENT, window)
-    assert matcher._diff_pair(text, "NoSuch-1.0") == ("", "")
+    assert diff_pair(matcher.markers, text, "Long-1.0") == (FRAGMENT, window)
+    assert diff_pair(matcher.markers, text, "NoSuch-1.0") == ("", "")
     # A "WITH Font-exception-2.0" the License List lacks was ranked on its
     # license's text (markers), and --diff showed nothing.
-    pair = matcher._diff_pair(text, "Long-1.0 WITH Font-exception-2.0")
+    pair = diff_pair(matcher.markers, text, "Long-1.0 WITH Font-exception-2.0")
     assert pair == (FRAGMENT, window)
 
 
