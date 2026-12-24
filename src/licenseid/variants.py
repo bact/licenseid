@@ -126,11 +126,16 @@ def output_bar(threshold: float, exact_only: bool, top: int) -> Iterator[None]:
         _OUTPUT.reset(token)
 
 
+def output_in_force() -> tuple[float, bool, int]:
+    """The bar of :func:`output_bar` a result must pass here."""
+    return _OUTPUT.get()
+
+
 def _output(
     found: Sequence[RawMatch | InternalMatch],
 ) -> list[RawMatch | InternalMatch]:
     """The results of *found* that the output bar lets through."""
-    threshold, exact_only, top = _OUTPUT.get()
+    threshold, exact_only, top = output_in_force()
     return [
         r
         for r in found

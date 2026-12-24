@@ -31,6 +31,7 @@ from licenseid.errors import InvalidInputError
 from licenseid.onebuild import one_build
 from licenseid.textnames import skipped
 from licenseid.types import DetectOptions
+from licenseid.variants import output_bar
 from licenseid.warning import LicenseIdWarning
 
 BODY = UNNAMED_TEXT
@@ -127,6 +128,16 @@ def test_an_answer_too_large_is_not_kept(path: Path, matched: list[str]) -> None
     assert len(matched) == 2
 
 
+def test_the_warnings_count_in_the_size(
+    path: Path, matched: list[str], given: GivenWarnings
+) -> None:
+    detector = LicenseDetector(path, keep_answers=2)
+    with mock.patch.object(answercache, "MAX_ANSWER_BYTES", 10):
+        assert detector.detect(SHORT) == detector.detect(SHORT) == []
+    assert given.conditions() == {"too few words for text"}
+    assert len(matched) == 2
+
+
 # --- The key ---
 
 OPTIONS: list[dict[str, Any]] = [
@@ -177,9 +188,20 @@ def test_ids_are_keyed_in_any_collection(path: Path, matched: list[str]) -> None
 
 def test_a_set_of_ids_has_one_key() -> None:
     ids = [f"Id-{n}" for n in range(50)]
-    options = DetectOptions(exclude=set(ids))
+    keys = {
+        answercache.TextMatch(lambda *_: [], "x", None, options).key()
+        for options in (
+            DetectOptions(exclude=set(ids)),
+            DetectOptions(exclude=sorted(ids)),
+        )
+    }
+    assert len(keys) == 1
+
+
+def test_a_long_list_of_ids_is_kept_as_a_digest() -> None:
+    options = DetectOptions(exclude=[f"Id-{n}" for n in range(10_000)])
     key = answercache.TextMatch(lambda *_: [], "x", None, options).key()
-    assert ("exclude", tuple(sorted(ids))) in key[2]  # type: ignore[operator]
+    assert len(repr(key)) < 500
 
 
 def test_what_a_file_name_says_is_in_the_key(
@@ -214,6 +236,14 @@ def test_an_answer_that_names_no_texts_is_another(
         detector.detect(BODY)
     detector.detect(BODY)
     assert detector.is_spdx(BODY) is True
+    assert len(matched) == 2
+
+
+def test_the_bar_of_the_warnings_is_in_the_key(path: Path, matched: list[str]) -> None:
+    detector = LicenseDetector(path, keep_answers=9)
+    with output_bar(1.1, True, 1):
+        detector.detect(BODY)
+    detector.detect(BODY)
     assert len(matched) == 2
 
 
@@ -252,6 +282,29 @@ def test_another_file_of_the_same_stamp_ends_it(
     os.replace(copy, path)
     detector.detect(BODY)
     assert len(matched) == 2
+
+
+def test_a_call_in_a_callers_block_keeps_nothing(
+    path: Path, tmp_path: Path, matched: list[str]
+) -> None:
+    """There the file open may no longer be the one at the path."""
+    detector = LicenseDetector(path, keep_answers=9)
+    with detector.db.reading():
+        old = detector.detect(BODY)[0]["lists"][0]["version"]
+        copy = tmp_path / "copy.db"
+        shutil.copyfile(path, copy)
+        with writer(copy) as conn:  # the same last_update_datetime
+            conn.execute(
+                "UPDATE db_metadata SET value = '9.98'"
+                " WHERE key = 'license_list_version'"
+            )
+        if os.name == "posix":  # Windows replaces no open file
+            os.replace(copy, path)
+        detector.detect(BODY)
+    assert len(matched) == 2
+    now = detector.detect(BODY)[0]["lists"][0]["version"]
+    assert now == ("9.98" if os.name == "posix" else old)
+    assert len(matched) == 3
 
 
 def test_an_answer_an_update_crossed_is_not_kept(

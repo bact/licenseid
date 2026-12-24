@@ -1,6 +1,6 @@
 ---
 Created: 2026-12-16
-Last-Modified: 2026-12-23
+Last-Modified: 2026-12-24
 SPDX-FileContributor: Arthit Suriyawongkul
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
@@ -358,3 +358,17 @@ Measured base against branch on every List name with `.`, `;`, `,`, `:` and
 answer moved, and no unmarked value changed. The golden run did not move.
 `bzip2-1.0.5 License` (exact through a `prose_form` step) joined item 85's
 rewrite-rule bullet. Tests: `tests/test_field_name_cut.py`.
+
+## Item 61: cores alike, and HPND not retrieved (2026-12-24)
+
+From the review of PR #239. Both parts were gone when measured again on List
+3.29.0; no code was written for them.
+
+- OLDAP-1.1 and 1.2, and OLDAP-2.2.2 and 2.3, have one core (the text without
+  its title). The core alone, or under "Copyright 1995 Acme Inc.", fits both:
+  no answer, `REASON=several licenses fit` (PR #380). Each whole text answers
+  its own ID, exact. The other 14 groups with one core are the forms of one
+  licence.
+- The cores of the five HPND licences that have one, and their texts with the
+  copyright line replaced, answer their own ID at 1.0: the engine of 0.10.0
+  retrieves them.

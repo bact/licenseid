@@ -22,8 +22,10 @@ changes nothing a caller can see but the time:
   the same time both match it.
 
 A file is read at each call, for its digest. A declared ``license_id`` costs
-less than a millisecond and is not kept, nor is a call that raises, nor any
-answer of a database with no file (an in-memory URI).
+less than a millisecond and is not kept, nor is a call that raises, a call
+inside a ``reading()`` block of its caller, nor any answer of a database with
+no file (an in-memory URI). A tie is noted (``textties.noted``) by a match, not
+by a kept answer: the CLI, which reads the notes, keeps none.
 """
 
 import copy
@@ -35,7 +37,7 @@ from dataclasses import dataclass
 from functools import partial
 from typing import Final, TypeAlias
 
-from licenseid.database import LicenseDatabase, list_texts
+from licenseid.database import LicenseDatabase, in_reading, list_texts
 from licenseid.errors import InvalidInputError
 from licenseid.listsource import file_stamp
 from licenseid.matchcontext import name_says
@@ -43,13 +45,14 @@ from licenseid.onebuild import one_build
 from licenseid.result import json_line
 from licenseid.textnames import skipping
 from licenseid.types import Detection, DetectOptions, InternalMatch, RawMatch
-from licenseid.variants import DEFAULT, read_as
+from licenseid.variants import DEFAULT, output_in_force, read_as
 from licenseid.warning import Said, give
 
 __all__ = ["MAX_ANSWER_BYTES", "AnswerCache", "TextMatch"]
 
-#: The largest answer kept, as JSON. An answer is a few hundred bytes for each
-#: result; one of hundreds of results is that of a doubtful text.
+#: The largest answer kept, as JSON, with its warnings. An answer is a few
+#: hundred bytes for each result; one of hundreds of results is that of a
+#: doubtful text.
 MAX_ANSWER_BYTES: Final = 65_536
 
 _Raw: TypeAlias = Sequence[RawMatch | InternalMatch]
@@ -76,11 +79,16 @@ class TextMatch:
         database."""
         given = {"enable_popularity": self.popularity, **self.options}
         return (
-            hashlib.sha256(self.text.encode("utf-8")).digest(),
+            _digest(self.text),
             name_says(self.file_path),
-            tuple(sorted((k, _frozen(v)) for k, v in given.items())),
+            _digest(repr(sorted((k, _frozen(v)) for k, v in given.items()))),
             skipping(),
+            output_in_force(),
         )
+
+
+def _digest(text: str) -> bytes:
+    return hashlib.sha256(text.encode("utf-8", "surrogatepass")).digest()
 
 
 def _frozen(value: object) -> object:
@@ -122,8 +130,9 @@ class AnswerCache:
             return one_build(db, public, match)
         path = str(db.db_path)
         file = file_stamp(path)
-        if file is None or isinstance(file, Exception):
-            return one_build(db, public, match)  # nothing to key by
+        # No file to key by, or the file open is perhaps not the one there now.
+        if file is None or isinstance(file, Exception) or in_reading(db):
+            return one_build(db, public, match)
         with db.reading():
             build = list_texts(db).stamp()
         key = (*match.key(), file, build)
@@ -152,6 +161,7 @@ class AnswerCache:
         is for once a process: that one is about the database, not the
         text."""
         size = sum(len(json_line(result)) for result in answer.found)
+        size += len(repr(answer.said))
         if size > MAX_ANSWER_BYTES or any(once for _, once in answer.said):
             return
         own = _Kept(copy.deepcopy(answer.found), answer.said)
