@@ -425,6 +425,7 @@ database` asks for the database. After an upgrade of LicenseID, run
 the warning `database: build vN newer: current vM` (or `normalization vN
 newer`); one in a shape this version cannot read is not ready, with that
 line as an `ERROR`, and no `update` to run: use the newer LicenseID. One
-without the tables this version knows LicenseID's files by is `invalid`.
+without the tables this version knows LicenseID's files by is `invalid`, and
+one without the licence texts is `empty`: there too, use the newer LicenseID.
 
 `licenseid --version` prints `licenseid <version>`.

@@ -538,6 +538,6 @@ CLI, one call a process. The tool that counts the files is
   An Apache-2.0 notice before the BSD-3-Clause text (python-dateutil 3.0.0)
   gives `several texts` (PR #376): 25 of 1,013 licence files and 1 of 3,019
   headers move to none. An input of 10 to 29 words with a GNU grant sentence
-  and other text gives none: no real input has the shape.
+  and other text gives none, decided: no real input has the shape.
   `CNRI-Python-GPL-Compatible` as a runner-up of "GPL v3 compatible MIT
-  License" is left: the answer is `MIT`.
+  License" is left, decided: the answer is `MIT`.

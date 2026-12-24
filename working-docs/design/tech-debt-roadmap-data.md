@@ -78,12 +78,12 @@ the en dash `–` in `Data licence Germany – attribution – version 2.0`).
   to 0.9.4, parse no `AND` or `OR` and pass now.
 - Impact 2, Risk 3, Effort 2.
 
-## 75. Database leftovers: a file replaced under a program — Priority 10
+## 75. Database leftovers: a file that changes under a program — Priority 10
 
 What is left of the 0.10.0 review; the rest is in
 [`tech-debt-resolved-0-10-3.md`](../implementation/tech-debt-resolved-0-10-3.md).
-None changes an answer of a normal call. All but the last are about a program
-that keeps a detector while its database file changes:
+None changes an answer of a normal call. All but the last are about a file that
+changes under a kept detector or a running call:
 
 - A readable file of a newer build put in its place is read without the
   `build vN newer` warning that opening it gives.
