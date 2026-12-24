@@ -144,8 +144,8 @@ expression, a licence URL), an `SPDX-License-Identifier` tag, a manifest's
 `exclude` says. They act on free text: the candidates of the word search, and
 what a title or a version phrase names. So
 `exclude=["MIT"]` removes MIT from the answers for the MIT License text with
-its title. Where `exclude` removes the name a short text holds, the search
-ends there: the words left are not matched as a text, so a sentence naming
+its title. Where `exclude` removes the name a short text holds, only a
+licence text that holds the words as written can answer: a sentence naming
 an excluded licence gives no answer rather than a near one.
 
 `exclude` and `hint` compare IDs in any ASCII case (`"mit"` is MIT). A bare
