@@ -33,7 +33,7 @@ name tier, `--variant`, `EXACT`: items 26, 46, 47, 49, 50, 52, 54, 63, 79,
 [`tech-debt-roadmap-reading.md`](tech-debt-roadmap-reading.md), split
 2026-11-24 at the size limit.
 
-The open items on the environment and the database (items 2 and 75) are in
+The open items on the environment and the database (items 2, 75 and 96) are in
 [`tech-debt-roadmap-data.md`](tech-debt-roadmap-data.md), where new items on
 the cost of a call and the user docs go too. This file keeps text matching.
 
@@ -106,8 +106,9 @@ as texts in the fuzzy tiers they were not measured.
 
 The List gives a `standardLicenseHeader` for 79 licences in use (3.29.0): the
 notice a source file carries. The database holds none (only each licence's text
-and its core), and hand-written rules in `markers` read the GNU ones alone (12
-of the 79). Measured while 0.10.0 was built (the 79 headers as given; right,
+and its core), and hand-written rules read the GNU ones (`gplheaders`; 12 of
+the 79) and MPL-2.0's (`mplheaders`, item 69). Measured while 0.10.0 was
+built (the 79 headers as given; right,
 wrong, no answer at 0.85, same-text twins counted as one): 0.9.4 56, 11, 12; the
 0.10.0 engine 54, 10, 15. With the placeholder lines taken out: 52, 13, 14 and
 49, 15, 15. Wrong on both: the GFDL-1.2 and 1.3 `-only` headers answer the
@@ -147,7 +148,7 @@ Impact 4, Risk 3, Effort 4.
 Left by the filter rule of 0.10.0 (2026-11-27; `gramselect.beyond_bar`,
 `idoptions.free_text_hits`; `../implementation/gram-candidates.md`, section
 8). The part on `exclude` and a name hit is built (PR #378; see
-[`tech-debt-resolved-0-10-3.md`](../implementation/tech-debt-resolved-0-10-3.md)).
+[`tech-debt-resolved-0-10-5.md`](../implementation/tech-debt-resolved-0-10-5.md)).
 Both points measured again on 2026-12-24:
 
 - `only_common` does not act on name hits: of the 708 sentences "This
@@ -241,8 +242,8 @@ Impact 2, Risk 2, Effort 4.
 
 Item 88 is resolved (2026-12-16): no half of a choice answers from a GNU
 notice or a name joined to a GNU licence. A choice stated in prose beside
-the texts it offers is read as one expression (2026-12-21, branch
-`choice-reader`): `choicenotice` finds the statement ("a choice of one of
+the texts it offers is read as one expression (0.10.4, PR #353):
+`choicenotice` finds the statement ("a choice of one of
 two licenses", "dual-licensed", "Alternatively, this software may be
 distributed under"), `choiceanswer` takes as parties the List texts the
 input holds whole and the GNU licence the statement grants, and two
@@ -405,7 +406,9 @@ Impact 2, Risk 2, Effort 3.
 ## 92. Leftovers of the 0.10.3 pre-release review — Priority 9
 
 Found by the reviews of 2026-12-17 and 2026-12-18; closed ones are in
-[`tech-debt-resolved-0-10-3.md`](../implementation/tech-debt-resolved-0-10-3.md).
+[`tech-debt-resolved-0-10-3.md`](../implementation/tech-debt-resolved-0-10-3.md)
+and
+[`tech-debt-resolved-0-10-5.md`](../implementation/tech-debt-resolved-0-10-5.md).
 Left:
 
 - A licence file read by its name (`matchcontext._is_pure`): a GNU text cut
@@ -441,7 +444,8 @@ from confidence; a budget for hand-written readers. Notice data (decided
 as a reference, not a source.
 
 It takes over what item 31 left open
-([`matching-rules-redesign.md`](matching-rules-redesign.md), areas 1 to 3):
+([`evidence-and-decision.md`](evidence-and-decision.md), "Decisions still
+to take on the rules"):
 
 - one reader of the SPDX grammar that returns a typed tree, with a
   conformance table written from Annex D, where today several readers are
@@ -492,14 +496,9 @@ Impact 4, Risk 2, Effort 5: by the score 6, but the release waits for it.
 
 ## Already resolved
 
-Kept out of this file to stay under the size limit: resolved before 0.5.0 in
-[`../implementation/tech-debt-resolved.md`](../implementation/tech-debt-resolved.md);
-from 0.5.0 on in
-[`../implementation/tech-debt-resolved-0-5.md`](../implementation/tech-debt-resolved-0-5.md);
-from 2026-11-17 in
-[`tech-debt-resolved-0-9.md`](../implementation/tech-debt-resolved-0-9.md);
-from item 64 (2026-11-26) on in
-[`tech-debt-resolved-0-10.md`](../implementation/tech-debt-resolved-0-10.md);
-from item 89 (2026-12-16) on (item 90 in the file before), with items 7, 10,
-11, 31, 55, 57, 58, 72 and 76, in
-[`tech-debt-resolved-0-10-3.md`](../implementation/tech-debt-resolved-0-10-3.md).
+Kept out of this file to stay under the size limit, in seven logs by the
+date an entry was resolved. Which log holds which item:
+[`tech-debt-resolved-index.md`](../implementation/tech-debt-resolved-index.md).
+A newly resolved item goes at the end of
+[`tech-debt-resolved-0-10-5.md`](../implementation/tech-debt-resolved-0-10-5.md),
+and its row into the index.

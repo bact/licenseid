@@ -1,6 +1,6 @@
 ---
 Created: 2026-10-05
-Last-Modified: 2026-12-23
+Last-Modified: 2026-12-24
 SPDX-FileContributor: Arthit Suriyawongkul
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
@@ -151,6 +151,32 @@ inference, not a claim made in the repository.
   "user does all git writes" rule.
 - The agent pushed back with data when the user's premise was wrong (the
   Action's SBOM "looked richer" but had stale hashes and lost fields).
+
+## Paths that moved on 2026-12-24
+
+The notes cite files of `working-docs/` by the path, section and line they
+had when a note was written; those citations are left as written. Where a
+path is no longer in the tree, read the file as it was with `git show
+v0.10.4:working-docs/<path as cited>`, or go to where its content is now:
+
+| Cited as | Now |
+| --- | --- |
+| `design/exception-texts.md`, `design/exception-texts-evidence.md` | `implementation/exception-texts.md` (the evidence is its section "The count before D3") |
+| `design/first-text-answer-plan.md`, `design/texts-ranking-evidence-plan.md`, `design/speed-0-10-plan.md`, `design/speed-0-10-evidence.md`, `design/resolver-0-7-evidence.md` | the same names in `implementation/` |
+| `design/resolver-0-7-review.md` | `implementation/resolver-0-7-decisions.md` |
+| `design/resolver-0-7-plan.md` | removed; its findings, D1 and Q1 to Q9 are in `implementation/resolver-0-7-decisions.md` |
+| `design/matching-rules-redesign.md` | removed; its open areas 1 to 3 are in `design/evidence-and-decision.md` |
+| `design/new-matcher.md`, `design/optimization-recommendation.md` | removed |
+| `design/probe-anchored-windowing-plan.md` | removed; what is kept is section 2 of `implementation/matching-before-0-10-speed.md` |
+| `implementation/performance-optimization.md`, `implementation/speed-optimizations.md` | `implementation/matching-before-0-10.md`, sections 1 and 3 |
+| `implementation/speed-optimizations-round-2.md` | `implementation/matching-before-0-10-speed.md`, section 1 |
+| `implementation/threshold-optimizations.md` | `implementation/accuracy-optimizations.md`, section 7 |
+| `implementation/accuracy-optimizations.md`, sections 2, 8, 9 and 13 | `implementation/matching-before-0-10.md`, section 2 |
+| `implementation/whole-texts.md`, section 10 | `implementation/template-variables.md` |
+| `implementation/whole-text-first.md`, section 11 | `implementation/first-text-floor.md` |
+| `implementation/tech-debt-resolved-0-9.md`, entries from 2026-11-18 | `implementation/tech-debt-resolved-0-9-1.md` (the entries of 2026-11-17, items 47, 50, 51 and 54 among them, stay) |
+| `implementation/tech-debt-resolved-0-10-3.md` (`TDR-103`), entries of 2026-12-24 | `implementation/tech-debt-resolved-0-10-5.md` (no line cited as `TDR-103` moved) |
+| "Rules of the readers" (`spdx-expression-reading.md`), "Detail moved from AGENTS.md" sections | `implementation/agent-rules.md` |
 
 ## Before citing anything
 

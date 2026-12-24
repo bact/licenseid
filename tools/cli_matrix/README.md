@@ -84,17 +84,13 @@ are those of `bash zsh sh dash ksh` found on `PATH`.
 
 ## Verdicts
 
-`PASS`
-: Every invariant holds, and so does whatever this cell was documented to
-  do. Only a cell with a documented expectation can pass.
-
-`OBSERVE`
-: Nothing was violated, but nothing was promised either. The behaviour is
-  recorded in the ledger for a human to judge. Most cells land here on
-  purpose: the point is to see what the CLI does, not to freeze it.
-
-`FLAG`
-: An invariant or a documented expectation is violated. The invariants come
+- `PASS`: every invariant holds, and so does whatever this cell was
+  documented to do. Only a cell with a documented expectation can pass.
+- `OBSERVE`: nothing was violated, but nothing was promised either. The
+  behaviour is recorded in the ledger for a human to judge. Most cells land
+  here on purpose: the point is to see what the CLI does, not to freeze it.
+- `FLAG`: an invariant or a documented expectation is violated. The
+  invariants come
   from `AGENTS.md` under "CLI output": stdout carries only results, every
   diagnostic goes to stderr in the `LEVEL: SUBJECT: CONDITION` grammar
   (click's usage errors included; the help for a missing subcommand is the
@@ -103,9 +99,10 @@ are those of `bash zsh sh dash ksh` found on `PATH`.
   exits 2 with nothing), `update` one record, `detect` one of its three
   documented shapes, `resolve` its lines (exit 0 with an expression, 1
   without one), exit
-  statuses are 0, 1 or 2, and nothing ever shows a traceback. A cell also
+  statuses are 0, 1 or 2 (130 and 141 only in the signal families E10, D5
+  and D6), and nothing ever shows a traceback. A cell also
   flags when its answer depends on the shell or the interpreter, when the
-  five predicates contradict each other, or when `update` leaves temporary
+  predicates contradict each other, or when `update` leaves temporary
   files behind.
 
 A cell that could not run is a `SKIP`, listed in the ledger with its
@@ -115,26 +112,22 @@ reason. A skip is never a pass.
 
 Everything lands in `--out`:
 
-`ledger.md`
-: Every FLAG and every OBSERVE spelled out, with the exit status, the start
-  of stdout, the first line of stderr and the notes that explain the
-  verdict; then what was skipped; then a table of every execution. Paths
+- `ledger.md`: every FLAG and every OBSERVE spelled out, with the exit
+  status, the start of stdout, the first line of stderr and the notes that
+  explain the verdict; then what was skipped; then a table of every execution. Paths
   are normalised to `$W` (the cell's work directory) and `$O` (the output
   directory), so two ledgers from two machines can be diffed.
 
-`coverage.md`
-: Not "did it pass" but "did anything try this". A row per subcommand and
-  flag with the number of cells, shells and interpreters behind it, the
-  input sources each command was fed from, which pairs of `detect` flags
-  were ever used together, and which pairs were not.
+- `coverage.md`: not "did it pass" but "did anything try this". A row per
+  subcommand and flag with the number of cells, shells and interpreters
+  behind it, the input sources each command was fed from, which pairs of
+  `detect` flags were ever used together, and which pairs were not.
 
-`results.json`
-: One object per execution, including the full stdout and stderr. The
-  baseline and any later diff are computed from this.
-
-`work/`, `home/`, `files/`, `bin/`, `db/`
-: The sandbox: one work directory per execution, the fixture inputs, the
-  generated offline launcher wrappers, and the copy of the database.
+- `results.json`: one object per execution, including the full stdout and
+  stderr. The baseline and any later diff are computed from this.
+- `work/`, `home/`, `files/`, `bin/`, `db/`: the sandbox: one work
+  directory per execution, the fixture inputs, the generated offline
+  launcher wrappers, and the copy of the database.
 
 ## The baseline
 

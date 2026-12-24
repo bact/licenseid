@@ -1,6 +1,6 @@
 ---
 Created: 2026-12-07
-Last-Modified: 2026-12-09
+Last-Modified: 2026-12-24
 SPDX-FileContributor: Arthit Suriyawongkul
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
@@ -9,8 +9,14 @@ SPDX-License-Identifier: Apache-2.0
 
 # Licence families by name and steward
 
+Status (2026-12-24): current. Released in 0.10.2 (PRs #323 and #334); 0.10.3
+made `in_family()` give `None`, not `False`, for a variant against its base
+licence's classifier (PR #342).
+
 Record of roadmap items 79 and 87 (asked by Pitloom on 2026-11-28; its
-brief is `licence-families-handoff.md` in Pitloom's `working-docs/`).
+brief is `licence-families-handoff.md`, a file of Pitloom's repository, in
+its `working-docs/`). `relation()` is not built: it stays item 79 of
+[`../design/tech-debt-roadmap-reading.md`](../design/tech-debt-roadmap-reading.md).
 Built: `licenseid.family_of()` and `licenseid.in_family()` in
 `trovefamilies`, which reads the rows of `familyrows`; both pure modules
 beside `trovenames`. The user documentation is `docs/python-api.md`

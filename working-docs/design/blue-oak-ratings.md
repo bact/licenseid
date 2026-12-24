@@ -1,6 +1,6 @@
 ---
 Created: 2026-10-28
-Last-Modified: 2026-11-16
+Last-Modified: 2026-12-24
 SPDX-FileContributor: Arthit Suriyawongkul
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
@@ -9,11 +9,13 @@ SPDX-License-Identifier: Apache-2.0
 
 # Blue Oak Council ratings as extra licence information
 
-Status: idea, not planned for a release. Recorded on 2026-10-28 so that a
-later release can weigh it; nothing is built.
+Status (2026-12-24): idea, open, not planned for a release; nothing is
+built and no roadmap item holds it. It belongs with issue 15 (more lists
+beside the SPDX one). Recorded on 2026-10-28 so that a later release can
+weigh it.
 
-See also: [`resolver-0-7-plan.md`](resolver-0-7-plan.md) (the `lists`
-entries of a resolution).
+See also: `docs/resolve.md`, "The whole result" (the `lists` entries of a
+resolution).
 
 ## What the list is
 
@@ -55,8 +57,8 @@ Examples: `BSD-2-Clause-Patent` is Gold; `MIT`, `Apache-2.0`, `ISC` and
 - A flag beside `is_osi_approved` and `is_fsf_libre`: the rating of a
   matched or resolved licence, for example `BLUEOAK=silver` in the text
   output and a `blueoak` key in `--json`.
-- A further entry in `lists` of `resolve()`, as the plan adds one for the
-  PyPI trove classifiers: `id_authority: false`, providing ratings only. It
+- A further entry in `lists` of `resolve()`, as there is one for the PyPI
+  trove classifiers: `id_authority: false`, providing ratings only. It
   would never decide an ID, only describe one.
 - For a consumer such as Pitloom, a licence-quality note in an SBOM, with
   the list version recorded.

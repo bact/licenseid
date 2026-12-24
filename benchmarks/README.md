@@ -33,8 +33,8 @@ Full run with no flags takes about 2 hours.
 - **`bench_single.py`** — runs one branch's evaluation in a subprocess
   (`sys.path.insert(0, <src_path>)` picks up whichever tree it's pointed
   at). Builds its own in-memory SQLite DB directly from the SPDX data
-  tarball, bypassing `LicenseDatabase._update_db_records` — schema fields
-  that a fixture or matcher path depends on must degrade gracefully or be
+  tarball, bypassing the store path of `update` (`LicenseDatabase._store`)
+  — schema fields that a fixture or matcher path depends on must degrade or be
   built lazily, since this path won't populate them the way the real CLI
   does. Wraps the matcher in `InstrumentedMatcher` to record which tier
   (0 / 0.5 / 1 / 2) resolved each query. Measures wall time with
@@ -68,12 +68,41 @@ Stats are nested `stats[input_type][sub_category]`, each tracking
 `InstrumentedMatcher`). `bench_compare.py` renders this into per-type
 Markdown tables in `summary.md`.
 
+## How `--subset N` picks its fixtures
+
+**`bench_single.py` does not run** (2026-12-24): its database has no build
+stamp, so licenseid refuses it. Roadmap item 96
+(`working-docs/design/tech-debt-roadmap-data.md`) decides whether to repair it
+or retire it for `speedgate/`.
+
+`select_benchmark_subset` (`bench_single_fixtures.py`) is deterministic: no
+random seed. It sorts the fixture files of Type 3 and Type 4 by family (the
+leading letters of the file name: `GPL`, `MIT`, `CC`, `BSD`) and then by
+file size, a cheap stand-in for text length, and takes every k-th file,
+`k = len(files) // N`. So each family and each length is covered in
+proportion. With `N` files or fewer, all run.
+
+```bash
+# One tree, 70 fixtures of each of Type 3 and Type 4:
+python benchmarks/bench_single.py src <label> perf_eval \
+    "$(date -u +%Y%m%dT%H%M%SZ)" --subset 70
+
+# The working tree against main, 70 fixtures:
+python benchmarks/bench_compare.py --subset 70
+```
+
+70 of 695 short and 555 long fixtures is about 10 and 8 times faster for
+those types. The subset does not replace the full run before a merge that
+changes a score: a narrow set passed where the full run caught a
+regression (`working-docs/implementation/matching-before-0-10-speed.md`,
+"Lessons").
+
 ## The speed gate (`speedgate/`)
 
 `python -m benchmarks.speedgate` compares two frozen source trees of
 licenseid. It records answers before time, and prints each gate of the
 0.10.0 speed plan that its sets can answer
-(`working-docs/design/speed-0-10-plan.md`, sections 6.1 and 6.2).
+(`working-docs/implementation/speed-0-10-plan.md`, sections 6.1 and 6.2).
 
 Rules, each learnt from a wrong number:
 
@@ -303,11 +332,17 @@ HOME="$W/home" "$W/venv/bin/python" benchmarks/time_corpus.py "$W/corpus"
 
 ## Other paths worth knowing
 
-- Real (non-benchmark) on-disk DB: `~/.local/share/licenseid/licenses.db`,
-  built from `spdx-data-v3.29.0.tar.gz` in the same directory.
+- Real (non-benchmark) on-disk DB: `~/.local/share/licenseid/licenses.db`.
+  The tarball `bench_single.py` reads (`spdx-data-v<ver>.tar.gz`) is in the
+  same directory only after `licenseid update --source upstream`: the
+  default `update` takes the compact bundle and leaves no tarball.
 - Failure diffing: compare the `failures_sample` arrays (the first ten
   failures) between the two branches' JSON files in `benchmarks/outputs/`.
 
 ## Also in this directory
 
-- `summary.md` — output of the most recent `bench_compare.py` run.
+- `summary.md` — output of the most recent `bench_compare.py` run. Not kept
+  in the repository since 0.9.0 (the last one kept: `git show
+  v0.8.4:benchmarks/summary.md`).
+- `compare_hayaku.py` — times `detect()` beside Hayaku on one corpus; setup
+  and caveats in `working-docs/paper-notes/results-hayaku-speed.md`.

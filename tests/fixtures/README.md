@@ -11,7 +11,7 @@ accuracy, precision, and recall of the `licenseid` pipeline.
 
 Types 1 to 5 are the input types of real-world license matching queries. The
 script `scripts/generate_fixtures.py` generates them, with the official SPDX
-License List as its data source. Types 6 to 20
+License List as its data source. Types 6 to 23
 are snapshots, pinned answers, corpora and recipes of the resolver and the
 harness.
 
@@ -370,10 +370,10 @@ OUT.write_text(text, encoding="utf-8")
   only: numpy and scipy (own text, then bundled runtime texts), pytype (a
   vendored text first), CPython (its licence, then 0BSD), roman_numerals
   (either of two texts), Pillow (own terms that are no List text), certifi (an
-  MPL-2.0 header notice, no whole text: it pins today's `below threshold`,
-  which Pitloom's item C6, a header notice answered as the notice it is, will
-  move; the long-text database holds no MPL-2.0 text, so that change needs it
-  added there too). A real licence file is
+  MPL-2.0 header notice, no whole text: `below threshold` here, as the
+  long-text database holds no MPL-2.0 text; on a database with one the
+  notice answers `MPL-2.0`, roadmap item 69, `tests/test_mplheaders.py`).
+  A real licence file is
   not copied: it belongs to its project, with copyright lines and notices of
   named people and parts under their own terms, and cannot carry this
   repository's licence. The real files stay outside the repository, as the
@@ -393,8 +393,9 @@ OUT.write_text(text, encoding="utf-8")
   `NCSA`, `OLDAP-1.1`, `OLDAP-2.2`, `OLDAP-2.2.1`, `OLDAP-2.2.2`, `OLDAP-2.7`,
   `OLDAP-2.8`, `PostgreSQL`, `X11`, `X11-distribute-modifications-variant`);
   `texts/LPPL-1.1.txt` is the `licenseText` of `LPPL-1.1` in that release,
-  which has no long-text fixture (`texts/Pixar.txt`: section 22); `patterns.json` lists the 142 distinct
-  `match` patterns of the vars of every template of that release.
+  which has no long-text fixture (`texts/Pixar.txt`: section 22);
+  `patterns.json` lists the 142 distinct `match` patterns of the vars of
+  every template of that release.
   `cases.json` is made up: recipes, as in `several-texts` (section 20), where
   a part may also be a template with some of its vars written with other
   words (`{"template": ID, "fills": {name: words}}`, the other vars as their
@@ -435,7 +436,8 @@ OUT.write_text(text, encoding="utf-8")
   reads it on a database of `Apache-2.0`, `ECL-2.0`, `ImageMagick`, `Pixar`
   and `MIT`. The dateutil file answered `Apache-2.0` through the CLI and
   nothing through `detect(file_path=...)`, which reads its name (roadmap item
-  78); `tests/test_cli_file_name.py` reads it.
+  78); `tests/test_cli_file_name.py` reads it. Both paths now give no
+  answer, `REASON=several texts`.
 - **Characteristics:** plain text, as the package ships it.
 
 ### 23. `license-text-docs`

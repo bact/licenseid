@@ -17,8 +17,8 @@ next (compounds, prose such as `Apache License, Version 2.0`, trove classifier
 names, aliases) is a question of how often each occurs and how many downloads
 it carries. This tool answers it with data, so a rule is chosen by its share
 and not by memory. The findings are in
-`working-docs/design/resolver-0-7-evidence.md`; the plan they feed is
-`working-docs/design/resolver-0-7-plan.md`.
+`working-docs/implementation/resolver-0-7-evidence.md`; the decisions they
+fed are in `working-docs/implementation/resolver-0-7-decisions.md`.
 
 ## When to run it
 

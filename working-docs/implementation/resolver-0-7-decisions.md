@@ -1,21 +1,123 @@
 ---
 Created: 2026-10-28
-Last-Modified: 2026-11-18
+Last-Modified: 2026-12-24
 SPDX-FileContributor: Arthit Suriyawongkul
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
 SPDX-License-Identifier: Apache-2.0
 ---
 
-# Review of T0 to T4 before T5 to T7
+# Decisions of the 0.7.0 resolver
 
-Status: decisions taken by the maintainer on 2026-10-28; the task changes
-below are folded into [`resolver-0-7-plan.md`](resolver-0-7-plan.md)
-(sections 3, 8, 10 and 11).
+Status (2026-12-24): a record, closed with 0.7.0. It is the decision log of
+the 0.7.0 resolver: Q10 to Q24 (the maintainer, 2026-10-28, section 4) and
+P1 to P203 (taken while building, section 6), which
+[`declared-value-resolver-0-7.md`](declared-value-resolver-0-7.md)
+cites by number. A decision here says what was decided then; a later one may
+have replaced it. The table marks those replaced before 0.7.0 (P34, P64,
+P92, P95 to P99, P107, P142, P170); later releases replaced more, unmarked:
+P140 by D8 of [`match-resolve-0-8.md`](../design/match-resolve-0-8.md)
+(0.7.1), the
+`--id-only` of P150 and P151 (gone in 0.8.2), "/" as OR (P31; 0.8.4). File
+and line references are those of October 2026.
+The "For 0.8" lists (sections 6 and 8) are not a backlog: what is still
+open of them is in roadmap items 46 and 50
+([`tech-debt-roadmap-reading.md`](../design/tech-debt-roadmap-reading.md)).
+
+The first three sections are what is kept of the plan of 2026-10-28,
+drafted from the code of both repositories and confirmed by the
+maintainer: the findings, D1 and the decisions Q1 to Q9. Their
+"section" and "design" numbers are those of the plan and of the proposal it
+executed (`git show v0.10.4:working-docs/design/resolver-0-7-plan.md`,
+`git show v0.8.4:working-docs/design/expression-resolution.md`). The rest
+of the plan is covered elsewhere: the modules and tasks by pull request in
+[`declared-value-resolver-0-7.md`](declared-value-resolver-0-7.md), the
+fields in `docs/resolve.md`, the measurements in
+[`resolver-0-7-evidence.md`](resolver-0-7-evidence.md). Two of its tasks
+were Pitloom's (T13, read every declared value through `resolve()`: Pitloom
+PRs #437 and #440; T14, provenance per operand: open there).
+
+The reasoning behind each rule of the plan (P1 to P3, T1 to T3) is read
+with `git show v0.10.4:working-docs/design/resolver-0-7-plan.md`; the rules
+themselves are in `tools/lists_page/rules.py`.
+
+Never built: T10, the category `assumed_usage` (Q3). A trove name that
+implies one licence only by usage (`Apache Software License`, 153 projects
+of the sample; `Python Software Foundation License`, 14) was to give no
+expression and the usual ID in `candidates`, at trust `none`. It was
+deferred to 0.8 and is in no roadmap item since: both names still read as
+no licence (`trovenames`).
+
+Sections 1 to 8 are the review of T0 to T4 before T5 to T7 and what
+followed it. Its task changes were folded into sections 3, 8, 10 and 11 of
+the plan.
 
 Names are those of 0.7.0: `match()` was renamed `resolve()` before the tag
 (T10c), the matcher is `detector.py`, and `docs/match.md` is
 `docs/resolve.md`.
+
+## Findings that changed the design (F1 to F11)
+
+Checked against the code, the `py-spdx-license` 0.0.1 source, and read-only
+probes of 0.6.0 on the 3.29.0 database.
+
+| # | Finding | Consequence |
+| - | - | - |
+| F1 | The library's sort key includes the node class name (`LicenseId`, `LicenseRef`, `UnknownId`). `Foo-1 OR MIT` sorts to `MIT OR Foo-1`, and an id newer than the library's bundled list sorts after every id it knows. | Its `sort()` order depends on its snapshot, not on licenseid's list. Design goal 2 fails. |
+| F2 | `WithOp` needs an `ExceptionId` from the library's own list. An unknown exception or an `AdditionRef-` does not parse, even with `allow_unknown=True`. | The same cause as the `+` gap (upstream issue 1). Design 4.6 does not say it. |
+| F3 | `sort()` raises `TypeError` on repeats in a flat chain, and also with no literal repeat: `(A AND B) OR (B AND A)`. | Pitloom's flat-chain de-duplication does not cover nested repeats. |
+| F4 | `normalize_identifier` skips the sort above 40 operators and on any failure. | "It sorts" is best effort only. |
+| F5 | A database keeps only licences that have a text, plus deprecated ones (`records._license_records`). | An in-memory index must apply the same rule, or the answers with and without a database drift on a later list. |
+| F6 | Design 4.7 confuses a lone surrogate with U+FFFD. Both are read today: `MIT\udcff` and `MIT�` give `MIT` (`separator`), and so do `Apache 2.0!`, `Apache 2.0?` and an en dash. The surrogate case also leaves an unencodable `input`. | Refuse both (rule R0b). |
+| F7 | Goal 2 ("no dependence on whether `update` ran") conflicts with 4.5 ("the database wins when both exist"). | Reword goal 2: the answer depends on the licenseid version and the list version, both recorded in the result. Add a `source=` pin. |
+| F8 | The warning a reviewer sees in Pitloom's Hatchling hook comes from licence-**text** detection (the `LICENSE*` second opinion), not from declared values. A declared `Apache-2.0` passes Pitloom's local strict parse and never reaches `resolve()`. | Reading declared values with no database (4.5) does not silence it alone. Pitloom must change its warning policy too (section 7). |
+| F9 | The "42-value table" is in neither repository; only its 13 gaps and 26 synthetic values survive in a scratch script. | Task T0 rebuilds the corpus and commits it as a fixture. |
+| F10 | `resolver.py` is 443 lines; compounds, the list fallback, prose rules, the trove table and the drop step will not fit under the 800-line limit, and the complexity ratchets must not rise. | The module split in section 3. |
+| F11 | The packaged bundle is 0.98 MB gzipped (740 licences, 86 exceptions). `SpdxData.from_bundle` takes about 50 ms; importing `licenseid` about 70 ms. | Loading once per process is cheap. Drop the texts after indexing (about 5 MiB less resident). |
+
+## D1, the canonical order
+
+`py-spdx-license` parses (grammar, precedence);
+licenseid sorts and de-duplicates the parsed tree itself (about 60 lines):
+
+1. Split the value into leaves with spans, in one linear pass.
+2. Resolve each leaf; replace each distinct resolved leaf with a placeholder
+   `LicenseRef-licenseid-leaf-NNNN`, numbered by the leaf's sort key.
+3. Parse the skeleton with `identifiers.parse_expression`. The library then
+   sees only `AND`, `OR`, brackets and `LicenseRef-`, so F1, F2, F3 and the
+   `+`/`AdditionRef-` gap do not arise.
+4. Flatten same-operator chains, remove repeats, sort, render with precedence
+   brackets. Emit the steps `operator_case`, `brackets`, `reorder`, `dedupe`.
+
+The leaf key is `(rank, text)` with ranks: listed id 0, `LicenseRef-` or
+`DocumentRef-` 1, `X WITH Y` 2; `text` compares case-folded, then ordinally
+(Q24). That reproduces the library's order for every
+shape among today's 29 agreements (`MIT OR LicenseRef-x`). The order of a
+`WITH` leaf against an `OR` group (`(A OR B) AND X WITH Y`) can differ from the
+library's; pin it in a test and list it in the parity table. Why not call
+`sort()` with a workaround: this removes F1 and F3 instead of patching them,
+costs n log n per chain (the library's `sort()` blows up past about 150
+operands), and the drift guard still checks that the library parses every
+answer. Needs the maintainer (Q1).
+
+## Decisions Q1 to Q9 (the maintainer, 2026-10-28)
+
+| # | Question | Recommendation |
+| - | - | - |
+| Q1 | Canonicalise with our own code (D1) or `sort()` plus a workaround? | **Decided: our own code** over the library's parse; report the `TypeError` and the class-name key upstream with a reproducer. |
+| Q2 | Remove the `expression` category now or keep it a release? | **Decided: remove** (alpha, one consumer, its allow-list lacks it). |
+| Q3 | Policy for T4 (assumed trove readings) | `assumed_usage`, trust `none`, no expression, id in `candidates`. **Decided: defer to 0.8**; T10 is not in 0.7.0. |
+| Q4 | Which list wins when both a database and the packaged list exist (F7) | **Decided: the newer SPDX list version wins** (a tie goes to the database); `source=` forces one. Always report source and version in `lists`; Pitloom records them in the SBOM. |
+| Q5 | Text detection with no database | **Decided: out of scope** for 0.7.0. Measure an in-memory `LicenseDatabase` built from the bundle; if under 1 s, offer it in 0.8. |
+| Q6 | `py-spdx-license` is a 0.0.1 library with one maintainer | **Decided: keep `<0.1`.** With D1 we depend on `parse()` only; the drift guard catches a change. Vendor only if upstream goes stale. |
+| Q7 | `StandardML-NJ` to `SMLNJ` inside compounds | **Decided: apply per operand**; keep the old id in the step. |
+| Q8 | Spans in the raw input or the stripped text | **Decided: raw `input`**, in code points. |
+| Q9 | Several-word operands | **Decided: defer**; `reason: operand not resolved`. |
+| R1 | Pinned answers churn when rules change | The sample fixture's "changed set is empty" guard. |
+| R2 | Two release trains in lockstep | licenseid first; Pitloom 0.21.1 does not depend on it; 0.22.0 floors on it. |
+| Q10-Q24 | Taken after the review of T0 to T4 | **Decided**: see [section 4](#4-decisions-2026-10-28) (tie with an outdated build, silence when no database, quotes, refusal steps, "or later" as a grant token, operands, the key cap, operator case, rule order, group order, `AdditionRef-`, brackets, two trove names, the text order of the sort key). |
+
+## The review of T0 to T4 (2026-10-28)
 
 T0 (#110), T2 (#108), T3 (#107) and T4 (#112) were each reviewed on their
 own. This round reviewed them together, at `main` f514ca1, against what T5,

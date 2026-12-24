@@ -17,7 +17,7 @@ process.
 For every text that shares a gram with the input, ``shared`` is the number
 of the input's distinct grams the text holds and ``score`` is ``shared /
 min(grams of the input, grams of the text)``
-(``working-docs/design/speed-0-10-plan.md``, 3.1, step 2): the share
+(``working-docs/implementation/speed-0-10-plan.md``, 3.1, step 2): the share
 of the smaller side, so that a fragment of a long text and a short text
 inside a long input both score high.
 

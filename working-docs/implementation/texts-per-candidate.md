@@ -1,6 +1,6 @@
 ---
 Created: 2026-11-27
-Last-Modified: 2026-12-03
+Last-Modified: 2026-12-24
 SPDX-FileContributor: Arthit Suriyawongkul
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
@@ -10,11 +10,21 @@ title: "Texts read per candidate, with a check per entry (build 9)"
 
 ## Texts read per candidate, with a check per entry (build 9)
 
-Status: task T6 of the 0.10.0 speed plan
-(`working-docs/design/speed-0-10-plan.md`), built 2026-11-27 on layer 11,
-not merged. A call reads the coded texts it searches and scores, not the
-whole corpus. Measurements: Apple M-series, Python 3.10, SPDX License List
-3.29.0.
+Status (2026-12-24): current. It covers how the coded texts (`text_codes`)
+are stored, checked and read (`textstore`, `textentries`): a call reads the
+coded texts it searches and scores, not the whole corpus. Task T6 of the
+0.10.0 speed plan (`working-docs/implementation/speed-0-10-plan.md`), released in
+0.10.0 (PR #249). It replaced the storage of
+[whole-texts.md](whole-texts.md), section 2 (one check of the whole corpus,
+restored at the first use); what the codes are and how the search uses them
+is still that note.
+
+Changed since: the texts are in `license_texts` (build 10); the exception
+texts have a corpus of their own, coded in memory from `exception_texts`
+(build 12, `exceptiontexts`).
+
+Measurements: built 2026-11-27 on layer 11; Apple M-series, Python 3.10,
+SPDX License List 3.29.0.
 
 ### 1. What is stored
 
@@ -57,7 +67,7 @@ whole corpus. Measurements: Apple M-series, Python 3.10, SPDX License List
   immutable; threads share the store, never a call's corpus.
 - Same-text groups come from the rows as a build makes them
   (`textcorpus.group_names`: the least ID of a group names it; its first
-  licence in `license_index` order gives its text).
+  licence in table order gives its text).
 - Lookups bind at most 804 values a query (800 names and the 4 entry kinds:
   `textentries.CHUNK`).
 
@@ -139,22 +149,7 @@ MIT and BSD-3-Clause) is not met: the floor of a call that reads no text is
   `read_text_parts` from `dbcache` to `textentries`; `textstore.restore` and
   the whole-corpus check removed (no caller needs them).
 
-## Detail moved from AGENTS.md (2026-12-03)
+## Rules that bind
 
-`AGENTS.md` kept the rule; this is the detail it gave, as written.
-
-### Database: text_codes
-
-- `text_codes` and `text_code_checks`: the coded texts, read per candidate
-  (`textentries`), and their checks, which `update` writes in the same
-  transaction: one SHA-256 of the head (coding, `last_update_datetime`,
-  vocabulary, patterns, core gram counts) and one per entry (the head's, the
-  text, its core, its codes and regions). An entry is used only after its
-  check: a check that differs, a missing row, a row that does not read or a
-  blob body and the stored codes of that database are dropped, the corpus
-  built in memory (`TextCorpus.build`), never written back; the call that
-  found it goes on with that corpus. A row SQLite cannot decode is
-  `unreadable`. A call reads in one transaction (`TableCache.snapshot`), so
-  no `update` lands between its postings and its entries. A text edited
-  without a new `last_update_datetime` is seen only when its entry is read.
-  A coding change bumps `CODING_VERSION` and `BUILD_VERSION`.
+The rule that binds:
+[agent-rules.md](agent-rules.md#database-text_codes).

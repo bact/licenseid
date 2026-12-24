@@ -1,6 +1,6 @@
 ---
 Created: 2026-11-28
-Last-Modified: 2026-11-28
+Last-Modified: 2026-12-24
 SPDX-FileContributor: Arthit Suriyawongkul
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
@@ -10,11 +10,20 @@ status: rule (sections 1 to 6) built 2026-11-28; cap (section 7) built 2026-11-2
 
 # Plan for 0.10.1: `TEXTS` as ranking evidence
 
-Roadmap items 68 and 13 ([tech-debt-roadmap.md](tech-debt-roadmap.md)), with
-finding 3 of item 80
-([tech-debt-roadmap-reading.md](tech-debt-roadmap-reading.md)) as a separate
-small step. Nothing here is built. The measures of section 3 come from a
-prototype kept outside the repository.
+Status (2026-12-24): built, in 0.10.1 (PRs #256 and #257); roadmap items 68
+and 13 are closed
+([tech-debt-resolved-0-10.md](tech-debt-resolved-0-10.md)).
+Section 8 says how the build differs from the plan (a runner-up that a
+marker or `hint` names stays); the record is
+[`whole-text-first.md`](whole-text-first.md), section 10.
+Sections 1 to 7 and 9 are the plan as it was put: "today" in them is
+0.10.0. The questions of section 9 are closed: rule A was built with the
+cap, in two pull requests; items 13 and 68 are closed; question 5 went to
+item 82 ([first-text-answer-plan.md](first-text-answer-plan.md)).
+
+The plan answered roadmap items 68 and 13, with finding 3 of item 80 (the
+cap on `coverage`) as a separate small step. The measures of section 3 come
+from a prototype kept outside the repository.
 
 Decided by the maintainer on 2026-11-28: a runner-up that `TEXTS` does not
 name is not listed beside a text found whole, so a verbatim Apache 2.0 file
@@ -365,7 +374,7 @@ prototype's; the built tree's are in the implementation note (1,684 rows
 of 587 gate inputs, 881 of 311 golden texts, the first result equal in
 every field).
 
-## 9. Open questions
+## 9. Questions put with the plan (answered: see the status)
 
 1. Do the licences a marker or a hint names stay beside a text found
    whole? Recommended: yes for 0.10.1, as today. They are what the file

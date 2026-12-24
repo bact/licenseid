@@ -1,6 +1,6 @@
 ---
 Created: 2026-05-07
-Last-Modified: 2026-12-17
+Last-Modified: 2026-12-24
 SPDX-FileContributor: Arthit Suriyawongkul
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
@@ -10,8 +10,24 @@ title: "Accuracy optimisations — May 2026"
 
 ## Accuracy optimisations — May 2026
 
-Optimisations driven by benchmark analysis of the `20260505T095558Z` run.
-All changes target accuracy without sacrificing performance.
+Status (2026-12-24): a record in thirteen dated sections, May to November
+2026. Sections 1 to 9 are of May (driven by the benchmark run
+`20260505T095558Z`); 10 to 13 carry their dates. Other notes cite the
+sections by number, so the numbers stay. `detector.py` in the older
+headings is the pipeline of that day; the modules of today are named below.
+
+| Section | Today |
+| --- | --- |
+| 1. Deprecated IDs | The redirect of a `+` ID (`superseded_by`) and `identifiers.disambiguate_deprecated_id` stand. A bare `GPL-2.0` declared as written is kept since 0.9.0: [item-52-variant-and-exact.md](item-52-variant-and-exact.md). The prefix lookup went in 0.6.0 |
+| 2, 8, 9, 13. FTS5 queries (word cap, head and tail, 20 terms, the notice-free head) | Gone in 0.10.0: Tier 1 reads the stored word 3-grams of the whole input, [gram-candidates.md](gram-candidates.md). The record of what was measured moved to [matching-before-0-10.md](matching-before-0-10.md), section 2 |
+| 3. Exact ID whatever its case | Stands (`shorttext`, `EXACT_MATCH_SCORE` 1.02) |
+| 4. Prose fast path in Tier 0 | Replaced: `resolve()` reads a whole input first (0.7.2, `resolvefirst`) |
+| 5. Marker boost from 0.85 | Stands (`similarity`, `marker_conf < 0.85`) |
+| 6. Comment prefixes | Stands as `normalize.strip_comment_prefixes`, called once on the whole input by `retrieval`; the call per section went with the mixed-content search in 0.10.0 |
+| 7. Tier 0 under 30 words | Stands (`shorttext.SHORT_TEXT_WORDS`); the section holds the benchmark behind the number |
+| 10. `-only` / `-or-later` tie-breaker | Stands (`ranking`). `PHRASES` is now in `tests/ordering_helpers.py` |
+| 11. Loose IDs | The key stands (`versionkey`, `looseid`). Several answers of the section changed with `resolve()` first (0.7.2) and item 52 (0.9.0): see its first paragraph |
+| 12. Core text | Stands (`coretext`, `similarity.core_similarity`, `records.uneven_cores`). A copy of a core that two licences share (OLDAP-1.1 and 1.2) now gives no answer, `several licenses fit` (PR #380, roadmap item 61) |
 
 ## Changes
 
@@ -72,9 +88,8 @@ given prefix, only when that match is unambiguous (unique shortest length).
 
 ### 2. FTS5 word cap reverted to 100 (`detector.py`)
 
-The query truncation cap was temporarily raised to 200 words. Benchmark results
-show Recall@1 is flat beyond 100 words: the head of the license text provides
-sufficient FTS5 signal. The cap is returned to 100 words.
+Gone in 0.10.0. The record moved:
+[matching-before-0-10.md](matching-before-0-10.md#2-fts5-word-cap-reverted-to-100-detectorpy).
 
 ### 3. Case-fold exact ID match in Tier 0 (`detector.py`)
 
@@ -126,43 +141,112 @@ preserves the fast path for bare IDs and short names while letting
 licence-text fragments of ≥ 30 words reach the FTS5 pipeline where they
 resolve correctly.
 
+The record of the change (`threshold-optimizations.md` until 2026-12-24;
+its list of next steps, all built or gone with FTS5, is in
+`git show v0.10.4:working-docs/implementation/threshold-optimizations.md`).
+`detector.py` and `_match_short_text` are the names of that day, "FTS5" the
+Tier 1 of then. Today:
+
+| Then | Today |
+| --- | --- |
+| Tier 0 only under 30 words | Stands: `shorttext.SHORT_TEXT_WORDS`. Since 0.7.2 `resolve()` reads a whole input first, and an input under 10 words that nothing reads gets no text match (`resolvefirst`) |
+| No marker scan under 30 words | Stands, narrowed: a short input is still read for a tag, a manifest's licence field and a GNU notice that stands alone (`MarkerDetector.detect_short`) |
+
+Driven by the `20260507T120849Z` full-coverage benchmark run
+(695 SPDX 3.28.0 licences, both `license-marker` and `main` branches).
+
+#### Key findings from the benchmark
+
+The benchmark exposed two tier-interaction problems in `license-marker`:
+
+##### Problem 1 — head_300 top-1 regression (−5.5 pp vs `main`)
+
+At 300 characters (~50 normalised words), `license-marker` scored 85.9 %
+top-1 vs 91.4 % for `main` — a regression of 38 fixtures out of 695.
+
+Tier breakdown for `head_300` (695 fixtures):
+
+| Tier | `license-marker` | `main` |
+| :--- | ---: | ---: |
+| tier05 (markers) | 93 | 0 |
+| tier1 (FTS5) | 599 | 682 |
+| missed entirely | 2 | 12 |
+| **top-1** | **597** | **635** |
+
+The marker tier resolved 93 fixtures, yet the overall top-1 count was lower.
+The cause: the Tier 0 threshold was 60 words. A 300-char head (~50 words) fell
+inside the short-text fast path and hit `_match_short_text`, which returned
+the generic parent licence (e.g. `MIT`) for a variant input (e.g. `MIT-STK`).
+The FTS5 pipeline was never reached for those 38 fixtures.
+
+Mapping of observable failures: `MIT-STK → MIT`, `MIT-enna → NONE`,
+`CC-BY-NC-SA-2.0-DE → CC-BY-NC-SA-2.0`.
+
+##### Problem 2 — marker scanning overhead on short inputs
+
+`MarkerDetector.detect()` fired on every query, including the ~11,000
+type-3 head/tail snippets in the benchmark. For tail-only slices at small
+sizes, tier05 fired in only 2 of 695 queries (`tail_300`). The detector
+scans regex patterns over the entire text regardless, adding latency without
+yield for short inputs.
+
+#### Changes applied
+
+##### Tier 0 threshold lowered to 30 words (`detector.py`)
+
+The short-text fast path (Tier 0) now only applies when
+`len(words) < 30` (~200 characters).
+
+- Inputs of 30–50 words (head_300 territory) now route directly to
+  marker detection + FTS5, recovering the regression.
+- Bare IDs and short names (< 30 words) still hit the fast path as intended.
+
+Benchmark impact on type-3 head slices after applying this change:
+
+| Size | Before (threshold=60) | After (threshold=30) |
+| :--- | ---: | ---: |
+| head_300 top-1 | 85.9 % | ~91 % (projected) |
+| head_500 top-1 | 93.5 % | unchanged |
+| head_700+ top-1 | 94.2–94.5 % | unchanged |
+
+##### Marker detection suppressed for inputs < 30 words (`detector.py`)
+
+`detector.detect()` is now guarded by `if len(words) >= 30`. Inputs below
+the threshold skip marker scanning entirely, as they are handled by Tier 0
+and have no structural licence patterns to detect.
+
+This change also moves `norm_input`/`words` computation to before the
+marker detection block so the guard can use `len(words)` directly.
+
+Expected performance improvement: measurable reduction in wall time for
+type-1 (IDs), type-2 (names), and any short-text API calls, where
+`MarkerDetector.detect()` previously ran unconditionally.
+
+#### Effective Tier 0 input boundary
+
+From analysis of the type-3 recall plateau:
+
+| Chars | ~Words | Top-1 (head) | Notes |
+| ---: | ---: | ---: | :--- |
+| 300 | ~50 | 85.9 % → ~91 % | recovers with threshold fix |
+| 500 | ~83 | 93.5 % | big gain vs 300 |
+| 700 | ~117 | 94.2 % | plateau begins |
+| 800 | ~133 | 94.5 % | peak |
+| 1000+ | ~167+ | 94.4 % | flat — no benefit beyond 800 |
+
+The practical optimum is 500–800 chars (~80–133 words) for head slices.
+Beyond 800 characters the FTS5 pipeline gains nothing from additional
+head text.
+
 ### 8. Dual FTS5 query: head + tail (`detector.py`)
 
-For inputs longer than 200 normalised words, `_get_candidates()` now issues two
-FTS5 queries and unions the candidate sets:
-
-- **Head query**: `words[:100]` — the preamble is the most distinctive part
-  of a licence and provides good FTS5 signal in the first 100 words.
-- **Tail query**: `words[-20:]` — the true last 20 words (warranty disclaimer,
-  governing-law clause, closing statement) are passed directly to
-  `search_candidates`, which uses the first 20 normalised words of whatever
-  it receives. This surfaces licences whose preamble is generic but whose
-  closing clauses are unique (e.g. `OSL-1.0`, `OSL-1.1`, `OPL-1.0`).
-
-The 200-word threshold ensures head (`0–99`) and tail (last `20`) are
-non-overlapping for any realistic input. Only one extra DB call is made, and
-only when the input is long enough to benefit.
-
-Benchmark on 695 canonical SPDX licences (FTS5 recall, in-memory DB,
-`20260507T060233Z`):
-
-| Metric | Before | After | Δ |
-| :--- | ---: | ---: | ---: |
-| Head top-50 recall | 98.7% | 99.9% | +1.2 pp |
-| Tail top-1 recall | 39–46% | 52–57% | +10–13 pp |
-| Union top-50 recall (h700+t700) | 99.4% | 100.0% | +0.6 pp |
+Gone in 0.10.0. The record moved:
+[matching-before-0-10.md](matching-before-0-10.md#8-dual-fts5-query-head--tail-detectorpy).
 
 ### 9. FTS5 OR-term limit raised to 20 (`database.py`)
 
-`search_candidates()` builds an OR query from the first N normalised words of
-the input text. The limit was raised from 10 to 20 words.
-
-This matters most for short licences in the HPND family, whose preambles all
-share the first 10 words (`"permission to use copy modify and distribute this
-software"`). With 10 OR terms, hundreds of indexed licences match and the
-correct short licence is pushed out of the top-50. With 20 OR terms, the
-additional distinctive words (unique author disclaimer text, specific scope
-clauses) narrow the match set sufficiently for the correct candidate to rank.
+Gone in 0.10.0. The record moved:
+[matching-before-0-10.md](matching-before-0-10.md#9-fts5-or-term-limit-raised-to-20-databasepy).
 
 ### 10. `-only` / `-or-later` tie-breaker and its phrase detector (2026-09-21)
 
@@ -192,7 +276,7 @@ granting language around the text is the only evidence, and
   `or newer` differently. A bare `or later` needs a number before it (`sooner
   or later` is not a grant) and `not`/`no` directly before the phrase turns it
   off. Add a phrasing there and in `PHRASES` in
-  `tests/test_match_ordering.py`, not in a fourth regex.
+  `tests/ordering_helpers.py`, not in a fourth regex.
 - **Trade-off found by the before/after run.** The GNU Free Documentation
   License's own text says "or any later version", so a slice or distorted copy
   of it (not recognised as a pure license text) now resolves to
@@ -202,6 +286,21 @@ granting language around the text is the only evidence, and
   `-or-later` rows gained it). The GPL family already behaved this way.
 
 ### 11. Loose license IDs in Tier 0 (`looseid.py`, 2026-10-25)
+
+Read with care: the key and its steps are as below, the answers of
+2026-10-25 are not all those of today. `resolve()` now reads a whole input
+before Tier 0 (0.7.2) and a declared bare ID is kept (item 52), so `GPL3`
+answers `GPL-3.0` with no warning (it was `GPL-3.0-only` with one),
+`Apache2 or any later version` answers `Apache-2.0+` (it had no answer),
+`Apache2 OR MIT` answers `Apache-2.0 OR MIT`, `BSD3` answers `BSD-3-Clause`
+through an alias, and `GPL-2.0 +` has no answer. The warning's subject is
+`input` (`input: variant not stated`), no longer `match`. Names moved:
+`shorttext.match_short_text` is `shorttext.match_version_key` and
+`match_name_tier`, `identifiers.replace_plus_operator` is in
+`plusoperator`, `looseid.shown` is `errors.shown`, `matcher` is `detector`,
+and mixed content has no sections since 0.10.0. Today's rules:
+[declared-value-resolver-0-7.md](declared-value-resolver-0-7.md) and
+`AGENTS.md` ("Expression readers").
 
 `Apache2`, `GPL3`, `MPL2` and `EPL2` found no license, and `GPLv3` and
 `GPL-2` were answered by a text match with another license (LiLiQ-R-1.1,
@@ -363,42 +462,5 @@ Against the core the two scored 0.9911 and 0.996.
 
 ### 13. A head query without copyright notices (`retrieval.py`, 2026-11-24)
 
-Tier 1 queries the first 20 normalised words (`ftsquery.MAX_TERMS`). A title
-and a long copyright line can fill them: MIT under "The MIT License (MIT)"
-and a holder of a dozen words left the query no word of the licence, MIT was
-no candidate, and MIT-advertising, FSL-1.1-MIT, Xnet or nothing answered
-(attrs, pytest, pydantic and PyYAML wheels). Copyright notices stay in the
-index and in Tier 2 (stripping them there cost 0.72% on the benchmark): only
-this one query reads the text without them.
-
-- **The query.** `retrieval._notice_free_candidates` runs a second head query
-  when `normalize.notice_free_head` (the first 20 words without the notices,
-  read from a prefix of the text: `"copyright " * 100000` took 1.4 s
-  stripped whole) differs from the first head.
-- **No cap of 25.** Under two copyright lines the right licence ranks 26 to
-  50 in that query. A cap of 25 new candidates, as for the tail query, lost
-  ISC, 0BSD, NTP, MIT-testregex and RHeCos-1.1 while their neighbours got
-  in: RHeCos-1.1 answered MPL-1.0 at 0.935 where `main` gave none. Of 708
-  List texts under two copyright lines, cap 25 gave 679 right answers, cap
-  35 gave 687, all 50 gave 694, none lost. Ranking the notice-free results
-  first and capping the first query's lost 13 right answers.
-- **Top 10 gate.** A template's copyright line (HPND's `Copyright <year>
-  <copyright holder>`) changes the first words but not what the query finds; all
-  50 results then added only Tier 2 passes (HPND's whole text: 78
-  candidates, 2.05x `main`). The results count only when the first 10
-  (`NOTICE_NEW_TOP`) hold a licence the first query lacks. Of 1,519 List
-  texts (whole, core, no title, under two copyright lines) whose second
-  query runs, 289 skip it; every one whose licence only that query found had
-  2 or more new licences in its first 10 (a top 5 lost HPND-SMC). No top
-  answer of the 289 moves, only runners-up (33 texts). HPND's whole text
-  now takes 1.07x `main`; MIT under two copyright lines 1.82x, the cost of
-  the candidates that find MIT.
-- **Cost left.** The extra candidates are long texts a short input is
-  aligned with as a fragment (`similarity.fragment_similarity`), so a text
-  whose notices change its top 10 scores about 100 candidates where `main`
-  scores 50. Review of PR #239: MIT under two copyright lines, one with an
-  e-mail address, 4.8x `main` (which answers curl); HPND under two lines
-  3.4x (both answer Python-2.0.1); where `main` is right, MIT under a title
-  and one long line 1.98x, under two short lines 1.56x; source files under a
-  copyright header 1.24x to 1.9x. Roadmap item 61.
-- Pinned by `tests/test_notice_query.py`.
+Gone in 0.10.0. The record moved:
+[matching-before-0-10.md](matching-before-0-10.md#13-a-head-query-without-copyright-notices-retrievalpy-2026-11-24).

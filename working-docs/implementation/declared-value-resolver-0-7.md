@@ -1,6 +1,6 @@
 ---
 Created: 2026-10-30
-Last-Modified: 2026-11-18
+Last-Modified: 2026-12-24
 SPDX-FileContributor: Arthit Suriyawongkul
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
@@ -14,15 +14,17 @@ What 0.7.0 built on the 0.6.0 resolver described in
 was built and why, not a user manual: the fields and categories for users are
 in `docs/resolve.md`. Decision numbers (Q for the questions of 2026-10-28, P for
 the provisional decisions of 2026-10-29) are in
-[`../design/resolver-0-7-review.md`](../design/resolver-0-7-review.md); the
-plan and the task list (T0 to T14) are in
-[`../design/resolver-0-7-plan.md`](../design/resolver-0-7-plan.md); the
+[`resolver-0-7-decisions.md`](resolver-0-7-decisions.md), with the
+findings and D1 of the plan (the plan and its task list, T0 to T14:
+`git show v0.10.4:working-docs/design/resolver-0-7-plan.md`); the
 evidence is in
-[`../design/resolver-0-7-evidence.md`](../design/resolver-0-7-evidence.md).
+[`resolver-0-7-evidence.md`](resolver-0-7-evidence.md).
 Pull requests #102 to #152 landed since the `v0.6.0` tag. The sections up
 to "Release hygiene" were written on 2026-10-30; the sections from "The
 CLI and the contract" on record what the closing weeks added (2026-10-31
-to 2026-11-03).
+to 2026-11-03). It is a record of 0.7.0: where a later release changed a
+point, the point says so ("checked", "since", "superseded"); the code of
+today is in [`module-map.md`](module-map.md) and `docs/resolve.md`.
 
 ## Shape of the release
 
@@ -262,9 +264,10 @@ exception or a `LicenseRef-*` (P80) and to a lone dash after a prose form.
   checks that each ID's text writes its title. A bare `CC0` is the other
   exception to P47 (the maintainer, 2026-11-05): the CC0 text calls itself
   so. Case folds in ASCII only (`listlookup.fold_case`). `license_id` reads
-  the one-word title too (`--id CC0`); a tag and a field do not, until they
-  go through `resolve()` in 0.8. A title followed by `License` is no prose
-  form (`CC0 License`), and the two-line GPL title is not read.
+  the one-word title too (`--id CC0`); a tag and a field did not in 0.7.0
+  (today a field reads a title and an alias; a tag reads neither). A title
+  followed by `License` is no prose form (`CC0 License`), and the two-line
+  GPL title is not read.
 - **BSD aliases (#170).** `resolvealias.py` holds, as data, the other names
   of BSD-3-Clause and BSD-2-Clause that the PyPI sample declares: `New BSD`,
   `Revised BSD` and `Simplified BSD` (words the List's own names quote),
@@ -278,7 +281,7 @@ exception or a `LicenseRef-*` (P80) and to a lone dash after a prose form.
   them by luck: 17 sample values, 39 projects. Refused on purpose: bare
   `BSD` and `BSD License` (Q3), `FreeBSD` (the OSI's BSD-2-Clause, the
   List's `FreeBSD-DOC`), and spellings no project declares (`BSD 2`,
-  `BSD 4`). A tag and a field read no alias, as no title, until 0.8. Each
+  `BSD 4`). In 0.7.0 a tag and a field read no alias, as no title. Each
   alias with its sources and projects: `paper-notes/licence-aliases.md`.
 
 ## Semicolon lists as an unstated operator (T8b, #131; P81 to P88)
@@ -404,7 +407,7 @@ review. What changed, and what was rejected:
   (`markers.resolve_license_value`). Rejected: a second guess in the CLI.
   Superseded by roadmap item 52 (PR #212): under the default `--variant
   auto` such an ID stays as written, exact, `VARIANT_STATED=false`; the
-  check is now `looseid.narrowed_forms`
+  warning is given by `variants`, for `--variant only` and `or-later`
   ([item-52-variant-and-exact.md](item-52-variant-and-exact.md)).
 - **Every refusal has a reason (P147).** `resolvereason.no_reading` is called
   once every reader has declined: `empty`, `too long: N characters`,
@@ -420,7 +423,7 @@ review. What changed, and what was rejected:
   path (`str` or `os.PathLike[str]`), checked ready and opened with
   `create=False`; `detect()` raises `InvalidInputError` for none or two of
   `text`, `license_id`, `file_path`, and `TypeError` for a non-`str` text,
-  both before it opens a database (`detector.check_request`); a blank path
+  both before it opens a database (`detectrequest.check_request`); a blank path
   is `InvalidInputError`, not the default database. A step's `list` and
   `detail` are `None` when empty (they were `""`) and `by` is gone. `schema`
   stays 2: schema 2 is new in this release.
@@ -557,13 +560,17 @@ same value in different ways. The maintainer's rule: they agree, and where
   to U+001F as white space, as `match` does; a refused `--id` that shows no
   character names its code points. `match()` names the trove list version
   (`2026.9.21.13`) in `lists`.
-- **Recorded, not fixed (0.8).** The text path still disagrees with
-  `match()` on short grants (`MIT or later` as a text gets no CLI answer);
-  a field `Licensed under the GPL-2.0 or later, see COPYING` answers where
-  `match()` does not; `(MIT) or later` in a tag reads as `MIT+`; a tag
-  `MIT/Apache-2.0` or `MIT, Apache-2.0` answers `MIT` (as 0.6.0 did);
-  `AdditionRef-*` after WITH is refused by a tag and exact in `match()`; the
-  inline grant regex in `markers._name_variants` is a second reader.
+- **Recorded, not fixed (0.8).** The text path still disagrees with `match()`
+  on short grants (`MIT or later` as a text gets no CLI answer); a field
+  `Licensed under the GPL-2.0 or later, see COPYING` answers where `match()`
+  does not; `(MIT) or later` in a tag reads as `MIT+`; a tag `MIT/Apache-2.0`
+  or `MIT, Apache-2.0` answers `MIT` (as 0.6.0 did); `AdditionRef-*` after WITH
+  is refused by a tag and exact in `match()`; the inline grant regex in
+  `markers._name_variants` is a second reader. Checked 2026-12-24 (0.10.4): the
+  text `MIT or later` answers `MIT+`; the tags `MIT/Apache-2.0` and `MIT,
+  Apache-2.0` give no answer; the tag `(MIT) or later` still reads as `MIT+`;
+  the field with prose round the grant still answers (`GPL-2.0-or-later`, not
+  exact), and `AdditionRef-*` after WITH is still refused by a tag.
 
 ## The golden harness (#150)
 
@@ -607,11 +614,12 @@ it was given and made a missing file from a mistyped name.
   licenseid did not build, a locked one included).
 - **The publish workflow** checks that the tag equals the built version.
 
-Left for 0.8, still open at 0.9.0 (roadmap item 46): readers see `database:
-empty` while `update` rebuilds the file (1,074 errors over a 13 s update with
-four reader threads; since 0.6.0). The
-fix is to build beside the file and swap it in, which needs care on Windows,
-where `os.replace` fails on an open file. The sketch is
+Left for 0.8 (roadmap item 46): readers saw `database: empty` while `update`
+rebuilt the file (1,074 errors over a 13 s update with four reader threads;
+since 0.6.0). Since 2026-12-23 (PR #370) `update` writes the rows in one
+transaction; a busy timeout and `VACUUM`'s lock are still open in item 46.
+Building beside the file and swapping it in needs care on Windows, where
+`os.replace` fails on an open file. The sketch is
 [`../design/concurrent-update.md`](../design/concurrent-update.md).
 
 ## Refusal reasons and categories (#152; P202)
@@ -667,15 +675,17 @@ or the golden files; edge inputs got the right words.
   the only one was kept for 0.8, with its review: 0.7.0 ships on program-flow
   correctness, accuracy later unless severely worse. Known on `main`:
   `detect("Foo")` answers 3D-Slicer-1.0 at 1.0, and one or two words of a
-  name answer by name at 1.0.
-- **Module count and ceilings.** The module-lines ceiling is 738 (`markers.py`
-  is the largest); README went over 800 lines, so the Python API reference
-  moved to `docs/python-api.md`.
+  name answer by name at 1.0. (Since 0.7.2 a text under 10 words that the
+  name tier does not answer gets no text match and warns `too few words
+  for text`; the name rules are in [`name-rules.md`](name-rules.md).)
+- **Module count and ceilings.** The module-lines ceiling was 738
+  (`markers.py` was the largest); README went over 800 lines, so the Python
+  API reference moved to `docs/python-api.md`.
 
 ## Measured effect on 0.7.0
 
 See "Measured on 0.7.0" in
-[`../design/resolver-0-7-evidence.md`](../design/resolver-0-7-evidence.md):
+[`resolver-0-7-evidence.md`](resolver-0-7-evidence.md):
 242 of 462 sample values (84.1% of projects, 90.2% of downloads) carry an
 expression; every refusal has a reason. The later pull requests moved one
 sample value.

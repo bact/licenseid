@@ -1,6 +1,6 @@
 ---
 Created: 2026-10-05
-Last-Modified: 2026-12-20
+Last-Modified: 2026-12-24
 SPDX-FileContributor: Arthit Suriyawongkul
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
@@ -19,12 +19,22 @@ Source abbreviations (all paths relative to the repo root):
 - `TDR` = `IMPL/tech-debt-resolved.md`; `ROAD` = `DES/tech-debt-roadmap.md`;
   `CPLX` = `DES/complexity-and-file-size-roadmap.md` (its "Done" sections are
   now in `IMPL/complexity-refactors.md`)
-- `R2` = `IMPL/speed-optimizations-round-2.md`; `R1` =
-  `IMPL/speed-optimizations.md`
-- `OPT` = `DES/optimization-recommendation.md`; `THR` =
-  `IMPL/threshold-optimizations.md`
-- `ACC` = `IMPL/accuracy-optimizations.md`; `GATE` =
+- `R2` = `speed-optimizations-round-2.md` and `R1` =
+  `speed-optimizations.md` as they were at `v0.10.4` (`git show
+  v0.10.4:working-docs/implementation/<name>`); joined on 2026-12-24 into
+  `IMPL/matching-before-0-10-speed.md` and `IMPL/matching-before-0-10.md`
+- `OPT` = `optimization-recommendation.md` at `v0.10.4`, removed since (`git
+  show v0.10.4:working-docs/design/optimization-recommendation.md`); `THR` =
+  `threshold-optimizations.md` at `v0.10.4` (`git show
+  v0.10.4:working-docs/implementation/threshold-optimizations.md`), now
+  section 7 of `ACC`
+- `ACC` = `IMPL/accuracy-optimizations.md` (its sections 2, 8, 9 and 13 are
+  now in `IMPL/matching-before-0-10.md`); `GATE` =
   `IMPL/database-readiness-gate.md`
+- Any other path below that is not in the tree (`DES/new-matcher.md`,
+  `DES/probe-anchored-windowing-plan.md`, `DES/matching-rules-redesign.md`,
+  `DES/resolver-0-7-*.md`, `IMPL/performance-optimization.md`): the table
+  "Paths that moved on 2026-12-24" in [README.md](README.md)
 - `EXPR` = `IMPL/spdx-expression-reading.md`; `FETCH` =
   `IMPL/data-fetching-and-caching.md`
 - `BENCH` = `benchmarks/summary.md` at `v0.8.4` (removed in 0.9.0: `git show
@@ -152,7 +162,7 @@ generator (`README.md` L14).
   alignment threshold" (`src/licenseid/similarity.py` L20-28; `R2` L15-16).
   ~48.6% of gated candidates pass (`DES/probe-anchored-windowing-plan.md` L51).
 - Composite score (`src/licenseid/similarity.py` `calculate_final_score`,
-  L401; `docs/output.md` `SCORE`): similarity − coverage penalty + coverage
+  L401; `docs/detect-record.md` `SCORE`): similarity − coverage penalty + coverage
   bonus (+ marker boost or floor), then (+ popularity) after the floor (PR
   #344).
   - Coverage penalty is 0 for fragments (coverage < 0.5), `(1−coverage)×0.02`

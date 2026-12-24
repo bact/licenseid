@@ -1,32 +1,74 @@
 ---
 Created: 2026-07-20
-Last-Modified: 2026-11-28
+Last-Modified: 2026-12-24
 SPDX-FileContributor: Arthit Suriyawongkul
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
 SPDX-License-Identifier: Apache-2.0
-status: implemented
 ---
 
-# Speed optimisations round 2 — 20 July 2026
+# Speed work before 0.10.0: what was kept, what was reverted, the lessons
 
-Follow-up to [`speed-optimizations.md`](speed-optimizations.md)
-(planned) and the work merged in PR #19 (RapidFuzz probe-gate) and PR #21
+Status (2026-12-24): a record of July 2026 with later notes, on the engine
+that 0.10.0 replaced ([matching-before-0-10.md](matching-before-0-10.md)).
+Read it before a change to speed: the rejected paths and the lessons hold.
+Joined on 2026-12-24 from `speed-optimizations-round-2.md` and the plan
+`design/probe-anchored-windowing-plan.md`; the parts left out (a
+verification table of July, the plan's code sketch and its unmeasured
+estimate) are in
+`git show v0.10.4:working-docs/implementation/speed-optimizations-round-2.md`
+and
+`git show v0.10.4:working-docs/design/probe-anchored-windowing-plan.md`.
+
+Do not retry, in short:
+
+- `score_cutoff` on the alignment of Tier 2: it loses the order of the
+  candidates under the cut-off ([Rejected](#rejected-tried-and-reverted));
+- `PRAGMA mmap_size`: SIGBUS on a file cut by another program
+  ([item 5](#5-pragma-mmap_size-on-every-connection-reverted-item-40));
+- a cache of a table as if it were static
+  ([item 4](#4-get_all_names_and_ids-instance-level-caching));
+- trusting the accuracy subset for a change to a score
+  ([Lessons](#lessons-for-future-optimisation-work)).
+
+## 1. Round 2 (2026-07-20): a sweep by profile
+
+Items 1 to 5, the rejected `score_cutoff` and the lessons are of
+2026-07-20; item 6 is of 0.10.0. The rejected path and the lessons hold; of
+the accepted items:
+
+| Item | Today |
+| --- | --- |
+| 1. Index on `licenses.name` | Stands (`dbschema.INDEXES`); `_init_db` is now `dbschema.create_schema`, and no older database is migrated: `update` rebuilds it |
+| 2. Duplicate lookups in `markers` | Stands |
+| 3. Lazy imports of `requests` and `bs4` | Stand, and more: `tests/test_startup.py` lists what must stay unloaded |
+| 4. Names cached on the instance | Replaced by `dbcache.TableCache` (PR #72): the table was not static |
+| 5. `PRAGMA mmap_size` | **Reverted** on 2026-11-15 (SIGBUS): never set it |
+| 6. Imports of a text-file call | Stands |
+| Probe-anchored windowing ("Investigated") | Closed, not built (roadmap item 11): [section 2](#2-probe-anchored-windowing-planned-never-built) |
+
+`fragment_similarity()` and its alignment are those of
+[word-region.md](word-region.md) now; the warning against `score_cutoff`
+is still in its docstring. `_connect()` and one connection per query are
+gone: a `detect()` call reads on one connection
+(`LicenseDatabase.reading()`).
+
+Follow-up to the plan of 2026-05-07
+([matching-before-0-10.md](matching-before-0-10.md), section 3) and the
+work merged in PR #19 (RapidFuzz probe-gate) and PR #21
 (normalize-guidelines refactor + Tier-0 precomputed columns). This round is
 a profile-driven sweep of the rest of the codebase for additional wins,
 run as a find → plan → self-review → implement → test → review loop.
 
-Unlike the round-1 doc, this one reports **results**, not a plan — every
+Unlike the plan, this one reports **results** — every
 item below was implemented and verified, including one that was reverted.
-The rejected item is the most important part of this document: it was
-*proposed in round 1* (`speed-optimizations.md`, Optimisation
-2c) and flagged there as risky ("validate on type-3 before deploying").
+The rejected item is the most important part of this note: it was
+*proposed in round 1* (the plan's 2c) and flagged there as risky
+("validate on type-3 before deploying").
 That warning turned out to be exactly right, and the failure mode is worth
 recording so it isn't retried the same way.
 
----
-
-## Method
+### Method
 
 Each change went through:
 
@@ -49,11 +91,9 @@ passed identically before and after a regression that a full-corpus
 `bench_compare.py` run caught. See
 [Lessons](#lessons-for-future-optimisation-work).
 
----
+### Accepted (kept)
 
-## Accepted (kept)
-
-### 1. Index on `licenses.name`
+#### 1. Index on `licenses.name`
 
 **File:** `database.py`
 
@@ -81,7 +121,7 @@ from round 1).
 **Risk:** none — an index cannot change query results, only the plan used
 to compute them.
 
-### 2. Redundant duplicate DB lookups removed
+#### 2. Redundant duplicate DB lookups removed
 
 **File:** `markers.py`
 
@@ -105,7 +145,7 @@ superset of what was there before.
 **Risk:** none — provably identical control flow, just without repeating
 the first iteration's queries.
 
-### 3. Lazy imports for `requests` and `bs4`
+#### 3. Lazy imports for `requests` and `bs4`
 
 **Files:** `database.py`, `normalize.py`
 
@@ -128,7 +168,7 @@ existing `if _HTML_TAG.search(text):` guard for `BeautifulSoup`).
 deferred) — verified `licenseid update`, `--clear-cache`, and HTML input
 normalisation all still work end-to-end.
 
-### 4. `get_all_names_and_ids()` instance-level caching
+#### 4. `get_all_names_and_ids()` instance-level caching
 
 **File:** `database.py`
 
@@ -161,11 +201,13 @@ cache is now `dbcache.TableCache`, which drops its reads when
 not survive process restarts, so a separate `licenseid update` run is
 unaffected.
 
-### 5. `PRAGMA mmap_size` on every connection (reverted, item 40)
+#### 5. `PRAGMA mmap_size` on every connection (reverted, item 40)
 
 Reverted 2026-11-15: a file cut by another program killed the process with
 SIGBUS, and without the pragma no match was measurably slower (see
-`tech-debt-resolved-0-5.md`, item 40).
+[`tech-debt-resolved-0-5.md`](tech-debt-resolved-0-5.md), item 40). What
+follows is the case made for it in July, kept to show why "Risk: none" was
+wrong.
 
 **File:** `database.py`
 
@@ -192,9 +234,7 @@ on `:memory:`/shared-cache URIs used by tests and benchmarks.
 path (`_write_db_records`, which also calls `_connect()`) still works via
 a full `licenseid update --force`.
 
----
-
-### 6. Imports of a text-file call (0.10.0 task T8B)
+#### 6. Imports of a text-file call (0.10.0 task T8B)
 
 Measured on layer 16, Apple M-series, Python 3.10, minimum of 11 runs,
 alternating with the base the same minutes, **with the byte-code cache
@@ -217,9 +257,9 @@ parser, and imports every module. Lazy compilation of 17 patterns that the
 MIT file never matches was measured (about 3 ms without byte-code) and not
 taken: it needs a wrapper type that mimics `re.Pattern`.
 
-## Rejected (tried and reverted)
+### Rejected (tried and reverted)
 
-### `score_cutoff` on `partial_ratio_alignment`
+#### `score_cutoff` on `partial_ratio_alignment`
 
 **File:** `similarity.py`, `fragment_similarity()`
 
@@ -281,9 +321,7 @@ fixtures, run directly rather than through the full ~50-minute
 (≈1 fixture, consistent with SQLite tie-break ordering noise, not a
 systematic gap).
 
----
-
-## Investigated, no action taken
+### Investigated, no action taken
 
 - **`get_license_by_id_prefix`'s `LIKE` query** — confirmed via `EXPLAIN
   QUERY PLAN` that it's a full table scan (the `ESCAPE` clause disables
@@ -313,13 +351,9 @@ systematic gap).
   `bench_compare.py` run for ranking accuracy and a manual check of
   `--diff` output quality, which the recall benchmarks don't cover at
   all). Flagged for a future round rather than attempted under this
-  loop's risk budget — see
-  [`../design/probe-anchored-windowing-plan.md`](../design/probe-anchored-windowing-plan.md)
-  for the detailed plan.
+  loop's risk budget: [section 2](#2-probe-anchored-windowing-planned-never-built).
 
----
-
-## Lessons for future optimisation work
+### Lessons for future optimisation work
 
 1. **`test_accuracy.py`'s MUST_HAVE subset (18 well-known licenses, 0%/1%
    distortion, Top-1/Top-5 only) is a fast smoke test, not a substitute
@@ -343,20 +377,106 @@ systematic gap).
    (indexes, pragmas, caching of static data) are a different risk class
    — they can only change *how fast* a result is computed, never *what*
    the result is — and a full `pytest` pass plus reasoning about the
-   change is sufficient for those.
+   change is sufficient for those. **Corrected (2026-11-15):** not so as
+   written. `PRAGMA mmap_size` (item 5) changed what happens to the process
+   on a damaged file, and the names cache (item 4) served rows of a table
+   that was rebuilt: a change at the level of SQLite needs the failure
+   cases probed too (a cut file, a rebuild in the same process).
 
----
+## 2. Probe-anchored windowing: planned, never built
 
-## Verification summary
+Superseded and never built; roadmap item 11 is closed
+([`tech-debt-resolved-0-10-5.md`](tech-debt-resolved-0-10-5.md)).
+The cost it aimed at is gone: since 0.10.0 Tier 2 aligns a fragment on the
+region of the text that its words locate
+([`word-region.md`](word-region.md); `wordregion`,
+`regionalign`), which took the two inputs of the item from 17.79 s to
+0.05 s. The probe (`similarity.build_probe`, `PROBE_GATE`) remains for a
+candidate with no stored codes or a weak word alignment. What still holds
+is the first risk below: a change to the window shows in `--diff`.
 
-Final state after keeping items 1–5 and reverting the `score_cutoff`
-change:
+**Changed after the plan (2026-09-30, roadmap item 16).** The probe is no
+longer always 60 whole words of a 120-499-word query. `build_probe()` also
+cuts a probe by characters from the middle of a query of fewer than 120
+words and 1,500 characters or more, and trims every probe to the middle
+`PROBE_MAX_CHARS` (500) characters. A probe is therefore a character slice
+of the query, not always on a word boundary: have `build_probe()` return its
+character offset, not the word offset `mid - half` the plan proposed. The full
+scan also stops at `ALIGN_MAX_CHARS` (6,000) characters.
 
-| Check | Result |
-| --- | --- |
-| `pylint src/licenseid` | 10.00/10 |
-| `ruff check src tests` | clean |
-| `mypy src tests` (strict) | 0 issues, 21 files |
-| `pytest tests` | 50 passed, 2 skipped |
-| Targeted 675-fixture check (20% distortion + mixed) vs `main` | within 0.18pp — noise level |
-| CLI cold-start (`licenseid detect`) | ~125ms → ~31ms |
+### The cost it aimed at (July 2026)
+
+`fragment_similarity()` (`similarity.py`) is 85%+ of total `detect()` time
+on realistic workloads. Measured directly: its cost scales with **query
+length**, not candidate length —
+
+```text
+q=80  words, cand=7244 words -> ~2ms   (any candidate length)
+q=300 words, cand=464..7244  -> ~47-67ms  (roughly flat across candidate length)
+```
+
+For queries in the 120–499 normalised-word range (where `build_probe()`
+currently activates), once a candidate passes the cheap 60-word probe
+gate (`fuzz.partial_ratio(probe, search_text)`, ~1ms), the function still
+pays the full cost of `fuzz.partial_ratio_alignment(norm_input,
+search_text)` on the *entire* query — the expensive step the probe was
+supposed to let us avoid, but only avoids for candidates that fail the
+gate. Roughly half of gated candidates pass (~48.6% in fixture sampling),
+so this remaining cost is not small.
+
+### The idea
+
+`fragment_similarity()` already computes `fuzz.partial_ratio(probe,
+search_text)` for the gate check. Switching that to
+`fuzz.partial_ratio_alignment(probe, search_text)` costs the same
+(verified: alignment mode has no measurable overhead over score-only —
+65.75ms vs 65.62ms for the same inputs) and additionally returns *where*
+in `search_text` the probe's best match is.
+
+Since the probe is a known slice of the full query
+(`query_words[mid-half : mid+half]`, i.e. it starts `mid-half` words into
+the query), its match location in the candidate can be used to estimate
+where the *full* query would align, without paying for a second, larger
+scan.
+
+### Why it was not just built
+
+#### 1. `best_window` reaches `--diff`, not just an internal score
+
+Unlike `score_cutoff` (which only affected an internal ranking value for
+already-rejected candidates), this changes **which substring of the candidate is
+aligned** for *any* candidate scored this way — including the eventual winner.
+The window stays internal, but `--diff` recomputes it
+(`LicenseDetector._diff_pair`) and the CLI's `show_diff()` renders a
+word-by-word diff against it. An estimated window that's shifted from the true
+optimal alignment would produce a visibly worse or misleading diff even in cases
+where the *score* comes out fine. The recall benchmarks (`bench_compare.py`) do
+not check `best_window` at all — a regression here could pass every existing
+recall check and still ship a broken `--diff` output.
+
+#### 2. The offset estimate can be wrong in ways recall benchmarks won't catch
+
+The estimate assumes a **roughly uniform character-to-word ratio** and
+that edits/distortion **before** the probe's position in the query don't
+shift the corresponding position in the candidate by more than the padding
+allows. Both assumptions degrade under exactly the conditions where this
+path is hottest — long, moderately-distorted fragments. The `score_cutoff`
+postmortem's lesson applies directly here: a change can look exact on the
+happy path and still corrupt results specifically in the heavy-distortion
+and mixed-content categories, which is where a naive validation pass is
+least likely to probe deeply.
+
+### A lower-risk variant, not tried either
+
+Instead of *estimating* the window location from the probe, use a
+**larger probe** (e.g. 150–200 words instead of 60, still drawn from a
+fixed position such as the query middle) and run `partial_ratio_alignment`
+on that directly — a real search, just over a smaller representative
+slice of the query rather than the full 300+ words. This still changes
+`best_window`/scoring (a smaller effective query than the true one) but
+avoids risk (2) above entirely: the returned window is always the result
+of an actual alignment search, never a positional estimate. Cost savings
+are smaller (proportional to the size reduction, not to skipping the scan
+entirely) but the correctness risk is much easier to reason about and
+validate. Worth benchmarking as a cheaper, safer first step before
+attempting the full probe-anchored version above.

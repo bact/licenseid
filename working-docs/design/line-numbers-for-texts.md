@@ -1,6 +1,6 @@
 ---
 Created: 2026-12-21
-Last-Modified: 2026-12-21
+Last-Modified: 2026-12-24
 SPDX-FileContributor: Arthit Suriyawongkul
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
@@ -9,8 +9,11 @@ SPDX-License-Identifier: Apache-2.0
 
 # Line numbers for the texts `detect` finds
 
-Status: idea with a prototype, not planned for a release. Recorded on
-2026-12-21 after the speed comparison with the Hayaku scanner
+Status (2026-12-24): idea with a prototype (`tools/line_span_prototype.py`),
+open, not planned for a release and in no roadmap item; the evidence records
+of item 93 ([`evidence-and-decision.md`](evidence-and-decision.md)) would
+carry its spans. Recorded on 2026-12-21 after the speed comparison with the
+Hayaku scanner
 (`working-docs/paper-notes/results-hayaku-speed.md`), which reports the lines
 of each licence match where `TEXTS` gives only IDs.
 

@@ -1,6 +1,6 @@
 ---
 Created: 2026-12-06
-Last-Modified: 2026-12-23
+Last-Modified: 2026-12-24
 SPDX-FileContributor: Arthit Suriyawongkul
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
@@ -29,10 +29,36 @@ This file is the one place for what licenseid tells Pitloom back.
 | C6, D3: certifi's MPL-2.0 notice | 69 | PR #320, 0.10.2; certifi not answered; note of 2026-12-07 |
 | D1, D2: the first whole text of a file | 82 | closed, 0.10.1; note of 2026-12-06 |
 | Licence families (2026-11-28) | 79, 87 | PRs #323 and #334, 0.10.2; `in_family()` gives None for a text variant, PR #342, 0.10.3; notes of 2026-12-08 and 2026-12-20; `relation()` open |
-| Findings 2 to 10 on the contract | 80 | resolved; `tech-debt-resolved-0-10.md` |
+| Findings 2 to 10 on the contract | 80 | resolved; `tech-debt-resolved-0-10.md`; its leftovers are items 84 and 85, open |
 | A file of one `SPDX-License-Identifier` line | 81 | resolved; `tech-debt-resolved-0-10.md` |
+| Notes on 0.10.4, 1: "version 3 of the License or greater" | 92 | PR #369, unreleased (0.10.5); note of 2026-12-24 |
+| Notes on 0.10.4, 2: python-dateutil 3.0.0 `LICENSE` as a text | 92 | PR #376, unreleased (0.10.5); note of 2026-12-24 |
+| Notes on 0.10.4, 3: dulwich's "dual-licensed" header | 91 | open, after 0.10.5 |
+
+Open on our side: `relation()` (item 79, waits for Pitloom to ask with the
+packages that need it), dulwich's header (item 91), the leftovers of the
+contract findings (items 84 and 85). Roadmap items are in
+`working-docs/design/tech-debt-roadmap*.md`; closed ones in
+`working-docs/implementation/tech-debt-resolved*.md`.
 
 ## Notes
+
+### 2026-12-24: points 1 and 2 of your notes on 0.10.4 (PRs #369, #376)
+
+```text
+licenseid, on points 1 and 2 of your notes back on 0.10.4. Both are
+merged and unreleased; they come with 0.10.5.
+
+1. "version 3 of the License or greater" and "... or any version
+   greater": no answer now, as for "version 3 or greater" (PR #369).
+
+2. python-dateutil 3.0.0 LICENSE read as a text with no file name (an
+   Apache-2.0 notice, then the BSD-3-Clause text): no answer now,
+   REASON=several texts, where it answered Apache-2.0 (PR #376). Among
+   1,013 licence files 25 answers move to none this way.
+
+Point 3 (dulwich's header) is not built; it comes after 0.10.5.
+```
 
 ### 2026-12-23: your notes on 0.10.4
 

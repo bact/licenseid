@@ -10,7 +10,7 @@ SPDX-License-Identifier: Apache-2.0
 # Database readiness gate (PR #55)
 
 What shipped is in `CHANGELOG.md`; none of its items is open (item 10 in
-[`tech-debt-resolved-0-10-3.md`](tech-debt-resolved-0-10-3.md)).
+[`tech-debt-resolved-0-10-5.md`](tech-debt-resolved-0-10-5.md)).
 This file records what was counter-intuitive, what took several rounds to
 find, and the habits that produced or caught those findings.
 
@@ -22,7 +22,7 @@ not symmetric:
 - **Read** (`detect`, the `is-*` commands, the API constructor) is
   **fail-open**: `check_database_ready` refuses only a condition it is sure
   of. A wrong refusal costs the user an answer they could have had.
-- **Write and delete** (`update`, `--clear-cache`,
+- **Write and delete** (`update`, `clear-cache`,
   `LicenseDatabase.clear_cache`) are **fail-closed**:
   `reject_foreign_database` refuses anything it could not inspect. A wrong
   acceptance destroys or overwrites somebody else's file.
@@ -54,7 +54,7 @@ Each of these cost at least one review round.
   call site instead of at the resolver.
 - **`file::memory:NAME` is a file on disk**, not a memory database. Only
   `mode=memory` and the exact base `file::memory:` are memory. Treating the
-  prefix as memory made `--clear-cache` silently do nothing and a read
+  prefix as memory made `clear-cache` silently do nothing and a read
   create a file.
 - **Two notions of "the path" are needed**, and merging them broke a
   legitimate case. `_os_file` is what the OS would open (used for the
@@ -62,11 +62,11 @@ Each of these cost at least one review round.
   is what licenseid may act on, and is `None` for a URI with its own VFS,
   another host or in-memory. Deleting what `_os_file` returns would delete
   a file a `vfs=memdb` database never used.
-- **`mode=ro` cannot create `-shm` or replay a hot journal.** Every
-  database licenseid writes is in WAL mode, so a read-only mount fails at
-  the real open with `attempt to write a readonly database`. The gate gives
-  no verdict for that text (`_NEEDS_WRITING`), deliberately: refusing there
-  would also block `--clear-cache` from removing a damaged WAL database.
+- **`mode=ro` cannot create `-shm` or replay a hot journal.** Until 0.4.2
+  every database was in WAL mode ("No WAL" below), so a read-only mount
+  fails at the real open with `attempt to write a readonly database`. The
+  gate gives no verdict for that text (`_NEEDS_WRITING`), deliberately:
+  refusing there would also stop `clear-cache` removing a damaged WAL file.
   `immutable=1` was tried and dropped — it turns locking off, so a read
   during an `update` could see a torn file.
 - **`database is locked` is not an error to report.** It means "ask again
@@ -198,15 +198,16 @@ empty one, so the next matcher said `empty` instead of `not found`.
   path is refused, as SQLite would read the name up to it.
 - **Left open.** A lock is worded `unreadable` (a new condition would change
   the closed set in `AGENTS.md`); a hot journal that appears after the
-  constructor is not healed; a read-only database that lacks `idx_licenses_name`
-  or the fingerprint table is refused, as it was before; a lookup on a
+  constructor is not healed; a database that lacks `idx_licenses_name`
+  or the fingerprint table is refused (`empty` since 0.10.0, "One shape"
+  below, and `update` rebuilds it); a lookup on a
   database an earlier version left in WAL mode creates `-shm` and `-wal`
   (the read-only connection cannot remove them) until `update` converts it.
 
 ## One shape (0.10.0)
 
 Decision D6 of the 0.10.0 speed plan
-(`working-docs/design/speed-0-10-plan.md`): licenseid reads only a database
+(`working-docs/implementation/speed-0-10-plan.md`): licenseid reads only a database
 of its own build, and keeps no code that reads or migrates an older one.
 
 - **The rule.** `dbschema` holds the one shape (`TABLES` with every column,
@@ -544,47 +545,7 @@ Inside a `reading()` block, a database broken after the stamp check gives
 "no match" for an unknown prefix rather than an error, as every other cached
 lookup there already does; the next block's stamp check raises.
 
-## Detail moved from AGENTS.md (2026-12-03)
+## Rules that bind
 
-`AGENTS.md` kept the rule; this is the detail it gave, as written.
-
-### Database: one shape
-
-- One shape: licenseid reads only a database of its own build
-  (`dbschema`: `TABLES`, `INDEXES`, the stamps). An older stamp (build or
-  normalisation; missing or no number counts as older) is not ready,
-  `build vN outdated`; a missing table, index or column, or no text row, is
-  `empty` (`dbverdict.connection_refusal`, the one verdict, made once per
-  handle: `check_database_ready`, then `database.judged_database` skips it).
-  A row whose norm columns are not text, or a flag (`dbcache.flag`) or
-  `idf_norm` that is text or a blob, is `empty` where it is read, and `update`
-  rebuilds it (`dbverdict.rebuild_refusal`).
-  Every caller treats both as it treats `empty`: no caller gets a rule of its
-  own. Never write a reader of an older shape: a new table or column joins
-  `dbschema.TABLES` and bumps `BUILD_VERSION`. A view, a table without the
-  rowid it should have (`WITHOUT_ROWID`), or a key that is not its one
-  `INTEGER PRIMARY KEY` (`ROWID_KEYS`), of one of these names is a missing
-  one.
-
-### Database: dbcheck
-
-- `dbcheck`: read is fail-open (`check_database_ready` ignores `unknown`),
-  write and delete fail-closed (`reject_foreign_database`). Keep the
-  `Refusal` tag on a new condition and decide both policies. A file the
-  read-only connection cannot read (a WAL file without its `-wal` on macOS's
-  SQLite, a hot journal) is judged as it is after recovery
-  (`dbcheck._stored_condition`, never the first look): with a `-journal` or
-  `-wal` beside it that SQLite would replay (`_replayed`: not an empty or
-  ended one), on a copy SQLite recovers in a temporary directory
-  (`_recovered_condition`; a copy over `COPY_LIMIT` bytes, of a journal
-  naming a super-journal, that cannot be made or does not read is
-  `unknown`, and a lookup that would roll back is then refused too);
-  without, as stored (`immutable=1`). `invalid` and `unknown` always stand,
-  any other refusal only in place of `unreadable`; a lock stays `unknown`.
-  The file itself is never opened for writing to judge it:
-  `Connections.recover` judges first. A failed read is not "no tables"
-  (`dbconnection.table_shape`). `newer`: a newer
-  stamp on a file this build cannot read (shape, no text) refuses a read as
-  `build vN newer: current vM`, no action. `update` without `--force` never
-  writes a file with a newer stamp, readable or not: `unchanged` at its
-  release, else that refusal (exit 1). `clear-cache` deletes it.
+The rules that bind (one shape, `dbcheck`):
+[agent-rules.md](agent-rules.md#database).

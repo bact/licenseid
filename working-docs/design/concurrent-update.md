@@ -1,6 +1,6 @@
 ---
 Created: 2026-11-03
-Last-Modified: 2026-12-23
+Last-Modified: 2026-12-24
 SPDX-FileContributor: Arthit Suriyawongkul
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
@@ -9,15 +9,18 @@ SPDX-License-Identifier: Apache-2.0
 
 # Reading the database while `update` rebuilds it
 
-Status: design. Proposal B step 1 is built (2026-12-23, PR #370): the rows,
-the fingerprints (computed before the transaction) and the version are one
-transaction. Steps 2 and 3, the busy timeout and `VACUUM`, are not (roadmap
-item 46). The problem below is as it stood before.
+Status (2026-12-24): partly built, the rest open (roadmap item 46,
+[`tech-debt-roadmap-reading.md`](tech-debt-roadmap-reading.md)). Built:
+proposal B step 1 (PR #370): the rows, the fingerprints (computed before the
+transaction) and the version are one transaction
+(`database.py`, `_update_db_records`), so a reader no longer sees `empty`
+during an update. Open: B steps 2 and 3 (a busy timeout for readers; the
+`VACUUM` after the write, which still runs and takes an exclusive lock) and
+the operating-system lock of the recommendation.
 
-## The problem
+## The problem, before PR #370
 
-`update` rebuilds the database in place, in three steps that commit apart
-(`database.py`, `_update_db_records`):
+`update` rebuilt the database in place, in three steps that committed apart:
 
 1. one transaction deletes every row, `db_metadata` included, and inserts
    the new licences, index rows and exceptions;
@@ -25,15 +28,15 @@ item 46). The problem below is as it stood before.
    fingerprints in a second transaction (seconds);
 3. a third transaction writes `license_list_version`; then `VACUUM`.
 
-Between the end of step 1 and step 3 the file has no
-`license_list_version`, so `dbcheck` calls it `empty`. A reader in that
+Between the end of step 1 and step 3 the file had no
+`license_list_version`, so `dbcheck` called it `empty`. A reader in that
 window (`detect`, `resolve`, `is-*`, or a long-lived `licenseid.detect()`)
-fails with `database: empty: <path>; run 'licenseid update'`: it is told to
-run the update that is already running. The 0.7.0 review measured 1,074
+failed with `database: empty: <path>; run 'licenseid update'`: it was told
+to run the update that was already running. The 0.7.0 review measured 1,074
 such errors against 634 answers from four reader threads during one 13 s
-`update --force`. 0.6.0 behaves the same.
+`update --force`; 0.6.0 behaved the same.
 
-`VACUUM` also takes an exclusive lock for its whole run; a reader then
+Still so: `VACUUM` takes an exclusive lock for its whole run; a reader then
 waits up to the connection's busy timeout (Python's default, 5 s) or fails
 `database is locked`.
 
@@ -101,10 +104,11 @@ for ever. `dbcache.TableCache` would also need to notice a new file, not
 only a new `last_update_datetime`. Simpler than B on POSIX, worse on
 Windows; keep it in reserve for `VACUUM INTO`.
 
-## Recommendation for 0.8
+## Recommendation (written for 0.8)
 
 - B, the single transaction, as the fix: readers never see `empty` during
-  an update, and they wait briefly at the commit instead of failing.
+  an update, and they wait briefly at the commit instead of failing. Step 1
+  is built; the wait (step 2) is not.
 - Plus the operating-system lock of A, held by `update` for its run, used
   for two things only: a second `update` refuses at once
   (`ERROR: database: update in progress: <path>`) instead of rebuilding in

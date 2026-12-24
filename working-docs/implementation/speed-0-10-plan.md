@@ -1,6 +1,6 @@
 ---
 Created: 2026-11-27
-Last-Modified: 2026-11-28
+Last-Modified: 2026-12-24
 SPDX-FileContributor: Arthit Suriyawongkul
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
@@ -10,14 +10,18 @@ status: built, released as 0.10.0
 
 # Speed plan for 0.10.0
 
-Status: plan of 2026-11-27, agreed by the maintainer that day (sections 4
-and 5); built by 2026-11-28, not released. The body below stays the plan as
-agreed: where the build differs, the Outcome and the notes it names decide.
+Status (2026-12-24): built and released as 0.10.0 (2026-11-28, PR #249).
+Plan of 2026-11-27, agreed by the maintainer that day (sections 4 and 5).
+The body below stays the plan as agreed: where the build differs, the
+Outcome and the notes it names decide. Start at
+[`README.md`](README.md) for what the engine is now. Section 10 ("Fit with
+the roadmap") is as of 0.9.4: of the
+items it names only 28 is still open. Of items 71 to 78, which the Outcome
+names, 71, 74, 75, 77 and 78 are open.
 Base: release 0.9.4 (`527df38`);
 the measurements ran on `11b89de`, the same code under another version
-string. The roadmap calls this work "the new detection engine of release
-0.10.0" (decided 2026-11-27) and orders items 68, 69 and 70 after it;
-section 10 says how each open item fits.
+string. The roadmap called this work "the new detection engine of release
+0.10.0" (decided 2026-11-27) and ordered items 68, 69 and 70 after it.
 
 Outcome (2026-11-28), final gate run against 0.9.4 (not in the repository):
 
@@ -43,7 +47,7 @@ Outcome (2026-11-28), final gate run against 0.9.4 (not in the repository):
   review: 17 right answers wrong, 7 none to wrong, for 8 gained): item 77.
 - Detail: the notes `gram-postings`, `gram-candidates`, `word-region`,
   `whole-text-first`, `texts-per-candidate` and `plain-text-table` in
-  `../implementation/`; `speed-0-10-evidence.md`; roadmap items 71 to 78.
+  this directory; `speed-0-10-evidence.md`; roadmap items 71 to 78.
 
 Every number is measured; the measurements, their method and their
 corrections are in [`speed-0-10-evidence.md`](speed-0-10-evidence.md).
@@ -336,9 +340,10 @@ choose again on its own.
 ### 6.1 Harness, built first (T0)
 
 The prototype's measurements become a tool in `benchmarks/` that compares
-two source trees and records answers before time. It replaces
+two source trees and records answers before time (built:
+`benchmarks/speedgate`, `benchmarks/README.md`). It replaces
 `bench_fts5_recall.py` and extends the speed gate of
-[`release-process.md`](../implementation/release-process.md).
+[`release-process.md`](release-process.md).
 
 | Set | Inputs | Records |
 | - | - | - |
@@ -518,7 +523,7 @@ and the golden before they change code, then flip each pin with its reason.
 
 ## 10. Fit with the roadmap
 
-Open items of [`tech-debt-roadmap.md`](tech-debt-roadmap.md) as of 0.9.4.
+Open items of [`tech-debt-roadmap.md`](../design/tech-debt-roadmap.md) as of 0.9.4.
 Their named inputs were run on the prototype (evidence, "Inputs the roadmap
 names").
 

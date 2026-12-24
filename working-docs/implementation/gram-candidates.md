@@ -1,6 +1,6 @@
 ---
 Created: 2026-11-27
-Last-Modified: 2026-11-28
+Last-Modified: 2026-12-24
 SPDX-FileContributor: Arthit Suriyawongkul
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
@@ -10,12 +10,26 @@ title: "Tier 1 from word grams (0.10.0 task T3)"
 
 ## Tier 1 from word grams (0.10.0 task T3)
 
-Status: task T3 of the 0.10.0 speed plan
-(`working-docs/design/speed-0-10-plan.md`, sections 3.1 and 3.5), built
-2026-11-27 on the T2 tree ([gram-postings.md](gram-postings.md)), not
-merged. Measurements: Apple M-series, Python 3.10, SPDX License List
-3.29.0, the harness of `.claude/speed-0-10` (sides `T3-1`, `T3-2`) against
-the 0.9.4 baseline and its A/A twin.
+Status (2026-12-24): current. It covers Tier 1, how `detect()` finds the
+candidates of a free text: `retrieval.get_candidates`, `gramselect` and the
+stored word 3-grams ([gram-postings.md](gram-postings.md)). Task T3 of the
+0.10.0 speed plan (`working-docs/implementation/speed-0-10-plan.md`, sections
+3.1 and 3.5), released in 0.10.0 (PR #249). It replaced the FTS5 queries, whose
+record is [matching-before-0-10.md](matching-before-0-10.md) (section 2 below
+lists what was removed). Where the input holds one text whole, the selection of
+section 1 gives way to the narrowing of
+[whole-text-first.md](whole-text-first.md).
+
+Changed since: the FTS5 table itself went in the same release
+([plain-text-table.md](plain-text-table.md)); under `exclude`, a name hit in
+a short text answers only where the text holds the words as written
+(`idoptions.word_for_word`, PR #378, after section 8).
+
+Measurements: built 2026-11-27 on the T2 tree; Apple M-series, Python 3.10,
+SPDX License List 3.29.0; the speed gate harness (now
+`benchmarks/speedgate`; its runs were kept outside the repository, in
+`.claude/speed-0-10`), sides `T3-1` and `T3-2` against the 0.9.4 baseline
+and its A/A twin.
 
 ### 1. What was built
 
@@ -36,7 +50,7 @@ the 0.9.4 baseline and its A/A twin.
   when the bar left none (`retrieval.add_free_text`); `hinted_candidates`
   shares `gramselect.passes` with the score table.
 - `database.candidate_rows` reads the rows of the selected IDs in one query
-  (rowids from `dbcache.TableCache.index_row`), in the order given;
+  (rowids from `dbcache.TableCache.index_rows`), in the order given;
   `database.list_flags` reads the four flags the filters need once per cache
   generation (`TableCache.list_flags`).
 - `TEXTS` and `texts()` read no filter, as before.
@@ -44,9 +58,9 @@ the 0.9.4 baseline and its A/A twin.
 ### 2. What was removed
 
 - `ftsquery.py` and `database.search_candidates`: the FTS5 `MATCH` query of
-  20 words, head and tail. The FTS5 table stays (task T7 drops it); no
-  statement of a `detect()` call reads it
-  (`tests/test_gram_candidates.py` traces them).
+  20 words, head and tail. The FTS5 table stayed until task T7 dropped it
+  ([plain-text-table.md](plain-text-table.md)); no statement of a
+  `detect()` call reads it (`tests/test_gram_candidates.py` traces them).
 - The notice-free head query of `retrieval` (0.9.2, PR #239) and its helpers
   in `normalize` (`strip_copyright_notices`, `notice_free_head`): the grams
   of a whole input reach past a long copyright notice without a second

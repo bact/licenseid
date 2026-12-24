@@ -1,6 +1,6 @@
 ---
 Created: 2026-11-09
-Last-Modified: 2026-12-03
+Last-Modified: 2026-12-24
 SPDX-FileContributor: Arthit Suriyawongkul
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
@@ -8,6 +8,10 @@ SPDX-License-Identifier: Apache-2.0
 ---
 
 # Terse output of `detect` and `resolve`
+
+Status (2026-12-24): current. Released in 0.8.2 (PR #183). The rules of the
+output are in `AGENTS.md` ("CLI output") and, for users, `docs/output.md`;
+this note keeps why they are so and how the tests kept reading the record.
 
 A record of the change that made `licenseid detect` and `licenseid resolve`
 print the SPDX expression alone, and `-v` / `--verbose` the record they
@@ -21,7 +25,7 @@ lines and the JSON, and the library is untouched.
 | `detect X` | `EXPRESSION=… METHOD=…` record per result | the expression per result, one line each |
 | `detect X` (no answer) | the record, every field empty | an empty line |
 | `detect -v X` | n/a | the old record |
-| `detect --id-only X` | the top expression | usage error (`option: not found: --id-only`) |
+| `detect --id-only X` | the top expression | usage error (`option: not found: --id-only; did you mean --id`) |
 | `resolve X` | `EXPRESSION CATEGORY TRUST` and `STEP`, `REASON`, `OPERAND` lines | the expression, or an empty line |
 | `resolve -v X` | n/a | the old lines |
 | `--json` | the whole object | the same, with or without `-v` |
@@ -35,9 +39,10 @@ Exit codes are unchanged: 0 an answer, 1 none, 2 a usage error.
    programs, which read a key; a minimal object would be a second shape to
    keep, and "fields are only ever appended" says the keys stay. `-v` is
    accepted and does nothing beside `--json`. `--diff` with `--json` is still
-   a usage error (`option: invalid: --diff: with --json`); `--diff` with the
-   terse output works, its diff on standard error, as with `--id-only`
-   before. The old `--json --id-only` error is gone with the option.
+   a usage error (`option: invalid: --diff: with --json; pass one of them`);
+   `--diff` with the terse output works, its diff on standard error, as
+   with `--id-only` before. The old `--json --id-only` error is gone with
+   the option.
 2. **`--id-only` is removed**, not kept as a hidden no-op: a private alpha
    owes no compatibility, and a script that passes it learns at once, with a
    clean usage line. Its output is the default now.
@@ -85,20 +90,17 @@ record as before and take no `-v` (a usage error). The `is-*` record is one
 line already; `update` and `clear-cache` print one line per list or one
 status.
 
-## Detail moved from AGENTS.md (2026-12-03)
+## Where the last fields of the `detect` record come from
 
-`AGENTS.md` kept the rule; this is the detail it gave, as written.
+`AGENTS.md` has the rule (the fields, their order, the values of `REASON`);
+this is the detail it left out on 2026-12-03, brought up to date.
 
-### Results
-
-- The record: one record per line. The first key names its kind (`EXPRESSION`
-  the answer, first; `STEP`, `REASON`, `OPERAND`, `LIST`, `STATUS`). No answer
-  still prints the record, every field empty but `REASON` and `TEXTS`.
-  `detect`'s last fields: `SAME_TEXT` (after `VARIANT_STATED`) is empty unless a
-  text answer shares its normalised text with other List IDs (`detector` passes
-  `result.public_result` the `twins` it builds from `database.text_parts`, minus
-  the final expression); `REASON` (CLI only, not in `types.Detection`) is empty
-  on an answer, else `below threshold`, `not exact`, `several texts` or `no
-  match` (`clidetect._no_answer_reason`); `TEXTS` last, in file order
-  (`firsttext`'s search; no answer: the top candidate's, else `texts()`), a
-  field, not a kind.
+- `SAME_TEXT` (after `VARIANT_STATED`) is empty unless a text answer shares
+  its normalised text with other List IDs: `detector` passes
+  `result.public_result` the `twins` it builds from `database.text_parts`,
+  minus the final expression.
+- `REASON` is the CLI's only, not in `types.Detection`:
+  `clidetect._no_answer_reason` chooses one of `result.NO_ANSWER_REASONS`.
+- `EXCEPTIONS` (0.10.2) and `TEXTS` are fields, not kinds. `TEXTS` is in
+  file order, from `firsttext`'s search; with no answer, the top
+  candidate's, else that of `texts()`.

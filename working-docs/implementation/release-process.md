@@ -1,6 +1,6 @@
 ---
 Created: 2026-10-22
-Last-Modified: 2026-12-20
+Last-Modified: 2026-12-24
 SPDX-FileContributor: Arthit Suriyawongkul
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
@@ -70,9 +70,10 @@ the dates in `codemeta.json` and `CHANGELOG.md` before tagging.
   (`githubv4.Query: Something went wrong`) while the code is fine: re-run it.
 - `data` branch: the pinned bundle answers at
   `https://raw.githubusercontent.com/bact/licenseid/refs/heads/data/spdx/format-1/v<BUNDLE_VERSION>.json.gz`.
-  Since 0.9.2 it holds the licence templates (an additive key, same
-  format); after a change of the build, run `spdx-bundle.yml` once with
-  `rebuild` ticked, and check that the file's SHA-256 is `BUNDLE_SHA256`.
+  Since 0.9.2 it holds the licence templates and since 0.10.2 the
+  exception texts (additive keys, same format); after a change of the
+  build, run `spdx-bundle.yml` once with `rebuild` ticked, and check that
+  the file's SHA-256 is `BUNDLE_SHA256`.
   The release build downloads it (never `latest.json`) and fails without it
   (`LICENSEID_REQUIRE_BUNDLE=1`). The branch must exist before the first
   build: `build.yml` also requires the bundle, and failed with a 404 until
@@ -84,8 +85,9 @@ the dates in `codemeta.json` and `CHANGELOG.md` before tagging.
 - Build the wheel and sdist as the release does, with a local copy of the
   pinned bundle (any other is refused):
   `LICENSEID_BUNDLE=<bundle> LICENSEID_REQUIRE_BUNDLE=1 uv build`. Both must
-  hold `spdx-bundle.json.gz` (1,327,781 bytes for 3.29.0 since 0.9.2;
-  980,375 before the templates). The sdist holds
+  hold `spdx-bundle.json.gz` (1,350,608 bytes for 3.29.0 since 0.10.2,
+  with the exception texts; 1,327,781 from 0.9.2; 980,375 before the
+  templates). The sdist holds
   only its allowlist (`only-include` in `pyproject.toml`, pinned by
   `tests/test_sdist_contents.py`): list it with `tar -tzf` and look for
   anything new. Build with `--python 3.10`: a local 3.14 could not resolve
@@ -168,6 +170,9 @@ a newer list and its compact bundle is published (`spdx-bundle.yml`):
 Keep the pin when no new list is wanted: a release does not have to ship the
 latest SPDX list, and `licenseid update` fetches a newer one.
 
+The rules of the hook and of tests of the packaged list:
+[agent-rules.md](agent-rules.md#database-the-packaged-bundle).
+
 ## Traps seen
 
 - An outside review after the last planned merge of 0.6.0 found four bugs,
@@ -175,7 +180,7 @@ latest SPDX list, and `licenseid update` fetches a newer one.
   tests could not show (#101). Before the tag, probe each new input shape on
   a full database built by `update`, against the last release.
 - The release planned as 0.5.1 became 0.6.0 after its preparation PR was
-  open: a new public API (`resolve()`, now `match()`) is a minor release.
+  open: a new public API (`resolve()`) is a minor release.
   Rename the version in docs and comments too, not only in the three
   version files.
 - A fix PR after the preparation PR goes into the open release section;
@@ -251,4 +256,11 @@ latest SPDX list, and `licenseid update` fetches a newer one.
   the CI of the commit the tag will take; a draft release that targets
   `main` tags its tip at publication.
 - The speed gate was skipped for 0.10.1 by the maintainer; the release
-  notes claim no speed. Run it for the next release against `v0.10.0`.
+  notes claim no speed. None is recorded for 0.10.2 and 0.10.3 either
+  (`working-docs/paper-notes/results-0-10-2-3.md`): run the next one against
+  the last tag that had a run.
+
+## Rules that bind
+
+The reasons behind rules of `AGENTS.md`, each under the section of its
+rule, and the rules of the packaged bundle: [agent-rules.md](agent-rules.md).

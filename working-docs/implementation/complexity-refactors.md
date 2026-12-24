@@ -1,6 +1,6 @@
 ---
 Created: 2026-11-18
-Last-Modified: 2026-12-01
+Last-Modified: 2026-12-24
 SPDX-FileContributor: Arthit Suriyawongkul
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
@@ -427,3 +427,19 @@ each fixture in `_long_cases` and `_short_cases` (the seeded sample, its 568
 cases, is the same: one SHA-256 of their JSON before and after),
 `cli_matrix.cells.detect._add_sources` loops over `itertools.product` and
 `cli_matrix.judge` counts results in `_result_count`.
+
+### Done: two files under the hard limit (2026-12)
+
+Items 2 and 4 of the roadmap of 2026-12-03, closed.
+
+- `working-docs/design/tech-debt-roadmap-reading.md`: 799 lines on
+  2026-12-02, 614 on 2026-12-03 once item 80, which is built, moved to
+  [tech-debt-resolved-0-10.md](tech-debt-resolved-0-10.md); 531 on
+  2026-12-24.
+- `AGENTS.md`: 941 lines before 2026-12-02, 871 once the module map moved
+  to [module-map.md](module-map.md), 889 on 2026-12-03, 815 on 2026-12-24
+  and 700 after that day's reading: the rules of the readers went to
+  [spdx-expression-reading.md](spdx-expression-reading.md), those of the
+  packaged list and the reasons of other rules to
+  [release-process.md](release-process.md), and rules stated twice were
+  joined. No rule was dropped. Nothing checks its size yet (roadmap item 2).

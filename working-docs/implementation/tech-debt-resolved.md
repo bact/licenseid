@@ -1,6 +1,6 @@
 ---
 Created: 2026-10-02
-Last-Modified: 2026-12-23
+Last-Modified: 2026-12-24
 SPDX-FileContributor: Arthit Suriyawongkul
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
@@ -12,9 +12,9 @@ SPDX-License-Identifier: Apache-2.0
 Items resolved from
 [`../design/tech-debt-roadmap.md`](../design/tech-debt-roadmap.md), kept
 for the record: what each was, and what was done. Item numbers are the
-roadmap's. Moved out of the roadmap on 2026-10-02. Items resolved from
-2026-10-22 (0.5.0) on are in
-[`tech-debt-resolved-0-5.md`](tech-debt-resolved-0-5.md).
+roadmap's. Resolved up to 2026-10-02, newest first; the later ones are in
+six more logs, [`tech-debt-resolved-0-5.md`](tech-debt-resolved-0-5.md)
+first: [`tech-debt-resolved-index.md`](tech-debt-resolved-index.md).
 
 - Usage and click errors skip the stream and message rules (item 12,
   Priority 8; 2026-10-02). click printed its usage errors in three parts of
@@ -540,8 +540,8 @@ roadmap's. Moved out of the roadmap on 2026-10-02. Items resolved from
   license-preparation progress line wrongly said `Preparing exception
   data...`.
 - Type-1 `id_casing` and `id_deprecated` accuracy gaps — implemented; see
-  the status note at the top of
-  [`../design/optimization-recommendation.md`](../design/optimization-recommendation.md).
+  [`accuracy-optimizations.md`](accuracy-optimizations.md), sections 1 and 3
+  (asked for by `git show v0.10.4:working-docs/design/optimization-recommendation.md`).
 - `detector.py`/`database.py` complexity and file size — tracked
   separately now in
   [`../design/complexity-and-file-size-roadmap.md`](../design/complexity-and-file-size-roadmap.md)
@@ -558,3 +558,33 @@ roadmap's. Moved out of the roadmap on 2026-10-02. Items resolved from
   path, the unused `debug_gpl.db`, a `working-docs/` link and a wrong PR link in
   `CHANGELOG.md`; added `codemeta.json`, now the source that `codemeta2cff.yml`
   generates `CITATION.cff` from.
+
+## The logs
+
+Seven logs, by the date an entry was resolved, and which holds which item:
+[`tech-debt-resolved-index.md`](tech-debt-resolved-index.md). An item
+closed in parts is in more than one log. An open item is in the roadmap,
+not here.
+
+## Since these entries
+
+Each entry above is a record of its day and keeps its wording. What it
+calls open or left, and where that went:
+
+- Items 15 and 17, "Left open: item 18, item 19 and the new item 20": item
+  18 is above; item 19 is in
+  [`tech-debt-resolved-0-5.md`](tech-debt-resolved-0-5.md); item 20 was
+  decided not to be built
+  ([`tech-debt-resolved-0-9.md`](tech-debt-resolved-0-9.md), "Grant reader
+  refusals").
+- Item 8, the tie-breaker's nudge: decided to stay (item 91 in
+  [`tech-debt-resolved-0-10-3.md`](tech-debt-resolved-0-10-3.md)).
+- Item 22, "left to item 31", and item 16, "is item 11": both closed in
+  [`tech-debt-resolved-0-10-5.md`](tech-debt-resolved-0-10-5.md).
+- "Unready database answers silently", "the API keeps raising the raw
+  error (item 10)": since 0.4.2 the API raises `DatabaseNotReadyError` too
+  ([`database-readiness-gate.md`](database-readiness-gate.md), "After the
+  gate"). `--clear-cache` is the command `clear-cache` now, and the
+  database is no longer in WAL mode.
+- Names of that time: `matcher.py` is `detector.py`; the FTS5 table
+  `license_index` is the plain table `license_texts` since 0.10.0.

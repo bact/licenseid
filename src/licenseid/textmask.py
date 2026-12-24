@@ -40,8 +40,7 @@ compares the whole:
   no touch or FILL_SLACK bound: a longer text with a long clause in a var
   still doubts a shorter text inside it.
 
-Measurements: roadmap item 64, ``working-docs/implementation/whole-texts.md``
-section 10.
+Measurements: roadmap item 64, ``working-docs/implementation/template-variables.md``.
 """
 
 import re
@@ -66,7 +65,7 @@ from licenseid.textlocate import (
 #: var. The copyright lines and holders of the real files and of a 147-character
 #: made-up holder line fit under it; a restrictive clause of 170 characters
 #: written into an open var does not (100 loses 13 of the long holder lines;
-#: 300 lets a 300-character clause through; whole-texts.md, section 10).
+#: 300 lets a 300-character clause through; template-variables.md).
 FILL_SLACK: Final = 150
 
 

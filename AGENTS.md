@@ -19,7 +19,7 @@ to this file: edit `AGENTS.md`.
   `working-docs/implementation/data-fetching-and-caching.md`.
 - Which values `resolve()` should read next: measure, do not guess
   (`tools/pypi_licence_sample/README.md`; findings in
-  `working-docs/design/resolver-0-7-evidence.md`).
+  `working-docs/implementation/resolver-0-7-evidence.md`).
 - Precision over recall: no answer beats a doubtful guess. Before a refusal,
   measure what it loses (real values or List windows, base against branch).
 
