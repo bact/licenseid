@@ -67,12 +67,18 @@ _RE_GPL_OR_LATER = re.compile(
 )
 
 # After a version, a grant no reader here reads ("version 3 or greater",
-# "and later", "3+"): the notice is no sure "-only" (item 73's review);
-# but for a "+", its licence gets no answer (``unread_grants``, item 92).
-# Anywhere, a second licence ("dual licensed", "a dual-license model"): no
-# sure grant, "or later" or not (item 88).
+# "and later", "3+"; also past "of the License" and with "any version":
+# "version 3 of the License, or any version greater"): the notice is no
+# sure "-only" (item 73's review); but for a "+", its licence gets no
+# answer (``unread_grants``, item 92). Anywhere, a second licence ("dual
+# licensed", "a dual-license model"): no sure grant, "or later" or not
+# (item 88).
 _RE_UNREAD_GRANT = re.compile(
-    rf"\s*\+|,?{_GAP}(?a:or|and){_GAP}(?a:greater|above|higher|later)\b",
+    rf"\s*\+|(?:,?{_GAP}(?a:of){_GAP}(?a:the){_GAP}(?a:license))?"
+    rf",?{_GAP}(?a:or|and){_GAP}"
+    rf"(?:\([^)]{{0,50}}\){_GAP}|(?a:at){_GAP}(?a:your){_GAP}(?a:option){_GAP})?"
+    rf"(?:(?a:any){_GAP})?(?:(?a:version){_GAP})?"
+    r"(?a:greater|above|higher|later)\b",
     re.IGNORECASE,
 )
 # A Debian copyright file (DEP-5) of several "License:" stanzas grants each
@@ -270,7 +276,15 @@ def header_grants(text: str) -> Iterator[HeaderGrant]:
         family = _family((m.group(1) or "").strip().lower())
         # "Dual licensed" doubts an "or later" grant too: one half (item 88).
         after = _RE_UNREAD_GRANT.match(text, m.start() + version.end())
-        unread = not or_later and after is not None and "+" not in after.group()
+        # "either version 3, or any version greater": "either" reads as "or
+        # later" here, but no phrase every reader reads grants it. Words
+        # that phrase reads ("or (at your option) any later") are read.
+        unread = (
+            after is not None
+            and "+" not in after.group()
+            and not OR_LATER_PHRASE.search(after.group())
+            and not (or_later and OR_LATER_PHRASE.search(text, m.start(), window_end))
+        )
         doubted = dual or (not or_later and (after is not None or other))
         stated, shared = _read_sentence(
             text, m, m.start() + version.start(), m.start() + version.end()
@@ -306,7 +320,7 @@ def unread_grants(text: str) -> frozenset[str]:
     of them comes first (roadmap item 92). Not a "+" ("v3+"), which keeps
     its own readers."""
     return frozenset(
-        f"{grant.license_id.removesuffix('-only')}{suffix}"
+        f"{grant.license_id.removesuffix('-only').removesuffix('-or-later')}{suffix}"
         for grant in header_grants(text)
         if grant.unread
         for suffix in ("-only", "-or-later")

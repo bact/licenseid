@@ -1,6 +1,6 @@
 ---
 Created: 2026-12-16
-Last-Modified: 2026-12-17
+Last-Modified: 2026-12-23
 SPDX-FileContributor: Arthit Suriyawongkul
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
@@ -337,3 +337,24 @@ the nudge stays.
 Measured `main` against branch: the PyPI values, the prose set, the files
 naming a GNU licence, the List texts, the real header blocks and the golden
 do not move.
+
+## Item 83: a field that is a List name with an end mark (2026-12-23)
+
+A `license` field that is a List name with an end mark was exact or not by
+the reader that answered it: `MIT License.` and `wxWindows Library License.`
+were exact, `Nunit License.` and `GNU General Public License v2.0 only.` were
+not. The name lookup (`dropguard.without_name_tail`) leaves the mark off, but
+only the second pair reached `ruleread.tag_inexact`'s cut check, and that
+check read the value without the names of deprecated IDs
+(`ruleread.detect_read`), so it missed `wxWindows Library License.`. Now a
+field whose name lookup left characters off is not exact (`markers`,
+`ruleread.decided_if`), and the cut check reads the whole List. One rule:
+none of the four is exact, as `resolve()` is not for them (`separator`). A
+tag is judged by its leading expression and is unchanged.
+
+Measured base against branch on every List name with `.`, `;`, `,`, `:` and
+`..` after it, and the values of the PyPI sample and the parity corpus as a
+`pyproject.toml` field: 3,567 marked names went from exact to not exact, no
+answer moved, and no unmarked value changed. The golden run did not move.
+`bzip2-1.0.5 License` (exact through a `prose_form` step) joined item 85's
+rewrite-rule bullet. Tests: `tests/test_field_name_cut.py`.

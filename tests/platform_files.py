@@ -57,6 +57,7 @@ PLATFORM_FILES: Final[frozenset[str]] = frozenset(
         "test_detect_options_paths.py",
         "test_detection_lists.py",
         "test_diagnostic_edges.py",  # a closed standard error
+        "test_docs_dates.py",  # git in a child process, a file:// clone
         "test_docs_examples.py",
         "test_fingerprint.py",
         "test_gram_candidates.py",  # a child process per hash seed
@@ -89,6 +90,7 @@ PLATFORM_FILES: Final[frozenset[str]] = frozenset(
         "test_public_surface.py",
         "test_releasebuild_dist.py",
         "test_releasebuild_pin.py",
+        "test_replaced_database.py",
         "test_resolver.py",
         "test_resolver_choice_cache.py",
         "test_resolver_choice_states.py",
@@ -120,6 +122,7 @@ PLATFORM_FILES: Final[frozenset[str]] = frozenset(
         "test_update_fallbacks.py",
         "test_update_matrix.py",
         "test_update_sources.py",
+        "test_update_transaction.py",
         "test_warning_filters.py",
         "test_first_text_declared.py",  # as test_first_text_floor.py
         "test_first_text_floor.py",  # a database built by update in a home of its own

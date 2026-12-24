@@ -11,11 +11,13 @@ preparation has reread and raised what this file lists."""
 # pylint: disable=missing-function-docstring
 
 import json
+import os
 import re
 from pathlib import Path
 
 import pytest
 from docs_blocks import DOCS, README, ROOT, name_of, pages, prose_lines, text_of
+from docs_dates import has_history, last_change
 
 import licenseid
 
@@ -188,3 +190,28 @@ def test_a_docs_page_says_when_it_was_made_and_last_changed(page: Path) -> None:
     dates = _DATES.match(text_of(page))
     assert dates, f"{name_of(page)}: no Created and Last-Modified (YYYY-MM-DD)"
     assert dates[1] <= dates[2], f"{name_of(page)}: changed before it was made"
+
+
+#: Set by ``docs.yml``, which fetches the whole history: there a clone
+#: without it fails the date check instead of skipping it.
+_REQUIRE_HISTORY = os.environ.get("LICENSEID_REQUIRE_HISTORY") == "1"
+
+
+@pytest.mark.parametrize("page", sorted(DOCS.glob("*.md")), ids=name_of)
+def test_a_changed_docs_page_has_a_new_date(page: Path) -> None:
+    """``Last-Modified`` is no earlier than the last commit that changed the
+    page in more than that line (``docs_dates.last_change``)."""
+    if not has_history(ROOT):
+        assert not _REQUIRE_HISTORY, "no whole git history: fetch-depth: 0"
+        pytest.skip("no whole git history (a shallow clone, an sdist)")
+    dates = _DATES.match(text_of(page))
+    assert dates
+    changed = last_change(ROOT, name_of(page))
+    where = (
+        "the Last-Modified of tools/lists_page/render.py"
+        if page.name == "lists.md"
+        else "its Last-Modified"
+    )
+    assert changed is None or dates[2] >= changed, (
+        f"{name_of(page)}: changed {changed}; raise {where}"
+    )
