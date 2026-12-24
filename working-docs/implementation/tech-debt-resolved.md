@@ -13,8 +13,8 @@ Items resolved from
 [`../design/tech-debt-roadmap.md`](../design/tech-debt-roadmap.md), kept
 for the record: what each was, and what was done. Item numbers are the
 roadmap's. Resolved up to 2026-10-02, newest first; the later ones are in
-four more logs: the table "The five logs" at the end of this file, after
-[`tech-debt-resolved-0-5.md`](tech-debt-resolved-0-5.md).
+six more logs, [`tech-debt-resolved-0-5.md`](tech-debt-resolved-0-5.md)
+first: [`tech-debt-resolved-index.md`](tech-debt-resolved-index.md).
 
 - Usage and click errors skip the stream and message rules (item 12,
   Priority 8; 2026-10-02). click printed its usage errors in three parts of
@@ -540,8 +540,8 @@ four more logs: the table "The five logs" at the end of this file, after
   license-preparation progress line wrongly said `Preparing exception
   data...`.
 - Type-1 `id_casing` and `id_deprecated` accuracy gaps — implemented; see
-  the status note at the top of
-  [`../design/optimization-recommendation.md`](../design/optimization-recommendation.md).
+  [`accuracy-optimizations.md`](accuracy-optimizations.md), sections 1 and 3
+  (asked for by `git show v0.10.4:working-docs/design/optimization-recommendation.md`).
 - `detector.py`/`database.py` complexity and file size — tracked
   separately now in
   [`../design/complexity-and-file-size-roadmap.md`](../design/complexity-and-file-size-roadmap.md)
@@ -559,19 +559,12 @@ four more logs: the table "The five logs" at the end of this file, after
   `CHANGELOG.md`; added `codemeta.json`, now the source that `codemeta2cff.yml`
   generates `CITATION.cff` from.
 
-## The five logs
+## The logs
 
-By the date an entry was resolved. An item closed in parts is in more than
-one log: search each for `tem N`, which finds "item N" and "Item N". An open
-item is in the roadmap, not here.
-
-| Log | Resolved | Order |
-| --- | --- | --- |
-| [`tech-debt-resolved.md`](tech-debt-resolved.md) | to 2026-10-02 | newest first; no headings |
-| [`tech-debt-resolved-0-5.md`](tech-debt-resolved-0-5.md) | 2026-10-22 to 2026-11-17 | by date; headings only from "Item 46, part" |
-| [`tech-debt-resolved-0-9.md`](tech-debt-resolved-0-9.md) | 2026-11-17 to 2026-11-26 | by date |
-| [`tech-debt-resolved-0-10.md`](tech-debt-resolved-0-10.md) | 2026-11-26 to 2026-12-16 | nearly by date |
-| [`tech-debt-resolved-0-10-3.md`](tech-debt-resolved-0-10-3.md) | from 2026-12-16 | by date |
+Seven logs, by the date an entry was resolved, and which holds which item:
+[`tech-debt-resolved-index.md`](tech-debt-resolved-index.md). An item
+closed in parts is in more than one log. An open item is in the roadmap,
+not here.
 
 ## Since these entries
 
@@ -587,7 +580,7 @@ calls open or left, and where that went:
 - Item 8, the tie-breaker's nudge: decided to stay (item 91 in
   [`tech-debt-resolved-0-10-3.md`](tech-debt-resolved-0-10-3.md)).
 - Item 22, "left to item 31", and item 16, "is item 11": both closed in
-  [`tech-debt-resolved-0-10-3.md`](tech-debt-resolved-0-10-3.md).
+  [`tech-debt-resolved-0-10-5.md`](tech-debt-resolved-0-10-5.md).
 - "Unready database answers silently", "the API keeps raising the raw
   error (item 10)": since 0.4.2 the API raises `DatabaseNotReadyError` too
   ([`database-readiness-gate.md`](database-readiness-gate.md), "After the

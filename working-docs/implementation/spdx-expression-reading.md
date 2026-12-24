@@ -10,9 +10,10 @@ SPDX-License-Identifier: Apache-2.0
 # Reading a whole SPDX expression (PR #61)
 
 What shipped is in `CHANGELOG.md`. This file records the decisions, the
-paths rejected, and the traps that took several review rounds to find; its
-last section, "Rules of the readers", holds the rules of each reader in
-full, of which `AGENTS.md` keeps one line. The two items the PR left open are
+paths rejected, and the traps that took several review rounds to find; the
+rules of each reader in full, of which `AGENTS.md` keeps one line, are in
+[agent-rules.md](agent-rules.md#expression-readers). The two items the PR
+left open are
 closed: item 19 (how deep an expression may be) in
 [tech-debt-resolved-0-5.md](tech-debt-resolved-0-5.md), item 20 (a value
 after a grant; not built as planned) in
@@ -101,109 +102,7 @@ One reader, one resolver, one judge:
 - Re-read the PR description before merging: after the `--id` reversal it
   still described the opposite.
 
-## Rules of the readers
+## Rules that bind
 
-These rules bind as those of `AGENTS.md` do. `AGENTS.md` names the one
-reader of each thing and sends a change of a reader, or of a test of one,
-here; the rules of the name tier are in [name-rules.md](name-rules.md) and
-those of a licence URL in [licence-urls.md](licence-urls.md), "Licence URL".
-Moved from `AGENTS.md` on 2026-12-03 and 2026-12-24.
-
-### Tag value
-
-- A tag value is the rest of its line up to the next tag (`[ \t]`, never
-  `\s`). `identifiers.leading_expression` decides where the expression ends:
-  only AND, OR, WITH join parts, only white space between them; a token none
-  of them bridges ends it; a dangling or unbalanced value is none. Never
-  write the SPDX grammar as a regex; comment closers need no case of their
-  own. A dash or `_` run touching its end, then the end of the value, white
-  space, `.`, `,` or `+`, cuts it: no expression
-  (`dropguard.cut_by_joiners`).
-
-### "Or later" grant
-
-- "Or later" grant: `classify.OR_LATER_PHRASE` is the one phrase reader
-  (imported by `grantsubject`, `identifiers.disambiguate_deprecated_id`,
-  `gplheaders`, `looseid`); `classify.grant_end` finds a grant and its end;
-  `classify.grant_head` is the one rule for the gap between ID and grant (a dash
-  between words, or ONE dash or `_` glued to the ID, is a separator; a glued run
-  of two or more is dropped characters), followed by `before_grant` and the
-  tag's `dash_gap`. The grant qualifies the licence beside it
-  (`identifiers.qualify_trailing_grant`): `MIT OR GPL-2.0 or later` is
-  `GPL-2.0-or-later OR MIT`; with WITH it belongs to the licence. A version
-  number between ID and phrase (a number the phrase starts with counts too,
-  unless it is the ID's own version) means another licence's grant. A grant ends
-  the expression: `resolve()` refuses anything after it but an operator chain
-  (`MIT or later AND ISC`), which a tag hands to it (`grantchain.chain_read`).
-  `grantsubject.grants` is the one reader of whose grant a phrase is (a version
-  after a licence's name, `version`, `v` or `the License`; `Python 3.8 or later`
-  is a tool's): `ranking.or_later_signal` and `only_signal` ask it per licence;
-  a phrase it cannot own (`has_unowned_phrase`) counts as a grant for the
-  tie-breaker and leaves `settle_text`'s `-only` alone (`ranking.leave_signal`,
-  as does a pure licence text). `looseid.declared_grant_id_text` only finds
-  where a grant starts (bare "or later" read as after a number unless
-  `classify.is_negated`). Add a phrasing to `classify.OR_LATER_PHRASE` and to
-  `PHRASES` in `tests/ordering_helpers.py` (`test_match_ordering` and
-  `test_resolver_shapes` hold every reader to it).
-
-### Tag and field
-
-- Tag and `license` field answer only with List operands or `LicenseRef-*` (`MIT
-  OR Apache 2.0`: no answer). `MIT or later` is `MIT+`. No licence for: a
-  detached "+", a mark `resolve()` drops before "or later" (`MIT; or later`), a
-  licence right after a mark (`MIT/Apache-2.0`) or after a grant (`GPL-2.0 or
-  later, ISC`; `looseid.lists_another`, `lists_after_grant`, whose item rule
-  `_lists_another` shares), an "only" after an operand of a list (`MIT OR
-  GPL-2.0 only`: `variants.qualify_trailing_only`). A mark glued to a grant's
-  end (`or later-`, `?`) is refused by `looseid.disambiguate_whole`
-  (`dropguard.glued_marks`) as by `resolve()`. So is a run of end marks
-  (`or later..`, `or later.;`; `dropguard.grant_end_marks`, one reader for
-  `resolveleaf._single`, `disambiguate_whole` and a whole field in
-  `looseid.drops_words`); a tag still reads it
-  (`tests/test_grant_glued_marks.py`). Keywords match in ASCII case only
-  (`(?a:...)` or `re.ASCII`; `tests/test_readers_case.py`).
-
-### "+" and Tier 0
-
-- `plusoperator.PLUS_OPERATOR` is the one reader of "+" (`AGENTS.md` has
-  the rule). `normalize_text` drops a "+" that is no operator, so
-  `detector._try_tier0_short_text` returns None for a value under 30 words
-  that `resolve()` refuses with a "+" reason
-  (`resolvereason.is_plus_refusal`; add new reasons to its constants).
-- Tier 0 asks `resolve()` first for a value under 30 words: what it reads
-  is the answer; what it refuses is matched as before, except after a
-  dropped mark or an unpaired bracket, or (under 10 words only) a "+" that
-  ends or starts a word or stands alone in marks (`MIT++`, `GPL-2.0 (+)`;
-  not `C++`): `resolvereason.refuses_text_match`.
-
-### Marks, a cut ID and "/"
-
-- Marks: a lone bracket or slash at an end (`(MIT`, `MIT)`, `/MIT`, `MIT/`)
-  is refused, a lone quote read (`tests/test_stray_marks.py`); a reference
-  keeps its trailing `-`/`.` in every channel
-  (`exprtokens.expression_tokens`).
-- Cut ID: a bare major (the last number all digits) whose key has a sibling
-  minor on the List names no row (`versionkey.ambiguous_ids`: `loose_id`
-  gives None, `resolveleaf._base` raises `_Ambiguous`, reason `version
-  ambiguous: <IDs>`, in `resolvereason._NO_TEXT_CONDITIONS`). Where a grant
-  was read off the text (`_plus`, `_single`) `_base(granted=True)` exempts
-  it. A run of `-`/`_` joined to the end of a loose ID is a dropped
-  character (`dropguard.trailing_joiners`; on a head before a grant only a
-  run of two or more: `least=2`).
-- "/" is OR only in a whole value (`resolveslash.slash_parts`): each piece
-  an exact-case List ID (a "+" read by `plusoperator`) or `LicenseRef-*`, at
-  least one List ID; never a tag, never inside a `;` part. `MIT/X11` is in
-  `REFUSED_PAIRS`. `tests/slash_pins.py` pins 0.8.3's answers: a move
-  loosens.
-
-### A declared value and the filters
-
-- A line break inside a declared value is refused with the reason `line
-  break: U+000A` (`resolver.line_break`, `exprtokens.LINE_BREAKS`). White
-  space is `White_Space`, read as a space (`exprtokens.PLAIN_SPACES`).
-- A filter (`exclude`, `only_common`, `only_spdx`) never makes a nearer
-  miss the answer: `gramselect.beyond_bar` cuts a text that a removed one
-  beats on both shared grams and score, `idoptions.free_text_hits` a name
-  hit under the best one excluded; a tie stays.
-- The quadratic loops a fix to input reading has added: `s = s[1:-1]` once
-  per bracket, and a rescan of a line once per tag ("Traps" above).
+The rules of each reader, of which `AGENTS.md` keeps one line:
+[agent-rules.md](agent-rules.md#expression-readers).

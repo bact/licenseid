@@ -12,10 +12,10 @@ status: rule (sections 1 to 6) built 2026-11-28; cap (section 7) built 2026-11-2
 
 Status (2026-12-24): built, in 0.10.1 (PRs #256 and #257); roadmap items 68
 and 13 are closed
-([tech-debt-resolved-0-10.md](../implementation/tech-debt-resolved-0-10.md)).
+([tech-debt-resolved-0-10.md](tech-debt-resolved-0-10.md)).
 Section 8 says how the build differs from the plan (a runner-up that a
 marker or `hint` names stays); the record is
-[`whole-text-first.md`](../implementation/whole-text-first.md), section 10.
+[`whole-text-first.md`](whole-text-first.md), section 10.
 Sections 1 to 7 and 9 are the plan as it was put: "today" in them is
 0.10.0. The questions of section 9 are closed: rule A was built with the
 cap, in two pull requests; items 13 and 68 are closed; question 5 went to

@@ -10,7 +10,7 @@ review of the pre-freeze changes of 0.7.0 (2026-11-02), on the whole
 
 Each test was first a pin of what the branch did when the review found it
 (the commit before the fix); it now holds the new answer and names the
-decision (working-docs/design/resolver-0-7-review.md).
+decision (working-docs/implementation/resolver-0-7-decisions.md).
 """
 # pylint: disable=missing-function-docstring
 

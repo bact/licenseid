@@ -68,12 +68,36 @@ Stats are nested `stats[input_type][sub_category]`, each tracking
 `InstrumentedMatcher`). `bench_compare.py` renders this into per-type
 Markdown tables in `summary.md`.
 
+## How `--subset N` picks its fixtures
+
+`select_benchmark_subset` (`bench_single_fixtures.py`) is deterministic: no
+random seed. It sorts the fixture files of Type 3 and Type 4 by family (the
+leading letters of the file name: `GPL`, `MIT`, `CC`, `BSD`) and then by
+file size, a cheap stand-in for text length, and takes every k-th file,
+`k = len(files) // N`. So each family and each length is covered in
+proportion. With `N` files or fewer, all run.
+
+```bash
+# One tree, 70 fixtures of each of Type 3 and Type 4:
+python benchmarks/bench_single.py src <label> perf_eval \
+    "$(date -u +%Y%m%dT%H%M%SZ)" --subset 70
+
+# The working tree against main, 70 fixtures:
+python benchmarks/bench_compare.py --subset 70
+```
+
+70 of 695 short and 555 long fixtures is about 10 and 8 times faster for
+those types. The subset does not replace the full run before a merge that
+changes a score: a narrow set passed where the full run caught a
+regression (`working-docs/implementation/matching-before-0-10-speed.md`,
+"Lessons").
+
 ## The speed gate (`speedgate/`)
 
 `python -m benchmarks.speedgate` compares two frozen source trees of
 licenseid. It records answers before time, and prints each gate of the
 0.10.0 speed plan that its sets can answer
-(`working-docs/design/speed-0-10-plan.md`, sections 6.1 and 6.2).
+(`working-docs/implementation/speed-0-10-plan.md`, sections 6.1 and 6.2).
 
 Rules, each learnt from a wrong number:
 

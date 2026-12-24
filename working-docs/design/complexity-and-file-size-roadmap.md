@@ -61,18 +61,17 @@ after 0.10.4:
 | --- | --- |
 | 1,548 | `CHANGELOG.md` (one file by design) |
 | 815 | `AGENTS.md` (also `CLAUDE.md`, `GEMINI.md`, `.github/copilot-instructions.md`) |
-| 797 | `working-docs/implementation/tech-debt-resolved-0-9.md` |
-| 775 | `working-docs/implementation/whole-texts.md` |
-| 747 | `working-docs/implementation/tech-debt-resolved-0-10.md` |
+| 750 | `working-docs/implementation/tech-debt-resolved-0-10.md` |
 | 707 | `src/licenseid/dbcheck.py` |
 | 707 | `src/licenseid/detector.py` |
 | 705 | `src/licenseid/markers.py` |
-| 700 | `working-docs/implementation/declared-value-resolver-0-7.md` |
+| 711 | `working-docs/implementation/declared-value-resolver-0-7.md` |
 | 689 | `src/licenseid/database.py` |
 | 682 | `tests/test_cli_matrix_judge.py` |
 | 681 | `tests/test_variant.py` |
 | 680 | `working-docs/paper-notes/results-and-findings.md` |
 | 678 | `working-docs/paper-notes/ai-sessions-recent.md` |
+| 670 | `working-docs/implementation/resolver-0-7-decisions.md` |
 | 668 | `src/licenseid/resolveleaf.py` |
 | 664 | `src/licenseid/variants.py` |
 | 664 | `tests/conftest.py` |
@@ -85,10 +84,9 @@ after 0.10.4:
 | 612 | `tests/harness_changes_grams.py` |
 
 `AGENTS.md` (815) is over the hard limit, and nothing checks it: item 2
-below. Within 100 lines of the limit: `tech-debt-resolved-0-9.md` (797),
-`whole-texts.md` (775), `tech-debt-resolved-0-10.md` (747), `dbcheck.py`
-and `detector.py` (707; `detector.py` has its own rule to stay under 800),
-`markers.py` (705), `declared-value-resolver-0-7.md` (700).
+below. Within 100 lines of the limit: `tech-debt-resolved-0-10.md` (750),
+`declared-value-resolver-0-7.md` (711), `dbcheck.py` and `detector.py` (707;
+`detector.py` has its own rule to stay under 800), `markers.py` (705).
 
 ## Backlog, priority order
 
@@ -130,12 +128,14 @@ reader of the form of a grant. It holds a Cognitive 18 function too.
   (`tests/test_grant_spaces.py`, `tests/test_resolver_or_later_marks.py`).
 - Impact 1, Risk 1, Effort 2.
 
-### 4. Three records near the hard limit (Priority 8)
+### 4. Two records near the hard limit (Priority 8)
 
-`tech-debt-resolved-0-9.md` (797) and `whole-texts.md` (775) are closed
-records and grow no more. `tech-debt-resolved-0-10.md` (747) and
-`declared-value-resolver-0-7.md` (700) are closed too; nothing new goes
-into them (`tech-debt-resolved-0-10-3.md` takes the resolved items).
+`tech-debt-resolved-0-10.md` (750) and `declared-value-resolver-0-7.md`
+(711) are closed records; nothing new goes into them
+(`tech-debt-resolved-0-10-5.md` takes the resolved items).
+`tech-debt-resolved-0-9.md` and `whole-texts.md`, near the limit until
+2026-12-24, were split that day (`tech-debt-resolved-0-9-1.md`,
+`template-variables.md`).
 
 - **Fix**: none needed while they stay closed; split one by topic only if
   a reader has to add to it.

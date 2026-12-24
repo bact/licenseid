@@ -13,7 +13,7 @@ title: "Word-gram postings of the List texts (build 8)"
 Status (2026-12-24): current. It covers what `update` stores for Tier 1
 (`textgrams`, `gramstore`: the word 3-gram postings and their stamp) and
 when a lookup trusts it. Task T2 of the 0.10.0 speed plan
-(`working-docs/design/speed-0-10-plan.md`, sections 3.1 to 3.3), released
+(`working-docs/implementation/speed-0-10-plan.md`, sections 3.1 to 3.3), released
 in 0.10.0 (PR #249). Tier 1 reads the postings through
 `database.gram_scores`: [gram-candidates.md](gram-candidates.md).
 
@@ -161,16 +161,7 @@ with `TOK=cjk`: 0 differences in 1,208 inputs.
   `BUILD_VERSION`, and is the shape if it is ever wanted. Pinned in
   `tests/test_decided_limits.py`.
 
-## Detail moved from AGENTS.md (2026-12-03)
+## Rules that bind
 
-`AGENTS.md` kept the rule; this is the detail it gave, as written.
-
-### Database: text_postings
-
-- `text_postings` and `text_posting_ids`: the word 3-gram postings of the
-  texts, with a stamp `update` writes in the same transaction (gram spec,
-  width, counts, a copy of `last_update_datetime`). Used only when they are
-  those of the rows: a stamp that differs, a count that is not the table's
-  or a blob that does not read (`gramstore.Damaged`) and `gramstore` builds
-  the index in memory from the texts, never written back. A change to the
-  gram spec (`textgrams`) bumps `BUILD_VERSION`.
+The rule that binds:
+[agent-rules.md](agent-rules.md#database-text_postings).

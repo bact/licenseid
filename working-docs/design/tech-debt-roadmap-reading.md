@@ -69,8 +69,8 @@ upstream (`JPEWdev/py-spdx-license`; the user is fixing it there). Found on
 
 Found in the review of 2026-11-02 to 11-03. The resolver, readers, BSD and
 short-text leftovers are in `match-resolve-0-8.md`, section 7. Done: see
-`tech-debt-resolved-0-5.md`, `tech-debt-resolved-0-9.md` and
-`tech-debt-resolved-0-10.md`. Open:
+`tech-debt-resolved-0-5.md`, `tech-debt-resolved-0-9.md`,
+`tech-debt-resolved-0-9-1.md` and `tech-debt-resolved-0-10.md`. Open:
 
 - **Readers see `database: empty` during `update`** (1,074 errors over a
   13 s update with four reader threads; 0.6.0 does the same): the single
@@ -206,7 +206,9 @@ and the parity corpus: the whole input moved 6 times, a quoted INI field
 190 times (all but 7 gained an answer).
 
 Closed ones are in
-[`tech-debt-resolved-0-9.md`](../implementation/tech-debt-resolved-0-9.md).
+[`tech-debt-resolved-0-9.md`](../implementation/tech-debt-resolved-0-9.md)
+and
+[`tech-debt-resolved-0-9-1.md`](../implementation/tech-debt-resolved-0-9-1.md).
 Open:
 
 - **`markers.resolve_license_value` and `_first_resolved`** still hold a
@@ -218,7 +220,7 @@ Open:
   is gone (#232, item 58).
 - **Two shapes of a wrapped name still answer** (known gaps of the fix of
   2026-11-18, recorded in
-  [`tech-debt-resolved-0-9.md`](../implementation/tech-debt-resolved-0-9.md)):
+  [`tech-debt-resolved-0-9-1.md`](../implementation/tech-debt-resolved-0-9-1.md)):
   `*Apache License 2.0*.` (marks after an end mark) and `1. Apache License
   2.0` (a list number): `Apache-2.0`, exact, by name.
 - **A `license` field with a mark only at the end** (`Apache License 2.0*`)

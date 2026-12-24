@@ -81,7 +81,7 @@ the en dash `–` in `Data licence Germany – attribution – version 2.0`).
 ## 75. Database leftovers: a file that changes under a program — Priority 10
 
 What is left of the 0.10.0 review; the rest is in
-[`tech-debt-resolved-0-10-3.md`](../implementation/tech-debt-resolved-0-10-3.md).
+[`tech-debt-resolved-0-10-5.md`](../implementation/tech-debt-resolved-0-10-5.md).
 None changes an answer of a normal call. All but the last are about a file that
 changes under a kept detector or a running call:
 

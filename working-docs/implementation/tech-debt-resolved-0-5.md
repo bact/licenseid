@@ -15,8 +15,8 @@ older ones are in [`tech-debt-resolved.md`](tech-debt-resolved.md); this
 part was split from it on 2026-11-16, when it passed the file size limit.
 Item numbers are the roadmap's. The entries up to "Item 46, part" have no
 heading: each is a bullet at the left margin that names its item in its
-first lines. Which log holds which dates: "The five logs" at the end of
-[`tech-debt-resolved.md`](tech-debt-resolved.md).
+first lines. Which log holds which item:
+[`tech-debt-resolved-index.md`](tech-debt-resolved-index.md).
 
 - Two named-pipe tests could hang the suite (item 38, Priority 15;
   2026-10-22). `test_a_named_pipe_is_refused_rather_than_waited_on` and
@@ -271,7 +271,7 @@ first lines. Which log holds which dates: "The five logs" at the end of
     set 9.22 s and 8.85 s; 1,800 `detect(license_id=...)` 0.371 s and
     0.350 s; first match in a new process, ratio median 1.000. The 2026-07
     gain of about 35% dates from when every query opened its own connection
-    (`speed-optimizations-round-2.md`, item 5); `reading()` replaced that.
+    (`matching-before-0-10-speed.md`, item 5); `reading()` replaced that.
   - Rejected: a 4 MB map (still crashes on a cut to 0); no map on the shared
     connection only (a cut during a statement outside a block still
     crashes); a size check before each query (racy, misreads a replaced
@@ -280,7 +280,7 @@ first lines. Which log holds which dates: "The five logs" at the end of
   - Still open: SQLite maps the `-shm` file of a WAL database whatever
     `mmap_size` says; a cut `-shm` of a database left in WAL by an old version
     still kills the process (item 53, closed as a known limit on
-    2026-11-18: [`tech-debt-resolved-0-9.md`](tech-debt-resolved-0-9.md),
+    2026-11-18: [`tech-debt-resolved-0-9-1.md`](tech-debt-resolved-0-9-1.md),
     "Small leftovers"). Not measured: a cold page cache, Linux.
   - Tests: `test_file_cut_between_queries_of_a_block` (child process; cut to
     0, 1 byte, a page, mid-page, cut and extended, half rewritten, replaced)

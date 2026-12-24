@@ -1,6 +1,6 @@
 ---
 Created: 2026-12-21
-Last-Modified: 2026-12-21
+Last-Modified: 2026-12-24
 SPDX-FileContributor: Arthit Suriyawongkul
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
@@ -179,6 +179,83 @@ they are, unless a step says otherwise.
    coverage stay measures; the answer's confidence comes from the policy.
 5. **A rule budget.** A ratchet on hand-written readers (lines, regular
    expressions), as the complexity ceilings are: a new phrasing is data.
+
+## Decisions still to take on the rules (from the review of 2026-10-02)
+
+A roadmap review of 2026-10-02, after PR #68 (item 22), grouped the open
+items into areas that each need a rule, a taxonomy or a decision before any
+fix: once an area has its rule, its items become test cases for it, not
+separate fixes. Three areas are still open and are part of item 93 (item
+31, which held them, is closed). They go together, the grammar first, as
+certainty and ranking build on it. The other three (flags of expressions,
+input and option precedence, exit codes) are decided and built: the rules
+are in `AGENTS.md`, the record under item 31 in
+[`tech-debt-resolved-0-10-5.md`](../implementation/tech-debt-resolved-0-10-5.md).
+
+### 1. SPDX grammar: one reader
+
+Items 93, 33, 20, 26 (19, 30, 33 and 43 are done; item 20 is not built).
+
+Six places each hold part of the grammar: `leading_expression`,
+`is_simple_expression`, the "+" operator regex, `parse_expression`,
+`exprflags.expression_flags`, and `qualify_trailing_grant` with the
+deprecated-ID tables.
+
+Decide:
+
+- one reader that returns a typed tree, with the other judges derived
+  from it;
+- what it does with a grant inside an expression (carry it or refuse: item
+  20; decided 2026-11-17 not to build it, a tag refuses it), `NONE` and
+  `NOASSERTION`, and a "+" in prose (item 30, read by
+  `versionkey.version_key`); a non-ASCII letter refuses the value (item 33,
+  done);
+- one depth cap on every Python version (item 19, done: 150 operators
+  and 150 brackets, `exprparse.parse_expression`);
+- whether to delegate to `py_spdx_license` once it parses "+" in linear
+  time (item 26).
+
+A "/" between List IDs is one more spelling of OR in a whole declared value
+(item 43, done: `resolveslash.py`, exact case, a table of refused pairs, no
+tag). The grammar itself has no "/" and takes none.
+
+Test with a conformance table written from the grammar (SPDX Annex D), not
+from the bugs.
+
+### 2. Certainty: who may answer, and how sure
+
+Items 93 and 28 (item 35 is closed).
+
+Missing taxonomy: the kinds of evidence (declaration, exact ID or name,
+look-alike name, phrase, whole text, close text) and the strongest answer
+each may give.
+
+Decide:
+
+- whether a short phrase hit is evidence or an answer: `BSD` answered `0BSD`
+  at 1 (a single word of a longer name no longer does, PR #168), but a
+  phrase of ten words or more that several licences share gives none since
+  PR #380;
+- what an exact text is: the whole normalised input equal to the licence's
+  text, while the SPDX guidelines let replaceable and omittable text differ
+  (a filled-in copyright line, a title); for a declared value item 52
+  settled it (exact where a list defines the reading);
+- whether a deprecated row with no text stays a Tier 2 candidate (the case
+  of item 35 is closed, PR #212).
+
+### 3. Ranking: certainty apart from closeness
+
+Items 93, 13, and the score cap of item 22.
+
+Each tier ranks on a scale of its own (1.0 to about 1.08); item 22 only
+caps what is shown.
+
+Decide:
+
+- rank on two keys, certainty then closeness, so no cap is needed;
+- whether family disambiguation (GPL family, item 7; Apache-2.0 and Pixar,
+  item 13) is a ranking rule or a step of its own;
+- whether the public `score` stays one number.
 
 ## Open
 

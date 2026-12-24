@@ -49,7 +49,7 @@ value of a licence field as ``resolve()`` reads it), or a span that names
 nothing comes before the text. The floor lifts the licences of the text by
 one amount, so it never changes their order: the member of a same-text group
 that the input declares (``License: GPL-3.0-or-later``) stays the answer.
-Measured in ``working-docs/implementation/whole-text-first.md``.
+Measured in ``working-docs/implementation/first-text-floor.md``.
 """
 
 from collections.abc import Iterable, Mapping, Sequence

@@ -14,11 +14,11 @@ What 0.7.0 built on the 0.6.0 resolver described in
 was built and why, not a user manual: the fields and categories for users are
 in `docs/resolve.md`. Decision numbers (Q for the questions of 2026-10-28, P for
 the provisional decisions of 2026-10-29) are in
-[`../design/resolver-0-7-review.md`](../design/resolver-0-7-review.md); the
-plan and the task list (T0 to T14) are in
-[`../design/resolver-0-7-plan.md`](../design/resolver-0-7-plan.md); the
+[`resolver-0-7-decisions.md`](resolver-0-7-decisions.md), with the
+findings and D1 of the plan (the plan and its task list, T0 to T14:
+`git show v0.10.4:working-docs/design/resolver-0-7-plan.md`); the
 evidence is in
-[`../design/resolver-0-7-evidence.md`](../design/resolver-0-7-evidence.md).
+[`resolver-0-7-evidence.md`](resolver-0-7-evidence.md).
 Pull requests #102 to #152 landed since the `v0.6.0` tag. The sections up
 to "Release hygiene" were written on 2026-10-30; the sections from "The
 CLI and the contract" on record what the closing weeks added (2026-10-31
@@ -686,7 +686,7 @@ or the golden files; edge inputs got the right words.
 ## Measured effect on 0.7.0
 
 See "Measured on 0.7.0" in
-[`../design/resolver-0-7-evidence.md`](../design/resolver-0-7-evidence.md):
+[`resolver-0-7-evidence.md`](resolver-0-7-evidence.md):
 242 of 462 sample values (84.1% of projects, 90.2% of downloads) carry an
 expression; every refusal has a reason. The later pull requests moved one
 sample value.

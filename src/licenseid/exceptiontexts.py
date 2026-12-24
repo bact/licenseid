@@ -24,8 +24,9 @@ coded as a corpus of their own (``TextCorpus.of_texts``) and searched as
 - each ID as the List gives it, a deprecated one too: no variant rule.
 
 ``EXCEPTIONS`` is a fact about the input, beside the answer: nothing joins
-an exception to a licence (the plan: ``working-docs/design/exception-texts.md``,
-D2). :func:`input_exceptions` reads the corpus of a database
+an exception to a licence (the decisions:
+``working-docs/implementation/exception-texts.md``, D2).
+:func:`input_exceptions` reads the corpus of a database
 (``dbcache.ListTexts.exception_corpus``), built once per rebuild; none is
 searched within ``textnames.skipped``, where nothing prints it.
 
@@ -38,7 +39,7 @@ text answer would leave out; joining them with ``WITH`` would be a
 conclusion neither the List nor the file states. An exception text
 elsewhere in the file leaves the answer. That search runs whatever
 ``textnames.skipped`` says, so every output gives one answer. Counted in
-``working-docs/design/exception-texts-evidence.md``.
+``working-docs/implementation/exception-texts.md`` ("The count before D3").
 """
 
 from collections.abc import Sequence

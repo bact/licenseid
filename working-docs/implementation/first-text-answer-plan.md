@@ -11,10 +11,10 @@ status: the floor of section 5.3 built 2026-12-02 (section 12), in 0.10.1
 # Plan: the first whole text of a file gives no answer
 
 Status (2026-12-24): built, in 0.10.1; roadmap item 82 is closed
-([tech-debt-resolved-0-10.md](../implementation/tech-debt-resolved-0-10.md)).
+([tech-debt-resolved-0-10.md](tech-debt-resolved-0-10.md)).
 What was built is the floor of section 5.3, not the documentation-only
 recommendation of sections 5.1 and 9: section 12 says how, and the record is
-[`whole-text-first.md`](../implementation/whole-text-first.md), section 11.
+[`first-text-floor.md`](first-text-floor.md).
 Sections 1 to 11 are the plan as it was put, with its counts; "today" in
 them is 2026-11-28.
 
@@ -447,7 +447,7 @@ gate with an A/A twin, `--pop`, the options set.
 The maintainer chose to build the floor of section 5.3 (question 2), with
 the recommended answers to questions 3 and 4: the first of several texts
 too, and a row that already answers may rise. Record:
-`working-docs/implementation/whole-text-first.md`, section 11.
+`working-docs/implementation/first-text-floor.md`.
 
 Not as planned:
 

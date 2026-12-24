@@ -12,7 +12,7 @@ SPDX-License-Identifier: Apache-2.0
 Status (2026-12-24): a dated record of measurements, kept as measured. The
 plan it fed is built and released as 0.10.0; "present" below is 0.9.4, and
 "prototype" is not the code that shipped (the built engine's numbers are in
-the Outcome of the plan and in `../implementation/`).
+the Outcome of the plan and in the notes it names).
 
 What thirteen rounds of profiling and prototyping measured, on 2026-11-26 and
 2026-11-27. Input to [`speed-0-10-plan.md`](speed-0-10-plan.md); no code
@@ -395,7 +395,7 @@ labelled READMEs, and costs half as much again.
 ## Inputs the roadmap names
 
 Run on 2026-11-27 after release 0.9.4, for the open items of
-[`tech-debt-roadmap.md`](tech-debt-roadmap.md) that this work touches.
+[`tech-debt-roadmap.md`](../design/tech-debt-roadmap.md) that this work touches.
 Top row and seconds of CPU.
 
 | Item and input | Present | Prototype |

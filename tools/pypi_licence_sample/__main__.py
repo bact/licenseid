@@ -35,7 +35,7 @@ Three steps, run as ``python -m tools.pypi_licence_sample``:
     full sorted set (the value and every answer column).
 
 Standard library and ``licenseid`` only. Findings are recorded in
-``working-docs/design/resolver-0-7-evidence.md``.
+``working-docs/implementation/resolver-0-7-evidence.md``.
 """
 
 import argparse
