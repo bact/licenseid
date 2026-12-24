@@ -25,6 +25,7 @@ from docs_blocks import (
     links,
     name_of,
     pages,
+    prose_lines,
     section,
     slugs,
     table,
@@ -45,6 +46,8 @@ CLI = DOCS / "cli.md"
 _UNICODE_ESCAPE = re.compile(r"\\u([0-9a-fA-F]{4})")
 RESOLVE = DOCS / "resolve.md"
 RESOLVE_VALUES = DOCS / "resolve-values.md"
+RESOLVE_NAMES = DOCS / "resolve-names.md"
+RECORD = DOCS / "detect-record.md"
 #: The section of docs/cli.md that documents each command. "Common options"
 #: (under detect's heading) serve detect and the is-* commands too.
 SECTIONS = {
@@ -141,9 +144,11 @@ def _steps(part: Mapping[str, typing.Any]) -> list[dict[str, typing.Any]]:
 def test_each_step_kind_is_documented(corpus: list[resolvertypes.Resolution]) -> None:
     kinds = {s["kind"] for p in _parts(corpus) for s in _steps(p)}
     kinds |= set(resolvertypes.LEXICAL_KINDS) | set(resolvertypes.LIST_PROVIDES)
-    # A step kind is named on the page that reads it: either of the two.
+    # A step kind is named on the page that reads it: the result's, or one
+    # of the two pages of the values (resolve-names.md was part of the other).
     spans = set(code_spans(text_of(RESOLVE)))
     spans |= set(code_spans(text_of(RESOLVE_VALUES)))
+    spans |= set(code_spans(text_of(RESOLVE_NAMES)))
     assert not kinds - spans, f"docs/resolve*.md: step kinds {kinds - spans} not named"
 
 
@@ -173,8 +178,7 @@ def test_each_step_kind_of_the_table_is_one_the_code_has() -> None:
     )
     stale = set(_detail_rows()) - code - {"drop"}
     assert not stale, f"docs/resolve.md: step kinds {stale} are not in the code"
-    flow = section(DOCS / "resolve-flow.md", "## Step kinds, categories and trust")
-    given = table(flow, "Category (strong to weak)")[1]["Given by"]
+    given = _category_rows()[1]["Given by"]
     assert set(re.findall(r"`(\w+)`", given)) <= code
 
 
@@ -283,22 +287,47 @@ def test_each_key_of_a_result_is_documented(kind: type, page: Path) -> None:
 
 
 def test_each_field_of_the_detect_record_is_documented() -> None:
+    """The table of docs/detect-record.md lists the fields in the order of
+    the record, and each has a section of its own name."""
     keys = [
         field.partition("=")[0] for field in no_detection_line("no match").split("\t")
     ]
-    spans = set(code_spans(section(DOCS / "output.md", "## Default and verbose text")))
-    missing = [k for k in keys if k not in spans]
-    assert not missing, f"docs/output.md: record fields {missing} missing"
+    rows = table(section(RECORD, "## The fields"), "Key")
+    assert [unticked(r["Key"]) for r in rows] == keys, "docs/detect-record.md: table"
+    headings = {
+        span
+        for _, line in prose_lines(text_of(RECORD))
+        if line.startswith("## ")
+        for span in code_spans(line)
+    }
+    missing = [k for k in keys if k not in headings]
+    assert not missing, f"docs/detect-record.md: fields {missing} have no section"
 
 
-def test_the_category_table_of_resolve_flow_is_the_code() -> None:
-    text = section(DOCS / "resolve-flow.md", "## Step kinds, categories and trust")
-    rows = table(text, "Category (strong to weak)")
-    got = [(r["Category (strong to weak)"].strip("`"), r["Trust"]) for r in rows]
+def _category_rows() -> list[dict[str, str]]:
+    """The rows of the category table of docs/resolve.md, the one such table
+    of the docs (resolve-flow.md links to it)."""
+    return table(section(RESOLVE, "## Steps and categories"), "Category")
+
+
+def test_the_category_table_of_resolve_is_the_code() -> None:
+    """Every category, in order, with its trust; the step kinds that give
+    ``lexical`` are ``LEXICAL_KINDS``. ``test_resolver_shapes`` holds the
+    ``EXACT`` column of the same table to the code."""
+    rows = _category_rows()
+    got = [(unticked(r["Category"]), unticked(r["Trust"])) for r in rows]
     want = [(c, resolvertypes.TRUST[c]) for c in resolvertypes.CATEGORY_ORDER]
-    assert got == want, "docs/resolve-flow.md: the category table is not CATEGORY_ORDER"
+    assert got == want, "docs/resolve.md: the category table is not CATEGORY_ORDER"
+    assert all(r["Given by"] for r in rows), "docs/resolve.md: an empty Given by"
     lexical = set(re.findall(r"`(\w+)`", rows[1]["Given by"]))
-    assert lexical == set(resolvertypes.LEXICAL_KINDS), "docs/resolve-flow.md: lexical"
+    assert lexical == set(resolvertypes.LEXICAL_KINDS), "docs/resolve.md: lexical"
+
+
+def test_resolve_flow_keeps_no_category_table_of_its_own() -> None:
+    """One table: a second one on resolve-flow.md would go unchecked."""
+    flow = section(DOCS / "resolve-flow.md", "## Step kinds, categories and trust")
+    assert "resolve.md#steps-and-categories" in flow
+    assert not [line for line in flow.splitlines() if line.startswith("|")]
 
 
 def _broken(page: Path) -> list[str]:

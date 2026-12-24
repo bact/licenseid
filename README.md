@@ -117,7 +117,7 @@ STEP=plus_to_or_later	FROM=GPLv2+	TO=GPL-2.0-or-later
 ```
 
 Which field to read for an answer, its fit, a fragment or the licence texts a
-file holds: [output](https://github.com/bact/licenseid/blob/main/docs/output.md#which-field-to-read).
+file holds: [the record of `detect`](https://github.com/bact/licenseid/blob/main/docs/detect-record.md#which-field-to-read).
 
 ### Licence checks in scripts
 

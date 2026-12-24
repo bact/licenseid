@@ -304,40 +304,21 @@ its ID is the operator; a `+` after a space or a bracket is `malformed`.
 ## Step kinds, categories and trust
 
 Source: [`resolvertypes.py`](../src/licenseid/resolvertypes.py). The category
-of a value is the weakest of its steps, in the order below (earlier is
-stronger). Ten step kinds change only form and count as `lexical`.
+of a value is the weakest of its steps, in the order of the table of [steps
+and categories](resolve.md#steps-and-categories) (earlier is stronger), which
+gives the trust of each category and what gives it. Ten step kinds change
+only form and count as `lexical`.
 
-| Category (strong to weak) | Trust | Given by |
-| --- | --- | --- |
-| `exact` | identity | no step at all |
-| `lexical` | identity | `trim`, `unquote`, `brackets`, `id_case`, `operator_case`, `whitespace`, `reorder`, `dedupe`, `trailing_name`, `trove_path` |
-| `listed_name` | list_data | the value is a List name |
-| `deprecated_equal_successor` | list_data | the List says what replaced a deprecated ID |
-| `plus_to_or_later` | list_data | `X+` read as `X-or-later` |
-| `stated_qualifier` | author_words | the author wrote "or later" |
-| `separator` | resolver_rule | a loose ID, an end mark, an unbalanced quote, a hidden character at an end that is not zero-width |
-| `version_spelling` | resolver_rule | `Apache2`, `GPLv3` (not a bare major with another minor, `Apache-1`: refused) |
-| `prose_form` | resolver_rule | `BSD 3-Clause License` |
-| `text_title` | resolver_rule | `CC0 1.0 Universal` |
-| `alias_name` | resolver_rule | `New BSD` |
-| `license_url` | resolver_rule | `https://spdx.org/licenses/MIT` |
-| `trove_name` | resolver_rule | a trove classifier name |
-| `deprecated_ambiguous` | list_data | a deprecated ID with no known successor |
-| `assumed_only` | none | a deprecated ID the List split (`GPL-3.0`) |
-| `malformed` | none | the value breaks a rule (`MIT +`, `MIT AND`) |
-| `unresolved` | none | nothing read |
-
-The trust column is that of the category (`TRUST`). The trust of a result
-is the weakest of its category's, its steps' and its operands' (step 11),
-so it can be weaker than this column says.
+The trust column of that table is that of the category (`TRUST`). The trust
+of a result is the weakest of its category's, its steps' and its operands'
+(step 11), so it can be weaker than the column says.
 
 The `drop` kind is a step that did not apply (`applied` false). A step cites
 a list only if its kind rests on one (`LIST_PROVIDES`); `trove_name` and
 `trove_path` cite the trove list, never an authority on IDs.
 
-`tests/test_resolver_shapes.py` checks the category table of
-[the result of `resolve()`](resolve.md#steps-and-categories) against the
-code; `tests/test_docs_vocabulary.py` checks this one, and
+`tests/test_resolver_shapes.py` and `tests/test_docs_vocabulary.py` check
+that table against the code, and
 `tests/test_docs_examples.py` runs the worked examples below.
 
 ## Worked examples

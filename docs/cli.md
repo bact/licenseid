@@ -193,7 +193,8 @@ License++`) and a usage error as `--id` (exit 2).
   1 (default 0.85). A value outside 0 to 1 exits 2. `licenseid detect
   --threshold 0 --top 1 -v` shows the nearest result when there is no
   answer; the `REASON` of the record says why there was none, and `TEXTS`
-  the licence texts the input holds ([output.md](output.md#reason)). Under
+  the licence texts the input holds
+  ([detect-record.md](detect-record.md#reason)). Under
   `REASON=several texts` and `REASON=several licenses fit` there is no
   result to show at any threshold.
 - `--top <n>`: Keep at most this many results (default 3); below 1 exits 2.
@@ -204,12 +205,13 @@ License++`) and a usage error as `--id` (exit 2).
   is listed beside it: an Apache-2.0 notice alone gives `Apache-2.0`, then
   `FSL-1.1-ALv2` and `ECL-2.0`.
 - `--exact`: Keep only exact results (`EXACT=true`, see
-  [output.md](output.md#exact)).
+  [detect-record.md](detect-record.md#exact)).
 - `--pop/--no-pop`: Weigh results by popularity, or not (default off).
 - `--variant auto|as-written|only|or-later`: What to answer for a licence
   that has an `-only` and an `-or-later` form when the input does not say
   which (`GPL-2.0`, the text of the GPL). `VARIANT_STATED`
-  ([output.md](output.md#variant_stated)) says whether the input said it.
+  ([detect-record.md](detect-record.md#variant_stated)) says whether the
+  input said it.
   - `auto` (default) keeps a declared value as written (`GPL-2.0` stays
     `GPL-2.0`, as `resolve` gives it, with `VARIANT_STATED=false`). For a
     licence text or name it answers `-or-later` first where the input
@@ -249,7 +251,7 @@ License++`) and a usage error as `--id` (exit 2).
 terms for coverage, a marker's confidence, a phrase few licences share and,
 with `--pop`, popularity. It prefers the tightest match: a short permissive
 licence, not a superset that shares the same preamble. The score ranks
-candidates; it does not measure fit: [output](output.md#score) says what
+candidates; it does not measure fit: [the record](detect-record.md#score) says what
 `SCORE`, `SIMILARITY` and `COVERAGE` measure.
 
 ## Resolve a declared value
