@@ -17,7 +17,6 @@ import json
 from collections.abc import Generator
 from pathlib import Path
 from typing import Any
-from unittest.mock import patch
 
 import pytest
 from conftest import GivenWarnings
@@ -26,9 +25,14 @@ from matcher_db import PROSE, Lic, seeded_db
 
 from licenseid.deprecatedids import BARE_TO_OR_LATER, DEPRECATED_BARE_LICENSE_IDS
 from licenseid.detector import LicenseDetector
-from licenseid.idoptions import excluded_ids, free_text_hits, upgraded_options
+from licenseid.idoptions import (
+    excluded_ids,
+    free_text_hits,
+    upgraded_options,
+    word_for_word,
+)
 from licenseid.normalize import normalize_text
-from licenseid.types import DetectOptions, RawMatch
+from licenseid.types import DetectOptions, Method, RawMatch
 
 LONG = Path(__file__).parent / "fixtures" / "license-text-long"
 MIT = json.loads((LONG / "MIT.json").read_text(encoding="utf-8"))["license_text"]
@@ -347,15 +351,66 @@ def test_a_declaration_is_no_bar_and_never_cut() -> None:
     assert [m["license_id"] for m in found] == ["A", "B"]
 
 
-def test_a_name_hit_that_exclude_removed_ends_the_search(
-    detector: LicenseDetector,
+# --- The words left when exclude removes the name (roadmap item 74) ---
+
+_BY, _SA = "CC-BY-4.0", "CC-BY-SA-4.0"
+_BY_NAME = "Creative Commons Attribution 4.0 International"
+_SA_HEADING = (
+    "Creative Commons Attribution-ShareAlike 4.0 International Creative Commons"
+    " Corporation is not a law firm and does not provide legal services"
+)
+_SA_REST = (  # long enough that the heading is a fragment of the text
+    " or legal advice distribution of these public licenses does not create a"
+    " lawyer client or other relationship and the corporation makes its"
+    " licenses and related information available on an as is basis"
+)
+_NEAR = "licensed under the open commons attribution 4.0 international terms"
+
+
+@pytest.fixture(name="commons", scope="module")
+def _commons() -> Generator[LicenseDetector, None, None]:
+    """Two licences whose names nest, and one whose text only resembles a
+    sentence that names the first."""
+    rows = (
+        Lic(_BY, _BY_NAME, search_text=normalize_text(f"{_BY_NAME} by terms")),
+        Lic(
+            _SA,
+            "Creative Commons Attribution Share Alike 4.0 International",
+            search_text=normalize_text(_SA_HEADING + _SA_REST),
+        ),
+        Lic("Near-1.0", "Near Licence", search_text=normalize_text(_NEAR)),
+    )
+    for path in seeded_db("test_exclude_words_left", rows):
+        yield LicenseDetector(path)
+
+
+def test_a_text_near_the_words_left_is_no_answer(commons: LicenseDetector) -> None:
+    """A nearer miss: on the full List ``CAL-1.0`` for this sentence."""
+    text = f"licensed under the {_BY_NAME} terms of the authors"
+    assert answers(commons, text=text)[:1] == [_BY]
+    assert "Near-1.0" not in answers(commons, text=text, exclude=[_BY])
+
+
+def test_a_text_that_holds_the_words_left_answers(commons: LicenseDetector) -> None:
+    """The heading of the CC-BY-SA-4.0 text: its name hit was the wrong
+    licence, and the caller excludes it."""
+    assert answers(commons, text=_SA_HEADING)[:1] == [_BY]
+    assert answers(commons, text=_SA_HEADING, exclude=[_BY]) == [_SA]
+
+
+@pytest.mark.parametrize(
+    ("method", "similarity", "kept"),
+    [
+        ("text", 1.0, True),
+        ("text", 1.0 - 1e-12, True),  # up to float rounding
+        ("text", 0.992, False),  # as pkgconf for a sentence of real prose
+        ("text", None, False),
+        ("tag", None, True),  # stated, not matched
+    ],
+)
+def test_only_a_text_found_word_for_word_is_kept(
+    method: Method, similarity: float | None, kept: bool
 ) -> None:
-    """With the name the input holds excluded, the words left are no text to
-    match: the text tiers would find a nearer miss (on the full List,
-    ``CAL-1.0`` for "licensed under the Creative Commons Attribution 4.0
-    International" without ``CC-BY-4.0``; roadmap item 74)."""
-    text = f"licensed under the {GPL} only"
-    assert answers(detector, text=text)[:1] == [ONLY]
-    with patch.object(LicenseDetector, "_run_tier1_and_tier2", autospec=True) as tiers:
-        assert detector.detect(text=text, exclude=[ONLY]) == []
-    tiers.assert_not_called()
+    match = _hit("A", 0.95, similarity=similarity)
+    match["method"] = method
+    assert bool(word_for_word([match])) is kept

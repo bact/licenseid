@@ -343,11 +343,14 @@ From the docs audit of 2026-12-03 (reported by the audit, not rerun):
 `detect(text="licensed under the GNU General Public License v2.0 only",
 exclude=["GPL-2.0-only"])` answers `3D-Slicer-1.0` by text at 0.8624, with
 `BSD-Protection` (0.8182) beside it: with the name hit excluded, nine words
-of prose reach the text tiers and a weak match clears 0.85. Fixed (branch
-`exclude-ends-name-search`): a name hit that `exclude` removed ends the
-search. Measured on every List name in three sentences (2,124 inputs) with
-its own ID excluded: 6 answers move, all text matches (`CAL-1.0`,
-`Community-Spec-1.0` for Creative Commons sentences) to none; none lost.
+of prose reach the text tiers and a weak match clears 0.85. Fixed (PR
+#378): then only a text that holds the words as written answers
+(`idoptions.word_for_word`). Measured with the name's ID excluded: every
+List name in three sentences (2,220 inputs), 40 answers move, all wrong, to
+none (`CAL-1.0`, `3D-Slicer-1.0`, `Brian-Gladman-3-Clause`); 3,490 fragments
+of 12 to 28 words of the List texts, 1 moves, `NPL-1.0` for a heading of
+MPL-1.0. Ending the search there instead lost 71 right answers (the heading
+of CC-BY-SA-4.0, whose name hit is `CC-BY-4.0`).
 
 Impact 2, Risk 2, Effort 3.
 
