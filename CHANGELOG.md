@@ -15,7 +15,9 @@ and this project adheres to
 
 - **Behaviour change:** `detect` gives no answer for a fragment that the
   texts of several licences hold word for word (a BSD disclaimer, the end of
-  the GPL-2.0 text), not the one the sort picked ([#PR])
+  the GPL-2.0 text), not the one the sort picked ([#380])
+
+[#380]: https://github.com/bact/licenseid/pull/380
 
 ## [0.10.4] - 2026-12-23
 
