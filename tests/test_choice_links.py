@@ -173,7 +173,12 @@ def test_what_goes_on_with_the_list_is_read(
 
 
 @pytest.mark.parametrize(
-    "name", ["GPLv3", "AGPLv3", "LGPLv2.1", "MPLv2", "Unlicensed", "NonCommercial"]
+    "name",
+    [
+        *("GPLv3", "AGPLv3", "LGPLv2.1", "MPLv2", "Unlicensed", "NonCommercial"),
+        *("CC BY 4.0", "CC_BY_4.0", "GNU General Public License v3", "ODbL"),
+        *("Mozilla Public License 2.0", "Eclipse Public License"),
+    ],
 )
 def test_a_badge_of_another_licence_is_kept(name: str) -> None:
     badge = f"[![License: {name}](https://example.org/badge.svg)](LICENSE)"
