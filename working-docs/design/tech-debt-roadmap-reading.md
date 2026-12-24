@@ -1,6 +1,6 @@
 ---
 Created: 2026-11-24
-Last-Modified: 2026-12-20
+Last-Modified: 2026-12-23
 SPDX-FileContributor: Arthit Suriyawongkul
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
@@ -332,6 +332,16 @@ cut version is a choice, not a spelling: `Apache-1` may mean `Apache-1.0` or
   fall to the text tier (`MIT-0` at 0.914). Fixed by item 47: `License:
   MIT-`, `Licensed under the Apache-1 license`, `MVT-1`, `Sendmail-8`,
   `Apache License 1`.
+- **The cut reference, weighed 2026-12-23**: the tag reader ends a value at
+  any mark, so the same applies to IDs (`MIT>b` is `MIT`, `MIT"b` too), and
+  markup relies on it: `MIT</license>`, `LicenseRef-acme">` and `"MIT"/>`
+  answer, where `resolve()` refuses all of them. Options: (a) keep the
+  reading (a mark ends a tag; `resolve()` reads a whole value, a tag a line
+  of source); (b) refuse a mark followed by a letter or digit with no space
+  (`>b`), which also refuses `</license>` unless markup is told apart, a
+  new rule; (c) refuse only inside a `LicenseRef-*`, which leaves `MIT>b`
+  and splits one reader in two. Recommendation: (a), until a real tag of
+  the form is found; none is known (0 in the corpora of the tests).
 - Impact 1, Risk 2, Effort 2.
 
 ## 55. Publish the lists `resolve()` reads — Priority 12
@@ -467,6 +477,15 @@ Decided 2026-11-28: no answer stands until real values are counted (the
 registry entries of the sbomminbench project are one place). The item
 stays open as that measurement.
 
+Counted 2026-12-23 on the ecosyste.ms package search (all registries; it
+filters by the normalised licence, not by the value as written): 613
+packages normalise to `HPND`, 2,059 to `DOC`, none to both (neither is in
+the other's licence facet), and none to `HPND-doc` or `HPND-Intel`. The
+PyPI sample (10,000 projects) and the parity corpus hold no value with
+`HPND`. Still no real value of either reading: no answer stands. A raw
+`HPND/DOC` the search normalises to something else is not seen by this
+count; the sbomminbench registry entries are still uncounted.
+
 Impact 2, Risk 2, Effort 3.
 
 ## 79. The relation of two licences — Priority 15
@@ -546,6 +565,12 @@ input. A decision for the maintainer: whether a field, which declares, may
 take it (through `resolve_with` on the whole list in place of
 `ruleread.detect_read`, for a field only). First count how many real
 manifests hold such a value; none is known.
+
+Counted 2026-12-23: none of the 32 deprecated List names, in any form,
+appears among the values of the PyPI sample (10,000 projects, 462 distinct
+values) or the parity corpus (141 rows). With nothing to gain on either
+corpus, the recommendation is to keep no answer (precision over recall)
+until a value is seen; the decision stays the maintainer's.
 
 Impact 1, Risk 2, Effort 2.
 
