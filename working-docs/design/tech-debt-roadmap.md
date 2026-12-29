@@ -286,11 +286,14 @@ none, never the tiers' answer of one licence; only a statement with no
 text held and no GNU grant leaves the tiers to answer.
 Open:
 
-- The closed list gives none where a GNU licence is named by an acronym or
-  ID ("GPLv2", "dual BSD/GPLv2"), version first ("version 2 of the GNU
-  GPL") or with no version (fuse), and where it names a licence the List
-  has no word for ("Boost", "a commercial license"). Each is half a choice
-  where a half answered before; a GNU acronym reader would win these back.
+- A GNU licence named by its acronym and a version ("the MIT or GPL Version 2
+  licenses", JSZip's "or the GPLv3 license") is a party with no text held
+  (`choicenames.gnu_stems`, 0.11.1): of 1,090 real texts with a choice and
+  such a name 9 moved, 7 to the right pair and 2 from half a choice to
+  none. The closed list still gives none for a version first with no text
+  held ("version 2 of the GPL"), no version ("the MIT and GPL licenses", 70
+  of the 124 "dual licensed" statements with an acronym) and a name the List
+  has no word for ("Boost", "a commercial license").
 - The choice reader takes no part from a licence whose text the input
   does not hold whole (Linux's tipc and CAN headers), a third licence or
   two GNU licences.
@@ -302,10 +305,13 @@ Open:
     "It is", a page with no title: the tiers still answer one licence of
     the choice there where its text follows.
   - "available under one of the following licenses:" before the MIT and ISC
-    texts gives `MIT` at 1.0: no phrase of a choice reads "one of".
-- jQuery's header (a copyright line, then "Dual licensed under the MIT or GPL
-  Version 2 licenses.") gives none; it gave `GPL-2.0-only`, half the choice,
-  until 0.11.1. The GNU acronym reader above would give both.
+    texts gives `MIT` at 1.0: no phrase of a choice reads "one of". Measured:
+    one of 21,432 real texts writes it (PolyForm or commercial). Not worth
+    a phrase.
+- jQuery's header ("Dual licensed under the MIT or GPL Version 2 licenses.")
+  gives none; it gave `GPL-2.0-only`, half the choice, until 0.11.1. In the
+  way: `/*!` is read as the end of a sentence, a title comes first, and a
+  bare address (`http://jquery.org/license`) after it counts as terms.
 - A choice of two licences only named is read (0.10.6): a name that
   `resolve()` reads whole as one List licence, no GNU one, is a party
   (`choicematch._licence_named`), in a short input too (`short_choice`,
@@ -325,8 +331,8 @@ Open:
   [UNLICENSE](...)", then "Documentation"); or it is in no phrase row
   ("Licensed under the Apache License, Version 2.0 ... or the MIT license,
   at your option", with "Dual-licensed to be compatible with the Rust
-  project" one half still answers); or a GNU name has no version or is an
-  acronym ("the MIT and GPL licenses").
+  project" one half still answers); or a GNU name has no version
+  ("the MIT and GPL licenses").
 - Beside a named subject ("JSZip is dual-licensed ...") or none ("Dual
   licensed under ..."), any sentence after the statement leaves the
   answer of `main`, half a choice included (`MIT` for a README that goes on
@@ -433,9 +439,6 @@ Open:
   "comes from", "Thanks to") is taken as the work. A statement is cut 400
   characters after its phrase, at a blank line or at "!": an "except"
   past that cut is not read.
-- A GNU licence the offer names by an acronym with a version and no GNU
-  text held ("the MIT license or the GPL version 2", "GPLv2+") gives no
-  GNU party (`licence_grants` reads none), so half a choice: none.
 - A statement after a heading line with no full stop ("Copyright 2020
   Foo" on the line before) is not read: its subject starts with the
   heading. A commercial alternative ("may also be used under a commercial
