@@ -245,7 +245,7 @@ def test_a_missing_title_is_optional(detector: LicenseDetector) -> None:
     """The template marks it so. Zlib's core has no fewer words than its
     text: its title is known by the template alone."""
     mit = detector.compare(named("MIT").replace("MIT License", ""), "MIT")
-    assert terms(mit) == [("missing", "optional", None, "mit license")]
+    assert terms(mit) == [("omitted", "optional", None, "mit license")]
     zlib = detector.compare(long_text("Zlib").replace("zlib License", ""), "Zlib")
     assert [run["place"] for run in runs_of(zlib)] == ["optional"]
 
@@ -431,7 +431,7 @@ def test_a_term_in_the_place_of_an_optional_word(detector: LicenseDetector) -> N
         if run["kind"] != "filled"
     ]
     assert found == [
-        ("missing", "optional", "specific"),
+        ("omitted", "optional", "specific"),
         ("added", "inside", "paying for"),
     ]
 
@@ -517,9 +517,9 @@ def test_a_sentence_is_not_read_as_a_missing_appendix(
     except in compliance with the License"), most copies have no appendix."""
     terms = long_text("Apache-2.0").partition("END OF TERMS")[0] + end
     runs = runs_of(detector.compare(terms, "Apache-2.0"))
-    assert {run["kind"] for run in runs} == {"missing"}
+    assert {run["kind"] for run in runs} == {"missing", "omitted"}
     runs = runs_of(detector.compare(f"{terms}{words}.", "Apache-2.0"))
-    added = [(r["place"], r["file_words"]) for r in runs if r["kind"] != "missing"]
+    added = [(r["place"], r["file_words"]) for r in runs if r["file_words"]]
     assert added == [("after", words.lower())]
 
 
@@ -530,9 +530,7 @@ def test_the_notice_of_an_appendix_is_read(detector: LicenseDetector) -> None:
     notice = rest[rest.index("Copyright [yyyy]") :]
     text = head + notice.replace("[yyyy] [name of copyright owner]", "2024 Foo")
     runs = runs_of(detector.compare(text, "Apache-2.0"))
-    assert [r["file_words"] for r in runs if r["kind"] != "missing"] == [
-        "copyright 2024 foo"
-    ]
+    assert [r["file_words"] for r in runs if r["file_words"]] == ["copyright 2024 foo"]
     assert runs[-1]["copyright"]
 
 
@@ -570,3 +568,28 @@ def test_a_licence_without_a_text(detector: LicenseDetector, tmp_path: Path) -> 
         conn.execute("DELETE FROM license_texts WHERE license_id = 'MIT'")
     result = LicenseDetector(path).compare(long_text("MIT"), "MIT")
     assert (result["status"], result["runs"]) == ("no text", None)
+
+
+@pytest.mark.parametrize(
+    ("old", "new", "run"),
+    [
+        ("may not use this", "may use this", ("missing", None, "not")),
+        ("agreed to in", "refused in", ("replaced", "refused", "agreed to")),
+        ("express or implied", "express or any implied", ("added", "any", None)),
+    ],
+)
+def test_a_change_in_an_optional_part(
+    detector: LicenseDetector,
+    old: str,
+    new: str,
+    run: tuple[str, str | None, str | None],
+) -> None:
+    """The file keeps the part, so it is no part left out: some hold terms, as
+    that of LGPL-3.0, which is the whole GPL-3.0."""
+    head, mark, rest = long_text("Apache-2.0").partition("APPENDIX")
+    assert old in rest
+    result = detector.compare(head + mark + rest.replace(old, new), "Apache-2.0")
+    assert [
+        (r["kind"], r["file_words"], r["license_text"]) for r in runs_of(result)
+    ] == [run]
+    assert runs_of(result)[0]["place"] == "optional"

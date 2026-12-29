@@ -6,6 +6,8 @@
 """The rules of ``licenseid.textruns`` and ``licenseid.textcompare`` on small
 word lists: which of equal alignments is taken, and where a run stands."""
 
+from dataclasses import replace
+
 import pytest
 
 from licenseid import textcompare
@@ -64,7 +66,7 @@ def test_words_added_beside_the_terms(
 
 @pytest.mark.parametrize("optional", ["-o-", None])
 def test_optional_words_at_the_ends_of_a_replaced_part(optional: str | None) -> None:
-    """They are missing by themselves; in a text whose optional parts are not
+    """They are left out by themselves; in a text whose optional parts are not
     known nothing is told apart."""
     runs = find_runs(pair("a o b", "x", optional), [])
     assert runs == [
@@ -72,9 +74,14 @@ def test_optional_words_at_the_ends_of_a_replaced_part(optional: str | None) -> 
     ]
     runs = find_runs(pair("o a b o", "x b", "o--o"), [(2, 1, 1)])
     assert runs == [
-        Run("missing", "optional", (0, 1), (0, 0)),
+        Run("omitted", "optional", (0, 1), (0, 0)),
         Run("replaced", "inside", (1, 2), (0, 1)),
-        Run("missing", "optional", (3, 4), (2, 2)),
+        Run("omitted", "optional", (3, 4), (2, 2)),
+    ]
+    runs = find_runs(pair("a b o", "a x", "--o"), [(0, 0, 1)])
+    assert runs == [
+        Run("replaced", "inside", (1, 2), (1, 2)),
+        Run("omitted", "optional", (2, 3), (2, 2)),
     ]
 
 
@@ -107,7 +114,7 @@ def test_words_in_the_place_of_the_start_of_an_optional_part() -> None:
     """They may be a new term: the word before them is one."""
     runs = find_runs(pair("a b c d", "a x c d", ".oo."), [(0, 0, 1), (2, 2, 2)])
     assert [(run.kind, run.place) for run in runs] == [
-        ("missing", "optional"),
+        ("omitted", "optional"),
         ("added", "inside"),
     ]
 
@@ -160,8 +167,8 @@ def test_missing_words_are_optional_where_they_can_be(
         (0, 14, 9, 5, True),  # nine words missing before them
         (0, 15, 10, 5, False),  # ten
         (0, 15, 0, 5, True),  # they go on from the terms
-        (40, 0, 19, 5, True),  # the title
-        (40, 0, 20, 5, False),  # a preamble after it
+        (40, 0, 7, 5, True),  # the title
+        (40, 0, 8, 5, False),  # a preamble after it
     ],
 )
 def test_a_few_words_of_a_part_left_out(
@@ -188,3 +195,54 @@ def test_list_marks_that_stand_together(marks: str, accepted: bool | None) -> No
     both = Pair(["x", "y"], ["x", *marks.split(), "y"], [False] * 2, regions)
     (run,) = find_runs(both, [(0, 0, 1), (1, size + 1, 1)])
     assert run.accepted is accepted
+
+
+@pytest.mark.parametrize(
+    ("start", "size", "kind"),
+    [
+        (7, 1, "omitted"),  # in the title
+        (8, 1, "missing"),  # after it
+        (45, 30, "missing"),  # words of the part on both sides
+        (40, 9, "missing"),  # a few at its start
+        (40, 10, "omitted"),
+        (91, 9, "missing"),  # a few at its end
+        (90, 10, "omitted"),
+        (40, 60, "omitted"),  # the whole part
+    ],
+)
+def test_words_left_out_of_an_optional_part(start: int, size: int, kind: str) -> None:
+    """The licence: a preamble of 20 words, 20 terms, an optional part of 60."""
+    words = [f"w{number}" for number in range(100)]
+    end = start + size
+    both = pair(
+        " ".join(words),
+        " ".join(words[:start] + words[end:]),
+        "o" * 20 + "." * 20 + "o" * 60,
+    )
+    blocks = [(0, 0, start), (end, start, 100 - end)][: 2 if end < 100 else 1]
+    (run,) = find_runs(both, blocks)
+    assert (run.kind, run.place, run.license) == (kind, "optional", (start, end))
+
+
+@pytest.mark.parametrize(
+    ("optional", "in_a_sentence", "place"),
+    [
+        ("oo.", False, "before"),  # a line of its own in the title
+        ("oo.", True, "optional"),
+        (".oo", False, "after"),
+        (".oo", True, "optional"),
+        (".oo.", False, "optional"),
+    ],
+)
+def test_words_added_to_an_optional_part(
+    optional: str, in_a_sentence: bool, place: str
+) -> None:
+    """*in_a_sentence*: they go on from the word before them."""
+    words = [f"w{number}" for number in range(len(optional))]
+    at = optional.index("o") + 1
+    file = " ".join([*words[:at], "x", *words[at:]])
+    both = replace(
+        pair(" ".join(words), file, optional), joined=lambda word: in_a_sentence
+    )
+    (run,) = find_runs(both, [(0, 0, at), (at, at + 1, len(words) - at)])
+    assert (run.kind, run.place) == ("added", place)

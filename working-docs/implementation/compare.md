@@ -34,7 +34,7 @@ there is no score and no verdict, and `detect()` does not change.
 | --- | --- |
 | `before`, `after` | outside the terms; an optional title or appendix is no term |
 | `inside` | in the terms |
-| `optional` | in a part the template marks optional |
+| `optional` | in a part the template marks optional; it can hold terms (LGPL-3.0, HPND) |
 | `variable` | in a replaceable part of the template |
 | `unknown` | in the terms or an optional part: the database cannot say |
 
@@ -56,8 +56,13 @@ of the licence are missing. The pattern takes up to 25 words of the line, so
 such a run may hold a restriction ("Copyright 2024 Foo. Commercial use is
 prohibited."): read its words.
 
-Words added in the place of a missing optional part are an `added` run, never
-`replaced`: they may be a new term.
+An optional part left out is `omitted`: no change. Words gone from a part that
+the file keeps are `missing` or `replaced` (`textruns._left_out`): matched words
+of the part on both sides, or under ten words at one of its ends; the title, the
+first 8 words, may be shortened. Before that
+rule a "not" gone from LGPL-3.0 (115 of 130 such words) or HPND (6 of 7) looked
+like a title left out. Words added in the place of an omitted part are an `added`
+run, never `replaced`: they may be a new term.
 
 ## Rules
 
@@ -70,7 +75,7 @@ Words added in the place of a missing optional part are an `added` run, never
 - Under ten words of an optional part, with ten or more missing beside them, are
   no match but added words (`textruns.without_fragments`): "You may not use this
   file." also starts a sentence of the Apache-2.0 appendix. Longer ones match, and
-  so do words of the title (the first 20 words). Of 6, 8, 10, 14 and 20 words,
+  so do words of the title (the first 8 words). Of 6, 8, 10, 14 and 20 words,
   ten hides the fewest of about 1,700 added fragments (2%, none a restriction).
 - Optional parts come from the templates. `update` stores them as word ranges
   (`optionalparts`; rows `textoptional` of `text_codes`, build 13). A same-text
@@ -115,6 +120,9 @@ On the 3.29.0 List, one process:
   (all right), no `unknown`; median 1.4 ms, 99th percentile 13 ms. Of 642 edits
   inside the terms, made without knowing the rules, its own rule with these
   runs misses 1; with its own aligner, 30. No fault was left on our side.
+- 835 licence texts of a Debian machine: of the runs in an optional part, 211 are
+  `omitted` and about 50 a real difference (GPL-2.0 has "a brief idea", the List
+  "an idea") or the text of a neighbour licence.
 - 771 comparisons on licence files of a Debian machine (copyright files,
   Python packages): the runs rebuild each file.
 - Time: 1.3 ms for MIT, 9 ms for Apache-2.0, 29 ms for GPL-3.0, 0.2 s for a file

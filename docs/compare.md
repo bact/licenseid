@@ -68,21 +68,21 @@ Each entry of `runs` has these keys:
 
 | Key | What it holds |
 | - | - |
-| `kind` | `missing`, `added`, `replaced`, or `filled`: other words in a part the licence lets you replace |
+| `kind` | `missing`, `added`, `replaced`, `filled` (other words in a part the licence lets you replace) or `omitted` (a part the licence lets you leave out, or the start or end of one) |
 | `place` | where it stands (next table) |
-| `start`, `end` | its characters in the text; the same number twice for `missing` |
+| `start`, `end` | its characters in the text; the same number twice for `missing` and `omitted` |
 | `file_text` | what the text has there, as written |
 | `file_words`, `license_text` | the words of the text and of the licence, normalised; `None` for no word |
-| `copyright` | whether the words are in a copyright notice; `True` only for `filled`, `before` and `after` |
+| `copyright` | whether the words are in a copyright notice; `True` only for `filled`, `before` and `after`, never in HTML |
 | `accepted` | for `filled`: whether the template allows these words; else `None` |
 | `open` | for `filled`: whether the template allows any words there; else `None` |
 
 | `place` | Meaning |
 | - | - |
 | `inside` | in the terms of the licence |
-| `optional` | in a part a copy may leave out, such as a title |
+| `optional` | in a part a copy may leave out: a title, but in some licences terms too |
 | `variable` | in a part a copy may replace, such as the copyright holder |
-| `before`, `after` | outside the terms, on a line or in a sentence of its own |
+| `before`, `after` | outside the terms |
 | `unknown` | in the terms or an optional part: the database cannot say, as its stored data is damaged (`licenseid update --force` repairs it) or the licence has no usable template |
 
 The licence's template on the SPDX License List says which parts are optional
@@ -92,8 +92,9 @@ or replaceable.
 
 - A run `inside` is a changed term, or another wording of the same term.
   `compare()` cannot tell which.
-- An `added` run in an `optional` part can be a new term written there. Read its
-  words.
+- An `omitted` run is no change: the licence allows it. Any other run in an
+  `optional` part can be a changed term, as some licences have terms there (the
+  part of LGPL-3.0 is the whole GPL-3.0). Read its words.
 - A `filled` run that is not `accepted` is a wording the template does not
   list.
 - A `filled` run that is `open` can hold more than a name: "Example Ltd, not for

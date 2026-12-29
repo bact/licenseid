@@ -23,8 +23,9 @@ The steps:
 """
 
 import re
-from collections.abc import Callable, Collection, Sequence
+from collections.abc import Callable, Collection, Iterator, Sequence
 from dataclasses import dataclass
+from itertools import groupby
 from typing import Final, NamedTuple
 
 from licenseid.comparetypes import Kind, Place
@@ -52,7 +53,7 @@ _MAX_MARKS: Final = 3
 FRAGMENT_WORDS: Final = 10
 #: A match that starts in the first words of a text is of its title, which a
 #: file may shorten. The preamble that can follow is a part like any other.
-TITLE_WORDS: Final = 20
+TITLE_WORDS: Final = 8
 
 
 class Run(NamedTuple):
@@ -314,10 +315,43 @@ def _part(optional: Sequence[bool], at: int) -> Span:
     return low, high
 
 
+def _left_out(places: Sequence[Place], matches: _Matches) -> list[bool]:
+    """Which words are of an optional part that the file leaves out, whole or
+    from its start or end. Words missing from a part it keeps are not: such a
+    part can hold terms (that of LGPL-3.0 is the whole GPL-3.0). They have
+    matched words of the part on both sides, or are a few at one of its ends.
+    The title may be shortened anywhere (TITLE_WORDS)."""
+    gone = [
+        place == "optional" and matches.of[at] is None
+        for at, place in enumerate(places)
+    ]
+    for start, end in list(_true_spans(gone)):
+        kept = [
+            0 <= at < len(places)
+            and places[at] == "optional"
+            and matches.of[at] is not None
+            for at in (start - 1, end)
+        ]
+        few = end - start < FRAGMENT_WORDS
+        if start >= TITLE_WORDS and (all(kept) or (few and any(kept))):
+            gone[start:end] = [False] * (end - start)
+    return gone
+
+
+def _true_spans(flags: Sequence[bool]) -> Iterator[Span]:
+    """The stretches of true *flags*."""
+    at = 0
+    for flag, group in groupby(flags):
+        size = len(list(group))
+        if flag:
+            yield at, at + size
+        at += size
+
+
 class _Places:
     """Where the words of a licence stand."""
 
-    def __init__(self, pair: Pair) -> None:
+    def __init__(self, pair: Pair, matches: _Matches) -> None:
         count = len(pair.licence)
         inside: Place = "unknown" if pair.optional is None else "inside"
         self.of: list[Place] = [
@@ -333,12 +367,18 @@ class _Places:
         self.last = fixed[-1] if fixed else count - 1
         self.inside = inside
         self.joined = pair.joined
+        self.left_out = _left_out(self.of, matches)
 
     def added(self, licence: Span, file: Span) -> Place:
         """The place of the words *file* that stand where the words *licence*
         (none, for words added between two) are not of the terms. Words on
         the line of the first or last term are part of it: "No permission"."""
         start, end = licence
+        around = self.of[max(start - 1, 0) : start] + self.of[end : end + 1]
+        if around == ["optional", "optional"] and (
+            self.first < end <= self.last or any(map(self.joined, file))
+        ):
+            return "optional"
         if end <= self.first:
             joins = end == self.first and self.joined(file[1])
             return self.inside if joins else "before"
@@ -347,8 +387,20 @@ class _Places:
             between = set(self.of[self.last + 1 : start])
             joins = between <= {"variable"} and self.joined(file[0])
             return self.inside if joins else "after"
-        both = self.of[start - 1] == self.of[end] == "optional"
-        return "optional" if both else self.inside
+        return self.inside
+
+    def missing(self, licence: Span, file: int) -> list[Run]:
+        """A run for each stretch of the words *licence* of one place, missing
+        before the *file* word."""
+        runs: list[Run] = []
+        keys = [(self.of[at], self.left_out[at]) for at in range(*licence)]
+        at = licence[0]
+        for (place, left_out), group in groupby(keys):
+            end = at + len(list(group))
+            kind: Kind = "omitted" if left_out else "missing"
+            runs.append(Run(kind, place, (at, end), (file, file)))
+            at = end
+        return runs
 
 
 def find_runs(pair: Pair, blocks: Sequence[Block]) -> list[Run]:
@@ -366,7 +418,7 @@ def find_runs(pair: Pair, blocks: Sequence[Block]) -> list[Run]:
         if file is not None and not filled[at]:
             taken.append(((at, at + 1), (file, file + 1)))
     taken.sort()
-    places = _Places(pair)
+    places = _Places(pair, matches)
     text_at = file_at = 0
     for (start, end), (low, high) in [
         *taken,
@@ -380,27 +432,27 @@ def find_runs(pair: Pair, blocks: Sequence[Block]) -> list[Run]:
 
 def _gap(places: _Places, licence: Span, file: Span) -> list[Run]:
     """The runs of one gap: each stretch of missing words of one place, or,
-    with file words there too, the words of the terms replaced by them."""
+    with file words there too, the words of the licence replaced by them."""
     low, high = file
-    stretches: list[tuple[Place, Span]] = []
-    for at in range(*licence):
-        if stretches and stretches[-1][0] == places.of[at]:
-            stretches[-1] = (places.of[at], (stretches[-1][1][0], at + 1))
-        else:
-            stretches.append((places.of[at], (at, at + 1)))
-    missing = [Run("missing", place, words, (low, low)) for place, words in stretches]
+    missing = places.missing(licence, low)
     if low == high:
         return missing
-    if all(place != places.inside for place, _ in stretches):
+    changed = [
+        at
+        for at, run in enumerate(missing)
+        if run.kind == "missing" and run.place != "variable"
+    ]
+    if not changed:
         end = licence[1]
-        # Never "replaced optional": the words may be a new term.
+        # Never "replaced": in the place of a part left out may be a new term.
         return [*missing, Run("added", places.added(licence, file), (end, end), file)]
-    # Optional parts at the ends of the gap are missing by themselves.
-    first = 1 if stretches[0][0] == "optional" else 0
-    last = len(stretches) - (1 if stretches[-1][0] == "optional" else 0)
-    terms = stretches[first][1][0], stretches[last - 1][1][1]
+    # Parts left out at the ends of the gap are by themselves.
+    first = 1 if missing[0].kind == "omitted" else 0
+    last = len(missing) - (1 if missing[-1].kind == "omitted" else 0)
+    words = missing[first].license[0], missing[last - 1].license[1]
+    terms = any(missing[at].place == places.inside for at in changed)
     return [
         *missing[:first],
-        Run("replaced", places.inside, terms, file),
+        Run("replaced", places.inside if terms else "optional", words, file),
         *(run._replace(file=(high, high)) for run in missing[last:]),
     ]
