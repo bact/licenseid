@@ -58,13 +58,13 @@ prohibited."): read its words.
 
 An optional part left out is `omitted`, and so are ten or more words from its
 start or end: many files cut the Apache-2.0 appendix. So a file of LGPL-3.0 cut
-before section 15 of its GPL-3.0 has only an `omitted` run. Words gone from a part that
-the file keeps are `missing` or `replaced` (`textruns._left_out`): matched words
-of the part on both sides, or under ten words at one of its ends; the title, the
-first 8 words, may be shortened. Before that
-rule a "not" gone from LGPL-3.0 (115 of 130 such words) or HPND (6 of 7) looked
-like a title left out. Words added in the place of an omitted part are an `added`
-run, never `replaced`: they may be a new term.
+before section 15 of its GPL-3.0 has only an `omitted` run. Words gone from a
+part that the file keeps are `missing` or `replaced` (`textruns._left_out`):
+matched words of the part on both sides, or under ten words at one of its ends;
+the title, the first 8 words, may be shortened. Before that rule a "not" gone
+from LGPL-3.0 (115 of 130 such words) or HPND (6 of 7) looked like a title left
+out. Words added in the place of an omitted part are an `added` run, never
+`replaced`: they may be a new term.
 
 ## Rules
 
