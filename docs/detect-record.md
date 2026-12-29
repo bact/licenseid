@@ -1,6 +1,6 @@
 ---
 Created: 2026-12-24
-Last-Modified: 2026-12-24
+Last-Modified: 2026-12-29
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
 SPDX-License-Identifier: Apache-2.0
@@ -40,9 +40,10 @@ question.
 (a tag, a field, or a whole input `resolve()` reads, in its order; a
 variant `--variant` chose, in the detector's).
 
-`METHOD` is how the answer was found: `tag` (an `SPDX-License-Identifier`
-tag), `field` (a manifest's `license` field), `id` (a licence ID or an
-expression), `name` (a licence name) or `text` (the licence text).
+`METHOD` is how the answer was found: `tag` (an `SPDX-License-Identifier` tag),
+`field` (a manifest's `license` field), `id` (a licence ID or an expression),
+`name` (a licence name) or `text` (the licence text, or a [stated
+choice](choice-statements.md) of licences).
 
 ## `EXACT`
 
@@ -71,10 +72,11 @@ details. `--exact` keeps only the exact results.
 
 ## `SCORE`
 
-`SCORE` is 0 to 1, capped in the output, and `--threshold` reads it. It
-ranks the results; it is not a measure of how well the input fits the
-licence. Several results can score 1: the order tells them apart, and
-`EXACT` tells an exact one from a close one.
+`SCORE` is 0 to 1, capped in the output, and `--threshold` reads it. It ranks
+the results; it is not a measure of how well the input fits the licence.
+Several results can score 1: the order tells them apart, and `EXACT` tells an
+exact one from a close one. A [stated choice](choice-statements.md) has a fixed
+score, 0.9 or 0.92; the rest of this section is for one licence.
 
 For a text it starts from `SIMILARITY`, scaled down for a short input (a
 Latin text under 40 characters; a wide character, such as Han or kana,
@@ -142,9 +144,9 @@ tells them apart.
 The ranking reads the value before the cap: the bonus and the limit of a
 marker's floor, both up to 1.05, are counted there.
 
-`SIMILARITY` and `COVERAGE` are empty (JSON `null`) where nothing was
-measured: a tag, a field, an ID or a name `resolve()` reads has neither,
-and a name the lookup of names matches has no coverage.
+`SIMILARITY` and `COVERAGE` are empty (JSON `null`) where nothing was measured:
+a tag, a field, an ID, a name `resolve()` reads or a stated choice of licences
+has neither, and a name the lookup of names matches has no coverage.
 
 ## `VARIANT_STATED`
 
@@ -201,19 +203,20 @@ other fields that may hold a value. Its values:
   after, with at most 10 words between them, such as a heading. The file
   grants that licence with the exception, which a text match alone would
   leave out. It is read before `several texts`, which it may hide.
-- `no match`: nothing was a candidate. No List text shares enough runs of
-  three words with the input, and no heading, title or hint named a
-  licence; a `WARNING` on standard error may say why, such as `too few
-  words for text`.
+- `no match`: nothing was a candidate. No List text shares enough runs of three
+  words with the input, and no heading, title or hint named a licence; or the
+  input names one only to [deny it](how-it-works.md#a-licence-the-text-denies),
+  or offers a [choice](choice-statements.md) with a name LicenseID cannot read.
+  A `WARNING` on standard error may say why, such as `too few words for text`.
 - `several licenses fit`: the input is a fragment, such as a warranty
   paragraph, that the texts of two licences or more hold equally well, and
   it names none of them, or several; look for the licence's title or the
   rest of its text.
 
-It names no licence, as an ID in a record of no answer invites a guess; to
-see the nearest candidate run `licenseid detect --threshold 0 --top 1 -v`
-(under `several texts` there is none: read `TEXTS`; under `several licenses
-fit` there is none either).
+It names no licence, as an ID in a record of no answer invites a guess; to see
+the nearest candidate run `licenseid detect --threshold 0 --top 1 -v` (only
+`below threshold` and `not exact` have one; under `several texts` and
+`exception text` read `TEXTS`).
 
 The API `detect()` returns an empty list and has no such field. The key is
 a field of a `detect` line, never its kind: a line starting with `REASON=`
@@ -349,8 +352,9 @@ EXPRESSION=MPL-2.0-no-copyleft-exception	METHOD=text	EXACT=true	SCORE=1.0000	SIM
 
 A caller that declares one licence for a file can use this rule. In Python,
 first drop a result with a `score` under 0.85, as the command does. Declare
-`EXPRESSION` when `METHOD` is not `text`, or when `TEXTS` is exactly
-`EXPRESSION`. Otherwise read `TEXTS`:
+`EXPRESSION` when `METHOD` is not `text`, when `TEXTS` is exactly `EXPRESSION`,
+or when `EXPRESSION` is a choice (`ISC OR MIT`), which the input states.
+Otherwise read `TEXTS`:
 
 - empty, with `COVERAGE` under 0.8: a notice or a pointer, not a text;
 - empty, with `COVERAGE` about 1: a whole text that `TEXTS` could

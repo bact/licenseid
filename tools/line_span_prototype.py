@@ -27,7 +27,7 @@ from licenseid.wholetexts import found_texts
 LIMIT = 50_000
 #: The licences the mixed inputs are made of.
 POOL = "MIT Apache-2.0 BSD-3-Clause BSD-2-Clause ISC GPL-2.0-only MPL-2.0"
-# The test of ``normalize_text`` for HTML (a closing tag), copied: it is private.
+# The test of ``normalize_text`` for HTML (a closing tag), copied.
 _HTML_LIKE = re.compile(r"</[a-z][a-z0-9]*\s*>", re.IGNORECASE)
 
 

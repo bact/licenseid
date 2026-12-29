@@ -34,6 +34,7 @@ This file is the one place for what licenseid tells Pitloom back.
 | Notes on 0.10.4, 1: "version 3 of the License or greater" | 92 | PR #369, 0.10.5; note of 2026-12-24 |
 | Notes on 0.10.4, 2: python-dateutil 3.0.0 `LICENSE` as a text | 92 | PR #376, 0.10.5; note of 2026-12-24 |
 | Notes on 0.10.4, 3: dulwich's "dual-licensed" header | 91 | PR #398, 0.10.6; note of 2026-12-24 (0.10.6) |
+| Altered licence texts: every difference from the List text | none | `compare()`, PR #404, 0.11.0; note of 2026-12-29 |
 
 Open on our side: `relation()` (item 79, waits for Pitloom to ask with the
 packages that need it), the leftovers of the
@@ -68,12 +69,21 @@ before the merge. This changed since the commit you measured
   have terms there: LGPL-3.0 has the whole GPL-3.0 as an optional part.
 - An "omitted" run is most often a title or an appendix. In a file cut short
   it can be the last terms, so read a long one that is neither.
-- Words that go on into the first or last term are "inside", no longer
-  "before" or "after": the "No" of "No permission is hereby granted".
+- Words on the same line as the first or last term are "inside", no longer
+  "before" or "after": the "No" of "No permission is hereby granted". After a
+  line break, and in HTML, they are still "before" or "after".
 - "copyright" is True only for "filled", "before" and "after" runs.
 
-GPL-2.0, GPL-3.0 and LGPL-2.1 files from the FSF have a few "replaced"
-"optional" runs ("a brief" for "an", "licenses" for "philosophy"): the List
+Two kinds of run stay in files nobody altered:
+
+- "missing" + "variable": the "[yyyy] [name of copyright owner]" of an
+  Apache-2.0 appendix that was cut, between two "omitted" runs.
+- "missing" or "added" + "inside", one list mark alone ("2", "7", "i"): a
+  line break falls before "(2)" or "7." in running text, and a mark at the
+  start of a line is dropped. The FSF's GPL-2.0 and GPL-3.0 have one and two.
+
+GPL-2.0, GPL-3.0 and LGPL-2.1 files from the FSF also have a "replaced"
+"optional" run or two ("a brief" for "an", "licenses" for "philosophy"): the List
 has another wording of "How to Apply These Terms".
 
 Full rules: docs/compare.md. Your 3,407 files are worth one more run.

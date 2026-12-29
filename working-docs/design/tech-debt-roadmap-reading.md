@@ -1,6 +1,6 @@
 ---
 Created: 2026-11-24
-Last-Modified: 2026-12-24
+Last-Modified: 2026-12-29
 SPDX-FileContributor: Arthit Suriyawongkul
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
@@ -16,11 +16,11 @@ the size limit; that file explains the priority score and the item numbers
 (shared by the three files, never reused) and links the resolved items.
 
 Items 79 to 81 are what Pitloom, which reads licences through licenseid,
-reported on 2026-11-28 (its notes are in the repository `bact/pitloom`,
-under `working-docs/`). Items 82, 69 and 70 of that file, from the same
-handoffs, are resolved. Pitloom's own order was 79, item 13 there
-(resolved, PR #256), 80, 81; items 80 and 81 are resolved, and item 79's
-`family_of()` and `in_family()` are built (see
+reported on 2026-11-28 (its notes are in the repository `bact/pitloom`, under
+`working-docs/`). Items 82, 69 and 70 of that file, from the same handoffs, are
+resolved. Pitloom's own order was 79, item 13 there (resolved, PR #256), 80,
+81; items 80 and 81 are resolved, and item 79's `family_of()` and `in_family()`
+are built (see
 [`tech-debt-resolved-0-10.md`](../implementation/tech-debt-resolved-0-10.md)).
 Rules for all of them: run each reproducer again on the current release first
 and drop what no longer shows, saying which release Pitloom last checked; ask
@@ -28,8 +28,8 @@ the maintainer before a public name or a return shape changes (an addition is
 free); never edit Pitloom's files; end with a report for Pitloom (what changed
 and in which release, new signatures, which of its workarounds and ledger
 entries can go, what could not be reproduced), kept in
-[`../handoffs/pitloom.md`](../handoffs/pitloom.md). Pitloom 0.25.1 and
-0.25.2 ask for `licenseid>=0.10,<0.11`.
+[`../handoffs/pitloom.md`](../handoffs/pitloom.md). Pitloom 0.25.2 asks for
+`licenseid>=0.10.1,<0.11`, so it does not take 0.11.0 yet.
 
 ## 26. Relax the parser guard once the parser is linear — Priority 10
 
@@ -117,9 +117,6 @@ This fixed the cut IDs of item 54 and the sentences with a second name.
 **Open leftovers** (counts: 134 pair probes of two List names; 708 names in
 use):
 
-- **Nested pair**: two names where one nests in the other answer the longer
-  (`Creative Commons Attribution 4.0 International or Creative Commons
-  Attribution Share Alike 4.0 International` gives CC-BY-SA-4.0): 1 of 134.
 - **Two licences in prose, not tied**: `MIT License or BSD 3-Clause` answers
   MIT (pinned `# BUG: (item 47)`; a short BSD form is not held whole, so no
   tie); needs a rule that weighs every name the input holds, not only the tied

@@ -49,6 +49,8 @@ The last row is on purpose: LicenseID prefers no answer to a doubtful guess.
 - Normalises expressions: `(MIT OR MIT) and Apache-2.0` ->
   `Apache-2.0 AND MIT` (via [JPEWdev/py-spdx-license]);
   deprecated IDs: `GPL-2.0+` -> `GPL-2.0-or-later`.
+- Compares a text with one licence, in Python, and lists every word changed,
+  added or left out: [`LicenseDetector.compare()`][doc-compare].
 - Says when the input does not state a licence's variant (`GPL-2.0`:
   `-only` or `-or-later`?), and lets you choose one with `--variant`.
 - Reads a licence URL (`https://www.apache.org/licenses/LICENSE-2.0` ->
@@ -145,6 +147,7 @@ a result only from a score of 0.85. Use `detect()` to scan files and
 
 See <https://bact.github.io/licenseid/>.
 
+[doc-compare]: https://github.com/bact/licenseid/blob/main/docs/compare.md
 [doc-installation]: https://github.com/bact/licenseid/blob/main/docs/installation.md
 
 ## License

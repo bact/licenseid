@@ -1,6 +1,6 @@
 ---
 Created: 2026-11-09
-Last-Modified: 2026-12-24
+Last-Modified: 2026-12-29
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
 SPDX-License-Identifier: Apache-2.0
@@ -37,6 +37,9 @@ environment, a tool that depends on it) reads the same default database.
 The version that ran `licenseid update` last decides its shape:
 
 - a newer LicenseID rebuilds an older database with `licenseid update`;
+- an older LicenseID reads a database a newer one built in a shape it can
+  read, with the warning `database: build vN newer`, and its `licenseid
+  update` leaves the file as it is;
 - an older LicenseID refuses a database a newer one built in a shape it
   cannot read, as `database: build vN newer` (exit 2), or may call it
   `database: invalid`. Where it says `invalid`, its own `licenseid

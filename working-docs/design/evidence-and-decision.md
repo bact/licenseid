@@ -1,6 +1,6 @@
 ---
 Created: 2026-12-21
-Last-Modified: 2026-12-24
+Last-Modified: 2026-12-29
 SPDX-FileContributor: Arthit Suriyawongkul
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
@@ -9,8 +9,11 @@ SPDX-License-Identifier: Apache-2.0
 
 # Evidence first, then a decision
 
-Status: plan, agreed in direction on 2026-12-21; nothing built. Roadmap item
-93 ([`tech-debt-roadmap.md`](tech-debt-roadmap.md)).
+Status (2026-12-29): plan, agreed in direction on 2026-12-21; none of its steps
+is built. Two parts it can use are (PR #404): the span of each word
+(`wordoffsets`) and the optional parts of each text (build 13). `compare()`
+uses both, but is no evidence record, and `detect()` does not call it. Roadmap
+item 93 ([`tech-debt-roadmap.md`](tech-debt-roadmap.md)).
 
 ## Problem
 
@@ -52,11 +55,11 @@ What the input holds, found exactly and reported in full:
 | `reference` | "see the file COPYING", a URL, a name in prose | yes, as words |
 | `near` | a text or notice above a measured similarity | no: a score |
 
-- Each record: its kind, the expression the matched data gives, the
-  identifier and version of that data (List 3.29.0, a rule file and its
-  revision), its span in the input (lines, exact or none:
-  [`line-numbers-for-texts.md`](line-numbers-for-texts.md)), and for `near`
-  its measures (similarity, coverage) kept apart from any confidence.
+- Each record: its kind, the expression the matched data gives, the identifier
+  and version of that data (List 3.29.0, a rule file and its revision), its
+  span in the input (characters, by `wordoffsets`, none in HTML; for lines:
+  [`line-numbers-for-texts.md`](line-numbers-for-texts.md)), and for `near` its
+  measures (similarity, coverage) kept apart from any confidence.
 - Evidence depends on the input's content alone. The file name and the
   manifest a value came from are facts of context, passed to step 2, not
   read in step 1 (`matchcontext._is_pure` reads the file name today). So
@@ -237,9 +240,10 @@ Decide:
   phrase of ten words or more that several licences share gives none since
   PR #380;
 - what an exact text is: the whole normalised input equal to the licence's
-  text, while the SPDX guidelines let replaceable and omittable text differ
-  (a filled-in copyright line, a title); for a declared value item 52
-  settled it (exact where a list defines the reading);
+  text, while the SPDX guidelines let replaceable and omittable text differ (a
+  filled-in copyright line, a title); `compare()` says which parts differ
+  (`omitted`, `filled`), so a rule can be written on its runs; for a declared
+  value item 52 settled it (exact where a list defines the reading);
 - whether a deprecated row with no text stays a Tier 2 candidate (the case
   of item 35 is closed, PR #212).
 

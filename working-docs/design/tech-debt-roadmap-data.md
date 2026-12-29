@@ -1,6 +1,6 @@
 ---
 Created: 2026-11-28
-Last-Modified: 2026-12-24
+Last-Modified: 2026-12-29
 SPDX-FileContributor: Arthit Suriyawongkul
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
@@ -85,6 +85,10 @@ What is left of the 0.10.0 review; the rest is in
 None changes an answer of a normal call. Most are about a file that
 changes under a kept detector or a running call:
 
+- `database: 183 days old; run 'licenseid update'` stays after that `update`
+  when there is no newer list: `database._skip` does not store the check
+  (`last_check_datetime` is written only with the rows). `--force` ends it
+  (found 2026-12-29).
 - A readable file of a newer build put in its place is read without the
   `build vN newer` warning that opening it gives.
 - A file put in place with the same `last_update_datetime` is not seen.
@@ -119,11 +123,10 @@ Impact 2, Risk 3, Effort 4.
 
 Found by the reading of item 95 (2026-12-24). `benchmarks/bench_single_db.py`
 fills an in-memory database without the build stamp and the norm columns, so
-`LicenseDetector` refuses it (`database: build v1 outdated: current v12`).
-`bench_compare.py` uses the same modules (not run).
-`bench_single_matcher.py`, which repeats the steps of `detect` to trace the
-tiers, also takes under 20 words as a short text, where
-`shorttext.SHORT_TEXT_WORDS` is 30.
+`LicenseDetector` refuses it (`database: build v1 outdated`).
+`bench_compare.py` uses the same modules (not run). `bench_single_matcher.py`,
+which repeats the steps of `detect` to trace the tiers, also takes under 20
+words as a short text, where `shorttext.SHORT_TEXT_WORDS` is 30.
 
 - **Fix**: retire both for `benchmarks/speedgate`, once what only they
   measure (recall by fixture family, the tier trace) is in `speedgate` or

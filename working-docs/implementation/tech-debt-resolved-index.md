@@ -1,6 +1,6 @@
 ---
 Created: 2026-12-24
-Last-Modified: 2026-12-24
+Last-Modified: 2026-12-29
 SPDX-FileContributor: Arthit Suriyawongkul
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
@@ -71,7 +71,7 @@ In a log without headings, search for `tem N`, which finds "item N" and
 | 44 | A "+" that is no operator | 0-5 |
 | 45 | Licence URL matched as text | 0-5 |
 | 46 (parts; item open) | 0.7.0 review leftovers | 0-5, the bullet "Environment failures", two "Item 46, part"; 0-9, "Grant reader refusals"; 0-9-1, "Small leftovers", "`hint` obeys the filters"; 0-10, "Item 46: closed leftovers" |
-| 47 (parts; item open) | Name tier on a few words | 0-9, "Item 47"; 0-10, "Item 47, short GNU notices" |
+| 47 (parts; item open) | Name tier on a few words | 0-9, "Item 47"; 0-10, "Item 47, short GNU notices"; 0-10-5, "Item 47, the nested pair" |
 | 48 | Tier 0 through `resolve()` | 0-5 |
 | 50 (parts; item open) | Marks on a value, wrapped names | 0-9, "Items 50, 51, 54", "Grant reader refusals"; 0-9-1, "Small leftovers", "A List name wrapped in marks" |
 | 51 | A lone stray mark | 0-9, "Items 50, 51, 54" |

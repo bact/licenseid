@@ -1,6 +1,6 @@
 ---
 Created: 2026-11-09
-Last-Modified: 2026-12-24
+Last-Modified: 2026-12-29
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
 SPDX-License-Identifier: Apache-2.0
@@ -85,11 +85,11 @@ line filled in:
 licenseid detect -v LICENSE --diff --top 1
 ```
 
-Example output (a diff is shown for the top result when it was matched as
-text, is not exact and its words differ from the text's, with or without
-`-v`; `--diff` with `--json` is a usage error, exit 2). The
-results go to standard output and the diff to standard error, so
-`2>/dev/null` keeps only the results. Here with `-v`:
+Example output (a diff is shown for the top result when it is one licence
+matched as text, is not exact and its words differ from the text's, with or
+without `-v`; `--diff` with `--json` is a usage error, exit 2). The results go
+to standard output and the diff to standard error, so `2>/dev/null` keeps only
+the results. Here with `-v`:
 
 <!-- docs-example: run: licenseid detect -v LICENSE --diff --top 1; head;
 filled: 2024 Jane Doe -->

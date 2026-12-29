@@ -421,7 +421,7 @@ A compound, or licences in a list:
 | `parse failed: <the parser's message>` | the parser refuses the shape of the compound | `MIT AND` |
 | `mismatched brackets` | a bracket is closed by one of another kind: a bracket pairs only with the same kind | `(MIT]` |
 | `too many operators` (over 150) | the value has more `AND` and `OR` | |
-| `too deeply nested` (over 150) | its brackets are nested deeper | |
+| `too deeply nested` (over 150) | its brackets are nested deeper, those round the whole value not counted | |
 
 A licence URL:
 

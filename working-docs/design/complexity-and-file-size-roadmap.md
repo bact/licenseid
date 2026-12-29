@@ -1,6 +1,6 @@
 ---
 Created: 2026-08-19
-Last-Modified: 2026-12-24
+Last-Modified: 2026-12-29
 SPDX-FileContributor: Arthit Suriyawongkul
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
@@ -9,7 +9,7 @@ SPDX-License-Identifier: Apache-2.0
 
 # Complexity and file-size roadmap
 
-Status (2026-12-24): open, kept current. It is the backlog behind the lint
+Status (2026-12-29): open, kept current. It is the backlog behind the lint
 ceilings; the refactors done are in
 [`../implementation/complexity-refactors.md`](../implementation/complexity-refactors.md).
 
@@ -32,44 +32,44 @@ target.
 repository (`cd /tmp && pylint --generate-toml-config`): inside it the
 command shows our overrides, not the defaults.
 
-Measured 2026-12-24 across `src/`, `tests/`, `scripts/`, `benchmarks/` and
+Measured 2026-12-29 across `src/`, `tests/`, `scripts/`, `benchmarks/` and
 `tools/`, the trees CI lints, by running pylint and flake8 with each ceiling
 one lower.
 
 | Metric | Target (pylint default) | Ceiling (config) | Measured worst |
 | --- | --- | --- | --- |
 | Args | ≤5 | 5 (at target) | 5 (many functions) |
-| Locals | ≤15 | 19 | 19, eight functions (`clidetect.detect_command`, `detector._match_text`, `gplheaders.header_grants`, `shorttext._ranked_names`, `spdxdata.SpdxData.from_tarball`, `benchmarks/bench_single_run.py`, two in `tools/pypi_licence_sample`) |
+| Locals | ≤15 | 19 | 19, nine functions (`clidetect.detect_command`, `choiceanswer.choice_of`, `detector._match_text`, `gplheaders.header_grants`, `shorttext._ranked_names`, `spdxdata.SpdxData.from_tarball`, `benchmarks/bench_single_run.py`, two in `tools/pypi_licence_sample`) |
 | Nesting | ≤5 | 5 (at target) | 4 (`nameindex`, `spdx_source`, `detector`, tests and tools) |
-| Branches | ≤12 | 9 (config) | 9 (`detector._match_text`, `ranking`, `scripts/generate_fixtures.py`, `tests/test_readers_case.py::_folded`) |
+| Branches | ≤12 | 9 (config) | 9 (`detector._match_text`, `optionalparts.optional_flags`, `ranking`, `scripts/generate_fixtures.py`, `tests/test_readers_case.py::_folded`) |
 | Returns | ≤6 | 6 (at target) | 6 |
-| Statements | ≤50 | 35 (config) | 35 (`tests/test_update_matrix.py::test_update_matrix`) |
-| McCabe | ≤10 | 10 (at target) | 10 (`choicematch.choice_result`, `detector._match_text`, `scripts/generate_fixtures.py::_run_types`, `tests/test_readers_case.py::_folded`) |
-| Cognitive | ≤15 | 18 | 18 (`choicelines`, `ranking`, `resolvegrant`, `templatevars`); next 17 (in nine files) |
-| Module lines | soft 400-500 / hard 800 | 681 (config) | 681 (`tests/test_variant.py`, `tests/test_cli_matrix_judge.py`); in `src/`, `detector.py` 661 |
+| Statements | ≤50 | 35 (config) | 35 (`detector._match_text`) |
+| McCabe | ≤10 | 10 (at target) | 10 (`choicematch.choice_result`, `detector._match_text`, `mentions._license_in_lines`, `scripts/generate_fixtures.py::_run_types`, `tests/test_readers_case.py::_folded`) |
+| Cognitive | ≤15 | 18 | 18 (`choicelines`, `gplheaders`, `ranking`, `resolvegrant`, `templatevars`); next 17 (in seven files) |
+| Module lines | soft 400-500 / hard 800 | 681 (config) | 681 (`tests/test_variant.py`, `tests/test_cli_matrix_judge.py`); in `src/`, `detector.py` 676 |
 
 Each ceiling is an exact ratchet. Cognitive to 17 needs `choicelines.py`,
-`ranking.py`, `resolvegrant.py` and `templatevars.py`, on the matching path:
-run `tools.golden`. Locals to 18 needs eight functions; module lines under
-681 needs two test files shorter.
+`gplheaders.py`, `ranking.py`, `resolvegrant.py` and `templatevars.py`, on the
+matching path: run `tools.golden`. Locals to 18 needs nine functions; module
+lines under 681 needs two test files shorter.
 
 Files of 600 lines or more (`wc -l`; the four names of `AGENTS.md` are one
-file; generated outputs and fixtures left out), 2026-12-24, on the tree
-after 0.10.5:
+file; generated outputs and fixtures left out), 2026-12-29, on the tree
+of 0.11.0:
 
 | Lines | File |
 | --- | --- |
-| 1,549 | `CHANGELOG.md` (one file by design) |
+| 1,598 | `CHANGELOG.md` (one file by design) |
 | 747 | `working-docs/implementation/tech-debt-resolved-0-10.md` |
-| 723 | `AGENTS.md` (also `CLAUDE.md`, `GEMINI.md`, `.github/copilot-instructions.md`) |
+| 728 | `AGENTS.md` (also `CLAUDE.md`, `GEMINI.md`, `.github/copilot-instructions.md`) |
 | 710 | `working-docs/implementation/declared-value-resolver-0-7.md` |
 | 690 | `working-docs/paper-notes/results-and-findings.md` |
 | 681 | `tests/test_cli_matrix_judge.py` |
 | 681 | `tests/test_variant.py` |
 | 678 | `working-docs/paper-notes/ai-sessions-recent.md` |
+| 676 | `src/licenseid/detector.py` |
 | 675 | `working-docs/implementation/resolver-0-7-decisions.md` |
 | 664 | `tests/conftest.py` |
-| 661 | `src/licenseid/detector.py` |
 | 659 | `tests/test_clear_cache.py` |
 | 645 | `tests/test_namehits.py` |
 | 643 | `tests/test_speedgate.py` |
@@ -77,9 +77,10 @@ after 0.10.5:
 | 626 | `tests/test_cli_matrix.py` |
 | 617 | `tests/test_markers_structured.py` |
 | 612 | `tests/harness_changes_grams.py` |
+| 601 | `src/licenseid/gplheaders.py` |
 
 Within 100 lines of the hard limit: `tech-debt-resolved-0-10.md` (747),
-`AGENTS.md` (723; item 1 below) and `declared-value-resolver-0-7.md` (710).
+`AGENTS.md` (728; item 1 below) and `declared-value-resolver-0-7.md` (710).
 
 ## Backlog, priority order
 
@@ -89,7 +90,7 @@ tech-debt roadmap. Refactors already done are in
 
 ### 1. `AGENTS.md` is over the soft limit (Priority 8)
 
-723 lines on 2026-12-24 (815 before the detail of its rules moved to
+728 lines on 2026-12-29 (815 before the detail of its rules moved to
 `../implementation/agent-rules.md`; 889 on 2026-12-03): every agent session
 reads all of it. `tests/test_agent_instructions.py` fails past 800.
 
