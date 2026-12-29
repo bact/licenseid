@@ -450,7 +450,7 @@ def licence_heading(text: str, start: int) -> int | None:
     while end > max(0, start - REACH):
         at = text.rfind("\n", 0, end - 1) + 1
         words = _words(text[at:end])
-        if words and _copyright(words):
+        if words and copyright_line(words):
             pass
         elif _RE_HEADING.fullmatch(words):
             return at
