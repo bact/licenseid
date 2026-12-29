@@ -9,13 +9,14 @@ Import only after the source tree under test is on ``sys.path``.
 
 import json
 import sys
+import tempfile
 import time
 import tracemalloc
 from pathlib import Path
 from typing import Any
 
 from bench_single_board import Scoreboard
-from bench_single_db import build_rows, find_tarball, load_db, new_db_path
+from bench_single_db import CACHE, build_database, find_list_file, safe_names
 from bench_single_fixtures import FixtureRunner, RunOptions
 from bench_single_matcher import InstrumentedMatcher
 
@@ -31,16 +32,21 @@ def run(
     label: str,
     benchmark_name: str,
     timestamp: str,
-    tarball: Path | None,
+    list_file: Path | None,
     options: RunOptions,
 ) -> None:
     """Run the benchmark, write the JSON result file and print it."""
-    tar_path = tarball if tarball is not None else find_tarball()
-    _log(f"[{label}] Building DB from {tar_path.name} …")
-    licenses, index, safe_to_canon = build_rows(tar_path)
-    db_path = new_db_path(label)
-    keepalive = load_db(db_path, licenses, index)
-    _log(f"[{label}] DB ready ({len(licenses)} licences). Running queries …")
+    source = list_file or find_list_file(Path.home() / CACHE)
+    with tempfile.TemporaryDirectory(prefix="licenseid-bench-db-") as folder:
+        _log(f"[{label}] Building DB from {source.name} …")
+        result = _measure(label, build_database(source, Path(folder)), options)
+    _write_result(result, benchmark_name, label, timestamp)
+
+
+def _measure(label: str, db_path: str, options: RunOptions) -> dict[str, Any]:
+    """Run the fixtures of *options* on the database and return the result."""
+    safe_to_canon = safe_names(db_path)
+    _log(f"[{label}] DB ready ({len(safe_to_canon)} licences). Running queries …")
 
     matcher = InstrumentedMatcher(db_path)
     matcher.detect("MIT License")  # warm up
@@ -58,7 +64,7 @@ def run(
     tracemalloc.stop()
     _log(f"[{label}] Done in {wall_time:.1f}s")
 
-    result: dict[str, Any] = {
+    return {
         "label": label,
         "stats": board.stats,
         "tier_stats": board.tier_stats,
@@ -70,8 +76,6 @@ def run(
         "avg_mem_mb": current_mem / 1024 / 1024,
         "failures_sample": board.failures[:10],
     }
-    _write_result(result, benchmark_name, label, timestamp)
-    keepalive.close()
 
 
 def _write_result(

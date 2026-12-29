@@ -8,7 +8,7 @@ Import only after the source tree under test is on ``sys.path``.
 """
 
 from collections.abc import Iterable, Mapping
-from typing import TYPE_CHECKING, Any, cast
+from typing import TYPE_CHECKING, Any, Final, cast
 
 from licenseid.detector import LicenseDetector
 from licenseid.normalize import normalize_text
@@ -16,6 +16,10 @@ from licenseid.shorttext import match_name_tier
 
 if TYPE_CHECKING:
     from licenseid.types import DetectOptions
+
+#: Words from which a text is not short (``shorttext.SHORT_TEXT_WORDS``, which
+#: older source trees write as a number).
+SHORT_TEXT_WORDS: Final = 30
 
 
 def id_of(item: Mapping[str, Any]) -> Any:
@@ -90,7 +94,7 @@ class InstrumentedMatcher(LicenseDetector):
     def _short_text_hits(self, norm_input: str) -> list[Any] | None:
         """Tier 0 hits for a short input, or None when Tier 0 did not answer.
         A tree of 0.10.0 or later has no detector method for it."""
-        if len(norm_input.split()) >= 20:
+        if len(norm_input.split()) >= SHORT_TEXT_WORDS:
             return None
         if hasattr(self, "_match_short_text"):
             short = self._match_short_text(norm_input)
