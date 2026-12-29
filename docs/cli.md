@@ -448,8 +448,9 @@ without the tables this version knows LicenseID's files by is `invalid`, and
 one without the licence texts is `empty`: there too, use the newer LicenseID.
 
 `detect` and the `is-*` commands warn `database: N days old; run 'licenseid
-update'` when the database was built more than 182 days ago, and still answer.
-An `update` that finds no newer list leaves the warning; `update --force` ends
-it.
+update'` when more than 182 days have passed since `update` built the database
+or found no newer list, and still answer. An `update` that does not look up the
+latest list (`--list`, `--source packaged`, or no network) and finds nothing to
+install leaves the warning.
 
 `licenseid --version` prints `licenseid <version>`.
