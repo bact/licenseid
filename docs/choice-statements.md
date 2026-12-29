@@ -152,23 +152,22 @@ The offer is read by fixed shapes only: a phrase and the names after it, joined
 by "or", "and", "/" or a comma ("dual-licensed under the ISC and MIT licenses",
 "Dual licensed under WTFPL and MIT:"); a bare phrase, then a sentence in the
 present that names them ("You may choose to be licensed under the terms of ...,
-or ..."); "either of the following licenses" before two texts that begin alike
-(two BSD texts; the MIT and ISC texts give no answer); "a dual BSD/GPLv2
-license"; an "Alternatively" with the licence of the sentence before; Xen's ";
-or, when distributed separately from the Linux kernel ..., subject to the
-following license:"; Rust's "Licensed under either of" list, each item ending
-at the file that holds its text, or that file or a web address ("(LICENSE-MIT
-or ...)"). A few fixed asides are no part of a name ("as published by the Free
-Software Foundation", also misspelt "as public by", "as shown at" a web
-address, "available from the file COPYING in the main directory of this source
-tree", a web address in brackets), and a clause that says which versions is
-part of its name ("; either version 2 of the License, or (at your option) any
-later version"); the GNU form is read from the names alone. Any other sentence
-of the statement, or any other clause after the names ("..., except the
-parser", "; you must comply with both", ", unless ..."), a word in another
-script than Latin, or a "+", ">=" or "≥" by a version in words ("the GPL v2+",
-"GPL (>= 2)"), is one not read: no answer. So is a list that goes on past a
-blank line (it ends in a comma, or has no end mark and the next paragraph
+or ..."); "either of the following licenses" before the two texts and nothing
+else; "a dual BSD/GPLv2 license"; an "Alternatively" with the licence of the
+sentence before; Xen's "; or, when distributed separately from the Linux kernel
+..., subject to the following license:"; Rust's "Licensed under either of" list,
+each item ending at the file that holds its text, or that file or a web address
+("(LICENSE-MIT or ...)"). A few fixed asides are no part of a name ("as
+published by the Free Software Foundation", also misspelt "as public by", "as
+shown at" a web address, "available from the file COPYING in the main directory
+of this source tree", a web address in brackets), and a clause that says which
+versions is part of its name ("; either version 2 of the License, or (at your
+option) any later version"); the GNU form is read from the names alone. Any
+other sentence of the statement, or any other clause after the names ("...,
+except the parser", "; you must comply with both", ", unless ..."), a word in
+another script than Latin, or a "+", ">=" or "≥" by a version in words ("the GPL
+v2+", "GPL (>= 2)"), is one not read: no answer. So is a list that goes on past
+a blank line (it ends in a comma, or has no end mark and the next paragraph
 starts in lower case, with a bracket or with a joining word such as "Except",
 "For" or "With").
 
@@ -196,23 +195,24 @@ where it gives none, the text as written decides.
 Each licence text the input holds must be one the offer names, by a whole word
 of its ID ("MIT", "BSD", "CC0") or its List name ("Mozilla Public License"), of
 the same version where it states one ("GPLv2" names no GPL 3.0 text), or one it
-ends by pointing at ("subject to the following license:", two for "the
-following licenses:"), each starting within the 40 words after the statement;
-the text an "Alternatively" with no licence named before it goes with ends
-within the 40 words before it, and only that text, its title and lines that
-sign it (copyright, author and contact lines) come before it, or between it and
-the "Alternatively": the text runs from the first to the last sentence or line
-of four words or more with half its words the text's, and no other such
-sentence, nor words of other terms, sits round it (no "This product includes
-code from libfoo:", "MyApp is licensed under ..." or "Commercial licenses:").
-An "Alternatively" paragraph inside a text, between its conditions and its
-disclaimer (a kernel BSD text), goes with the text the input holds whole
-without that paragraph, and is judged as one after it. A title of up to 12
-words with no article ("QorIQ FMan v3 1g port 0 device tree stub") above a
-copyright line is no part's name. A statement that offers a licence it does not
-read, with no text held, gives none. A text held that it leaves out, elsewhere
-in the input, or one it names by no List word ("the X11 license" for the MIT
-text), gives no answer.
+ends by pointing at ("subject to the following license:", two for "the following
+licenses:"), each starting within the 40 words after the statement, or the two
+after it with nothing else but lines in the words of the two, copyright lines,
+rules, numbers and lines that name one of the two ("2. ISC License:"); the text
+an "Alternatively" with no licence named before it goes with ends within the 40
+words before it, and only that text, its title and lines that sign it
+(copyright, author and contact lines) come before it, or between it and the
+"Alternatively": the text runs from the first to the last sentence or line of
+four words or more with half its words the text's, and no other such sentence,
+nor words of other terms, sits round it (no "This product includes code from
+libfoo:", "MyApp is licensed under ..." or "Commercial licenses:"). An
+"Alternatively" paragraph inside a text, between its conditions and its
+disclaimer (a kernel BSD text), goes with the text the input holds whole without
+that paragraph, and is judged as one after it. A title of up to 12 words with no
+article ("QorIQ FMan v3 1g port 0 device tree stub") above a copyright line is
+no part's name. A statement that offers a licence it does not read, with no text
+held, gives none. A text held that it leaves out, elsewhere in the input, or one
+it names by no List word ("the X11 license" for the MIT text), gives no answer.
 
 ## The words of a name
 
