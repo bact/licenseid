@@ -218,3 +218,16 @@ statement in every part but the split of the pages.
 `Creative Commons Attribution 4.0 International or Creative Commons
 Attribution Share Alike 4.0 International` gives no answer in 0.11.0 (it gave
 CC-BY-SA-4.0). The other leftovers of the item stay open.
+
+## Item 96: `bench_single.py` runs again (2026-12-29)
+
+`benchmarks/bench_single.py` wrote its own rows into a database, so each new
+stamp or table broke it, and `bench_compare.py` with it. Now the source tree
+under test builds the database with its own `update`, from a copy of the List
+file in the cache and with no download. It runs on the trees of 0.9.0 to
+0.11.0.
+
+Repaired, not retired for `benchmarks/speedgate`: nothing else counts recall
+by input type and tier, and the paper notes plan a full run of
+`bench_compare.py`. The tier trace took under 20 words as a short text; it is
+30, as in the detector.

@@ -7,13 +7,14 @@
 
 Usage:
     python bench_single.py <src_path> <label> <benchmark_name> <timestamp>
-        [--tarball PATH] [--verify] [--subset N] [--fast]
+        [--list-file PATH] [--verify] [--subset N] [--fast]
 
 Outputs JSON to stdout and to benchmarks/outputs/.
 Runs completely standalone — no shared state.
 
 Flags:
-    --tarball PATH  SPDX data tarball (default: newest in the licenseid cache)
+    --list-file PATH  spdx-bundle-v*.json.gz or spdx-data-v*.tar.gz (default:
+                    the newest in the licenseid cache)
     --verify        1-2 items per input type, to check the script itself
     --subset N      stratified N-fixture subset of Type 3 and Type 4
     --fast          reduced matrix: Type 3 head_800 only; Type 4 verbatim and 02
@@ -26,7 +27,7 @@ from pathlib import Path
 
 USAGE = (
     "Usage: python bench_single.py <src_path> <label> <benchmark_name> <timestamp>"
-    " [--tarball PATH] [--verify] [--subset N] [--fast]"
+    " [--list-file PATH] [--verify] [--subset N] [--fast]"
 )
 
 
@@ -40,7 +41,7 @@ def _parse(argv: list[str]) -> argparse.Namespace:
     parser.add_argument("label")
     parser.add_argument("benchmark_name")
     parser.add_argument("timestamp")
-    parser.add_argument("--tarball", type=Path, default=None)
+    parser.add_argument("--list-file", type=Path, default=None)
     parser.add_argument("--verify", action="store_true")
     parser.add_argument("--subset", type=int, default=None)
     parser.add_argument("--fast", action="store_true")
@@ -58,7 +59,7 @@ def main(argv: list[str] | None = None) -> None:
     options = fixtures.RunOptions(
         verify=args.verify, fast=args.fast, subset=args.subset
     )
-    run(args.label, args.benchmark_name, args.timestamp, args.tarball, options)
+    run(args.label, args.benchmark_name, args.timestamp, args.list_file, options)
 
 
 if __name__ == "__main__":

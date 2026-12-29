@@ -32,19 +32,19 @@ Full run with no flags takes about 2 hours.
   block.
 - **`bench_single.py`** — runs one branch's evaluation in a subprocess
   (`sys.path.insert(0, <src_path>)` picks up whichever tree it's pointed
-  at). Builds its own in-memory SQLite DB directly from the SPDX data
-  tarball, bypassing the store path of `update` (`LicenseDatabase._store`)
-  — schema fields that a fixture or matcher path depends on must degrade or be
-  built lazily, since this path won't populate them the way the real CLI
-  does. Wraps the matcher in `InstrumentedMatcher` to record which tier
+  at). Builds a database in a temporary folder with that tree's own `update`,
+  from a copy of the newest SPDX License List file in the licenseid cache
+  (`spdx-bundle-v*.json.gz` or `spdx-data-v*.tar.gz`; or `--list-file PATH`),
+  with no download.
+  Wraps the matcher in `InstrumentedMatcher` to record which tier
   (0 / 0.5 / 1 / 2) resolved each query. Measures wall time with
   `time.perf_counter()` and peak memory with `tracemalloc`. Writes one
   JSON result file per branch to `benchmarks/outputs/`. Its parts are
   `bench_single_db.py` (the database), `bench_single_matcher.py`
   (`InstrumentedMatcher`), `bench_single_fixtures.py` (the fixtures of each
   type), `bench_single_board.py` (the counters) and `bench_single_run.py`
-  (the run and the result file). It also takes `--tarball PATH` (default:
-  the newest tarball in the licenseid cache); `bench_compare.py` does not.
+  (the run and the result file). `bench_compare.py` does not take `--list-file`.
+  Runs on the source trees of 0.9.0 and later.
 - **`bench_report.py`** — renders the two result sets as the Markdown of
   `summary.md`.
 
@@ -69,11 +69,6 @@ Stats are nested `stats[input_type][sub_category]`, each tracking
 Markdown tables in `summary.md`.
 
 ## How `--subset N` picks its fixtures
-
-**`bench_single.py` does not run** (2026-12-24): its database has no build
-stamp, so licenseid refuses it. Roadmap item 96
-(`working-docs/design/tech-debt-roadmap-data.md`) decides whether to repair it
-or retire it for `speedgate/`.
 
 `select_benchmark_subset` (`bench_single_fixtures.py`) is deterministic: no
 random seed. It sorts the fixture files of Type 3 and Type 4 by family (the
@@ -333,9 +328,8 @@ HOME="$W/home" "$W/venv/bin/python" benchmarks/time_corpus.py "$W/corpus"
 ## Other paths worth knowing
 
 - Real (non-benchmark) on-disk DB: `~/.local/share/licenseid/licenses.db`.
-  The tarball `bench_single.py` reads (`spdx-data-v<ver>.tar.gz`) is in the
-  same directory only after `licenseid update --source upstream`: the
-  default `update` takes the compact bundle and leaves no tarball.
+  The List file `bench_single.py` reads is in the same directory: the compact
+  one after a default `update`, the tarball after `--source upstream`.
 - Failure diffing: compare the `failures_sample` arrays (the first ten
   failures) between the two branches' JSON files in `benchmarks/outputs/`.
 
