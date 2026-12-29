@@ -160,7 +160,8 @@ def test_missing_words_are_optional_where_they_can_be(
         (0, 14, 9, 5, True),  # nine words missing before them
         (0, 15, 10, 5, False),  # ten
         (0, 15, 0, 5, True),  # they go on from the terms
-        (30, 0, 15, 5, True),  # the title
+        (40, 0, 19, 5, True),  # the title
+        (40, 0, 20, 5, False),  # a preamble after it
     ],
 )
 def test_a_few_words_of_a_part_left_out(

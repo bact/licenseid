@@ -69,7 +69,9 @@ Words added in the place of a missing optional part are an `added` run, never
   (`textruns.settled`), so that an added sentence is one run.
 - Under ten words of an optional part, with ten or more missing beside them, are
   no match but added words (`textruns.without_fragments`): "You may not use this
-  file." also starts a sentence of the Apache-2.0 appendix. Longer ones match.
+  file." also starts a sentence of the Apache-2.0 appendix. Longer ones match, and
+  so do words of the title (the first 20 words). Of 6, 8, 10, 14 and 20 words,
+  ten hides the fewest of about 1,700 added fragments (2%, none a restriction).
 - Optional parts come from the templates. `update` stores them as word ranges
   (`optionalparts`; rows `textoptional` of `text_codes`, build 13). A same-text
   group has the parts that all its templates share.

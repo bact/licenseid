@@ -50,6 +50,9 @@ _MAX_MARKS: Final = 3
 #: them, are a chance match: "You may not use this file." for the appendix of
 #: Apache-2.0 ("you may not use this file except in compliance with ...").
 FRAGMENT_WORDS: Final = 10
+#: A match that starts in the first words of a text is of its title, which a
+#: file may shorten. The preamble that can follow is a part like any other.
+TITLE_WORDS: Final = 20
 
 
 class Run(NamedTuple):
@@ -266,8 +269,8 @@ def _fills(pair: Pair, matches: _Matches) -> tuple[list[Run], list[tuple[Span, S
 
 def without_fragments(pair: Pair, blocks: Sequence[Block]) -> list[Block]:
     """*blocks* without the chance matches in optional parts that the file
-    leaves out (FRAGMENT_WORDS): their words are added ones. The title, at the
-    start, is left as it is, and so are words that go on from the terms."""
+    leaves out (FRAGMENT_WORDS): their words are added ones. The title
+    (TITLE_WORDS) is left as it is, and so are words that go on from the terms."""
     if pair.optional is None:
         return list(blocks)
     pieces = _cut_by_part(pair.optional, blocks)
@@ -276,10 +279,11 @@ def without_fragments(pair: Pair, blocks: Sequence[Block]) -> list[Block]:
     for at, (text, file, size) in enumerate(pieces):
         after = pieces[at + 1][0] if at + 1 < len(pieces) else len(pair.licence)
         goes_on = (text, file) == (text_end, file_end)
-        if pair.optional[text] and size < FRAGMENT_WORDS and not goes_on:
+        few = size < FRAGMENT_WORDS and text >= TITLE_WORDS
+        if pair.optional[text] and few and not goes_on:
             low, high = _part(pair.optional, text)
             missing = max(text - max(low, text_end), min(high, after) - text - size)
-            if low and missing >= FRAGMENT_WORDS:
+            if missing >= FRAGMENT_WORDS:
                 continue
         out.append((text, file, size))
         text_end, file_end = text + size, file + size

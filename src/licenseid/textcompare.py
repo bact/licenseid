@@ -104,8 +104,6 @@ def _compare(
         blocks = _located(entry, corpus.encode(placed.words))
     except LimitReached:
         return "limit reached"
-    if not blocks:
-        return "not located"
     pair = Pair(
         split_words(entry.text.text),
         placed.words,
@@ -117,6 +115,8 @@ def _compare(
     )
     shown = _Shown(text, placed, pair)
     blocks = without_fragments(pair, settled(pair, blocks, shown.starts_sentence))
+    if not blocks:
+        return "not located"
     result["start"], result["end"] = shown.chars(
         (blocks[0][1], blocks[-1][1] + blocks[-1][2])
     )

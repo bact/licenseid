@@ -18,7 +18,7 @@ from sqlite_closing import committing
 from template_texts import long_text, template_texts_db
 from timing import slack
 
-from licenseid import InvalidInputError, TextComparison, TextRun
+from licenseid import InvalidInputError, TextComparison, TextRun, textlocate
 from licenseid.detector import LicenseDetector
 from licenseid.normalize import normalize_text
 from licenseid.textgrams import split_words
@@ -551,3 +551,22 @@ def test_a_part_left_as_it_is_gives_no_run(detector: LicenseDetector) -> None:
     text = long_text("MIT").replace("Permission is", "No permission is", 1)
     (run,) = runs_of(detector.compare(text, "MIT"))
     assert (run["kind"], run["file_words"]) == ("added", "no")
+
+
+def test_a_search_past_a_limit_gives_no_runs(
+    detector: LicenseDetector, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The limits are those of the search of whole texts."""
+    monkeypatch.setattr(textlocate, "MAX_VOTES", 0)
+    result = detector.compare(edited("MIT", "to deal", "to not deal"), "MIT")
+    assert (result["status"], result["runs"]) == ("limit reached", None)
+
+
+def test_a_licence_without_a_text(detector: LicenseDetector, tmp_path: Path) -> None:
+    """The List has some, all deprecated."""
+    path = tmp_path / "copy.db"
+    shutil.copy(str(detector.db.db_path), path)
+    with committing(path) as conn:
+        conn.execute("DELETE FROM license_texts WHERE license_id = 'MIT'")
+    result = LicenseDetector(path).compare(long_text("MIT"), "MIT")
+    assert (result["status"], result["runs"]) == ("no text", None)

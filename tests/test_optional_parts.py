@@ -41,6 +41,7 @@ VAR = '<<var;name="v";original="{}";match=".+">>'
         # A stored word the template lacks: a term, but within such a part.
         (f"{B}one two{E} a b", "one new two extra a b", ((0, 3),)),
         (f"{B}t{E} a {B}u{E}", "t x y u", ((0, 1), (3, 4))),  # two parts
+        pytest.param(" ".join(f"w{n}" for n in range(55_041)), "", None, id="long"),
         (f"a {B}x", "a x", None),  # malformed: not known
     ],
 )
