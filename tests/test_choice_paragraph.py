@@ -17,6 +17,7 @@ from choice_helpers import DUAL, held_of
 from timing import slack
 
 from licenseid.choiceanswer import choice_of, shares_words
+from licenseid.choicelines import sentence_end
 from licenseid.choicenotice import choice_statements, doubtful_statements
 
 RUST = (
@@ -75,6 +76,7 @@ def test_a_next_sentence_of_terms_is_part_of_the_statement(after: str) -> None:
         " Copyright 2020 The Authors.",
         "\nCopyright (c) 2020 Alice Smith",
         "\nCopyright (c) 2020 J. Smith",
+        "\n\u00a9 2020 J. Smith",
         "\nCopyright (c) 2020 Alice Smith\nCopyright (c) 2021 J. Smith",
         "\n * (c) 2020 J. R. Smith <js@example.org>",
         "\nCopyright (c) 2020 J. Smith and A. Jones. All rights reserved.",
@@ -518,6 +520,18 @@ def test_a_copyright_line_right_above_is_no_part_of_a_statement(above: str) -> N
 )
 def test_another_line_above_makes_it_none_of_the_whole(above: str) -> None:
     assert not choice_statements(above + DUAL)
+
+
+@pytest.mark.parametrize(
+    ("text", "sentence"),
+    [
+        ("It is written in C. This is", "It is written in C."),
+        ("Copyright 2020 J. Smith. This is", "Copyright 2020 J. Smith."),
+        ("Copyright 2020 Foo\nin C. This is", "Copyright 2020 Foo\nin C."),
+    ],
+)
+def test_an_initial_ends_no_copyright_line(text: str, sentence: str) -> None:
+    assert text[: sentence_end(text, 0, len(text))] == sentence
 
 
 @pytest.mark.parametrize("words", ["A. ", "(c) x. "], ids=["initials", "marks"])
