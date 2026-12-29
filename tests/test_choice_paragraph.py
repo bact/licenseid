@@ -497,8 +497,30 @@ def test_a_letter_ends_a_sentence_before_the_statement() -> None:
     assert choice_statements(text) == [text]
 
 
+@pytest.mark.parametrize(
+    "above",
+    [
+        "Copyright (c) 2020 J. Smith\n",
+        "Copyright (c) 2020 Alice Smith\n",
+        "// Copyright (c) 2020 J. R. Smith\n// (c) 2021 Foo Inc.\n// ",
+        "/*\n * Copyright (c) 2020 Alice Smith\n * (c) 2021 Foo Inc.\n * ",
+    ],
+)
+def test_a_copyright_line_right_above_is_no_part_of_a_statement(above: str) -> None:
+    (statement,) = choice_statements(above + DUAL)
+    assert "Smith" not in statement
+
+
+@pytest.mark.parametrize(
+    "above",
+    ["Copyright 2020 J. Smith for the parser\n", "Written by J. Smith\n"],
+)
+def test_another_line_above_makes_it_none_of_the_whole(above: str) -> None:
+    assert not choice_statements(above + DUAL)
+
+
 def test_many_initials_in_a_copyright_line_take_linear_time() -> None:
-    text = f"{DUAL}\nCopyright 2020" + " J." * 3000
+    text = f"{DUAL}\n\nCopyright " + "A. " * 40_000
     start = time.perf_counter()
-    choice_statements(text * 5)
+    choice_statements(text)
     assert time.perf_counter() - start < slack(1)

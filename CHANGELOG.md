@@ -14,7 +14,7 @@ and this project adheres to
 ### Fixed
 
 - A choice of licences is read with a copyright line such as
-  "Copyright 2020 J. Smith" on the line after it
+  "Copyright 2020 J. Smith" on the line before or after it
 
 ## [0.11.0] - 2026-12-29
 
