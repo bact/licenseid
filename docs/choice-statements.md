@@ -92,13 +92,20 @@ contributions ("Unless you explicitly state otherwise, ...") are no such words.
 
 ## A header above the code
 
-Where the input opens with comments, as a source file does, the choice is read
-in each of the first four alone, as if the code after them were not there:
-`/* ... */`, `<!-- ... -->`, a docstring, or lines that start with `//`, `#`
-(two lines or more), `--`, `;` or `%`. A `#!` or `# coding:` line, `<?php` and
-the guard of a C header file may come first. This holds only where the rest of
-the input has no word of a licence and no SPDX ID as the list writes it (`Zlib`,
-not the `zlib` of code): a bundle of several files may name another.
+Where the input opens with a comment, as a source file does, the choice is read
+there alone, as if the code after it were not there: `/* ... */`,
+`<!-- ... -->`, a docstring, or lines that start with `//`, `#` (two lines or
+more), `--`, `;` or `%`. Blocks with no blank line between them are one comment,
+and so are all such lines up to the code. Before it may stand what no reader
+needs (a `#!` or `# coding:` line, `<?php`, a doctype, `"use strict"`, the guard
+of a C header file, a comment for a linter or an editor), but no other comment:
+it may say whose the next one is.
+
+This holds only where the rest of the input says nothing of a licence or of
+terms, as a bundle of several files does: no word of a licence, no SPDX ID as the
+list writes it (`Zlib`, not the `zlib` of code), no family of licences ("CC BY",
+"OFL"), no words such as "Permission to use", "public domain", "same terms" or
+"may not be copied", and no sentence that ends the choice.
 
 ## The sentences round the statement
 

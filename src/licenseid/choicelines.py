@@ -67,10 +67,12 @@ _FILE: Final = (
     r"|(?-i:(?:LICENSE|LICENCE|COPYING|COPYRIGHT|NOTICE)[\w.-]*))"
 )
 _RE_POINTER: Final = re.compile(
+    # No file of more terms ("LICENSE-THIRD-PARTY", "exceptions.txt").
+    r"(?!.*(?:exception|third|commercial|vendor))"
     rf"see (?:the (?:files? )?|accompanying file )?{_FILE}(?:(?:,| and| or) {_FILE})*"
     r"(?: files?)?(?: in the (?:(?:project )?root|root(?: directory)? of"
     r" (?:the|this) (?:project|repository|source tree)))?"
-    r"(?: for (?:(?:more|complete|full|additional) )?(?:details|(?:licen[cs](?:e|ing)"
+    r"(?: for (?:(?:more|complete|full) )?(?:details|(?:licen[cs](?:e|ing)"
     r" )?information))?\.?",
     re.IGNORECASE | re.ASCII,
 )

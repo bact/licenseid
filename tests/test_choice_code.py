@@ -13,7 +13,7 @@ import pytest
 from template_texts import template_texts_db
 from timing import slack
 
-from licenseid.choicecode import opening_comments
+from licenseid.choicecode import HEADER_REACH, header_of
 from licenseid.choicelines import MARKS
 from licenseid.detector import LicenseDetector
 
@@ -25,7 +25,7 @@ HEADER = f"/*!\n * Foo v1.2\n * Copyright 2013, Ludo Boom\n *\n * {CHOICE}\n */\
 
 @pytest.fixture(name="detector", scope="module")
 def _detector(tmp_path_factory: pytest.TempPathFactory) -> LicenseDetector:
-    ids = ("ISC", "MIT", "Apache-2.0")
+    ids = ("ISC", "MIT", "Apache-2.0", "Zlib")
     return LicenseDetector(str(template_texts_db(tmp_path_factory.mktemp("c"), ids)))
 
 
@@ -85,36 +85,84 @@ def test_no_choice_of_one_file_among_others(
     assert " OR " not in _answer(detector, text)
 
 
+# What may come after a header and is of another file, or takes something out.
+OTHER_TERMS = [
+    "/* bar: Permission to use, copy, modify is granted. */",
+    "/* bar: free software, same terms as Perl itself */",
+    "/* json2.js\n * This file is in the public\n * domain. */",
+    "/* inflate.js, Zlib */",
+    "/* icons by Bar, CC BY 4.0 */",
+    "/* fonts: SIL OFL 1.1 */",
+    "/* The icons may not\n * be copied. */",
+    "/* Theme (c) Bar GmbH, no reuse without permission */",
+    "/* bar is freeware, for personal use only */",
+    "/* As of version 2.0 this choice no longer applies. */",
+    "/* Both apply: you must comply with both. */",
+    "/* As of version 2.0, foo is no longer dual-licensed. */",
+]
+
+
+@pytest.mark.parametrize("after", OTHER_TERMS)
+def test_other_terms_after_the_header_give_none(
+    detector: LicenseDetector, after: str
+) -> None:
+    assert _answer(detector, HEADER + JS) == "ISC OR MIT"
+    assert " OR " not in _answer(detector, f"{HEADER}{JS}{after}\n{JS}")
+
+
 @pytest.mark.parametrize(
-    ("text", "count"),
+    "header",
     [
-        ("/* a */\ncode", 1),
-        ("/* a */", 1),
-        ("/* a */\n/* b */\ncode", 2),
-        ("// a\n// b\ncode", 1),
-        ("/* a", 0),
-        ("# a\ncode", 0),  # a heading of Markdown
-        ("#include <a.h>\n#include <b.h>\ncode", 0),
-        ("code /* a */ code", 0),
-        ("/* a */\n" * 9 + "code", 4),
+        f"// In src/vendor/libfoo:\n\n// {CHOICE}\n\n",
+        f"/* Third-party code: */\n/* {CHOICE} */\n",
+        f"/* The notice below covers src/parser.c only. */\n\n/* {CHOICE} */\n",
+        f"// {CHOICE}\n\n// The files in icons/ are a gift of Bar Inc.\n",
+        f"/* {CHOICE[:-1]} */\n/* for schools only. */\n",
+        "/* This program is dual licensed under the MIT or ISC licenses.\n"
+        + "See LICENSE-THIRD-PARTY for more information. */\n",
     ],
 )
-def test_the_comments_a_file_opens_with(text: str, count: int) -> None:
-    assert len(list(opening_comments(text))) == count
+def test_a_comment_beside_the_header_is_read_with_it(
+    detector: LicenseDetector, header: str
+) -> None:
+    assert " OR " not in _answer(detector, header + JS)
+
+
+@pytest.mark.parametrize(
+    ("text", "rest"),
+    [
+        ("/* a */\ncode", "\ncode"),
+        ("/* a */", ""),
+        ("/* a */\n/* b */\n\n/* c */", "\n\n/* c */"),
+        ("// a\n\n// b\ncode", "code"),
+        ("/* eslint-env browser */\n/* a */code", "code"),
+        ("<!DOCTYPE html>\n<!-- a --><p>", "<p>"),
+        ("/* a", None),
+        ("# a\ncode", None),  # a heading of Markdown
+        ("#include <a.h>\n#include <b.h>\ncode", None),
+        ("code /* a */ code", None),
+        (f"/*{'a' * HEADER_REACH}*/", None),
+    ],
+)
+def test_the_header_of_a_file(text: str, rest: str | None) -> None:
+    found = header_of(text)
+    assert (found and found[1]) == rest
 
 
 @pytest.mark.parametrize("mark", ["/*!", "//!", "--", ";;", "%", '"""', "/***!"])
 def test_every_mark_is_one_the_prose_readers_know(mark: str) -> None:
     close = {"/": " */", '"': '"""'}.get(mark[0], "") if mark != "//!" else ""
-    ((words, _),) = opening_comments(f"{mark} Foo{close}\n")
-    assert MARKS.sub(" ", words).strip() == "Foo"
+    found = header_of(f"{mark} Foo{close}\n")
+    assert found is not None
+    assert MARKS.sub(" ", found[0]).strip() == "Foo"
 
 
 @pytest.mark.parametrize(
-    "unit", ["# \n", "//\n", "/* ", '"""', "\n ", "#define a\n", "'"]
+    "unit",
+    ["# \n", "//\n", "// \n\n ", "/* ", "/**/\n", '"""', "\n ", "#define a\n", "'"],
 )
 def test_long_openings_are_read_once(unit: str) -> None:
     text = unit * 50_000 + "x"
     started = time.monotonic()
-    list(opening_comments(text))
+    header_of(text)
     assert time.monotonic() - started < slack(1.0)

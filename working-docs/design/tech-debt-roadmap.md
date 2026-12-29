@@ -316,10 +316,19 @@ Open:
     texts gives `MIT` at 1.0: no phrase of a choice reads "one of". Measured:
     one of 21,432 real texts writes it (PolyForm or commercial). Not worth
     a phrase.
+- A header with its code after it answers as the header alone does
+  (`choicecode`; until then any code gave none, which the earlier samples, of
+  headers only, did not show). On 2,575 real files and headers with a phrase
+  of a choice, 33 moved from none to the right pair (dulwich 31, structlog 2),
+  none to a wrong one or half of one. Two guards are lists of words, not
+  complete: the terms of a file bundled after the header
+  (`choicecode._RE_TERMS`), and the comments allowed before it.
 - jQuery's header ("Dual licensed under the MIT or GPL Version 2 licenses.")
   gives none; it gave `GPL-2.0-only`, half the choice, until 0.11.1. In the
-  way: `/*!` is read as the end of a sentence, a title comes first, and a
-  bare address (`http://jquery.org/license`) after it counts as terms.
+  way: a bare address (`http://jquery.org/license`) after it counts as terms,
+  and it goes on with "Includes Sizzle.js ... Released under the MIT, BSD, and
+  GPL Licenses". A title or an address in the paragraph of the statement
+  (MultiDatesPicker, JSZipUtils) gives none too.
 - A choice of two licences only named is read (0.10.6): a name that
   `resolve()` reads whole as one List licence, no GNU one, is a party
   (`choicematch._licence_named`), in a short input too (`short_choice`,

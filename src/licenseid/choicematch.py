@@ -13,7 +13,7 @@ from collections.abc import Callable
 from typing import TYPE_CHECKING, Final
 
 from licenseid.choiceanswer import Choice, Held, choice_of, shares_words
-from licenseid.choicecode import opening_comments
+from licenseid.choicecode import header_of, states_terms
 from licenseid.choicelines import (
     FOREWORD_REACH,
     MARKS,
@@ -22,7 +22,11 @@ from licenseid.choicelines import (
 )
 from licenseid.choicelinks import plain_choice
 from licenseid.choicenames import is_gnu
-from licenseid.choicenotice import choice_statements, tells_of_a_licence
+from licenseid.choicenotice import (
+    both_apply,
+    choice_statements,
+    tells_of_a_licence,
+)
 from licenseid.dbreads import list_flags
 from licenseid.exceptiontexts import input_exceptions
 from licenseid.gramselect import passes
@@ -220,7 +224,7 @@ def _stated(
     db: "LicenseDatabase", text: str, names: Held, variant: "Variant"
 ) -> Choice | None:
     """The choice *text* states, its links and Rust's list read as prose
-    (``choicelinks.plain_choice``), or read in the comments a source file opens
+    (``choicelinks.plain_choice``), or read in the comment a source file opens
     with (:func:`_in_a_header`). Those readings only add an answer: where they
     give none, the text as written decides, never a tier's half answer."""
     plain = plain_choice(text)
@@ -238,20 +242,22 @@ def _stated(
 def _in_a_header(
     db: "LicenseDatabase", text: str, names: Held, variant: "Variant"
 ) -> Choice | None:
-    """The choice stated in one of the comments *text* opens with, or None:
-    only where the rest of *text* has no word of a licence and no ID of the
-    List, as a bundle of files has."""
-    for header, rest in opening_comments(text):
-        choice = (
-            choice_of(header, names, variant) if choice_statements(header) else None
-        )
-        if choice is None:
-            continue
-        if not choice.expression or tells_of_a_licence(rest, _spelt(db)):
-            return None
-        choice.evidence["value"] = text
-        return choice
-    return None
+    """The choice stated in the comment *text* opens with, or None: only where
+    the rest of *text* says nothing of a licence or of terms, as a bundle of
+    files does, or a sentence that ends the choice."""
+    found = header_of(text)
+    if found is None:
+        return None
+    header, rest = found
+    if not choice_statements(header) or both_apply(rest) or states_terms(rest):
+        return None
+    if tells_of_a_licence(MARKS.sub(" ", rest), _spelt(db)):
+        return None
+    choice = choice_of(header, names, variant)
+    if choice is None or not choice.expression:
+        return None
+    choice.evidence["value"] = text
+    return choice
 
 
 def _held(db: "LicenseDatabase", ids: Callable[[], list[str] | None]) -> Held:
