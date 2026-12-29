@@ -60,14 +60,18 @@ _RE_FILE_TITLE: Final = re.compile(
 
 # A sentence after a statement that says nothing of its terms: a pointer
 # to where the texts are, in one shape ("See COPYING for details.", "See
-# LICENSE-MIT and LICENSE-APACHE."), or a copyright line of one line.
+# LICENSE-MIT and LICENSE-APACHE.", "See the LICENSE file in the root of this
+# repository for complete details."), or a copyright line of one line.
 _FILE: Final = (
     r"(?:https?://[^\s()<>]+|[\w.-]*/[\w./-]*|[\w-]+\.[\w.-]*\w"
     r"|(?-i:(?:LICENSE|LICENCE|COPYING|COPYRIGHT|NOTICE)[\w.-]*))"
 )
 _RE_POINTER: Final = re.compile(
-    rf"see (?:the files? )?{_FILE}(?:(?:,| and| or) {_FILE})*"
-    r"(?: for (?:more )?details)?\.?",
+    rf"see (?:the (?:files? )?|accompanying file )?{_FILE}(?:(?:,| and| or) {_FILE})*"
+    r"(?: files?)?(?: in the (?:(?:project )?root|root(?: directory)? of"
+    r" (?:the|this) (?:project|repository|source tree)))?"
+    r"(?: for (?:(?:more|complete|full|additional) )?(?:details|(?:licen[cs](?:e|ing)"
+    r" )?information))?\.?",
     re.IGNORECASE | re.ASCII,
 )
 # A copyright line: years, then its holder (:func:`_holder`), an e-mail

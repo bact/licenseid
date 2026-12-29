@@ -53,6 +53,7 @@ __all__ = [
     "grants_the_work",
     "negated",
     "of_one_entry",
+    "tells_of_a_licence",
 ]
 
 # A run of white space or comment marks between two words of a phrase; one
@@ -439,11 +440,11 @@ def of_one_entry(
         for statement in statements:
             text = _without_offer(text, statement)
         rest = " ".join(_says_more(_RE_NO_ENTRY.sub("\n\n", text[first:])))
-        return _RE_COMMONS.search(rest) is not None or _tells_of_a_licence(rest, listed)
+        return _RE_COMMONS.search(rest) is not None or tells_of_a_licence(rest, listed)
     before, after = text[:first], text[first:]
     for statement in statements:
         after = after.replace(statement, "\n\n")
-    if _tells_of_a_licence(" ".join(_says_more(before)), listed):
+    if tells_of_a_licence(" ".join(_says_more(before)), listed):
         return True
     return any(_RE_WORD.search(words) is not None for words in _says_more(after))
 
@@ -465,7 +466,7 @@ def _names_the_page(text: str, statement: str, page: Page) -> bool:
     return is_the_works_page(text, text.find(statement), words, page)
 
 
-def _tells_of_a_licence(words: str, listed: Callable[[str], bool]) -> bool:
+def tells_of_a_licence(words: str, listed: Callable[[str], bool]) -> bool:
     """Whether *words* hold a word of a licence or an ID of the List."""
     return _RE_LICENCE_WORD.search(words) is not None or any(
         map(listed, set(_RE_ID.findall(words)))

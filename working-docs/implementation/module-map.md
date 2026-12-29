@@ -60,6 +60,7 @@ public name and loads it at first use.
   held whole, each one the offer names, the GNU grants of the offer, a name
   that is one licence whole); two,
   every sentence read and no word left over answer `X OR Y`, else none.
+- `choicecode`: the comments a source file opens with, each apart from the code.
 - `choiceended`: whether a sentence outside the statement ends the choice
   ("no longer dual-licensed", "As of version 2.0, foo is licensed under").
 - `choicelines`: the sentences, paragraphs and lines around a stated choice,
