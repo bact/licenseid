@@ -9,6 +9,13 @@ The format is based on
 and this project adheres to
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Fixed
+
+- A source file whose header states a choice of licences answers the choice
+  with its code after it, not only the header alone ([#418])
+
 ## [0.11.1] - 2026-12-29
 
 ### Fixed
@@ -143,6 +150,7 @@ and this project adheres to
 [#411]: https://github.com/bact/licenseid/pull/411
 [#412]: https://github.com/bact/licenseid/pull/412
 [#413]: https://github.com/bact/licenseid/pull/413
+[#418]: https://github.com/bact/licenseid/pull/418
 
 ## [0.10.4] - 2026-12-23
 

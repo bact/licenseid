@@ -90,6 +90,25 @@ may be of another entry, and gives no choice. The list a choice leads in ("under
 either of:"), the target of a Markdown link, and Rust's sentence on
 contributions ("Unless you explicitly state otherwise, ...") are no such words.
 
+## A header above the code
+
+Where the input opens with a comment, as a source file does, the choice is read
+there alone, as if the code after it were not there: `/* ... */`,
+`<!-- ... -->`, a docstring, or lines that start with `//`, `#` (two lines or
+more), `--`, `;` or `%`. Blocks with no blank line between them are one comment,
+and so are all such lines up to the code. Before it may stand what no reader
+needs (a `#!` or `# coding:` line, `<?php`, a doctype, `"use strict"`, the guard
+of a C header file, a comment for a linter or an editor), but no other comment:
+it may say whose the next one is. A comment of more than 10,000 characters is not
+read this way.
+
+This holds only where the rest of the input says nothing of a licence or of
+terms, as a bundle of several files does: no word of a licence, no SPDX ID as the
+list writes it (`Zlib`, not the `zlib` of code), no family of licences ("CC BY",
+"OFL"), no words such as "All rights reserved", "Permission to use", "public
+domain", "same terms" or "may not be copied", and no sentence that ends the
+choice.
+
 ## The sentences round the statement
 
 A sentence after a bare phrase ("This software is dual licensed. You may use it
@@ -107,7 +126,8 @@ states a choice itself are part of it ("Commercial users should use ISC.",
 and gives no answer, except one that only repeats the choice ("You may use this
 code under the terms of either license."), a pointer in one shape to files or
 web addresses ("See COPYING for details.", "See LICENSE-MIT and
-LICENSE-APACHE.") or copyright lines, each whole on its line (a mark, years and
+LICENSE-APACHE.", "See the LICENSE file in the root of this repository for
+complete details.") or copyright lines, each whole on its line (a mark, years and
 a holder of at most six words, each capitalised with no digit and no word of a
 licence, an initial, a domain or a joining word such as "and"; an initial of the
 holder's name, "J. Smith", ends no sentence); a paragraph longer than 400

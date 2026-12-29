@@ -13,6 +13,7 @@ from collections.abc import Callable
 from typing import TYPE_CHECKING, Final
 
 from licenseid.choiceanswer import Choice, Held, choice_of, shares_words
+from licenseid.choicecode import header_of, states_terms, words_after
 from licenseid.choicelines import (
     FOREWORD_REACH,
     MARKS,
@@ -21,6 +22,10 @@ from licenseid.choicelines import (
 )
 from licenseid.choicelinks import plain_choice
 from licenseid.choicenames import is_gnu
+from licenseid.choicenotice import (
+    both_apply,
+    tells_of_a_licence,
+)
 from licenseid.dbreads import list_flags
 from licenseid.exceptiontexts import input_exceptions
 from licenseid.gramselect import passes
@@ -201,17 +206,57 @@ def short_choice(
     return choice_result(db, flags, ctx, lambda variant: None)
 
 
-def _stated(text: str, names: Held, variant: "Variant") -> Choice | None:
+def _spelt(db: "LicenseDatabase") -> Callable[[str], bool]:
+    """Whether a word is an ID of the List as the List writes it, for the words
+    of code, where "zlib" and "loop" are no licences (``Zlib``, ``LOOP``)."""
+    known: set[str] = set()
+
+    def spelt(word: str) -> bool:
+        if not known:
+            known.update(row["license_id"] for row in db.get_all_names_and_ids())
+        return word in known and fold_case(word) not in _EVERYDAY
+
+    return spelt
+
+
+def _stated(
+    db: "LicenseDatabase", text: str, names: Held, variant: "Variant"
+) -> Choice | None:
     """The choice *text* states, its links and Rust's list read as prose
-    (``choicelinks.plain_choice``). That reading only adds an answer: where it
-    gives none, the text as written decides, never a tier's half answer."""
+    (``choicelinks.plain_choice``), or read in the comment a source file opens
+    with (:func:`_in_a_header`). Those readings only add an answer: where they
+    give none, the text as written decides, never a tier's half answer."""
     plain = plain_choice(text)
     if plain != text:
         choice = choice_of(plain, names, variant)
         if choice is not None and choice.expression:
             choice.evidence["value"] = text
             return choice
-    return choice_of(text, names, variant)
+    choice = choice_of(text, names, variant)
+    if choice is not None and choice.expression:
+        return choice
+    return _in_a_header(db, text, names, variant) or choice
+
+
+def _in_a_header(
+    db: "LicenseDatabase", text: str, names: Held, variant: "Variant"
+) -> Choice | None:
+    """The choice stated in the comment *text* opens with, or None: only where
+    the rest of *text* says nothing of a licence or of terms, as a bundle of
+    files does, or a sentence that ends the choice."""
+    found = header_of(text)
+    if found is None:
+        return None
+    header, end = found
+    choice = choice_of(header, names, variant)
+    if choice is None or not choice.expression:
+        return None
+    # Read only now: few files state a choice, and any of them may be long.
+    rest = words_after(text, end)
+    if states_terms(rest) or both_apply(rest) or tells_of_a_licence(rest, _spelt(db)):
+        return None
+    choice.evidence["value"] = text
+    return choice
 
 
 def _held(db: "LicenseDatabase", ids: Callable[[], list[str] | None]) -> Held:
@@ -259,7 +304,7 @@ def choice_result(
         kept.extend(found or [])
         return found
 
-    choice = _stated(ctx.target_text, _held(db, texts_held), variant)
+    choice = _stated(db, ctx.target_text, _held(db, texts_held), variant)
     if choice is None:
         return None
     read = choice.expression and detect_read(db, choice.expression)
