@@ -21,10 +21,10 @@ Item numbers are the roadmap's own and never reused: a gap is an item in the
 reading file or the data file below, or a resolved item, kept in the files
 under "Already resolved" at the end. Each open item says where it came from.
 
-**Next** (2026-12-24): what item 91 leaves of READMEs' choices,
-`relation()` (item 79, which needs its rules decided first), and the first
-step of item 93, on which item 71 waits. Items 2 and 97 (data file) wait on
-upstream releases, item 94 on a real case.
+**Next** (2026-12-29): `relation()` (item 79, which needs its rules decided
+first), and the first step of item 93, on which item 71 waits. 0.12.0 is item
+97. Items 2 and 97 (data file) wait on upstream releases, item 94 on a real
+case.
 
 The open items on reading a declared value or a name (`resolve()`, the
 name tier, `--variant`, `EXACT`: items 26, 46, 47, 49, 50, 52, 54, 63, 79,

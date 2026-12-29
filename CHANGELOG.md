@@ -9,7 +9,7 @@ The format is based on
 and this project adheres to
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [0.11.1] - 2026-12-29
 
 ### Fixed
 
@@ -24,7 +24,8 @@ and this project adheres to
   it: jQuery's header no longer answers `GPL-2.0-only`, half its choice
   ([#412])
 - A choice that names a GNU licence by its acronym and version ("the MIT or
-  GPL Version 2 licenses", JSZip's "or the GPLv3 license") answers both ([#413])
+  GPL Version 2 licenses", JSZip's "or the GPLv3 license") answers both
+  ([#413])
 
 ## [0.11.0] - 2026-12-29
 
@@ -1576,6 +1577,7 @@ materials (SBOM) embedded in the wheel.
 
 [#3]: https://github.com/bact/licenseid/pull/3
 
+[0.11.1]: https://github.com/bact/licenseid/compare/v0.11.0...v0.11.1
 [0.11.0]: https://github.com/bact/licenseid/compare/v0.10.6...v0.11.0
 [0.10.6]: https://github.com/bact/licenseid/compare/v0.10.5...v0.10.6
 [0.10.5]: https://github.com/bact/licenseid/compare/v0.10.4...v0.10.5
