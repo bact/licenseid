@@ -13,6 +13,7 @@ import pytest
 from template_texts import template_texts_db
 from timing import slack
 
+from licenseid import choicematch
 from licenseid.choicecode import HEADER_REACH, header_of
 from licenseid.choicelines import MARKS
 from licenseid.detector import LicenseDetector
@@ -93,6 +94,8 @@ OTHER_TERMS = [
     "/* This notice must stay intact for legal use. */",
     "/* You may use, modify and distribute this code. */",
     "/* lgpl v2.1 */",
+    "/* This package may be freely used and transmitted. */",
+    "/* Copying and distribution of this file are permitted in any medium. */",
     "/* json2.js\n * This file is in the public\n * domain. */",
     "/* inflate.js, Zlib */",
     "/* icons by Bar, CC BY 4.0 */",
@@ -187,17 +190,25 @@ def test_a_comment_beside_the_header_is_read_with_it(
         ("/* eslint-env browser */\n/* a */code", "code"),
         ("/* global $, jQuery */\n// vim: ts=2\n/* a */code", "code"),
         ("<?php\n\n/* a */code", "code"),
+        ("<?php declare(strict_types=1);\n/* a */code", "code"),
+        ("/*global navigator*/\n/* a */code", "code"),
+        ("// global foo\n/* a */code", "code"),
+        ("/* -*- Mode: C++; tab-width: 2 -*- */\n/* a */code", "code"),
+        ('# -*- encoding: utf-8 -*-\n"""a"""code', "code"),
+        ('# -*- mode: python; coding: utf-8 -*-\n"""a"""code', "code"),
+        ('# Notes on coding: libfoo is bundled\n"""a"""code', None),
         ("<!DOCTYPE html>\n<!-- a --><p>", "<p>"),
         ("/* a", None),
         ("# a\ncode", None),  # a heading of Markdown
         ("#include <a.h>\n#include <b.h>\ncode", None),
         ("code /* a */ code", None),
         (f"/*{'a' * HEADER_REACH}*/", None),
+        ("// a\n" * HEADER_REACH, None),
     ],
 )
 def test_the_header_of_a_file(text: str, rest: str | None) -> None:
     found = header_of(text)
-    assert (found and found[1]) == rest
+    assert (found and text[found[1] :]) == rest
 
 
 @pytest.mark.parametrize("mark", ["/*!", "//!", "--", ";;", "%", '"""', "/***!"])
@@ -208,12 +219,54 @@ def test_every_mark_is_one_the_prose_readers_know(mark: str) -> None:
     assert MARKS.sub(" ", found[0]).strip() == "Foo"
 
 
+def test_the_code_is_not_read_where_the_header_states_no_choice(
+    detector: LicenseDetector, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    read: list[int] = []
+
+    def spy(text: str, at: int) -> str:
+        read.append(at)
+        return text[at:]
+
+    monkeypatch.setattr(choicematch, "words_after", spy)
+    detector.detect(text=f"/* Foo v1.2, Copyright 2013 Ludo Boom */\n{JS * 20}")
+    assert not read
+    detector.detect(text=HEADER + JS * 20)
+    assert len(read) == 1
+
+
 @pytest.mark.parametrize(
-    "unit",
-    ["# \n", "//\n", "// \n\n ", "/* ", "/**/\n", '"""', "\n ", "#define a\n", "'"],
+    ("start", "unit"),
+    [
+        ("", "# \n"),
+        ("", "//\n"),
+        ("", "// \n\n "),
+        ("", "/* "),
+        ("", "/**/\n"),
+        ("", '"""'),
+        ("", "\n "),
+        ("", "#define a\n"),
+        ("", "'"),
+        ("", " "),
+        ("", "\r"),
+        ("\n" + " " * 50_000, "\r"),
+        ("# coding: a", " "),
+        ("/* a */", " "),
+        ("/* a */", "\n"),
+        ("/* a */\n", " "),
+        ("/* eslint", " "),
+        ("/* global a", " "),
+        ("# a\n# b\n", " "),
+        ("<?php", " "),
+        ("<?php declare(", " "),
+        ("#", " "),
+        ("#define a", " "),
+        ("//", " "),
+        ("'use strict'", "\t"),
+    ],
 )
-def test_long_openings_are_read_once(unit: str) -> None:
-    text = unit * 50_000 + "x"
+def test_a_long_opening_is_read_once(start: str, unit: str) -> None:
+    text = start + unit * 50_000 + "x"
     started = time.monotonic()
     header_of(text)
-    assert time.monotonic() - started < slack(1.0)
+    assert time.monotonic() - started < slack(0.5)

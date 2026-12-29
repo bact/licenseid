@@ -15,25 +15,32 @@ from typing import Final
 
 from licenseid.choicelines import MARKS
 
-__all__ = ["HEADER_REACH", "header_of", "states_terms"]
+__all__ = ["HEADER_REACH", "header_of", "states_terms", "words_after"]
 
 #: How long a header is read: no real one with a choice comes near it.
 HEADER_REACH: Final = 10_000
 
-# A linter's or an editor's line ("eslint-env browser", "global $, jQuery").
+# A linter's or an editor's line ("eslint-env browser", "global $, jQuery"),
+# up to the end of its comment.
 _TOOL: Final = (
-    r"(?:eslint|jshint|jslint|@flow|@ts-|vim:|-\*-"
-    r"|(?-i:globals?)[ \t]+[\w$]+[ \t]*(?:[:,]|\*/|$))"
+    r"[ \t]*(?:eslint|jshint|jslint|@flow|@ts-|vim:|-\*-"
+    r"|(?-i:globals?)[ \t]+[\w$]+[ \t]*(?:[:,\n]|\*/))"
 )
 # What may come before the header: a blank line, a "#!" or a "# coding:" line,
 # the opening tag of PHP or XML, a doctype, "@charset", "use strict", the guard
 # of a C header file, and a comment for a linter or an editor. Any other comment
 # may say whose the next one is ("In vendor/libfoo:").
+# Each run of white space has one place to match, so a long one costs one pass.
 _RE_BEFORE: Final = re.compile(
-    r"(?:[ \t]*(?:#![^\n]*|#[^\n:=]{0,20}\bcoding[:=][ \t]*[-\w.]+[ \t]*(?:-\*-)?"
-    r"|<\?php|<\?xml\b[^\n]*\?>|<!doctype\b[^\n>]*>|@charset\b[^\n;]*;"
-    r"|[\"']use strict[\"'];?|#[ \t]*(?:ifndef|define|pragma)\b[^\n]*"
-    rf"|/\*[ \t]*{_TOOL}[^\n*]*\*/|//[ \t]*{_TOOL}[^\n]*)?[ \t\r]*\n)*",
+    # Up to the end of the line.
+    r"(?:[ \t]*(?:#!|#[ \t]*(?:ifndef|define|pragma)\b"
+    rf"|//(?={_TOOL}))[^\n]*\n"
+    # A closed form, and nothing after it on its line.
+    r"|[ \t]*(?:#[^\n]{0,40}?coding[:=][ \t]*[-\w.]+(?:[ \t]*-\*-)?(?:[ \t]*[#:])?"
+    r"|<\?php(?:[ \t]+declare\([^\n)]*\);)?|<\?xml\b[^\n]*\?>|<!doctype\b[^\n>]*>"
+    r"|@charset\b[^\n;]*;|[\"']use strict[\"'];?"
+    rf"|/\*(?={_TOOL})(?:(?!\*/)[^\n])*\*/)[ \t\r]*\n"
+    r"|[ \t\r]*\n)*",
     re.IGNORECASE | re.ASCII,
 )
 # One comment: blocks with no blank line between them (a box, one block a line),
@@ -41,7 +48,7 @@ _RE_BEFORE: Final = re.compile(
 # stand in the next paragraph. "#" needs two lines and white space after it: a
 # heading of Markdown is one line, and "#include" is code.
 _RE_COMMENT: Final = re.compile(
-    r"[ \t]*(?:/\*.*?\*/(?:[ \t\r]*\n?[ \t]*/\*.*?\*/)*"
+    r"[ \t]*(?:/\*.*?\*/(?:[ \t\r]*(?:\n[ \t]*)?/\*.*?\*/)*"
     r"|<!--.*?-->|\"\"\".*?\"\"\"|'''.*?'''"
     r"|(?://[^\n]*(?:\n\s*|\Z))+"
     r"|(?:#+(?:[ \t][^\n]*|\r)?(?:\n\s*|\Z)){2,}"
@@ -69,6 +76,8 @@ _RE_TERMS: Final = re.compile(
     r"|\bpermission to (?:use|copy|modify|distribut)|\bredistribut"
     r"|\bwithout (?:\w+ )?permission\b|\bsame terms\b|\bfree software\b"
     r"|\bfree(?:ly)? (?:available|distribut|to use|for (?:\w+ )?use)"
+    r"|\bfreely (?:used|copied|transmitted|modified)\b|\bused freely\b"
+    r"|\b(?:is|are) permitted (?:in any medium|as long as|provided)\b"
     r"|\byou (?:may|can) (?:freely )?(?:use|copy|modify|distribut)"
     r"|\bnot (?:be (?:copied|sold|distributed)|covered|free to)\b"
     r"|\b(?:non-?commercial|commercial use\w*)\b|\bpersonal use\b|\binternal use\b"
@@ -81,19 +90,28 @@ _RE_TERMS: Final = re.compile(
 )
 
 
-def header_of(text: str) -> tuple[str, str] | None:
-    """The comment *text* opens with and the rest of *text* after it, "#" for
-    each mark in them the readers of prose do not know; None where it opens with
+def header_of(text: str) -> tuple[str, int] | None:
+    """The comment *text* opens with, "#" for each mark the readers of prose
+    do not know, and where the code after it starts; None where it opens with
     none, or with one past :data:`HEADER_REACH`."""
     before = _RE_BEFORE.match(text)
-    comment = _RE_COMMENT.match(text, before.end() if before else 0)
-    if comment is None or len(comment[0]) > HEADER_REACH:
+    start = before.end() if before else 0
+    # One character more: a comment that reaches it is too long, or cut. A file
+    # of nothing but comments costs no more than a header does.
+    stop = start + HEADER_REACH + 1
+    comment = _RE_COMMENT.match(text, start, stop)
+    if comment is None or comment.end() == stop:
         return None
-    header, rest = comment[0], text[comment.end() :]
-    return _RE_OTHER_MARKS.sub("#", header), _RE_OTHER_MARKS.sub("#", rest)
+    return _RE_OTHER_MARKS.sub("#", comment[0]), comment.end()
 
 
-def states_terms(rest: str) -> bool:
-    """Whether *rest*, what comes after a header, holds words of terms
-    (:data:`_RE_TERMS`), over any line of a comment."""
-    return _RE_TERMS.search(MARKS.sub(" ", rest)) is not None
+def words_after(text: str, at: int) -> str:
+    """The words of *text* from *at* on, each run of white space and comment
+    marks one space, so that a phrase is read over any line of a comment."""
+    return MARKS.sub(" ", _RE_OTHER_MARKS.sub("#", text[at:]))
+
+
+def states_terms(words: str) -> bool:
+    """Whether *words* (:func:`words_after` a header) hold words of terms
+    (:data:`_RE_TERMS`)."""
+    return _RE_TERMS.search(words) is not None

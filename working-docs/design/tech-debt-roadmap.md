@@ -328,7 +328,8 @@ Open:
   way: a bare address (`http://jquery.org/license`) after it counts as terms,
   and it goes on with "Includes Sizzle.js ... Released under the MIT, BSD, and
   GPL Licenses". A title or an address in the paragraph of the statement
-  (MultiDatesPicker, JSZipUtils) gives none too.
+  (MultiDatesPicker, JSZipUtils) gives none too. Not worth a rule: 26 of the
+  same 2,575 are blocked so, 16 of them jQuery's with Sizzle, rightly none.
 - A choice of two licences only named is read (0.10.6): a name that
   `resolve()` reads whole as one List licence, no GNU one, is a party
   (`choicematch._licence_named`), in a short input too (`short_choice`,

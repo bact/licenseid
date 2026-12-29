@@ -13,7 +13,7 @@ from collections.abc import Callable
 from typing import TYPE_CHECKING, Final
 
 from licenseid.choiceanswer import Choice, Held, choice_of, shares_words
-from licenseid.choicecode import header_of, states_terms
+from licenseid.choicecode import header_of, states_terms, words_after
 from licenseid.choicelines import (
     FOREWORD_REACH,
     MARKS,
@@ -24,7 +24,6 @@ from licenseid.choicelinks import plain_choice
 from licenseid.choicenames import is_gnu
 from licenseid.choicenotice import (
     both_apply,
-    choice_statements,
     tells_of_a_licence,
 )
 from licenseid.dbreads import list_flags
@@ -248,13 +247,13 @@ def _in_a_header(
     found = header_of(text)
     if found is None:
         return None
-    header, rest = found
-    if not choice_statements(header) or both_apply(rest) or states_terms(rest):
-        return None
-    if tells_of_a_licence(MARKS.sub(" ", rest), _spelt(db)):
-        return None
+    header, end = found
     choice = choice_of(header, names, variant)
     if choice is None or not choice.expression:
+        return None
+    # Read only now: few files state a choice, and any of them may be long.
+    rest = words_after(text, end)
+    if states_terms(rest) or both_apply(rest) or tells_of_a_licence(rest, _spelt(db)):
         return None
     choice.evidence["value"] = text
     return choice

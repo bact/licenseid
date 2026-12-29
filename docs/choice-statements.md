@@ -99,7 +99,8 @@ more), `--`, `;` or `%`. Blocks with no blank line between them are one comment,
 and so are all such lines up to the code. Before it may stand what no reader
 needs (a `#!` or `# coding:` line, `<?php`, a doctype, `"use strict"`, the guard
 of a C header file, a comment for a linter or an editor), but no other comment:
-it may say whose the next one is.
+it may say whose the next one is. A comment of more than 10,000 characters is not
+read this way.
 
 This holds only where the rest of the input says nothing of a licence or of
 terms, as a bundle of several files does: no word of a licence, no SPDX ID as the
