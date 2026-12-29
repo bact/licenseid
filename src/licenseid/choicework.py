@@ -28,10 +28,12 @@ _RE_HASHES: Final = re.compile(r"(#{1,6})[ \t]*[^\s#]")
 _RE_TAG_LEVEL: Final = re.compile(r"[ \t]*<h([1-6])\b", re.IGNORECASE | re.ASCII)
 # The line under a heading of two: "Foo" over "=====" or "-----"; any other
 # mark is reStructuredText's, whose level only the page's order tells.
-_RE_UNDERLINE: Final = re.compile(r"([=\-~^+*\"'`:.])\1{2,}[ \t\r]*")
+_RE_UNDERLINE: Final = re.compile(r"([=\-~^+*\"'`:.#])\1{2,}[ \t\r]*")
 _UNDERLINE_LEVELS: Final = {"=": 1, "-": 2}
 # A fence of a block of code.
 _RE_FENCE: Final = re.compile(r"[ \t]{0,3}(```|~~~)")
+# A comment of HTML, over any number of lines.
+_RE_COMMENT: Final = re.compile(r"<!--.*?-->", re.DOTALL)
 # What a line holds beside its words: a badge or a logo, linked or not, a
 # tag, an entity; and a whole line of a directive or a comment.
 _RE_DRESS: Final = re.compile(
@@ -80,7 +82,8 @@ def page_of(text: str) -> Page:
     headings = list(_headings(text))
     at = 0
     title: list[str] = []
-    for line in text[:_TITLE_REACH].splitlines(keepends=True):
+    head = _RE_COMMENT.sub(_blanked, text[:_TITLE_REACH])
+    for line in head.splitlines(keepends=True):
         start, at = at, at + len(line)
         words = _RE_DRESS.sub(" ", line)
         title = _name(_RE_ASIDE.split(words.strip(), maxsplit=1)[0])
@@ -93,23 +96,38 @@ def page_of(text: str) -> Page:
     return Page(title, first is not None, _own(headings, first), max(peers, default=-1))
 
 
+def _blanked(match: re.Match[str]) -> str:
+    """The text of *match* as white space, its lines and length kept."""
+    return re.sub(r"[^\n]", " ", match[0])
+
+
 def _headings(text: str) -> Iterator[_Heading]:
     """Each heading of *text* outside its blocks of code, in order."""
     at, fence, before = 0, "", ""
     for line in text.splitlines(keepends=True):
         start, at = at, at + len(line)
-        mark = _RE_FENCE.match(line)
+        under = None if fence else _under(line, before)
+        mark = _RE_FENCE.match(line) if under is None else None
         if mark is not None and fence in ("", mark[1]):
             fence, before = "" if fence else mark[1], ""
+        elif under is not None:
+            yield _Heading(start - len(before), at, under)
+            before = ""
         elif not fence:
-            level = _level(line)
-            under = _RE_UNDERLINE.fullmatch(line.rstrip("\n"))
-            if level:
+            if level := _level(line):
                 yield _Heading(start, at, level)
-            elif under is not None and before.strip():
-                level = _UNDERLINE_LEVELS.get(under[1], 0)
-                yield _Heading(start - len(before), at, level)
-            before = "" if level or under is not None else line
+            before = "" if level else line
+
+
+def _under(line: str, before: str) -> int | None:
+    """The level of the heading *before* where *line* is its underline, 0 for
+    one not known, else None: marks as long as those words where they may
+    open a block of code ("~~~~~")."""
+    match = _RE_UNDERLINE.fullmatch(line.rstrip("\n"))
+    width = len(before.strip())
+    if match is None or not width or (match[1] in "~`" and len(line.strip()) < width):
+        return None
+    return _UNDERLINE_LEVELS.get(match[1], 0)
 
 
 def _level(line: str) -> int:
@@ -127,9 +145,9 @@ def _own(headings: list[_Heading], title: _Heading | None) -> frozenset[int]:
     own: set[int] = set()
     holding: list[_Heading] = []
     for heading in headings:
-        while holding and holding[-1].level >= heading.level:
+        while holding and heading.level and holding[-1].level >= heading.level:
             holding.pop()
-        if all(each == title for each in holding):
+        if heading.level and all(each == title for each in holding):
             own.add(heading.start)
         holding.append(heading)
     return frozenset(own)

@@ -410,25 +410,32 @@ def of_one_entry(
     does (:func:`_says_more`): before the first, a word of a licence or an
     ID of the List (*listed*), as prose stands there too; after it, anything,
     as no list of words holds every name of a licence."""
-    page = page_of(text)
-    if all(_of_the_whole(text, statement, page) for statement in statements):
+    if all(_RE_WHOLE_WORK.match(MARKS.sub(" ", s).strip()) for s in statements):
         return False
     first = min(text.find(statement) for statement in statements)
     before, after = text[:first], text[first:]
     for statement in statements:
         after = after.replace(statement, "\n\n")
-    told = " ".join(_says_more(before))
-    if _RE_LICENCE_WORD.search(told) or any(map(listed, set(_RE_ID.findall(told)))):
+    if _tells_of_a_licence(" ".join(_says_more(before)), listed):
         return True
-    return any(_RE_WORD.search(words) is not None for words in _says_more(after))
+    more = [words for words in _says_more(after) if _RE_WORD.search(words)]
+    page = page_of(text)
+    if all(_names_the_page(text, statement, page) for statement in statements):
+        # Other sections come after it: an entry only by a licence of theirs.
+        return _tells_of_a_licence(" ".join(more), listed)
+    return bool(more)
 
 
-def _of_the_whole(text: str, statement: str, page: Page) -> bool:
-    """Whether the subject of *statement* is plainly the whole work of
-    *text*."""
+def _names_the_page(text: str, statement: str, page: Page) -> bool:
+    """Whether the subject of *statement* is the work *page* is about."""
     words = MARKS.sub(" ", statement).strip()
-    return _RE_WHOLE_WORK.match(words) is not None or is_the_works_page(
-        text, text.find(statement), words, page
+    return is_the_works_page(text, text.find(statement), words, page)
+
+
+def _tells_of_a_licence(words: str, listed: Callable[[str], bool]) -> bool:
+    """Whether *words* hold a word of a licence or an ID of the List."""
+    return _RE_LICENCE_WORD.search(words) is not None or any(
+        map(listed, set(_RE_ID.findall(words)))
     )
 
 

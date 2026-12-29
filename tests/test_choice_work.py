@@ -115,6 +115,10 @@ def test_where_the_statement_stands(text: str) -> None:
         _readme("The library is", heading="jQuery\n------\n\nLicense\n^^^^^^^"),
         _readme("The library is", heading="jQuery\n~~~~~~\n\nLicense\n-------"),
         _readme("The library is", heading="jQuery\n^^^^^^\n\nLicense\n-------"),
+        _readme("The library is", heading="jQuery\n------\n\nLicense\n*******"),
+        _readme("The library is", heading="jQuery\n######\n\nLicense\n-------"),
+        _readme("The library is", heading="Notes\n~~~~~~\n\nLicense\n-------"),
+        _readme("bar is", "<!--\nbar\n-->\n\nMyApp."),
         _readme("The library is", heading="<h2>jQuery</h2>\n\n### License"),
         _readme("The library is", heading="## jQuery\n\n**License**"),
         _readme("The library is", "Foo\n===", "## jQuery\n\n### License"),
@@ -150,6 +154,8 @@ MORE = "\n\n## Credits\n\nIcons: CC-BY-4.0."
         (_readme("The library is") + MORE, False),
         (_readme("This project is") + MORE, False),
         (_readme("Foo is", "Foo\n===") + MORE, False),
+        (_readme("Foo is") + "\n\nAlso as CC0-1.0.", True),
+        (_readme("Foo is") + "\n\n## MyApp\n\nGPLv3", True),
         # A list of works, each below a heading of its own.
         (_readme("Foo is") + "\n\n# MyApp\n\nGPLv3", True),
         (_readme("Foo is", "Foo\n===") + "\n\nMyApp\n=====\n\nGPLv3", True),
@@ -163,7 +169,7 @@ MORE = "\n\n## Credits\n\nIcons: CC-BY-4.0."
 def test_a_page_of_one_work_is_no_list(text: str, one_entry: bool) -> None:
     statements = choice_statements(text)
     assert len(statements) == 1
-    assert of_one_entry(text, statements, lambda _: False) is one_entry
+    assert of_one_entry(text, statements, "CC0-1.0".__eq__) is one_entry
 
 
 def test_the_title_is_not_the_statement_itself() -> None:
