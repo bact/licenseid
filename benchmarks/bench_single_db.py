@@ -20,6 +20,7 @@ from typing import TYPE_CHECKING, Final, NoReturn, cast
 from unittest import mock
 
 from licenseid.database import LicenseDatabase
+from licenseid.errors import LicenseIdError
 
 if TYPE_CHECKING:
     from licenseid.types import UpdateSource
@@ -31,7 +32,13 @@ LIST_FILES: Final = (
     ("upstream", re.compile(r"spdx-data-v(\d[\w.]*)\.tar\.gz")),
 )
 _DEAD_PROXY: Final = "http://127.0.0.1:9"
-_PROXIES: Final = ("http_proxy", "https_proxy", "HTTP_PROXY", "HTTPS_PROXY")
+#: With them no request leaves the machine; ``no_proxy`` would let one out.
+_OFFLINE: Final = {
+    **dict.fromkeys(("http_proxy", "https_proxy", "all_proxy"), _DEAD_PROXY),
+    **dict.fromkeys(("HTTP_PROXY", "HTTPS_PROXY", "ALL_PROXY"), _DEAD_PROXY),
+    "no_proxy": "",
+    "NO_PROXY": "",
+}
 
 
 def _fail(message: str) -> NoReturn:
@@ -48,7 +55,7 @@ def source_of(path: Path) -> tuple[str, str] | None:
     return None
 
 
-def _version_key(path: Path) -> tuple[tuple[int, ...], bool]:
+def version_key(path: Path) -> tuple[tuple[int, ...], bool]:
     """Sort key: the List version as numbers, then the compact file."""
     source, version = source_of(path) or ("", "")
     numbers = tuple(int(part) for part in re.findall(r"\d+", version))
@@ -63,7 +70,7 @@ def find_list_file(cache: Path) -> Path:
             "No SPDX License List in ~/.local/share/licenseid/."
             " Run 'licenseid update' or pass --list-file PATH."
         )
-    return max(found, key=_version_key)
+    return max(found, key=version_key)
 
 
 def build_database(list_file: Path, folder: Path) -> str:
@@ -72,26 +79,28 @@ def build_database(list_file: Path, folder: Path) -> str:
     named = source_of(list_file)
     if named is None:
         _fail(f"Not a List file of the licenseid cache: {list_file.name}")
+    if not list_file.is_file():
+        _fail(f"No such file: {list_file}")
     source, version = named
     shutil.copy2(list_file, folder)
     popularity = list_file.with_name("popularity.csv")
     if popularity.is_file():
         shutil.copy2(popularity, folder)
     path = str(folder / "licenses.db")
-    dead = dict.fromkeys(_PROXIES, _DEAD_PROXY)
-    # Standard output holds only the JSON result.
-    with mock.patch.dict(os.environ, dead), contextlib.redirect_stdout(sys.stderr):
-        LicenseDatabase(path).update_from_remote(
-            version=version,
-            source=cast("UpdateSource", source),
-        )
+    with mock.patch.dict(os.environ, _OFFLINE):
+        try:
+            LicenseDatabase(path).update_from_remote(
+                version=version, source=cast("UpdateSource", source)
+            )
+        except LicenseIdError as e:
+            _fail(f"{list_file.name} gives no database: {e}")
     return path
 
 
-def safe_names(db_path: str) -> dict[str, str]:
-    """Map the file-system-safe name of each licence ID to the ID."""
+def licence_ids(db_path: str) -> frozenset[str]:
+    """The licence IDs in the database."""
     with contextlib.closing(
         sqlite3.connect(f"{Path(db_path).as_uri()}?mode=ro", uri=True)
     ) as conn:
-        ids = [row[0] for row in conn.execute("SELECT license_id FROM licenses")]
-    return {i.replace(" ", "_").replace("/", "_"): i for i in ids}
+        rows = conn.execute("SELECT license_id FROM licenses")
+        return frozenset(row[0] for row in rows)

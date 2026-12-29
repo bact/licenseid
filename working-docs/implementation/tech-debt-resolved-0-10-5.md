@@ -224,7 +224,7 @@ CC-BY-SA-4.0). The other leftovers of the item stay open.
 `benchmarks/bench_single.py` wrote its own rows into a database, so each new
 stamp or table broke it, and `bench_compare.py` with it. Now the source tree
 under test builds the database with its own `update`, from a copy of the List
-file in the cache and with no download. It runs on the trees of 0.8.4 to
+file in the cache and with no download. It runs on the trees of 0.9.0 to
 0.11.0.
 
 Repaired, not retired for `benchmarks/speedgate`: nothing else counts recall

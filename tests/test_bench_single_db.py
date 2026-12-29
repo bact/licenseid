@@ -9,6 +9,7 @@ import json
 from pathlib import Path
 
 import pytest
+import requests
 from db_asserts import safe_home  # noqa: F401  # pylint: disable=unused-import
 from release_fakes import VERSION, release_bundle, release_tarball
 
@@ -35,7 +36,7 @@ def test_the_database_is_ready_and_the_cache_unchanged(
     (cache / name).write_bytes(raw)
     path = bench_single_db.build_database(cache / name, folder)
     assert LicenseDetector(path).detect(license_id="MIT")
-    assert bench_single_db.safe_names(path)["MIT"] == "MIT"
+    assert "MIT" in bench_single_db.licence_ids(path)
     assert [p.name for p in cache.iterdir()] == [name]
     assert (cache / name).read_bytes() == raw
     assert not capsys.readouterr().out  # only the JSON result goes there
@@ -69,7 +70,61 @@ def test_no_list_file_is_an_error(
     assert "licenseid update" in json.loads(capsys.readouterr().out)["error"]
 
 
-def test_another_file_is_refused(tmp_path: Path) -> None:
-    """A name `update` does not cache has no version."""
+def test_the_compact_file_wins_within_a_version() -> None:
+    """Whatever order the folder lists them in."""
+    files = [Path(BUNDLE), Path(TARBALL)]
+    key = bench_single_db.version_key
+    assert max(files, key=key) == max(reversed(files), key=key) == Path(BUNDLE)
+
+
+def test_the_popularity_beside_the_list_is_used(tmp_path: Path) -> None:
+    """No warning that it could not be downloaded."""
+    cache, folder = tmp_path / "cache", tmp_path / "db"
+    cache.mkdir()
+    folder.mkdir()
+    (cache / BUNDLE).write_bytes(release_bundle())
+    (cache / "popularity.csv").write_text(
+        "num_pushers,spdx_license\n5,MIT\n", encoding="utf-8"
+    )
+    bench_single_db.build_database(cache / BUNDLE, folder)
+    assert (folder / "popularity.csv").is_file()
+
+
+@pytest.mark.filterwarnings("ignore:popularity.csv")
+def test_no_request_leaves_the_machine(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The dead proxy holds for every host, whatever ``no_proxy`` says."""
+    monkeypatch.setenv("no_proxy", "*")
+    monkeypatch.setenv("NO_PROXY", "*")
+    seen: list[dict[str, str]] = []
+
+    def note(url: str, *_: object, **__: object) -> None:
+        seen.append(requests.utils.get_environ_proxies(url))
+        raise requests.ConnectionError("no network")
+
+    monkeypatch.setattr(requests, "get", note)
+    cache, folder = tmp_path / "cache", tmp_path / "db"
+    cache.mkdir()
+    folder.mkdir()
+    (cache / BUNDLE).write_bytes(release_bundle())
+    bench_single_db.build_database(cache / BUNDLE, folder)
+    assert seen
+    assert all(p.get("https") == "http://127.0.0.1:9" for p in seen)
+
+
+@pytest.mark.parametrize(
+    "name, raw", [("list.json", b""), (BUNDLE, None), (BUNDLE, b"broken")]
+)
+@pytest.mark.filterwarnings("ignore::licenseid.LicenseIdWarning")
+def test_a_file_that_gives_no_database_is_an_error(
+    tmp_path: Path, name: str, raw: bytes | None, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """Another name, a missing file and a broken one: the JSON result names it."""
+    folder = tmp_path / "db"
+    folder.mkdir()
+    if raw is not None:
+        (tmp_path / name).write_bytes(raw)
     with pytest.raises(SystemExit):
-        bench_single_db.build_database(tmp_path / "list.json", tmp_path)
+        bench_single_db.build_database(tmp_path / name, folder)
+    assert name in json.loads(capsys.readouterr().out)["error"]

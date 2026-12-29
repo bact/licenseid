@@ -94,12 +94,12 @@ class FixtureRunner:
         board: Scoreboard,
         base_dir: Path,
         options: RunOptions,
-        safe_to_canon: dict[str, str],
+        known_ids: frozenset[str],
     ) -> None:
         self.board = board
         self.base_dir = base_dir
         self.options = options
-        self.safe_to_canon = safe_to_canon
+        self.known_ids = known_ids
 
     def run_all(self) -> None:
         """Run every input type, in order."""
@@ -202,9 +202,8 @@ class FixtureRunner:
         self.board.ensure(category, "mixed")
         for d in subdirs:
             _log(f"  {label}: processing dir {d.name}")
-            true_id = self.safe_to_canon.get(d.name)
-            if true_id:
-                self._run_dir(d, category, true_id, ordered=ordered)
+            if d.name in self.known_ids:
+                self._run_dir(d, category, d.name, ordered=ordered)
         self._finish(label, category)
 
     def _run_dir(self, d: Path, category: str, true_id: str, *, ordered: bool) -> None:

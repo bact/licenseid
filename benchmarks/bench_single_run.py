@@ -16,7 +16,7 @@ from pathlib import Path
 from typing import Any
 
 from bench_single_board import Scoreboard
-from bench_single_db import CACHE, build_database, find_list_file, safe_names
+from bench_single_db import CACHE, build_database, find_list_file, licence_ids
 from bench_single_fixtures import FixtureRunner, RunOptions
 from bench_single_matcher import InstrumentedMatcher
 
@@ -45,8 +45,8 @@ def run(
 
 def _measure(label: str, db_path: str, options: RunOptions) -> dict[str, Any]:
     """Run the fixtures of *options* on the database and return the result."""
-    safe_to_canon = safe_names(db_path)
-    _log(f"[{label}] DB ready ({len(safe_to_canon)} licences). Running queries …")
+    known_ids = licence_ids(db_path)
+    _log(f"[{label}] DB ready ({len(known_ids)} licences). Running queries …")
 
     matcher = InstrumentedMatcher(db_path)
     matcher.detect("MIT License")  # warm up
@@ -57,7 +57,7 @@ def _measure(label: str, db_path: str, options: RunOptions) -> dict[str, Any]:
 
     board = Scoreboard(matcher)
     base_dir = BENCH_DIR.parent / "tests" / "fixtures"
-    FixtureRunner(board, base_dir, options, safe_to_canon).run_all()
+    FixtureRunner(board, base_dir, options, known_ids).run_all()
 
     wall_time: float = time.perf_counter() - t_start
     current_mem, peak_mem = tracemalloc.get_traced_memory()

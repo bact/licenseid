@@ -44,7 +44,7 @@ Full run with no flags takes about 2 hours.
   (`InstrumentedMatcher`), `bench_single_fixtures.py` (the fixtures of each
   type), `bench_single_board.py` (the counters) and `bench_single_run.py`
   (the run and the result file). `bench_compare.py` does not take `--list-file`.
-  Runs on the source trees of 0.8.4 and later.
+  Runs on the source trees of 0.9.0 and later.
 - **`bench_report.py`** — renders the two result sets as the Markdown of
   `summary.md`.
 
