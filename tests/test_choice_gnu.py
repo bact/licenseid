@@ -70,6 +70,7 @@ def test_a_version_alone_is_a_guess_of_the_form(
         "the MIT, GPLv2 and GPLv3 licenses",  # two GNU licences
         "the MIT or GPL version 2 or 3 licenses",
         "the MIT or GPLv4 licenses",  # none of the List
+        "the MIT or LGPLv2 licenses",  # 2.0 or 2.1
         "the MIT or GPLv2 licenses, except the icons",
         "GPLv2 with the Classpath exception or MIT",
         "GPLv2 or a commercial license",
@@ -87,7 +88,12 @@ def test_a_doubtful_acronym_gives_none(
     ("offer", "stems"),
     [
         ("GPLv2 or GPL-2.0", ["GPL-2.0"]),
-        ("GPLv2 or LGPL 2", ["GPL-2.0", "LGPL-2.0"]),
+        ("GPLv2 or LGPL 2.0", ["GPL-2.0", "LGPL-2.0"]),
+        ("LGPLv2", []),  # 2.0 or 2.1
+        ("LGPLv2 or MIT", []),
+        ("LGPLv2+", ["LGPL-2.0"]),
+        ("LGPL version 2 (or any later version)", ["LGPL-2.0"]),
+        ("LGPL version 2, or (at your option) any later version", ["LGPL-2.0"]),
         ("AGPL version 3", ["AGPL-3.0"]),
         ("AGPLv1, LGPLv3 or GPLv1", ["AGPL-1.0", "LGPL-3.0", "GPL-1.0"]),
         ("LGPL 2.1.0", ["LGPL-2.1"]),

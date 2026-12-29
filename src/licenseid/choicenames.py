@@ -255,16 +255,24 @@ _GNU_VERSIONS: Final = {
     "AGPL": ("1.0", "3.0"),
 }
 
+# A grant of later versions right after a version.
+_RE_LATER: Final = re.compile(
+    r"\+|[ ,(-]*or (?:\(at your option\) )?(?:any )?later\b", re.IGNORECASE | re.ASCII
+)
+
 
 def gnu_stems(offer: str) -> list[str]:
     """Each GNU licence *offer* names with a version of the List ("GPL-2.0"
     of "GPLv2" or "GPL Version 2"), once, in order. One named with no
-    version ("the MIT and GPL licenses") is none."""
+    version ("the MIT and GPL licenses") is none, and so is "LGPLv2", 2.0 or
+    2.1, but with later versions ("LGPLv2+")."""
     stems = [
         f"{family}-{own}"
-        for _, _, family, version in gnu_names(offer)
+        for _, end, family, version in gnu_names(offer)
         for own in _GNU_VERSIONS[family]
-        if version is not None and _parts(version) == _parts(own)
+        if version is not None
+        and _parts(version) == _parts(own)
+        and ((family, version) != ("LGPL", "2") or _RE_LATER.match(offer, end))
     ]
     return list(dict.fromkeys(stems))
 
