@@ -60,7 +60,7 @@ dependencies = [
 licenseid = "licenseid.clistart:main"
 
 [project.urls]
-homepage = "https://pypi.org/project/licenseid/"
+homepage = "https://bact.github.io/licenseid/"
 source = "https://github.com/bact/licenseid.git"
 download = "https://github.com/bact/licenseid/releases"
 releasenotes = "https://github.com/bact/licenseid/releases"
