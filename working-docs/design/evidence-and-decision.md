@@ -86,9 +86,9 @@ golden set holds it to that. It owns what is now spread across modules:
   notice (item 91);
 - the name rules (`namerules`, `namegnu`) and the ranking key.
 
-The decision gives each answer the evidence it rests on. `detect --json`
-can print both; a consumer can ignore the decision and apply its own policy
-to the evidence.
+The decision gives each answer the evidence it rests on. A call of its own
+lists all the evidence ("Step 1, proposed"); a consumer can ignore the decision
+and apply its own policy to that list.
 
 ## What the Hayaku scanner shows
 
@@ -191,8 +191,9 @@ Status: a plan, not urgent; nothing is to be built yet (2026-12-29).
 not a key of `detect()`:
 
 - `detect()` stops at the first certain fact, so it has no full list to
-  print: a tag ends it before any text is searched. A full list on every call
-  would make the quick answers pay for the search of whole texts.
+  print: a tag ends it before any licence text is searched (only exception
+  texts are). A full list on every call would make the quick answers pay for
+  the search of whole texts.
 - Each result of `detect()` repeats what its call found (`texts`,
   `exceptions`); a list of records should not be repeated for each rank.
 - `texts()` and `compare()` are calls of this kind already: facts, no verdict,
@@ -218,12 +219,16 @@ The call also gives `lists`, as `resolve()` does. No score, no confidence.
 
 - `tag`: its place (`MarkerDetector._spdx_tags`).
 - `text`, `exception`: a span of words (`wholetexts.TextSpan`), which
-  `wordoffsets` turns into characters.
+  `wordoffsets` turns into characters. The search drops one that overlaps a
+  longer one (`wholetexts`, `held_exceptions`): the text of `LGPL-3.0-only`
+  gives no `GPL-3.0-only`. To keep both, the search must change.
 - `notice`: `HeaderGrant` and `MplNotice` name the licence and hold no place.
-  They must return one; that is most of the work.
+  They must return one; that is most of the work. BSD conditions
+  (`bsdclauses`), names in prose (`mentions`) and loose `License:` lines are
+  notices too, or a kind of their own: to be classed.
 - `field`, `reference`, `near`: left out of the first version. A field's
-  place is lost by the JSON and TOML parsers, no reader finds references, and
-  whether `near` is evidence is open (below).
+  place is lost by the JSON and TOML parsers, no reader takes "see COPYING" as
+  evidence, and whether `near` is evidence is open (below).
 
 **Order of work**, one pull request each: (1) `tag`, `text` and `exception`;
 (2) places for the notice readers, then `notice`; (3) a CLI command, once the
@@ -234,7 +239,7 @@ the call, but no planned release needs it.
 
 - Notices matter most. It runs `detect()`, `texts()`, then `detect()` again
   with the held texts excluded, to learn which notice stands beside them. Only a
-  version with `notice` replaces that, so it would wait for one.
+  release that gives `notice` records replaces that, so it would wait for one.
 - `exception` records would fill a gap it has: an exception text beside a
   licence text gives it no message.
 - It decides nothing by place. Character offsets are enough, if the docs say
@@ -250,10 +255,16 @@ It asks the record for:
 
 **To decide**, when it is taken up:
 
-1. Whether to release only with notices (recommended, after that answer): (1)
-   and (2) are then one release.
-2. The rule for a text inside another. Step 1 keeps every record that overlaps
-   (above), so both, with their places.
+1. Whether to wait with the release until it gives `notice` records
+   (recommended, as Pitloom would wait too): the first two pull requests of
+   "Order of work" are then one release.
+2. Whether a text inside another gives a record of its own from the start.
+   "Step 1 keeps them all" says so, but the search must change for it.
+3. How the call says that the texts were not searched: the input is too short
+   or past a limit, where `texts()` gives None. An empty list alone would say
+   that nothing is there.
+4. Whether each record names the data it rests on (the rule and its revision,
+   above) from the start; `lists` names the List only.
 
 ## Decisions still to take on the rules (from the review of 2026-10-02)
 
