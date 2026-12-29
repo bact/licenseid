@@ -79,9 +79,17 @@ time ([`evidence-and-decision.md`](evidence-and-decision.md)).
 - **Known limits**: a compiled dependency; a rule set to load (41 MB and
   about 2.7 s in Hayaku, against 0.19 s for our CLI); word order is not
   held within a rule as Hayaku builds them.
-- **Measure first**: a small rule set of our own phrases against the present
-  readers on the same notices: right answers, time, load time. Drop the
-  item if it wins on none.
+- **Measured** (2026-12-29, `yara-x` 1.25.0, Python 3.10): 33 licence phrases,
+  any white space or comment mark between words, in 3,000 real headers,
+  notices and licence files. YARA-X finds exactly what `re` finds, in 0.02 ms a
+  text against 0.52 ms; one `re.sub` that folds the gaps, then `in`, takes
+  0.16 ms and finds the same. Compiling the rules takes 0.02 s.
+- **What it could save**: regular expressions are 6 to 11 % of the profiled
+  time of `detect()` (150 texts from each of the three sets), so 11 % at most.
+  `yara-x` takes 38 MB installed.
+- **So far**: no gain in exactness, and too little in time for a compiled
+  dependency. Ask again if item 93 brings thousands of phrases as data: that is
+  where one pass over all of them counts.
 - Impact 2, Risk 1, Effort 3.
 
 ## 94. A changed Apache-2.0 header answers FSL-1.1-ALv2 — Priority 10
