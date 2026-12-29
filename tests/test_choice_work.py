@@ -177,6 +177,7 @@ dual licensed as above, without any additional terms or conditions.
         (_readme("Foo is") + "\n\n## MyApp\n\nGPLv3", True),
         # Rust's list, its sentence on contributions and a link's target.
         (RUST, False),
+        (RUST.replace("either of:", "either of"), False),
         (RUST.replace("without any", "and MyApp is GPL, without any"), True),
         (RUST + "\n* MyApp: GPLv3\n", True),
         ("[![License]][l]\n\n" + RUST, False),
