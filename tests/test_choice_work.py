@@ -144,7 +144,7 @@ def test_another_work_or_time_is_no_choice(text: str) -> None:
     assert not choice_statements(text)
 
 
-MORE = "\n\n## Credits\n\nIcons: CC-BY-4.0."
+MORE = "\n\n## Credits\n\nIcons by Jane Roe."
 RUST = """# Foo
 
 ## License
@@ -180,6 +180,10 @@ dual licensed as above, without any additional terms or conditions.
         (RUST.replace("without any", "and MyApp is GPL, without any"), True),
         (RUST + "\n* MyApp: GPLv3\n", True),
         ("[![License]][l]\n\n" + RUST, False),
+        (RUST + "\n[1]: The vendored parser is GPL-3.0.\n", True),
+        (_readme("Foo is") + "\n\nIcons: CC BY 4.0", True),
+        # A list the statement does not lead in, no full stop before it.
+        (_readme("Foo is").rstrip(".") + "\n\n- libbar: GPL-3.0\n", True),
         # A list of works, each below a heading of its own.
         (_readme("Foo is") + "\n\n# MyApp\n\nGPLv3", True),
         (_readme("Foo is", "Foo\n===") + "\n\nMyApp\n=====\n\nGPLv3", True),

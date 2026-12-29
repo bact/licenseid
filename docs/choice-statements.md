@@ -85,9 +85,9 @@ third-party word or a grant before the statement, a past and a condition hold
 here too: no choice is read.
 
 After the choice, a word of a licence, an SPDX ID or the short name of a family
-may be of another entry, and gives no choice. The offer's own list, the target of
-a Markdown link, and Rust's sentence on contributions ("Unless you explicitly
-state otherwise, ...") are no such words.
+may be of another entry, and gives no choice. The list a choice leads in ("under
+either of:"), the target of a Markdown link, and Rust's sentence on
+contributions ("Unless you explicitly state otherwise, ...") are no such words.
 
 ## The sentences round the statement
 

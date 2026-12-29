@@ -392,17 +392,23 @@ _RE_ID: Final = re.compile(r"[A-Za-z0-9]+(?:[.-][A-Za-z0-9]+)*", re.ASCII)
 
 _RE_ADDRESS: Final = re.compile(r"\bhttps?://[^\s<>()]*", re.IGNORECASE | re.ASCII)
 
+# A Creative Commons licence, as a README names the one of its images.
+_RE_COMMONS: Final = re.compile(
+    r"\bCC[ -]BY\b|\bcreative commons\b", re.IGNORECASE | re.ASCII
+)
 # The items of a list, each with the indented lines below it.
 _RE_ITEMS: Final = re.compile(
     r"\s*(?:^[ \t]*[*+-][ \t][^\n]*\n?(?:[ \t]+[^\n]*\n)*)+", re.MULTILINE
 )
+# The end of a statement whose list comes after it ("under either of:").
+_RE_LEADS_IN: Final = re.compile(r"(?:\bof|:)\s*$")
 # What a README holds after its choice that is no entry of a list: Rust's
 # sentence on contributions, and where a link of Markdown points.
 _RE_NO_ENTRY: Final = re.compile(
     r"\bunless\s+you\s+explicitly\s+state\s+otherwise,\s+any\s+contribution"
     r"(?:[^.]|\.[0-9]){1,300}?\bdual[\s-]+licen[cs]ed as"
     r"\s+above,\s+without\s+any\s+additional\s+terms\s+or\s+conditions\."
-    r"|^[ ]{0,3}\[[^\]\n]+\]:[^\n]*$",
+    r"|^[ ]{0,3}\[[^\]\n]+\]:[ \t]*\S+(?:[ \t]+[\"'(][^\n]*)?$",
     re.IGNORECASE | re.ASCII | re.MULTILINE,
 )
 
@@ -433,7 +439,7 @@ def of_one_entry(
         for statement in statements:
             text = _without_offer(text, statement)
         rest = " ".join(_says_more(_RE_NO_ENTRY.sub("\n\n", text[first:])))
-        return _tells_of_a_licence(rest, listed)
+        return _RE_COMMONS.search(rest) is not None or _tells_of_a_licence(rest, listed)
     before, after = text[:first], text[first:]
     for statement in statements:
         after = after.replace(statement, "\n\n")
@@ -447,7 +453,7 @@ def _without_offer(text: str, statement: str) -> str:
     of", then "* MIT license")."""
     at = text.find(statement)
     end = at + len(statement)
-    if statement.rstrip()[-1:] not in ".!?":
+    if _RE_LEADS_IN.search(statement):
         items = _RE_ITEMS.match(text, end)
         end = items.end() if items else end
     return f"{text[:at]}\n\n{text[end:]}"
