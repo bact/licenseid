@@ -41,7 +41,16 @@ there is no score and no verdict, and `detect()` does not change.
 A `filled` run has two more facts: `accepted` (the template's pattern takes
 these words) and `open` (the pattern takes any words, so a restriction can
 hide there). A sentence beside a holder's name is in the same run as the name:
-where the name ends cannot be told.
+where the name ends cannot be told. Two cases are told, and the words are an
+`added` run:
+
+- a sentence beside the List's own words of the part, unchanged;
+- words in the place of a list mark (`1.`), for which the templates take any 20
+  characters. Only another mark fills it, and it is never `open`.
+
+`copyright` says that a run stands in a copyright notice, as a bounded pattern
+reads it. It is never set where words of the licence are missing, but a filled
+run may hold a restriction beside the name.
 
 ## Rules
 

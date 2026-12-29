@@ -23,7 +23,7 @@ The steps:
 """
 
 import re
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Collection, Sequence
 from dataclasses import dataclass
 from typing import Final, NamedTuple
 
@@ -39,6 +39,10 @@ Span = tuple[int, int]
 
 # A pattern with a wildcard takes any words there: ".+", ".*", ".{0,5000}".
 _WILDCARD: Final = re.compile(r"(?<!\\)\.[*+{]")
+# The part the List has for a list mark, "1." or "*": any 20 characters, which
+# would take "not" or "Do no evil with it.".
+_MARK_PATTERN: Final = ".{0,20}"
+_MARK: Final = re.compile(r"[0-9]{1,3}|[a-z]|[ivx]{1,5}")
 
 
 class Run(NamedTuple):
@@ -56,13 +60,14 @@ class Run(NamedTuple):
 @dataclass(frozen=True)
 class Pair:
     """The words of the *licence* and of the *file*, which licence words are
-    *optional* (None: not known), and the template's replaceable
-    *regions*."""
+    *optional* (None: not known), the template's replaceable *regions*, and
+    the file words with the *ends* of a sentence or paragraph before them."""
 
     licence: Sequence[str]
     file: Sequence[str]
     optional: Sequence[bool] | None
     regions: Sequence[VarRegion]
+    ends: Collection[int] = ()
 
 
 def slide_missing(words: Sequence[str], spans: Sequence[Span]) -> list[Span]:
@@ -170,6 +175,38 @@ class _Matches:
         return low, high
 
 
+def _taken(
+    chain: Sequence[VarRegion], own: Sequence[str], words: Sequence[str]
+) -> tuple[bool, bool]:
+    """Whether the parts of *chain*, *own* in the List, take *words*, and
+    whether they take any words at all. A list mark takes another mark."""
+    is_mark = all(region.pattern == _MARK_PATTERN for region in chain) and _marks(own)
+    if is_mark:
+        return _marks(words), False
+    pattern = chain_pattern([region.pattern for region in chain])
+    is_open = any(_WILDCARD.search(region.pattern) for region in chain)
+    return fill_matches(pattern, " ".join(words)), is_open
+
+
+def _marks(words: Sequence[str]) -> bool:
+    """Whether *words* are what is left of list marks, or none."""
+    return all(_MARK.fullmatch(word) for word in words)
+
+
+def _stands_apart(pair: Pair, matched: Sequence[int | None], fill: Span) -> bool:
+    """Whether the words of *fill* beside and between the *matched* ones, the
+    List's own words of the part, are sentences of their own."""
+    own = [at for at in matched if at is not None]
+    if not own:
+        return False
+    low, high = fill
+    added = [(a + 1, b) for a, b in zip([low - 1, *own], [*own, high]) if a + 1 < b]
+    return all(
+        (start == low or start in pair.ends) and (end == high or end in pair.ends)
+        for start, end in added
+    )
+
+
 def _fills(pair: Pair, matches: _Matches) -> tuple[list[Run], list[tuple[Span, Span]]]:
     """The replaceable parts (step 2): a run for each whose words are not
     the List's own, and the licence and file words that each settles."""
@@ -180,13 +217,15 @@ def _fills(pair: Pair, matches: _Matches) -> tuple[list[Run], list[tuple[Span, S
         fill = matches.fill(start, end)
         if fill is None or (start == end and fill[0] == fill[1]):
             continue
-        words = pair.file[fill[0] : fill[1]]
+        words = pair.file[slice(*fill)]
         if words != pair.licence[start:end]:
-            pattern = chain_pattern([region.pattern for region in chain])
-            accepted = fill_matches(pattern, " ".join(words))
-            if not accepted and matches.whole(start, end):
-                continue  # the List's words and more: the more is added
-            is_open = any(_WILDCARD.search(region.pattern) for region in chain)
+            accepted, is_open = _taken(chain, pair.licence[start:end], words)
+            # The List's words and more: the more is added, where the part
+            # does not take it or a sentence ends between the two.
+            if matches.whole(start, end) and (
+                not accepted or _stands_apart(pair, matches.of[start:end], fill)
+            ):
+                continue
             runs.append(
                 Run("filled", "variable", (start, end), fill, accepted, is_open)
             )

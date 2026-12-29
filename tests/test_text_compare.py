@@ -177,6 +177,59 @@ def test_a_sentence_beside_a_fixed_part_is_added(detector: LicenseDetector) -> N
     assert terms(result) == [("added", "inside", SENTENCE.lower(), None)]
 
 
+@pytest.mark.parametrize("extra", ["Not", "Do no evil with it.", "No resale."])
+def test_a_list_mark_takes_only_a_mark(detector: LicenseDetector, extra: str) -> None:
+    """The template lets any 20 characters stand for "3.": words there are
+    added to the terms."""
+    text = named("BSD-3-Clause").replace("2. Redis", f"2. {extra} Redis")
+    result = detector.compare(text, "BSD-3-Clause")
+    words = normalize_text(extra)
+    assert terms(result) == [("added", "inside", words, None)]
+
+
+def test_another_list_mark_is_a_fill(detector: LicenseDetector) -> None:
+    """A mark that normalisation keeps ("Clause b"-like, no bullet)."""
+    text = named("BSD-3-Clause").replace("2. Redis", "2 Redis")
+    (run,) = [
+        r
+        for r in runs_of(detector.compare(text, "BSD-3-Clause"))
+        if r["file_words"] == "2"
+    ]
+    assert (run["kind"], run["accepted"], run["open"]) == ("filled", True, False)
+
+
+def test_a_sentence_beside_the_lists_own_words_is_added(
+    detector: LicenseDetector,
+) -> None:
+    """The part takes any words, but its own are there, unchanged."""
+    text = long_text("MIT").replace("holders>", f"holders>. {SENTENCE}.", 1)
+    result = detector.compare(text, "MIT")
+    assert SENTENCE.lower() in [run["file_words"] for run in runs_of(result)]
+    assert all(run["kind"] == "added" for run in runs_of(result))
+    # With no end of a sentence it is a longer name.
+    text = named("MIT").replace("COPYRIGHT HOLDERS BE", "COPYRIGHT HOLDERS OR X INC BE")
+    assert terms(detector.compare(text, "MIT")) == [
+        (
+            "filled",
+            "variable",
+            "the authors or copyright holders or x inc",
+            "the authors or copyright holders",
+        )
+    ]
+
+
+def test_a_changed_term_is_no_copyright_notice(detector: LicenseDetector) -> None:
+    """The "must" beside "copyright" of BSD: a caller may set runs of a
+    notice aside."""
+    text = edited(
+        "BSD-3-Clause", "must retain the above copyright", "(c) may retain copyright"
+    )
+    for run in runs_of(detector.compare(text, "BSD-3-Clause")):
+        assert not (
+            run["copyright"] and run["place"] == "inside" and run["license_text"]
+        )
+
+
 def test_a_part_the_pattern_refuses(detector: LicenseDetector) -> None:
     """``may be used`` made ``must be used`` in the third clause of BSD."""
     text = edited("BSD-3-Clause", "contributors may be", "contributors must be")

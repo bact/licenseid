@@ -18,6 +18,7 @@ which reads as missing and added.
 Every cost is bounded by a count (``textlocate.Budget``), never a clock.
 """
 
+import re
 from bisect import bisect_left
 from collections.abc import Sequence
 from typing import Final
@@ -45,6 +46,8 @@ MIN_SHARE: Final = 0.50
 #: STRAY_GAP words, is a chance match in the text around the licence.
 STRAY_WORDS: Final = 3
 STRAY_GAP: Final = 10
+# A mark that ends a sentence, or an empty line.
+_RE_END: Final = re.compile(r"[.;:](?=\s)|\n[ \t\r]*\n")
 
 
 def compare_text(db: LicenseDatabase, text: str, license_id: str) -> TextComparison:
@@ -98,6 +101,7 @@ def _compare(
         placed.words,
         optional_words(entry),
         entry.text.regions,
+        sentence_ends(text, placed),
     )
     shown = _Shown(text, placed, pair)
     blocks = settled(pair, blocks, shown.starts_sentence)
@@ -231,6 +235,17 @@ def _stray(before: Block, after: Block, edge: Block) -> bool:
     return edge[2] <= STRAY_WORDS and gap > STRAY_GAP
 
 
+def sentence_ends(text: str, placed: PlacedText) -> frozenset[int]:
+    """The words of *placed* with the end of a sentence, or an empty line,
+    between them and the word before. None known in HTML."""
+    spans = placed.spans or []
+    return frozenset(
+        word
+        for word in range(1, len(spans))
+        if _RE_END.search(text, spans[word - 1][1], spans[word][0])
+    )
+
+
 # ---- the runs as the caller sees them --------------------------------------
 
 
@@ -304,7 +319,10 @@ class _Shown:
             file_text=None if start is None else self.text[start:end],
             file_words=" ".join(words) or None,
             license_text=" ".join(licence) or None,
+            # Never where words of the licence are missing: a changed term that
+            # stands beside "copyright" is no notice.
             copyright=bool(words)
+            and (run.kind == "filled" or not licence)
             and all(self._notice(word) is not None for word in range(*run.file)),
             accepted=run.accepted,
             open=run.open,
