@@ -24,6 +24,7 @@ __all__ = [
     "licence_heading",
     "opening",
     "previous_start",
+    "sentence_end",
     "sentence_start",
     "terms_before",
     "without_alternative",
@@ -132,10 +133,6 @@ _RE_BLANK: Final = re.compile(r"\n[ \t\r*#/]*\n")
 _RE_ALTERNATIVE: Final = re.compile(
     r"[\s*#/]*alternatively\b", re.IGNORECASE | re.ASCII
 )
-# A copyright "line" of two lines or more, read without the marks round
-# it: the words after its first line are no part of it.
-_RE_BREAK: Final = re.compile(r"\n.*\S")
-
 # White space, and the comment marks that open a line: never a "/" of a
 # path or URL.
 _RE_LINE_MARKS: Final = re.compile(r"[ \t]*\r?\n[ \t*#/]*|[ \t]+")
@@ -143,10 +140,39 @@ _RE_LINE_MARKS: Final = re.compile(r"[ \t]*\r?\n[ \t*#/]*|[ \t]+")
 
 def sentence_start(text: str, at: int) -> int:
     """Where the sentence that holds *at* starts (at most :data:`REACH`
-    characters back)."""
+    characters back), below the copyright lines right above it."""
     start = max(0, at - REACH)
     ends = list(SENTENCE_END.finditer(text, start, at))
-    return ends[-1].end() if ends else start
+    start = ends[-1].end() if ends else start
+    while (end := text.find("\n", start, at)) != -1:
+        # The whole line: the initial in "Copyright 2020 J. Smith" cut it.
+        reach = max(0, start - REACH)
+        line = text[max(reach, text.rfind("\n", reach, start) + 1) : end]
+        if (words := _words(line)) and not copyright_line(words):
+            break
+        start = end + 1
+    return start
+
+
+# Where a copyright line starts, the comment marks before it aside.
+_RE_COPYRIGHT_MARK: Final = re.compile(r"[ \t*#/]*(?:(?ai:copyright|\(c\))|\u00a9)")
+# An initial and its full stop, after white space.
+_RE_AN_INITIAL: Final = re.compile(r"\s[A-Z]\.")
+
+
+def sentence_end(text: str, at: int, stop: int) -> int:
+    """Where the sentence that starts at *at* ends in *text*, or *stop*. The
+    initial of the holder of a copyright line ends none ("Copyright 2020 J.
+    Smith"); elsewhere a letter may ("written in C. This software is")."""
+    line = read = at
+    for match in SENTENCE_END.finditer(text, at, stop):
+        if not _RE_AN_INITIAL.match(text, max(at, match.start() - 2)):
+            return match.end()
+        line = max(line, text.rfind("\n", read, match.start()) + 1)
+        if not _RE_COPYRIGHT_MARK.match(text, line):
+            return match.end()
+        read = match.start()
+    return stop
 
 
 def previous_start(text: str, start: int) -> int:
@@ -206,13 +232,12 @@ def goes_on_below(text: str, start: int, end: int) -> bool:
 
 def harmless(sentence: str) -> bool:
     """Whether *sentence*, after a statement, says nothing of its terms."""
-    words = _RE_LINE_MARKS.sub(" ", sentence.strip(" \t\r\n*#/"))
+    bare = sentence.strip(" \t\r\n*#/")
+    lines = [words for line in bare.splitlines() if (words := _words(line))]
     return (
-        not words
-        or _RE_POINTER.fullmatch(words) is not None
-        or (
-            copyright_line(words) and not _RE_BREAK.search(sentence.strip(" \t\r\n*#/"))
-        )
+        not lines
+        or _RE_POINTER.fullmatch(_RE_LINE_MARKS.sub(" ", bare)) is not None
+        or all(map(copyright_line, lines))
     )
 
 
@@ -232,8 +257,7 @@ def terms_before(text: str, start: int) -> int:
         return first
     paragraph = at
     while at < start:
-        after = SENTENCE_END.search(text, at, start)
-        close = after.end() if after else start
+        close = sentence_end(text, at, start)
         if not harmless(text[at:close]):
             return paragraph
         at = close

@@ -37,6 +37,7 @@ from licenseid.choicelines import (
     harmless,
     opening,
     previous_start,
+    sentence_end,
     sentence_start,
     terms_before,
 )
@@ -341,8 +342,7 @@ def _with_terms_after(text: str, end: int, how: tuple[_Accept, _Context]) -> int
     last = end
     at = end
     while at < stop and text[at - 1 : at] != "\n":  # a blank line: no more
-        after = SENTENCE_END.search(text, at, stop)
-        close = after.end() if after else stop
+        close = sentence_end(text, at, stop)
         if _states_a_choice(text, at, close, how):
             break
         if not harmless(text[at:close]):
@@ -476,8 +476,9 @@ def _says_more(text: str) -> Iterator[str]:
     """The words of each sentence of *text* but a pointer
     (:func:`choicelines.harmless`) and those of :data:`_RE_OF_THE_OFFER`."""
     at = 0
-    for end in (*(m.end() for m in SENTENCE_END.finditer(text)), len(text)):
-        sentence, at = text[at:end], end
+    while at < len(text):
+        start, at = at, sentence_end(text, at, len(text))
+        sentence = text[start:at]
         words = MARKS.sub(" ", sentence).strip()
         plain = MARKS.sub(" ", _RE_ADDRESS.sub("", sentence)).strip()
         if not harmless(sentence) and not _RE_OF_THE_OFFER.fullmatch(plain):

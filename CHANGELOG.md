@@ -20,6 +20,9 @@ and this project adheres to
   ([#410])
 - "Either of the following licenses:" before two texts answers the choice
   where nothing else follows (the MIT and ISC texts gave none) ([#411])
+- A copyright line right before or after a choice of licences is no part of
+  it: jQuery's header no longer answers `GPL-2.0-only`, half its choice
+  ([#412])
 
 ## [0.11.0] - 2026-12-29
 
@@ -135,6 +138,7 @@ and this project adheres to
 [#409]: https://github.com/bact/licenseid/pull/409
 [#410]: https://github.com/bact/licenseid/pull/410
 [#411]: https://github.com/bact/licenseid/pull/411
+[#412]: https://github.com/bact/licenseid/pull/412
 
 ## [0.10.4] - 2026-12-23
 

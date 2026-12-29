@@ -95,23 +95,23 @@ A sentence after a bare phrase ("This software is dual licensed. You may use it
 under ...") goes on with it only in the present; every sentence before the
 statement in its paragraph, a line ending in ":" that leads into it ("In
 src/vendor/libfoo:") or a line of no sentence past the start of the input
-("libbar 1.2.3", also over its copyright line or a paragraph of copyright
-lines; not a heading of the licence such as "## License" or "Legal", a
-copyright or author line, a web address with no path or an e-mail address under
-another line, or the first line of the input, its title), a sentence that
-points at a notice after it anywhere in its paragraph ("Its notice follows.",
-"The notice below covers src/foo."), and every sentence after it in its
-paragraph up to one that states a choice itself are part of it ("Commercial
-users should use ISC.", "Documentation: CC-BY-4.0.", "You may also use any
-later version of the GPL."), and gives no answer, except one that only repeats
-the choice ("You may use this code under the terms of either license."), a
-pointer in one shape to files or web addresses ("See COPYING for details.",
-"See LICENSE-MIT and LICENSE-APACHE.") or a copyright line of one line (a mark,
-years and a holder of at most six words, each capitalised with no digit and no
-word of a licence, an initial, a domain or a joining word such as "and"; a name
-with an initial inside, "J. Smith", only after a blank line); a paragraph
-longer than 400 characters after the statement gives none; "comply with both"
-or "both licenses" anywhere in the input gives none.
+("libbar 1.2.3", also over its copyright line or a paragraph of copyright lines;
+not a heading of the licence such as "## License" or "Legal", a copyright or
+author line, a web address with no path or an e-mail address under another line,
+or the first line of the input, its title), a sentence that points at a notice
+after it anywhere in its paragraph ("Its notice follows.", "The notice below
+covers src/foo."), and every sentence after it in its paragraph up to one that
+states a choice itself are part of it ("Commercial users should use ISC.",
+"Documentation: CC-BY-4.0.", "You may also use any later version of the GPL."),
+and gives no answer, except one that only repeats the choice ("You may use this
+code under the terms of either license."), a pointer in one shape to files or
+web addresses ("See COPYING for details.", "See LICENSE-MIT and
+LICENSE-APACHE.") or copyright lines, each whole on its line (a mark, years and
+a holder of at most six words, each capitalised with no digit and no word of a
+licence, an initial, a domain or a joining word such as "and"; an initial of the
+holder's name, "J. Smith", ends no sentence); a paragraph longer than 400
+characters after the statement gives none; "comply with both" or "both licenses"
+anywhere in the input gives none.
 
 An input with two or more `License:` lines (a Debian copyright file), or with
 more than eight statements, states no choice.

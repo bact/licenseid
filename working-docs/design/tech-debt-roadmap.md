@@ -303,8 +303,9 @@ Open:
     the choice there where its text follows.
   - "available under one of the following licenses:" before the MIT and ISC
     texts gives `MIT` at 1.0: no phrase of a choice reads "one of".
-  - `Copyright (c) 2020 J. Smith` on the line after the statement gives none,
-    `John Smith` the choice: the sentence is cut at the initial.
+- jQuery's header (a copyright line, then "Dual licensed under the MIT or GPL
+  Version 2 licenses.") gives none; it gave `GPL-2.0-only`, half the choice,
+  until 0.11.1. The GNU acronym reader above would give both.
 - A choice of two licences only named is read (0.10.6): a name that
   `resolve()` reads whole as one List licence, no GNU one, is a party
   (`choicematch._licence_named`), in a short input too (`short_choice`,
