@@ -68,7 +68,8 @@ _FILE: Final = (
 )
 _RE_POINTER: Final = re.compile(
     # No file of more terms ("LICENSE-THIRD-PARTY", "exceptions.txt").
-    r"(?!.*(?:exception|third|commercial|vendor))"
+    r"(?!.*[ ](?!https?:)[^ ]*(?:exception|third|commercial|vendor|enterprise"
+    r"|additional))"
     rf"see (?:the (?:files? )?|accompanying file )?{_FILE}(?:(?:,| and| or) {_FILE})*"
     r"(?: files?)?(?: in the (?:(?:project )?root|root(?: directory)? of"
     r" (?:the|this) (?:project|repository|source tree)))?"

@@ -89,6 +89,10 @@ def test_no_choice_of_one_file_among_others(
 OTHER_TERMS = [
     "/* bar: Permission to use, copy, modify is granted. */",
     "/* bar: free software, same terms as Perl itself */",
+    "/* walk() is (c) 2001 Bar Foundation; All Rights Reserved */",
+    "/* This notice must stay intact for legal use. */",
+    "/* You may use, modify and distribute this code. */",
+    "/* lgpl v2.1 */",
     "/* json2.js\n * This file is in the public\n * domain. */",
     "/* inflate.js, Zlib */",
     "/* icons by Bar, CC BY 4.0 */",
@@ -110,11 +114,56 @@ def test_other_terms_after_the_header_give_none(
     assert " OR " not in _answer(detector, f"{HEADER}{JS}{after}\n{JS}")
 
 
+def test_terms_wrapped_over_any_mark_give_none(detector: LicenseDetector) -> None:
+    code = "(defun walk (path) (list path))\n"
+    text = f";; {CHOICE}\n\n{code};; This file is in the public\n;; domain.\n{code}"
+    assert " OR " not in _answer(detector, text)
+
+
+@pytest.mark.parametrize(
+    "comment",
+    [
+        "Null is not permitted here",
+        "callers may freely mutate the result",
+        "This should not be used in a loop",
+        "Load third-party plugins first.",
+        "EACCES: permission is denied",
+        "open font files",
+        "U+0040 COMMERCIAL AT",
+    ],
+)
+def test_words_of_ordinary_code_are_no_terms(
+    detector: LicenseDetector, comment: str
+) -> None:
+    assert _answer(detector, f"{HEADER}{JS}// {comment}\n{JS}") == "ISC OR MIT"
+
+
+@pytest.mark.parametrize(
+    ("target", "answer"),
+    [
+        ("https://github.com/commercialhaskell/stack", "ISC OR MIT"),
+        ("LICENSE", "ISC OR MIT"),
+        ("LICENSE-COMMERCIAL", ""),
+        ("LICENSE-ENTERPRISE", ""),
+        ("docs/exceptions.txt", ""),
+        ("LICENSE.additional-terms", ""),
+    ],
+)
+def test_a_pointer_to_more_terms_is_none(
+    detector: LicenseDetector, target: str, answer: str
+) -> None:
+    text = f"This project is dual licensed under the MIT or ISC licenses. See {target}"
+    assert _answer(detector, f"{text} for details.") == answer
+
+
 @pytest.mark.parametrize(
     "header",
     [
         f"// In src/vendor/libfoo:\n\n// {CHOICE}\n\n",
         f"/* Third-party code: */\n/* {CHOICE} */\n",
+        f"<?php /* Third-party code: */\n/* {CHOICE} */\n",
+        f"/* eslint-disable */ /* In vendor/libfoo: */\n/* {CHOICE} */\n",
+        f"/* Global widgets, bundled here: */\n/* {CHOICE} */\n",
         f"/* The notice below covers src/parser.c only. */\n\n/* {CHOICE} */\n",
         f"// {CHOICE}\n\n// The files in icons/ are a gift of Bar Inc.\n",
         f"/* {CHOICE[:-1]} */\n/* for schools only. */\n",
@@ -136,6 +185,8 @@ def test_a_comment_beside_the_header_is_read_with_it(
         ("/* a */\n/* b */\n\n/* c */", "\n\n/* c */"),
         ("// a\n\n// b\ncode", "code"),
         ("/* eslint-env browser */\n/* a */code", "code"),
+        ("/* global $, jQuery */\n// vim: ts=2\n/* a */code", "code"),
+        ("<?php\n\n/* a */code", "code"),
         ("<!DOCTYPE html>\n<!-- a --><p>", "<p>"),
         ("/* a", None),
         ("# a\ncode", None),  # a heading of Markdown

@@ -104,8 +104,9 @@ it may say whose the next one is.
 This holds only where the rest of the input says nothing of a licence or of
 terms, as a bundle of several files does: no word of a licence, no SPDX ID as the
 list writes it (`Zlib`, not the `zlib` of code), no family of licences ("CC BY",
-"OFL"), no words such as "Permission to use", "public domain", "same terms" or
-"may not be copied", and no sentence that ends the choice.
+"OFL"), no words such as "All rights reserved", "Permission to use", "public
+domain", "same terms" or "may not be copied", and no sentence that ends the
+choice.
 
 ## The sentences round the statement
 

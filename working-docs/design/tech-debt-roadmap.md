@@ -319,7 +319,7 @@ Open:
 - A header with its code after it answers as the header alone does
   (`choicecode`; until then any code gave none, which the earlier samples, of
   headers only, did not show). On 2,575 real files and headers with a phrase
-  of a choice, 33 moved from none to the right pair (dulwich 31, structlog 2),
+  of a choice, 32 moved from none to the right pair (dulwich 30, structlog 2),
   none to a wrong one or half of one. Two guards are lists of words, not
   complete: the terms of a file bundled after the header
   (`choicecode._RE_TERMS`), and the comments allowed before it.
