@@ -1,6 +1,6 @@
 ---
 Created: 2026-12-06
-Last-Modified: 2026-12-24
+Last-Modified: 2026-12-29
 SPDX-FileContributor: Arthit Suriyawongkul
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
@@ -42,6 +42,42 @@ contract findings (items 84 and 85). Roadmap items are in
 `working-docs/implementation/tech-debt-resolved*.md`.
 
 ## Notes
+
+### 2026-12-29: release 0.11.0
+
+Draft. Send it once 0.11.0 is on PyPI.
+
+```text
+licenseid 0.11.0 is on PyPI. Pitloom 0.25.2 requires licenseid <0.11, so
+its users stay on 0.10.6 until you raise the cap. No public name is
+removed or renamed, and detect() and resolve() answer as in 0.10.6.
+
+When you raise the cap: the database is a new build (13). An older one is
+refused ("build v12 outdated", DatabaseNotReadyError; exit 2 in the CLI)
+until "licenseid update" is run. Tell your users, or run it for them.
+
+New: LicenseDetector.compare(text, license_id) (PR #404), which you tried
+before the merge. This changed since the commit you measured
+(b648c3dc):
+
+- A new kind, "omitted": an optional part left out, whole or from its start
+  or end, or words of the title. Until now it was "missing" with place
+  "optional". If your rule skips "missing" + "optional", change it to skip
+  "omitted" only. What is now "missing", "replaced" or "added" with place
+  "optional" is a word changed in a part the file keeps, and some licences
+  have terms there: LGPL-3.0 has the whole GPL-3.0 as an optional part.
+- An "omitted" run is most often a title or an appendix. In a file cut short
+  it can be the last terms, so read a long one that is neither.
+- Words that go on into the first or last term are "inside", no longer
+  "before" or "after": the "No" of "No permission is hereby granted".
+- "copyright" is True only for "filled", "before" and "after" runs.
+
+GPL-2.0, GPL-3.0 and LGPL-2.1 files from the FSF have a few "replaced"
+"optional" runs ("a brief" for "an", "licenses" for "philosophy"): the List
+has another wording of "How to Apply These Terms".
+
+Full rules: docs/compare.md. Your 3,407 files are worth one more run.
+```
 
 ### 2026-12-24: release 0.10.6
 
