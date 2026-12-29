@@ -9,6 +9,13 @@ The format is based on
 and this project adheres to
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Fixed
+
+- An `update` that finds no newer list ends the warning
+  `database: N days old`
+
 ## [0.11.0] - 2026-12-29
 
 ### Added

@@ -448,8 +448,11 @@ without the tables this version knows LicenseID's files by is `invalid`, and
 one without the licence texts is `empty`: there too, use the newer LicenseID.
 
 `detect` and the `is-*` commands warn `database: N days old; run 'licenseid
-update'` when the database was built more than 182 days ago, and still answer.
-An `update` that finds no newer list leaves the warning; `update --force` ends
-it.
+update'` when more than 182 days have passed since `update` built the database
+or found no newer list, and still answer. An `update` with nothing to install
+counts where it looks up the latest list, or reads a lookup of the last 45 days.
+It leaves the warning with `--list spdx-license-list@<version>`, with `--source
+packaged`, where it falls back to older or packaged data, and on a database a
+newer LicenseID built.
 
 `licenseid --version` prints `licenseid <version>`.

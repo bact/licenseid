@@ -11,7 +11,7 @@ import contextlib
 import os
 import sqlite3
 from collections.abc import Callable
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import TYPE_CHECKING, cast
 
@@ -311,6 +311,8 @@ class LicenseDatabase(DatabaseHandle):
             raise refusal[1]
         force = request.force or refusal is not None
         if current == target_version and not force:
+            if ds_licenses in releasesource.LOOKED_UP:
+                self._store_check()
             return _skip(target_version)
 
         status(f"Updating license database to version {target_version}...")
@@ -329,6 +331,24 @@ class LicenseDatabase(DatabaseHandle):
         status(f"  - GitHub license ranking data  : {ds_pop}")
         self._store(data, popularity_map, release_date)
         return True
+
+    def _store_check(self) -> None:
+        """Stamp the database as checked now, at most once a day: it has the
+        latest list. A failure is a warning: the data is current, only its
+        age is not known to be."""
+        now = datetime.now(timezone.utc)
+        last = str(self.get_metadata().get("last_check_datetime") or "")
+        if last > (now - timedelta(days=1)).isoformat():
+            return
+        try:
+            with self._connection(write=True) as conn:
+                conn.execute(
+                    "INSERT OR REPLACE INTO db_metadata (key, value) VALUES (?, ?)",
+                    ("last_check_datetime", now.isoformat()),
+                )
+        except (sqlite3.Error, DatabaseNotReadyError) as exc:
+            # The second: a handle opened to read only (``create=False``).
+            warn("database", "write failed", typed(exc.__cause__ or exc))
 
     def _store(
         self,
