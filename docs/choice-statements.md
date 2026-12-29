@@ -23,20 +23,20 @@ licence its statement grants, the GNU form read [as for a
 notice](how-it-works.md#tags-and-markers), from the statement alone
 ("GPL-2.0-or-later" and "; either version 2 ..., or (at your option) any later
 version" grant later versions), and a licence it only names, where the whole
-name is one licence, as `resolve()` reads it ("the Apache License, Version
-2.0", "MIT", "the Unlicense"; a GNU licence whose text is not held only by its
-long name and a version, not "GPLv3" or "GPL-2.0-or-later"). A name of several
-licences ("the BSD License", "the EPL") is none of them, and an input that
-lists two names answers both or none. A short input ("Dual licensed under MIT
-and Apache 2") is read the same way. The exception is a list of works: where a
+name is one licence, as `resolve()` reads it ("the Apache License, Version 2.0",
+"MIT", "the Unlicense"; a GNU licence whose text is not held only by its long
+name and a version, not "GPLv3" or "GPL-2.0-or-later"). A name of several
+licences ("the BSD License", "the EPL") is none of them, and an input that lists
+two names answers both or none. A short input ("Dual licensed under MIT and
+Apache 2") is read the same way. The exception is a list of works: where a
 licence is only named, the subject is not "This software" (or program, project,
-package, work) or "You", and any sentence comes after the statement ("Foobar is
-dual-licensed ... MyApp: GPLv3"), or one with a word of a licence, an SPDX ID
-(but "DOC" and "JSON") or the short name of a family ("EPL", "CC0") before it,
-but a licence heading, a copyright line, a pointer to a file or the closing
-words of the Apache and GNU notices, the choice may be of one entry: the answer
-is none where the input holds the text of a licence the statement names, else
-the text tiers'.
+package, work), "You" or [the work of the page](#a-readme-that-names-its-work),
+and any sentence comes after the statement ("Foobar is dual-licensed ... MyApp:
+GPLv3"), or one with a word of a licence, an SPDX ID (but "DOC" and "JSON") or
+the short name of a family ("EPL", "CC0") before it, but a licence heading, a
+copyright line, a pointer to a file or the closing words of the Apache and GNU
+notices, the choice may be of one entry: the answer is none where the input
+holds the text of a licence the statement names, else the text tiers'.
 
 ## The statement speaks of the whole work
 
@@ -59,12 +59,33 @@ A name of one plain word before "is", "may" or "can" ("Dulwich is dual-licensed
 under ...") is the work where it opens the input: only the title of a source
 file ("repo.py -- For dealing with git repositories."), copyright lines and
 headings come before it. Anywhere else it may be a part, and the text tiers
-answer, at times with one licence of the choice. Where the input opens with a
-word that is no name ("Nothing is ...", "Portions is ..."), the answer is none
-if the statement names a text held (that text alone is half a choice), else the
-text tiers'. "This software" is the work whatever heading comes before it, but
-after a third-party word, and an "Alternatively" or a "may also be" goes with
-the grant before it.
+answer, at times with one licence of the choice, but in a README that names its
+work. Where the input opens with a word that is no name ("Nothing is ...",
+"Portions is ..."), the answer is none if the statement names a text held (that
+text alone is half a choice), else the text tiers'. "This software" is the work
+whatever heading comes before it, but after a third-party word, and an
+"Alternatively" or a "may also be" goes with the grant before it.
+
+### A README that names its work
+
+A README describes the work before it states its licence. Past the opening, a
+subject of up to four words before "is", "may" or "can" is the work of the page
+in two places:
+
+- anywhere, where it is the title, capitals and quote marks aside ("Foo is
+  dual-licensed under ..." in the page "# Foo");
+- right below a heading of the licence ("## License"), copyright lines between
+  or not, where it is some of the title's words ("MultiSelect" of "jQuery UI
+  MultiSelect Widget"), or is "the" or "this" library, crate, project,
+  repository or the like, with a name of the title or none ("The `foo`
+  crate").
+
+The title is the first top-level heading within the first 3,000 characters, or
+else the first line of words. A word after "for", "to", "with" or the like in
+it names another work ("React" in "Foo for React"). A heading of the licence
+inside a section ("## jQuery", "### License") speaks of that section. A
+third-party word or a grant before the statement, a past and a condition hold
+here too: no choice is read.
 
 ## The sentences round the statement
 

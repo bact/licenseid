@@ -40,6 +40,7 @@ from licenseid.choicelines import (
     sentence_start,
     terms_before,
 )
+from licenseid.choicework import Page, is_the_work, is_the_works_page, page_of
 
 __all__ = [
     "CHOICE_PHRASES",
@@ -129,6 +130,8 @@ _LINK: Final = (
     r"released|licen[cs]ed|distributed|used|made|to|you|under|a|an|the|"
     r"free software|(?:terms|conditions) of))*"
 )
+
+_RE_LINK: Final = re.compile(_LINK, re.IGNORECASE | re.ASCII)
 
 # A tense in the words between a subject and its phrase: a past ("used to
 # be dual licensed") or a plan ("is to be"), no statement of now.
@@ -274,6 +277,7 @@ class _Context(NamedTuple):
     party_at: int  # where the first third-party word starts
     opening: int  # where the opening of the input (its headings) ends
     names: tuple[tuple[int, str], ...]  # its one-word headings
+    page: Page  # its title and headings
 
 
 def _context(text: str) -> _Context:
@@ -290,7 +294,9 @@ def _context(text: str) -> _Context:
             break
         at = close
     party = _RE_THIRD_PARTY.search(text)
-    return _Context(grant_end, party.start() if party else beyond, *opening(text))
+    return _Context(
+        grant_end, party.start() if party else beyond, *opening(text), page_of(text)
+    )
 
 
 def _accepted(
@@ -303,11 +309,25 @@ def _accepted(
     accept, context = how
     start = sentence_start(text, match.start())
     words = text[start : match.start()]
-    return not (
-        negated(text, match.start())
-        or not accept(words, row in _CLAUSE_ROWS)
-        or _a_part_named(start, MARKS.sub(" ", words).strip(), context)
-        or (row not in _AFTER_A_GRANT and context.grant_end <= start)
+    plain = MARKS.sub(" ", words).strip()
+    if negated(text, match.start()) or (
+        row not in _AFTER_A_GRANT and context.grant_end <= start
+    ):
+        return False
+    return (
+        accept(words, row in _CLAUSE_ROWS) and not _a_part_named(start, plain, context)
+    ) or (context.party_at >= start and _titled(text, start, plain, context.page))
+
+
+def _titled(text: str, start: int, words: str, page: Page) -> bool:
+    """Whether the subject of *words*, those of the sentence at *start*
+    before a phrase, is the work the page is about (``choicework``), with
+    no other verb and no other time after it."""
+    match = is_the_work(text, start, words, page)
+    return (
+        match is not None
+        and _RE_LINK.fullmatch(match["link"]) is not None
+        and _RE_NOT_NOW.search(words) is None
     )
 
 
@@ -385,11 +405,13 @@ def of_one_entry(
 ) -> bool:
     """Whether the *statements* of a choice *text* holds may be of one entry
     of a list ("NumPy is dual licensed ... MyApp: GPLv3"): one has a subject
-    other than :data:`_RE_WHOLE_WORK`, and *text* says more than the offer
+    other than :data:`_RE_WHOLE_WORK` that the page's title does not show to
+    be the work (``choicework``), and *text* says more than the offer
     does (:func:`_says_more`): before the first, a word of a licence or an
     ID of the List (*listed*), as prose stands there too; after it, anything,
     as no list of words holds every name of a licence."""
-    if all(_RE_WHOLE_WORK.match(MARKS.sub(" ", s).strip()) for s in statements):
+    page = page_of(text)
+    if all(_of_the_whole(text, statement, page) for statement in statements):
         return False
     first = min(text.find(statement) for statement in statements)
     before, after = text[:first], text[first:]
@@ -399,6 +421,15 @@ def of_one_entry(
     if _RE_LICENCE_WORD.search(told) or any(map(listed, set(_RE_ID.findall(told)))):
         return True
     return any(_RE_WORD.search(words) is not None for words in _says_more(after))
+
+
+def _of_the_whole(text: str, statement: str, page: Page) -> bool:
+    """Whether the subject of *statement* is plainly the whole work of
+    *text*."""
+    words = MARKS.sub(" ", statement).strip()
+    return _RE_WHOLE_WORK.match(words) is not None or is_the_works_page(
+        text, text.find(statement), words, page
+    )
 
 
 def _says_more(text: str) -> Iterator[str]:

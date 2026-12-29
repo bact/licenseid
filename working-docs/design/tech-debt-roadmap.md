@@ -276,11 +276,11 @@ Open:
 - The choice reader takes no part from a licence whose text the input
   does not hold whole (Linux's tipc and CAN headers), a third licence or
   two GNU licences.
-- Found in the docs review of 0.11.0, run on it, not fixed:
-  - `# Foo`, a paragraph, `## License`, then "Foo is dual-licensed under the
-    MIT license and the ISC license." with both texts gives `MIT` at 1.0, half
-    a choice. `choicenotice._a_part_named` says none is meant there, but its
-    caller `_accepted` leaves the tiers to answer.
+- Found in the docs review of 0.11.0, run on it:
+  - A README's plain name past its opening is read by its title
+    (`choicework`). Left: a name the title does not hold ("Vis.js" in
+    `vis-data`), "It is", a page with no title: the tiers still answer one
+    licence of the choice there where its text follows.
   - "either of the following licenses:" before the MIT and ISC texts gives
     none: `choiceanswer.WINDOW` (40 words) must hold the start of both. The
     test in `tests/test_choice_offer.py` uses made-up texts and does not see it.
