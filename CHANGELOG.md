@@ -9,6 +9,13 @@ The format is based on
 and this project adheres to
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Fixed
+
+- "Either of the following licenses:" before two texts answers the choice
+  where nothing else follows (the MIT and ISC texts gave none)
+
 ## [0.11.0] - 2026-12-29
 
 ### Added

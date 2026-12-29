@@ -13,7 +13,7 @@ from collections.abc import Callable
 from typing import TYPE_CHECKING, Final
 
 from licenseid.choiceanswer import Choice, Held, choice_of, shares_words
-from licenseid.choicelines import without_alternative
+from licenseid.choicelines import FOREWORD_REACH, foreword, without_alternative
 from licenseid.choicelinks import plain_choice
 from licenseid.choicenames import is_gnu
 from licenseid.dbreads import list_flags
@@ -102,6 +102,30 @@ def _fills(words: str, search_text: str) -> bool:
     return True
 
 
+# A line between two texts that names the second ("The ISC License:").
+_RE_NAMES_A_LICENCE: Final = re.compile(r"\blicen[cs]es?\b")
+
+
+def _only_texts(text: str, search_texts: list[str]) -> bool:
+    """Whether *text* is the licence texts of *search_texts* and nothing else
+    (:func:`_fills`) but headings and copyright lines (at most
+    :data:`choicelines.FOREWORD_REACH` characters): a line of words no text
+    holds may only name a licence ("The ISC License"), never a part
+    ("libbar:")."""
+    words = foreword(text, len(text))
+    joined = " ".join(search_texts)
+    if len(text) > FOREWORD_REACH or not _fills(words, joined):
+        return False
+    padded = f" {joined} "
+    return all(
+        re.search(r"[^\W\d_]", line) is None
+        or f" {line} " in padded
+        or any(f" {gram} " in padded for gram in gram_strings(line.split()))
+        or _RE_NAMES_A_LICENCE.search(line) is not None
+        for line in map(normalize_text, words.splitlines())
+    )
+
+
 _RE_ARTICLE: Final = re.compile(r"^the\s+", re.IGNORECASE | re.ASCII)
 _RE_PLURAL: Final = re.compile(r"(?<=\slicen[cs]e)s$", re.IGNORECASE | re.ASCII)
 
@@ -185,6 +209,30 @@ def _stated(text: str, names: Held, variant: "Variant") -> Choice | None:
     return choice_of(text, names, variant)
 
 
+def _held(db: "LicenseDatabase", ids: Callable[[], list[str] | None]) -> Held:
+    """What a choice asks of the texts *ids* of an input, answered by *db*."""
+
+    def quoted(statement: str, held: list[str]) -> bool:
+        # A statement of a held text ("Alternatively" in the MPL's Exhibit A)
+        norm = normalize_text(statement)
+        return any(norm in db.get_search_text(lic_id) for lic_id in held)
+
+    def near(window: str, lic_id: str) -> bool:
+        # A text the statement leaves unnamed sits right beside it.
+        return shares_words(normalize_text(window), db.get_search_text(lic_id))
+
+    return Held(
+        ids,
+        quoted,
+        lambda lic_id: list_name(db, lic_id),
+        near,
+        lambda words, lic_id: _fills(words, db.get_search_text(lic_id)),
+        lambda text, lics: _only_texts(text, [db.get_search_text(i) for i in lics]),
+        lambda name: _licence_named(db, name),
+        _listed(db),
+    )
+
+
 def choice_result(
     db: "LicenseDatabase",
     flags: Callable[[str], "LicenseFlags"],
@@ -206,28 +254,7 @@ def choice_result(
         kept.extend(found or [])
         return found
 
-    def quoted(statement: str, ids: list[str]) -> bool:
-        # A statement of a held text ("Alternatively" in the MPL's Exhibit A)
-        norm = normalize_text(statement)
-        return any(norm in db.get_search_text(lic_id) for lic_id in ids)
-
-    def near(window: str, lic_id: str) -> bool:
-        # A text the statement leaves unnamed sits right beside it.
-        return shares_words(normalize_text(window), db.get_search_text(lic_id))
-
-    def fills(words: str, lic_id: str) -> bool:
-        return _fills(words, db.get_search_text(lic_id))
-
-    names = Held(
-        texts_held,
-        quoted,
-        lambda lic_id: list_name(db, lic_id),
-        near,
-        fills,
-        lambda name: _licence_named(db, name),
-        _listed(db),
-    )
-    choice = _stated(ctx.target_text, names, variant)
+    choice = _stated(ctx.target_text, _held(db, texts_held), variant)
     if choice is None:
         return None
     read = choice.expression and detect_read(db, choice.expression)

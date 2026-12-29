@@ -281,9 +281,8 @@ Open:
     MIT license and the ISC license." with both texts gives `MIT` at 1.0, half
     a choice. `choicenotice._a_part_named` says none is meant there, but its
     caller `_accepted` leaves the tiers to answer.
-  - "either of the following licenses:" before the MIT and ISC texts gives
-    none: `choiceanswer.WINDOW` (40 words) must hold the start of both. The
-    test in `tests/test_choice_offer.py` uses made-up texts and does not see it.
+  - "available under one of the following licenses:" before the MIT and ISC
+    texts gives `MIT` at 1.0: no phrase of a choice reads "one of".
   - `Copyright (c) 2020 J. Smith` on the line after the statement gives none,
     `John Smith` the choice: the sentence is cut at the initial.
 - A choice of two licences only named is read (0.10.6): a name that
