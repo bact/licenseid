@@ -16,7 +16,7 @@ Each entry and the head are checked against ``text_code_checks``, which
 ``update`` writes in the transaction of the rows (:func:`write_checks`). A
 head or an entry that fails its check drops the stored codes of that
 database: the corpus is built in memory from the rows (``TextCorpus.build``,
-without the regions of the variable parts, which the rows do not hold) and
+without the variable and optional parts, which the rows do not hold) and
 never written back. The call that found it is given its corpus from there;
 it does not restart.
 

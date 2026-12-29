@@ -29,6 +29,7 @@ nav:
       - The record of detect: detect-record.md
       - Python API: python-api.md
       - The options of detect(): detect-options.md
+      - Compare a text: compare.md
   - Resolving declared values:
       - What resolve() reads: resolve-values.md
       - Names and URLs: resolve-names.md

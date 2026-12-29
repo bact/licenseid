@@ -25,6 +25,7 @@ of ``licenseid.textgrams``.
 import hashlib
 import json
 from collections.abc import Iterable, Mapping, Sequence
+from dataclasses import replace
 from types import MappingProxyType
 from typing import Final, NamedTuple
 
@@ -32,6 +33,7 @@ from licenseid.textcorpus import (
     LAST_NUMBER,
     CodedText,
     CorpusEntry,
+    Span,
     TextCorpus,
     VarRegion,
     critical_codes,
@@ -44,7 +46,8 @@ from licenseid.textgrams import TOKEN
 #: gets, what a region is) that no change to the rows of a database shows:
 #: stored codes of an older coding then fail their check and are built, not
 #: read. Version 2: the regions of the variable parts (``TEXT_VARS``).
-CODING_VERSION: Final = 2
+#: Version 3: the ranges of the optional parts (``TEXT_OPTIONAL``).
+CODING_VERSION: Final = 3
 
 #: One row of ``text_codes``: ``(kind, owner_id, body)``. The head is three
 #: rows with no owner: the vocabulary (``WORDS``, a JSON list of the words in
@@ -54,7 +57,9 @@ CODING_VERSION: Final = 2
 #: texts it loads no entry of). Each text and core is one row of codes
 #: (``TEXT``, ``CORE``; the owner is the name of its same-text group) and one
 #: row of regions when it has some (``TEXT_VARS``, ``CORE_VARS``: a JSON list
-#: of ``[start, end, pattern number]``).
+#: of ``[start, end, pattern number]``). A text whose optional parts are known
+#: has a row of them (``TEXT_OPTIONAL``, a JSON list of ``[start, end]``, empty
+#: for none).
 StoredRow = tuple[str, str, str]
 WORDS: Final = "words"
 PATTERNS: Final = "patterns"
@@ -63,10 +68,11 @@ TEXT: Final = "text"
 CORE: Final = "core"
 TEXT_VARS: Final = "textvars"
 CORE_VARS: Final = "corevars"
+TEXT_OPTIONAL: Final = "textoptional"
 HEAD: Final = ""
 #: The kinds of the head, and those of an entry.
 HEAD_KINDS: Final = (WORDS, PATTERNS, CORE_GRAMS)
-ENTRY_KINDS: Final = (TEXT, CORE, TEXT_VARS, CORE_VARS)
+ENTRY_KINDS: Final = (TEXT, CORE, TEXT_VARS, CORE_VARS, TEXT_OPTIONAL)
 
 
 def _digest(parts: Iterable[str]) -> str:
@@ -152,6 +158,8 @@ def stored_rows(corpus: TextCorpus) -> list[StoredRow]:
             regions = [[r.start, r.end, number[r.pattern]] for r in part.regions]
             kind = CORE_VARS if part.is_core else TEXT_VARS
             rows.append((kind, part.row_id, _json(regions)))
+        if part.optional is not None:
+            rows.append((TEXT_OPTIONAL, part.row_id, _json(part.optional)))
     return rows
 
 
@@ -257,6 +265,26 @@ def _region(item: object, length: int, patterns: Sequence[str]) -> VarRegion | N
     return VarRegion(start, end, patterns[number])
 
 
+def _parse_optional(body: str, length: int) -> tuple[Span, ...] | None:
+    """The ranges in *body* of a text of *length* tokens, or None when it is
+    not a JSON list of ``[start, end]`` in order, none empty, none past the
+    text and none meeting another."""
+    loaded = _loaded(body)
+    if not isinstance(loaded, list):
+        return None
+    spans: list[Span] = []
+    last = -1
+    for item in loaded:
+        if type(item) is not list or len(item) != 2:  # pylint: disable=C0123
+            return None
+        start, end = item
+        if {type(start), type(end)} != {int} or not last < start < end <= length:
+            return None
+        spans.append((start, end))
+        last = end
+    return tuple(spans)
+
+
 class RawEntry(NamedTuple):
     """The rows of one same-text group as read: its *name*, its *text* (of
     its first licence's index row) and *core* (of that licence's row, None
@@ -344,4 +372,9 @@ def read_entry(head: Head, raw: RawEntry) -> CorpusEntry | None:
         return None
     if text is None or (raw.core is not None and core is None):
         return None
+    if TEXT_OPTIONAL in bodies:
+        optional = _parse_optional(bodies[TEXT_OPTIONAL], len(text.codes))
+        if optional is None:
+            return None
+        text = replace(text, optional=optional)
     return CorpusEntry(text=text, core=core)

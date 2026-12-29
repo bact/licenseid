@@ -13,6 +13,7 @@ and never written (a lookup never writes). The corpus read is the one
 
 import hashlib
 from collections.abc import Generator
+from dataclasses import replace
 from pathlib import Path
 from types import MappingProxyType
 
@@ -30,7 +31,15 @@ from licenseid.errors import DatabaseNotReadyError
 from licenseid.records import Records
 from licenseid.spdxdata import SpdxData, to_bundle
 from licenseid.textcorpus import TextCorpus
-from licenseid.textstore import CORE, CORE_GRAMS, PATTERNS, TEXT, WORDS, stored_rows
+from licenseid.textstore import (
+    CORE,
+    CORE_GRAMS,
+    PATTERNS,
+    TEXT,
+    TEXT_OPTIONAL,
+    WORDS,
+    stored_rows,
+)
 
 BEGIN, END = "<<beginOptional>>", "<<endOptional>>"
 BODY = " ".join(f"clause{i} of the licence" for i in range(12))
@@ -107,8 +116,8 @@ def _built(build_now: Path, monkeypatch: pytest.MonkeyPatch) -> TextCorpus:
     return corpus
 
 
-def test_the_build_is_12() -> None:
-    assert BUILD_VERSION == "12"
+def test_the_build_is_13() -> None:
+    assert BUILD_VERSION == "13"
 
 
 def test_update_stores_the_head_each_text_and_core_and_their_checks(
@@ -121,6 +130,7 @@ def test_update_stores_the_head_each_text_and_core_and_their_checks(
         (TEXT, "A-1.0"),
         (TEXT, "B-1.0"),  # C-1.0 has the same text: one row for the group
         (TEXT, "J-1.0"),
+        (TEXT_OPTIONAL, "A-1.0"),  # the only one with a template
         (WORDS, ""),
     ]
     assert _owners(build_now) == ["", *NAMES]  # the head, then each entry
@@ -139,7 +149,14 @@ def test_the_corpus_is_read_from_the_table_not_coded(
 def test_the_corpus_read_is_the_corpus_built(
     build_now: Path, built: TextCorpus
 ) -> None:
-    assert _corpus(build_now) == built
+    """But for the optional parts, which the rows do not hold."""
+    read = _corpus(build_now)
+    entries = [
+        replace(entry, text=replace(entry.text, optional=None))
+        for entry in read.entries
+    ]
+    assert read.entries[0].text.optional is not None
+    assert replace(read, entries=tuple(entries)) == built
 
 
 def test_the_rows_of_the_build_are_those_of_the_corpus(build_now: Path) -> None:

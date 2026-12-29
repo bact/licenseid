@@ -49,7 +49,13 @@ from docs_blocks import (
     table,
     unticked,
 )
-from long_text_db import DOCS_DB_PATH, DOCS_TEXTS, LONG_TEXTS, docs_text_detector
+from long_text_db import (
+    DOCS_DB_PATH,
+    DOCS_TEXTS,
+    LONG_TEXTS,
+    docs_text_detector,
+    store_text_codes,
+)
 from packaged_list import fixture_bundle
 from release_fakes import ship
 
@@ -108,6 +114,7 @@ def _long_text_file(tmp_path_factory: pytest.TempPathFactory) -> Path:
         copy.execute(
             "UPDATE db_metadata SET value = '3.29.0' WHERE key = 'license_list_version'"
         )
+        store_text_codes(copy)
         copy.commit()
     return path
 
@@ -301,6 +308,7 @@ def test_a_worked_example_gives_what_its_row_shows(
 COUNTS = {
     "README.md": {"console": 1, "ignored": 4, "lines": 1, "python": 1},
     "docs/cli.md": {"console": 4, "ignored": 4, "output": 1},
+    "docs/compare.md": {"python": 1},
     "docs/detect-options.md": {"skipped": 1},
     "docs/detect-record.md": {"console": 2},
     "docs/development.md": {"ignored": 4},
@@ -354,7 +362,7 @@ def test_the_runner_reads_what_the_blocks_assert() -> None:
         if step.has_want
     ]
     lines = [x for b in _of("lines") for x in b.body if _RESULT_LINE.match(x)]
-    assert (len(stated), len(lines), len(WORKED)) == (22, 5, 34)
+    assert (len(stated), len(lines), len(WORKED)) == (27, 5, 34)
 
 
 def test_a_marker_indented_in_a_list_item_is_found() -> None:

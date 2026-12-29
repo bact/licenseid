@@ -26,11 +26,11 @@ Measurements: roadmap item 64 (PR #247),
 """
 
 import re
-from collections.abc import Iterable, Sequence
+from collections.abc import Callable, Iterable, Sequence
 from functools import lru_cache
 from typing import Final, NamedTuple
 
-from licenseid.coretext import pieces
+from licenseid.coretext import Piece, pieces
 from licenseid.normalize import normalize_text
 from licenseid.textcorpus import VarRegion
 from licenseid.textgrams import split_words
@@ -58,34 +58,43 @@ _QUANTIFIERS: Final = "*+?"
 _REPEAT: Final = re.compile(r"\{\d*,?\d*\}")
 
 
-def marked_text(template: str, keep_optional: bool) -> str | None:
-    """*template* rendered with OPEN and CLOSE around each var's ``original``,
-    its optional parts kept (the whole text) or dropped (the core, as
-    ``coretext.core_text`` drops them), or None when it is malformed."""
+def render_pieces(template: str, part_of: Callable[[Piece, bool], str]) -> str | None:
+    """*template* with each piece written as *part_of* gives it, told whether
+    the piece is at a line start; None when it is malformed. A list number
+    ("1.") that stays at a line start is dropped by normalisation, as it was
+    from the stored text."""
     walked = pieces(template)
     if walked is None:
         return None
     parts: list[str] = []
     line_start = True
     for piece in walked:
-        if piece.depth and not keep_optional:
-            continue
-        if piece.kind == "var" and line_start:
-            # A var that starts a line (a list number, "1.") stays at the start
-            # of one, so normalisation drops it as it did from the stored text.
-            part = f"{OPEN}\n{piece.text} {CLOSE} "
-        elif piece.kind == "var":
-            part = f" {OPEN} {piece.text} {CLOSE} "
-        elif piece.kind in ("plain", "text"):
-            part = piece.text
-        else:  # where an optional part opens or closes: a word boundary
-            part = " "
+        part = part_of(piece, line_start)
         parts.append(part)
-        line_start = _ends_line(part, line_start)
+        line_start = ends_line(part, line_start)
     return "".join(parts)
 
 
-def _ends_line(part: str, line_start: bool) -> bool:
+def marked_text(template: str, keep_optional: bool) -> str | None:
+    """*template* rendered with OPEN and CLOSE around each var's ``original``,
+    its optional parts kept (the whole text) or dropped (the core, as
+    ``coretext.core_text`` drops them), or None when it is malformed."""
+
+    def part_of(piece: Piece, line_start: bool) -> str:
+        if piece.depth and not keep_optional:
+            return ""
+        if piece.kind == "var" and line_start:
+            return f"{OPEN}\n{piece.text} {CLOSE} "
+        if piece.kind == "var":
+            return f" {OPEN} {piece.text} {CLOSE} "
+        if piece.kind in ("plain", "text"):
+            return piece.text
+        return " "  # where an optional part opens or closes: a word boundary
+
+    return render_pieces(template, part_of)
+
+
+def ends_line(part: str, line_start: bool) -> bool:
     """Whether text that was at a line start (*line_start*) is still there
     after *part*: nothing but spaces and tabs after its last line break."""
     head, newline, tail = part.rpartition("\n")
@@ -124,7 +133,7 @@ def _unmarked(tokens: Sequence[str], patterns: Sequence[str]) -> _Marked | None:
     return _Marked(words, spans)
 
 
-def _matches(rendered: Sequence[str], stored: Sequence[str]) -> list[int] | None:
+def token_matches(rendered: Sequence[str], stored: Sequence[str]) -> list[int] | None:
     """For each token of *rendered*, the token of *stored* it matches in
     their alignment, or -1; None when they have too many words to code."""
     codes: dict[str, str] = {}
@@ -183,7 +192,7 @@ def var_regions(
     marked = _unmarked(split_words(normalize_text(rendered)), patterns)
     if marked is None:
         return ()
-    matched = _matches(marked.words, stored)
+    matched = token_matches(marked.words, stored)
     if matched is None:
         return ()
     regions = []

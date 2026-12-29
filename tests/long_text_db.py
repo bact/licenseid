@@ -7,6 +7,8 @@
 (``test_accuracy.matcher``) and the detector goldens (``harness_db``)."""
 
 import json
+import sqlite3
+from datetime import datetime, timezone
 from functools import lru_cache
 from pathlib import Path
 
@@ -17,7 +19,12 @@ from sqlite_closing import committing
 from licenseid.database import LicenseDatabase
 from licenseid.detector import LicenseDetector
 from licenseid.normalize import normalize_text
+from licenseid.optionalparts import optional_spans
 from licenseid.records import core_of, same_text_of, uneven_cores
+from licenseid.templatevars import row_regions
+from licenseid.textcorpus import TextCorpus, TextRow
+from licenseid.textentries import write_checks
+from licenseid.textstore import stored_rows
 
 LONG_TEXTS = Path(__file__).parent / "fixtures" / "license-text-long"
 # Texts only the database of the docs examples holds (``docs_text_db``): in
@@ -139,3 +146,38 @@ def docs_text_detector() -> LicenseDetector:
     """The long-text database and the texts of ``DOCS_TEXTS`` (MPL-2.0, for
     the example of docs/detect-record.md); read only."""
     return _detector(DOCS_DB_PATH, DOCS_TEXTS)
+
+
+def store_text_codes(conn: sqlite3.Connection) -> None:
+    """Store the codes of the texts *conn* holds, as ``update`` does, with
+    the variable and optional parts of each licence that has a template."""
+    rows = []
+    for license_id, text, core, core_words, same in conn.execute(
+        "SELECT license_id, search_text, core_text, core_word_count, same_text"
+        " FROM license_texts JOIN licenses USING (license_id) ORDER BY text_id"
+    ).fetchall():
+        group = tuple(same.split()) if same else (license_id,)
+        found = [t for m in group if (t := fixture_template({"license_id": m}))]
+        kept = core if core_words else None
+        rows.append(
+            TextRow(
+                license_id,
+                text,
+                kept,
+                group,
+                *row_regions(text, kept, found),
+                optional_spans(text, found),
+            )
+        )
+    conn.execute("DELETE FROM text_codes")
+    conn.execute("DELETE FROM text_code_checks")
+    conn.executemany(
+        "INSERT INTO text_codes (kind, owner_id, body) VALUES (?, ?, ?)",
+        stored_rows(TextCorpus.build(rows)),
+    )
+    now = datetime.now(timezone.utc).isoformat()
+    conn.execute(
+        "INSERT INTO db_metadata (key, value) VALUES ('last_update_datetime', ?)",
+        (now,),
+    )
+    write_checks(conn, now)

@@ -13,6 +13,7 @@ import importlib
 import typing
 
 if typing.TYPE_CHECKING:  # the names below load at use: see __getattr__
+    from licenseid.comparetypes import TextComparison, TextRun
     from licenseid.database import LicenseDatabase
     from licenseid.datadir import get_default_db_path
     from licenseid.detector import LicenseDetector
@@ -59,6 +60,8 @@ _HOME = {
     "Resolution": "resolvertypes",
     "Source": "resolvertypes",
     "Step": "resolvertypes",
+    "TextComparison": "comparetypes",
+    "TextRun": "comparetypes",
     "ToolInfo": "resolvertypes",
     "Trust": "resolvertypes",
     "Variant": "types",
@@ -115,6 +118,8 @@ __all__ = [
     "Resolution",
     "Source",
     "Step",
+    "TextComparison",
+    "TextRun",
     "ToolInfo",
     "Trust",
     "Variant",

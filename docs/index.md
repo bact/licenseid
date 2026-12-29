@@ -1,6 +1,6 @@
 ---
 Created: 2026-12-02
-Last-Modified: 2026-12-24
+Last-Modified: 2026-12-29
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
 SPDX-License-Identifier: Apache-2.0
@@ -28,6 +28,7 @@ licenseid resolve "GPLv2 or later"
   record of `detect`](detect-record.md), field by field.
 - [Python API](python-api.md) and [the options of
   `detect()`](detect-options.md).
+- [Compare a text with one licence](compare.md), to see a changed term.
 - [What `resolve()` reads](resolve-values.md), [the names and URLs it
   reads](resolve-names.md),
   [its result](resolve.md) and [its reading flow](resolve-flow.md).

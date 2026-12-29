@@ -20,6 +20,7 @@ from licenseid.choicematch import (
     held_round_alternative,
     short_choice,
 )
+from licenseid.comparetypes import TextComparison
 from licenseid.database import judged_database
 from licenseid.datadir import get_default_db_path
 from licenseid.dbcheck import check_database_ready, reject_blank_path, require_path
@@ -77,7 +78,8 @@ from licenseid.similarity import (
     with_core,
 )
 from licenseid.textcandidates import TextCandidates
-from licenseid.textnames import held_texts, input_texts, skipped
+from licenseid.textcompare import compare_text
+from licenseid.textnames import held_texts, input_texts, skipped, with_texts
 from licenseid.types import (
     CandidateMatch,
     Detection,
@@ -88,7 +90,6 @@ from licenseid.types import (
 )
 from licenseid.variants import DEFAULT, read_as, read_from
 from licenseid.variantsettle import settle_free_text
-from licenseid.wholetexts import Found
 from licenseid.wordregion import WordRegions
 
 
@@ -534,7 +535,9 @@ class LicenseDetector:
                 or held_round_alternative(self.db, ctx.target_text, variant)
             ),
         )
-        return chosen if chosen is not None else self._with_texts(settled, ctx, found)
+        return (
+            chosen if chosen is not None else with_texts(self.db, settled, ctx, found)
+        )
 
     def _no_name_nor_text(
         self, ctx: MatchContext, whole: Resolution, target_text: str
@@ -551,21 +554,6 @@ class LicenseDetector:
         if chosen == []:
             too_short(whole, ctx.norm_input, whole=ctx.target_text == target_text)
         return chosen
-
-    def _with_texts(
-        self,
-        settled: list[RawMatch | InternalMatch],
-        ctx: MatchContext,
-        found: Found | None,
-    ) -> list[RawMatch | InternalMatch]:
-        """*settled*, each result given the List texts the input holds whole
-        (``textnames``, from the search *found*): a fact about the input, so
-        every result has it."""
-        texts = held_texts(self.db, settled, ctx.request.get("variant", DEFAULT), found)
-        if texts is not None:
-            for match in settled:
-                match["texts"] = texts
-        return settled
 
     def texts(
         self,
@@ -586,6 +574,13 @@ class LicenseDetector:
         with snapshot(self.db):
             texts = text_candidates(self.db, target_text)
             return input_texts(self.db, texts, variant)
+
+    def compare(self, text: str, license_id: str) -> TextComparison:
+        """Every difference in words between *text* and the List text of
+        *license_id*, as facts with no verdict (see
+        licenseid.comparetypes.TextComparison). Raises what
+        :func:`licenseid.textcompare.compare_text` lists."""
+        return compare_text(self.db, text, license_id)
 
     def _resolve_record(
         self,

@@ -1,6 +1,6 @@
 ---
 Created: 2026-11-03
-Last-Modified: 2026-12-24
+Last-Modified: 2026-12-29
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
 SPDX-License-Identifier: Apache-2.0
@@ -186,6 +186,11 @@ licenseid.exceptions(file_path="LICENSE.txt")  # ["GCC-exception-3.1"]
 input holds, as the record of no answer prints them (`EXCEPTIONS`), or
 `None`. It takes one `text` or `file_path`.
 
+### Compare a text with one licence
+
+`LicenseDetector.compare(text, license_id)` lists every difference in words
+between a text and the SPDX text of one licence: [its own page](compare.md).
+
 ## The options of `detect()`
 
 `detect()` takes the keyword options `enable_popularity`, `exclude`,
@@ -262,6 +267,7 @@ The types of a result and of the options are exported, for annotations:
 | - | - |
 | `Detection`, `Method` | a result of `detect()`, and the values of its `method` |
 | `DetectOptions`, `Variant` | the keyword options of `detect()`, and the values of `variant` |
+| `TextComparison`, `TextRun` | the result of `compare()`, and an entry of its `runs` |
 | `Resolution` | the result of `resolve()` |
 | `Category`, `Trust` | the values of its `category` and `trust` |
 | `Step`, `Operand` | an entry of its `steps` and `expansions`, and of its `operands` |
@@ -278,7 +284,7 @@ database is missing, empty, invalid (another program's file), unreadable,
 built by an older LicenseID, or built by a newer one in a shape this one
 cannot read, for example before the first `licenseid update` or after an
 upgrade; its `condition` (`not found`, `empty`, `invalid`, `unreadable`,
-`build v10 outdated`, `build v13 newer`) and `detail` say which, apart from
+`build v12 outdated`, `build v14 newer`) and `detail` say which, apart from
 the message, and are `None` when nothing was said. A `file_path` or
 `db_path` takes a `str` or an `os.PathLike[str]`; any other type raises
 `TypeError`.

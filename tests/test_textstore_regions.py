@@ -82,7 +82,7 @@ def test_the_patterns_are_stored_once_in_order() -> None:
 
 
 def test_the_coding_is_version_2() -> None:
-    assert textstore.CODING_VERSION == 2
+    assert textstore.CODING_VERSION == 3
 
 
 @pytest.mark.parametrize(

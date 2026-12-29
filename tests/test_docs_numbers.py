@@ -26,6 +26,8 @@ from licenseid.retrieval import MAX_HINTS_WITH_TEXT
 from licenseid.shorttext import SHORT_TEXT_WORDS
 from licenseid.textlocate import (
     MAX_GAP_CHARS,
+    MAX_INPUT_CHARS,
+    MAX_INPUT_TOKENS,
     MIN_SIMILARITY,
     NEAR_SIMILARITY,
     SURE_SIMILARITY,
@@ -41,6 +43,8 @@ def _default(command: str, option: str) -> object:
 #: A number the prose states, and where the code keeps it: ``(page, phrase
 #: with {} for the number, the number)``. A phrase that moves fails here.
 NUMBERS = [
+    ("compare.md", "over {:,} characters", MAX_INPUT_CHARS),
+    ("compare.md", "or {:,} words", MAX_INPUT_TOKENS),
     ("how-it-works.md", "A best score under {} gives", NONE_BAR),
     ("how-it-works.md", "scores the first {} texts by score", TOP),
     ("how-it-works.md", "every text within {} of the", MARGIN),

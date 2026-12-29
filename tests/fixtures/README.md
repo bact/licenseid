@@ -343,8 +343,8 @@ OUT.write_text(text, encoding="utf-8")
 
 - **Data Source:** `template/<id>.template.txt` of the SPDX License List
   release 3.29.0 (`Apache-2.0`, `HPND`, `LGPL-3.0-only`,
-  `LGPL-3.0-or-later`, `OFL-1.1`, `OFL-1.1-RFN`, `OFL-1.1-no-RFN`), copied
-  unchanged.
+  `LGPL-3.0-or-later`, `OFL-1.1`, `OFL-1.1-RFN`, `OFL-1.1-no-RFN`, `Zlib`),
+  copied unchanged.
 - **Description:** real templates (SPDX matching guidelines, annex B.3) for
   `tests/test_coretext.py` and the database tests of the core text, and the
   cores of `tests/long_text_db.py` (the long-text fixtures have no
@@ -354,7 +354,8 @@ OUT.write_text(text, encoding="utf-8")
   and `<<var;...>>` marks; `Apache-2.0` has an optional appendix,
   `LGPL-3.0-only` an optional copy of the GPL-3.0, `HPND` mostly variable
   parts; the three `OFL-1.1` IDs share one text, but only the core of
-  `OFL-1.1-no-RFN` is shorter than it (`records.uneven_cores`).
+  `OFL-1.1-no-RFN` is shorter than it (`records.uneven_cores`); `Zlib` has an
+  optional title, but a core with as many words as its text.
 
 ### 20. `several-texts`
 

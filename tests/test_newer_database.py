@@ -49,8 +49,8 @@ ACTION = UPDATE_ACTION
 STAMPS = {
     "build": (
         "build_version",
-        "13",
-        f"database: build v13 newer: current v{BUILD_VERSION}",
+        "14",
+        f"database: build v14 newer: current v{BUILD_VERSION}",
     ),
     "normalization": (
         "normalization_version",
@@ -60,7 +60,7 @@ STAMPS = {
 }
 # What a later shape could look like: a file this build cannot read.
 SHAPES = {
-    "table-renamed": "ALTER TABLE text_code_checks RENAME TO text_code_checks_v12",
+    "table-renamed": "ALTER TABLE text_code_checks RENAME TO text_code_checks_v13",
     "no-index": "DROP INDEX idx_licenses_name",
     "no-column": "ALTER TABLE licenses DROP COLUMN same_text",
     "no-text": "DELETE FROM license_texts",
