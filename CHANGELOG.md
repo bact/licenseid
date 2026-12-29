@@ -14,8 +14,7 @@ and this project adheres to
 ### Added
 
 - `LicenseDetector.compare(text, license_id)`: every difference in words
-  between a text and one licence's SPDX text, each with its place; `detect`
-  does not change
+  between a text and one licence's SPDX text, each with its place
 
 ### Changed
 

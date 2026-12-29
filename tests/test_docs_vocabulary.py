@@ -35,7 +35,7 @@ from docs_blocks import (
 from docs_reasons import REASON_EXAMPLES
 from resolver_corpus import FIXTURES, read_rows
 
-from licenseid import LicenseDatabase, resolve, resolvertypes
+from licenseid import LicenseDatabase, comparetypes, resolve, resolvertypes
 from licenseid.cli import cli
 from licenseid.result import no_detection_line
 from licenseid.types import Detection
@@ -277,6 +277,8 @@ def test_each_reason_condition_is_documented(
         (resolvertypes.ListInfo, RESOLVE),
         (resolvertypes.ToolInfo, RESOLVE),
         (Detection, DOCS / "python-api.md"),
+        (comparetypes.TextComparison, DOCS / "compare.md"),
+        (comparetypes.TextRun, DOCS / "compare.md"),
     ],
     ids=lambda x: getattr(x, "__name__", None) or getattr(x, "name", ""),
 )
@@ -284,6 +286,12 @@ def test_each_key_of_a_result_is_documented(kind: type, page: Path) -> None:
     spans = set(code_spans(text_of(page)))
     missing = sorted(set(typing.get_type_hints(kind)) - spans)
     assert not missing, f"{name_of(page)}: keys of {kind.__name__} {missing} missing"
+
+
+def test_each_value_of_a_comparison_is_documented() -> None:
+    spans = set(code_spans(text_of(DOCS / "compare.md")))
+    for values in (comparetypes.Kind, comparetypes.Place, comparetypes.Status):
+        assert set(typing.get_args(values)) <= spans
 
 
 def test_each_field_of_the_detect_record_is_documented() -> None:

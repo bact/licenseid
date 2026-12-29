@@ -10,8 +10,8 @@ SPDX-License-Identifier: Apache-2.0
 
 `LicenseDetector.compare(text, license_id)` lists every difference in words
 between a text and the List text of one licence. A caller (Pitloom's check
-for altered licence texts) uses it after `detect()`. It is a prototype: the
-names and keys may change until a release has it.
+for altered licence texts) uses it after `detect()`. The user page is
+`docs/compare.md`.
 
 It states facts. Whether a difference matters is the caller's to judge, so
 there is no score and no verdict, and `detect()` does not change.
@@ -102,6 +102,10 @@ On the 3.29.0 List, one process:
 - 11 licences, 1,043 edits (words flipped, sentences dropped or added): every
   edit is seen but one that drops only a decorative box. Of 588 added
   sentences, 9 are split into several runs, all of them the Commons Clause.
+- Pitloom's run on 3,407 real licence files: 3,383 compared, 24 `not located`
+  (all right), no `unknown`; median 1.4 ms, 99th percentile 13 ms. Of 642 edits
+  inside the terms, made without knowing the rules, its own rule with these
+  runs misses 1; with its own aligner, 30. No fault was left on our side.
 - 771 comparisons on licence files of a Debian machine (copyright files,
   Python packages): the runs rebuild each file.
 - Time: 1.3 ms for MIT, 9 ms for Apache-2.0, 29 ms for GPL-3.0, 0.2 s for a file
