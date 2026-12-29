@@ -21,6 +21,7 @@ __all__ = [
     "copyright_line",
     "foreword",
     "harmless",
+    "licence_heading",
     "opening",
     "previous_start",
     "sentence_start",
@@ -439,6 +440,24 @@ def _heading(words: str) -> bool:
     copyright line: never a line that says more ("Copyright 2020 Foo. This
     product bundles jQuery.")."""
     return _RE_HEADING.fullmatch(words) is not None or copyright_line(words)
+
+
+def licence_heading(text: str, start: int) -> int | None:
+    """Where the line of the heading of the licence starts that comes right
+    before *start* in *text* ("## License"), nothing but blank lines, its
+    underline and copyright lines between, within :data:`REACH`; else None."""
+    end = start
+    while end > max(0, start - REACH):
+        at = text.rfind("\n", 0, end - 1) + 1
+        words = _words(text[at:end])
+        if words and _copyright(words):
+            pass
+        elif _RE_HEADING.fullmatch(words):
+            return at
+        elif words and not _RE_RULE.fullmatch(words):
+            return None
+        end = at
+    return None
 
 
 def opening(text: str) -> tuple[int, tuple[tuple[int, str], ...]]:

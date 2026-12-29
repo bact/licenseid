@@ -76,6 +76,8 @@ public name and loads it at first use.
   statements, one row per phrasing; whose choice it is.
 - `choiceoffer`: the licences a statement offers, read by fixed shapes only
   (`offer_of`).
+- `choicework`: whether a statement's subject is the work a README is about:
+  its title, or "the library" below the heading of the licence.
 - `classify`: what kind of input this is; the prose "or later" phrase
   (`OR_LATER_PHRASE`) and the gap before a grant.
 - `denied`: whether a text denies the licence it names, or names it for the

@@ -13,8 +13,13 @@ and this project adheres to
 
 ### Fixed
 
+- An `update` that finds no newer list ends the warning
+  `database: N days old` ([#409])
+- A README that names its work in its choice ("## License", "Foo is
+  dual-licensed under ...") answers the choice, not one licence of it
+  ([#410])
 - "Either of the following licenses:" before two texts answers the choice
-  where nothing else follows (the MIT and ISC texts gave none)
+  where nothing else follows (the MIT and ISC texts gave none) ([#411])
 
 ## [0.11.0] - 2026-12-29
 
@@ -127,6 +132,9 @@ and this project adheres to
 [#401]: https://github.com/bact/licenseid/pull/401
 [#403]: https://github.com/bact/licenseid/pull/403
 [#404]: https://github.com/bact/licenseid/pull/404
+[#409]: https://github.com/bact/licenseid/pull/409
+[#410]: https://github.com/bact/licenseid/pull/410
+[#411]: https://github.com/bact/licenseid/pull/411
 
 ## [0.10.4] - 2026-12-23
 
