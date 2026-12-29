@@ -17,6 +17,12 @@ and this project adheres to
   between a text and one licence's SPDX text, each with its place; `detect`
   does not change
 
+### Changed
+
+- **Breaking change:** the database keeps the optional parts of each licence
+  text (build 13): run `licenseid update` after the upgrade, else every
+  command refuses it (`build v12 outdated`)
+
 ## [0.10.6] - 2026-12-24
 
 ### Changed

@@ -25,7 +25,7 @@ there is no score and no verdict, and `detect()` does not change.
 | `compared` | `runs` is a list; an empty one means no difference |
 | `too long` | over 400,000 characters or 50,000 words |
 | `limit reached` | the search met a limit of `textlocate` |
-| `not located` | the text holds under half of the licence's words |
+| `not located` | under half of the licence's words, or changes all over it: never "not altered" |
 | `no text` | the database has no text of this licence |
 
 `runs` is `None` for every status but `compared`.
@@ -36,7 +36,7 @@ there is no score and no verdict, and `detect()` does not change.
 | `inside` | in the terms |
 | `optional` | in a part the template marks optional |
 | `variable` | in a replaceable part of the template |
-| `unknown` | in a text whose optional parts we do not know |
+| `unknown` | in the terms or an optional part: the database cannot say |
 
 A `filled` run has two more facts: `accepted` (the template's pattern takes
 these words) and `open` (the pattern takes any words, so a restriction can
@@ -49,8 +49,12 @@ where the name ends cannot be told. Two cases are told, and the words are an
   characters. Only another mark fills it, and it is never `open`.
 
 `copyright` says that a run stands in a copyright notice, as a bounded pattern
-reads it. It is never set where words of the licence are missing, but a filled
-run may hold a restriction beside the name.
+reads it. It is never set where words of the licence are missing. The pattern
+takes up to 25 words of the line, so such a run may hold a restriction
+("Copyright 2024 Foo. Commercial use is prohibited."): read its words.
+
+Words added in the place of a missing optional part are an `added` run, never
+`replaced`: they may be a new term.
 
 ## Rules
 
@@ -60,20 +64,26 @@ run may hold a restriction beside the name.
   runs it, and `wordoffsets` runs it with positions.
 - Of equal alignments, the one that starts at a sentence is taken
   (`textruns.settled`), so that an added sentence is one run.
-- Optional parts are the words the stored core lacks, with the fewest cuts.
+- Optional parts come from the templates. `update` stores them as word ranges
+  (`optionalparts`; rows `textoptional` of `text_codes`, build 13). A same-text
+  group has the parts that all its templates share.
 
 ## Limits
 
-- 42 texts have a core that is no word subsequence of the text, and 266 have no
-  stored core. Their runs are `unknown`, never `inside`. For 250 of the 266 the
-  template has no optional word; for 16 it has (Zlib, 0BSD and OFL-1.1 among
-  them). Storing the ranges at `update` would settle all 308. It needs a new
-  database build.
+- `unknown` is left for one case: stored codes that fail their check. The texts
+  are then read from the rows, which hold no template.
 - What normalisation folds is not seen: case, punctuation, list numbers and the
   listed spelling variants.
 - A moved paragraph is `missing` and `added`.
 - A file that holds a licence twice is compared at its best copy.
-- HTML has no positions: `start`, `end` and `file_text` are `None`.
+- HTML has no positions: `start`, `end` and `file_text` are `None`. Only the
+  tags of HTML are dropped (`htmltags`): words in `<...>` and comments are
+  shown. The content of `<script>` and `<style>` and attribute values are not.
+- Edits spread evenly over a text defeat the search. With 20% of the words
+  replaced at random, a quarter to a third of MIT, BSD-3-Clause and ISC copies
+  are `not located`; with 5 or 10%, none.
+- A sentence that continues the last one of the licence is `after`: a caller
+  must read those runs too.
 - A long clause (170 words) beside the copyright line of a short licence can be
   several runs.
 
@@ -82,8 +92,13 @@ run may hold a restriction beside the name.
 On the 3.29.0 List, one process:
 
 - All 708 texts compared with themselves: no run.
-- Optional words against the templates: 382 of 400 texts alike. The rest differ
-  mostly by list numbers, which normalisation reads in one form only.
+- Optional words of all 708 texts are known. In 705 they are those of the
+  templates, word by word. In 3 (Python-2.0, Bitstream-Charter, BitTorrent-1.0)
+  a repeated phrase has two equal readings.
+- Deriving them from the stored core instead, with no new build, left 308 texts
+  unknown (Zlib, 0BSD and OFL-1.1 among them). In Pitloom's run on 3,370 real
+  files, 11 harmless Zlib files were flagged for that reason.
+- The new build: 24 KB more (18.0 MB), `update` 0.5 s longer (6.0 s).
 - 11 licences, 1,043 edits (words flipped, sentences dropped or added): every
   edit is seen but one that drops only a decorative box. Of 588 added
   sentences, 9 are split into several runs, all of them the Commons Clause.

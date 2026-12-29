@@ -37,8 +37,9 @@ from licenseid.textmask import chain_pattern, var_chains
 Block = tuple[int, int, int]
 Span = tuple[int, int]
 
-# A pattern with a wildcard takes any words there: ".+", ".*", ".{0,5000}".
-_WILDCARD: Final = re.compile(r"(?<!\\)\.[*+{]")
+# A pattern with a wildcard takes any words there: ".+", ".*", ".{0,5000}",
+# and "[^.]+", as normalisation leaves no full stop to end it.
+_WILDCARD: Final = re.compile(r"(?<!\\)(?:\.|\[\^[^\]]+\])[*+{]")
 # The part the List has for a list mark, "1." or "*": any 20 characters, which
 # would take "not" or "Do no evil with it.".
 _MARK_PATTERN: Final = ".{0,20}"
@@ -68,24 +69,6 @@ class Pair:
     optional: Sequence[bool] | None
     regions: Sequence[VarRegion]
     ends: Collection[int] = ()
-
-
-def slide_missing(words: Sequence[str], spans: Sequence[Span]) -> list[Span]:
-    """*spans* (left out of *words*, in order), each moved as far left as the
-    words left over stay the same, those that meet made one: the one form of
-    "a b" and "b a" cut out of "a b a"."""
-    moved: list[Span] = []
-    for start, end in spans:
-        floor = moved[-1][1] if moved else 0
-        while start > floor and words[start - 1] == words[end - 1]:
-            start, end = start - 1, end - 1
-        if moved and start == moved[-1][1]:
-            start = moved.pop()[0]
-            floor = moved[-1][1] if moved else 0
-            while start > floor and words[start - 1] == words[end - 1]:
-                start, end = start - 1, end - 1
-        moved.append((start, end))
-    return moved
 
 
 def settled(
@@ -252,13 +235,14 @@ class _Places:
         self.last = fixed[-1] if fixed else count - 1
         self.inside = inside
 
-    def added(self, at: int) -> Place:
-        """The place of words added before licence word *at*."""
-        if at <= self.first:
+    def added(self, start: int, end: int) -> Place:
+        """The place of words that stand where licence words *start* to *end*
+        (none, for words added between two) are not of the terms."""
+        if end <= self.first:
             return "before"
-        if at > self.last:
+        if end > self.last:
             return "after"
-        both = self.of[at - 1] == self.of[at] == "optional"
+        both = self.of[start - 1] == self.of[end] == "optional"
         return "optional" if both else self.inside
 
 
@@ -304,10 +288,8 @@ def _gap(places: _Places, licence: Span, file: Span) -> list[Run]:
         return missing
     if all(place != places.inside for place, _ in stretches):
         end = licence[1]
-        place = places.added(end)
-        if place in ("before", "after") or not stretches:
-            return [*missing, Run("added", place, (end, end), file)]
-        return [Run("replaced", stretches[0][0], licence, file)]
+        # Never "replaced optional": the words may be a new term.
+        return [*missing, Run("added", places.added(*licence), (end, end), file)]
     # Optional parts at the ends of the gap are missing by themselves.
     first = 1 if stretches[0][0] == "optional" else 0
     last = len(stretches) - (1 if stretches[-1][0] == "optional" else 0)

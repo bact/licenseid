@@ -118,6 +118,8 @@ public name and loads it at first use.
 - `similarity`: Tier 2 scores, the fingerprint bonus; a long input against
   a licence's core too.
 - `comparetypes`: the result of `compare()`.
+- `htmltags`: which `<...>` are HTML tags, for `compare()`.
+- `optionalparts`: where the optional parts of a template sit in its text.
 - `templatevars`: where the variable parts of a template sit in its text.
 - `textcandidates`: one candidate set an input for every reader of
   `wholetexts.found_texts`; the texts it searches and scores.

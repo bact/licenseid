@@ -1,0 +1,57 @@
+# SPDX-FileContributor: Arthit Suriyawongkul
+# SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
+# SPDX-FileType: SOURCE
+# SPDX-License-Identifier: Apache-2.0
+
+"""Which ``<...>`` of a text are HTML tags, and which are words.
+
+One closing tag makes ``normalize_text`` read a whole text as HTML, and an
+HTML parser drops every ``<...>``: ``<excluding commercial use>`` too. A
+comparison must show those words, so ``words_kept`` writes each ``<`` that
+opens no tag of HTML as ``&lt;`` before the parser sees it. A comment is
+shown too. The content of ``<script>`` and ``<style>``, and the values of
+attributes, are still dropped.
+
+Standard library only.
+"""
+
+import re
+from typing import Final
+
+# The elements of HTML 4 and HTML (WHATWG), the obsolete ones included.
+_ELEMENTS: Final = (
+    "a abbr acronym address applet area article aside audio b base basefont bdi"
+    " bdo big blink blockquote body br button canvas caption center cite code col"
+    " colgroup data datalist dd del details dfn dialog dir div dl dt em embed"
+    " fieldset figcaption figure font footer form frame frameset h1 h2 h3 h4 h5 h6"
+    " head header hgroup hr html i iframe img input ins isindex kbd label legend"
+    " li link main map mark marquee menu meta meter nav nobr noframes noscript"
+    " object ol optgroup option output p param picture pre progress q rp rt ruby s"
+    " samp script search section select slot small source span strike strong style"
+    " sub summary sup svg table tbody td template textarea tfoot th thead time"
+    " title tr track tt u ul var video wbr"
+)
+_NAME: Final = "(?:" + "|".join(_ELEMENTS.split()) + ")"
+# An attribute has a value, or is one of the few that need none: the words of
+# "<a commercial user may not>" would else be attributes.
+_ATTRIBUTE: Final = (
+    r"\s+(?:[a-z_:@][\w:.-]*\s*=\s*(?:\"[^\"]*\"|'[^']*'|[^\s\"'<>]+)"
+    r"|(?:async|checked|compact|defer|disabled|hidden|noshade|nowrap)(?=[\s/>]))"
+)
+# At most 30 attributes, so that a "<" costs a bounded search.
+_CLOSING: Final = rf"</{_NAME}\s*>"
+_RE_CLOSING: Final = re.compile(_CLOSING, re.IGNORECASE)
+_RE_WORDS: Final = re.compile(
+    rf"<(?!{_CLOSING[1:]}|{_NAME}(?:{_ATTRIBUTE}){{0,30}}\s*/?>|!doctype\s|\?xml\s)",
+    re.IGNORECASE,
+)
+
+
+def is_html(text: str) -> bool:
+    """Whether *text* has a closing tag of an HTML element."""
+    return _RE_CLOSING.search(text) is not None
+
+
+def words_kept(text: str) -> str:
+    """*text* with every ``<`` that opens no HTML tag as ``&lt;``."""
+    return _RE_WORDS.sub("&lt;", text)

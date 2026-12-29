@@ -8,10 +8,13 @@ text, in order, with its place, and no difference left out."""
 # pylint: disable=redefined-outer-name
 
 import re
+import shutil
 import time
+from pathlib import Path
 
 import pytest
 from db_asserts import safe_home  # noqa: F401  # pylint: disable=unused-import
+from sqlite_closing import committing
 from template_texts import long_text, template_texts_db
 from timing import slack
 
@@ -19,7 +22,6 @@ from licenseid import InvalidInputError, TextComparison, TextRun
 from licenseid.detector import LicenseDetector
 from licenseid.normalize import normalize_text
 from licenseid.textgrams import split_words
-from licenseid.textruns import slide_missing
 from licenseid.wordoffsets import placed_text
 
 IDS = ("Apache-2.0", "BSD-3-Clause", "ISC", "MIT", "Zlib")
@@ -240,12 +242,12 @@ def test_a_part_the_pattern_refuses(detector: LicenseDetector) -> None:
 
 
 def test_a_missing_title_is_optional(detector: LicenseDetector) -> None:
-    """The template marks it so; Zlib's is not known (its core has no fewer
-    words than its text), so its place is not said to be the terms."""
+    """The template marks it so. Zlib's core has no fewer words than its
+    text: its title is known by the template alone."""
     mit = detector.compare(named("MIT").replace("MIT License", ""), "MIT")
     assert terms(mit) == [("missing", "optional", None, "mit license")]
     zlib = detector.compare(long_text("Zlib").replace("zlib License", ""), "Zlib")
-    assert [run["place"] for run in runs_of(zlib)] == ["unknown"]
+    assert [run["place"] for run in runs_of(zlib)] == ["optional"]
 
 
 def test_the_appendix_is_optional(detector: LicenseDetector) -> None:
@@ -376,20 +378,17 @@ def test_a_rewritten_word_stands_for_all_it_replaced() -> None:
     assert placed.spans == [(0, 1), (2, 17), (2, 17), (19, 20)]
 
 
-@pytest.mark.parametrize(
-    ("words", "spans", "moved"),
-    [
-        ("a b a c", [(1, 3)], [(0, 2)]),
-        ("a b c", [(1, 2)], [(1, 2)]),
-        ("x a a b", [(2, 3)], [(1, 2)]),
-        ("a b b c", [(0, 1), (2, 3)], [(0, 2)]),
-    ],
-)
-def test_slide_missing(
-    words: str, spans: list[tuple[int, int]], moved: list[tuple[int, int]]
-) -> None:
-    """Each cut as far left as it goes; those that meet are one."""
-    assert slide_missing(words.split(), spans) == moved
+def test_optional_parts_not_known(detector: LicenseDetector, tmp_path: Path) -> None:
+    """A database whose stored codes fail their check is read from its rows,
+    which do not hold the optional parts: no place is said to be the terms."""
+    path = tmp_path / "copy.db"
+    shutil.copy(str(detector.db.db_path), path)
+    with committing(path) as conn:
+        conn.execute("UPDATE text_code_checks SET digest = 'x'")
+    result = LicenseDetector(path).compare(
+        edited("MIT", "free of charge", "for a fee").replace("MIT License", ""), "MIT"
+    )
+    assert {run["place"] for run in runs_of(result)} == {"unknown"}
 
 
 @pytest.mark.parametrize(
@@ -408,3 +407,30 @@ def test_a_made_up_input_is_quick(detector: LicenseDetector, text: str) -> None:
     start = time.monotonic()
     detector.compare(long_text("MIT") + text, "MIT")
     assert time.monotonic() - start < slack(2.0)
+
+
+@pytest.mark.parametrize(
+    "words", ["<excluding commercial use>", "<!-- not for sale -->", "<a fee applies>"]
+)
+def test_words_in_brackets_are_seen_in_html(
+    detector: LicenseDetector, words: str
+) -> None:
+    """One closing tag makes a text HTML, whose parser drops each <...>."""
+    text = "<b></b>" + edited("MIT", "to deal in", f"{words} to deal in")
+    (run,) = [r for r in runs_of(detector.compare(text, "MIT")) if r["kind"] == "added"]
+    assert run["place"] == "inside"
+    assert run["file_words"] == " ".join(re.findall("[a-z]+", words))
+
+
+def test_a_term_in_the_place_of_an_optional_word(detector: LicenseDetector) -> None:
+    """It is added to the terms, not "replaced optional"."""
+    text = edited("BSD-3-Clause", "without specific prior", "without paying for prior")
+    found = [
+        (run["kind"], run["place"], run["file_words"] or run["license_text"])
+        for run in runs_of(detector.compare(text, "BSD-3-Clause"))
+        if run["kind"] != "filled"
+    ]
+    assert found == [
+        ("missing", "optional", "specific"),
+        ("added", "inside", "paying for"),
+    ]

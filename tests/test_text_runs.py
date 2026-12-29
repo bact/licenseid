@@ -9,7 +9,7 @@ word lists: which of equal alignments is taken, and where a run stands."""
 import pytest
 
 from licenseid import textcompare
-from licenseid.textcorpus import TextCorpus, TextRow
+from licenseid.textcorpus import TextCorpus, TextRow, VarRegion
 from licenseid.textruns import Block, Pair, Run, find_runs, settled
 
 
@@ -78,34 +78,11 @@ def test_optional_words_at_the_ends_of_a_replaced_part(optional: str | None) -> 
     ]
 
 
-def _optional(text: str, core: str | None) -> str | None:
-    corpus = TextCorpus.build([TextRow("X", text, core, ("X",))])
-    entry = corpus.entry("X")
-    assert entry is not None
-    words = textcompare.optional_words(entry)
-    return None if words is None else "".join("o" if word else "-" for word in words)
-
-
-@pytest.mark.parametrize(
-    ("text", "core", "expected"),
-    [
-        ("title a b c d", "a b c d", "o----"),
-        ("a b c d end", "a b c d", "----o"),
-        # "a" of the title is not the "a" the core starts with.
-        ("a new title a b c d", "a b c d", "ooo----"),
-        # One cut, not "x" and "y a b".
-        ("a x b y a b c d", "a b c d", "oooo----"),
-        ("a b c d", None, None),
-        ("a b c d", "a x", None),
-    ],
-)
-def test_optional_words(text: str, core: str | None, expected: str | None) -> None:
-    """The words a core lacks, as the fewest cuts."""
-    assert _optional(text, core) == expected
-
-
-def _located(words: list[str], file: list[str]) -> list[Block]:
-    corpus = TextCorpus.build([TextRow("X", " ".join(words), None, ("X",))])
+def _located(
+    words: list[str], file: list[str], optional: tuple[tuple[int, int], ...] = ()
+) -> list[Block]:
+    row = TextRow("X", " ".join(words), None, ("X",), optional=optional)
+    corpus = TextCorpus.build([row])
     entry = corpus.entry("X")
     assert entry is not None
     # pylint: disable-next=protected-access
@@ -117,6 +94,35 @@ def test_half_of_a_licence_is_compared() -> None:
     words = [f"w{number}" for number in range(100)]
     assert _located(words, words[:50]) == [(0, 0, 50)]
     assert _located(words, words[:49]) == []
+
+
+def test_half_of_the_terms_is_enough() -> None:
+    """The optional parts are left out of the share: 40 of 80 words."""
+    words = [f"w{number}" for number in range(100)]
+    assert _located(words, words[:40], ((80, 100),)) == [(0, 0, 40)]
+    assert _located(words, words[:39], ((80, 100),)) == []
+
+
+def test_words_in_the_place_of_the_start_of_an_optional_part() -> None:
+    """They may be a new term: the word before them is one."""
+    runs = find_runs(pair("a b c d", "a x c d", ".oo."), [(0, 0, 1), (2, 2, 2)])
+    assert [(run.kind, run.place) for run in runs] == [
+        ("missing", "optional"),
+        ("added", "inside"),
+    ]
+
+
+@pytest.mark.parametrize(
+    ("pattern", "is_open"),
+    [(".+", True), ("[^.]+", True), ("[^.]+\\.", True), ("the|a", False)]
+    + [("\\.+", False), ("[ab]+", False)],
+)
+def test_a_pattern_that_takes_any_words_is_open(pattern: str, is_open: bool) -> None:
+    """Normalisation leaves no full stop to end "[^.]+"."""
+    regions = (VarRegion(1, 2, pattern),)
+    both = Pair(["x", "the", "y"], ["x", "acme", "co", "y"], [False] * 3, regions)
+    (run,) = find_runs(both, [(0, 0, 1), (2, 3, 1)])
+    assert run.open is is_open
 
 
 def test_a_chance_match_far_from_the_licence_is_none() -> None:

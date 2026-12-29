@@ -289,5 +289,4 @@ def test_words_past_the_codes_below_the_surrogates_give_none(
     """Each word is one code point from U+0100 up to U+D7FF: 55,040 words;
     no List template comes near."""
     words = [f"w{i}" for i in range(count)]
-    # pylint: disable-next=protected-access
-    assert (templatevars._matches(words, []) is not None) is codes
+    assert (templatevars.token_matches(words, []) is not None) is codes

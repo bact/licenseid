@@ -27,9 +27,10 @@ from licenseid.listrules import (
     listed_urls,
 )
 from licenseid.normalize import normalize_text
+from licenseid.optionalparts import optional_spans
 from licenseid.spdxdata import SpdxData
 from licenseid.templatevars import row_regions
-from licenseid.textcorpus import TextCorpus, TextRow, VarRegion
+from licenseid.textcorpus import Span, TextCorpus, TextRow, VarRegion
 from licenseid.textstore import StoredRow, stored_rows
 from licenseid.types import SpdxExceptionEntry, SpdxLicenseEntry
 
@@ -37,7 +38,7 @@ from licenseid.types import SpdxExceptionEntry, SpdxLicenseEntry
 # holds the history of these rules.
 
 # The regions of a text and of its core.
-_Regions = tuple[tuple[VarRegion, ...], tuple[VarRegion, ...]]
+_Regions = tuple[tuple[VarRegion, ...], tuple[VarRegion, ...], tuple[Span, ...] | None]
 
 # A core is kept whenever it has fewer words than the whole text, however few
 # it drops (a title alone). Kept only at nine tenths of the words or less, a
@@ -137,7 +138,8 @@ def text_rows(
     *index* entries: the corpus the search of whole texts reads, built from
     the same rows a lookup reads (``licenseid.textentries``),
     with the regions of the variable parts that the *templates* of each
-    same-text group share (``templatevars.row_regions``). A member without a
+    same-text group share (``templatevars.row_regions``) and those of the
+    optional parts (``optionalparts.optional_spans``). A member without a
     template is left out of the sharing: it has no regions to vote with."""
     parts = {record.license_id: record for record in licenses}
     rows = []
@@ -150,7 +152,10 @@ def text_rows(
         key = (group, text, core)
         if key not in regions:
             found = [templates[m] for m in group if templates.get(m)]
-            regions[key] = row_regions(text, core, found)
+            regions[key] = (
+                *row_regions(text, core, found),
+                optional_spans(text, found),
+            )
         rows.append(TextRow(license_id, text, core, group, *regions[key]))
     return stored_rows(TextCorpus.build(rows))
 

@@ -1,6 +1,6 @@
 ---
 Created: 2026-11-09
-Last-Modified: 2026-12-24
+Last-Modified: 2026-12-29
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
 SPDX-License-Identifier: Apache-2.0
@@ -37,7 +37,7 @@ LIST=spdx-license-list	VERSION=3.29.0	STATUS=updated	PATH=/home/me/.local/share/
 `unchanged` when the database already had that release. A database an
 older LicenseID built is built again from nothing, even at the release it
 holds; one a newer LicenseID built is left as it is: `unchanged` at the
-release it holds, else `ERROR: database: build v13 newer: current v12`
+release it holds, else `ERROR: database: build v14 newer: current v13`
 (exit 1). `--force` builds it again.
 
 Advanced update options:
@@ -431,7 +431,7 @@ and finds no match.
 A database is not ready when it is missing, empty (no licences, or a table
 of this version's database missing), invalid (another program's file),
 unreadable (a symlink loop included), or built by an older LicenseID
-(`database: build v11 outdated: current v12`, or `normalization vN
+(`database: build v12 outdated: current v13`, or `normalization vN
 outdated`). Where `update` can put it right, the line ends in the action
 `run 'licenseid update', or offline 'licenseid update --source packaged'`:
 the second command needs no network. The API raises the same line. `detect`

@@ -19,7 +19,8 @@ import re
 from collections.abc import Callable
 from dataclasses import dataclass
 
-from licenseid.normalize import RE_HTML_TAG, normalize_text, rewrites
+from licenseid.htmltags import is_html, words_kept
+from licenseid.normalize import normalize_text, rewrites
 from licenseid.textgrams import TOKEN
 
 Span = tuple[int, int]
@@ -82,9 +83,10 @@ class _Tracked:
 
 
 def placed_text(text: str) -> PlacedText:
-    """*text* normalised as ``normalize_text`` does, with its positions."""
-    if RE_HTML_TAG.search(text):
-        plain = normalize_text(text)
+    """*text* normalised as ``normalize_text`` does, with its positions. In
+    HTML, the words of a ``<...>`` that is no tag are kept."""
+    if is_html(text):
+        plain = normalize_text(words_kept(text))
         return PlacedText(plain, TOKEN.findall(plain), None)
     tracked = _Tracked(text)
     for pattern, replacement in rewrites():

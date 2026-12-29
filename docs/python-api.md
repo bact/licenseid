@@ -1,6 +1,6 @@
 ---
 Created: 2026-11-03
-Last-Modified: 2026-12-24
+Last-Modified: 2026-12-29
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
 SPDX-License-Identifier: Apache-2.0
@@ -278,7 +278,7 @@ database is missing, empty, invalid (another program's file), unreadable,
 built by an older LicenseID, or built by a newer one in a shape this one
 cannot read, for example before the first `licenseid update` or after an
 upgrade; its `condition` (`not found`, `empty`, `invalid`, `unreadable`,
-`build v10 outdated`, `build v13 newer`) and `detail` say which, apart from
+`build v12 outdated`, `build v14 newer`) and `detail` say which, apart from
 the message, and are `None` when nothing was said. A `file_path` or
 `db_path` takes a `str` or an `os.PathLike[str]`; any other type raises
 `TypeError`.

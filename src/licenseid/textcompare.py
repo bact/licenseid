@@ -31,14 +31,14 @@ from licenseid.database import LicenseDatabase
 from licenseid.dbreads import list_texts, snapshot, text_parts
 from licenseid.errors import invalid_id_error
 from licenseid.normalize import RE_COPYRIGHT_NOTICE
-from licenseid.textcorpus import CorpusEntry, TextCorpus
+from licenseid.textcorpus import CodedText, CorpusEntry, TextCorpus
 from licenseid.textgrams import split_words
 from licenseid.textinput import reject_lone_surrogate
 from licenseid.textlocate import Budget, LimitReached, Window, build_index, windows
-from licenseid.textruns import Block, Pair, Run, Span, find_runs, settled, slide_missing
+from licenseid.textruns import Block, Pair, Run, Span, find_runs, settled
 from licenseid.wordoffsets import PlacedText, placed_text
 
-#: The share of the licence's words (of its core, where that is less) the
+#: The share of the licence's words, its optional parts left out, that the
 #: text must hold to be compared. Under it the runs would say that the text
 #: is another one, word by word.
 MIN_SHARE: Final = 0.50
@@ -99,7 +99,7 @@ def _compare(
     pair = Pair(
         split_words(entry.text.text),
         placed.words,
-        optional_words(entry),
+        optional_words(entry.text),
         entry.text.regions,
         sentence_ends(text, placed),
     )
@@ -114,47 +114,15 @@ def _compare(
     return "compared"
 
 
-def optional_words(entry: CorpusEntry) -> list[bool] | None:
-    """Which words of *entry*'s text its template marks optional: those its
-    core lacks. None when that is not known: no core is stored (a text with
-    no optional part, or one whose core was not kept), or the core is not
-    the text with words left out (a part reworded)."""
-    if entry.core is None:
+def optional_words(text: CodedText) -> list[bool] | None:
+    """Which words of *text* its template marks optional, or None when that
+    is not known (stored codes that failed their check)."""
+    if text.optional is None:
         return None
-    text, core = split_words(entry.text.text), split_words(entry.core.text)
-    readings = [_left_out(text, core, ahead) for ahead in (1, 4)]
-    # Repeated words give several readings: a part is left out whole, so the
-    # one with the fewest cuts is the template's.
-    known = [slide_missing(text, spans) for spans in readings if spans is not None]
-    if not known:
-        return None
-    left_out = min(known, key=len)
-    optional = [False] * len(text)
-    for start, end in left_out:
-        optional[start:end] = [True] * (end - start)
-    return optional
-
-
-def _left_out(
-    text: Sequence[str], core: Sequence[str], ahead: int
-) -> list[Span] | None:
-    """The words of *text* that *core* leaves out, *core* read from its start
-    and a cut ended where its next *ahead* words follow; None when it cannot
-    be read so."""
-    left_out: list[Span] = []
-    at = 0
-    for number, word in enumerate(core):
-        if at < len(text) and text[at] == word:
-            at += 1
-            continue
-        start, wanted = at, core[number : number + ahead]
-        while at < len(text) and text[at : at + len(wanted)] != wanted:
-            at += 1
-        if at == len(text):
-            return None
-        left_out.append((start, at))
-        at += 1
-    return [*left_out, (at, len(text))] if at < len(text) else left_out
+    flags = [False] * len(text.codes)
+    for start, end in text.optional:
+        flags[start:end] = [True] * (end - start)
+    return flags
 
 
 # ---- where the licence stands ----------------------------------------------
@@ -164,8 +132,8 @@ def _located(entry: CorpusEntry, codes: str) -> list[Block]:
     """The blocks of *entry*'s text in the file *codes*, at the place that
     holds most of it, or none under MIN_SHARE."""
     text = entry.text.codes
-    least = entry.core.codes if entry.core is not None else text
-    needed = MIN_SHARE * min(len(text), len(least))
+    left_out = sum(end - start for start, end in entry.text.optional or ())
+    needed = MIN_SHARE * (len(text) - left_out)
     if text == codes:
         return [(0, 0, len(text))]
     budget = Budget()

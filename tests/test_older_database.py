@@ -139,6 +139,14 @@ NOT_OF_THIS_BUILD: dict[str, tuple[str, str]] = {
         ),
         OUTDATED.format("build v11", BUILD_VERSION),
     ),
+    # A file of build 12: no optional parts of the texts, and its stamp.
+    "build-12": (
+        (
+            "DELETE FROM text_codes WHERE kind = 'textoptional';"
+            " UPDATE db_metadata SET value = '12' WHERE key = 'build_version'"
+        ),
+        OUTDATED.format("build v12", BUILD_VERSION),
+    ),
     "no-exception_texts": ("DROP TABLE exception_texts", EMPTY),
     "exception-texts-no-key": (
         (

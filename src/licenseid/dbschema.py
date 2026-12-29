@@ -58,7 +58,9 @@ NORMALIZATION_VERSION = "2"
 # ``ignorable_metadata``, which no build filled and nothing read.
 # Version 12: ``exception_texts`` holds the normalised text of each exception
 # that has one, in List order.
-BUILD_VERSION = "12"
+# Version 13: ``text_codes`` holds the optional parts of each text
+# (``optionalparts``), so ``compare()`` tells a missing title from a term.
+BUILD_VERSION = "13"
 
 # The flags of a licence: BOOLEAN columns, which SQLite stores as integers.
 LICENSE_FLAGS = (

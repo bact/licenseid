@@ -20,7 +20,7 @@ Standard library only, apart from the tokens and critical words of
 """
 
 from collections.abc import Iterable, Mapping, Sequence
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from functools import cached_property
 from itertools import accumulate
 from types import MappingProxyType
@@ -159,6 +159,9 @@ class TextRow:
     group: tuple[str, ...]
     regions: tuple[VarRegion, ...] = ()
     core_regions: tuple[VarRegion, ...] = ()
+    #: The token ranges of the text's optional parts (``licenseid.
+    #: optionalparts``), or None when they are not known.
+    optional: tuple[Span, ...] | None = None
 
 
 @dataclass(frozen=True)
@@ -173,6 +176,9 @@ class CodedText:
     codes: str
     critical: tuple[int, ...]
     regions: tuple[VarRegion, ...] = ()
+    #: The token ranges of the template's optional parts, in a text (none in
+    #: a core), or None when they are not known.
+    optional: tuple[Span, ...] | None = None
     #: The characters of the text with its variable parts cut out as
     #: ``textmask`` cuts them (the pieces left joined by one space): the
     #: least a copy with every part left empty has to fit (``wholetexts``).
@@ -324,7 +330,10 @@ class TextCorpus:
             core = core_of_row(row)
             entries.append(
                 CorpusEntry(
-                    text=vocabulary.code(row.text, name, False, row.regions),
+                    text=replace(
+                        vocabulary.code(row.text, name, False, row.regions),
+                        optional=row.optional,
+                    ),
                     core=None
                     if core is None
                     else vocabulary.code(core, name, True, row.core_regions),
