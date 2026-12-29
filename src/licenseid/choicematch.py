@@ -123,7 +123,7 @@ def _only_texts(db: "LicenseDatabase", text: str, ids: list[str]) -> bool:
         if re.search(r"[^\W\d_]", line) is None or copyright_line(line):
             continue
         norm = normalize_text(line)
-        if norm and any(f" {norm} " in each for each in texts):
+        if any(f" {norm} " in each for each in texts):
             continue
         heading = _RE_NUMBERED.sub(r"\1", line)
         if _licence_named(db, heading) not in ids:

@@ -35,6 +35,7 @@ def _answer(detector: LicenseDetector, *paragraphs: str) -> list[str]:
         ((MIT, BSD), "BSD-3-Clause OR MIT"),
         (("The MIT License", MIT, "The ISC License", ISC), "ISC OR MIT"),
         (("1. MIT License:", MIT, "2. ISC License:", ISC), "ISC OR MIT"),
+        (("1. MIT:", MIT, "2. BSD-3-Clause:", BSD), "BSD-3-Clause OR MIT"),
         ((MIT, "-----", ISC), "ISC OR MIT"),
         ((MIT, "2.", ISC), "ISC OR MIT"),
         ((MIT, "Copyright (c) 2020 Alice Smith", ISC), "ISC OR MIT"),
