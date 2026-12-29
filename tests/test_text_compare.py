@@ -434,3 +434,71 @@ def test_a_term_in_the_place_of_an_optional_word(detector: LicenseDetector) -> N
         ("missing", "optional", "specific"),
         ("added", "inside", "paying for"),
     ]
+
+
+@pytest.mark.parametrize(
+    ("before", "after", "want"),
+    [
+        ("No ", "", ("inside", "no")),
+        ("", " for a fee", ("inside", "for a fee")),
+        ("A note.\n", "", ("before", "a note")),
+        ("A note\n", "", ("before", "a note")),
+        ("", ".\nA note", ("after", "a note")),
+    ],
+)
+def test_words_joined_to_the_terms_are_inside(
+    detector: LicenseDetector, before: str, after: str, want: tuple[str, str]
+) -> None:
+    """On the line and in the sentence of the first or last term."""
+    head, start, terms = long_text("MIT").strip().rstrip(".").partition("Permission is")
+    text = f"{head}{before}{start}{terms}{after}"
+    added = [
+        (run["place"], run["file_words"])
+        for run in runs_of(detector.compare(text, "MIT"))
+        if run["kind"] == "added"
+    ]
+    assert added == [want]
+
+
+def test_a_paragraph_that_runs_into_the_terms_is_no_name(
+    detector: LicenseDetector,
+) -> None:
+    """After a copyright line, which takes any words, and an empty line."""
+    runs = runs_of(
+        detector.compare(edited("MIT", "Permission is", "No permission is"), "MIT")
+    )
+    assert ("added", "inside", "no") in [
+        (run["kind"], run["place"], run["file_words"]) for run in runs
+    ]
+
+
+def test_a_term_that_speaks_of_copyright_is_no_notice(
+    detector: LicenseDetector,
+) -> None:
+    """The "(c) You must" of Apache-2.0, and "copyright notice ... 2." on a line."""
+    apache = edited("Apache-2.0", "(c) You must retain", "(c) You must not retain")
+    line = edited("BSD-3-Clause", "must reproduce", "must not reproduce")
+    for license_id, text in (
+        ("Apache-2.0", apache),
+        ("BSD-3-Clause", " ".join(line.split())),
+    ):
+        added = [
+            run
+            for run in runs_of(detector.compare(text, license_id))
+            if run["file_words"] == "not"
+        ]
+        assert [(run["place"], run["copyright"]) for run in added] == [
+            ("inside", False)
+        ]
+
+
+def test_list_marks_of_a_text_on_one_line(detector: LicenseDetector) -> None:
+    """Each is accepted, also before a replaceable part; letters that spell a
+    word are none."""
+    text = " ".join(named("BSD-3-Clause").split())
+    runs = runs_of(detector.compare(text, "BSD-3-Clause"))
+    assert {run["kind"] for run in runs} == {"filled"}
+    assert all(run["accepted"] for run in runs)
+    spelt = edited("BSD-3-Clause", "1. Redistributions", "n o s a l e Redistributions")
+    runs = runs_of(detector.compare(spelt, "BSD-3-Clause"))
+    assert ("inside", "n o s a l e") in [(r["place"], r["file_words"]) for r in runs]

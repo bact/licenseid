@@ -48,6 +48,7 @@ STRAY_WORDS: Final = 3
 STRAY_GAP: Final = 10
 # A mark that ends a sentence, or an empty line.
 _RE_END: Final = re.compile(r"[.;:](?=\s)|\n[ \t\r]*\n")
+_RE_EMPTY_LINE: Final = re.compile(r"\n[ \t\r]*\n")
 
 
 def compare_text(db: LicenseDatabase, text: str, license_id: str) -> TextComparison:
@@ -102,6 +103,8 @@ def _compare(
         optional_words(entry.text),
         entry.text.regions,
         sentence_ends(text, placed),
+        lambda word: joined(text, placed, word),
+        sentence_ends(text, placed, _RE_EMPTY_LINE),
     )
     shown = _Shown(text, placed, pair)
     blocks = settled(pair, blocks, shown.starts_sentence)
@@ -203,15 +206,27 @@ def _stray(before: Block, after: Block, edge: Block) -> bool:
     return edge[2] <= STRAY_WORDS and gap > STRAY_GAP
 
 
-def sentence_ends(text: str, placed: PlacedText) -> frozenset[int]:
-    """The words of *placed* with the end of a sentence, or an empty line,
+def sentence_ends(
+    text: str, placed: PlacedText, end: re.Pattern[str] = _RE_END
+) -> frozenset[int]:
+    """The words of *placed* with an *end* (of a sentence, or an empty line)
     between them and the word before. None known in HTML."""
     spans = placed.spans or []
     return frozenset(
         word
         for word in range(1, len(spans))
-        if _RE_END.search(text, spans[word - 1][1], spans[word][0])
+        if end.search(text, spans[word - 1][1], spans[word][0])
     )
+
+
+def joined(text: str, placed: PlacedText, word: int) -> bool:
+    """Whether the *word* of *placed* goes on the line and sentence of the
+    word before it. Not known in HTML: no."""
+    spans = placed.spans
+    if spans is None or not 0 < word < len(spans):
+        return False
+    between = text[spans[word - 1][1] : spans[word][0]]
+    return not any(mark in between for mark in "\n\r.;:")
 
 
 # ---- the runs as the caller sees them --------------------------------------
@@ -248,8 +263,7 @@ class _Shown:
         spans = self.placed.spans
         if spans is None or not 0 < word < len(spans):
             return word == 0
-        between = self.text[spans[word - 1][1] : spans[word][0]]
-        return any(mark in between for mark in "\n.;:")
+        return not joined(self.text, self.placed, word)
 
     def _notice(self, word: int) -> int | None:
         """The copyright notice the file's *word* is in, by number."""
@@ -287,9 +301,10 @@ class _Shown:
             file_text=None if start is None else self.text[start:end],
             file_words=" ".join(words) or None,
             license_text=" ".join(licence) or None,
-            # Never where words of the licence are missing: a changed term that
-            # stands beside "copyright" is no notice.
+            # Never among the terms, nor where words of the licence are
+            # missing: a term that speaks of copyright is no notice.
             copyright=bool(words)
+            and (run.kind == "filled" or run.place in ("before", "after"))
             and (run.kind == "filled" or not licence)
             and all(self._notice(word) is not None for word in range(*run.file)),
             accepted=run.accepted,

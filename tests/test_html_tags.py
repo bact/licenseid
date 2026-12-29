@@ -32,7 +32,13 @@ def test_a_tag_stays(tag: str) -> None:
     ["<excluding commercial use>", "<year>", "</year>", "<a user may not>", "<b not"]
     + ["</b not>", "<!-- not for sale -->", "<!not for sale>", "<pay>", "< b>"]
     + ["<p" + " a=b" * 31 + ">", "<!doctype not for sale>", "<?xml not for sale?>"]
-    + ["<!doctype html not for sale>", "<![if not for sale]>", "<rt>", "<template>"],
+    + [
+        "<!doctype html not for sale>",
+        "<![if not for sale]>",
+        "<![if supportnosale]>",
+        "<rt>",
+        "<template>",
+    ],
 )
 def test_words_are_kept(words: str) -> None:
     """No tag of HTML: shown."""

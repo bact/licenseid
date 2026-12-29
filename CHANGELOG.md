@@ -20,8 +20,8 @@ and this project adheres to
 ### Changed
 
 - **Breaking change:** the database keeps the optional parts of each licence
-  text (build 13): run `licenseid update` after the upgrade, else every
-  command refuses it (`build v12 outdated`) ([#404])
+  text (build 13): run `licenseid update` after the upgrade, else
+  `detect`, `resolve` and `is-*` refuse it (`build v12 outdated`) ([#404])
 
 ## [0.10.6] - 2026-12-24
 

@@ -25,7 +25,7 @@ there is no score and no verdict, and `detect()` does not change.
 | `compared` | `runs` is a list; an empty one means no difference |
 | `too long` | over 400,000 characters or 50,000 words |
 | `limit reached` | the search met a limit of `textlocate` |
-| `not located` | under half of the licence's words, or changes all over it: never "not altered" |
+| `not located` | under half of the terms, or changes all over: not "not altered" |
 | `no text` | the database has no text of this licence |
 
 `runs` is `None` for every status but `compared`.
@@ -41,17 +41,20 @@ there is no score and no verdict, and `detect()` does not change.
 A `filled` run has two more facts: `accepted` (the template's pattern takes
 these words) and `open` (the pattern takes any words, so a restriction can
 hide there). A sentence beside a holder's name is in the same run as the name:
-where the name ends cannot be told. Two cases are told, and the words are an
-`added` run:
+where the name ends cannot be told. Three cases are told, and the words are
+an `added` run:
 
 - a sentence beside the List's own words of the part, unchanged;
+- the last paragraph, where it runs into the terms ("Copyright 2024 Foo", an
+  empty line, "No permission is hereby granted");
 - words in the place of a list mark (`1.`), for which the templates take any 20
   characters. Only another mark fills it, and it is never `open`.
 
 `copyright` says that a run stands in a copyright notice, as a bounded pattern
-reads it. It is never set where words of the licence are missing. The pattern
-takes up to 25 words of the line, so such a run may hold a restriction
-("Copyright 2024 Foo. Commercial use is prohibited."): read its words.
+reads it. It is never set among the terms (`inside`, `unknown`) nor where words
+of the licence are missing. The pattern takes up to 25 words of the line, so
+such a run may hold a restriction ("Copyright 2024 Foo. Commercial use is
+prohibited."): read its words.
 
 Words added in the place of a missing optional part are an `added` run, never
 `replaced`: they may be a new term.
@@ -83,8 +86,9 @@ Words added in the place of a missing optional part are an `added` run, never
 - Edits spread evenly over a text defeat the search. With 20% of the words
   replaced at random, a quarter to a third of MIT, BSD-3-Clause and ISC copies
   are `not located`; with 5 or 10%, none.
-- A sentence that continues the last one of the licence is `after`: a caller
-  must read those runs too.
+- Words on the line of the first or last term are `inside` ("No permission is
+  hereby granted"). After a line break, and in HTML, they are `before` or
+  `after`: a caller must read those runs too.
 - A long clause (170 words) beside the copyright line of a short licence can be
   several runs.
 

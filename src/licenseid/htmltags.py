@@ -46,7 +46,11 @@ _ATTRIBUTE: Final = (
     r"|readonly|required|reversed|selected|(?:aria|data)-[\w-]+)(?=[\s/>]))"
 )
 # The conditional marks Word writes: "<![if !supportEmptyParas]>".
-_CONDITION: Final = r"!\[(?:if\s+!?(?:support[a-z]+|mso|vml|ie)|endif)\]>"
+_CONDITION: Final = (
+    r"!\[(?:if\s+!?(?:support(?:annotations|emptyparas|fields|footnotes"
+    r"|linebreaknewline|lists|misaligned(?:columns|rows)|nestedanchors)"
+    r"|mso|vml|ie)|endif)\]>"
+)
 _QUOTED: Final = "(?:\"[^\"<>]*\"|'[^'<>]*')"
 # The declarations a page may start with. Elsewhere they are words.
 _RE_HEAD: Final = re.compile(

@@ -82,7 +82,7 @@ Each entry of `runs` has these keys:
 | `inside` | in the terms of the licence |
 | `optional` | in a part a copy may leave out, such as a title |
 | `variable` | in a part a copy may replace, such as the copyright holder |
-| `before`, `after` | outside the terms |
+| `before`, `after` | outside the terms, on a line or in a sentence of its own |
 | `unknown` | in the terms or an optional part: the database cannot say, as its stored data is damaged (`licenseid update --force` repairs it) or the licence has no usable template |
 
 The licence's template on the SPDX License List says which parts are optional
@@ -100,7 +100,8 @@ or replaceable.
   commercial use" is one run. Read its words.
 - A `copyright` run can hold a restriction on the same line ("Copyright 2024
   Example. Commercial use is prohibited."). Read its words.
-- A run `after` can continue the last sentence of the licence.
+- A run `before` or `after` can belong to the first or last sentence of the
+  licence where a line break stands between them, and in HTML. Read its words.
 
 ## What it does not show
 
@@ -109,4 +110,5 @@ or replaceable.
 - A second copy of the licence: the best copy is compared, and the other one is
   a run `before` or `after`.
 - Positions in HTML: `start`, `end` and `file_text` are `None`. Tags with
-  their attributes, scripts and style sheets are not shown; comments are.
+  their attributes, scripts and style sheets are not shown, nor are the page's
+  declaration and the marks of Word; comments are.

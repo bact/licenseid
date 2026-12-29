@@ -44,6 +44,8 @@ _WILDCARD: Final = re.compile(r"(?<!\\)(?:\.|\[\^[^\]]+\])[*+{]")
 # would take "not" or "Do no evil with it.".
 _MARK_PATTERN: Final = ".{0,20}"
 _MARK: Final = re.compile(r"[0-9]{1,3}|[a-z]|[ivx]{1,5}")
+# Marks that stand together, as "2 b i". More of them can spell a word.
+_MAX_MARKS: Final = 3
 
 
 class Run(NamedTuple):
@@ -62,13 +64,17 @@ class Run(NamedTuple):
 class Pair:
     """The words of the *licence* and of the *file*, which licence words are
     *optional* (None: not known), the template's replaceable *regions*, and
-    the file words with the *ends* of a sentence or paragraph before them."""
+    the file words with the *ends* of a sentence or paragraph before them.
+    *joined* says whether a file word goes on the line and sentence of the
+    word before it, and *paragraphs* are the file words after an empty line."""
 
     licence: Sequence[str]
     file: Sequence[str]
     optional: Sequence[bool] | None
     regions: Sequence[VarRegion]
     ends: Collection[int] = ()
+    joined: Callable[[int], bool] = lambda _: False
+    paragraphs: Collection[int] = ()
 
 
 def settled(
@@ -185,12 +191,15 @@ def _taken(
         return _marks(words), False
     pattern = chain_pattern([region.pattern for region in chain])
     is_open = any(_WILDCARD.search(region.pattern) for region in chain)
+    # A mark kept before a part of its own, as in a text on one line.
+    if chain[0].pattern == _MARK_PATTERN and _marks(words[:1]):
+        words = words[1:]
     return fill_matches(pattern, " ".join(words)), is_open
 
 
 def _marks(words: Sequence[str]) -> bool:
     """Whether *words* are what is left of list marks, or none."""
-    return all(_MARK.fullmatch(word) for word in words)
+    return len(words) <= _MAX_MARKS and all(_MARK.fullmatch(word) for word in words)
 
 
 def _stands_apart(pair: Pair, matched: Sequence[int | None], fill: Span) -> bool:
@@ -200,11 +209,24 @@ def _stands_apart(pair: Pair, matched: Sequence[int | None], fill: Span) -> bool
     if not own:
         return False
     low, high = fill
-    added = [(a + 1, b) for a, b in zip([low - 1, *own], [*own, high]) if a + 1 < b]
-    return all(
+    added = [
+        (a + 1, b)
+        for a, b in zip([low - 1, *own], [*own, high])
+        if not _marks(pair.file[a + 1 : b])
+    ]
+    return bool(added) and all(
         (start == low or start in pair.ends) and (end == high or end in pair.ends)
         for start, end in added
     )
+
+
+def _name_only(pair: Pair, fill: Span) -> Span:
+    """*fill* without its last paragraph where that runs into the terms: the
+    "No" of "Copyright 2024 Foo", an empty line, "No permission is"."""
+    low, high = fill
+    if not pair.joined(high):
+        return fill
+    return low, max((at for at in pair.paragraphs if low < at < high), default=high)
 
 
 def _fills(pair: Pair, matches: _Matches) -> tuple[list[Run], list[tuple[Span, Span]]]:
@@ -219,6 +241,8 @@ def _fills(pair: Pair, matches: _Matches) -> tuple[list[Run], list[tuple[Span, S
             continue
         words = pair.file[slice(*fill)]
         if words != pair.licence[start:end]:
+            fill = _name_only(pair, fill)
+            words = pair.file[slice(*fill)]
             accepted, is_open = _taken(chain, pair.licence[start:end], words)
             # The List's words and more: the more is added, where the part
             # does not take it or a sentence ends between the two.
@@ -251,14 +275,21 @@ class _Places:
         self.first = fixed[0] if fixed else 0
         self.last = fixed[-1] if fixed else count - 1
         self.inside = inside
+        self.joined = pair.joined
 
-    def added(self, start: int, end: int) -> Place:
-        """The place of words that stand where licence words *start* to *end*
-        (none, for words added between two) are not of the terms."""
+    def added(self, licence: Span, file: Span) -> Place:
+        """The place of the words *file* that stand where the words *licence*
+        (none, for words added between two) are not of the terms. Words on
+        the line of the first or last term are part of it: "No permission"."""
+        start, end = licence
         if end <= self.first:
-            return "before"
+            joins = end == self.first and self.joined(file[1])
+            return self.inside if joins else "before"
         if end > self.last:
-            return "after"
+            # The last words may be replaceable: "in the software" of MIT.
+            between = set(self.of[self.last + 1 : start])
+            joins = between <= {"variable"} and self.joined(file[0])
+            return self.inside if joins else "after"
         both = self.of[start - 1] == self.of[end] == "optional"
         return "optional" if both else self.inside
 
@@ -306,7 +337,7 @@ def _gap(places: _Places, licence: Span, file: Span) -> list[Run]:
     if all(place != places.inside for place, _ in stretches):
         end = licence[1]
         # Never "replaced optional": the words may be a new term.
-        return [*missing, Run("added", places.added(*licence), (end, end), file)]
+        return [*missing, Run("added", places.added(licence, file), (end, end), file)]
     # Optional parts at the ends of the gap are missing by themselves.
     first = 1 if stretches[0][0] == "optional" else 0
     last = len(stretches) - (1 if stretches[-1][0] == "optional" else 0)
