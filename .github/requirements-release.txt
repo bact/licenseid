@@ -4,6 +4,7 @@
 # `>=` floor in pyproject.toml stays, for users who build from the sdist.
 # Pitloom and licenseid are raised together.
 licenseid==0.10.6
-magika==1.0.3
+magika==1.0.3; python_version < "3.15"
+magika==2.0.0rc0; python_version >= "3.15"
 pitloom==0.25.2
 spdx3-validate==0.0.7

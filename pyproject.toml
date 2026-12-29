@@ -1,5 +1,10 @@
 [build-system]
-requires = ["hatchling>=1.33.0", "pitloom[content-type]>=0.25.1"]
+requires = [
+    "hatchling>=1.33.0",
+    # magika 1 needs onnxruntime, which has no build for Python 3.15.
+    "magika>=2.0.0rc0; python_version >= '3.15'",
+    "pitloom[content-type]>=0.25.1",
+]
 build-backend = "hatchling.build"
 
 [project]
