@@ -13,7 +13,7 @@ and this project adheres to
 
 ### Added
 
-- Python 3.15 support; 3.10 to 3.14 stay supported
+- Python 3.15 support; 3.10 to 3.14 stay supported ([#407])
 
 ## [0.11.0] - 2026-12-29
 
@@ -126,6 +126,7 @@ and this project adheres to
 [#401]: https://github.com/bact/licenseid/pull/401
 [#403]: https://github.com/bact/licenseid/pull/403
 [#404]: https://github.com/bact/licenseid/pull/404
+[#407]: https://github.com/bact/licenseid/pull/407
 
 ## [0.10.4] - 2026-12-23
 
