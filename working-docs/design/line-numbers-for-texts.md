@@ -1,6 +1,6 @@
 ---
 Created: 2026-12-21
-Last-Modified: 2026-12-24
+Last-Modified: 2026-12-29
 SPDX-FileContributor: Arthit Suriyawongkul
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
@@ -9,13 +9,14 @@ SPDX-License-Identifier: Apache-2.0
 
 # Line numbers for the texts `detect` finds
 
-Status (2026-12-24): idea with a prototype (`tools/line_span_prototype.py`),
-open, not planned for a release and in no roadmap item; the evidence records
-of item 93 ([`evidence-and-decision.md`](evidence-and-decision.md)) would
-carry its spans. Recorded on 2026-12-21 after the speed comparison with the
-Hayaku scanner
-(`working-docs/paper-notes/results-hayaku-speed.md`), which reports the lines
-of each licence match where `TEXTS` gives only IDs.
+Status (2026-12-29): the map from words to positions is built
+(`licenseid.wordoffsets`, PR #404, for `compare()`); the lines of `TEXTS` are
+not: open, not planned for a release and in no roadmap item. The evidence
+records of item 93 ([`evidence-and-decision.md`](evidence-and-decision.md))
+would carry the spans. The prototype (`tools/line_span_prototype.py`) came
+before the map. Recorded on 2026-12-21 after the speed comparison with the
+Hayaku scanner (`working-docs/paper-notes/results-hayaku-speed.md`), which
+reports the lines of each licence match where `TEXTS` gives only IDs.
 
 ## Goal
 
@@ -26,8 +27,10 @@ each sits: the first and last line of each text in the original input.
 
 - `licenseid.wholetexts.found_texts` returns `Found.spans`: tokens
   `[start, end)` of the normalised input, with the row of each text.
-- `normalize_text` is lossy (14 order-sensitive steps), so a token index does
-  not lead back to a position in the original. Nothing keeps that map.
+- `wordoffsets.placed_text` runs the steps of `normalize_text` and gives the
+  span, in characters of the input, of each word (none in HTML). A word's line
+  is the count of `\n` before its start, plus one. It takes about 4 times the
+  time of `normalize_text` (GPL-3.0: 19 ms against 5 ms).
 
 ## Prototype
 
@@ -86,21 +89,13 @@ An independent review (Opus, read only, 2026-12-21) of this sketch:
 
 ## Proposed design
 
-1. Split `normalize_text` into line steps (1 to 10) and word steps (11 to
-   14). Steps 2 to 10 keep every `\n`, so line `k` after step 10 is line `k`
-   of the input.
-2. Rerun steps 11 to 14 over an array that holds the line of each character:
-   a collapsed white-space run takes the line of the character after it, a
-   varietal match the line where it starts, steps 13 and 14 act per
-   character. This is linear, has one pipeline (no second normaliser to
-   drift), and also reads the two varietal failures above.
-3. Keep a final check that the tracked output equals `normalize_text(text)`;
-   refuse on any difference. Do not use `difflib` as a fallback: its cost is
-   not bounded by counts, which the performance rules require.
-4. Refuse HTML up front. Pass the exact text that produced `norm_input` to
-   the map (a tag-stripped text exists in `detector.py` below
-   `SHORT_TEXT_WORDS`, probably never under the 40-token floor of `TEXTS`).
-5. Output, least disruptive:
+1. When `found_texts` returns spans, call `placed_text` on the exact text that
+   produced `norm_input` (a tag-stripped text exists in `detector.py` below
+   `SHORT_TEXT_WORDS`, probably never under the 40-token floor of `TEXTS`) and
+   turn each span into its first and last line.
+2. Refuse HTML (`spans` is None) and any input whose `placed_text` is not
+   `norm_input`.
+3. Output, least disruptive:
    - Text record: a field `TEXT_LINES` just before `TEXTS` (until the first
      stable release a field may be inserted; `TEXTS` stays last):
      `TEXT_LINES=MIT:1-21 Apache-2.0:23-224`, in span order, empty when there
@@ -129,8 +124,6 @@ An independent review (Opus, read only, 2026-12-21) of this sketch:
 
 - A line number wrong where the check passes: the form-feed case above was
   one; a test must cover each break character and CR.
-- Drift between `normalize_text` and a second normaliser: avoided by
-  splitting the steps, plus the equality check.
 - Mapping against a string other than the searched one.
 
 ## Before building

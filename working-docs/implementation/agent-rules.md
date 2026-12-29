@@ -1,6 +1,6 @@
 ---
 Created: 2026-12-03
-Last-Modified: 2026-12-24
+Last-Modified: 2026-12-29
 SPDX-FileContributor: Arthit Suriyawongkul
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
@@ -283,15 +283,15 @@ as `--db` hangs a read-only open.
   (`textentries`), and their checks, which `update` writes in the same
   transaction: one SHA-256 of the head (coding, `last_update_datetime`,
   vocabulary, patterns, core gram counts) and one per entry (the head's, the
-  text, its core, its codes and regions). An entry is used only after its
-  check: a check that differs, a missing row, a row that does not read or a
-  blob body and the stored codes of that database are dropped, the corpus
-  built in memory (`TextCorpus.build`), never written back; the call that
-  found it goes on with that corpus. A row SQLite cannot decode is
-  `unreadable`. A call reads in one transaction (`TableCache.snapshot`), so
-  no `update` lands between its postings and its entries. A text edited
-  without a new `last_update_datetime` is seen only when its entry is read.
-  A coding change bumps `CODING_VERSION` and `BUILD_VERSION`.
+  text, its core, its codes, regions and optional parts). An entry is used only
+  after its check: a check that differs, a missing row, a row that does not
+  read or a blob body and the stored codes of that database are dropped, the
+  corpus built in memory (`TextCorpus.build`), never written back; the call
+  that found it goes on with that corpus. A row SQLite cannot decode is
+  `unreadable`. A call reads in one transaction (`TableCache.snapshot`), so no
+  `update` lands between its postings and its entries. A text edited without a
+  new `last_update_datetime` is seen only when its entry is read. A coding
+  change bumps `CODING_VERSION` and `BUILD_VERSION`.
 
 ### Database: `text_postings`
 

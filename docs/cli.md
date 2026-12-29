@@ -60,9 +60,11 @@ Advanced update options:
     templates, no XML), from `raw.githubusercontent.com`, so `licenseid
     update` works where only that host is reachable.
   - `upstream`: SPDX's own release tarball on GitHub (about 49 MB).
-  - `packaged`: the bundle shipped in the package: the SPDX License List
-    pinned for that release. `licenseid update` still works with no
-    network, with data that may be older.
+  - `packaged`: the bundle shipped in the package: the SPDX License List pinned
+    for that release. `licenseid update` still works with no network, with data
+    that may be older. It downloads no popularity data either: without a cached
+    `popularity.csv`, `--pop` knows only which licences are OSI-approved or
+    FSF-libre.
 
 ## Detect a licence, or resolve a declared value
 
@@ -182,21 +184,20 @@ License++`) and a usage error as `--id` (exit 2).
 - `-v`, `--verbose`: Print the full record of each result ([its
   fields](detect-record.md)), not the expression alone. It changes nothing
   with `--json`, which always prints the full record.
-- `--diff`: Show a word-by-word diff between the input and the top
-  result, when it was matched as text and is not exact, on standard error:
-  the input against the part of the licence text it was aligned with,
-  widened to whole words. An exact result has no diff, so `--diff --exact`
-  prints none.
+- `--diff`: Show a word-by-word diff between the input and the top result, when
+  it was matched as text and is not exact, on standard error: the input against
+  the part of the licence text it was aligned with, widened to whole words. An
+  exact result has no diff, so `--diff --exact` prints none, nor has a choice
+  (`Apache-2.0 OR MIT`).
 - `--json`: Output results as JSON Lines ([output.md](output.md#json)). It
   does not take `--diff`: both exit 2.
-- `--threshold <score>`: Keep results that score at least this, from 0 to
-  1 (default 0.85). A value outside 0 to 1 exits 2. `licenseid detect
-  --threshold 0 --top 1 -v` shows the nearest result when there is no
-  answer; the `REASON` of the record says why there was none, and `TEXTS`
-  the licence texts the input holds
-  ([detect-record.md](detect-record.md#reason)). Under
-  `REASON=several texts` and `REASON=several licenses fit` there is no
-  result to show at any threshold.
+- `--threshold <score>`: Keep results that score at least this, from 0 to 1
+  (default 0.85). A value outside 0 to 1 exits 2. `licenseid detect --threshold
+  0 --top 1 -v` shows the nearest result when there is no answer; the `REASON`
+  of the record says why there was none, and `TEXTS` the licence texts the
+  input holds ([detect-record.md](detect-record.md#reason)). Only `below
+  threshold` and `not exact` have a result to show; under any other `REASON`
+  there is none at any threshold.
 - `--top <n>`: Keep at most this many results (default 3); below 1 exits 2.
   Where the input holds one licence text whole, a look-alike of that text
   is listed only when the input names it (a tag, a notice, a licence the
@@ -445,5 +446,10 @@ newer`); one in a shape this version cannot read is not ready, with that
 line as an `ERROR`, and no `update` to run: use the newer LicenseID. One
 without the tables this version knows LicenseID's files by is `invalid`, and
 one without the licence texts is `empty`: there too, use the newer LicenseID.
+
+`detect` and the `is-*` commands warn `database: N days old; run 'licenseid
+update'` when the database was built more than 182 days ago, and still answer.
+An `update` that finds no newer list leaves the warning; `update --force` ends
+it.
 
 `licenseid --version` prints `licenseid <version>`.

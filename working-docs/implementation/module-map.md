@@ -60,11 +60,11 @@ public name and loads it at first use.
   held whole, each one the offer names, the GNU grants of the offer, a name
   that is one licence whole); two,
   every sentence read and no word left over answer `X OR Y`, else none.
+- `choiceended`: whether a sentence outside the statement ends the choice
+  ("no longer dual-licensed", "As of version 2.0, foo is licensed under").
 - `choicelines`: the sentences, paragraphs and lines around a stated choice,
   and the lines that say nothing of its terms; the text without its inner
   "Alternatively" paragraph (`without_alternative`).
-- `choiceended`: whether a sentence outside the statement ends the choice
-  ("no longer dual-licensed", "As of version 2.0, foo is licensed under").
 - `choicelinks`: a README's choice as prose: names written as links, Rust's
   list; badges and Rust's sentence on contributions left out.
 - `choicematch`: the result of a stated choice, as `detect_read` writes it;
@@ -78,13 +78,13 @@ public name and loads it at first use.
   (`offer_of`).
 - `classify`: what kind of input this is; the prose "or later" phrase
   (`OR_LATER_PHRASE`) and the gap before a grant.
+- `denied`: whether a text denies the licence it names, or names it for the
+  past; `mentions`, `namehits` and `gplheaders` ask it.
 - `gplheaders`: GNU notice headers: each licence once by its surest grant;
   a grant sentence; a short input that is one; one half of a choice; a
   grant with words after its version that no reader reads; whether the text
   tiers get no answer.
 - `grantsubject`: whose grant an "or later" phrase is.
-- `denied`: whether a text denies the licence it names, or names it for the
-  past; `mentions`, `namehits` and `gplheaders` ask it.
 - `markerfloor`: when a marker's floor speaks for a whole input; an MPL
   notice beside half of another licence's text.
 - `markers`: tags and structured fields, and the candidates of every
@@ -99,6 +99,7 @@ public name and loads it at first use.
 
 ## Detection: texts (Tier 1, Tier 2, `TEXTS`)
 
+- `comparetypes`: the result of `compare()`.
 - `coretext`: a template without its optional parts.
 - `exceptiontexts`: `EXCEPTIONS`: the whole-text search over the exception
   texts, a corpus of their own; one beside a licence text.
@@ -111,21 +112,21 @@ public name and loads it at first use.
   whole text first.
 - `gramstore`: the word 3-gram postings: stored, checked, or built in
   memory.
+- `htmltags`: which `<...>` are HTML tags, for `compare()`.
 - `normalize`: text normalisation by the SPDX matching guidelines.
+- `optionalparts`: where the optional parts of a template sit in its text.
 - `regionalign`: a fragment's characters aligned on its region, walls at
   the cut ends.
 - `retrieval`: Tier 1: one gram lookup a call, filters, markers and hints.
 - `similarity`: Tier 2 scores, the fingerprint bonus; a long input against
   a licence's core too.
-- `comparetypes`: the result of `compare()`.
-- `htmltags`: which `<...>` are HTML tags, for `compare()`.
-- `optionalparts`: where the optional parts of a template sit in its text.
 - `templatevars`: where the variable parts of a template sit in its text.
 - `textcandidates`: one candidate set an input for every reader of
   `wholetexts.found_texts`; the texts it searches and scores.
 - `textcompare`: `LicenseDetector.compare()`: where one licence stands in a
   text, its optional words, the runs as the caller sees them.
 - `textcorpus`: the List texts as word codes.
+- `textdiff`: the two sides of the word diff of `detect --diff`.
 - `textdoubt`: whether a look-alike casts doubt on a hit of the whole-text
   search.
 - `textentries`: the coded texts read per candidate (`TextStore`, one per
@@ -141,9 +142,8 @@ public name and loads it at first use.
 - `textstore`: the stored form of the coded texts and its checks (pure).
 - `textties`: no answer where another licence's text fits a fragment as
   well.
-- `wordoffsets`: where each normalised word stands in the text as given.
 - `wholetexts`: the whole-text search: key, overlap, spans kept.
-- `textdiff`: the two sides of the word diff of `detect --diff`.
+- `wordoffsets`: where each normalised word stands in the text as given.
 - `wordregion`: where a fragment sits in a text, by its words.
 
 ## Reading an ID or an expression

@@ -1,6 +1,6 @@
 ---
 Created: 2026-10-29
-Last-Modified: 2026-12-24
+Last-Modified: 2026-12-29
 SPDX-FileContributor: Arthit Suriyawongkul
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
@@ -309,10 +309,9 @@ Readers (#149, #147):
 - A tag `GPL-2.0, version 3 or later` is
   `GPL-2.0-or-later` (the grant belongs to version 3); `GPL-2.0-only or not
   later` reads `GPL-2.0-only OR not`; `MIT, see LICENSE or later` is `MIT`.
-- `detect` argument or field `GPL-2.0 +` is `GPL-2.0-only`, not exact, with
-  a warning (`versionkey`, `shorttext`); `normalize._RE_COPYRIGHT_NOTICE`
-  has `IGNORECASE` without `ASCII`.
-- `classify.grant_at` repeats `looseid.grant_end`; unify them.
+- `detect` argument or field `GPL-2.0 +` is `GPL-2.0-only`, not exact, with a
+  warning (`versionkey`, `shorttext`); `normalize.RE_COPYRIGHT_NOTICE` has
+  `IGNORECASE` without `ASCII`.
 - `Apache2` is refused in a tag, though `resolve()` reads it loosely.
 - A tag `GPL-2.0 or-later OR MIT` (and `-or-later`, `, or later`, `(or
   later)`) is `GPL-2.0-or-later`, exact, and drops MIT: the word `or-later`

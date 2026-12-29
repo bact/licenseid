@@ -1,6 +1,6 @@
 ---
 Created: 2026-09-18
-Last-Modified: 2026-12-24
+Last-Modified: 2026-12-29
 SPDX-FileContributor: Arthit Suriyawongkul
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
@@ -223,8 +223,9 @@ download failed: ...; using packaged data v3.28.0`.
   scheduled workflow stops after 60 days without repository activity.
 - Checked: a manual run found 3.29.0 already published and skipped the build;
   `licenseid update --source compact` from a clean `HOME`, behind a proxy that
-  tunnelled only `raw.githubusercontent.com`, built the database. The build
-  and push steps have not run in CI: the first release after 3.29.0 runs them.
+  tunnelled only `raw.githubusercontent.com`, built the database. The build and
+  push steps ran in CI for the two rebuilds of 3.29.0 (2026-11-24 with the
+  templates, 2026-12-08 with the exception texts).
 
 ## Packaged snapshot (`hatch_build.py`)
 
@@ -303,23 +304,20 @@ matching guidelines). The bundle carries every licence template.
     downloading`, the file is removed and downloaded again.
   - shipped (`--source packaged`): `spdx-bundle.json.gz: invalid: no
     templates`; `auto` does not fall back to it; `resolve()`'s packaged list
-    warns the same and has none. `hatch_build.py` ships only the pinned
-    file, which has templates.
-  A fallback to upstream for every pre-templates bundle was kept for `auto`:
-  a wrong file at our URL is our publishing error, and the warning makes it
-  visible while `auto` still gets the same data from SPDX.
+    needs none and reads the file (`require_texts=False`). `hatch_build.py`
+    ships only the pinned file, which has templates. A fallback to upstream for
+    every pre-templates bundle was kept for `auto`: a wrong file at our URL is
+    our publishing error, and the warning makes it visible while `auto` still
+    gets the same data from SPDX.
 - **Size**: 3.29.0 is 1,327,781 bytes gzipped (without templates: 980,375)
   and 10,215,156 bytes unzipped, under `MAX_UNZIPPED` (32 MiB) and
   `MAX_BUNDLE_BYTES` (16 MiB). Reading it takes 0.04 s, as before. SHA-256
   `e081c34add9e956357bd71cd2094a4110815a603234ef017775d6307ea271876`, built
   by `tools.build_bundle --tarball` from the cached 3.29.0 tarball.
-- **One-time rebuild**: the published `format-1/v3.29.0.json.gz` has no
-  templates, and the weekly run skips a release that exists. After the change
-  is merged, run `spdx-bundle.yml` by hand with `version` 3.29.0 and
-  `rebuild` ticked: it replaces the file and `latest.json` (new `sha256` and
-  `size`). Until then `auto` warns and falls back to upstream, and the
-  release build (`hatch_build.py`) fails on the old file. Later releases are
-  built with templates by the weekly run.
+- **One-time rebuild** (done 2026-11-24): the weekly run skips a release that
+  exists, so `spdx-bundle.yml` was run by hand with `version` 3.29.0 and
+  `rebuild` ticked; it replaced the file and `latest.json` (new `sha256` and
+  `size`). Later releases are built with templates by the weekly run.
 - **Accepted**: the pin of the `v0.9.1` tag (`c739873755...`) no longer
   matches the published file, so a build from that tag fails; its published
   wheel is unaffected.
@@ -355,16 +353,14 @@ Since build 12 the database keeps the text of each exception (table
   texts from spdx.org's exception pages is 1,350,612 bytes (22,831 more)
   and 10,304,714 unzipped, and reads in 0.07 s; the database grows by
   110 KB (17,879,040 to 17,989,632 bytes).
-- **Rebuild and pin, before the merge**: the published
-  `format-1/v3.29.0.json.gz` has no exception texts, so `auto` warns and
-  falls back to upstream, and a packaged snapshot of it is `invalid`. Run
-  `spdx-bundle.yml` by hand on the branch, with `version` 3.29.0 and
-  `rebuild` ticked; then raise `BUNDLE_SHA256` in `hatch_build.py` to the
-  `sha256` of the new `latest.json`, in the same pull request. Clients
+- **Rebuild and pin, before the merge**: `spdx-bundle.yml` was run by hand on
+  the branch, with `version` 3.29.0 and `rebuild` ticked, as the published file
+  had no exception texts; then `BUNDLE_SHA256` in `hatch_build.py` was raised
+  to the `sha256` of the new `latest.json`, in the same pull request. Clients
   before the change read the new file as before. Done on 2026-12-08 (run
   47991963474, from the tarball): 1,350,608 bytes, SHA-256
-  `a7b024dcaab3cbd36c749aa24a0c9f56362596ecaada49ca1d9864b96ef1f43f`, 86 of
-  86 exception texts.
+  `a7b024dcaab3cbd36c749aa24a0c9f56362596ecaada49ca1d9864b96ef1f43f`, 86 of 86
+  exception texts.
 - **A database built before** has no `exception_texts`: build 12 makes it
   `build v11 outdated`, and `update` rebuilds it.
 
@@ -379,10 +375,10 @@ Since build 12 the database keeps the text of each exception (table
 - `compute_idf_fingerprints` divided by zero for a one-license corpus
   (`log(1) = 0`); found only by the end-to-end update test.
 - `licenseid.__version__` cannot be imported at module level in
-  `spdx_source.py`: the package `__init__` imports `database`, which imports
-  this module (pylint R0401). `user_agent()` resolves it at call time.
-  `database.py` also imports `spdx_source` lazily to keep `requests` (about
-  60 ms) off the match path.
+  `spdx_source.py`: the package `__init__` names `database` (a lazy import that
+  pylint sees, R0401), which imports this module. `user_agent()` resolves it at
+  call time. `database.py` also imports `spdx_source` lazily to keep `requests`
+  (about 60 ms) off the match path.
 - Never reach `licenseid.__version__` through package metadata: it lags in
   editable installs.
 - `update_from_remote` with popularity `unavailable` still rebuilds the

@@ -51,10 +51,10 @@ an `added` run:
   characters. Only another mark fills it, and it is never `open`.
 
 `copyright` says that a run stands in a copyright notice, as a bounded pattern
-reads it. It is never set among the terms (`inside`, `unknown`) nor where words
-of the licence are missing. The pattern takes up to 25 words of the line, so
-such a run may hold a restriction ("Copyright 2024 Foo. Commercial use is
-prohibited."): read its words.
+reads it. Only a `filled` run, or an added run `before` or `after` the terms,
+can have it. The pattern takes up to 25 words of the line, so such a run may
+hold a restriction ("Copyright 2024 Foo. Commercial use is prohibited."): read
+its words.
 
 An optional part left out is `omitted`, and so are ten or more words from its
 start or end: many files cut the Apache-2.0 appendix. So a file of LGPL-3.0 cut
@@ -90,6 +90,9 @@ out. Words added in the place of an omitted part are an `added` run, never
   template (none in the List).
 - What normalisation folds is not seen: case, punctuation, list numbers and the
   listed spelling variants.
+- A list mark is dropped only at the start of a line. Of 676 List texts of 40
+  words or more wrapped again at 72 columns, 71 have a run `inside`, each one
+  mark alone; the FSF's GPL-2.0 and GPL-3.0 files have one and two.
 - A moved paragraph is `missing` and `added`.
 - A file that holds a licence twice is compared at its best copy.
 - HTML has no positions: `start`, `end` and `file_text` are `None`. Only the

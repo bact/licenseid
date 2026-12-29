@@ -9,7 +9,7 @@ The format is based on
 and this project adheres to
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [0.11.0] - 2026-12-29
 
 ### Added
 
@@ -27,11 +27,11 @@ and this project adheres to
 
 ### Changed
 
-- **Behaviour change:** `detect` answers a choice of two licences that are
-  only named (`Dual-licensed under the MIT License and the Apache License,
-  Version 2.0`, dulwich's header), short inputs too: `Apache-2.0 OR MIT`;
-  not where another sentence ends the choice (`no longer dual-licensed`)
-  ([#398], [#403])
+- **Behaviour change:** `detect` answers a choice of two licences that are only
+  named (`Dual-licensed under the MIT License and the Apache License, Version
+  2.0`: `Apache-2.0 OR MIT`; dulwich's header: `Apache-2.0 OR
+  GPL-2.0-or-later`), short inputs too; not where another sentence ends the
+  choice (`no longer dual-licensed`) ([#398], [#403])
 - **Behaviour change:** `detect` gives no answer for a short choice with one
   name it cannot read (`dual-licensed under the MIT License and the BSD
   License`), not `MIT` at score 1 ([#398])
@@ -1554,6 +1554,7 @@ materials (SBOM) embedded in the wheel.
 
 [#3]: https://github.com/bact/licenseid/pull/3
 
+[0.11.0]: https://github.com/bact/licenseid/compare/v0.10.6...v0.11.0
 [0.10.6]: https://github.com/bact/licenseid/compare/v0.10.5...v0.10.6
 [0.10.5]: https://github.com/bact/licenseid/compare/v0.10.4...v0.10.5
 [0.10.4]: https://github.com/bact/licenseid/compare/v0.10.3...v0.10.4

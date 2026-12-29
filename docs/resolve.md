@@ -1,6 +1,6 @@
 ---
 Created: 2026-10-29
-Last-Modified: 2026-12-24
+Last-Modified: 2026-12-29
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
 SPDX-License-Identifier: Apache-2.0
@@ -46,9 +46,9 @@ those of one run):
   ],
   "resolver": {
     "name": "licenseid",
-    "version": "0.10.6",
-    "url": "https://github.com/bact/licenseid/releases/tag/v0.10.6",
-    "purl": "pkg:pypi/licenseid@0.10.6"
+    "version": "0.11.0",
+    "url": "https://github.com/bact/licenseid/releases/tag/v0.11.0",
+    "purl": "pkg:pypi/licenseid@0.11.0"
   },
   "components": [],
   "lists": [
@@ -76,7 +76,7 @@ those of one run):
 | `steps`, `expansions` | each change made, and each qualifier added or declined (below) | `{"kind": "separator", ...}` |
 | `candidates` | the IDs a bare deprecated ID may mean, sorted | `["GPL-3.0-only", "GPL-3.0-or-later"]` for `GPL-3.0` |
 | `operands` | each licence the value names ([operands](#operands-and-components)) | `{"text": "Apache2", ...}` |
-| `resolver` | LicenseID: `name`, `version`, `url` of its release, `purl` | `"pkg:pypi/licenseid@0.10.6"` |
+| `resolver` | LicenseID: `name`, `version`, `url` of its release, `purl` | `"pkg:pypi/licenseid@0.11.0"` |
 | `components` | the other tools that took part, with the keys of `resolver` | the parser `py-spdx-license` |
 | `lists` | each list the value was read against, for an answer or a refusal: `id`, `name`, `version`, `source` (`database` or `packaged`), `url` of its release, `license` of its data, `provides` (what it gives: `ids`, `names`, `texts`, `deprecation`), `id_authority` (whether it defines IDs) | `"source": "database"` |
 | `reason` | why there is no answer ([reasons](#reasons-for-a-refusal)), or `null` | `null` |
@@ -421,7 +421,7 @@ A compound, or licences in a list:
 | `parse failed: <the parser's message>` | the parser refuses the shape of the compound | `MIT AND` |
 | `mismatched brackets` | a bracket is closed by one of another kind: a bracket pairs only with the same kind | `(MIT]` |
 | `too many operators` (over 150) | the value has more `AND` and `OR` | |
-| `too deeply nested` (over 150) | its brackets are nested deeper | |
+| `too deeply nested` (over 150) | its brackets are nested deeper, those round the whole value not counted | |
 
 A licence URL:
 

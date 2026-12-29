@@ -1,6 +1,6 @@
 ---
 Created: 2026-10-22
-Last-Modified: 2026-12-24
+Last-Modified: 2026-12-29
 SPDX-FileContributor: Arthit Suriyawongkul
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
@@ -79,7 +79,7 @@ the dates in `codemeta.json` and `CHANGELOG.md` before tagging.
   build: `build.yml` also requires the bundle, and failed with a 404 until
   the branch was pushed.
 - `update --source compact` from a clean throwaway `HOME` builds a database
-  (about 18 MB with builds 10 to 12, the texts in a plain table; 24.4 MB
+  (about 18 MB with builds 10 to 13, the texts in a plain table; 24.4 MB
   with the coded texts of build 6; 21.4 MB with the core texts of
   0.9.2; about 17 MB before them, 24.6 MB before XML was dropped).
 - Build the wheel and sdist as the release does, with a local copy of the

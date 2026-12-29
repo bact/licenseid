@@ -175,18 +175,18 @@ For `resolve("MIT ; Apache 2")`, shortened:
 }
 ```
 
-The rule is narrow. The `;` must stand outside brackets, with a non-empty
-part on each side: `MIT;;Apache-2.0` and `; MIT` are refused, and
-one `;` at the very end is an ending (`MIT; ISC;` is two parts). At least two
-parts must name a licence, or would but for a mark they drop (`Apache
-2.0?`), and one must resolve: `MIT; Copyright (c) 2016` and `-MIT ; -MIT`
-stay `unresolved`, with the reason they had. A `;` beside an operator word
-(in any case) means one was stated: `MIT; OR ISC` is `ISC OR MIT`, and
-`MIT; OR ISC; Apache-2.0` is no list. A value that reads whole as a name
-(`MIT; (MIT)`) is read as that name. A comma and `/` are not separators here
-(`not an SPDX operator: ,`; a `/` between IDs is read first, below). A part
-is not split again, so a `;` in brackets inside a part is not read as a list.
-`steps` holds only what was done to the whole before the split (`trim`,
+The rule is narrow. The `;` must stand outside brackets, with a non-empty part
+on each side: `MIT;;Apache-2.0` and `; MIT` are refused, and one `;` at the
+very end is an ending (`MIT; ISC;` is two parts). At least two parts must name
+a licence, or would but for a mark they drop (`Apache 2.0?`), and one must
+resolve: `MIT; Copyright (c) 2016` and `-MIT ; -MIT` stay `unresolved`, with
+the reason they had. A `;` beside an operator word (in any case) means one was
+stated: `MIT; OR ISC` is `ISC OR MIT`, and `MIT; OR ISC; Apache-2.0` is no
+list. A value that reads whole as a name (`MIT; (MIT)`) is read as that name. A
+comma and `/` are not separators here (`not an SPDX operator: ,`; a `/` between
+IDs is read first, as [IDs joined by a slash](#ids-joined-by-a-slash) says). A
+part is not split again, so a `;` in brackets inside a part is not read as a
+list. `steps` holds only what was done to the whole before the split (`trim`,
 `unquote`, `brackets`).
 
 ### Quote marks

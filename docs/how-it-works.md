@@ -1,6 +1,6 @@
 ---
 Created: 2026-11-09
-Last-Modified: 2026-12-24
+Last-Modified: 2026-12-29
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
 SPDX-License-Identifier: Apache-2.0
@@ -137,14 +137,15 @@ the input declares and answer at once; the others match it as text.
    holds, grants or names answers both, joined by `OR`; half a choice answers
    none ([a stated choice](choice-statements.md)).
 
-Steps 4 to 6 are the matching engine. It reads no licence text until that
-text is a candidate, and it has no full-text index: the index of word runs,
-one code per word of each text, the texts themselves and a fingerprint of
-each are plain tables of the database. A lookup never writes to them; an
-index that does not fit its texts is built again in memory. An index built
-so lacks the parts of a text that a licence lets vary (the holder's name),
-so a text that fills them in may score a little lower, or get no answer;
-`licenseid update` stores the index anew.
+Steps 4 to 6 are the matching engine. It reads no licence text until that text
+is a candidate, and it has no full-text index: the index of word runs, one code
+per word of each text, the texts themselves and a fingerprint of each are plain
+tables of the database. A lookup never writes to them; an index that does not
+fit its texts is built again in memory. An index built so lacks the parts of a
+text that a licence lets vary (the holder's name) or leave out, so a text that
+fills them in may score a little lower, or get no answer, and
+[`compare()`](compare.md) gives the place `unknown`; `licenseid update --force`
+stores the index anew.
 
 ### A whole value first
 

@@ -1,6 +1,6 @@
 ---
 Created: 2026-12-24
-Last-Modified: 2026-12-24
+Last-Modified: 2026-12-29
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
 SPDX-License-Identifier: Apache-2.0
@@ -59,8 +59,8 @@ each table, row by row.
   final `License` is read as a [prose form](#prose-forms): `New BSD License` is
   `New BSD`, and `New BSD License (BSD-3-Clause)` is read as a prose form with
   its short form, while `New BSD (BSD-3-Clause)` is not. A name with no clause
-  count (`BSD`, `BSD License`), `FreeBSD` (the List's `FreeBSD-DOC` too) and a
-  spelling no project declares (`BSD 2`, `BSD 4`) are not read; nor is a
+  count (`BSD`, `BSD License`), `FreeBSD` (the List has a `FreeBSD-DOC` too)
+  and a spelling no project declares (`BSD 2`, `BSD 4`) are not read; nor is a
   version (`BSD License v3`). Case does not matter, in ASCII only, and a run of
   white space reads as one space (`New BSD`).
 

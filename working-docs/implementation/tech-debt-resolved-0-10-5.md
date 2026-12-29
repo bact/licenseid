@@ -1,6 +1,6 @@
 ---
 Created: 2026-12-24
-Last-Modified: 2026-12-24
+Last-Modified: 2026-12-29
 SPDX-FileContributor: Arthit Suriyawongkul
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
@@ -212,3 +212,9 @@ What was learned: a comment ages faster than the code beside it where it names
 a function, a file or a plan, or says "today"; a rule told on two pages
 drifts apart; and a reviewer who did not write the text found a false
 statement in every part but the split of the pages.
+
+## Item 47, the nested pair (2026-12-29)
+
+`Creative Commons Attribution 4.0 International or Creative Commons
+Attribution Share Alike 4.0 International` gives no answer in 0.11.0 (it gave
+CC-BY-SA-4.0). The other leftovers of the item stay open.

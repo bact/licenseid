@@ -37,9 +37,11 @@ result["runs"][0]["file_text"]  # "paid"
 result["runs"][0]["license_text"]  # "royalty free"
 ```
 
-The `license_id` is one ID of the SPDX License List, in any case. An ID that
-the database does not hold raises `InvalidInputError`. The database must be of
-this version: run `licenseid update` after an upgrade.
+The `license_id` is one licence ID of the SPDX License List, in any case. An
+expression, an exception or an ID that the database does not hold raises
+`InvalidInputError`. A deprecated ID may have no text (`GPL-2.0` gives the
+status `no text`): use `GPL-2.0-only`. The database must be of this version:
+run `licenseid update` after an upgrade.
 
 ## The result
 
@@ -68,9 +70,9 @@ Each entry of `runs` has these keys:
 
 | Key | What it holds |
 | - | - |
-| `kind` | `missing`, `added`, `replaced`, `filled` (other words in a part the licence lets you replace) or `omitted`: a part the licence lets you leave out, the start or end of one, or words of the title |
+| `kind` | `missing`, `added`, `replaced`, `filled` (other words, or none, in a part the licence lets you replace) or `omitted`: a part the licence lets you leave out, the start or end of one, or words of the title |
 | `place` | where it stands (next table) |
-| `start`, `end` | its characters in the text; the same number twice for `missing` and `omitted` |
+| `start`, `end` | its characters in the text; the same number twice where the text has no words there |
 | `file_text` | what the text has there, as written |
 | `file_words`, `license_text` | the words of the text and of the licence, normalised; `None` for no word |
 | `copyright` | whether the words are in a copyright notice; `True` only for `filled`, `before` and `after`, never in HTML |
@@ -92,10 +94,15 @@ or replaceable.
 
 - A run `inside` is a changed term, or another wording of the same term.
   `compare()` cannot tell which.
+- A run `inside` that is one number or letter alone (`2`, `i`) can come from a
+  line break: a list mark is ignored only where it starts a line.
 - An `omitted` run is most often a title or an appendix left out, which the
   licence allows. In a file cut short it can be the last terms: LGPL-3.0 has the
   whole GPL-3.0 as an optional part. Read its words if it is more than a title or
   an appendix.
+- A `missing` run in a `variable` part is a placeholder that went with a part
+  left out, such as `[yyyy] [name of copyright owner]` in the appendix of
+  Apache-2.0.
 - Any other run in an `optional` part can be a changed term. Read its words.
 - A `filled` run that is not `accepted` is a wording the template does not
   list.

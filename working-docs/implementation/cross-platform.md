@@ -1,6 +1,6 @@
 ---
 Created: 2026-10-06
-Last-Modified: 2026-12-24
+Last-Modified: 2026-12-29
 SPDX-FileContributor: Arthit Suriyawongkul
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
@@ -17,12 +17,11 @@ in [`../design/cross-platform-roadmap.md`](../design/cross-platform-roadmap.md).
 ## The bug in 0.4.0
 
 On Windows every `detect` failed with `database: unreadable`. The readiness
-check (`dbcheck.open_uri` (then `_read_only_uri`)) built
-`file://C%3A%5CUsers%5C…?mode=ro`.
-SQLite reads the text after `file://` up to the first `/` as the authority,
-and refused it (`invalid uri authority`). `licenseid update` passed on
-Windows because it never goes through the readiness check. Linux and macOS
-were fine. Found in Pitloom's Windows CI.
+check (now `dbpath.open_uri`, then `_read_only_uri`) built
+`file://C%3A%5CUsers%5C…?mode=ro`. SQLite reads the text after `file://` up to
+the first `/` as the authority, and refused it (`invalid uri authority`).
+`licenseid update` passed on Windows because it never goes through the
+readiness check. Linux and macOS were fine. Found in Pitloom's Windows CI.
 
 ## Rules that came out of it
 
@@ -74,10 +73,11 @@ Ubuntu legs. Rules for a test that cannot run there:
   pipe. Give a reason in a comment when it is not obvious.
 - Inside a fixture or builder, call `pytest.skip` (see
   `db_variants._skip_on_windows`) so every parametrised variant skips alone.
-- `tests/test_cli_matrix.py` is not collected on Windows (it imports `pwd`,
-  `pty`, `termios`); `tools/cli_matrix` refuses Windows before it imports
-  them. The refusal test is in `test_cli_matrix_judge.py`, which Windows does
-  collect.
+- `tests/test_cli_matrix.py`, `test_cli_matrix_bundle.py` and
+  `test_cli_matrix_fifo.py` are not collected on Windows (they need `pwd`,
+  `pty`, `termios`: `conftest.collect_ignore`); `tools/cli_matrix` refuses
+  Windows before it imports them. The refusal test is in
+  `test_cli_matrix_judge.py`, which Windows does collect.
 - Build a `file://` URI from `Path.as_posix()` with a leading `/`, never
   `f"file://{path}"` (gives `file://C:\…` on Windows).
 - Isolate the home with `safe_home` (patches `HOME`, `USERPROFILE` and

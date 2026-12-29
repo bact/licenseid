@@ -64,7 +64,9 @@ split, moved or given a new job. Bounds that bind:
 - Follow the SPDX matching guidelines and templates (normative):
   <https://spdx.github.io/spdx-spec/v3.0/annexes/license-matching-guidelines-and-templates/>
 - Text transformations are order-sensitive. Document each step in the code with
-  its rationale and reference.
+  its rationale and reference. A step of `normalize_text` after the HTML one goes
+  in `normalize.rewrites`, the one list: `wordoffsets` runs it too, keeping
+  positions for `compare()`.
 
 ## CLI output
 
@@ -330,6 +332,9 @@ before changing a reader or a test of one. The one reader of each thing:
   `agent-rules.md`, "Result values".
 - `detect`'s `lists` (`Detection.lists`) come from `resolverinfo.list_info`, the
   builder of `resolve()`'s `lists`: never a second copy.
+- `LicenseDetector.compare()` states facts: no score, no verdict, and it never
+  changes `detect()`. Its runs, put in place of their licence words, rebuild the
+  normalised file. Read `compare.md` before a change.
 - `answercache` keeps answers only for `LicenseDetector(keep_answers=N)`. A new
   input of a text's match (an option, a use of its file name, a context
   variable) joins `TextMatch.key` or `matchcontext.name_says`.
@@ -601,7 +606,7 @@ twice (`src/ tests/`, then the rest). Max line length 88.
   `docs/resolve-values.md` (names, titles, URLs: `docs/resolve-names.md`;
   category table: `tests/test_resolver_shapes.py`). A field of `detect`'s
   record: `docs/detect-record.md`; an option of `detect()`:
-  `docs/detect-options.md`.
+  `docs/detect-options.md`; a key or a value of `compare()`: `docs/compare.md`.
 - `docs/lists.md` is GENERATED, never edited by hand:
   `python -m tools.lists_page` writes it (`--check` tests it);
   `tests/test_lists_page.py` fails when the page and the code differ. A new or

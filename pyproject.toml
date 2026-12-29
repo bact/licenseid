@@ -341,15 +341,15 @@ method-rgx = "[a-z_][a-z0-9_]{2,30}$"
 max-args = 5                  # target: 5 (already at target)
 max-attributes = 10
 max-bool-expr = 5
-max-branches = 9              # target: 12 (below target; currently 9, four functions)
-max-locals = 19               # target: 15 (currently 19, eight functions)
+max-branches = 9              # target: 12 (below target; currently 9, five functions)
+max-locals = 19               # target: 15 (currently 19, nine functions)
 max-nested-blocks = 5         # target: 5
 max-parents = 5
 max-positional-arguments = 5  # target: 5 (already at target)
 max-public-methods = 14         # currently 14, database.LicenseDatabase
 min-public-methods = 1
 max-returns = 6                # target: 6 (already at target)
-max-statements = 35            # target: 50 (below target; currently 35, tests/test_update_matrix.py::test_update_matrix)
+max-statements = 35            # target: 50 (below target; currently 35, detector._match_text)
 
 [tool.pylint.format]
 max-line-length = 88

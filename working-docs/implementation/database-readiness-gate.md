@@ -1,6 +1,6 @@
 ---
 Created: 2026-09-20
-Last-Modified: 2026-12-24
+Last-Modified: 2026-12-29
 SPDX-FileContributor: Arthit Suriyawongkul
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
@@ -211,14 +211,16 @@ Decision D6 of the 0.10.0 speed plan
 of its own build, and keeps no code that reads or migrates an older one.
 
 - **The rule.** `dbschema` holds the one shape (`TABLES` with every column,
-  `INDEXES`) and the stamps (`BUILD_VERSION`, `NORMALIZATION_VERSION`,
-  moved there from `records` and `database` so that `dbcheck` can judge a
-  file without importing the builder). `dbverdict.connection_refusal` is the
-  one verdict: after `invalid` and `empty` as before, an older stamp is
-  `build vN outdated` (normalisation first; a missing or non-numeric stamp
-  is older), then a missing table, index or column, or a row whose norm
-  columns are not text, is `empty`. Its tag is `outdated`; read and write
-  policies: a read refuses it, `update` and `clear-cache` accept it.
+  `INDEXES`) and the stamps (`BUILD_VERSION`, `NORMALIZATION_VERSION`, moved
+  there from `records` and `database` so that `dbcheck` can judge a file
+  without importing the builder). `dbverdict.connection_refusal` is the one
+  verdict: after `invalid` and `empty` as before, an older stamp is `build vN
+  outdated` (normalisation first; a missing or non-numeric stamp is older),
+  then a missing table, index or column, or no text row, is `empty`. A row
+  whose norm columns are not text is `empty` where the names are read
+  (`TableCache.names_and_ids`) and for `update` (`dbverdict.rebuild_refusal`).
+  The tag of an older stamp is `outdated`; read and write policies: a read
+  refuses it, `update` and `clear-cache` accept it.
 - **One rule for every caller.** `check_database_ready` and
   `LicenseDatabase(path, create=False)` use the same verdict, so `detect`,
   `resolve`, `is-*`, `LicenseDetector`, `licenseid.detect()` and

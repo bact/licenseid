@@ -1,6 +1,6 @@
 ---
 Created: 2026-08-19
-Last-Modified: 2026-12-24
+Last-Modified: 2026-12-29
 SPDX-FileContributor: Arthit Suriyawongkul
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
@@ -130,8 +130,8 @@ the hand-written GNU patterns. Open before a design:
   text; a header beside another licence's text (an Apache-2.0 header above a
   BSD-3-Clause text, `f3b34c66` of item 68, now in item 78) is.
 - Whether a header is in `TEXTS`, and under which `method`.
-- The header's own template marks (`<alt>`, `<optional>`) go through the
-  template reader.
+- The header's own template marks go through the template readers:
+  `templatevars` for `<alt>`, `optionalparts` for `<optional>`.
 - The data changes in all three sources (`compact`, `upstream`, `packaged`)
   and in the bundle format.
 
@@ -276,6 +276,16 @@ Open:
 - The choice reader takes no part from a licence whose text the input
   does not hold whole (Linux's tipc and CAN headers), a third licence or
   two GNU licences.
+- Found in the docs review of 0.11.0, run on it, not fixed:
+  - `# Foo`, a paragraph, `## License`, then "Foo is dual-licensed under the
+    MIT license and the ISC license." with both texts gives `MIT` at 1.0, half
+    a choice. `choicenotice._a_part_named` says none is meant there, but its
+    caller `_accepted` leaves the tiers to answer.
+  - "either of the following licenses:" before the MIT and ISC texts gives
+    none: `choiceanswer.WINDOW` (40 words) must hold the start of both. The
+    test in `tests/test_choice_offer.py` uses made-up texts and does not see it.
+  - `Copyright (c) 2020 J. Smith` on the line after the statement gives none,
+    `John Smith` the choice: the sentence is cut at the initial.
 - A choice of two licences only named is read (0.10.6): a name that
   `resolve()` reads whole as one List licence, no GNU one, is a party
   (`choicematch._licence_named`), in a short input too (`short_choice`,
@@ -479,22 +489,23 @@ Impact 1, Risk 2, Effort 3.
 
 From the architecture review of 2026-12-21:
 [`evidence-and-decision.md`](evidence-and-decision.md). `detect()` finds
-evidence and decides in the same code: 5,516 lines and 85 regular expressions in
-15 rule modules (173 in the package). Split it into exact evidence (tags,
-fields, whole texts, exceptions, notices as data, references, with spans and the
-data version) and one policy module that decides, with reasons; a consumer may
-apply its own policy to the evidence.
+evidence and decides in the same code: at 0.10.3, 5,516 lines and 85 regular
+expressions in 15 rule modules (173 in the package; 297 in 0.11.0). Split it
+into exact evidence (tags, fields, whole texts, exceptions, notices as data,
+references, with spans and the data version) and one policy module that
+decides, with reasons; a consumer may apply its own policy to the evidence.
 
 Measured (2026-12-21,
 [`results-scancode-rules.md`](../paper-notes/results-scancode-rules.md)):
 exact matches of ScanCode's rules answer 331 of 474 tagged real notices
 right and 11 not right, licenseid 0.10.3 261 and 38.
 
-Steps: evidence records with no answer moved; notices as data, retiring the
-notice readers one by one; decisions into the policy module; measures apart
-from confidence; a budget for hand-written readers. Notice data (decided
-2026-12-21): our own rule files in ScanCode's format, with ScanCode's rules
-as a reference, not a source.
+The spans of words are built (`wordoffsets`, PR #404); no step is. Steps:
+evidence records with no answer moved; notices as data, retiring the notice
+readers one by one; decisions into the policy module; measures apart from
+confidence; a budget for hand-written readers. Notice data (decided
+2026-12-21): our own rule files in ScanCode's format, with ScanCode's rules as
+a reference, not a source.
 
 It takes over what item 31 left open
 ([`evidence-and-decision.md`](evidence-and-decision.md), "Decisions still

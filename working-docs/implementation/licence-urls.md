@@ -1,6 +1,6 @@
 ---
 Created: 2026-11-08
-Last-Modified: 2026-12-24
+Last-Modified: 2026-12-29
 SPDX-FileContributor: Arthit Suriyawongkul
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
@@ -165,15 +165,15 @@ dropped as in every key.
 
 ## Data model
 
-The `license_urls` table (`owner_id`, `is_exception`, `url`) keeps the
-List's pages as written, in List order, licences then exceptions; the key is
-computed in memory (`ListLookup.get_ids_by_url(key)`, one index per key
-function), so a change to the key needs no rebuild. The table came with
-build 4 (`dbschema.BUILD_VERSION`, now 12): a database of an older build is
-`build vN outdated`, not ready, and `update` rebuilds it. The packaged index
+The `license_urls` table (`owner_id`, `is_exception`, `url`) keeps the List's
+pages as written, in List order, licences then exceptions; the key is computed
+in memory (`ListLookup.get_ids_by_url(key)`, one index per key function), so a
+change to the key needs no rebuild. The table came with build 4
+(`dbschema.BUILD_VERSION`, now 13): a database of an older build is `build vN
+outdated`, not ready, and `update` rebuilds it. The packaged index
 (`listindex.py`) builds the same index from the shipped bundle.
-`tests/fixtures/license-list/spdx-see-also.json` holds the pages of 3.29.0
-for the tests.
+`tests/fixtures/license-list/spdx-see-also.json` holds the pages of 3.29.0 for
+the tests.
 
 ## Measured on List 3.29.0
 

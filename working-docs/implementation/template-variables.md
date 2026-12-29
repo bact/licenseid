@@ -1,6 +1,6 @@
 ---
 Created: 2026-11-26
-Last-Modified: 2026-12-24
+Last-Modified: 2026-12-29
 SPDX-FileContributor: Arthit Suriyawongkul
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
@@ -151,15 +151,15 @@ a space between two Han tokens). A text without regions, or with no fill
 accepted, takes the plain fit. The masked fit is charged to the character
 cells as the plain one; the block walk to the word cells.
 
-Storage (`textstore`, split from `textcorpus`, which keeps the coding): one
-row of the distinct patterns (`patterns`) and one row per text or core with
-regions (`textvars`, `corevars`: `[start, end, pattern number]`), not the
-templates (5.1 MB). The check covers the regions, `CODING_VERSION` 2,
-`BUILD_VERSION` 7 (now in `dbschema`). In 0.9.4 a build-6 database failed
+Storage (`textstore`, split from `textcorpus`, which keeps the coding): one row
+of the distinct patterns (`patterns`) and one row per text or core with regions
+(`textvars`, `corevars`: `[start, end, pattern number]`), not the templates
+(5.1 MB). The check covers the regions, `CODING_VERSION` 2 (now 3),
+`BUILD_VERSION` 7 (now 13, in `dbschema`). In 0.9.4 a build-6 database failed
 the check: its corpus was coded in memory without regions, the search of
-before, with `build v6 outdated`; since 0.10.0 an older build is not ready.
-A damaged regions row still gives a corpus coded in memory, without
-regions, and a lookup never writes.
+before, with `build v6 outdated`; since 0.10.0 an older build is not ready. A
+damaged regions row still gives a corpus coded in memory, without regions, and
+a lookup never writes.
 
 Measured on the build (worktree `template-texts` against f050bd6: base the
 build-6 database of List 3.29.0, branch build 7 from the same bundle and
