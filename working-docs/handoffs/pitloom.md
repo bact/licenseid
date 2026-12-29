@@ -46,7 +46,7 @@ contract findings (items 84 and 85). Roadmap items are in
 
 ### 2026-12-29: release 0.11.0
 
-Draft. Send it once 0.11.0 is on PyPI.
+Sent 2026-12-29.
 
 ```text
 licenseid 0.11.0 is on PyPI. Pitloom 0.25.2 requires licenseid <0.11, so
