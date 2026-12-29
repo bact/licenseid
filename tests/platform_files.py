@@ -5,8 +5,8 @@
 """Test files that depend on the operating system, not only on the logic.
 
 They get the platform marker (conftest.pytest_collection_modifyitems).
-CI runs the whole suite on Linux (Python 3.10 and 3.14) and only these files
-on Windows: pytest -m platform. A file that touches the file system,
+CI runs the whole suite on Linux (Python 3.10, 3.14 and 3.15) and only these
+files on Windows: pytest -m platform. A file that touches the file system,
 streams, signals, processes, encodings or the packaging belongs here;
 tests/test_platform_files.py fails when a file that does is missing.
 """

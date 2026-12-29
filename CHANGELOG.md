@@ -9,6 +9,12 @@ The format is based on
 and this project adheres to
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- Python 3.15 support; 3.10 to 3.14 stay supported
+
 ## [0.11.0] - 2026-12-29
 
 ### Added
