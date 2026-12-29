@@ -68,22 +68,19 @@ whatever heading comes before it, but after a third-party word, and an
 
 ### A README that names its work
 
-A README describes the work before it states its licence. Past the opening, a
-subject of up to four words before "is", "may" or "can" is the work of the page
-in two places:
+A README describes the work before it states its licence. Past the opening, the
+title of the page shows that a subject before "is", "may" or "can" is the work,
+capitals and quote marks aside: the title before any ":", dash or bracket ("Foo
+is dual-licensed under ..." or "The `foo` crate is ..." in the page "# Foo: a
+tool"). One word of a title is not enough ("React" in "# React Datepicker").
+Right below the heading of the licence ("## License"), copyright lines between
+or not, "the" or "this" library, crate, project, repository or the like is the
+work too.
 
-- anywhere, where it is the title, capitals and quote marks aside ("Foo is
-  dual-licensed under ..." in the page "# Foo");
-- right below a heading of the licence ("## License"), copyright lines between
-  or not, where it is some of the title's words ("MultiSelect" of "jQuery UI
-  MultiSelect Widget"), or is "the" or "this" library, crate, project,
-  repository or the like, with a name of the title or none ("The `foo`
-  crate").
-
-The title is the first top-level heading within the first 3,000 characters, or
-else the first line of words. A word after "for", "to", "with" or the like in
-it names another work ("React" in "Foo for React"). A heading of the licence
-inside a section ("## jQuery", "### License") speaks of that section. A
+The title is the first line of words, with only badges, images and tags before
+it. One that is no heading counts right below the heading of the licence only. A
+heading of the licence inside a section ("## jQuery", "### License") speaks of
+that section, and a heading of an unknown level hides every one after it. A
 third-party word or a grant before the statement, a past and a condition hold
 here too: no choice is read.
 

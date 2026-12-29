@@ -41,8 +41,12 @@ def _readme(subject: str, title: str = "# Foo", heading: str = "## License") -> 
         ("foo-bar is", "# foo-bar"),
         ("foo.js is", "# foo.js"),
         ("Tokio Util is", "# Tokio Util"),
-        ("MultiSelect is", "# jQuery UI MultiSelect Widget"),
         ("The Foo library is", "# Foo"),
+        ("The Foo library is", "# Foo (a tool)"),
+        ("Foo is", "<h1 align=center>Foo</h1>"),
+        ("Foo is", "![logo](x.svg)\n<p>\n\n# Foo"),
+        ("Foo is", ".. image:: x.svg\n   :alt: Foo\n\n=====\nFoo\n====="),
+        ("Foo is", "Foo\n---\n\n```\n# comment\n```"),
         ("The `foo` crate is", "# Foo"),
         ("The library is", "# Foo"),
         ("The crate is", "# RustCrypto: SHA-2"),
@@ -70,6 +74,11 @@ def test_the_work_of_the_page_is_named_below_a_paragraph(
         _readme("The library is", heading="# Licence"),
         _readme("The library is", heading="License\n-------"),
         _readme("The library is", heading="### Copyright and licensing"),
+        # "The" work by the name of the title is the title.
+        f"# Foo\n\n{ABOUT}The Foo library is {TERMS}",
+        # The headings of a block of code are none.
+        _readme("The library is", heading="```\n# x\n```\n\n## License"),
+        _readme("The library is", heading="~~~\n```\n# x\n~~~\n\n## License"),
         # The heading before it at the level of the licence holds nothing.
         f"# Foo\n\n## Usage\n\n### API\n\n{ABOUT}## License\n\nThe library is {TERMS}",
     ],
@@ -91,6 +100,9 @@ def test_where_the_statement_stands(text: str) -> None:
         _readme("Foo is", "# ???"),
         # A name the title gives as another work.
         _readme("React is", "# Foo for React"),
+        _readme("React is", "# React Datepicker"),
+        _readme("The jQuery library is", "# jQuery Lightbox"),
+        _readme("MultiSelect is", "# jQuery UI MultiSelect Widget"),
         _readme("Bar is", "# Rust bindings to Bar"),
         # Below no heading of the licence: only the whole title will do.
         _readme("The library is", heading="## Dependencies"),
@@ -99,6 +111,20 @@ def test_where_the_statement_stands(text: str) -> None:
         # A section on another work.
         _readme("The library is", heading="## jQuery\n\n### License"),
         _readme("The library is", heading="# jQuery\n\n## License"),
+        _readme("The library is", heading="jQuery\n------\n\n### License"),
+        _readme("The library is", heading="jQuery\n------\n\nLicense\n^^^^^^^"),
+        _readme("The library is", heading="jQuery\n~~~~~~\n\nLicense\n-------"),
+        _readme("The library is", heading="jQuery\n^^^^^^\n\nLicense\n-------"),
+        _readme("The library is", heading="<h2>jQuery</h2>\n\n### License"),
+        _readme("The library is", heading="## jQuery\n\n**License**"),
+        _readme("The library is", "Foo\n===", "## jQuery\n\n### License"),
+        _readme("The library is", "<h1>Foo</h1>", "## jQuery\n\n### License"),
+        # A comment of a shell, and an entry of a list, are no title.
+        f"Foo\n---\n\n```sh\n# bar\n```\n\n{ABOUT}bar is {TERMS}",
+        f"Foo\n---\n\n~~~\n```\n# bar\n~~~\n\n{ABOUT}bar is {TERMS}",
+        f"MyApp ships with this software.\n\n# bar\n\n{ABOUT}bar is {TERMS}",
+        # A first line is a title only for the heading of the licence.
+        f"Foo\n\n{ABOUT}Foo is {TERMS}",
         _readme("Foo is", heading="## Third-party licenses\n\n### Foo"),
         # Another time, or a condition.
         _readme("Foo was"),
@@ -130,6 +156,8 @@ MORE = "\n\n## Credits\n\nIcons: CC-BY-4.0."
         # The first line of words is a title only by its place.
         (_readme("Foo is", "Foo") + "\n\nMyApp: GPLv3", True),
         (f"Foo\n\nFoo is {TERMS}\n\nMyApp: GPLv3", True),
+        # Only below the heading of the licence.
+        (f"# Foo\n\n{ABOUT}Foo is {TERMS}\n\n## MyApp\n\nGPLv3", True),
     ],
 )
 def test_a_page_of_one_work_is_no_list(text: str, one_entry: bool) -> None:
