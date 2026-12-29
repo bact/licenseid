@@ -392,6 +392,20 @@ _RE_ID: Final = re.compile(r"[A-Za-z0-9]+(?:[.-][A-Za-z0-9]+)*", re.ASCII)
 
 _RE_ADDRESS: Final = re.compile(r"\bhttps?://[^\s<>()]*", re.IGNORECASE | re.ASCII)
 
+# The items of a list, each with the indented lines below it.
+_RE_ITEMS: Final = re.compile(
+    r"\s*(?:^[ \t]*[*+-][ \t][^\n]*\n?(?:[ \t]+[^\n]*\n)*)+", re.MULTILINE
+)
+# What a README holds after its choice that is no entry of a list: Rust's
+# sentence on contributions, and where a link of Markdown points.
+_RE_NO_ENTRY: Final = re.compile(
+    r"\bunless\s+you\s+explicitly\s+state\s+otherwise,\s+any\s+contribution"
+    r"(?:[^.]|\.[0-9]){1,300}?\bdual[\s-]+licen[cs]ed as"
+    r"\s+above,\s+without\s+any\s+additional\s+terms\s+or\s+conditions\."
+    r"|^[ ]{0,3}\[[^\]\n]+\]:[^\n]*$",
+    re.IGNORECASE | re.ASCII | re.MULTILINE,
+)
+
 # A statement whose subject is plainly the whole work, a bundled part of
 # another licence or not; "This file" and "This library" may be one of many.
 _RE_WHOLE_WORK: Final = re.compile(
@@ -413,17 +427,30 @@ def of_one_entry(
     if all(_RE_WHOLE_WORK.match(MARKS.sub(" ", s).strip()) for s in statements):
         return False
     first = min(text.find(statement) for statement in statements)
+    page = page_of(text)
+    if all(_names_the_page(text, statement, page) for statement in statements):
+        # Other sections come after it: an entry only by a licence of theirs.
+        for statement in statements:
+            text = _without_offer(text, statement)
+        rest = " ".join(_says_more(_RE_NO_ENTRY.sub("\n\n", text[first:])))
+        return _tells_of_a_licence(rest, listed)
     before, after = text[:first], text[first:]
     for statement in statements:
         after = after.replace(statement, "\n\n")
     if _tells_of_a_licence(" ".join(_says_more(before)), listed):
         return True
-    more = [words for words in _says_more(after) if _RE_WORD.search(words)]
-    page = page_of(text)
-    if all(_names_the_page(text, statement, page) for statement in statements):
-        # Other sections come after it: an entry only by a licence of theirs.
-        return _tells_of_a_licence(" ".join(more), listed)
-    return bool(more)
+    return any(_RE_WORD.search(words) is not None for words in _says_more(after))
+
+
+def _without_offer(text: str, statement: str) -> str:
+    """*text* without *statement* and the list it leads in ("under either
+    of", then "* MIT license")."""
+    at = text.find(statement)
+    end = at + len(statement)
+    if statement.rstrip()[-1:] not in ".!?":
+        items = _RE_ITEMS.match(text, end)
+        end = items.end() if items else end
+    return f"{text[:at]}\n\n{text[end:]}"
 
 
 def _names_the_page(text: str, statement: str, page: Page) -> bool:

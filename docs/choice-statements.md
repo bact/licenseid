@@ -84,6 +84,11 @@ that section, and a heading of an unknown level hides every one after it. A
 third-party word or a grant before the statement, a past and a condition hold
 here too: no choice is read.
 
+After the choice, a word of a licence, an SPDX ID or the short name of a family
+may be of another entry, and gives no choice. The offer's own list, the target of
+a Markdown link, and Rust's sentence on contributions ("Unless you explicitly
+state otherwise, ...") are no such words.
+
 ## The sentences round the statement
 
 A sentence after a bare phrase ("This software is dual licensed. You may use it

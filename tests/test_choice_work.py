@@ -145,6 +145,25 @@ def test_another_work_or_time_is_no_choice(text: str) -> None:
 
 
 MORE = "\n\n## Credits\n\nIcons: CC-BY-4.0."
+RUST = """# Foo
+
+## License
+
+Foo is licensed under either of:
+
+ * [Apache License, Version 2.0](http://www.apache.org/licenses/LICENSE-2.0)
+ * [MIT license](http://opensource.org/licenses/MIT)
+
+at your option.
+
+### Contribution
+
+Unless you explicitly state otherwise, any contribution intentionally submitted
+for inclusion in the work by you, as defined in the Apache-2.0 license, shall be
+dual licensed as above, without any additional terms or conditions.
+
+[LICENSE-MIT]: https://example.org/LICENSE-MIT
+"""
 
 
 @pytest.mark.parametrize(
@@ -156,6 +175,11 @@ MORE = "\n\n## Credits\n\nIcons: CC-BY-4.0."
         (_readme("Foo is", "Foo\n===") + MORE, False),
         (_readme("Foo is") + "\n\nAlso as CC0-1.0.", True),
         (_readme("Foo is") + "\n\n## MyApp\n\nGPLv3", True),
+        # Rust's list, its sentence on contributions and a link's target.
+        (RUST, False),
+        (RUST.replace("without any", "and MyApp is GPL, without any"), True),
+        (RUST + "\n* MyApp: GPLv3\n", True),
+        ("[![License]][l]\n\n" + RUST, False),
         # A list of works, each below a heading of its own.
         (_readme("Foo is") + "\n\n# MyApp\n\nGPLv3", True),
         (_readme("Foo is", "Foo\n===") + "\n\nMyApp\n=====\n\nGPLv3", True),
