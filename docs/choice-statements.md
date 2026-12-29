@@ -83,12 +83,12 @@ states a choice itself are part of it ("Commercial users should use ISC.",
 and gives no answer, except one that only repeats the choice ("You may use this
 code under the terms of either license."), a pointer in one shape to files or
 web addresses ("See COPYING for details.", "See LICENSE-MIT and
-LICENSE-APACHE.") or a copyright line of one line (a mark, years and a holder of
-at most six words, each capitalised with no digit and no word of a licence, an
-initial, a domain or a joining word such as "and"; an initial of the holder's
-name, "J. Smith", ends no sentence); a paragraph longer than 400 characters
-after the statement gives none; "comply with both" or "both licenses" anywhere
-in the input gives none.
+LICENSE-APACHE.") or copyright lines, each whole on its line (a mark, years and
+a holder of at most six words, each capitalised with no digit and no word of a
+licence, an initial, a domain or a joining word such as "and"; an initial of the
+holder's name, "J. Smith", ends no sentence); a paragraph longer than 400
+characters after the statement gives none; "comply with both" or "both licenses"
+anywhere in the input gives none.
 
 An input with two or more `License:` lines (a Debian copyright file), or with
 more than eight statements, states no choice.

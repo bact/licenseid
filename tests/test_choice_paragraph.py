@@ -75,6 +75,7 @@ def test_a_next_sentence_of_terms_is_part_of_the_statement(after: str) -> None:
         " Copyright 2020 The Authors.",
         "\nCopyright (c) 2020 Alice Smith",
         "\nCopyright (c) 2020 J. Smith",
+        "\nCopyright (c) 2020 Alice Smith\nCopyright (c) 2021 J. Smith",
         "\n * (c) 2020 J. R. Smith <js@example.org>",
         "\nCopyright (c) 2020 J. Smith and A. Jones. All rights reserved.",
         "\n * Copyright (c) 2020 Alice Smith.\n * See COPYING.",
@@ -519,8 +520,9 @@ def test_another_line_above_makes_it_none_of_the_whole(above: str) -> None:
     assert not choice_statements(above + DUAL)
 
 
-def test_many_initials_in_a_copyright_line_take_linear_time() -> None:
-    text = f"{DUAL}\n\nCopyright " + "A. " * 40_000
+@pytest.mark.parametrize("words", ["A. ", "(c) x. "], ids=["initials", "marks"])
+def test_a_long_copyright_line_takes_linear_time(words: str) -> None:
+    text = f"{DUAL}\n\nCopyright " + words * 40_000
     start = time.perf_counter()
     choice_statements(text)
     assert time.perf_counter() - start < slack(1)

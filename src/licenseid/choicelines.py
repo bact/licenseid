@@ -153,9 +153,7 @@ def sentence_start(text: str, at: int) -> int:
 
 
 # Where a copyright line starts, the comment marks before it aside.
-_RE_COPYRIGHT_MARK: Final = re.compile(
-    r"[\s*#/]*(?:(?ai:copyright|\(c\))|\u00a9)[^\n]*"
-)
+_RE_COPYRIGHT_MARK: Final = re.compile(r"[ \t*#/]*(?:(?ai:copyright|\(c\))|\u00a9)")
 # An initial and its full stop, after white space.
 _RE_AN_INITIAL: Final = re.compile(r"\s[A-Z]\.")
 
@@ -164,11 +162,14 @@ def sentence_end(text: str, at: int, stop: int) -> int:
     """Where the sentence that starts at *at* ends in *text*, or *stop*. The
     initial of the holder of a copyright line ends none ("Copyright 2020 J.
     Smith"); elsewhere a letter may ("written in C. This software is")."""
-    line = _RE_COPYRIGHT_MARK.match(text, at, stop)
+    line = read = at
     for match in SENTENCE_END.finditer(text, at, stop):
-        inside = line is not None and match.start() < line.end()
-        if not (inside and _RE_AN_INITIAL.match(text, match.start() - 2)):
+        if not _RE_AN_INITIAL.match(text, max(at, match.start() - 2)):
             return match.end()
+        line = max(line, text.rfind("\n", read, match.start()) + 1)
+        if not _RE_COPYRIGHT_MARK.match(text, line):
+            return match.end()
+        read = match.start()
     return stop
 
 
