@@ -51,6 +51,18 @@ def test_the_two_texts_that_follow_are_the_choice(
     [
         (MIT, "libbar:", ISC),  # a part's text
         (MIT, "This product bundles libbar, under:", ISC),
+        (MIT, "libbar license", ISC),
+        (MIT, "The libfoo license is as follows.", ISC),
+        (MIT, "The ISC license applies to the documentation only.", ISC),
+        (MIT, "Exception: neither license covers the fonts.", ISC),
+        (MIT, "The parser is excluded from the above copyright notice terms.", ISC),
+        (MIT, "Copyright 2020 Foo, applies to the vendor directory", ISC),
+        (MIT, "Author: Foo, the parser is GPL version 3", ISC),
+        (MIT, "3. BSD-3-Clause:", ISC),
+        ("Except src/libfoo", MIT, ISC),
+        ("Non-commercial use only", MIT, ISC),
+        (MIT, ISC, "libfoo license"),
+        (MIT, ISC, "Contact: foo, the tools directory is GPL version 3"),
         (MIT, ISC, "The GUI is proprietary and may not be copied."),
         (MIT, ISC, "Commercial licenses:"),
         (MIT, ISC, BSD),  # three
@@ -60,3 +72,9 @@ def test_anything_else_after_it_gives_none(
     detector: LicenseDetector, paragraphs: tuple[str, ...]
 ) -> None:
     assert not _answer(detector, *paragraphs)
+
+
+def test_a_long_input_is_not_read_for_two_texts(detector: LicenseDetector) -> None:
+    # Past ``FOREWORD_REACH`` characters; a rule holds no word.
+    assert _answer(detector, MIT, "-" * 90_000, ISC) == ["ISC OR MIT"]
+    assert not _answer(detector, MIT, "-" * 100_000, ISC)

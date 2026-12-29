@@ -174,21 +174,22 @@ of its ID ("MIT", "BSD", "CC0") or its List name ("Mozilla Public License"), of
 the same version where it states one ("GPLv2" names no GPL 3.0 text), or one it
 ends by pointing at ("subject to the following license:", two for "the following
 licenses:"), each starting within the 40 words after the statement, or the two
-after it with only their headings, copyright lines and rules between them; the
-text an "Alternatively" with no licence named before it goes with ends within
-the 40 words before it, and only that text, its title and lines that sign it
-(copyright, author and contact lines) come before it, or between it and the
-"Alternatively": the text runs from the first to the last sentence or line of
-four words or more with half its words the text's, and no other such sentence,
-nor words of other terms, sits round it (no "This product includes code from
-libfoo:", "MyApp is licensed under ..." or "Commercial licenses:"). An
-"Alternatively" paragraph inside a text, between its conditions and its
-disclaimer (a kernel BSD text), goes with the text the input holds whole without
-that paragraph, and is judged as one after it. A title of up to 12 words with no
-article ("QorIQ FMan v3 1g port 0 device tree stub") above a copyright line is
-no part's name. A statement that offers a licence it does not read, with no text
-held, gives none. A text held that it leaves out, elsewhere in the input, or one
-it names by no List word ("the X11 license" for the MIT text), gives no answer.
+after it with nothing else but copyright lines, rules, numbers and lines that
+name one of the two ("2. ISC License:"); the text an "Alternatively" with no
+licence named before it goes with ends within the 40 words before it, and only
+that text, its title and lines that sign it (copyright, author and contact
+lines) come before it, or between it and the "Alternatively": the text runs from
+the first to the last sentence or line of four words or more with half its words
+the text's, and no other such sentence, nor words of other terms, sits round it
+(no "This product includes code from libfoo:", "MyApp is licensed under ..." or
+"Commercial licenses:"). An "Alternatively" paragraph inside a text, between its
+conditions and its disclaimer (a kernel BSD text), goes with the text the input
+holds whole without that paragraph, and is judged as one after it. A title of up
+to 12 words with no article ("QorIQ FMan v3 1g port 0 device tree stub") above a
+copyright line is no part's name. A statement that offers a licence it does not
+read, with no text held, gives none. A text held that it leaves out, elsewhere
+in the input, or one it names by no List word ("the X11 license" for the MIT
+text), gives no answer.
 
 ## The words of a name
 

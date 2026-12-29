@@ -18,6 +18,7 @@ __all__ = [
     "MARKS",
     "REACH",
     "SENTENCE_END",
+    "copyright_line",
     "foreword",
     "harmless",
     "opening",
@@ -155,7 +156,7 @@ def previous_start(text: str, start: int) -> int:
     return sentence_start(text, max(0, len(head) - 1)) if head else start
 
 
-def _copyright(words: str) -> bool:
+def copyright_line(words: str) -> bool:
     """Whether *words* are a copyright line and nothing more."""
     match = _RE_COPYRIGHT.fullmatch(words)
     if match is None:
@@ -208,7 +209,9 @@ def harmless(sentence: str) -> bool:
     return (
         not words
         or _RE_POINTER.fullmatch(words) is not None
-        or (_copyright(words) and not _RE_BREAK.search(sentence.strip(" \t\r\n*#/")))
+        or (
+            copyright_line(words) and not _RE_BREAK.search(sentence.strip(" \t\r\n*#/"))
+        )
     )
 
 
@@ -435,7 +438,7 @@ def _heading(words: str) -> bool:
     """Whether the words of a line are a heading of the licence or a
     copyright line: never a line that says more ("Copyright 2020 Foo. This
     product bundles jQuery.")."""
-    return _RE_HEADING.fullmatch(words) is not None or _copyright(words)
+    return _RE_HEADING.fullmatch(words) is not None or copyright_line(words)
 
 
 def opening(text: str) -> tuple[int, tuple[tuple[int, str], ...]]:
