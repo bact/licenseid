@@ -23,8 +23,8 @@ under "Already resolved" at the end. Each open item says where it came from.
 
 **Next** (2026-12-24): what item 91 leaves of READMEs' choices,
 `relation()` (item 79, which needs its rules decided first), and the first
-step of item 93, on which item 71 waits. Item 2 (data file) waits on an
-upstream release, item 94 on a real case.
+step of item 93, on which item 71 waits. Items 2 and 97 (data file) wait on
+upstream releases, item 94 on a real case.
 
 The open items on reading a declared value or a name (`resolve()`, the
 name tier, `--variant`, `EXACT`: items 26, 46, 47, 49, 50, 52, 54, 63, 79,
@@ -32,8 +32,8 @@ name tier, `--variant`, `EXACT`: items 26, 46, 47, 49, 50, 52, 54, 63, 79,
 [`tech-debt-roadmap-reading.md`](tech-debt-roadmap-reading.md), split
 2026-11-24 at the size limit.
 
-The open items on the environment and the database (items 2, 75 and 96) are in
-[`tech-debt-roadmap-data.md`](tech-debt-roadmap-data.md), where new items on
+The open items on the environment and the database (items 2, 75, 96 and 97) are
+in [`tech-debt-roadmap-data.md`](tech-debt-roadmap-data.md), where new items on
 the cost of a call and the user docs go too. This file keeps text matching.
 
 ## 28. A short cut of a licence text answers another licence — Priority 10
@@ -65,6 +65,24 @@ known: a file holds a whole text, a notice or a name.
   tie is (`textties`; item 94 is the same question). Count the right answers
   such a margin loses before building it.
 - Impact 2, Risk 3, Effort 4.
+
+## 98. YARA for fixed licence phrases: worth it? — Priority 9
+
+YARA rules match fixed phrases fast, and `magika` 2 uses them beside its
+model. Hayaku scans with YARA-X rules built from ScanCode's: exact rules were
+right on more tagged notices than licenseid 0.10.3, at the same order of
+time ([`evidence-and-decision.md`](evidence-and-decision.md)).
+
+- **Question**: would `yara-x` find headers, notices and declared phrases
+  faster or more exactly than the readers here, as evidence for item 93?
+  It would not replace the fuzzy match of an edited text.
+- **Known limits**: a compiled dependency; a rule set to load (41 MB and
+  about 2.7 s in Hayaku, against 0.19 s for our CLI); word order is not
+  held within a rule as Hayaku builds them.
+- **Measure first**: a small rule set of our own phrases against the present
+  readers on the same notices: right answers, time, load time. Drop the
+  item if it wins on none.
+- Impact 2, Risk 1, Effort 3.
 
 ## 94. A changed Apache-2.0 header answers FSL-1.1-ALv2 — Priority 10
 
@@ -276,14 +294,18 @@ Open:
 - The choice reader takes no part from a licence whose text the input
   does not hold whole (Linux's tipc and CAN headers), a third licence or
   two GNU licences.
-- Found in the docs review of 0.11.0, run on it, not fixed:
-  - `# Foo`, a paragraph, `## License`, then "Foo is dual-licensed under the
-    MIT license and the ISC license." with both texts gives `MIT` at 1.0, half
-    a choice. `choicenotice._a_part_named` says none is meant there, but its
-    caller `_accepted` leaves the tiers to answer.
-  - "either of the following licenses:" before the MIT and ISC texts gives
-    none: `choiceanswer.WINDOW` (40 words) must hold the start of both. The
-    test in `tests/test_choice_offer.py` uses made-up texts and does not see it.
+- Found in the docs review of 0.11.0, run on it:
+  - A README's plain name past its opening is read by its title
+    (`choicework`). Left: a name that is not the whole title ("Vis.js" in
+    `vis-data`, "MultiSelect" in "jQuery UI MultiSelect Widget"; one word
+    of a title is as often a dependency, "React" in "React Datepicker"),
+    "It is", a page with no title: the tiers still answer one licence of
+    the choice there where its text follows.
+  - "available under one of the following licenses:" before the MIT and ISC
+    texts gives `MIT` at 1.0: no phrase of a choice reads "one of".
+- jQuery's header (a copyright line, then "Dual licensed under the MIT or GPL
+  Version 2 licenses.") gives none; it gave `GPL-2.0-only`, half the choice,
+  until 0.11.1. The GNU acronym reader above would give both.
 - A choice of two licences only named is read (0.10.6): a name that
   `resolve()` reads whole as one List licence, no GNU one, is a party
   (`choicematch._licence_named`), in a short input too (`short_choice`,

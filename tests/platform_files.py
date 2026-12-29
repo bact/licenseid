@@ -122,6 +122,7 @@ PLATFORM_FILES: Final[frozenset[str]] = frozenset(
         "test_texts_per_candidate.py",  # threads, a writer process, file locks
         "test_unread_database.py",  # WAL files, journals, what SQLite opens
         "test_update_characterization.py",
+        "test_update_check_time.py",
         "test_update_fallbacks.py",
         "test_update_matrix.py",
         "test_update_sources.py",

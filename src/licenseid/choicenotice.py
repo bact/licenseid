@@ -41,6 +41,7 @@ from licenseid.choicelines import (
     sentence_start,
     terms_before,
 )
+from licenseid.choicework import Page, is_the_work, is_the_works_page, page_of
 
 __all__ = [
     "CHOICE_PHRASES",
@@ -130,6 +131,8 @@ _LINK: Final = (
     r"released|licen[cs]ed|distributed|used|made|to|you|under|a|an|the|"
     r"free software|(?:terms|conditions) of))*"
 )
+
+_RE_LINK: Final = re.compile(_LINK, re.IGNORECASE | re.ASCII)
 
 # A tense in the words between a subject and its phrase: a past ("used to
 # be dual licensed") or a plan ("is to be"), no statement of now.
@@ -275,6 +278,7 @@ class _Context(NamedTuple):
     party_at: int  # where the first third-party word starts
     opening: int  # where the opening of the input (its headings) ends
     names: tuple[tuple[int, str], ...]  # its one-word headings
+    page: Page  # its title and headings
 
 
 def _context(text: str) -> _Context:
@@ -291,7 +295,9 @@ def _context(text: str) -> _Context:
             break
         at = close
     party = _RE_THIRD_PARTY.search(text)
-    return _Context(grant_end, party.start() if party else beyond, *opening(text))
+    return _Context(
+        grant_end, party.start() if party else beyond, *opening(text), page_of(text)
+    )
 
 
 def _accepted(
@@ -304,11 +310,25 @@ def _accepted(
     accept, context = how
     start = sentence_start(text, match.start())
     words = text[start : match.start()]
-    return not (
-        negated(text, match.start())
-        or not accept(words, row in _CLAUSE_ROWS)
-        or _a_part_named(start, MARKS.sub(" ", words).strip(), context)
-        or (row not in _AFTER_A_GRANT and context.grant_end <= start)
+    plain = MARKS.sub(" ", words).strip()
+    if negated(text, match.start()) or (
+        row not in _AFTER_A_GRANT and context.grant_end <= start
+    ):
+        return False
+    return (
+        accept(words, row in _CLAUSE_ROWS) and not _a_part_named(start, plain, context)
+    ) or (context.party_at >= start and _titled(text, start, plain, context.page))
+
+
+def _titled(text: str, start: int, words: str, page: Page) -> bool:
+    """Whether the subject of *words*, those of the sentence at *start*
+    before a phrase, is the work the page is about (``choicework``), with
+    no other verb and no other time after it."""
+    match = is_the_work(text, start, words, page)
+    return (
+        match is not None
+        and _RE_LINK.fullmatch(match["link"]) is not None
+        and _RE_NOT_NOW.search(words) is None
     )
 
 
@@ -372,6 +392,26 @@ _RE_ID: Final = re.compile(r"[A-Za-z0-9]+(?:[.-][A-Za-z0-9]+)*", re.ASCII)
 
 _RE_ADDRESS: Final = re.compile(r"\bhttps?://[^\s<>()]*", re.IGNORECASE | re.ASCII)
 
+# A Creative Commons licence, as a README names the one of its images.
+_RE_COMMONS: Final = re.compile(
+    r"\bCC[ -]BY\b|\bcreative commons\b", re.IGNORECASE | re.ASCII
+)
+# The items of a list, each with the indented lines below it.
+_RE_ITEMS: Final = re.compile(
+    r"\s*(?:^[ \t]*[*+-][ \t][^\n]*\n?(?:[ \t]+[^\n]*\n)*)+", re.MULTILINE
+)
+# The end of a statement whose list comes after it ("under either of:").
+_RE_LEADS_IN: Final = re.compile(r"(?:\bof|:)\s*$")
+# What a README holds after its choice that is no entry of a list: Rust's
+# sentence on contributions, and where a link of Markdown points.
+_RE_NO_ENTRY: Final = re.compile(
+    r"\bunless\s+you\s+explicitly\s+state\s+otherwise,\s+any\s+contribution"
+    r"(?:[^.]|\.[0-9]){1,300}?\bdual[\s-]+licen[cs]ed as"
+    r"\s+above,\s+without\s+any\s+additional\s+terms\s+or\s+conditions\."
+    r"|^[ ]{0,3}\[[^\]\n]+\]:[ \t]*\S+(?:[ \t]+[\"'(][^\n]*)?$",
+    re.IGNORECASE | re.ASCII | re.MULTILINE,
+)
+
 # A statement whose subject is plainly the whole work, a bundled part of
 # another licence or not; "This file" and "This library" may be one of many.
 _RE_WHOLE_WORK: Final = re.compile(
@@ -385,20 +425,51 @@ def of_one_entry(
 ) -> bool:
     """Whether the *statements* of a choice *text* holds may be of one entry
     of a list ("NumPy is dual licensed ... MyApp: GPLv3"): one has a subject
-    other than :data:`_RE_WHOLE_WORK`, and *text* says more than the offer
+    other than :data:`_RE_WHOLE_WORK` that the page's title does not show to
+    be the work (``choicework``), and *text* says more than the offer
     does (:func:`_says_more`): before the first, a word of a licence or an
     ID of the List (*listed*), as prose stands there too; after it, anything,
     as no list of words holds every name of a licence."""
     if all(_RE_WHOLE_WORK.match(MARKS.sub(" ", s).strip()) for s in statements):
         return False
     first = min(text.find(statement) for statement in statements)
+    page = page_of(text)
+    if all(_names_the_page(text, statement, page) for statement in statements):
+        # Other sections come after it: an entry only by a licence of theirs.
+        for statement in statements:
+            text = _without_offer(text, statement)
+        rest = " ".join(_says_more(_RE_NO_ENTRY.sub("\n\n", text[first:])))
+        return _RE_COMMONS.search(rest) is not None or _tells_of_a_licence(rest, listed)
     before, after = text[:first], text[first:]
     for statement in statements:
         after = after.replace(statement, "\n\n")
-    told = " ".join(_says_more(before))
-    if _RE_LICENCE_WORD.search(told) or any(map(listed, set(_RE_ID.findall(told)))):
+    if _tells_of_a_licence(" ".join(_says_more(before)), listed):
         return True
     return any(_RE_WORD.search(words) is not None for words in _says_more(after))
+
+
+def _without_offer(text: str, statement: str) -> str:
+    """*text* without *statement* and the list it leads in ("under either
+    of", then "* MIT license")."""
+    at = text.find(statement)
+    end = at + len(statement)
+    if _RE_LEADS_IN.search(statement):
+        items = _RE_ITEMS.match(text, end)
+        end = items.end() if items else end
+    return f"{text[:at]}\n\n{text[end:]}"
+
+
+def _names_the_page(text: str, statement: str, page: Page) -> bool:
+    """Whether the subject of *statement* is the work *page* is about."""
+    words = MARKS.sub(" ", statement).strip()
+    return is_the_works_page(text, text.find(statement), words, page)
+
+
+def _tells_of_a_licence(words: str, listed: Callable[[str], bool]) -> bool:
+    """Whether *words* hold a word of a licence or an ID of the List."""
+    return _RE_LICENCE_WORD.search(words) is not None or any(
+        map(listed, set(_RE_ID.findall(words)))
+    )
 
 
 def _says_more(text: str) -> Iterator[str]:

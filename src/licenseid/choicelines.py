@@ -18,8 +18,10 @@ __all__ = [
     "MARKS",
     "REACH",
     "SENTENCE_END",
+    "copyright_line",
     "foreword",
     "harmless",
+    "licence_heading",
     "opening",
     "previous_start",
     "sentence_end",
@@ -146,7 +148,7 @@ def sentence_start(text: str, at: int) -> int:
         # The whole line: the initial in "Copyright 2020 J. Smith" cut it.
         reach = max(0, start - REACH)
         line = text[max(reach, text.rfind("\n", reach, start) + 1) : end]
-        if (words := _words(line)) and not _copyright(words):
+        if (words := _words(line)) and not copyright_line(words):
             break
         start = end + 1
     return start
@@ -181,7 +183,7 @@ def previous_start(text: str, start: int) -> int:
     return sentence_start(text, max(0, len(head) - 1)) if head else start
 
 
-def _copyright(words: str) -> bool:
+def copyright_line(words: str) -> bool:
     """Whether *words* are a copyright line and nothing more."""
     match = _RE_COPYRIGHT.fullmatch(words)
     if match is None:
@@ -235,7 +237,7 @@ def harmless(sentence: str) -> bool:
     return (
         not lines
         or _RE_POINTER.fullmatch(_RE_LINE_MARKS.sub(" ", bare)) is not None
-        or all(map(_copyright, lines))
+        or all(map(copyright_line, lines))
     )
 
 
@@ -461,7 +463,25 @@ def _heading(words: str) -> bool:
     """Whether the words of a line are a heading of the licence or a
     copyright line: never a line that says more ("Copyright 2020 Foo. This
     product bundles jQuery.")."""
-    return _RE_HEADING.fullmatch(words) is not None or _copyright(words)
+    return _RE_HEADING.fullmatch(words) is not None or copyright_line(words)
+
+
+def licence_heading(text: str, start: int) -> int | None:
+    """Where the line of the heading of the licence starts that comes right
+    before *start* in *text* ("## License"), nothing but blank lines, its
+    underline and copyright lines between, within :data:`REACH`; else None."""
+    end = start
+    while end > max(0, start - REACH):
+        at = text.rfind("\n", 0, end - 1) + 1
+        words = _words(text[at:end])
+        if words and copyright_line(words):
+            pass
+        elif _RE_HEADING.fullmatch(words):
+            return at
+        elif words and not _RE_RULE.fullmatch(words):
+            return None
+        end = at
+    return None
 
 
 def opening(text: str) -> tuple[int, tuple[tuple[int, str], ...]]:

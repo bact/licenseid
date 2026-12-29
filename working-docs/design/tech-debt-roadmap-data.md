@@ -85,10 +85,6 @@ What is left of the 0.10.0 review; the rest is in
 None changes an answer of a normal call. Most are about a file that
 changes under a kept detector or a running call:
 
-- `database: 183 days old; run 'licenseid update'` stays after that `update`
-  when there is no newer list: `database._skip` does not store the check
-  (`last_check_datetime` is written only with the rows). `--force` ends it
-  (found 2026-12-29).
 - A readable file of a newer build put in its place is read without the
   `build vN newer` warning that opening it gives.
 - A file put in place with the same `last_update_datetime` is not seen.
@@ -132,3 +128,16 @@ words as a short text, where `shorttext.SHORT_TEXT_WORDS` is 30.
   measure (recall by fixture family, the tier trace) is in `speedgate` or
   judged not needed; or build the database with `tests/packaged_list.py`.
 - Impact 2, Risk 1, Effort 2.
+
+## 97. LicenseID 0.12.0: `magika` 2 and Python 3.15 — Priority 20
+
+Decided 2026-12-29: both go into 0.12.0, and 0.11.x stays with `magika` 1
+and Python 3.10 to 3.14, so the version tells the dependency. PR #407
+(draft) holds the 3.15 work and the checklist.
+
+- `magika` 1 needs `onnxruntime`, which has no wheel for Python 3.15; 2.0
+  does not need it. Only a release candidate of 2.0 is out.
+- **Fix**: when `magika` 2.0 is final, require it on every Python, check
+  that a Pitloom release works with it and raise the release pins, then
+  merge PR #407 after a full CI run.
+- Impact 3, Risk 2, Effort 2.
