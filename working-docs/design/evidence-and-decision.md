@@ -167,8 +167,8 @@ Each step keeps the golden set, the CLI matrix and the accuracy tests as
 they are, unless a step says otherwise.
 
 1. **Evidence types and output.** A record type for evidence; the present
-   readers emit records; `detect --json` gains an `evidence` list. No answer
-   moves. The proposal: "Step 1, proposed" below.
+   readers emit records, listed by a call of its own. No answer moves. The
+   proposal: "Step 1, proposed" below.
 2. **Notices as data.** A rule store and one exact matcher (token sequence,
    contiguous, `{{ }}` for necessary words, template variables). Seed it
    from what `gplheaders` and `markers` recognise; retire each regular
@@ -183,9 +183,10 @@ they are, unless a step says otherwise.
 5. **A rule budget.** A ratchet on hand-written readers (lines, regular
    expressions), as the complexity ceilings are: a new phrasing is data.
 
-## Step 1, proposed (2026-12-29; not decided)
+## Step 1, proposed (2026-12-29)
 
-**A call of its own**, `LicenseDetector.evidence(text)`, not a key of `detect()`.
+**A call of its own** (decided 2026-12-29), `LicenseDetector.evidence(text)`,
+not a key of `detect()`:
 
 - `detect()` stops at the first certain fact, so it has no full list to
   print: a tag ends it before any text is searched. A full list on every call
@@ -228,10 +229,9 @@ record has been used.
 
 **To decide**:
 
-1. A call of its own (recommended), or a key of `detect --json` as step 1 says
-   above.
+1. Whether to build it: Pitloom, the one known consumer, is asked first
+   (2026-12-29).
 2. Whether (1) alone is worth a release, or only with notices.
-3. Whether Pitloom wants it: it is the one known consumer.
 
 ## Decisions still to take on the rules (from the review of 2026-10-02)
 
