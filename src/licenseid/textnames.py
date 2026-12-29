@@ -34,9 +34,10 @@ from typing import TYPE_CHECKING, Final
 
 from licenseid.database import LicenseDatabase
 from licenseid.dbreads import text_parts
+from licenseid.matchcontext import MatchContext
 from licenseid.textcorpus import input_tokens
 from licenseid.types import InternalMatch, RawMatch, Variant
-from licenseid.variants import replacement_of
+from licenseid.variants import DEFAULT, replacement_of
 from licenseid.wholetexts import Found
 
 if TYPE_CHECKING:  # it imports this module
@@ -177,6 +178,22 @@ def held_texts(
     if found is None:
         return None
     return named_texts(found.rows, answer, variant, text_groups(db, found.rows))
+
+
+def with_texts(
+    db: LicenseDatabase,
+    settled: list[RawMatch | InternalMatch],
+    ctx: MatchContext,
+    found: Found | None,
+) -> list[RawMatch | InternalMatch]:
+    """*settled*, each result given the List texts the input holds whole
+    (:func:`held_texts`, from the search *found*): a fact about the input,
+    so every result has it."""
+    texts = held_texts(db, settled, ctx.request.get("variant", DEFAULT), found)
+    if texts is not None:
+        for match in settled:
+            match["texts"] = texts
+    return settled
 
 
 def input_texts(

@@ -1,6 +1,6 @@
 ---
 Created: 2026-08-19
-Last-Modified: 2026-12-24
+Last-Modified: 2026-12-29
 SPDX-FileContributor: Arthit Suriyawongkul
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
@@ -297,6 +297,7 @@ keeps in a line and sends a reader here for are in
 | 2026-12-24 | [tech-debt-resolved-0-10-5.md](tech-debt-resolved-0-10-5.md) | record | The roadmap items resolved from 2026-12-24 on: the closures of 0.10.5. New entries go here. |
 | 2026-12-24 | [tech-debt-resolved-index.md](tech-debt-resolved-index.md) | index | Which of the seven logs holds each closed roadmap item. |
 | 2026-12-24 | [agent-rules.md](agent-rules.md) | binding rules | The rules `AGENTS.md` keeps in a line, in full, by its sections, with the reasons; gathered from the ends of twelve notes. |
+| 2026-12-29 | [compare.md](compare.md) | prototype (branch `compare-texts`) | `LicenseDetector.compare()`: every difference in words between a text and one licence's List text, with its place and no verdict. |
 
 Work not yet built lives under [`../design/`](../design/), not in this
 table: this directory records what shipped, and the paths tried and

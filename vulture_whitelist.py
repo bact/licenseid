@@ -38,6 +38,9 @@ schema  # resolvertypes
 input  # resolvertypes
 resolver  # resolvertypes
 components  # resolvertypes
+file_text  # comparetypes
+file_words  # comparetypes
+copyright  # comparetypes
 
 # NamedTuple field compared by sort order, never read by name.
 negative_key  # wholetexts
@@ -61,6 +64,7 @@ _keep_alive  # database
 # Public API, tools and test hooks.
 get_all_names_and_ids  # database: docs/python-api.md
 read_text_field  # result: reads a record field back
+compare  # detector: LicenseDetector.compare, API only
 NO_ANSWER_REASONS  # result: tools/cli_matrix
 to_bundle  # spdxdata: tools/build_bundle.py
 reset_choice  # listsource: test hook

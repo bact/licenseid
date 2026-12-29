@@ -9,6 +9,14 @@ The format is based on
 and this project adheres to
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- `LicenseDetector.compare(text, license_id)`: every difference in words
+  between a text and one licence's SPDX text, each with its place; `detect`
+  does not change
+
 ## [0.10.6] - 2026-12-24
 
 ### Changed

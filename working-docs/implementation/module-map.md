@@ -1,6 +1,6 @@
 ---
 Created: 2026-12-02
-Last-Modified: 2026-12-24
+Last-Modified: 2026-12-29
 SPDX-FileContributor: Arthit Suriyawongkul
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
@@ -117,9 +117,12 @@ public name and loads it at first use.
 - `retrieval`: Tier 1: one gram lookup a call, filters, markers and hints.
 - `similarity`: Tier 2 scores, the fingerprint bonus; a long input against
   a licence's core too.
+- `comparetypes`: the result of `compare()`.
 - `templatevars`: where the variable parts of a template sit in its text.
 - `textcandidates`: one candidate set an input for every reader of
   `wholetexts.found_texts`; the texts it searches and scores.
+- `textcompare`: `LicenseDetector.compare()`: where one licence stands in a
+  text, its optional words, the runs as the caller sees them.
 - `textcorpus`: the List texts as word codes.
 - `textdoubt`: whether a look-alike casts doubt on a hit of the whole-text
   search.
@@ -132,9 +135,11 @@ public name and loads it at first use.
 - `textmask`: the fit of a text with its template's variable parts left
   out.
 - `textnames`: `TEXTS` of a result: the List texts the input holds whole.
+- `textruns`: the runs of words in which a file differs from a List text.
 - `textstore`: the stored form of the coded texts and its checks (pure).
 - `textties`: no answer where another licence's text fits a fragment as
   well.
+- `wordoffsets`: where each normalised word stands in the text as given.
 - `wholetexts`: the whole-text search: key, overlap, spans kept.
 - `textdiff`: the two sides of the word diff of `detect --diff`.
 - `wordregion`: where a fragment sits in a text, by its words.

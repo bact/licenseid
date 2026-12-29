@@ -10,14 +10,14 @@ https://spdx.github.io/spdx-spec/v3.0.1/annexes/license-matching-guidelines-and-
 """
 
 import re
-from collections.abc import Mapping
-from typing import Final, Literal
+from collections.abc import Callable, Iterator, Mapping
+from typing import Final, Literal, TypeAlias
 
 # Guideline 0 (practical): HTML detection heuristic.
 # Closing tags (</p>, </div>, ...) appear only in real HTML — unlike opening
 # tags, they are never used as plain-text placeholders such as <year> or
 # <organization> that appear in license templates.
-_RE_HTML_TAG: Final = re.compile(r"</[a-z][a-z0-9]*\s*>", re.IGNORECASE)
+RE_HTML_TAG: Final = re.compile(r"</[a-z][a-z0-9]*\s*>", re.IGNORECASE)
 
 # Guideline 2: Collapse any sequence of whitespace to a single space.
 _RE_WHITESPACE: Final = re.compile(r"\s+")
@@ -219,7 +219,7 @@ _RE_COPYRIGHT_SYMBOL: Final = re.compile(r"[©Ⓒⓒ]")
 # "(?:[ \t]+\S+)" (horizontal whitespace, not \s) is what enforces the
 # newline stop: a "\n" can't satisfy "[ \t]+", so the repetition can't
 # continue past one even when the word-count budget isn't exhausted.
-_RE_COPYRIGHT_NOTICE: Final = re.compile(
+RE_COPYRIGHT_NOTICE: Final = re.compile(
     r"(?:"
     r"(?:[©Ⓒⓒ]|\(c\))(?:[ \t]+\S+){0,25}"
     r"|copyright(?=[ \t]+(?:\S+[ \t]+){0,10}?\S*(?:\d|[©Ⓒⓒ]|\(c\)|<year>))"
@@ -231,7 +231,7 @@ _RE_COPYRIGHT_NOTICE: Final = re.compile(
 # Guideline 12: http:// and https:// are equivalent.
 _RE_HTTPS: Final = re.compile(r"https://")
 
-# Guideline 9 (copyright notice removal) is implemented (_RE_COPYRIGHT_NOTICE
+# Guideline 9 (copyright notice removal) is implemented (RE_COPYRIGHT_NOTICE
 # above) but OFF by default.  A full corpus benchmark (bench_compare.py,
 # main vs a branch with this step enabled) showed a broad recall regression
 # (-0.72% overall; worst on mixed content and Tier 0.5/Tier 1 recall,
@@ -249,6 +249,39 @@ _RE_HTTPS: Final = re.compile(r"https://")
 _STRIP_COPYRIGHT_NOTICE: Final[bool] = False
 
 
+#: One step of ``normalize_text``: a pattern and what replaces its matches,
+#: or no pattern for the lowercasing (step 10).
+Rewrite: TypeAlias = tuple[re.Pattern[str] | None, str | Callable[[re.Match[str]], str]]
+
+
+def _varietal_word(found: re.Match[str]) -> str:
+    """The canonical spelling of a varietal word (guideline 7)."""
+    return _VARIETAL_WORDS[found.group(0)]
+
+
+def rewrites(line_rules: bool = True) -> Iterator[Rewrite]:
+    """Steps 2 to 14 of ``normalize_text``, in order: the one list of them,
+    which ``licenseid.wordoffsets`` runs too, keeping positions."""
+    if line_rules:
+        yield _RE_COMMENT_PREFIX, ""  # 2
+    # 3. Before lowercasing and the punctuation sweep, so the (c) / © / digit
+    # cues are still present. See _STRIP_COPYRIGHT_NOTICE: off by default.
+    if _STRIP_COPYRIGHT_NOTICE:
+        yield RE_COPYRIGHT_NOTICE, ""
+    if line_rules:
+        yield _RE_SEPARATOR, " "  # 4
+        yield _RE_BULLETS, ""  # 5
+    yield _RE_HTTPS, "http://"  # 6
+    yield _RE_COPYRIGHT_SYMBOL, "(c)"  # 7
+    yield RE_DASHES, " "  # 8
+    yield RE_QUOTES, "'"  # 9
+    yield None, ""  # 10
+    yield _RE_WHITESPACE, " "  # 11: must run before step 12 (docstring)
+    yield _RE_VARIETAL, _varietal_word  # 12: single pass, lowercase by now
+    yield _RE_NON_WORD, " "  # 13
+    yield _RE_WHITESPACE, " "  # 14
+
+
 def normalize_text(text: str, *, line_rules: bool = True) -> str:
     """Normalise license text per SPDX License List Matching Guidelines.
 
@@ -257,7 +290,7 @@ def normalize_text(text: str, *, line_rules: bool = True) -> str:
     1.  HTML to plain text (when HTML markup is detected).
     2.  Code comment prefix removal (guideline 5a).  Before copyright
         notice removal (step 3), which does not depend on it: the notice
-        rule is not anchored to a line start (see the _RE_COPYRIGHT_NOTICE
+        rule is not anchored to a line start (see the RE_COPYRIGHT_NOTICE
         comment), so it finds "# Copyright (c) ..." with the marker or
         without.
     3.  Copyright notice line removal (guideline 9) — OFF by default, see
@@ -289,7 +322,7 @@ def normalize_text(text: str, *, line_rules: bool = True) -> str:
     3 is re-enabled, it stops being idempotent: copyright-notice detection
     is a bounded heuristic, not an exact parse of "the notice line" — it
     matches a "copyright"/"(c)"/"©" cue anywhere in the text (deliberately
-    not anchored to line start — see the _RE_COPYRIGHT_NOTICE comment for
+    not anchored to line start — see the RE_COPYRIGHT_NOTICE comment for
     why) and then deletes up to 25 following words, stopping early only if
     a real newline is hit first. On ordinary multi-line input this
     reliably isolates just the notice. But because normalize_text()
@@ -310,7 +343,7 @@ def normalize_text(text: str, *, line_rules: bool = True) -> str:
     """
     # 1. HTML to plain text.  Newline separator preserves line structure for
     # the line-based rules below (copyright notices, comments, bullets).
-    if _RE_HTML_TAG.search(text):
+    if RE_HTML_TAG.search(text):
         # Local import: bs4 costs ~30ms at import time and is only needed
         # for the (uncommon) HTML-input case, so it's not worth paying that
         # cost on every normalize_text() call / CLI startup.
@@ -319,47 +352,7 @@ def normalize_text(text: str, *, line_rules: bool = True) -> str:
         soup = BeautifulSoup(text, "html.parser")
         text = soup.get_text(separator="\n")
 
-    # 2. Code comment prefixes (per-line)
-    if line_rules:
-        text = _RE_COMMENT_PREFIX.sub("", text)
-
-    # 3. Copyright notice removal (before lowercasing/punctuation strip so
-    # the (c) / © / digit cues are still present).  See
-    # _STRIP_COPYRIGHT_NOTICE for why this is off by default.
-    if _STRIP_COPYRIGHT_NOTICE:
-        text = _RE_COPYRIGHT_NOTICE.sub("", text)
-
-    # 4. Repeated separator characters
-    if line_rules:
-        text = _RE_SEPARATOR.sub(" ", text)
-
-    # 5. Bullets and list markers (per-line)
-    if line_rules:
-        text = _RE_BULLETS.sub("", text)
-
-    # 6. URL protocol
-    text = _RE_HTTPS.sub("http://", text)
-
-    # 7. Copyright symbol
-    text = _RE_COPYRIGHT_SYMBOL.sub("(c)", text)
-
-    # 8. Dashes / hyphens
-    text = RE_DASHES.sub(" ", text)
-
-    # 9. Quotes
-    text = RE_QUOTES.sub("'", text)
-
-    # 10. Case
-    text = text.lower()
-
-    # 11. Whitespace collapse (see docstring: must run before step 12)
-    text = _RE_WHITESPACE.sub(" ", text).strip()
-
-    # 12. Varietal word spelling (single pass; input is lowercase by now)
-    text = _RE_VARIETAL.sub(lambda m: _VARIETAL_WORDS[m.group(0)], text)
-
-    # 13. Remaining punctuation
-    text = _RE_NON_WORD.sub(" ", text)
-
-    # 14. Final whitespace collapse
-    return _RE_WHITESPACE.sub(" ", text).strip()
+    # Steps 2 to 14
+    for pattern, replacement in rewrites(line_rules):
+        text = text.lower() if pattern is None else pattern.sub(replacement, text)
+    return text.strip()

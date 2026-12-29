@@ -183,7 +183,7 @@ def chain_pattern(patterns: Sequence[str]) -> str:
     return parts[0] if len(parts) == 1 else " ".join(f"({part})" for part in parts)
 
 
-def _chains(regions: Sequence[VarRegion]) -> list[list[VarRegion]]:
+def var_chains(regions: Sequence[VarRegion]) -> list[list[VarRegion]]:
     """*regions* (in order) in runs whose each next one starts where the
     one before ends: two vars side by side ("the copyright holder" then
     "disclaim" in MIT-CMU) have no matched word between them."""
@@ -267,7 +267,7 @@ def exempt_runs(
     against a masked hit) drops the touch and FILL_SLACK bounds: only the
     pattern holds a fill back."""
     exempt = Exempt(coded.text, blocks, text_chars, span_text, unbounded)
-    for chain in _chains(coded.regions):
+    for chain in var_chains(coded.regions):
         if not exempt.take(chain) and len(chain) > 1:
             for region in chain:
                 exempt.take([region])
