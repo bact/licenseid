@@ -96,11 +96,12 @@ def header_of(text: str) -> tuple[str, int] | None:
     none, or with one past :data:`HEADER_REACH`."""
     before = _RE_BEFORE.match(text)
     start = before.end() if before else 0
-    # One character more: a comment that reaches it is too long, or cut. A file
-    # of nothing but comments costs no more than a header does.
-    stop = start + HEADER_REACH + 1
+    # Read no further than a header may be long: a file of nothing but comments
+    # costs no more. Lines cut there end at the cut, or one character before it,
+    # between the two of a mark ("//").
+    stop = start + HEADER_REACH + 2
     comment = _RE_COMMENT.match(text, start, stop)
-    if comment is None or comment.end() == stop:
+    if comment is None or comment.end() > start + HEADER_REACH:
         return None
     return _RE_OTHER_MARKS.sub("#", comment[0]), comment.end()
 

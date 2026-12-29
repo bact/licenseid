@@ -203,12 +203,20 @@ def test_a_comment_beside_the_header_is_read_with_it(
         ("#include <a.h>\n#include <b.h>\ncode", None),
         ("code /* a */ code", None),
         (f"/*{'a' * HEADER_REACH}*/", None),
-        ("// a\n" * HEADER_REACH, None),
     ],
 )
 def test_the_header_of_a_file(text: str, rest: str | None) -> None:
     found = header_of(text)
     assert (found and text[found[1] :]) == rest
+
+
+@pytest.mark.parametrize("mark", ["//", "#", "--", ";", "%"])
+@pytest.mark.parametrize("width", range(1, 8))
+def test_a_run_of_lines_cut_at_the_limit_is_no_header(mark: str, width: int) -> None:
+    line = f"{mark} {'a' * width}\n"
+    assert header_of(line * HEADER_REACH) is None
+    fits = line * (HEADER_REACH // len(line))
+    assert header_of(f"{fits}code") is not None
 
 
 @pytest.mark.parametrize("mark", ["/*!", "//!", "--", ";;", "%", '"""', "/***!"])
