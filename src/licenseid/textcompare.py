@@ -35,7 +35,15 @@ from licenseid.textcorpus import CodedText, CorpusEntry, TextCorpus
 from licenseid.textgrams import split_words
 from licenseid.textinput import reject_lone_surrogate
 from licenseid.textlocate import Budget, LimitReached, Window, build_index, windows
-from licenseid.textruns import Block, Pair, Run, Span, find_runs, settled
+from licenseid.textruns import (
+    Block,
+    Pair,
+    Run,
+    Span,
+    find_runs,
+    settled,
+    without_fragments,
+)
 from licenseid.wordoffsets import PlacedText, placed_text
 
 #: The share of the licence's words, its optional parts left out, that the
@@ -47,8 +55,9 @@ MIN_SHARE: Final = 0.50
 STRAY_WORDS: Final = 3
 STRAY_GAP: Final = 10
 # A mark that ends a sentence, or an empty line.
-_RE_END: Final = re.compile(r"[.;:](?=\s)|\n[ \t\r]*\n")
-_RE_EMPTY_LINE: Final = re.compile(r"\n[ \t\r]*\n")
+_RE_END: Final = re.compile(r"[.;:](?=\s)|\n[^\w\n]*\n")
+# With no word on it: "#" and " * " are the empty lines of a comment.
+_RE_EMPTY_LINE: Final = re.compile(r"\n[^\w\n]*\n")
 
 
 def compare_text(db: LicenseDatabase, text: str, license_id: str) -> TextComparison:
@@ -107,7 +116,7 @@ def _compare(
         sentence_ends(text, placed, _RE_EMPTY_LINE),
     )
     shown = _Shown(text, placed, pair)
-    blocks = settled(pair, blocks, shown.starts_sentence)
+    blocks = without_fragments(pair, settled(pair, blocks, shown.starts_sentence))
     result["start"], result["end"] = shown.chars(
         (blocks[0][1], blocks[-1][1] + blocks[-1][2])
     )

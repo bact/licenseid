@@ -10,7 +10,7 @@ import pytest
 
 from licenseid import textcompare
 from licenseid.textcorpus import TextCorpus, TextRow, VarRegion
-from licenseid.textruns import Block, Pair, Run, find_runs, settled
+from licenseid.textruns import Block, Pair, Run, find_runs, settled, without_fragments
 
 
 def pair(licence: str, file: str, optional: str | None = None) -> Pair:
@@ -150,3 +150,40 @@ def test_missing_words_are_optional_where_they_can_be(
     both = pair(licence, file, optional)
     runs = find_runs(both, settled(both, blocks, lambda _: False))
     assert [run.place for run in runs] == ["optional"]
+
+
+@pytest.mark.parametrize(
+    ("title", "part", "at", "size", "kept"),
+    [
+        (0, 30, 15, 9, False),
+        (0, 30, 15, 10, True),  # ten words are a match
+        (0, 14, 9, 5, True),  # nine words missing before them
+        (0, 15, 10, 5, False),  # ten
+        (0, 15, 0, 5, True),  # they go on from the terms
+        (30, 0, 15, 5, True),  # the title
+    ],
+)
+def test_a_few_words_of_a_part_left_out(
+    title: int, part: int, at: int, size: int, kept: bool
+) -> None:
+    """The licence: an optional title, 20 terms, another optional *part*. The
+    file: the terms, and *size* words of one of the two, from its word *at*."""
+    words = [f"w{number}" for number in range(title + 20 + part)]
+    marks = "o" * title + "." * 20 + "o" * part
+    terms = (title, size if title else 0, 20)
+    few = (at, 0, size) if title else (20 + at, 20, size)
+    blocks = sorted([terms, few])
+    both = pair(" ".join(words), " ".join(words), marks)
+    assert without_fragments(both, blocks) == (blocks if kept else [terms])
+
+
+@pytest.mark.parametrize(
+    ("marks", "accepted"), [("3 2 1", True), ("4 3 2 1", None), ("2 b", True)]
+)
+def test_list_marks_that_stand_together(marks: str, accepted: bool | None) -> None:
+    """Three at most, one of them a letter."""
+    regions = (VarRegion(1, 1, ".{0,20}"),)
+    size = len(marks.split())
+    both = Pair(["x", "y"], ["x", *marks.split(), "y"], [False] * 2, regions)
+    (run,) = find_runs(both, [(0, 0, 1), (1, size + 1, 1)])
+    assert run.accepted is accepted

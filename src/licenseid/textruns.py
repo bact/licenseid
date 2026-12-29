@@ -44,8 +44,12 @@ _WILDCARD: Final = re.compile(r"(?<!\\)(?:\.|\[\^[^\]]+\])[*+{]")
 # would take "not" or "Do no evil with it.".
 _MARK_PATTERN: Final = ".{0,20}"
 _MARK: Final = re.compile(r"[0-9]{1,3}|[a-z]|[ivx]{1,5}")
-# Marks that stand together, as "2 b i". More of them can spell a word.
+# Marks that stand together, as "2 1 b", have one letter: two spell "no".
 _MAX_MARKS: Final = 3
+#: Fewer words than this of an optional part, with as many missing beside
+#: them, are a chance match: "You may not use this file." for the appendix of
+#: Apache-2.0 ("you may not use this file except in compliance with ...").
+FRAGMENT_WORDS: Final = 10
 
 
 class Run(NamedTuple):
@@ -191,15 +195,17 @@ def _taken(
         return _marks(words), False
     pattern = chain_pattern([region.pattern for region in chain])
     is_open = any(_WILDCARD.search(region.pattern) for region in chain)
-    # A mark kept before a part of its own, as in a text on one line.
-    if chain[0].pattern == _MARK_PATTERN and _marks(words[:1]):
-        words = words[1:]
     return fill_matches(pattern, " ".join(words)), is_open
 
 
 def _marks(words: Sequence[str]) -> bool:
     """Whether *words* are what is left of list marks, or none."""
-    return len(words) <= _MAX_MARKS and all(_MARK.fullmatch(word) for word in words)
+    letters = [word for word in words if not word.isdigit()]
+    return (
+        len(words) <= _MAX_MARKS
+        and len(letters) <= 1
+        and all(_MARK.fullmatch(word) for word in words)
+    )
 
 
 def _stands_apart(pair: Pair, matched: Sequence[int | None], fill: Span) -> bool:
@@ -243,6 +249,7 @@ def _fills(pair: Pair, matches: _Matches) -> tuple[list[Run], list[tuple[Span, S
         if words != pair.licence[start:end]:
             fill = _name_only(pair, fill)
             words = pair.file[slice(*fill)]
+        if words != pair.licence[start:end]:
             accepted, is_open = _taken(chain, pair.licence[start:end], words)
             # The List's words and more: the more is added, where the part
             # does not take it or a sentence ends between the two.
@@ -255,6 +262,52 @@ def _fills(pair: Pair, matches: _Matches) -> tuple[list[Run], list[tuple[Span, S
             )
         done.append(((start, end), fill))
     return runs, done
+
+
+def without_fragments(pair: Pair, blocks: Sequence[Block]) -> list[Block]:
+    """*blocks* without the chance matches in optional parts that the file
+    leaves out (FRAGMENT_WORDS): their words are added ones. The title, at the
+    start, is left as it is, and so are words that go on from the terms."""
+    if pair.optional is None:
+        return list(blocks)
+    pieces = _cut_by_part(pair.optional, blocks)
+    out: list[Block] = []
+    text_end = file_end = 0
+    for at, (text, file, size) in enumerate(pieces):
+        after = pieces[at + 1][0] if at + 1 < len(pieces) else len(pair.licence)
+        goes_on = (text, file) == (text_end, file_end)
+        if pair.optional[text] and size < FRAGMENT_WORDS and not goes_on:
+            low, high = _part(pair.optional, text)
+            missing = max(text - max(low, text_end), min(high, after) - text - size)
+            if low and missing >= FRAGMENT_WORDS:
+                continue
+        out.append((text, file, size))
+        text_end, file_end = text + size, file + size
+    return out
+
+
+def _cut_by_part(optional: Sequence[bool], blocks: Sequence[Block]) -> list[Block]:
+    """*blocks*, each cut where an optional part starts or ends."""
+    out: list[Block] = []
+    for text, file, size in blocks:
+        cuts = [
+            at
+            for at in range(1, size)
+            if optional[text + at] != optional[text + at - 1]
+        ]
+        for low, high in zip([0, *cuts], [*cuts, size]):
+            out.append((text + low, file + low, high - low))
+    return out
+
+
+def _part(optional: Sequence[bool], at: int) -> Span:
+    """The words of the optional part that word *at* is in."""
+    low = high = at
+    while low and optional[low - 1]:
+        low -= 1
+    while high < len(optional) and optional[high]:
+        high += 1
+    return low, high
 
 
 class _Places:

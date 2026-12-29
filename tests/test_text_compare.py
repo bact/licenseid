@@ -499,6 +499,55 @@ def test_list_marks_of_a_text_on_one_line(detector: LicenseDetector) -> None:
     runs = runs_of(detector.compare(text, "BSD-3-Clause"))
     assert {run["kind"] for run in runs} == {"filled"}
     assert all(run["accepted"] for run in runs)
-    spelt = edited("BSD-3-Clause", "1. Redistributions", "n o s a l e Redistributions")
+    spelt = edited("BSD-3-Clause", "1. Redistributions", "n o t Redistributions")
     runs = runs_of(detector.compare(spelt, "BSD-3-Clause"))
-    assert ("inside", "n o s a l e") in [(r["place"], r["file_words"]) for r in runs]
+    assert ("inside", "n o t") in [(r["place"], r["file_words"]) for r in runs]
+
+
+@pytest.mark.parametrize("end", ["", "END OF TERMS AND CONDITIONS\n\n"])
+@pytest.mark.parametrize(
+    "words",
+    ["You may not use this file", "You may not use the work"]
+    + ["You may not distribute the work"],
+)
+def test_a_sentence_is_not_read_as_a_missing_appendix(
+    detector: LicenseDetector, words: str, end: str
+) -> None:
+    """The appendix of Apache-2.0 has these words ("you may not use this file
+    except in compliance with the License"), most copies have no appendix."""
+    terms = long_text("Apache-2.0").partition("END OF TERMS")[0] + end
+    runs = runs_of(detector.compare(terms, "Apache-2.0"))
+    assert {run["kind"] for run in runs} == {"missing"}
+    runs = runs_of(detector.compare(f"{terms}{words}.", "Apache-2.0"))
+    added = [(r["place"], r["file_words"]) for r in runs if r["kind"] != "missing"]
+    assert added == [("after", words.lower())]
+
+
+def test_the_notice_of_an_appendix_is_read(detector: LicenseDetector) -> None:
+    """Apache-2.0 without the instructions of its appendix: its notice is
+    long enough to be found, and the copyright line is one."""
+    head, _, rest = long_text("Apache-2.0").partition("APPENDIX")
+    notice = rest[rest.index("Copyright [yyyy]") :]
+    text = head + notice.replace("[yyyy] [name of copyright owner]", "2024 Foo")
+    runs = runs_of(detector.compare(text, "Apache-2.0"))
+    assert [r["file_words"] for r in runs if r["kind"] != "missing"] == [
+        "copyright 2024 foo"
+    ]
+    assert runs[-1]["copyright"]
+
+
+@pytest.mark.parametrize("prefix", ["", "# ", " * ", "// ", "; "])
+def test_an_empty_line_of_a_comment(detector: LicenseDetector, prefix: str) -> None:
+    """It ends the copyright notice too."""
+    text = edited("MIT", "Permission is", "No permission is")
+    runs = runs_of(
+        detector.compare("\n".join(prefix + x for x in text.split("\n")), "MIT")
+    )
+    assert ("inside", "no") in [(run["place"], run["file_words"]) for run in runs]
+
+
+def test_a_part_left_as_it_is_gives_no_run(detector: LicenseDetector) -> None:
+    """The placeholders of the List's own text, and a changed term after."""
+    text = long_text("MIT").replace("Permission is", "No permission is", 1)
+    (run,) = runs_of(detector.compare(text, "MIT"))
+    assert (run["kind"], run["file_words"]) == ("added", "no")

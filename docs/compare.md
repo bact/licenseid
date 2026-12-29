@@ -73,7 +73,7 @@ Each entry of `runs` has these keys:
 | `start`, `end` | its characters in the text; the same number twice for `missing` |
 | `file_text` | what the text has there, as written |
 | `file_words`, `license_text` | the words of the text and of the licence, normalised; `None` for no word |
-| `copyright` | whether the words are in a copyright notice |
+| `copyright` | whether the words are in a copyright notice; `True` only for `filled`, `before` and `after` |
 | `accepted` | for `filled`: whether the template allows these words; else `None` |
 | `open` | for `filled`: whether the template allows any words there; else `None` |
 
