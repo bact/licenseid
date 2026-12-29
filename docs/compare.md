@@ -54,7 +54,7 @@ this version: run `licenseid update` after an upgrade.
 | `status` | Meaning |
 | - | - |
 | `compared` | `runs` holds every difference |
-| `not located` | the text holds under half of the licence's words, or changes all over it |
+| `not located` | the text holds under half of the words of the terms, or changes all over it |
 | `too long` | the text has over 400,000 characters or 50,000 words |
 | `limit reached` | the search of a crafted or very repetitive text was stopped |
 | `no text` | the database has no text of this licence |
@@ -83,7 +83,7 @@ Each entry of `runs` has these keys:
 | `optional` | in a part a copy may leave out, such as a title |
 | `variable` | in a part a copy may replace, such as the copyright holder |
 | `before`, `after` | outside the terms |
-| `unknown` | in the terms or an optional part: the stored data is damaged, so run `licenseid update --force` |
+| `unknown` | in the terms or an optional part: the database cannot say, as its stored data is damaged (`licenseid update --force` repairs it) or the licence has no usable template |
 
 The licence's template on the SPDX License List says which parts are optional
 or replaceable.
@@ -92,6 +92,8 @@ or replaceable.
 
 - A run `inside` is a changed term, or another wording of the same term.
   `compare()` cannot tell which.
+- An `added` run in an `optional` part can be a new term written there. Read its
+  words.
 - A `filled` run that is not `accepted` is a wording the template does not
   list.
 - A `filled` run that is `open` can hold more than a name: "Example Ltd, not for
@@ -106,5 +108,5 @@ or replaceable.
   numbers and equivalent spellings (`licence` and `license`).
 - A second copy of the licence: the best copy is compared, and the other one is
   a run `before` or `after`.
-- Positions in HTML: `start`, `end` and `file_text` are `None`. Tags, attribute
-  values, scripts and style sheets are not shown; comments are.
+- Positions in HTML: `start`, `end` and `file_text` are `None`. Tags with
+  their attributes, scripts and style sheets are not shown; comments are.

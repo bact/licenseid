@@ -70,15 +70,16 @@ Words added in the place of a missing optional part are an `added` run, never
 
 ## Limits
 
-- `unknown` is left for one case: stored codes that fail their check. The texts
-  are then read from the rows, which hold no template.
+- `unknown` is left for stored codes that fail their check (the texts are then
+  read from the rows, which hold no template) and for a licence with no usable
+  template (none in the List).
 - What normalisation folds is not seen: case, punctuation, list numbers and the
   listed spelling variants.
 - A moved paragraph is `missing` and `added`.
 - A file that holds a licence twice is compared at its best copy.
 - HTML has no positions: `start`, `end` and `file_text` are `None`. Only the
   tags of HTML are dropped (`htmltags`): words in `<...>` and comments are
-  shown. The content of `<script>` and `<style>` and attribute values are not.
+  shown. Attributes and the content of `<script>` and `<style>` are not.
 - Edits spread evenly over a text defeat the search. With 20% of the words
   replaced at random, a quarter to a third of MIT, BSD-3-Clause and ISC copies
   are `not located`; with 5 or 10%, none.
@@ -92,9 +93,8 @@ Words added in the place of a missing optional part are an `added` run, never
 On the 3.29.0 List, one process:
 
 - All 708 texts compared with themselves: no run.
-- Optional words of all 708 texts are known. In 705 they are those of the
-  templates, word by word. In 3 (Python-2.0, Bitstream-Charter, BitTorrent-1.0)
-  a repeated phrase has two equal readings.
+- Optional words of all 708 texts are known: those of the templates, word by
+  word.
 - Deriving them from the stored core instead, with no new build, left 308 texts
   unknown (Zlib, 0BSD and OFL-1.1 among them). In Pitloom's run on 3,370 real
   files, 11 harmless Zlib files were flagged for that reason.

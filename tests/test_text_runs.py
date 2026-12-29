@@ -133,3 +133,20 @@ def test_a_chance_match_far_from_the_licence_is_none() -> None:
     assert _located(words, words[:3] + far + words[3:]) == [rest]
     assert _located(words, words[:3] + far[:10] + words[3:]) == [(0, 0, 3), (3, 13, 97)]
     assert _located(words, words[:97] + far + words[97:]) == [(0, 0, 97)]
+
+
+@pytest.mark.parametrize(
+    ("licence", "file", "optional", "blocks"),
+    [
+        ("a b a c", "a c", ".oo.", [(0, 0, 1), (3, 1, 1)]),
+        ("x a b a c", "x a c", "..oo.", [(0, 0, 2), (4, 2, 1)]),
+        ("x a b a c", "x a c", ".oo..", [(0, 0, 2), (4, 2, 1)]),
+    ],
+)
+def test_missing_words_are_optional_where_they_can_be(
+    licence: str, file: str, optional: str, blocks: list[Block]
+) -> None:
+    """Of the equal readings ("a b" or "b a" left out), the template's."""
+    both = pair(licence, file, optional)
+    runs = find_runs(both, settled(both, blocks, lambda _: False))
+    assert [run.place for run in runs] == ["optional"]

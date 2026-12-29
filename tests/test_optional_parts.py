@@ -10,7 +10,7 @@ import pytest
 from template_texts import long_text, template
 
 from licenseid.normalize import normalize_text
-from licenseid.optionalparts import optional_spans, slide_missing
+from licenseid.optionalparts import optional_spans
 from licenseid.textcorpus import Span, TextCorpus, TextRow
 from licenseid.textgrams import split_words
 from licenseid.textstore import (
@@ -37,9 +37,10 @@ VAR = '<<var;name="v";original="{}";match=".+">>'
         (f"a {B}x {B}y{E} z{E} b", "a x y z b", ((1, 4),)),
         (f"{B}title{E}\n1. a", "title a", ((0, 1),)),  # the number is dropped
         (f"{B}by {VAR.format('me')}{E} a", "by me a", ((0, 2),)),
-        (f"a {B}b a{E} c", "a b a c", ((0, 2),)),  # as far left as it goes
+        (f"a {B}b a{E} c", "a b a c", ((1, 3),)),  # as marked
         # A stored word the template lacks: a term, but within such a part.
         (f"{B}one two{E} a b", "one new two extra a b", ((0, 3),)),
+        (f"{B}t{E} a {B}u{E}", "t x y u", ((0, 1), (3, 4))),  # two parts
         (f"a {B}x", "a x", None),  # malformed: not known
     ],
 )
@@ -49,11 +50,11 @@ def test_optional_spans(source: str, text: str, spans: tuple[Span, ...] | None) 
 
 
 def test_the_templates_of_a_group_share_a_part() -> None:
-    """A word is optional where every template says so; no template, not
-    known."""
+    """A word is optional where every template says so; not known with no
+    template, or one that cannot be read."""
     text = "t u a"
     assert optional_spans(text, [f"{B}t u{E} a", f"{B}t{E} u a"]) == ((0, 1),)
-    assert optional_spans(text, [f"{B}t{E} a u", f"a {B}"]) is not None
+    assert optional_spans(text, [f"{B}t u{E} a", f"a {B}"]) is None
     assert optional_spans(text, []) is None
 
 
@@ -69,22 +70,6 @@ def test_a_list_template(license_id: str, first: str) -> None:
     assert spans
     words = split_words(text)
     assert any(" ".join(words[a:b]).startswith(first) for a, b in spans)
-
-
-@pytest.mark.parametrize(
-    ("words", "spans", "moved"),
-    [
-        ("a b a c", [(1, 3)], [(0, 2)]),
-        ("a b c", [(1, 2)], [(1, 2)]),
-        ("x a a b", [(2, 3)], [(1, 2)]),
-        ("a b b c", [(0, 1), (2, 3)], [(0, 2)]),
-    ],
-)
-def test_slide_missing(
-    words: str, spans: list[tuple[int, int]], moved: list[tuple[int, int]]
-) -> None:
-    """Each cut as far left as it goes; those that meet are one."""
-    assert slide_missing(words.split(), spans) == moved
 
 
 def _raw(bodies: dict[str, str], head: str) -> RawEntry:

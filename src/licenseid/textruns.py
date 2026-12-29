@@ -106,10 +106,24 @@ def _room(pair: Pair, before: Block, after: Block) -> int:
     return count
 
 
+def _optional_shift(pair: Pair, before: Block, after: Block, room: int) -> int | None:
+    """How many words, *room* at most, to pass from *before* to *after* so
+    that the words missing between them are all optional, or None."""
+    start, end = before[0] + before[2], after[0]
+    if pair.optional is None or start == end:
+        return None
+    for shift in range(room + 1):
+        if all(pair.optional[start - shift : end - shift]):
+            return shift
+    return None
+
+
 def _slid(pair: Pair, before: Block, after: Block) -> Block | None:
-    """*after* with all of *before* taken up, if it can be."""
+    """*after* with all of *before* taken up, if it can be: not where that
+    makes terms of missing words that can be read as optional."""
     size = before[2]
-    if _room(pair, before, after) < size:
+    room = _room(pair, before, after)
+    if room < size or _optional_shift(pair, before, after, room) is not None:
         return None
     return after[0] - size, after[1] - size, after[2] + size
 
@@ -118,13 +132,16 @@ def _at_sentence(
     pair: Pair, before: Block, after: Block, starts_sentence: Callable[[int], bool]
 ) -> tuple[Block, Block]:
     """The two blocks with an added run between them moved to start where a
-    sentence does, and a missing one as far left as it goes."""
+    sentence does, and a missing one to where all its words are optional,
+    else as far left as it goes: "a b" left out of "a b a", or "b a"."""
     room = _room(pair, before, after)
     shift = room
     if before[0] + before[2] == after[0]:  # added words
         file_end = before[1] + before[2]
         shifts = [s for s in range(room + 1) if starts_sentence(file_end - s)]
         shift = shifts[0] if shifts else 0
+    elif (optional := _optional_shift(pair, before, after, room)) is not None:
+        shift = optional
     return (
         (before[0], before[1], before[2] - shift),
         (after[0] - shift, after[1] - shift, after[2] + shift),
