@@ -7,6 +7,7 @@
 warning ``database: N days old`` asks for that ``update``."""
 # pylint: disable=missing-function-docstring,protected-access
 
+import contextlib
 import os
 import sqlite3
 import time
@@ -136,6 +137,23 @@ def test_an_update_that_learns_of_no_latest_list_is_no_check(
         assert not db.update_from_remote()
     assert db_version(db) == "9.99"
     assert _metadata(db)[KEY] == checked
+
+
+def test_a_locked_database_is_a_warning_for_a_reading_handle_too(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    path = _installed(tmp_path, monkeypatch, _ago(days=200)).db_path
+    db = LicenseDatabase(path, create=False)
+    connect = sqlite3.connect
+    monkeypatch.setattr(
+        sqlite3, "connect", lambda *a, **k: connect(*a, **{**k, "timeout": 0})
+    )
+    with contextlib.closing(connect(path)) as other:
+        other.execute("BEGIN IMMEDIATE")
+        capsys.readouterr()
+        assert not db.update_from_remote()
+    (line,) = warnings_of(capsys.readouterr().err)
+    assert line.startswith("WARNING: database: write failed: OperationalError: ")
 
 
 def test_a_check_that_cannot_be_stored_is_a_warning(

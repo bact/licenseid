@@ -346,8 +346,9 @@ class LicenseDatabase(DatabaseHandle):
                     "INSERT OR REPLACE INTO db_metadata (key, value) VALUES (?, ?)",
                     ("last_check_datetime", now.isoformat()),
                 )
-        except sqlite3.Error as exc:
-            warn("database", "write failed", typed(exc))
+        except (sqlite3.Error, DatabaseNotReadyError) as exc:
+            # The second: a handle opened to read only (``create=False``).
+            warn("database", "write failed", typed(exc.__cause__ or exc))
 
     def _store(
         self,
