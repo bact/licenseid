@@ -46,6 +46,10 @@ RUST = (
         # A copyright line holds only its own line.
         "\nCopyright (c) 2020 Alice Smith\nThe GUI in gui/ is under the GPL.",
         "\nCopyright (c) 2020 Alice Smith\nSee COPYING.",
+        "\nCopyright (c) 2020 J. Smith\nThe GUI in gui/ is under the GPL.",
+        " Copyright (c) 2020 J. Smith The GUI in gui/ is under the GPL.",
+        # A letter ends a sentence but in a copyright line.
+        " The GUI is written in C. Commercial users must pay.",
         # A statement that is no choice of the work is terms of this one.
         " LibYAML is dual licensed as well. Commercial users must pay.",
         " This software is not dual licensed for the GUI.",
@@ -70,6 +74,9 @@ def test_a_next_sentence_of_terms_is_part_of_the_statement(after: str) -> None:
         " See https://example.org/license for details.",
         " Copyright 2020 The Authors.",
         "\nCopyright (c) 2020 Alice Smith",
+        "\nCopyright (c) 2020 J. Smith",
+        "\n * (c) 2020 J. R. Smith <js@example.org>",
+        "\nCopyright (c) 2020 J. Smith and A. Jones. All rights reserved.",
         "\n * Copyright (c) 2020 Alice Smith.\n * See COPYING.",
         "\n\nThe bundled readline is licensed under the GPL.",
         "\n *\n * Each file is subject to both licenses.",
@@ -482,3 +489,16 @@ def test_a_window_shares_whole_words_only() -> None:
     # Each of its 3-grams in the text, but glued to other words.
     assert not shares_words(window, " ".join(f"z{a} {b} {c}z" for a, b, c in grams))
     assert not shares_words("a b c d e f g h i", window)  # too few 3-grams
+
+
+def test_a_letter_ends_a_sentence_before_the_statement() -> None:
+    # Two sentences of one paragraph: the subject is the second's.
+    text = f"This tool is written in C.\n{DUAL}"
+    assert choice_statements(text) == [text]
+
+
+def test_many_initials_in_a_copyright_line_take_linear_time() -> None:
+    text = f"{DUAL}\nCopyright 2020" + " J." * 3000
+    start = time.perf_counter()
+    choice_statements(text * 5)
+    assert time.perf_counter() - start < slack(1)

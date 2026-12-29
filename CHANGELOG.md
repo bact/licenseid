@@ -9,6 +9,13 @@ The format is based on
 and this project adheres to
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Fixed
+
+- A choice of licences is read with a copyright line such as
+  "Copyright 2020 J. Smith" on the line after it
+
 ## [0.11.0] - 2026-12-29
 
 ### Added

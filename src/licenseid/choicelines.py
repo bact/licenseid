@@ -22,6 +22,7 @@ __all__ = [
     "harmless",
     "opening",
     "previous_start",
+    "sentence_end",
     "sentence_start",
     "terms_before",
     "without_alternative",
@@ -147,6 +148,24 @@ def sentence_start(text: str, at: int) -> int:
     return ends[-1].end() if ends else start
 
 
+# A copyright line cut at an initial of a holder ("(c) 2020 J."), the
+# comment marks before it aside.
+_RE_CUT_AT_INITIAL: Final = re.compile(
+    r"[\s*#/]*(?:(?ai:copyright|\(c\))|\u00a9)"
+    r"(?:[^.!?\n]|(?<=\s[A-Z])\.)*(?<=\s[A-Z]\.)"
+)
+
+
+def sentence_end(text: str, at: int, stop: int) -> int:
+    """Where the sentence that starts at *at* ends in *text*, or *stop*. The
+    initial of the holder of a copyright line ends none ("Copyright 2020 J.
+    Smith"); elsewhere a letter may ("written in C. This software is")."""
+    for match in SENTENCE_END.finditer(text, at, stop):
+        if _RE_CUT_AT_INITIAL.fullmatch(text, at, match.end()) is None:
+            return match.end()
+    return stop
+
+
 def previous_start(text: str, start: int) -> int:
     """Where the sentence before the one that starts at *start* starts: the
     licence an "Alternatively" is an alternative to, granted there or not
@@ -228,8 +247,7 @@ def terms_before(text: str, start: int) -> int:
         return first
     paragraph = at
     while at < start:
-        after = SENTENCE_END.search(text, at, start)
-        close = after.end() if after else start
+        close = sentence_end(text, at, start)
         if not harmless(text[at:close]):
             return paragraph
         at = close
