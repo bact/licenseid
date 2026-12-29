@@ -23,6 +23,8 @@ and this project adheres to
 - A copyright line right before or after a choice of licences is no part of
   it: jQuery's header no longer answers `GPL-2.0-only`, half its choice
   ([#412])
+- A choice that names a GNU licence by its acronym and version ("the MIT or
+  GPL Version 2 licenses", JSZip's "or the GPLv3 license") answers both
 
 ## [0.11.0] - 2026-12-29
 

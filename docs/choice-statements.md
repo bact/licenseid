@@ -24,19 +24,20 @@ notice](how-it-works.md#tags-and-markers), from the statement alone
 ("GPL-2.0-or-later" and "; either version 2 ..., or (at your option) any later
 version" grant later versions), and a licence it only names, where the whole
 name is one licence, as `resolve()` reads it ("the Apache License, Version 2.0",
-"MIT", "the Unlicense"; a GNU licence whose text is not held only by its long
-name and a version, not "GPLv3" or "GPL-2.0-or-later"). A name of several
-licences ("the BSD License", "the EPL") is none of them, and an input that lists
-two names answers both or none. A short input ("Dual licensed under MIT and
-Apache 2") is read the same way. The exception is a list of works: where a
-licence is only named, the subject is not "This software" (or program, project,
-package, work), "You" or [the work of the page](#a-readme-that-names-its-work),
-and any sentence comes after the statement ("Foobar is dual-licensed ... MyApp:
-GPLv3"), or one with a word of a licence, an SPDX ID (but "DOC" and "JSON") or
-the short name of a family ("EPL", "CC0") before it, but a licence heading, a
-copyright line, a pointer to a file or the closing words of the Apache and GNU
-notices, the choice may be of one entry: the answer is none where the input
-holds the text of a licence the statement names, else the text tiers'.
+"MIT", "the Unlicense"; a GNU licence whose text is not held by its long name or
+its acronym with a version after it, "GPLv3" or "LGPL-2.1+", never "GPL" alone).
+A name of several licences ("the BSD License", "the EPL") is none of them, and
+an input that lists two names answers both or none. A short input ("Dual
+licensed under MIT and Apache 2") is read the same way. The exception is a list
+of works: where a licence is only named, the subject is not "This software" (or
+program, project, package, work), "You" or [the work of the
+page](#a-readme-that-names-its-work), and any sentence comes after the statement
+("Foobar is dual-licensed ... MyApp: GPLv3"), or one with a word of a licence,
+an SPDX ID (but "DOC" and "JSON") or the short name of a family ("EPL", "CC0")
+before it, but a licence heading, a copyright line, a pointer to a file or the
+closing words of the Apache and GNU notices, the choice may be of one entry: the
+answer is none where the input holds the text of a licence the statement names,
+else the text tiers'.
 
 ## The statement speaks of the whole work
 

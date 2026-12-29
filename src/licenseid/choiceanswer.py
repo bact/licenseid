@@ -48,6 +48,7 @@ from licenseid.choicenames import (
     Named,
     gnu_family,
     gnu_names,
+    gnu_stems,
     is_gnu,
     leftover,
     named_spans,
@@ -203,6 +204,8 @@ def _parties(offer: str, held: list[str]) -> dict[str, str]:
         for grant in licence_grants(offer):
             stem = grant_stem(grant.license_id)
             parties[fold_case(stem)] = "GNU:" + stem
+        if len(stems := gnu_stems(offer)) == 1:  # "the MIT or GPL Version 2"
+            parties[fold_case(stems[0])] = "GNU:" + stems[0]
     return parties
 
 
