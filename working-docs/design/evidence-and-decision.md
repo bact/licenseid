@@ -185,6 +185,8 @@ they are, unless a step says otherwise.
 
 ## Step 1, proposed (2026-12-29)
 
+Status: a plan, not urgent; nothing is to be built yet (2026-12-29).
+
 **A call of its own** (decided 2026-12-29), `LicenseDetector.evidence(text)`,
 not a key of `detect()`:
 
@@ -227,11 +229,31 @@ The call also gives `lists`, as `resolve()` does. No score, no confidence.
 (2) places for the notice readers, then `notice`; (3) a CLI command, once the
 record has been used.
 
-**To decide**:
+**What Pitloom says** (its session, 2026-12-29; no commitment): it would use
+the call, but no planned release needs it.
 
-1. Whether to build it: Pitloom, the one known consumer, is asked first
-   (2026-12-29).
-2. Whether (1) alone is worth a release, or only with notices.
+- Notices matter most. It runs `detect()`, `texts()`, then `detect()` again
+  with the held texts excluded, to learn which notice stands beside them. Only a
+  version with `notice` replaces that, so it would wait for one.
+- `exception` records would fill a gap it has: an exception text beside a
+  licence text gives it no message.
+- It decides nothing by place. Character offsets are enough, if the docs say
+  that they count in the string as passed in.
+
+It asks the record for:
+
+- on a `text`, the other IDs of the same text (`same_text`), and on a `text` and
+  a `notice`, whether the variant is stated (`variant_stated`);
+- a rule for a List text inside another (`GPL-3.0` in `LGPL-3.0`): both, or the
+  outer one only;
+- an empty list, never None, when nothing is found.
+
+**To decide**, when it is taken up:
+
+1. Whether to release only with notices (recommended, after that answer): (1)
+   and (2) are then one release.
+2. The rule for a text inside another. Step 1 keeps every record that overlaps
+   (above), so both, with their places.
 
 ## Decisions still to take on the rules (from the review of 2026-10-02)
 
