@@ -15,12 +15,13 @@ and this project adheres to
 
 - `LicenseDetector.compare(text, license_id)`: every difference in words
   between a text and one licence's SPDX text, each with its place
+  ([#404])
 
 ### Changed
 
 - **Breaking change:** the database keeps the optional parts of each licence
   text (build 13): run `licenseid update` after the upgrade, else every
-  command refuses it (`build v12 outdated`)
+  command refuses it (`build v12 outdated`) ([#404])
 
 ## [0.10.6] - 2026-12-24
 
@@ -118,6 +119,7 @@ and this project adheres to
 [#400]: https://github.com/bact/licenseid/pull/400
 [#401]: https://github.com/bact/licenseid/pull/401
 [#403]: https://github.com/bact/licenseid/pull/403
+[#404]: https://github.com/bact/licenseid/pull/404
 
 ## [0.10.4] - 2026-12-23
 
