@@ -32,8 +32,8 @@ name tier, `--variant`, `EXACT`: items 26, 46, 47, 49, 50, 52, 54, 63, 79,
 [`tech-debt-roadmap-reading.md`](tech-debt-roadmap-reading.md), split
 2026-11-24 at the size limit.
 
-The open items on the environment and the database (items 2, 75, 96 and 97) are in
-[`tech-debt-roadmap-data.md`](tech-debt-roadmap-data.md), where new items on
+The open items on the environment and the database (items 2, 75, 96 and 97) are
+in [`tech-debt-roadmap-data.md`](tech-debt-roadmap-data.md), where new items on
 the cost of a call and the user docs go too. This file keeps text matching.
 
 ## 28. A short cut of a licence text answers another licence — Priority 10
