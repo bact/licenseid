@@ -45,6 +45,7 @@ keeps in a line and sends a reader here for are in
   `evidence`, [item-52-variant-and-exact.md](item-52-variant-and-exact.md).
 - The name tier: [name-rules.md](name-rules.md). Why Tier 0 ends at 30
   words: [accuracy-optimizations.md](accuracy-optimizations.md), section 7.
+- A text compared with one licence (`compare()`): [compare.md](compare.md).
 - Text matching: Tier 1, [gram-candidates.md](gram-candidates.md); Tier 2,
   [word-region.md](word-region.md); whole texts (`TEXTS`),
   [whole-texts.md](whole-texts.md), their template variables,
@@ -69,14 +70,16 @@ keeps in a line and sends a reader here for are in
   [texts-ranking-evidence-plan.md](texts-ranking-evidence-plan.md),
   [speed-0-10-plan.md](speed-0-10-plan.md).
 
-## Current state (as of 2026-12-24)
+## Current state (as of 2026-12-29)
 
-- Later releases: 0.9.3, 0.9.4, 0.10.0 (the new engine, PR #249: the
-  0.10.0 rows of the chronology), 0.10.1 (PRs #256 to #306), 0.10.2 (PRs
-  #312 to #335), 0.10.3 (PRs #338 to #348) and 0.10.4 (PRs #353 to #356,
-  2026-12-23) are in `CHANGELOG.md`; the roadmap items they
-  closed are in [tech-debt-resolved-0-10.md](tech-debt-resolved-0-10.md)
-  and its successors.
+- **0.11.0** (release prepared 2026-12-29): `LicenseDetector.compare()` and
+  database build 13, PR #404: [compare.md](compare.md).
+- Later releases: 0.9.3, 0.9.4, 0.10.0 (the new engine, PR #249: the 0.10.0
+  rows of the chronology), 0.10.1 (PRs #256 to #306), 0.10.2 (PRs #312 to
+  #335), 0.10.3 (PRs #338 to #348), 0.10.4 (PRs #353 to #356, 2026-12-23),
+  0.10.5 (PRs #365 to #383) and 0.10.6 (PRs #398 to #403, both 2026-12-24) are
+  in `CHANGELOG.md`; the roadmap items they closed are in
+  [tech-debt-resolved-0-10.md](tech-debt-resolved-0-10.md) and its successors.
 - **0.9.2** (release prepared 2026-11-24): PRs #237 to #239. `detect` on a
   licence text without its optional parts (Apache-2.0 without its appendix,
   LGPL-3.0 without the GPL-3.0 text) compares it with the licence's core
@@ -297,7 +300,7 @@ keeps in a line and sends a reader here for are in
 | 2026-12-24 | [tech-debt-resolved-0-10-5.md](tech-debt-resolved-0-10-5.md) | record | The roadmap items resolved from 2026-12-24 on: the closures of 0.10.5. New entries go here. |
 | 2026-12-24 | [tech-debt-resolved-index.md](tech-debt-resolved-index.md) | index | Which of the seven logs holds each closed roadmap item. |
 | 2026-12-24 | [agent-rules.md](agent-rules.md) | binding rules | The rules `AGENTS.md` keeps in a line, in full, by its sections, with the reasons; gathered from the ends of twelve notes. |
-| 2026-12-29 | [compare.md](compare.md) | prototype (branch `compare-texts`) | `LicenseDetector.compare()`: every difference in words between a text and one licence's List text, with its place and no verdict. |
+| 2026-12-29 | [compare.md](compare.md) | implemented (0.11.0, PR #404) | `LicenseDetector.compare()`: every difference in words between a text and one licence's List text, with its place and no verdict. |
 
 Work not yet built lives under [`../design/`](../design/), not in this
 table: this directory records what shipped, and the paths tried and

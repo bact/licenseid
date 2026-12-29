@@ -51,10 +51,10 @@ an `added` run:
   characters. Only another mark fills it, and it is never `open`.
 
 `copyright` says that a run stands in a copyright notice, as a bounded pattern
-reads it. It is never set among the terms (`inside`, `unknown`) nor where words
-of the licence are missing. The pattern takes up to 25 words of the line, so
-such a run may hold a restriction ("Copyright 2024 Foo. Commercial use is
-prohibited."): read its words.
+reads it. Only a `filled` run, or an added run `before` or `after` the terms,
+can have it. The pattern takes up to 25 words of the line, so such a run may
+hold a restriction ("Copyright 2024 Foo. Commercial use is prohibited."): read
+its words.
 
 An optional part left out is `omitted`, and so are ten or more words from its
 start or end: many files cut the Apache-2.0 appendix. So a file of LGPL-3.0 cut

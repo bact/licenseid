@@ -1,6 +1,6 @@
 ---
 Created: 2026-11-27
-Last-Modified: 2026-12-24
+Last-Modified: 2026-12-29
 SPDX-FileContributor: Arthit Suriyawongkul
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
@@ -18,9 +18,9 @@ in 0.10.0 (PR #249). Tier 1 reads the postings through
 `dbreads.gram_scores`: [gram-candidates.md](gram-candidates.md).
 
 Changed since: the texts are read from `license_texts` (build 10,
-[plain-text-table.md](plain-text-table.md)), which keeps the row order of
-the FTS5 table `license_index` that sections 1, 2 and 6 name; the build is
-now 12, so "a file of build 7" in section 3 stands for any older build.
+[plain-text-table.md](plain-text-table.md)), which keeps the row order of the
+FTS5 table `license_index` that sections 1, 2 and 6 name; the build is now 13,
+so "a file of build 7" in section 3 stands for any older build.
 
 Measurements: built 2026-11-27; Apple M-series, Python 3.10, SPDX License
 List 3.29.0, a machine under load (load average 6 to 11).

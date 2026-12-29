@@ -1,6 +1,6 @@
 ---
 Created: 2026-11-27
-Last-Modified: 2026-12-24
+Last-Modified: 2026-12-29
 SPDX-FileContributor: Arthit Suriyawongkul
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
@@ -17,10 +17,11 @@ Status (2026-12-24): current. It covers the table of the licence texts
 and D6), released in 0.10.0 (PR #249). The rules of the readiness gate
 itself are in [database-readiness-gate.md](database-readiness-gate.md).
 
-Changed since: the build is 12 (build 11 drops three unused columns of
-`licenses`, build 12 adds `exception_texts`, keyed as `license_texts` is:
-the history is the comment above `dbschema.BUILD_VERSION`), so the messages
-below read `current v12` and the sizes of section 2 are those of build 10.
+Changed since: the build is 13 (build 11 drops three unused columns of
+`licenses`, build 12 adds `exception_texts`, keyed as `license_texts` is, build
+13 adds the optional parts to `text_codes`: the history is the comment above
+`dbschema.BUILD_VERSION`), so the messages below read `current v13` and the
+sizes of section 2 are those of build 10.
 
 Measurements: built 2026-11-27 on layer 12; Apple M-series, Python 3.10,
 SPDX License List 3.29.0, a machine shared with other runs (load average 4

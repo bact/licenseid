@@ -1,6 +1,6 @@
 ---
 Created: 2026-11-27
-Last-Modified: 2026-12-24
+Last-Modified: 2026-12-29
 SPDX-FileContributor: Arthit Suriyawongkul
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
@@ -19,9 +19,11 @@ coded texts it searches and scores, not the whole corpus. Task T6 of the
 restored at the first use); what the codes are and how the search uses them
 is still that note.
 
-Changed since: the texts are in `license_texts` (build 10); the exception
-texts have a corpus of their own, coded in memory from `exception_texts`
-(build 12, `exceptiontexts`).
+Changed since: the texts are in `license_texts` (build 10); the exception texts
+have a corpus of their own, coded in memory from `exception_texts` (build 12,
+`exceptiontexts`); an entry also holds the optional parts of its text (build
+13, `CODING_VERSION` 3, kind `textoptional`), for `compare()`
+([compare.md](compare.md)).
 
 Measurements: built 2026-11-27 on layer 11; Apple M-series, Python 3.10,
 SPDX License List 3.29.0.
@@ -68,8 +70,8 @@ SPDX License List 3.29.0.
 - Same-text groups come from the rows as a build makes them
   (`textcorpus.group_names`: the least ID of a group names it; its first
   licence in table order gives its text).
-- Lookups bind at most 804 values a query (800 names and the 4 entry kinds:
-  `textentries.CHUNK`).
+- Lookups bind at most 805 values a query (800 names and the 5 entry kinds:
+  `textentries.CHUNK`, `textstore.ENTRY_KINDS`).
 
 ### 3. Checked before use
 
