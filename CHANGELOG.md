@@ -24,7 +24,7 @@ and this project adheres to
   it: jQuery's header no longer answers `GPL-2.0-only`, half its choice
   ([#412])
 - A choice that names a GNU licence by its acronym and version ("the MIT or
-  GPL Version 2 licenses", JSZip's "or the GPLv3 license") answers both
+  GPL Version 2 licenses", JSZip's "or the GPLv3 license") answers both ([#413])
 
 ## [0.11.0] - 2026-12-29
 
@@ -141,6 +141,7 @@ and this project adheres to
 [#410]: https://github.com/bact/licenseid/pull/410
 [#411]: https://github.com/bact/licenseid/pull/411
 [#412]: https://github.com/bact/licenseid/pull/412
+[#413]: https://github.com/bact/licenseid/pull/413
 
 ## [0.10.4] - 2026-12-23
 
