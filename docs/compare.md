@@ -68,7 +68,7 @@ Each entry of `runs` has these keys:
 
 | Key | What it holds |
 | - | - |
-| `kind` | `missing`, `added`, `replaced`, `filled` (other words in a part the licence lets you replace) or `omitted` (a part the licence lets you leave out, or the start or end of one) |
+| `kind` | `missing`, `added`, `replaced`, `filled` (other words in a part the licence lets you replace) or `omitted`: a part the licence lets you leave out, the start or end of one, or words of the title |
 | `place` | where it stands (next table) |
 | `start`, `end` | its characters in the text; the same number twice for `missing` and `omitted` |
 | `file_text` | what the text has there, as written |
@@ -92,9 +92,11 @@ or replaceable.
 
 - A run `inside` is a changed term, or another wording of the same term.
   `compare()` cannot tell which.
-- An `omitted` run is no change: the licence allows it. Any other run in an
-  `optional` part can be a changed term, as some licences have terms there (the
-  part of LGPL-3.0 is the whole GPL-3.0). Read its words.
+- An `omitted` run is most often a title or an appendix left out, which the
+  licence allows. In a file cut short it can be the last terms: LGPL-3.0 has the
+  whole GPL-3.0 as an optional part. Read its words if it is more than a title or
+  an appendix.
+- Any other run in an `optional` part can be a changed term. Read its words.
 - A `filled` run that is not `accepted` is a wording the template does not
   list.
 - A `filled` run that is `open` can hold more than a name: "Example Ltd, not for

@@ -9,7 +9,7 @@ from typing import Literal, TypeAlias, TypedDict
 
 #: What a run is: words of the licence the text lacks, words it adds, both at
 #: one place, the words in a replaceable part of the licence's template, or
-#: an optional part left out, which is no change of the licence.
+#: an optional part left out, whole or from its start or end.
 Kind: TypeAlias = Literal["missing", "added", "replaced", "filled", "omitted"]
 #: Where a run stands: before, within or after the terms, in a part the
 #: template marks optional or replaceable, or within a text whose optional
