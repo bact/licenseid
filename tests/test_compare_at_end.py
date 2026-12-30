@@ -96,6 +96,14 @@ def after(words: str) -> Brief:
             f"{OWN[VIEWS]} but not for sale",
             [("added", "inside", "but not for sale", None)],
         ),
+        # The List's last word ends the name: what follows it stays apart.
+        (
+            "the Foo contributors but not for sale",
+            [
+                filled("the foo contributors"),
+                ("added", "inside", "but not for sale", None),
+            ],
+        ),
         ("", [("missing", "variable", None, OWN[VIEWS])]),
         (
             "\n\nOther code",
