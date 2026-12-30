@@ -1,6 +1,6 @@
 ---
 Created: 2026-12-29
-Last-Modified: 2026-12-29
+Last-Modified: 2026-12-30
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
 SPDX-License-Identifier: Apache-2.0
@@ -50,7 +50,7 @@ run `licenseid update` after an upgrade.
 | `license_id` | the ID, as the List writes it |
 | `same_text` | the other IDs with that very text (`GPL-2.0-or-later` for `GPL-2.0-only`) |
 | `status` | whether the two were compared (next table) |
-| `start`, `end` | where the licence stands in the text, in characters |
+| `start`, `end` | where the licence stands in the text, in characters; a name at its end is part of it, so read `runs`, not only the text behind `end` |
 | `runs` | the differences, in order; `[]` for none; `None` unless `status` is `compared` |
 
 | `status` | Meaning |
@@ -108,6 +108,14 @@ or replaceable.
   list.
 - A `filled` run that is `open` can hold more than a name: "Example Ltd, not for
   commercial use" is one run. Read its words.
+- Where the licence ends in a name (`BSD-2-Clause-Views`), the `filled` run ends
+  at the first empty line, or the first line that ends in a full stop, colon,
+  semicolon, `*/`, `-->`, `"""` or `'''`. All before that is in the run, a new
+  term too: "Foo Ltd. Not for commercial use." on one line, or "Foo Ltd" with
+  "Not for commercial use." on the next. The run is still `accepted` and `open`:
+  never pass an `open` run unread. The words behind it are `added`, place
+  `after`. With no such end within 50 words, and in HTML, the name can be part
+  of an `added` run.
 - A `copyright` run can hold a restriction on the same line ("Copyright 2024
   Example. Commercial use is prohibited."). Read its words.
 - A run `before` or `after` can belong to the first or last sentence of the

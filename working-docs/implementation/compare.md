@@ -1,6 +1,6 @@
 ---
 Created: 2026-12-29
-Last-Modified: 2026-12-29
+Last-Modified: 2026-12-30
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
 SPDX-License-Identifier: Apache-2.0
@@ -49,6 +49,21 @@ an `added` run:
   empty line, "No permission is hereby granted");
 - words in the place of a list mark (`1.`), for which the templates take any 20
   characters. Only another mark fills it, and it is never `open`.
+
+A part at the very end of a text (15 texts: the name in BSD-2-Clause-Views, the
+"software" of MIT) has no matched word after it. It ends where a sentence or a
+comment ends with its line, or at an empty line (`textcompare.next_break`): not
+at a full stop within the line ("J. Random Hacker"). Before that rule a new name
+was `missing` and `added`, with the words behind the licence in the same run
+(Pitloom's finding: 7 of 6,352 licence files). As before the rule:
+
+- the List's own words, however they are wrapped;
+- a name with no such end within 50 words (`NAME_WORDS`), and HTML;
+- a name in a paragraph of its own (hdparm), which may be missing.
+
+Only the gaps after the last matched word are read, each once: a pattern run
+over every gap of the file was quadratic on a run of full stops (40 s for
+80,000).
 
 `copyright` says that a run stands in a copyright notice, as a bounded pattern
 reads it. Only a `filled` run, or an added run `before` or `after` the terms,

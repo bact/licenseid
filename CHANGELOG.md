@@ -16,6 +16,9 @@ and this project adheres to
 - **Behaviour change:** `only_common=True` (and `only_spdx`) also drops a
   licence that a short text names: "licensed under the JSON License" gives no
   answer (migrate: leave the option out) ([#420])
+- **Behaviour change:** `compare()` gives a new name at the very end of a licence
+  as one `filled` run (was `missing` and `added`), and `end` takes it in; it can
+  hold a new term, so read each `open` run ([#421])
 
 ### Fixed
 
@@ -158,6 +161,7 @@ and this project adheres to
 [#413]: https://github.com/bact/licenseid/pull/413
 [#418]: https://github.com/bact/licenseid/pull/418
 [#420]: https://github.com/bact/licenseid/pull/420
+[#421]: https://github.com/bact/licenseid/pull/421
 
 ## [0.10.4] - 2026-12-23
 

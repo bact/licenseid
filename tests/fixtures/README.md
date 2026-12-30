@@ -388,8 +388,9 @@ OUT.write_text(text, encoding="utf-8")
 ### 21. `template-texts`
 
 - **Data Source:** `templates/<id>.template.txt` is `template/<id>.template.txt`
-  of the SPDX License List release 3.29.0, copied unchanged, for 22 licences
-  (`BSD-2-Clause`, `BSD-3-Clause` and four of its twins, `BSD-4-Clause`,
+  of the SPDX License List release 3.29.0, copied unchanged, for 23 licences
+  (`BSD-2-Clause`, `BSD-2-Clause-Views` (`tests/test_compare_at_end.py`),
+  `BSD-3-Clause` and four of its twins, `BSD-4-Clause`,
   `Cornell-Lossless-JPEG`, `LPPL-1.1`, `LPPL-1.2`, `MIT`, `MIT-CMU`, `NBPL-1.0`,
   `NCSA`, `OLDAP-1.1`, `OLDAP-2.2`, `OLDAP-2.2.1`, `OLDAP-2.2.2`, `OLDAP-2.7`,
   `OLDAP-2.8`, `PostgreSQL`, `X11`, `X11-distribute-modifications-variant`);
