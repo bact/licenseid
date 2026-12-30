@@ -123,10 +123,10 @@ def test_a_long_run_of_marks_is_read_once(detector: LicenseDetector, unit: str) 
     """Behind the licence and in the place of the name."""
     marks = "Foo" + unit * (40_000 // len(unit)) + "Bar"
     text = long_text(VIEWS).rstrip().rstrip(".")
-    start = time.perf_counter()
+    start = time.monotonic()
     for end in (f"{text}\n\n{marks}", text[: -len(OWN[VIEWS])] + marks):
         detector.compare(end, VIEWS)
-    assert time.perf_counter() - start < slack(1.0)
+    assert time.monotonic() - start < slack(1.0)
 
 
 def test_html_does_not_say_where_a_line_ends(detector: LicenseDetector) -> None:
