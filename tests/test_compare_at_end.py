@@ -7,9 +7,12 @@
 name of BSD-2-Clause-Views: no word of the licence follows to end it."""
 # pylint: disable=redefined-outer-name
 
+import time
+
 import pytest
 from db_asserts import safe_home  # noqa: F401  # pylint: disable=unused-import
 from template_texts import long_text, template_texts_db
+from timing import slack
 
 from licenseid.detector import LicenseDetector
 
@@ -61,6 +64,22 @@ def after(words: str) -> Brief:
         ("Foo.\nThe code", [filled("foo"), after("the code")]),
         ("Foo\n\nThe code", [filled("foo"), after("the code")]),
         ("Foo */\nint main;", [filled("foo"), after("int main")]),
+        ('Foo"""\nimport os', [filled("foo"), after("import os")]),
+        ("Foo'''\nimport os", [filled("foo"), after("import os")]),
+        ("Foo -->\nbody", [filled("foo"), after("body")]),
+        ("Foo.\rThe code", [filled("foo"), after("the code")]),
+        ("Foo\r\n\r\nThe code", [filled("foo"), after("the code")]),
+        ("Foo\r\nBar.\r\n", [filled("foo bar")]),
+        # No break within 50 words of the licence: the name is not told.
+        ("Foo" + " a" * 49, [filled("foo" + " a" * 49)]),
+        ("Foo" + " a" * 49 + "\n\nb", [filled("foo" + " a" * 49), after("b")]),
+        (
+            "Foo" + " a" * 50,
+            [
+                ("missing", "variable", None, OWN[VIEWS]),
+                ("added", "inside", "foo" + " a" * 50, None),
+            ],
+        ),
         # One of the List's words, or its last, in the text behind the licence.
         ("Foo.\n\nSee the end", [filled("foo"), after("see the end")]),
         ("Foo.\n\nSee contributors", [filled("foo"), after("see contributors")]),
@@ -71,6 +90,7 @@ def after(words: str) -> Brief:
         ),
         # As before: the List's own words, and none.
         (OWN[VIEWS], []),
+        ("the copyright holders.\n\nor contributors", []),
         (f"{OWN[VIEWS]}.\nThe code", [after("the code")]),
         (
             f"{OWN[VIEWS]} but not for sale",
@@ -88,6 +108,17 @@ def test_a_name_at_the_end_is_one_run(
 ) -> None:
     """Up to the end of its line's sentence, or of its paragraph."""
     assert runs_at_end(detector, VIEWS, end) == runs
+
+
+@pytest.mark.parametrize("unit", [".", ". ", "*/", "*/ ", ":;", "\n", " ", ".\r"])
+def test_a_long_run_of_marks_is_read_once(detector: LicenseDetector, unit: str) -> None:
+    """Behind the licence and in the place of the name."""
+    marks = "Foo" + unit * (40_000 // len(unit)) + "Bar"
+    text = long_text(VIEWS).rstrip().rstrip(".")
+    start = time.perf_counter()
+    for end in (f"{text}\n\n{marks}", text[: -len(OWN[VIEWS])] + marks):
+        detector.compare(end, VIEWS)
+    assert time.perf_counter() - start < slack(1.0)
 
 
 def test_html_does_not_say_where_a_line_ends(detector: LicenseDetector) -> None:

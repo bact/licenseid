@@ -58,9 +58,13 @@ STRAY_GAP: Final = 10
 _RE_END: Final = re.compile(r"[.;:](?=\s)|\n[^\w\n]*\n")
 # With no word on it: "#" and " * " are the empty lines of a comment.
 _RE_EMPTY_LINE: Final = re.compile(r"\n[^\w\n]*\n")
-# An empty line, or a line that ends a sentence or a block comment: not the
-# full stop within a line, as in "J. Random Hacker".
-_RE_BREAK: Final = re.compile(r"(?:[.;:]|\*/)[^\w\n]*\n|\n[^\w\n]*\n")
+# The rest of a line with no word on it, once for each line.
+_RE_LINE_END: Final = re.compile(r"(?<![^\w\n])[^\w\n]*\n")
+# What ends a sentence or a comment.
+_RE_END_MARK: Final = re.compile(r"[.;:]|\*/|-->|\"\"\"|'''")
+#: A name at the end of a text whose line ends no sentence within so many words
+#: is not told from the words behind it.
+NAME_WORDS: Final = 50
 
 
 def compare_text(db: LicenseDatabase, text: str, license_id: str) -> TextComparison:
@@ -115,7 +119,7 @@ def _compare(
         sentence_ends(text, placed),
         lambda word: joined(text, placed, word),
         sentence_ends(text, placed, _RE_EMPTY_LINE),
-        None if placed.spans is None else sentence_ends(text, placed, _RE_BREAK),
+        lambda word: next_break(text, placed, word),
     )
     shown = _Shown(text, placed, pair)
     blocks = without_fragments(pair, settled(pair, blocks, shown.starts_sentence))
@@ -230,6 +234,23 @@ def sentence_ends(
         for word in range(1, len(spans))
         if end.search(text, spans[word - 1][1], spans[word][0])
     )
+
+
+def next_break(text: str, placed: PlacedText, word: int) -> int | None:
+    """The first word of *placed* after *word* that comes after an empty line
+    or a line that ends a sentence or a comment, not after a full stop within
+    a line ("J. Random Hacker"); the number of words where the text ends
+    first. None past NAME_WORDS words, and in HTML."""
+    spans = placed.spans
+    if spans is None:
+        return None
+    for at in range(word + 1, min(word + NAME_WORDS + 2, len(spans))):
+        gap = text[spans[at - 1][1] : spans[at][0]]
+        gap = gap.replace("\r\n", "\n").replace("\r", "\n")
+        for found in _RE_LINE_END.finditer(gap):
+            if found.start() or _RE_END_MARK.search(found[0]):
+                return at
+    return len(spans) if len(spans) <= word + NAME_WORDS + 1 else None
 
 
 def joined(text: str, placed: PlacedText, word: int) -> bool:

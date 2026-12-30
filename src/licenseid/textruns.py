@@ -75,8 +75,8 @@ class Pair:
     the file words with the *ends* of a sentence or paragraph before them.
     *joined* says whether a file word goes on the line and sentence of the
     word before it, *paragraphs* are the file words after an empty line, and
-    *breaks* those after an empty line or a line that ends a sentence or a
-    comment (None: not known)."""
+    *next_break* gives the first file word after one that starts a new
+    sentence or paragraph on a line of its own (None: not known, or far)."""
 
     licence: Sequence[str]
     file: Sequence[str]
@@ -85,7 +85,7 @@ class Pair:
     ends: Collection[int] = ()
     joined: Callable[[int], bool] = lambda _: False
     paragraphs: Collection[int] = ()
-    breaks: Collection[int] | None = None
+    next_break: Callable[[int], int | None] = lambda _: None
 
 
 def settled(
@@ -193,16 +193,16 @@ class _Matches:
 
     def fill_at_end(self, start: int, stop: int) -> Span | None:
         """The file words in the place of the licence's last words, from
-        *start* on, of which the file changes some: up to the file word *stop*,
-        where the line or paragraph of the word before them ends. None where
-        :meth:`fill` tells it: the List's last word stands there too, most of
-        its words stand after *stop*, or the file has none in their place."""
-        before = self.of[start - 1] if start else None
-        if before is None or stop == before + 1:
+        *start* on: up to the file word *stop*, the next after a break. None
+        where :meth:`fill` tells it: the List's words, or its last one, stand
+        there, most of them stand after *stop*, or *stop* leaves no word."""
+        before = self.of[start - 1]
+        if before is None or stop == before + 1 or self.whole(start, len(self.of)):
             return None
         later = [at for at in self.of[start:] if at is not None and at >= stop]
-        last = self.of[-1]
-        if 2 * len(later) >= len(self.of) - start or (last is not None and not later):
+        if 2 * len(later) >= len(self.of) - start or (
+            self.of[-1] is not None and not later
+        ):
             return None
         return before + 1, stop
 
@@ -262,9 +262,9 @@ def _fill(pair: Pair, matches: _Matches, start: int, end: int) -> Span | None:
     matched word ends those of the last part of a text, as the name in "of the
     copyright holders" at the end of BSD-2-Clause-Views: its line does."""
     before = matches.of[start - 1] if start else None
-    if end == len(pair.licence) and before is not None and pair.breaks is not None:
-        later = (at for at in pair.breaks if at > before)
-        found = matches.fill_at_end(start, min(later, default=len(pair.file)))
+    if end == len(pair.licence) and before is not None:
+        stop = pair.next_break(before)
+        found = None if stop is None else matches.fill_at_end(start, stop)
         if found is not None:
             return found
     return matches.fill(start, end)
