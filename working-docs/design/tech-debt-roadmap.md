@@ -168,7 +168,7 @@ and 52 right with no more wrong.
 
 Impact 4, Risk 3, Effort 4.
 
-## 74. Filters of `detect()`: markers — Priority 12
+## 74. Filters of `detect()`: markers, an ID with a grant — Priority 12
 
 Left by the filter rule of 0.10.0 (2026-11-27; `gramselect.beyond_bar`,
 `idoptions.free_text_hits`; `../implementation/gram-candidates.md`, section
@@ -181,6 +181,10 @@ again on 2026-12-24:
   both GPL-3.0 IDs excluded answers `AGPL-3.0-only` (0.99), because the text
   names it. Cutting every marker whose text was cut removes 7 wrong answers
   and 5 right ones on the whole-text sets, so it needs a better rule.
+- An ID with its grant in short prose escapes every filter ("licensed under
+  AGPL-1.0 or later" with `only_common`, "GPL-2.0 or later" with that ID
+  excluded), though `resolve()` refuses the sentence; "licensed under AGPL-1.0"
+  is dropped (review of PR #420).
 
 `exclude` with a `hint` of the near text answers it: the caller's own choice,
 left.

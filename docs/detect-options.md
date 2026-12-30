@@ -50,18 +50,20 @@ under the terms of the MIT License"), is free text: the filters drop that
 name hit too. With `only_common=True`, "licensed under the JSON License" gives
 no answer. With no options, `detect()` and `resolve()` agree on a short
 value (not on the List name of a deprecated ID, which `detect()` does not
-read as that ID), and a name hit that `resolve()` read is never dropped.
-`exclude` and `hint` are `detect()` options that `resolve()` has not, so
-`detect()` may then answer differently from `resolve()` on purpose.
+read as that ID), and a name hit that `resolve()` read is never dropped. An ID
+with its grant is not dropped either, in a sentence too: "licensed under
+AGPL-1.0 or later" answers with `only_common=True`. `resolve()` has none of
+these options, so with one `detect()` may answer differently from it on
+purpose.
 
-After a filter, short prose answers no name that scores under the name
-dropped: a near name is not the name the input holds. `exclude=["GPL-2.0-only"]`
-on "licensed under the GNU General Public License v2.0 only" answers no name
-(not `GPL-1.0-only`), and from 10 words on (`v2.0` counts as two) the word
-search reads the rest. A
-text under 10 words with nothing left answers `[]` and warns `too few words
-for text`. A short text never uses `hint`: the lookup of names and IDs
-adds no candidates.
+After a filter, short prose answers no name that scores under the name dropped:
+a near name is not the name the input holds. `exclude=["GPL-2.0-only"]` on
+"licensed under the GNU General Public License v2.0 only" answers no name (not
+`GPL-1.0-only`), and from 10 words on (`v2.0` counts as two) the word search
+reads the rest. A text under 10 words with nothing left answers `[]` and warns
+`too few words for text`; a longer one gives `[]` with no warning, so an empty
+answer under a filter does not say that the text names no licence. A short text
+never uses `hint`: the lookup of names and IDs adds no candidates.
 
 ## Deprecated IDs in `exclude` and `hint`
 
@@ -145,9 +147,9 @@ detector.detect(file_path="LICENSE", exclude=["JSON"])
 
 `exclude` also drops the candidates a heading, title or version reading adds;
 `only_common` and `only_spdx` do not. So in a text of 30 words or more, a
-heading or a sentence that names a licence still answers it, common or not (the
-JSON License text, with `only_common=True`, answers `JSON` first, exact, with or
-without `hint=["JSON"]`). The bar of a filter acts on the word search
+heading or a sentence that names a licence can still answer it, common or not
+(the JSON License text, with `only_common=True`, answers `JSON` first, exact,
+with or without `hint=["JSON"]`). The bar of a filter acts on the word search
 only: a hint and a heading are not cut by it.
 
 ## What a hint costs

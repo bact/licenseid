@@ -13,8 +13,9 @@ and this project adheres to
 
 ### Changed
 
-- `only_common=True` also drops a licence that a short text names: "licensed
-  under the JSON License" gives no answer ([#420])
+- **Behaviour change:** `only_common=True` (and `only_spdx`) also drops a
+  licence that a short text names: "licensed under the JSON License" gives no
+  answer (migrate: leave the option out) ([#420])
 
 ### Fixed
 

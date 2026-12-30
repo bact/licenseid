@@ -62,7 +62,8 @@ def free_text_hits(
     a filter drops (*dropped*), nor a hit that scores under the best one
     dropped (up to float rounding): a near name, not the name the input
     holds, as ``gramselect.beyond_bar`` reads the word search. A match with
-    no similarity is a declaration resolve() read: never dropped."""
+    no similarity is never dropped: a declaration resolve() read, or an ID with
+    its grant ("licensed under AGPL-1.0 or later")."""
 
     def named(match: RawMatch) -> bool:
         return match.get("similarity") is not None
