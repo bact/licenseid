@@ -1,6 +1,6 @@
 ---
 Created: 2026-12-24
-Last-Modified: 2026-12-24
+Last-Modified: 2026-12-30
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
 SPDX-License-Identifier: Apache-2.0
@@ -39,28 +39,31 @@ expression, a licence URL), an `SPDX-License-Identifier` tag, a manifest's
 `exclude` says. They act on free text: the candidates of the word search, and
 what a title or a version phrase names. So
 `exclude=["MIT"]` removes MIT from the answers for the MIT License text with
-its title. Where `exclude` removes the name a short text holds, only a
+its title. Where a filter removes the name a short text holds, only a
 licence text that holds the words as written can answer: a sentence naming
-an excluded licence gives no answer rather than a near one. A text that
+that licence gives no answer rather than a near one. A text that
 quotes the sentence is a tie, as above: with `Apache-2.0` excluded, the first
 sentence of its file header answers `FSL-1.1-ALv2`, whose text holds it.
 
 A text under 30 words that is no declaration, but names a licence ("released
-under the terms of the MIT License"), is free text: `exclude` drops that
-name hit too. With no options, `detect()` and `resolve()` agree on a short
+under the terms of the MIT License"), is free text: the filters drop that
+name hit too. With `only_common=True`, "licensed under the JSON License" gives
+no answer. With no options, `detect()` and `resolve()` agree on a short
 value (not on the List name of a deprecated ID, which `detect()` does not
-read as that ID), and a name hit that `resolve()` read is never dropped.
-`exclude` and `hint` are `detect()` options that `resolve()` has not, so
-`detect()` may then answer differently from `resolve()` on purpose.
+read as that ID), and a name hit that `resolve()` read is never dropped. An ID
+with its grant is not dropped either, in a sentence too: "licensed under
+AGPL-1.0 or later" answers with `only_common=True`. `resolve()` has none of
+these options, so with one `detect()` may answer differently from it on
+purpose.
 
-After an `exclude`, short prose answers no name that scores under the name
-excluded: a near name is not the name the input holds. `exclude=["GPL-2.0-only"]`
-on "licensed under the GNU General Public License v2.0 only" answers no name
-(not `GPL-1.0-only`), and from 10 words on (`v2.0` counts as two) the word
-search reads the rest. A
-text under 10 words with nothing left answers `[]` and warns `too few words
-for text`. A short text never uses `hint`: the lookup of names and IDs
-adds no candidates.
+After a filter, short prose answers no name that scores under the name dropped:
+a near name is not the name the input holds. `exclude=["GPL-2.0-only"]` on
+"licensed under the GNU General Public License v2.0 only" answers no name (not
+`GPL-1.0-only`), and from 10 words on (`v2.0` counts as two) the word search
+reads the rest. A text under 10 words with nothing left answers `[]` and warns
+`too few words for text`; a longer one gives `[]` with no warning, so an empty
+answer under a filter does not say that the text names no licence. A short text
+never uses `hint`: the lookup of names and IDs adds no candidates.
 
 ## Deprecated IDs in `exclude` and `hint`
 
@@ -117,17 +120,17 @@ database built by `licenseid update` holds only List rows, so there
 ## What a filter drops
 
 The filters do not drop the same candidates. All of them drop a candidate of
-the word search and a hint. The word search scores each List text by the runs
-of three words it shares with the input: how many, and what share of the
-shorter of the two. A filter takes its licences out of those scores, and a
-text that a text it took out beats on both counts is no candidate either: it
-fits the input less than a text you ruled out, so it is not the text the
-input holds, only a near one (on a short input any long text has a near
-one). So with `exclude=["MIT"]` the MIT text answers nothing, not `JSON`. A
-text beaten on one count only stays: excluding BSD-2-Clause, whose runs a
-BSD-3-Clause file holds nearly all of, leaves BSD-3-Clause, which shares
-more of the file. A tie stays too: one your filter has settled. A call with
-no filter is not cut:
+the word search, a hint and a name a short text holds. The word search scores
+each List text by the runs of three words it shares with the input: how many,
+and what share of the shorter of the two. A filter takes its licences out of
+those scores, and a text that a text it took out beats on both counts is no
+candidate either: it fits the input less than a text you ruled out, so it is
+not the text the input holds, only a near one (on a short input any long text
+has a near one). So with `exclude=["MIT"]` the MIT text answers nothing, not
+`JSON`. A text beaten on one count only stays: excluding BSD-2-Clause, whose
+runs a BSD-3-Clause file holds nearly all of, leaves BSD-3-Clause, which shares
+more of the file. A tie stays too: one your filter has settled. A call with no
+filter is not cut:
 
 <!-- docs-example: skip: needs a database holding the whole List texts -->
 
@@ -143,11 +146,11 @@ detector.detect(file_path="LICENSE", exclude=["JSON"])
 ```
 
 `exclude` also drops the candidates a heading, title or version reading adds;
-`only_common` and `only_spdx` do not: a heading that names a licence that
-`only_common` drops from the word search still answers (the JSON License
-text, with `only_common=True`, answers `JSON` first, exact, with or without
-`hint=["JSON"]`). The bar of a filter acts on the word search only: a hint
-and a heading are not cut by it.
+`only_common` and `only_spdx` do not. So in a text of 30 words or more, a
+heading or a sentence that names a licence can still answer it, common or not
+(the JSON License text, with `only_common=True`, answers `JSON` first, exact,
+with or without `hint=["JSON"]`). The bar of a filter acts on the word search
+only: a hint and a heading are not cut by it.
 
 ## What a hint costs
 

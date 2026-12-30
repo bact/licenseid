@@ -94,7 +94,7 @@ In a log without headings, search for `tem N`, which finds "item N" and
 | 69 | MPL notice | 0-10 |
 | 70 | Exception texts | 0-10 |
 | 73 | GNU notice without "or later" | 0-10 |
-| 74 (part; item open) | `exclude` and a name hit | 0-10-5, "Parts of open items" |
+| 74 (parts; item open) | `exclude`, `only_common` and a name hit | 0-10-5, "Parts of open items", "Item 74" |
 | 75 (parts; item open) | Database leftovers | 0-10, "Items 57, 75, 78, 85"; 0-10-5, "Item 75" |
 | 76 | Answers of repeated inputs | 0-10-5 |
 | 77 | A text that holds another, closed without a fix | 0-10-5 |

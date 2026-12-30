@@ -14,12 +14,12 @@ the input, Tier 2 scores that text's same-text group and three runner-ups
 (``gramselect.narrowed``), which are no results beside it unless a marker
 or a hint names them (``ranking.under_found``); otherwise the selection."""
 
-from collections.abc import Collection, Iterable, Sequence
+from collections.abc import Callable, Collection, Iterable, Sequence
 from typing import Final, NamedTuple
 
 from licenseid.database import LicenseDatabase
 from licenseid.dbreads import candidate_rows, gram_scores, list_flags, list_texts
-from licenseid.exprflags import with_judged_flags
+from licenseid.exprflags import judged_id, with_judged_flags
 from licenseid.gramselect import (
     GRAM_LIMIT,
     Filters,
@@ -157,6 +157,20 @@ def filters_of(options: DetectOptions) -> Filters:
         options.get("only_spdx", True),
         options.get("only_common", False),
     )
+
+
+def name_filter(db: LicenseDatabase, options: DetectOptions) -> Callable[[str], bool]:
+    """Whether the filters of *options* drop a licence a short text names, by
+    its ID: the rule a text is held to (``gramselect.passes``). A deprecated
+    ID is as common as its ``-only`` twin, which is what ``detect()`` answers
+    (``AGPL-1.0`` is FSF-libre in its row, ``AGPL-1.0-only`` is not)."""
+    rows, filters = list_flags(db), filters_of(options)
+
+    def dropped(license_id: str) -> bool:
+        row = rows.get(judged_id(license_id)) or rows.get(license_id)
+        return not passes(license_id, row, filters)
+
+    return dropped
 
 
 def gram_text(text: str) -> str:

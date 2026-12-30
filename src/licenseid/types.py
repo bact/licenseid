@@ -206,8 +206,8 @@ class DetectOptions(TypedDict, total=False):
     """The keyword options of LicenseDetector.detect() and
     licenseid.detect(), checked for every input. They act only where
     licence text is matched: exclude, hint, only_spdx and only_common on the
-    candidates of Tier 1 and the hinted ones (exclude alone also on markers,
-    the section names of mixed content and a short text's name hit),
+    candidates of Tier 1, the hinted ones and a short text's name hits
+    (exclude alone also on markers and the section names of mixed content),
     enable_popularity on the Tier 2 scores. ``hint``
     adds its licences as candidates after the rest (see
     ``licenseid.retrieval.hinted_candidates``): the first 50 with their
