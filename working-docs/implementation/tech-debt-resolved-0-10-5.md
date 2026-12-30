@@ -1,6 +1,6 @@
 ---
 Created: 2026-12-24
-Last-Modified: 2026-12-29
+Last-Modified: 2026-12-30
 SPDX-FileContributor: Arthit Suriyawongkul
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
@@ -231,3 +231,55 @@ Repaired, not retired for `benchmarks/speedgate`: nothing else counts recall
 by input type and tier, and the paper notes plan a full run of
 `bench_compare.py`. The tier trace took under 20 words as a short text; it is
 30, as in the detector.
+
+## Item 77: a text that holds another List text, closed without a fix
+
+Closed 2026-12-30, by decision: no real file is known to need it. The fix that
+was built lost more right answers than it gave, and the narrower one is two
+rules for thirteen pairs. Reopen it for a real file.
+
+Found 2026-11-28 by the review of 0.10.0; left to after it (decided the same
+day). Thirteen pairs of List texts hold one another whole: `MPL-1.1` in
+`NPL-1.1`, `Caldera-no-preamble` in `Caldera`, `SSLeay-standalone` in
+`OpenSSL`, `ANTLR-PD` in `ANTLR-PD-fallback`, `SSH-short` in `SSH-OpenSSH`,
+`Linux-man-pages-copyleft-2-para` in four texts, the `GPL-3.0` text in the
+`LGPL-3.0` one. The gram score is the share of the smaller side, so the
+inner text scores 1.0 and the outer one, which shares more grams, can fall
+out of the selection. With every fifth word of the outer text's own part
+replaced, `NPL-1.1` answers `MPL-1.1` (0.96), `Caldera` answers
+`Caldera-no-preamble` (0.86) and `ANTLR-PD-fallback` answers `ANTLR-PD`
+(0.92); 0.9.4 answers them right. Edits a file would have (a fork renamed,
+the amendments edited: 10 inputs) move nothing.
+
+Those scores are of 0.10.0. Measured again on 2026-12-30 (after 0.11.1; five
+offsets, five replacement words, 25 inputs a pair): `NPL-1.1` answers
+`MPL-1.1` in 20, `Caldera` answers `Caldera-no-preamble` in 2, and
+`ANTLR-PD-fallback` answers itself in all 25.
+
+A fix was built and taken out again. Its rules: Tier 2 also scores the one
+text that shares strictly the most grams, and a runner-up whose text holds
+the text found whole is not left out (decision Q1). They brought back 8
+answers. An independent review then found 17 right answers turned wrong and
+7 wrong answers where there was none, at 0.85:
+
+- The inner text with the first words that follow it in an outer text, or
+  without its first five to seven words, answers an outer text at 1.0
+  (`Linux-man-pages-copyleft-2-para` as `Latex2e-translated-notice`,
+  `SSH-short` as `SSH-OpenSSH`): Tier 2 aligns a short input with the best
+  window of a long text, and the inner text, compared whole, gets 0.99.
+- A whole short licence with a fragment of a long one answers the long one
+  (`ISC` with a tenth of `CC-BY-SA-4.0`: 0.91), while `TEXTS` names the
+  short one.
+- The added text costs up to 24 times the call on such inputs (5 ms to
+  0.12 s).
+
+A narrower form was measured on the review's sets only (not the speed gates,
+not the golden): add the text that shares the most grams only where its text
+holds a selected text, and keep a runner-up that holds the text found only
+where it shares strictly more grams than every member of the group and every
+other such runner-up. It gives back all 24 and keeps `NPL-1.1`, `Caldera`
+and `OpenSSL`; `ANTLR-PD-fallback` and a `Sleepycat` fragment stay lost. It
+is two rules for thirteen pairs, for inputs no known file has.
+
+The inputs, both reviews' scripts, the answers of each tree and the rules as
+built are kept outside the repository (`.claude/speed-0-10/reviews/`).
