@@ -14,7 +14,7 @@ and this project adheres to
 ### Changed
 
 - `only_common=True` also drops a licence that a short text names: "licensed
-  under the JSON License" gives no answer
+  under the JSON License" gives no answer ([#420])
 
 ### Fixed
 
@@ -156,6 +156,7 @@ and this project adheres to
 [#412]: https://github.com/bact/licenseid/pull/412
 [#413]: https://github.com/bact/licenseid/pull/413
 [#418]: https://github.com/bact/licenseid/pull/418
+[#420]: https://github.com/bact/licenseid/pull/420
 
 ## [0.10.4] - 2026-12-23
 

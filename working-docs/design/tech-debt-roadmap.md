@@ -187,58 +187,6 @@ left.
 
 Impact 2, Risk 2, Effort 3.
 
-## 77. A text that holds another List text, its own part edited — Priority 15
-
-Found 2026-11-28 by the review of 0.10.0; left to after it (decided the same
-day). Thirteen pairs of List texts hold one another whole: `MPL-1.1` in
-`NPL-1.1`, `Caldera-no-preamble` in `Caldera`, `SSLeay-standalone` in
-`OpenSSL`, `ANTLR-PD` in `ANTLR-PD-fallback`, `SSH-short` in `SSH-OpenSSH`,
-`Linux-man-pages-copyleft-2-para` in four texts, the `GPL-3.0` text in the
-`LGPL-3.0` one. The gram score is the share of the smaller side, so the
-inner text scores 1.0 and the outer one, which shares more grams, can fall
-out of the selection. With every fifth word of the outer text's own part
-replaced, `NPL-1.1` answers `MPL-1.1` (0.96), `Caldera` answers
-`Caldera-no-preamble` (0.86) and `ANTLR-PD-fallback` answers `ANTLR-PD`
-(0.92); 0.9.4 answers them right. Edits a file would have (a fork renamed,
-the amendments edited: 10 inputs) move nothing.
-
-A fix was built and taken out again. Its rules: Tier 2 also scores the one
-text that shares strictly the most grams, and a runner-up whose text holds
-the text found whole is not left out (decision Q1). They brought back 8
-answers. An independent review then found 17 right answers turned wrong and
-7 wrong answers where there was none, at 0.85:
-
-- The inner text with the first words that follow it in an outer text, or
-  without its first five to seven words, answers an outer text at 1.0
-  (`Linux-man-pages-copyleft-2-para` as `Latex2e-translated-notice`,
-  `SSH-short` as `SSH-OpenSSH`): Tier 2 aligns a short input with the best
-  window of a long text, and the inner text, compared whole, gets 0.99.
-- A whole short licence with a fragment of a long one answers the long one
-  (`ISC` with a tenth of `CC-BY-SA-4.0`: 0.91), while `TEXTS` names the
-  short one.
-- The added text costs up to 24 times the call on such inputs (5 ms to
-  0.12 s).
-
-A narrower form was measured on the review's sets only (not the speed gates,
-not the golden): add the text that shares the most grams only where its text
-holds a selected text, and keep a runner-up that holds the text found only
-where it shares strictly more grams than every member of the group and every
-other such runner-up. It gives back all 24 and keeps `NPL-1.1`, `Caldera`
-and `OpenSSL`; `ANTLR-PD-fallback` and a `Sleepycat` fragment stay lost. It
-is two rules for thirteen pairs: weigh that against closing the item.
-
-The inputs, both reviews' scripts, the answers of each tree and the rules as
-built are kept outside the repository (`.claude/speed-0-10/reviews/`). The
-`HPND-sell-variant-MIT-disclaimer-rev` fragment that 0.10.0 answers as
-`HPND-sell-variant` (0.97) is a neighbour, not this: no text there holds
-the other.
-
-Done when: the nested inputs answer the outer text with no answer lost on
-the review's sets, the speed gates and the golden, or the item is closed as
-inputs no file has.
-
-Impact 2, Risk 3, Effort 3.
-
 ## 78. Engine leftovers of the 0.10.0 review — Priority 8
 
 Found 2026-11-28 in the review of the 0.10.0 engine, measured again on
