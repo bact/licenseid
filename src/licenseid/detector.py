@@ -33,7 +33,6 @@ from licenseid.firsttext import Stated, settle_texts, with_floor
 from licenseid.gplheaders import declares_a_choice, leaves_no_answer
 from licenseid.identifiers import is_qualified_plus, is_simple_expression
 from licenseid.idoptions import (
-    excluded_ids,
     free_text_hits,
     upgraded_options,
     word_for_word,
@@ -61,6 +60,7 @@ from licenseid.result import public_result
 from licenseid.retrieval import (
     add_free_text,
     get_candidates,
+    name_filter,
     text_candidates,
 )
 from licenseid.ruleread import as_declared, declared_values, detect_read
@@ -360,8 +360,8 @@ class LicenseDetector:
         only where licence text is matched, so an input answered whole
         ignores them (except ``variant``, which reads every input):
         exclude, hint, only_spdx and only_common on the candidates of
-        Tier 1, and on the hinted ones (exclude alone also on markers and a
-        short text's name hit),
+        Tier 1, on the hinted ones and on a short text's name hits (exclude
+        alone also on markers),
         enable_popularity on the Tier 2 scores. Raises
         :class:`TypeError` for a text or license_id that is no str, a
         file_path that is neither a str nor an os.PathLike of one, or an
@@ -492,9 +492,9 @@ class LicenseDetector:
         short_text_result = named = self._try_tier0_short_text(
             ctx, whole if ctx.target_text == target_text else None
         )
-        if short_text_result:  # a name hit is free text: exclude drops it
-            excluded = excluded_ids(ctx.request.get("exclude", []))
-            short_text_result = free_text_hits(short_text_result, excluded) or None
+        if short_text_result:  # a name hit is free text: the filters drop it
+            dropped = name_filter(self.db, ctx.request)
+            short_text_result = free_text_hits(short_text_result, dropped) or None
         if short_text_result and declares_a_choice(ctx.target_text):
             short_text_result = []  # one half of a choice: none, as in Tier 2
         if short_text_result is not None:
@@ -520,7 +520,7 @@ class LicenseDetector:
         # Tiebreaker: -only vs -or-later when scores are identical
         ranked = apply_version_suffix_tiebreaker(ranked, ctx.target_text, ctx.is_pure)
         settled = settle_free_text(ranked, ctx.target_text, ctx.is_pure, ctx.request)
-        if named:  # exclude removed the name: a near text is a nearer miss
+        if named:  # a filter removed the name: a near text is a nearer miss
             settled = word_for_word(settled)
         # A text answer of a file of several licence texts stands only when its
         # text comes first (firsttext); its search gives TEXTS (none past the bound).

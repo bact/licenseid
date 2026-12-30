@@ -248,8 +248,9 @@ Unix philosophy: consistent, predictable, parseable; works with `awk`, `wc`,
   Upgrade their bare deprecated IDs once per call (`idoptions.upgraded_options`,
   warning `deprecated ID`). A filter (`exclude`, `only_common`, `only_spdx`)
   never makes a nearer miss the answer (`gramselect.beyond_bar` for a text,
-  `idoptions.free_text_hits` for a name hit; a tie stays). `only_common` does
-  not filter name hits, and markers are not cut (roadmap item 74).
+  `idoptions.free_text_hits` for a name hit; a tie stays). All three
+  filter a name hit (`retrieval.name_filter`); only `exclude` cuts a marker
+  (roadmap item 74).
 - `variant` (`--variant auto|as-written|only|or-later`, API `variant=`,
   `licenseid.variants`): under `auto` a declared value stays as written; under
   `auto`, `only` and `or-later` a text or name match never answers a deprecated

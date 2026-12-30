@@ -11,6 +11,11 @@ and this project adheres to
 
 ## [Unreleased]
 
+### Changed
+
+- `only_common=True` also drops a licence that a short text names: "licensed
+  under the JSON License" gives no answer
+
 ### Fixed
 
 - A source file whose header states a choice of licences answers the choice

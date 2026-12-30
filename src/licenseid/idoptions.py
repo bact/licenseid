@@ -14,7 +14,7 @@ reads a "+". A deprecated ``-with-`` ID has no twin to stand for (its
 successor is an expression) and is taken as written.
 """
 
-from collections.abc import Iterable
+from collections.abc import Callable, Iterable
 from math import isclose
 from typing import TypeVar
 
@@ -55,38 +55,35 @@ def excluded_ids(ids: Iterable[str]) -> frozenset[str]:
     return frozenset(out)
 
 
-def free_text_hits(matches: list[RawMatch], excluded: Iterable[str]) -> list[RawMatch]:
-    """The *matches* of a short text that its name tier found, without an
-    excluded ID, nor a hit that scores under the best one excluded (up to
-    float rounding): a near name, not the name the input holds, as
-    ``gramselect.beyond_bar`` reads the word search. A match with no
-    similarity is a declaration resolve() read: never dropped."""
-    excluded = frozenset(excluded)
+def free_text_hits(
+    matches: list[RawMatch], dropped: Callable[[str], bool]
+) -> list[RawMatch]:
+    """The *matches* of a short text that its name tier found, without an ID
+    a filter drops (*dropped*), nor a hit that scores under the best one
+    dropped (up to float rounding): a near name, not the name the input
+    holds, as ``gramselect.beyond_bar`` reads the word search. A match with
+    no similarity is a declaration resolve() read: never dropped."""
 
     def named(match: RawMatch) -> bool:
         return match.get("similarity") is not None
 
-    gone = [
-        m["score"]
-        for m in matches
-        if named(m) and fold_case(m["license_id"]) in excluded
-    ]
+    gone = [m["score"] for m in matches if named(m) and dropped(m["license_id"])]
     least = max(gone, default=0.0)
     return [
         m
         for m in matches
         if not named(m)
         or (
-            fold_case(m["license_id"]) not in excluded
+            not dropped(m["license_id"])
             and (m["score"] >= least or isclose(m["score"], least))
         )
     ]
 
 
 def word_for_word(matches: list[_M]) -> list[_M]:
-    """The *matches* of a short text whose name hit ``exclude`` removed
+    """The *matches* of a short text whose name hit a filter removed
     (:func:`free_text_hits`), without a text that is only near: of a sentence
-    that names the excluded licence it is a nearer miss (``CAL-1.0`` for
+    that names the licence it is a nearer miss (``CAL-1.0`` for
     "licensed under the Creative Commons Attribution 4.0 International"). One
     whose words the input holds as written stays: the name was the wrong
     reading of a heading (the CC-BY-SA-4.0 text's, read as ``CC-BY-4.0``;

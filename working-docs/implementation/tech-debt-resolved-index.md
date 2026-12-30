@@ -1,6 +1,6 @@
 ---
 Created: 2026-12-24
-Last-Modified: 2026-12-29
+Last-Modified: 2026-12-30
 SPDX-FileContributor: Arthit Suriyawongkul
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
@@ -94,7 +94,7 @@ In a log without headings, search for `tem N`, which finds "item N" and
 | 69 | MPL notice | 0-10 |
 | 70 | Exception texts | 0-10 |
 | 73 | GNU notice without "or later" | 0-10 |
-| 74 (part; item open) | `exclude` and a name hit | 0-10-5, "Parts of open items" |
+| 74 (parts; item open) | `exclude`, `only_common` and a name hit | 0-10-5, "Parts of open items", "Item 74" |
 | 75 (parts; item open) | Database leftovers | 0-10, "Items 57, 75, 78, 85"; 0-10-5, "Item 75" |
 | 76 | Answers of repeated inputs | 0-10-5 |
 | 78 (parts; item open) | Engine leftovers | 0-10, "Items 57, 75, 78, 85"; 0-10-3, two "Item 78" |

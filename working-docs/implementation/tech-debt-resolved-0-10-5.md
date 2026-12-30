@@ -1,6 +1,6 @@
 ---
 Created: 2026-12-24
-Last-Modified: 2026-12-29
+Last-Modified: 2026-12-30
 SPDX-FileContributor: Arthit Suriyawongkul
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
@@ -231,3 +231,13 @@ Repaired, not retired for `benchmarks/speedgate`: nothing else counts recall
 by input type and tier, and the paper notes plan a full run of
 `bench_compare.py`. The tier trace took under 20 words as a short text; it is
 30, as in the detector.
+
+## Item 74, `only_common` and a name hit (2026-12-30)
+
+`only_common` acted on texts and hints only, so a sentence that names a licence
+nobody uses answered it. Now a name hit is held to the rule of a text
+(`retrieval.name_filter`). Of 2,832 inputs (each current List name alone and in
+three sentences) 1,553 answers of a licence that is not common go to none; all
+748 of a common one stay, and no answer becomes another licence. A name alone
+is a declaration (`resolve()` reads it) and is never filtered. Markers stay
+uncut: the item is open for them.
