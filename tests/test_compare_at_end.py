@@ -70,6 +70,7 @@ def after(words: str) -> Brief:
         ("Foo.\rThe code", [filled("foo"), after("the code")]),
         ("Foo\r\n\r\nThe code", [filled("foo"), after("the code")]),
         ("Foo\r\nBar.\r\n", [filled("foo bar")]),
+        ("Foo, Inc.,\nBar Ltd.", [filled("foo inc bar ltd")]),
         # No break within 50 words of the licence: the name is not told.
         ("Foo" + " a" * 49, [filled("foo" + " a" * 49)]),
         ("Foo" + " a" * 49 + "\n\nb", [filled("foo" + " a" * 49), after("b")]),
@@ -127,6 +128,18 @@ def test_a_long_run_of_marks_is_read_once(detector: LicenseDetector, unit: str) 
     for end in (f"{text}\n\n{marks}", text[: -len(OWN[VIEWS])] + marks):
         detector.compare(end, VIEWS)
     assert time.monotonic() - start < slack(1.0)
+
+
+@pytest.mark.parametrize(
+    ("end", "stands"), [("Foo Ltd.\n\nint x;", "Foo Ltd"), ("", "of")]
+)
+def test_the_licence_stands_to_the_end_of_its_name(
+    detector: LicenseDetector, end: str, stands: str
+) -> None:
+    """Its last word where the name is missing."""
+    text = long_text(VIEWS).rstrip().rstrip(".")[: -len(OWN[VIEWS])] + end
+    result = detector.compare(text, VIEWS)
+    assert text[result["start"] : result["end"]].endswith(stands)
 
 
 def test_html_does_not_say_where_a_line_ends(detector: LicenseDetector) -> None:

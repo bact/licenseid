@@ -16,7 +16,7 @@ and this project adheres to
 - A source file whose header states a choice of licences answers the choice
   with its code after it, not only the header alone ([#418])
 - `compare()` gives a name at the very end of a licence (`BSD-2-Clause-Views`)
-  as one `filled` run, and the words behind it as `after`
+  as one `filled` run, and the words behind it as `after` ([#421])
 
 ## [0.11.1] - 2026-12-29
 
@@ -153,6 +153,7 @@ and this project adheres to
 [#412]: https://github.com/bact/licenseid/pull/412
 [#413]: https://github.com/bact/licenseid/pull/413
 [#418]: https://github.com/bact/licenseid/pull/418
+[#421]: https://github.com/bact/licenseid/pull/421
 
 ## [0.10.4] - 2026-12-23
 

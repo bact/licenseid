@@ -128,9 +128,13 @@ def _compare(
     result["start"], result["end"] = shown.chars(
         (blocks[0][1], blocks[-1][1] + blocks[-1][2])
     )
-    result["runs"] = [
+    result["runs"] = runs = [
         shown.run(part) for run in find_runs(pair, blocks) for part in shown.parts(run)
     ]
+    if result["end"] is not None:
+        # A name at the end of the licence is part of it.
+        fills = (run["end"] or 0 for run in runs if run["kind"] == "filled")
+        result["end"] = max(result["end"], *fills, 0)
     return "compared"
 
 
@@ -239,8 +243,9 @@ def sentence_ends(
 def next_break(text: str, placed: PlacedText, word: int) -> int | None:
     """The first word of *placed* after *word* that comes after an empty line
     or a line that ends a sentence or a comment, not after a full stop within
-    a line ("J. Random Hacker"); the number of words where the text ends
-    first. None past NAME_WORDS words, and in HTML."""
+    a line ("J. Random Hacker") or before a comma ("Foo, Inc.,"); the number
+    of words where the text ends first. None past NAME_WORDS words, and in
+    HTML."""
     spans = placed.spans
     if spans is None:
         return None
@@ -248,7 +253,8 @@ def next_break(text: str, placed: PlacedText, word: int) -> int | None:
         gap = text[spans[at - 1][1] : spans[at][0]]
         gap = gap.replace("\r\n", "\n").replace("\r", "\n")
         for found in _RE_LINE_END.finditer(gap):
-            if found.start() or _RE_END_MARK.search(found[0]):
+            tail = found[0]
+            if found.start() or (_RE_END_MARK.search(tail) and "," not in tail):
                 return at
     return len(spans) if len(spans) <= word + NAME_WORDS + 1 else None
 
