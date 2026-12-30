@@ -74,7 +74,9 @@ class Pair:
     *optional* (None: not known), the template's replaceable *regions*, and
     the file words with the *ends* of a sentence or paragraph before them.
     *joined* says whether a file word goes on the line and sentence of the
-    word before it, and *paragraphs* are the file words after an empty line."""
+    word before it, *paragraphs* are the file words after an empty line, and
+    *breaks* those after an empty line or a line that ends a sentence or a
+    comment (None: not known)."""
 
     licence: Sequence[str]
     file: Sequence[str]
@@ -83,6 +85,7 @@ class Pair:
     ends: Collection[int] = ()
     joined: Callable[[int], bool] = lambda _: False
     paragraphs: Collection[int] = ()
+    breaks: Collection[int] | None = None
 
 
 def settled(
@@ -188,6 +191,21 @@ class _Matches:
         high = inner[-1] + 1 if after is None else after
         return low, high
 
+    def fill_at_end(self, start: int, stop: int) -> Span | None:
+        """The file words in the place of the licence's last words, from
+        *start* on, of which the file changes some: up to the file word *stop*,
+        where the line or paragraph of the word before them ends. None where
+        :meth:`fill` tells it: the List's last word stands there too, most of
+        its words stand after *stop*, or the file has none in their place."""
+        before = self.of[start - 1] if start else None
+        if before is None or stop == before + 1:
+            return None
+        later = [at for at in self.of[start:] if at is not None and at >= stop]
+        last = self.of[-1]
+        if 2 * len(later) >= len(self.of) - start or (last is not None and not later):
+            return None
+        return before + 1, stop
+
 
 def _taken(
     chain: Sequence[VarRegion], own: Sequence[str], words: Sequence[str]
@@ -239,6 +257,19 @@ def _name_only(pair: Pair, fill: Span) -> Span:
     return low, max((at for at in pair.paragraphs if low < at < high), default=high)
 
 
+def _fill(pair: Pair, matches: _Matches, start: int, end: int) -> Span | None:
+    """The file words in the place of the licence words *start* to *end*. No
+    matched word ends those of the last part of a text, as the name in "of the
+    copyright holders" at the end of BSD-2-Clause-Views: its line does."""
+    before = matches.of[start - 1] if start else None
+    if end == len(pair.licence) and before is not None and pair.breaks is not None:
+        later = (at for at in pair.breaks if at > before)
+        found = matches.fill_at_end(start, min(later, default=len(pair.file)))
+        if found is not None:
+            return found
+    return matches.fill(start, end)
+
+
 def _fills(pair: Pair, matches: _Matches) -> tuple[list[Run], list[tuple[Span, Span]]]:
     """The replaceable parts (step 2): a run for each whose words are not
     the List's own, and the licence and file words that each settles."""
@@ -246,7 +277,7 @@ def _fills(pair: Pair, matches: _Matches) -> tuple[list[Run], list[tuple[Span, S
     done: list[tuple[Span, Span]] = []
     for chain in var_chains(pair.regions):
         start, end = chain[0].start, max(region.end for region in chain)
-        fill = matches.fill(start, end)
+        fill = _fill(pair, matches, start, end)
         if fill is None or (start == end and fill[0] == fill[1]):
             continue
         words = pair.file[slice(*fill)]

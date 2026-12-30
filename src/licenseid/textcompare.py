@@ -58,6 +58,9 @@ STRAY_GAP: Final = 10
 _RE_END: Final = re.compile(r"[.;:](?=\s)|\n[^\w\n]*\n")
 # With no word on it: "#" and " * " are the empty lines of a comment.
 _RE_EMPTY_LINE: Final = re.compile(r"\n[^\w\n]*\n")
+# An empty line, or a line that ends a sentence or a block comment: not the
+# full stop within a line, as in "J. Random Hacker".
+_RE_BREAK: Final = re.compile(r"(?:[.;:]|\*/)[^\w\n]*\n|\n[^\w\n]*\n")
 
 
 def compare_text(db: LicenseDatabase, text: str, license_id: str) -> TextComparison:
@@ -112,6 +115,7 @@ def _compare(
         sentence_ends(text, placed),
         lambda word: joined(text, placed, word),
         sentence_ends(text, placed, _RE_EMPTY_LINE),
+        None if placed.spans is None else sentence_ends(text, placed, _RE_BREAK),
     )
     shown = _Shown(text, placed, pair)
     blocks = without_fragments(pair, settled(pair, blocks, shown.starts_sentence))

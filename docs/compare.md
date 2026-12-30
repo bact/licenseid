@@ -1,6 +1,6 @@
 ---
 Created: 2026-12-29
-Last-Modified: 2026-12-29
+Last-Modified: 2026-12-30
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
 SPDX-License-Identifier: Apache-2.0
@@ -108,6 +108,9 @@ or replaceable.
   list.
 - A `filled` run that is `open` can hold more than a name: "Example Ltd, not for
   commercial use" is one run. Read its words.
+- Where the licence ends in a name (`BSD-2-Clause-Views`), the `filled` run ends
+  with the sentence that ends its line, or with the paragraph. In HTML, whose
+  lines are not known, the name is a `missing` and an `added` run.
 - A `copyright` run can hold a restriction on the same line ("Copyright 2024
   Example. Commercial use is prohibited."). Read its words.
 - A run `before` or `after` can belong to the first or last sentence of the
