@@ -125,16 +125,19 @@ def _compare(
     blocks = without_fragments(pair, settled(pair, blocks, shown.starts_sentence))
     if not blocks:
         return "not located"
-    result["start"], result["end"] = shown.chars(
-        (blocks[0][1], blocks[-1][1] + blocks[-1][2])
+    runs = find_runs(pair, blocks)
+    # A name in the place of the licence's last words ends it. The last block
+    # can be one of those words in the text behind the licence.
+    end = next(
+        (
+            run.file[1]
+            for run in runs
+            if run.kind == "filled" and run.license[1] == len(pair.licence)
+        ),
+        blocks[-1][1] + blocks[-1][2],
     )
-    result["runs"] = runs = [
-        shown.run(part) for run in find_runs(pair, blocks) for part in shown.parts(run)
-    ]
-    if result["end"] is not None:
-        # A name at the end of the licence is part of it.
-        fills = (run["end"] or 0 for run in runs if run["kind"] == "filled")
-        result["end"] = max(result["end"], *fills, 0)
+    result["start"], result["end"] = shown.chars((blocks[0][1], end))
+    result["runs"] = [shown.run(part) for run in runs for part in shown.parts(run)]
     return "compared"
 
 

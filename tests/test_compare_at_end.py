@@ -67,6 +67,13 @@ def after(words: str) -> Brief:
         ('Foo"""\nimport os', [filled("foo"), after("import os")]),
         ("Foo'''\nimport os", [filled("foo"), after("import os")]),
         ("Foo -->\nbody", [filled("foo"), after("body")]),
+        ("Foo;\nThe code", [filled("foo"), after("the code")]),
+        ("Foo:\nThe code", [filled("foo"), after("the code")]),
+        ("Foo.\n# , The code", [filled("foo"), after("the code")]),
+        # No end of a sentence or a comment on the name's own line.
+        ('Foo"\nThe code', [filled("foo the code")]),
+        ("Foo'\nThe code", [filled("foo the code")]),
+        ("Foo\n. The code", [filled("foo the code")]),
         ("Foo.\rThe code", [filled("foo"), after("the code")]),
         ("Foo\r\n\r\nThe code", [filled("foo"), after("the code")]),
         ("Foo\r\nBar.\r\n", [filled("foo bar")]),
@@ -80,16 +87,23 @@ def after(words: str) -> Brief:
         # No break within 50 words of the licence: the name is not told.
         ("Foo" + " a" * 49, [filled("foo" + " a" * 49)]),
         ("Foo" + " a" * 49 + "\n\nb", [filled("foo" + " a" * 49), after("b")]),
-        (
-            "Foo" + " a" * 50,
-            [
-                ("missing", "variable", None, OWN[VIEWS]),
-                ("added", "inside", "foo" + " a" * 50, None),
-            ],
+        *(
+            (
+                "Foo" + " a" * 50 + end,
+                [
+                    ("missing", "variable", None, OWN[VIEWS]),
+                    ("added", "inside", "foo" + " a" * 50 + words, None),
+                ],
+            )
+            for end, words in (("", ""), ("\n\nb", " b"))
         ),
         # One of the List's words, or its last, in the text behind the licence.
         ("Foo.\n\nSee the end", [filled("foo"), after("see the end")]),
         ("Foo.\n\nSee contributors", [filled("foo"), after("see contributors")]),
+        (
+            "Foo.\n\ncopyright contributors",
+            [filled("foo"), after("copyright contributors")],
+        ),
         # Most of the List's words: the empty line is within the part.
         (
             "Foo.\n\nHolders or contributors",
@@ -137,7 +151,14 @@ def test_a_long_run_of_marks_is_read_once(detector: LicenseDetector, unit: str) 
 
 
 @pytest.mark.parametrize(
-    ("end", "stands"), [("Foo Ltd.\n\nint x;", "Foo Ltd"), ("", "of")]
+    ("end", "stands"),
+    [
+        ("Foo Ltd.\n\nint x;", "of Foo Ltd"),
+        ("Foo Ltd.\n\nThe code of the contributors", "of Foo Ltd"),
+        (f"{OWN[VIEWS]}.\n\nThe code", f"of {OWN[VIEWS]}"),
+        ("the Foo contributors but not for sale", "of the Foo contributors"),
+        ("", "of"),
+    ],
 )
 def test_the_licence_stands_to_the_end_of_its_name(
     detector: LicenseDetector, end: str, stands: str
@@ -146,6 +167,15 @@ def test_the_licence_stands_to_the_end_of_its_name(
     text = long_text(VIEWS).rstrip().rstrip(".")[: -len(OWN[VIEWS])] + end
     result = detector.compare(text, VIEWS)
     assert text[result["start"] : result["end"]].endswith(stands)
+
+
+def test_a_name_within_the_licence_does_not_end_it(detector: LicenseDetector) -> None:
+    """A `filled` run in the middle leaves the end where it was."""
+    text = long_text(VIEWS).rstrip().rstrip(".")
+    changed = text.replace("THE COPYRIGHT HOLDER OR", "ACME OR")
+    assert changed != text
+    result = detector.compare(changed, VIEWS)
+    assert result["end"] == len(changed)
 
 
 def test_html_does_not_say_where_a_line_ends(detector: LicenseDetector) -> None:
