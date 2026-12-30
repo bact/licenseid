@@ -70,6 +70,12 @@ def after(words: str) -> Brief:
         ("Foo.\rThe code", [filled("foo"), after("the code")]),
         ("Foo\r\n\r\nThe code", [filled("foo"), after("the code")]),
         ("Foo\r\nBar.\r\n", [filled("foo bar")]),
+        # As in the middle of a text, a new term can be in the run.
+        (
+            "Foo. Not for sale.\n\nThe code",
+            [filled("foo not for sale"), after("the code")],
+        ),
+        ("Foo\nNot for sale.", [filled("foo not for sale")]),
         ("Foo, Inc.,\nBar Ltd.", [filled("foo inc bar ltd")]),
         # No break within 50 words of the licence: the name is not told.
         ("Foo" + " a" * 49, [filled("foo" + " a" * 49)]),
