@@ -73,6 +73,22 @@ def test_a_name_answers_only_a_common_licence(
     assert ("too few words for text" in given.lines()) is not common
 
 
+def test_only_spdx_holds_for_a_name_too(
+    detector: LicenseDetector, given: GivenWarnings
+) -> None:
+    text = SENTENCE.format("Homemade License")
+    assert answers(detector, text=text, only_spdx=False) == ["Off-1.0"]
+    assert not given.lines()
+    assert not answers(detector, text=text)
+    assert "too few words for text" in given.lines()
+
+
+def test_an_id_with_its_grant_is_not_dropped(detector: LicenseDetector) -> None:
+    """Left open: item 74 of the roadmap."""
+    text = "licensed under AGPL-1.0 or later"
+    assert answers(detector, text=text, only_common=True) == ["AGPL-1.0-or-later"]
+
+
 @pytest.mark.parametrize(
     "kwargs",
     [
