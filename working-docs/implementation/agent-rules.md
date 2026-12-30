@@ -1,6 +1,6 @@
 ---
 Created: 2026-12-03
-Last-Modified: 2026-12-29
+Last-Modified: 2026-12-30
 SPDX-FileContributor: Arthit Suriyawongkul
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
@@ -75,7 +75,9 @@ would hide a corrupt download.
 - A filter (`exclude`, `only_common`, `only_spdx`) never makes a nearer
   miss the answer: `gramselect.beyond_bar` cuts a text that a removed one
   beats on both shared grams and score, `idoptions.free_text_hits` a name
-  hit under the best one excluded; a tie stays.
+  hit under the best one dropped; a tie stays. A name hit is held to the
+  rule of a text (`retrieval.name_filter`, `gramselect.passes`), a
+  deprecated ID by the flags of its `-only` twin.
 
 ### `variant`
 
