@@ -1,6 +1,6 @@
 ---
 Created: 2026-11-27
-Last-Modified: 2026-12-24
+Last-Modified: 2026-12-30
 SPDX-FileContributor: Arthit Suriyawongkul
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
@@ -17,7 +17,7 @@ Outcome and the notes it names decide. Start at
 [`README.md`](README.md) for what the engine is now. Section 10 ("Fit with
 the roadmap") is as of 0.9.4: of the
 items it names only 28 is still open. Of items 71 to 78, which the Outcome
-names, 71, 74, 75, 77 and 78 are open.
+names, 71, 74, 75 and 78 are open.
 Base: release 0.9.4 (`527df38`);
 the measurements ran on `11b89de`, the same code under another version
 string. The roadmap called this work "the new detection engine of release

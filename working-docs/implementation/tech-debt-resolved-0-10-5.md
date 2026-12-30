@@ -234,8 +234,9 @@ by input type and tier, and the paper notes plan a full run of
 
 ## Item 77: a text that holds another List text, closed without a fix
 
-Closed 2026-12-30, by decision: no real file is known to need it, and each fix
-costs more than it gives. Reopen it for a real file.
+Closed 2026-12-30, by decision: no real file is known to need it. The fix that
+was built lost more right answers than it gave, and the narrower one is two
+rules for thirteen pairs. Reopen it for a real file.
 
 Found 2026-11-28 by the review of 0.10.0; left to after it (decided the same
 day). Thirteen pairs of List texts hold one another whole: `MPL-1.1` in
@@ -249,6 +250,11 @@ replaced, `NPL-1.1` answers `MPL-1.1` (0.96), `Caldera` answers
 `Caldera-no-preamble` (0.86) and `ANTLR-PD-fallback` answers `ANTLR-PD`
 (0.92); 0.9.4 answers them right. Edits a file would have (a fork renamed,
 the amendments edited: 10 inputs) move nothing.
+
+Those scores are of 0.10.0. Measured again on 2026-12-30 (after 0.11.1; five
+offsets, five replacement words, 25 inputs a pair): `NPL-1.1` answers
+`MPL-1.1` in 20, `Caldera` answers `Caldera-no-preamble` in 2, and
+`ANTLR-PD-fallback` answers itself in all 25.
 
 A fix was built and taken out again. Its rules: Tier 2 also scores the one
 text that shares strictly the most grams, and a runner-up whose text holds
