@@ -1,6 +1,6 @@
 ---
 Created: 2026-12-06
-Last-Modified: 2026-12-29
+Last-Modified: 2026-12-30
 SPDX-FileContributor: Arthit Suriyawongkul
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
@@ -35,6 +35,7 @@ This file is the one place for what licenseid tells Pitloom back.
 | Notes on 0.10.4, 2: python-dateutil 3.0.0 `LICENSE` as a text | 92 | PR #376, 0.10.5; note of 2026-12-24 |
 | Notes on 0.10.4, 3: dulwich's "dual-licensed" header | 91 | PR #398, 0.10.6; note of 2026-12-24 (0.10.6) |
 | Altered licence texts: every difference from the List text | none | `compare()`, PR #404, 0.11.0; note of 2026-12-29 |
+| `compare()`: a name at the very end of a licence (7 of 6,352 files) | none | PR #421, unreleased; note of 2026-12-30 |
 
 Open on our side: `relation()` (item 79, waits for Pitloom to ask with the
 packages that need it), the leftovers of the
@@ -43,6 +44,47 @@ contract findings (items 84 and 85). Roadmap items are in
 `working-docs/implementation/tech-debt-resolved*.md`.
 
 ## Notes
+
+### 2026-12-30: `compare()` and a name at the end of a licence
+
+Not sent yet.
+
+```text
+Your report on compare() is fixed on main (PR #421). It is not released yet:
+0.11.1 still has the old result.
+
+A new name at the very end of a licence (BSD-2-Clause-Views; your 7 of 6,352
+files) is now one "filled" run. It was "missing" plus "added", with the words
+behind the licence in the same run. Those words are now "added", place
+"after".
+
+  "... policies, either expressed or implied, of Foo Ltd.\n\nint x;"
+  before: missing (the List's name), added inside "Foo Ltd.\n\nint x"
+  now:    filled "Foo Ltd", added after "int x"
+
+Check these in your rules:
+
+- The "filled" run is accepted and open, and can hold a new term: "Foo Ltd.
+  Not for commercial use." is one run. Never pass an open run unread. If you
+  trust every accepted run, such a term gets past you; until now it was
+  "added".
+- "end" now takes the name in, so the text behind "end" is shorter. Read the
+  runs, not only that text.
+- The run ends at an empty line, or at the first line that ends in a full
+  stop, colon, semicolon or the end of a comment. With none within 50 words,
+  and in HTML, the old result can still come.
+
+It touches the 15 List texts that end in a replaceable part, MIT among them:
+its last word, changed, is now "filled" with accepted False or True as the
+template says.
+
+Not changed: words that follow the List's own ending on the same line, with
+no full stop, are still "added", place "inside". That is on purpose, as they
+go on with the last sentence.
+
+Full rules: docs/compare.md. Another run on your files would be welcome once
+it is released.
+```
 
 ### 2026-12-29: release 0.11.0
 
