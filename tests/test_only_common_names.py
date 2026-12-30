@@ -30,6 +30,7 @@ ROWS = (
         is_osi_approved=True,
         search_text="revised",
     ),
+    Lic("Off-1.0", "Homemade License", is_spdx=False, search_text="homemade"),
     Lic("AGPL-1.0", "Affero Public", is_fsf_libre=True, is_deprecated=True),
     Lic("AGPL-1.0-only", "Affero Public only", search_text="affero only"),
     Lic("GPL-2.0-with-GCC-exception", "GCC", is_deprecated=True),
@@ -97,6 +98,8 @@ def test_a_declaration_is_never_dropped(
         ("MIT", {"only_common": True}, False),
         ("MIT", {"only_common": True, "exclude": ["mit"]}, True),
         ("MIT", {"exclude": ["mit"]}, True),
+        ("Off-1.0", {}, True),  # only_spdx is on by default
+        ("Off-1.0", {"only_spdx": False}, False),
         ("AGPL-1.0", {}, False),
         ("AGPL-1.0", {"only_common": True}, True),  # its twin is not common
         ("LGPL-2.1", {"only_common": True}, False),  # its twin has no row

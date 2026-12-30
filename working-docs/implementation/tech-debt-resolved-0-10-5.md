@@ -239,5 +239,7 @@ nobody uses answered it. Now a name hit is held to the rule of a text
 (`retrieval.name_filter`). Of 2,832 inputs (each current List name alone and in
 three sentences) 1,553 answers of a licence that is not common go to none; all
 748 of a common one stay, and no answer becomes another licence. A name alone
-is a declaration (`resolve()` reads it) and is never filtered. Markers stay
+is a declaration (`resolve()` reads it) and is never filtered. `only_spdx`
+holds for a name too; a database that `update` builds has only List rows, so it
+drops nothing there. Markers stay
 uncut: the item is open for them.

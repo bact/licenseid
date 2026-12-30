@@ -144,10 +144,10 @@ detector.detect(file_path="LICENSE", exclude=["JSON"])
 ```
 
 `exclude` also drops the candidates a heading, title or version reading adds;
-`only_common` and `only_spdx` do not: a heading that names a licence that
-`only_common` drops from the word search still answers (the JSON License text,
-longer than a short text, with `only_common=True`, answers `JSON` first, exact,
-with or without `hint=["JSON"]`). The bar of a filter acts on the word search
+`only_common` and `only_spdx` do not. So in a text of 30 words or more, a
+heading or a sentence that names a licence still answers it, common or not (the
+JSON License text, with `only_common=True`, answers `JSON` first, exact, with or
+without `hint=["JSON"]`). The bar of a filter acts on the word search
 only: a hint and a heading are not cut by it.
 
 ## What a hint costs
