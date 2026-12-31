@@ -119,7 +119,8 @@ CHOICE_PHRASES: Final[dict[str, str]] = {
     # either A or B": both sides of the "or" name a licence. Last, as a
     # sentence of another row may hold it.
     "under a or b": r"\b(?:licen[cs]ed|available|released|distributed|provided"
-    rf"|offered){_GAP}under\b(?=(?:{_NEXT}{_WORD}){{0,6}}?{_NEXT}{_FAMILY}(?:\S*[^\s.;!?])?"
+    rf"|offered){_GAP}under\b(?=(?:{_NEXT}{_WORD}){{0,6}}?{_NEXT}{_FAMILY}"
+    r"(?:\S*[^\s.;!?])?"
     rf"(?:{_NEXT}{_WORD}){{0,10}}?{_NEXT}or(?:{_NEXT}{_WORD}){{0,5}}?"
     rf"{_NEXT}{_FAMILY})",
 }
