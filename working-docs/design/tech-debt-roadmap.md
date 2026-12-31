@@ -239,8 +239,8 @@ texts wrapped again at 17 characters answer their own ID (0.86 to 0.98);
   explain the span better. It gave the right two texts in each such pair, but
   with their words changed it named a text not there in 85 of 6,299 inputs
   (`NTP` for a changed HPND-export-US; none before), and it moved none of
-  16,236 real texts (licence files and headers of a Linux system, Kerberos's
-  among them, and package READMEs).
+  16,236 real texts (licence files and headers of a Linux system, package
+  READMEs), nor Debian's copyright file of Kerberos (17 texts found).
 
 Done when: each is fixed or decided not to be, with its number measured again.
 
