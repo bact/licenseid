@@ -1,5 +1,5 @@
 [build-system]
-requires = ["hatchling>=1.33.0", "pitloom[content-type]>=0.25.1"]
+requires = ["hatchling>=1.33.0", "pitloom[content-type]>=0.26.0"]
 build-backend = "hatchling.build"
 
 [project]
@@ -173,7 +173,7 @@ ignore_missing_imports = true
 enabled = true
 # Detect from the bytes (magika, the content-type extra), and fail the build
 # rather than fall back to guessing from the file extension.
-method = "magika"
+detector = "magika"
 
 [[tool.pitloom.creator]]
 name = "Arthit Suriyawongkul"
