@@ -63,8 +63,8 @@ the dates in `codemeta.json` and `CHANGELOG.md` before tagging.
   (0.7.0: Pitloom 0.21.2). The wheel's SBOM check runs in its own
   environment for the same reason (`build.yml`). There the pinned licenseid
   makes the licence database before the build, as in `pypi-publish.yml`: without
-  it the hook cannot read the licence texts, and the SBOM records a failure,
-  which both workflows refuse.
+  it the hook cannot read the licence texts, which both workflows refuse
+  (`scripts/check_sbom_license_text.py`).
 - A new `trove-classifiers` release can fail `tests/test_trovenames.py`
   (a new `License ::` classifier): decide each new entry in
   `src/licenseid/trovenames.py` and `tests/trove_golden.py`.

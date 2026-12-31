@@ -120,10 +120,7 @@ jobs:
           loom verify-wheel --fail-on-mismatch "${wheel}" --sbom-filename "${name}"
           python scripts/check_sbom_license.py --license Apache-2.0 \
             "${wheel}" "${sbom}"
-          # The hook read the licence texts: it had the licence database.
-          if grep -qF "Note: LicenseID database" "${sbom}"; then
-            echo "the build had no usable licence database" >&2
-            exit 1
-          fi
+          python scripts/check_sbom_license_text.py --license Apache-2.0 \
+            "${sbom}"
           loom validate-wheel "${wheel}" --sbom-filename "${name}"
           spdx3-validate --json "${sbom}"

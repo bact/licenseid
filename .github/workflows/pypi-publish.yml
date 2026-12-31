@@ -132,11 +132,8 @@ jobs:
           set -euo pipefail
           python scripts/check_sbom_license.py --license Apache-2.0 \
             "${WHEEL_PATH}" "${SBOM_PATH}"
-          # The hook read the licence texts: it had the licence database.
-          if grep -qF "Note: LicenseID database" "${SBOM_PATH}"; then
-            echo "the build had no usable licence database" >&2
-            exit 1
-          fi
+          python scripts/check_sbom_license_text.py --license Apache-2.0 \
+            "${SBOM_PATH}"
 
       - name: Validate SBOM
         env:
