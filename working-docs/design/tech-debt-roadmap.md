@@ -230,12 +230,17 @@ texts wrapped again at 17 characters answer their own ID (0.86 to 0.98);
   through the name tier.
 - On 12 many-text files distorted by 5 %, no text is found whole: 17 to 18
   right and 8 to 9 wrong at a lower threshold, about as 0.9.4.
-- Two whole texts can go unseen where nothing but the second text's own
-  copyright line stands between them: HPND-export-US (its normalised text), then
-  ISC without its title, gives `HPND-export-US` at 0.77 and `TEXTS` empty. With
-  the ISC title or one more copyright line before it, `TEXTS` lists both and the
-  first scores 1.0 (Pitloom, 2026-12-31; the same on 0.11.1 and 0.11.2). Under
-  the bar of the command, so no wrong answer there. Not yet seen in a real file.
+- Decided, not fixed: two whole texts go unseen where only the second one's
+  copyright line stands between them (HPND-export-US, HPND-SMC or NTP, then ISC
+  or 0BSD with no title; Pitloom, 2026-12-31). Both are found (0.98 to 1.0),
+  then the optional parts of `HPND`, with no bound on their fills
+  (`textdoubt._doubts`), stretch over the two and doubt both: no answer, not
+  a wrong one. A rule was built and taken out: no doubt where two sure texts
+  explain the span better. It gave the right two texts in each such pair, but
+  with their words changed it named a text not there in 85 of 6,299 inputs
+  (`NTP` for a changed HPND-export-US; none before), and it moved none of
+  16,236 real texts (licence files and headers of a Linux system, Kerberos's
+  among them, and package READMEs).
 
 Done when: each is fixed or decided not to be, with its number measured again.
 
