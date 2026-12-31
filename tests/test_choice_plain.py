@@ -243,6 +243,10 @@ def test_more_than_two_names_give_no_answer(
         " or similar to the BSD.",
         " or compatible Apache terms.",
         " or any GNU licence.",
+        "\n\n## Parser\n\nIt takes GPL or LGPL code.",
+        "\n#\n# GPL or LGPL code.",
+        " \n\nGPL or LGPL code.",
+        " \n#\n# GPL or LGPL code.",
         " or newer GNU terms.",
         " or the above GPL terms.",
         " (see LICENSE or the MIT website).",
@@ -253,6 +257,16 @@ def test_an_or_of_another_clause_states_no_choice(rest: str) -> None:
     text = "This software is available under the MIT license"
     assert choice_statements(f"{text}{rest}") == []
     assert choice_statements(f"{text} or the ISC license.")
+
+
+@pytest.mark.parametrize("end", [". ", ".\n", "; ", "! "])
+@pytest.mark.parametrize("name", ["MIT", "ISC", "GPL", "Apache-2.0"])
+def test_a_choice_of_a_part_in_the_next_sentence(
+    detector: LicenseDetector, name: str, end: str
+) -> None:
+    """The phrase of the first sentence does not reach the "or" of the next."""
+    text = f"This software is licensed under {name}{end}The parser is available "
+    assert _answer(detector, f"{text}under MIT or ISC.") in {"", name}
 
 
 @pytest.mark.parametrize(

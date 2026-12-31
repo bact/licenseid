@@ -68,7 +68,8 @@ _WORD: Final = (
     r"|no|not|rather|instead|without|which|but|found)\b)"
     r"[^\s*#/](?:\S*[^\s.;!?])?"
 )
-_NEXT: Final = r"\s[\s*#/]*"
+# What is between two of them: no blank line.
+_NEXT: Final = r"(?!\n[ \t\r*#/]*\n)\s(?:(?!\n[ \t\r*#/]*\n)[\s*#/])*"
 # The word that tells a name of a licence from any other name.
 _FAMILY: Final = (
     r"[(\"'`]*(?-i:MIT|ISC|BSD|0BSD|Apache|[AL]?GPL|MPL|Mozilla|GNU|EPL|Eclipse"
@@ -118,7 +119,7 @@ CHOICE_PHRASES: Final[dict[str, str]] = {
     # either A or B": both sides of the "or" name a licence. Last, as a
     # sentence of another row may hold it.
     "under a or b": r"\b(?:licen[cs]ed|available|released|distributed|provided"
-    rf"|offered){_GAP}under\b(?=(?:{_NEXT}{_WORD}){{0,6}}?{_NEXT}{_FAMILY}\S*"
+    rf"|offered){_GAP}under\b(?=(?:{_NEXT}{_WORD}){{0,6}}?{_NEXT}{_FAMILY}(?:\S*[^\s.;!?])?"
     rf"(?:{_NEXT}{_WORD}){{0,10}}?{_NEXT}or(?:{_NEXT}{_WORD}){{0,5}}?"
     rf"{_NEXT}{_FAMILY})",
 }
