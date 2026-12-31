@@ -8,15 +8,20 @@
 # pylint: disable=missing-function-docstring
 
 import time
+from pathlib import Path
 
 import pytest
 from template_texts import template_texts_db
 from timing import slack
 
-from licenseid import choicematch
+from licenseid import choiceanswer, choicematch
+from licenseid.choiceanswer import Choice, Held
 from licenseid.choicecode import HEADER_REACH, header_of
 from licenseid.choicelines import MARKS
+from licenseid.database import LicenseDatabase
 from licenseid.detector import LicenseDetector
+from licenseid.types import Variant
+from licenseid.warning import LicenseIdWarning
 
 CHOICE = "Dual licensed under the MIT or ISC licenses."
 JS = "(function () {\n  var out = [];\n  return out.join('&');\n})();\n"
@@ -26,7 +31,7 @@ HEADER = f"/*!\n * Foo v1.2\n * Copyright 2013, Ludo Boom\n *\n * {CHOICE}\n */\
 
 @pytest.fixture(name="detector", scope="module")
 def _detector(tmp_path_factory: pytest.TempPathFactory) -> LicenseDetector:
-    ids = ("ISC", "MIT", "Apache-2.0", "Zlib")
+    ids = ("ISC", "MIT", "Apache-2.0", "Zlib", "curl", "snprintf")
     return LicenseDetector(str(template_texts_db(tmp_path_factory.mktemp("c"), ids)))
 
 
@@ -51,6 +56,7 @@ def _answer(detector: LicenseDetector, text: str) -> str:
         (f"#ifndef FOO_H\n#define FOO_H\n{HEADER}", "int walk(int path);\n"),
         (f"/* eslint-env browser */\n{HEADER}", JS),
         (HEADER, "import zlib\nloop = zlib.compress\n"),  # words of code, no IDs
+        (HEADER, "#include <curl/curl.h>\nint n = snprintf(b, 4, s);\n"),
         (f"# {CHOICE} See\n# the LICENSE file in the root of this repository.\n", PY),
         (f"{HEADER}\n/** Joins the parts of a path. */\n", JS),
     ],
@@ -278,3 +284,85 @@ def test_a_long_opening_is_read_once(start: str, unit: str) -> None:
     started = time.monotonic()
     header_of(text)
     assert time.monotonic() - started < slack(0.5)
+
+
+POINTER = " See the LICENSE file in the root of this repository for complete details."
+
+
+@pytest.mark.parametrize("pointer", ["", " See LICENSE for details.", POINTER])
+@pytest.mark.parametrize(
+    "names",
+    [
+        "the terms of the Apache License, Version 2.0, and the BSD License.",
+        "the MIT license and a commercial license.",
+        "the ISC and BSD licenses.",
+    ],
+)
+@pytest.mark.parametrize("after", ["", "# The license is read by walk().\n"])
+@pytest.mark.parametrize("lines", [1, 2])
+def test_half_a_choice_in_a_header_is_no_answer(
+    detector: LicenseDetector, names: str, pointer: str, after: str, lines: int
+) -> None:
+    """The code after it is no next entry of a list, so no tier answers the half
+    it knows ("Apache-2.0"); no word of a licence in the code brings it back."""
+    header = f"# This file is dual licensed under {names}\n#{pointer}\n\n"
+    if lines == 1:
+        header = header.replace("\n#", "", 1)
+    assert _answer(detector, header + PY + after) == ""
+
+
+@pytest.mark.parametrize("opening", ["", "# Foo, dual-licensed\n\n", "# License\n\n"])
+def test_a_heading_takes_no_answer_away(
+    detector: LicenseDetector, opening: str
+) -> None:
+    text = detector.db.get_search_text("MIT")
+    assert _answer(detector, opening + text) == "MIT"
+
+
+@pytest.mark.parametrize(
+    "terms",
+    [
+        "MPLv2", "MPL 1.1", "BSD3", "BSD-2", "ASL 2.0", "EPLv1", "EPL", "Ms-PL",
+        "SSPL", "EUPL", "CeCILL", "freeware", "shareware", "closed source",
+        "a trade secret", "do not distribute", "for evaluation only",
+        "for research use only", "may not distribute", "for research purposes",
+    ],
+)  # fmt: skip
+def test_terms_of_a_file_bundled_after_it_are_seen(
+    detector: LicenseDetector, terms: str
+) -> None:
+    bundled = f"{HEADER}{JS}/* bar.js 1.2 by Bar, {terms} */\n{JS}"
+    assert _answer(detector, bundled) == ""
+
+
+def test_plot_code_is_no_mpl(detector: LicenseDetector) -> None:
+    assert _answer(detector, HEADER + "import matplotlib as mpl\n") == "ISC OR MIT"
+
+
+def test_a_text_held_is_listed_once(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The whole input and its header are both read for a choice, over one
+    search of the texts."""
+    ids = ("ISC", "MIT", "GPL-2.0-only")
+    path = str(template_texts_db(tmp_path, ids))
+    detector = LicenseDetector(path)
+    text = LicenseDatabase(path, create=False).get_search_text("ISC")
+    header = (
+        f"/*\n{text}\n\nAlternatively, this software may be distributed under the"
+        " terms of the GNU\nGeneral Public License version 2\n*/\n"
+    )
+    asked: list[str] = []
+    choice_of = choiceanswer.choice_of
+
+    def spy(said: str, held: Held, variant: Variant) -> Choice | None:
+        asked.append(said)
+        assert held.ids() is held.ids()  # one search, its answer kept
+        return choice_of(said, held, variant)
+
+    monkeypatch.setattr(choicematch, "choice_of", spy)
+    with pytest.warns(LicenseIdWarning, match="variant not stated"):
+        (result,) = detector.detect(text=header + "for (;;) {}\n" * 9)
+    assert result["expression"] == "GPL-2.0-only OR ISC"
+    assert result["texts"] == ["ISC"]
+    assert len(asked) == 2

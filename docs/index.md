@@ -1,6 +1,6 @@
 ---
 Created: 2026-12-02
-Last-Modified: 2026-12-29
+Last-Modified: 2026-12-31
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
 SPDX-License-Identifier: Apache-2.0
@@ -23,6 +23,8 @@ licenseid resolve "GPLv2 or later"
 
 ## Where to go
 
+- [Which one to use](which-to-use.md): `detect`, `resolve`, `compare` or a
+  check, by what you have and want to know.
 - [Installation](installation.md) and the [command line](cli.md).
 - [Output](output.md): the text record, JSON and error lines, and [the
   record of `detect`](detect-record.md), field by field.

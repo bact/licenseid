@@ -1,6 +1,6 @@
 ---
 Created: 2026-11-09
-Last-Modified: 2026-12-29
+Last-Modified: 2026-12-31
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
 SPDX-License-Identifier: Apache-2.0
@@ -17,18 +17,19 @@ expressions, and how it finds the licence of a text.
 - `Apache-2+` → `Apache-2.0+` (abbreviated base canonicalised, `+` retained).
 - Bare deprecated IDs (e.g. `GPL-2.0`): `detect()` keeps a declared one as
   written, as `resolve()` does ([Resolve a declared
-  value](cli.md#resolve-a-declared-value)), with `VARIANT_STATED=false`; a
-  text or a List name without its grant (`GNU General Public License
-  v2.0`) answers `-only` first, then `-or-later`, with `WARNING: input:
-  variant not stated: GPL-2.0; using GPL-2.0-only`, unless the input
-  grants later versions of that licence (then `-or-later` first, stated). A
-  grant is the licence's it names: `GPL-2.0 or later` is, `Requires Python
-  3.8 or later` grants nothing. `-only` is the
-  licensee's careful reading: it understates a licensor's "or later" grant.
-  `VARIANT_STATED` says whether the input stated the variant, and
-  `--variant` changes the choice
-  ([Detect](cli.md#detect-a-licence-or-resolve-a-declared-value)); a name
-  with a "+" (`v2.0+`), or without its version too, is no answer.
+  value](cli.md#resolve-a-declared-value)), with `VARIANT_STATED=false`; a text
+  or a List name without its grant (`GNU General Public License v2.0`) answers
+  `-only` first, then `-or-later`, with `WARNING: input: variant not stated:
+  GPL-2.0; using GPL-2.0-only`, unless the input grants later versions of that
+  licence (then `-or-later` first, stated). A grant is the licence's it names:
+  `GPL-2.0 or later` is, `Requires Python 3.8 or later` grants nothing. Beside a
+  bare ID in a short text that is not told apart: `Requires Python 3.8 or later.
+  Licensed under GPL-2.0.` answers `GPL-2.0-or-later`. `-only` is the licensee's
+  careful reading: it understates a licensor's "or later" grant.
+  `VARIANT_STATED` says whether the input stated the variant, and `--variant`
+  changes the choice
+  ([Detect](cli.md#detect-a-licence-or-resolve-a-declared-value)); a name with a
+  "+" (`v2.0+`), or without its version too, is no answer.
 
 ## Declared values
 
@@ -329,25 +330,23 @@ ranges, is in [detect-record.md](detect-record.md#score).
 
 ### First text
 
-When the top result is a text match, not exact, of an
-input of 40 words or more, the search of whole texts is read for every
-output (the `is-*`
-commands and the terse `detect` too). Where it finds the texts of two
-licences or more (licences of one text count as one), the results stand
-only when the first text found is the answer's; otherwise there is no
-answer (`REASON=several texts`), unless the input states a choice of them
-([a stated choice](choice-statements.md)). In a file of several texts the longest
-tends to rank first, though a licence file gives, by habit, the
-project's own text first and the bundled ones after it. Where it finds
-one text only, of another licence than the answer's, there is no answer
-either, unless that text explains less of the input than another
-candidate does (a part of the answer's own text that holds it): an
-Apache-2.0 notice before the whole BSD-3-Clause text grants both, and
-`Apache-2.0` alone would be half of it. This rule only takes an answer
-away, never gives one, and only on texts found; with two or more found,
-the first decides. It has no coverage
-gate: a short text before a long one (MIT, then the GPL-3.0) gives the
-long one a coverage of about 1.03 before the cap.
+When the top result is a text match, not exact, of an input of 40 words or more,
+the search of whole texts is read for every output (the `is-*` commands and the
+terse `detect` too). Where it finds the texts of two licences or more (licences
+of one text count as one), the results stand only when the first text found is
+the answer's; otherwise there is no answer (`REASON=several texts`), unless the
+input states a choice of them ([a stated choice](choice-statements.md)). In a
+file of several texts the longest tends to rank first, though a licence file
+gives, by habit, the project's own text first and the bundled ones after it.
+Where it finds one text only, of another licence than the answer's, there is no
+answer either, unless that text explains less of the input than another
+candidate does (a part of the answer's own text that holds it): an Apache-2.0
+notice before the whole BSD-3-Clause text grants both, and `Apache-2.0` alone
+would be half of it (where the BSD text ranks first, it is the answer). This
+rule only takes an answer away, never gives one, and only on texts found; with
+two or more found, the first decides. It has no coverage gate: a short text
+before a long one (MIT, then the GPL-3.0) gives the long one a coverage of about
+1.03 before the cap.
 
 A fragment that the texts of two licences or more hold word for word (a
 BSD disclaimer, the MIT warranty paragraph) fits each of them as well: when

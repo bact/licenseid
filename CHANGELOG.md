@@ -9,10 +9,13 @@ The format is based on
 and this project adheres to
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [0.11.2] - 2026-12-31
 
 ### Changed
 
+- **Behaviour change:** `detect` gives no answer for a choice of licences
+  followed by a pointer to a file of other terms ("See LICENSE-COMMERCIAL for
+  details."), not the choice ([#418])
 - **Behaviour change:** `only_common=True` (and `only_spdx`) also drops a
   licence that a short text names: "licensed under the JSON License" gives no
   answer (migrate: leave the option out) ([#420])
@@ -22,8 +25,11 @@ and this project adheres to
 
 ### Fixed
 
-- A source file whose header states a choice of licences answers the choice
-  with its code after it, not only the header alone ([#418])
+- A choice of licences in a source file's header is answered with its code
+  after it, and with more pointers after it ("See the LICENSE file.") ([#418])
+- Half of a choice in a source file's header is no answer where code follows:
+  "dual licensed under the Apache License, Version 2.0, and the BSD License."
+  above code gave `Apache-2.0`
 
 ## [0.11.1] - 2026-12-29
 
@@ -1596,6 +1602,7 @@ materials (SBOM) embedded in the wheel.
 
 [#3]: https://github.com/bact/licenseid/pull/3
 
+[0.11.2]: https://github.com/bact/licenseid/compare/v0.11.1...v0.11.2
 [0.11.1]: https://github.com/bact/licenseid/compare/v0.11.0...v0.11.1
 [0.11.0]: https://github.com/bact/licenseid/compare/v0.10.6...v0.11.0
 [0.10.6]: https://github.com/bact/licenseid/compare/v0.10.5...v0.10.6
