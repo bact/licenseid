@@ -14,11 +14,13 @@ import pytest
 from template_texts import template_texts_db
 from timing import slack
 
-from licenseid import choicematch
+from licenseid import choiceanswer, choicematch
+from licenseid.choiceanswer import Choice, Held
 from licenseid.choicecode import HEADER_REACH, header_of
 from licenseid.choicelines import MARKS
 from licenseid.database import LicenseDatabase
 from licenseid.detector import LicenseDetector
+from licenseid.types import Variant
 from licenseid.warning import LicenseIdWarning
 
 CHOICE = "Dual licensed under the MIT or ISC licenses."
@@ -29,7 +31,7 @@ HEADER = f"/*!\n * Foo v1.2\n * Copyright 2013, Ludo Boom\n *\n * {CHOICE}\n */\
 
 @pytest.fixture(name="detector", scope="module")
 def _detector(tmp_path_factory: pytest.TempPathFactory) -> LicenseDetector:
-    ids = ("ISC", "MIT", "Apache-2.0", "Zlib")
+    ids = ("ISC", "MIT", "Apache-2.0", "Zlib", "curl", "snprintf")
     return LicenseDetector(str(template_texts_db(tmp_path_factory.mktemp("c"), ids)))
 
 
@@ -312,7 +314,7 @@ def test_half_a_choice_in_a_header_is_no_answer(
         "MPLv2", "MPL 1.1", "BSD3", "BSD-2", "ASL 2.0", "EPLv1", "EPL", "Ms-PL",
         "SSPL", "EUPL", "CeCILL", "freeware", "shareware", "closed source",
         "a trade secret", "do not distribute", "for evaluation only",
-        "for research use only", "may not distribute",
+        "for research use only", "may not distribute", "for research purposes",
     ],
 )  # fmt: skip
 def test_terms_of_a_file_bundled_after_it_are_seen(
@@ -326,7 +328,9 @@ def test_plot_code_is_no_mpl(detector: LicenseDetector) -> None:
     assert _answer(detector, HEADER + "import matplotlib as mpl\n") == "ISC OR MIT"
 
 
-def test_a_text_held_is_listed_once(tmp_path: Path) -> None:
+def test_a_text_held_is_listed_once(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
     """The whole input and its header are both read for a choice, over one
     search of the texts."""
     ids = ("ISC", "MIT", "GPL-2.0-only")
@@ -337,7 +341,17 @@ def test_a_text_held_is_listed_once(tmp_path: Path) -> None:
         f"/*\n{text}\n\nAlternatively, this software may be distributed under the"
         " terms of the GNU\nGeneral Public License version 2\n*/\n"
     )
+    asked: list[str] = []
+    choice_of = choiceanswer.choice_of
+
+    def spy(said: str, held: Held, variant: Variant) -> Choice | None:
+        asked.append(said)
+        assert held.ids() is held.ids()  # one search, its answer kept
+        return choice_of(said, held, variant)
+
+    monkeypatch.setattr(choicematch, "choice_of", spy)
     with pytest.warns(LicenseIdWarning, match="variant not stated"):
         (result,) = detector.detect(text=header + "for (;;) {}\n" * 9)
     assert result["expression"] == "GPL-2.0-only OR ISC"
     assert result["texts"] == ["ISC"]
+    assert len(asked) == 2
