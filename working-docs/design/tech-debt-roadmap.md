@@ -297,7 +297,13 @@ Open:
   - "This software is available under the MIT license or the ISC license."
     gives none, "licensed under" too; with "dual licensed" both give
     `ISC OR MIT` (asked by Pitloom, 2026-12-31). A gap, never half an answer.
-    Count the real files that write it before adding the phrase.
+    Measured: not worth a phrase. Of 10,692 READMEs (the 6,000 most
+    downloaded PyPI projects, 6,000 npm packages found by search), 5 offer the
+    whole work so (three of them one author's), 3 "under your choice of A or
+    B" and 4 "under either A or B"; none of 6,318 licence files and headers of
+    a Linux system does. With each "licensed under" of the three wordings read
+    as "dual-licensed under", no README gained an answer: a name of several
+    licences or the words round the statement still give none.
 - A header with its code after it answers as the header alone does
   (`choicecode`, PR #418; until then any code gave none, which the earlier
   samples, of headers only, did not show). On 2,575 real files and headers with
