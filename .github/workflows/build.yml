@@ -74,6 +74,21 @@ jobs:
           # imports, never the version of this checkout.
           env -u PIP_CONSTRAINT python -m pip install .
 
+      # Once, not per Python: the SBOM does not depend on the interpreter.
+      - name: Install the SBOM tools and make the licence database
+        if: matrix.python-version == '3.14'
+        # As the release: without the database Pitloom's hook cannot read the
+        # licence texts. The tools have their own environment, pinned as the
+        # release pins them: Pitloom imports licenseid, and neither it nor the
+        # database may come from the wheel this branch just installed.
+        run: |
+          set -euo pipefail
+          python -m venv "${RUNNER_TEMP}/sbom-venv"
+          export PATH="${RUNNER_TEMP}/sbom-venv/bin:${PATH}"
+          python -m pip install --upgrade pip
+          python -m pip install "pitloom[content-type]" spdx3-validate
+          licenseid update --source packaged
+
       - name: Build wheel
         id: build
         env:
@@ -92,18 +107,11 @@ jobs:
 
       # The same checks the release runs (pypi-publish.yml), so a missing or
       # invalid SBOM shows on a pull request, not first at release time.
-      # Once, not per Python: the SBOM does not depend on the interpreter.
       - name: Check the SBOM embedded in the wheel
         if: matrix.python-version == '3.14'
-        # Its own environment, pinned as the release pins it: Pitloom imports
-        # licenseid, and must not meet the wheel this branch just installed.
         run: |
           set -euo pipefail
-          python -m venv "${RUNNER_TEMP}/sbom-venv"
           export PATH="${RUNNER_TEMP}/sbom-venv/bin:${PATH}"
-          python -m pip install --upgrade pip
-          python -m pip install -c .github/requirements-release.txt \
-            "pitloom[content-type]" spdx3-validate
           python scripts/extract_wheel_sbom.py dist "${RUNNER_TEMP}/sbom" \
             --require-magika --github-output "${RUNNER_TEMP}/sbom.out"
           wheel=$(sed -n 's/^wheel-path=//p' "${RUNNER_TEMP}/sbom.out")
@@ -112,5 +120,10 @@ jobs:
           loom verify-wheel --fail-on-mismatch "${wheel}" --sbom-filename "${name}"
           python scripts/check_sbom_license.py --license Apache-2.0 \
             "${wheel}" "${sbom}"
+          # The hook read the licence texts: it had the licence database.
+          if grep -qF "Note: LicenseID database" "${sbom}"; then
+            echo "the build had no usable licence database" >&2
+            exit 1
+          fi
           loom validate-wheel "${wheel}" --sbom-filename "${name}"
           spdx3-validate --json "${sbom}"

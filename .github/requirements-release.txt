@@ -4,7 +4,7 @@
 # `>=` floor in pyproject.toml stays, for users who build from the sdist.
 # Pitloom and licenseid are raised together, with scripts/extract_wheel_sbom.py
 # where Pitloom changes its SBOM format.
-licenseid==0.11.1
+licenseid==0.11.2
 magika==1.0.3
 pitloom==0.26.0
 spdx3-validate==0.0.7

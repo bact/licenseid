@@ -26,7 +26,7 @@ SBOM is unsigned):
 
 - the wheel and the source distribution (sdist), as published on PyPI;
 - the software bill of materials (SBOM),
-  `licenseid-<version>.spdx3.json`, byte-identical to the SBOM embedded in
+  `LicenseID-<version>.spdx3.json`, byte-identical to the SBOM embedded in
   the wheel at `.dist-info/sboms/` ([PEP 770]);
 - a [Sigstore] bundle (`<file>.sigstore.json`) for each of the three files
   above.

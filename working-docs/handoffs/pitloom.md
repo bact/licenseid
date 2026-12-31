@@ -49,6 +49,38 @@ contract findings (items 84 and 85). Roadmap items are in
 
 ## Notes
 
+### 2026-12-31: 0.11.2 is on PyPI
+
+Sent 2026-12-31.
+
+```text
+licenseid 0.11.2 is on PyPI (2026-12-31). It fits Pitloom 0.26.0
+(licenseid >=0.11.1,<0.12). Same SPDX list (3.29.0): a 0.11.x database needs
+no `licenseid update`.
+
+What changes for you
+1. compare(): a new name at the very end of a licence (BSD-2-Clause-Views;
+   your 7 of 6,352 files) is one `filled` run, place `variable`, and `end`
+   takes it in. The run is `open`, so read its words before you accept it.
+2. detect(): no answer for a choice of licences that points to a file of
+   other terms, and none for half of a choice in a source header with code
+   after it.
+3. only_common and only_spdx also filter a licence named in a short text.
+
+Still open with us: Commons Clause (item 99), "available under the MIT
+license or the ISC license" (item 91), HPND-export-US directly followed by
+ISC without its title (item 78). HPND is closed on our side.
+
+Please rerun the 6,352 files and the 457 wheels, and tell us what moved
+against 0.11.1.
+
+Two notes on Pitloom 0.26.0, neither blocks us
+a. extract_wheel_sbom.py --require-magika skips a non-empty file with no
+   contentType (Magika failed and the extension is unknown) as a directory.
+b. With content-type.detector = "magika", a file on which identify_bytes
+   raises falls back to its extension with no warning.
+```
+
 ### 2026-12-31: added clauses, a second copy, a choice not read
 
 Sent 2026-12-31.

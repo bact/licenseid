@@ -1,6 +1,6 @@
 ---
 Created: 2026-10-22
-Last-Modified: 2026-12-29
+Last-Modified: 2026-12-31
 SPDX-FileContributor: Arthit Suriyawongkul
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
@@ -61,7 +61,10 @@ the dates in `codemeta.json` and `CHANGELOG.md` before tagging.
   that imports, and `build-system.requires` floors Pitloom at that release,
   so a build from the sdist without the pins cannot pick an older Pitloom
   (0.7.0: Pitloom 0.21.2). The wheel's SBOM check runs in its own
-  environment for the same reason (`build.yml`).
+  environment for the same reason (`build.yml`). There the pinned licenseid
+  makes the licence database before the build, as in `pypi-publish.yml`: without
+  it the hook cannot read the licence texts, and the SBOM records a failure,
+  which both workflows refuse.
 - A new `trove-classifiers` release can fail `tests/test_trovenames.py`
   (a new `License ::` classifier): decide each new entry in
   `src/licenseid/trovenames.py` and `tests/trove_golden.py`.

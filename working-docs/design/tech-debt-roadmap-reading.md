@@ -1,6 +1,6 @@
 ---
 Created: 2026-11-24
-Last-Modified: 2026-12-29
+Last-Modified: 2026-12-31
 SPDX-FileContributor: Arthit Suriyawongkul
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
@@ -28,8 +28,8 @@ the maintainer before a public name or a return shape changes (an addition is
 free); never edit Pitloom's files; end with a report for Pitloom (what changed
 and in which release, new signatures, which of its workarounds and ledger
 entries can go, what could not be reproduced), kept in
-[`../handoffs/pitloom.md`](../handoffs/pitloom.md). Pitloom 0.25.2 asks for
-`licenseid>=0.10.1,<0.11`, so it does not take 0.11.0 yet.
+[`../handoffs/pitloom.md`](../handoffs/pitloom.md). Pitloom 0.26.0 asks for
+`licenseid>=0.11.1,<0.12`.
 
 ## 26. Relax the parser guard once the parser is linear — Priority 10
 
