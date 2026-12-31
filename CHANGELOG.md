@@ -9,6 +9,14 @@ The format is based on
 and this project adheres to
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Fixed
+
+- A choice in plain words ("licensed under the Apache License, Version 2.0 or
+  the MIT license") answers both licences; many Rust packages got one of them
+  or none
+
 ## [0.11.2] - 2026-12-31
 
 ### Changed

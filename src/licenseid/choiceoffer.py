@@ -22,6 +22,7 @@ follow the phrase in its sentence.
   your option" (Rust's list: an item ends at the file that holds its text,
   "(LICENSE-MIT or http://...)"), "EITHER of the following licenses." (it
   points at two texts);
+- "licensed under A or B", "available under either A or B";
 - "a dual A/B license";
 - "Alternatively, [provided that this notice is retained in full,] this
   software may be distributed under the terms of A", beside the licence the
@@ -66,7 +67,14 @@ _RE_RESTATES: Final = re.compile(
     r"you (?:can|may) (?:(?:redistribute it(?: and/or modify it)?|use (?:it|this"
     r" (?:software|code|program|file|library|project))) under(?: the terms of)?"
     r"|choose|select) either(?: licen[cs]e| of (?:these|the|them)"
-    r"(?: two)?(?: licen[cs]es)?)(?:,? at your (?:option|choice))?\.?",
+    r"(?: two)?(?: licen[cs]es)?)(?:,? at your (?:option|choice))?\.?"
+    # Rust's notice: "This file may not be copied, modified, or distributed
+    # except according to those terms."
+    r"|this (?:file|software|program|project|package|library|code) may not be"
+    r" copied, modified,? or distributed except according to (?:those|these)"
+    r" terms\.?"
+    r"|you may not use this (?:file|software|program|project|package|library)"
+    r" except in compliance with (?:those|these) terms\.?",
     _FLAGS,
 )
 
@@ -114,6 +122,11 @@ _RE_ASIDES: Final = re.compile(
     _FLAGS,
 )
 
+# A web address after a name, in no brackets ("Version 2.0
+# <https://...>"): read once the brackets of a file are
+# (:data:`_RE_FILE_ASIDE`), as they may hold one.
+_RE_ADDRESS: Final = re.compile(r":? <?https?://[^\s()<>]*[^\s()<>.,]>?", _FLAGS)
+
 # What may open a list: the verb of a sentence that offers ("You may choose
 # to be licensed", "At your choice you may use it", "you can redistribute
 # it and/or modify it"), then "under the terms of".
@@ -121,7 +134,7 @@ _RE_LEAD: Final = re.compile(
     r"[,:]? ?(?:(?:at your (?:choice|option),? )?you (?:may|can)"
     r" (?:choose to be licensed|use (?:it|this software)|redistribute it"
     r"(?: and/or modify it)?) )?(?:licen[cs]ed )?(?:(?:to you )?under |subject to )?"
-    r"(?:the (?:terms|conditions) of )?",
+    r"(?:the (?:terms|conditions) of )?(?:either (?:of )?)?",
     _FLAGS,
 )
 
@@ -196,6 +209,7 @@ def names(tail: str) -> list[str] | None:
     ("Apache License, Version 2.0")."""
     tail = _RE_EITHER_LATER.sub(r" version \1 or any later version", tail)
     tail = _RE_FILE_ASIDE.sub(",", _RE_ASIDES.sub("", tail))
+    tail = _RE_ADDRESS.sub("", tail)
     tail = _RE_CLOSE.sub("", _RE_LEAD.sub("", tail, count=1), count=1)
     tail = tail.strip(" ,")
     depths = _depths(tail)

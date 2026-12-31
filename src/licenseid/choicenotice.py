@@ -60,6 +60,18 @@ __all__ = [
 # class from the first character, so no run is tried twice.
 _GAP: Final = r"[\s*#/]+"
 
+# A word of a list of names: no end of a sentence, no "any later version",
+# and no mark in front, so that no text matches two ways.
+_WORD: Final = (
+    r"(?!(?:any|later|newer|above|similar|compatible)\b)[^\s*#/](?:\S*[^\s.;!?])?"
+)
+_NEXT: Final = r"\s[\s*#/]*"
+# The word that tells a name of a licence from any other name.
+_FAMILY: Final = (
+    r"[(\"'`]*(?-i:MIT|ISC|BSD|0BSD|Apache|[AL]?GPL|MPL|Mozilla|GNU|EPL|Eclipse"
+    r"|CC0|Zlib|zlib|Boost|BSL|Unlicense|UNLICENSE|WTFPL|Artistic)(?![A-Za-z])"
+)
+
 # Each phrasing that offers a choice of licences, as found in real files
 # (working-docs/paper-notes/results-scancode-rules.md: the kernel's dual
 # notices; dulwich, jszip). Keywords match in ASCII case only.
@@ -70,8 +82,12 @@ CHOICE_PHRASES: Final[dict[str, str]] = {
     # "either of two licenses", "either of the following licences"
     "either of": rf"\beither{_GAP}of{_GAP}(?:two|the{_GAP}(?:two|following))"
     rf"{_GAP}licen[cs]es\b",
-    # "dual licensed", "dual-licensed", "dually licensed", "dual licence"
-    "dual licensed": rf"\bdual(?:ly)?(?:-|{_GAP})licen[cs](?:ed|e|ing)\b",
+    # "dual licensed", "dual-licensed", "dually licensed", "dual licence";
+    # "Dual-licensed to be compatible with the Rust project."
+    "dual licensed": rf"\bdual(?:ly)?(?:-|{_GAP})licen[cs](?:ed|e|ing)\b"
+    rf"(?:{_GAP}(?:(?:to{_GAP}be{_GAP}compatible|for{_GAP}compatibility)"
+    rf"{_GAP}with|just{_GAP}like)"
+    rf"{_GAP}the{_GAP}Rust{_GAP}project\b)?",
     # "a dual BSD/GPLv2 license"
     "dual pair": rf"\bdual{_GAP}[A-Za-z][\w.+-]*/[\w.+-]+{_GAP}licen[cs]e\b",
     # "Licensed under either of" a list of names (Rust's "Licensed under
@@ -94,6 +110,13 @@ CHOICE_PHRASES: Final[dict[str, str]] = {
     # "This header file may also be distributed under the terms of"
     "may also be": rf"\bmay{_GAP}also{_GAP}be{_GAP}(?:distributed|used|"
     rf"licen[cs]ed|redistributed){_GAP}under\b",
+    # "available under the MIT license or the ISC license", "Licensed under
+    # either A or B": both sides of the "or" name a licence. Last, as a
+    # sentence of another row may hold it.
+    "under a or b": r"\b(?:licen[cs]ed|available|released|distributed|provided"
+    rf"|offered){_GAP}under\b(?=(?:{_NEXT}{_WORD}){{0,6}}?{_NEXT}{_FAMILY}\S*"
+    rf"(?:{_NEXT}{_WORD}){{0,10}}?{_NEXT}or(?:{_NEXT}{_WORD}){{0,5}}?"
+    rf"{_NEXT}{_FAMILY})",
 }
 
 _RE_PHRASES: Final = tuple(
@@ -373,10 +396,10 @@ _RE_LICENCE_WORD: Final = re.compile(
 )
 
 # The sentences beside a choice that speak of the licences offered, whole:
-# a heading, and the Apache notice's and the GNU notice's closing words, as
-# dulwich's header holds them.
+# a heading, underlined or not, and the Apache notice's and the GNU notice's
+# closing words, as dulwich's header holds them.
 _RE_OF_THE_OFFER: Final = re.compile(
-    r"licen[cs](?:es?|ing)"
+    r"licen[cs](?:es?|ing)(?: [=~^-]{3,})?"
     r"|(?:unless required by applicable law or agreed to in writing, )?software"
     r" distributed under the licen[cs]e is distributed on an \"as is\" basis,"
     r" without warranties or conditions of any kind, either express or implied\."
@@ -610,15 +633,17 @@ def _statements(text: str, accept: _Accept, terms: bool) -> list[str]:
     if len(_RE_LICENSE_FIELD.findall(text)) > 1:
         return []
     how = (accept, _context(text))
-    found: list[str] = []
+    found: list[tuple[int, int]] = []
     for row, pattern in zip(CHOICE_PHRASES, _RE_PHRASES):
+        others = set(found)  # one sentence may hold the phrases of two rows
         for match in pattern.finditer(text):
             if not _accepted(text, row, match, how):
                 continue
             start = _start_of(text, sentence_start(text, match.start()), row, how[1])
             end = _statement_end(text, match.end())
             end = _with_terms_after(text, end, how) if terms else end
-            found.append(text[start:end])
+            if (start, end) not in others:
+                found.append((start, end))
             if len(found) > MAX_STATEMENTS:
                 return []
-    return found
+    return [text[start:end] for start, end in found]
