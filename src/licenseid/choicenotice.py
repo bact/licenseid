@@ -64,7 +64,8 @@ _GAP: Final = r"[\s*#/]+"
 # word of another clause ("MIT, see LICENSE or ..."), and no mark in front, so
 # that no text matches two ways.
 _WORD: Final = (
-    r"(?!\W?(?:any|later|newer|above|similar|compatible|see|so|can|like|on|no)\b)"
+    r"(?!\W?(?:any|later|newer|above|similar|compatible|see|so|can|like|unlike|on"
+    r"|no|not|rather|instead|without|which|but|found)\b)"
     r"[^\s*#/](?:\S*[^\s.;!?])?"
 )
 _NEXT: Final = r"\s[\s*#/]*"
@@ -72,7 +73,7 @@ _NEXT: Final = r"\s[\s*#/]*"
 _FAMILY: Final = (
     r"[(\"'`]*(?-i:MIT|ISC|BSD|0BSD|Apache|[AL]?GPL|MPL|Mozilla|GNU|EPL|Eclipse"
     r"|CC0|Zlib|zlib|Boost|BSL|Unlicense|UNLICENSE|WTFPL|Artistic)"
-    r"(?:(?=v\d)|(?![A-Za-z]))"
+    r"(?:(?=v\d[\d.]*(?!\w))|(?![A-Za-z]))"
 )
 
 # Each phrasing that offers a choice of licences, as found in real files

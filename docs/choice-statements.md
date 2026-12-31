@@ -183,29 +183,29 @@ The offer is read by fixed shapes only: a phrase and the names after it, joined
 by "or", "and", "/" with no space round it, or a comma ("dual-licensed under the
 ISC and MIT licenses", "Dual licensed under WTFPL and MIT:"); "licensed under A
 or B" or "under either A or B", where both sides of the "or" name a common
-licence or its family ("MIT", "GPLv2"; "or any later version" names none) and no
-"and" is in the sentence, as it may require both; a bare phrase, also with why
-it is so ("to be compatible with the Rust project"), then a sentence in the
-present that names them ("You may choose to be licensed under the terms of ...,
-or ..."); "either of the following licenses" before the two texts and nothing
-else; "a dual BSD/GPLv2 license"; an "Alternatively" with the licence of the
-sentence before; Xen's "; or, when distributed separately from the Linux kernel
-..., subject to the following license:"; Rust's "Licensed under either of" list,
-each item ending at the file that holds its text, or that file or a web address
-("(LICENSE-MIT or ...)"). A few fixed asides are no part of a name ("as
-published by the Free Software Foundation", also misspelt "as public by", "as
-shown at" a web address, "available from the file COPYING in the main directory
-of this source tree", a web address in brackets, the address of the Apache or
-the MIT licence's own page after its name), and a clause that says which
-versions is part of its name ("; either version 2 of the License, or (at your
-option) any later version"); the GNU form is read from the names alone. Any
-other sentence of the statement, or any other clause after the names ("...,
-except the parser", "; you must comply with both", ", unless ..."), a word in
-another script than Latin, or a "+", ">=" or "≥" by a version in words ("the GPL
-v2+", "GPL (>= 2)"), is one not read: no answer. So is a list that goes on past
-a blank line (it ends in a comma, or has no end mark and the next paragraph
-starts in lower case, with a bracket or with a joining word such as "Except",
-"For" or "With").
+licence or its family ("MIT", "GPLv2"; "or any later version" names none), with
+no third name (both of two may then be required) and no other web address after
+them; a bare phrase, also with why it is so ("to be compatible with the Rust
+project"), then a sentence in the present that names them ("You may choose to be
+licensed under the terms of ..., or ..."); "either of the following licenses"
+before the two texts and nothing else; "a dual BSD/GPLv2 license"; an
+"Alternatively" with the licence of the sentence before; Xen's "; or, when
+distributed separately from the Linux kernel ..., subject to the following
+license:"; Rust's "Licensed under either of" list, each item ending at the file
+that holds its text, or that file or a web address ("(LICENSE-MIT or ...)"). A
+few fixed asides are no part of a name ("as published by the Free Software
+Foundation", also misspelt "as public by", "as shown at" a web address,
+"available from the file COPYING in the main directory of this source tree", a
+web address in brackets, the address of the Apache or the MIT licence's own page
+after its name), and a clause that says which versions is part of its name (";
+either version 2 of the License, or (at your option) any later version"); the
+GNU form is read from the names alone. Any other sentence of the statement, or
+any other clause after the names ("..., except the parser", "; you must comply
+with both", ", unless ..."), a word in another script than Latin, or a "+", ">="
+or "≥" by a version in words ("the GPL v2+", "GPL (>= 2)"), is one not read: no
+answer. So is a list that goes on past a blank line (it ends in a comma, or has
+no end mark and the next paragraph starts in lower case, with a bracket or with
+a joining word such as "Except", "For" or "With").
 
 ## A README's links and lists
 

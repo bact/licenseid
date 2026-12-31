@@ -159,6 +159,7 @@ def test_each_verb_of_a_plain_choice(verb: str) -> None:
         "Licensed under the GNU GPL version 2 or (at your option) any later version.",
         "Licensed under the GPL version 2 or any later version of the GPL.",
         "Licensed under the GPL v2 or later GNU versions.",
+        "Licensed under GPLv2v3 or MIT.",
         "Licensed under the MIT license or similar terms.",
         "Licensed under the MIT license or the MITRE terms.",
         "Licensed under the MIT license, without warranties, express or implied.",
@@ -205,10 +206,20 @@ def test_a_name_of_several_licences_gives_no_half(detector: LicenseDetector) -> 
         "Licensed under the MIT license and the BSD-3-Clause or new BSD license.",
         "Licensed under the MIT or MIT license and the ISC license.",
         "Licensed under the Apache License, Version 2.0 and the MIT license or MIT.",
+        "Licensed under the MIT license, the BSD-3-Clause or new BSD license.",
+        # An address may add a condition, or name another licence.
+        "Licensed under the MIT license https://commonsclause.com/ or ISC.",
+        "Licensed under the MIT license or ISC: www.commonsclause.com",
+        # A licence is named before the older phrase.
+        "Licensed under the MIT license or a choice of two licenses: ISC or MIT.",
+        "Licensed under GPL-2.0-only or MIT, or under either of ISC or Apache-2.0.",
+        "Licensed under the ISC license or a dual ISC/MIT license.",
     ],
 )
-def test_an_and_may_require_both(detector: LicenseDetector, text: str) -> None:
-    """The "or" joins two names of one licence."""
+def test_more_than_two_names_give_no_answer(
+    detector: LicenseDetector, text: str
+) -> None:
+    """The "or" may join two names of one licence beside one also required."""
     assert _answer(detector, text) == ""
 
 
@@ -221,6 +232,20 @@ def test_an_and_may_require_both(detector: LicenseDetector, text: str) -> None:
         ", a permissive license like the BSD or ISC licenses.",
         " on BSD or GNU systems.",
         " - no GPL or AGPL code is used.",
+        ", not the GPL or LGPL.",
+        " rather than the GPL or LGPL.",
+        " instead of the GPL or LGPL.",
+        " without GPL or LGPL code.",
+        ", unlike the GPL or LGPL.",
+        ", which fits GPL or Apache code.",
+        ", but bundles GPL or LGPL tools.",
+        ", found in COPYING or MIT-LICENSE.",
+        " or similar to the BSD.",
+        " or compatible Apache terms.",
+        " or any GNU licence.",
+        " or newer GNU terms.",
+        " or the above GPL terms.",
+        " (see LICENSE or the MIT website).",
     ],
 )
 def test_an_or_of_another_clause_states_no_choice(rest: str) -> None:
