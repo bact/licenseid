@@ -372,14 +372,14 @@ Open:
   licensed under ..."), any sentence after the statement leaves the
   answer of `main`, half a choice included (`MIT` for a README that goes on
   after "Licensed under either of [MIT](LICENSE-MIT) or ...").
-  Measured 2026-12-31 on 12,892 READMEs of crates, PyPI and npm, 565 with a
+  Measured 2026-12-31 on 12,884 READMEs of crates, PyPI and npm, 565 with a
   statement read: 350 answer as the package declares. Without the rule
   (`choicenotice.of_one_entry`) 125 more would; 5 would answer what the README
   says and the package does not declare. To build: a statement with no
   subject ("Licensed under either of ...") right below the page's own licence
   heading speaks of the work, as "This library" does there
   (`choicework.is_the_works_page`). Tried: 69 more right, 3 as the README says
-  and not as declared, and none for five made-up pages of several works. To
+  and not as declared, and none for seven made-up pages of other works. To
   settle there: "This applies to the examples only." after the choice is not
   seen (nor after "This library is licensed ..." today).
 - Before a named subject or none, a word that is an ID of the List leaves
