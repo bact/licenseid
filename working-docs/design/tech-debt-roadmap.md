@@ -306,19 +306,19 @@ Open:
     one of 21,432 real texts writes it (PolyForm or commercial). Not worth a
     phrase.
   - "This software is available under the MIT license or the ISC license." is
-    read (`CHOICE_PHRASES`, "under a or b"; asked by Pitloom), with "either A
-    or B" and the notice of itertools and its kin ("Dual-licensed to be
-    compatible with the Rust project.", then "Licensed under A (address) or
-    B"). Of 2,200 READMEs of crates, 21 answers became the declared pair, 7 of
-    them half of it before, and none was lost; 2 more, one of them on npm, are
-    as the README says and not as declared. No answer moved on 6,318 licence
-    files and headers of a Linux system. Left: 4 READMEs still give half
-    (`maplit`, `odds`): a word before the choice is an ID of the List
-    ("Intel"), see the measured rule below; "See the license files in this
-    directory for details." after it is not read as a pointer. An address in
-    brackets or of a host with no "/" after it is still dropped whatever it is
-    ("MIT (`https://commonsclause.com/`) or ISC"). "Your choice
-    of A or B" (3 of 10,692 READMEs of PyPI and npm) is not read.
+    read (`CHOICE_PHRASES`, "under a or b"; asked by Pitloom), with "either A or
+    B" and the notice of itertools and its kin ("Dual-licensed to be compatible
+    with the Rust project.", then "Licensed under A (address) or B"). Of 2,200
+    READMEs of crates, 21 answers became the declared pair, 7 of them half of it
+    before, and none was lost; 2 more, one of them on npm, are as the README
+    says and not as declared. No answer moved on 6,318 licence files and headers
+    of a Linux system. Left: 4 READMEs still give half (`maplit`, `odds`): a
+    word before the choice is an ID of the List ("Intel"), see the measured rule
+    below; "See the license files in this directory for details." after it is
+    not read as a pointer. An address in brackets is dropped whatever it is
+    ("MIT (`https://commonsclause.com/`) or ISC"), and after "dual licensed" one
+    of a bare host too. "Your choice of A or B" (3 of 10,692 READMEs of PyPI and
+    npm) is not read.
 - A header with its code after it answers as the header alone does
   (`choicecode`, PR #418; until then any code gave none, which the earlier
   samples, of headers only, did not show). On 2,575 real files and headers with
