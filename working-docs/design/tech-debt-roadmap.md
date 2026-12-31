@@ -92,6 +92,28 @@ time ([`evidence-and-decision.md`](evidence-and-decision.md)).
   where one pass over all of them counts.
 - Impact 2, Risk 1, Effort 3.
 
+## 99. Name a clause added to a licence text — Priority 12
+
+From Pitloom (2026-12-31). The whole MIT text with the Commons Clause ("the
+License does not grant to you, the right to Sell the Software") above or below
+it answers `MIT` (1.0 in our run on 0.11.1, 0.834 in Pitloom's), though the file
+is not under MIT alone. `compare()` shows the clause as one `added` run, but a
+caller must know the clause to see what it means.
+
+Proposal: a small list of named clauses, Commons Clause first, reported beside
+the match: a fact, as `EXCEPTIONS` is, not a new answer. To settle first: the
+name of the field, and whether it is in `detect()`, `compare()` or both. Measure
+the false hits on the real files.
+
+Not a list of restricting phrases ("may not", "not for"): of 598 licence files
+in 457 wheels, 21 hold one round a whole text and none restricts the package's
+own licence (Pitloom's count). Commons Clause stands in none of the 598, so the
+gain there is nil: look for it in npm packages and source-available projects.
+
+Low value, noted with it: a changed copy of a licence beside a whole copy of
+it. `compare()` places the whole one, and the changed one is only `added` words.
+A mark for a second, near-equal place would tell the two apart.
+
 ## 94. A changed Apache-2.0 header answers FSL-1.1-ALv2 — Priority 10
 
 From the review of PR #380 (2026-12-24); older than it. The FSL-1.1-ALv2 text
@@ -266,6 +288,10 @@ Open:
     texts gives `MIT` at 1.0: no phrase of a choice reads "one of". Measured:
     one of 21,432 real texts writes it (PolyForm or commercial). Not worth
     a phrase.
+  - "This software is available under the MIT license or the ISC license."
+    gives none, "licensed under" too; with "dual licensed" both give
+    `ISC OR MIT` (asked by Pitloom, 2026-12-31). A gap, never half an answer.
+    Count the real files that write it before adding the phrase.
 - A header with its code after it answers as the header alone does
   (`choicecode`, PR #418; until then any code gave none, which the earlier
   samples, of headers only, did not show). On 2,575 real files and headers with
