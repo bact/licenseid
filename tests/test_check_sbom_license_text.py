@@ -85,6 +85,19 @@ def test_only_an_annotation_holds_claims(tmp_path: Path) -> None:
     assert main(["--license", "Apache-2.0", path]) == 1
 
 
+def test_other_annotations_are_passed_over(tmp_path: Path) -> None:
+    field = {"field": {"license": [{**READ, "value": "Apache-2.0"}]}}
+    others: list[Any] = [None, "no JSON", "[]", '{"field": {}}', '{"kind": "run"}']
+    graph: list[Any] = ["text", {"type": "Annotation"}]
+    graph += [{"type": "Annotation", "statement": other} for other in others]
+    path = tmp_path / "sbom.json"
+    path.write_text(json.dumps({"@graph": graph}), encoding="utf-8")
+    assert main(["--license", "Apache-2.0", str(path)]) == 1
+    graph.append({"type": "Annotation", "statement": json.dumps(field)})
+    path.write_text(json.dumps({"@graph": graph}), encoding="utf-8")
+    assert main(["--license", "Apache-2.0", str(path)]) == 0
+
+
 @pytest.mark.parametrize("text", ["", "[]", "{}", '{"@graph": 1}'])
 def test_what_is_no_sbom_fails(tmp_path: Path, text: str) -> None:
     path = tmp_path / "sbom.json"
