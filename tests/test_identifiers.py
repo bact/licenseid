@@ -355,7 +355,11 @@ def test_outer_brackets_never_reach_the_answer(
         ("Version 2 or later. Licensed under GPL-2.0", "GPL-2.0-or-later"),
         # its own version is another's only after a name
         ("Requires Python 2 or later. Licensed under GPL-2.0.", None),
+        ("Needs GTK version 2 or later. License: GPL-2.0", None),
+        ("Requires glibc 2 or later. License: GPL-2.0", None),
+        ("requires python 2 or newer, licensed under GPL-2.0", None),
         ("Free software, version 2 or later (GPL-2.0)", "GPL-2.0-or-later"),
+        ("Free software,\nVersion\n2 or later (GPL-2.0)", "GPL-2.0-or-later"),
         ("You may use version 2 or later. License: GPL-2.0", "GPL-2.0-or-later"),
         ("You may use version 3 or later. License: GPL-2.0", None),
         ("any later version of GPL-2.0", "GPL-2.0-or-later"),

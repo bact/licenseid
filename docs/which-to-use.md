@@ -15,12 +15,16 @@ Start from what you have and what you want to know.
 | a file or a text | which licence it is, or states | [`detect`](cli.md#detect-a-licence-or-resolve-a-declared-value) | yes | yes |
 | a value a package declares | what it means as an SPDX expression | [`resolve`](cli.md#resolve-a-declared-value) | yes | yes |
 | a text, and the licence it should be | what was changed in it | [`compare`](compare.md) | no | yes |
-| any of the inputs of `detect` | whether its licence is OSI-approved, FSF-libre or on the SPDX List | [`is-osi`, `is-fsf`, `is-spdx`](cli.md#licence-predicates) | yes | yes |
+| any of the inputs of `detect` | whether its licence is OSI-approved, FSF-libre or on the SPDX List | [`is-osi`, `is-fsf`, `is-spdx`](cli.md#licence-predicates) | yes | yes, as [`is_osi()`](python-api.md#detect-a-licence) and so on |
 | a licence, and a vaguer statement (`BSD License`) | whether the licence is of that family | [`in_family()`, `family_of()`](python-api.md#licence-families) | no | yes |
 
 Run `licenseid update` first, once, and again after each upgrade: it builds the
 database they read. Only the families and, installed from PyPI, `resolve` work
 without it.
+
+In Python, `detect`, `resolve`, `in_family` and `family_of` are functions of
+`licenseid`. `compare()` and `is_osi()`, `is_fsf()`, `is_spdx()` are methods of
+`LicenseDetector`.
 
 ## `detect` or `resolve`
 
@@ -56,6 +60,9 @@ resolve("Licensed under the MIT License")["expression"]  # None
 detect("Licensed under the MIT License")[0]["expression"]  # "MIT"
 ```
 
+In Python, `detect()` also returns weaker matches, which the command leaves out:
+take a result only from a `score` of 0.85, as the command does.
+
 ## `detect` or `compare`
 
 `detect` tells which licence a text is nearest to, not that the text is
@@ -68,7 +75,16 @@ shows the word.
 - `EXACT=false`, and a changed term matters to you: call `compare()` with the
   answer, and read its differences. Many are harmless (a title, for one).
 
-`compare` finds no licence: give it one licence ID, not an expression.
+`compare` finds no licence: give it one licence ID, not an expression:
+
+```python
+from pathlib import Path
+
+from licenseid import LicenseDetector
+
+text = Path("LICENSE").read_text(encoding="utf-8")
+LicenseDetector().compare(text, "Apache-2.0")["runs"]  # []
+```
 
 ## Common tasks
 
@@ -76,12 +92,16 @@ shows the word.
 - **Record a package in an SBOM** (software bill of materials). `resolve` for
   what the package declares, `detect` for its licence file, each kept as its own
   fact. Where a package declares only `BSD License`, `in_family()` tells whether
-  the licence of the file is one of those.
+  the licence of the file is one of those (`None`: not known). It takes one
+  licence, not an expression.
 - **Check that a licence text was not altered.** `detect`, then `compare`.
-- **Pass or fail in a script.** `is-osi`, `is-fsf` or `is-spdx`: exit code 0 for
-  yes, 1 for no.
+- **Pass or fail in a script.** `is-osi`, `is-fsf` or `is-spdx`: exit code 0 is
+  yes. Exit code 1 is no (`IS_OSI_APPROVED=false`), or not known, where the
+  value is empty: LicenseID found no licence to judge. In Python that is `None`.
+  Exit code 2 is an error, such as a missing database.
 - **List the licence texts one file holds.** `detect -v`, field
-  [`TEXTS`](detect-record.md).
+  [`TEXTS`](detect-record.md). A file of several texts often has no single
+  answer: `EXPRESSION` is empty and the exit code is 1, with `TEXTS` filled.
 
 No answer (an empty line, exit code 1) is a result too: LicenseID prefers it to
 a doubtful guess. `-v` gives the reason.
