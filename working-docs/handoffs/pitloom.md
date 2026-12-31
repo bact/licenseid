@@ -1,6 +1,6 @@
 ---
 Created: 2026-12-06
-Last-Modified: 2026-12-30
+Last-Modified: 2026-12-31
 SPDX-FileContributor: Arthit Suriyawongkul
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
@@ -47,7 +47,7 @@ contract findings (items 84 and 85). Roadmap items are in
 
 ### 2026-12-30: `compare()` and a name at the end of a licence
 
-Not sent yet.
+Sent 2026-12-31.
 
 ```text
 Your report on compare() is fixed on main (PR #421). It is not released yet:
