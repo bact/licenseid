@@ -171,8 +171,9 @@ ignore_missing_imports = true
 
 [tool.pitloom.content-type]
 enabled = true
-# Detect from the bytes (magika, the content-type extra), and fail the build
-# rather than fall back to guessing from the file extension.
+# Detect from the bytes (magika, the content-type extra). The build fails if
+# Magika is missing or does not start; a file it fails on is guessed from its
+# extension, which scripts/extract_wheel_sbom.py --require-magika refuses.
 detector = "magika"
 
 [[tool.pitloom.creator]]

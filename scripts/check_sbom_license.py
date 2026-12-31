@@ -8,10 +8,9 @@
 
 The release workflow (``pypi-publish.yml``) and ``build.yml`` run this on
 the release SBOM, both the copy embedded in the wheel and the standalone
-one, so a release never ships an SBOM that lost either licence. The CI
-jobs have no licenseid database: without a licence in the project
-metadata, the concluded licence would fall back to licence-text detection
-and silently disappear.
+one, so a release never ships an SBOM that lost either licence. Whether
+licenseid read the licence text is checked apart
+(``check_sbom_license_text.py``).
 
 Each PATH is an SBOM JSON file or a wheel (``.whl``), whose one embedded
 SBOM is found as ``loom verify-wheel`` finds it
