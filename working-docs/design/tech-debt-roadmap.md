@@ -277,10 +277,18 @@ Open:
   one points to other terms ("See LICENSE-COMMERCIAL."). A header in doubt gives
   none whatever follows it: of 263 files of `cryptography` and `packaging`, 62
   got unrelated guesses with the wider pointers alone.
-- An "or later" of another GNU licence spelt as no ID is still taken for the
-  bare ID's: "LGPL 2.1 or later for the library. The tool is under GPL-2.0."
-  answers `GPL-2.0-or-later`. That of a tool or of another version is not,
-  since 0.11.2 (`identifiers._others_grants`).
+- An "or later" before a bare GNU ID is taken for the ID's, whoever it belongs
+  to (`identifiers.disambiguate_deprecated_id`): "Requires Python 3.8 or later.
+  Licensed under GPL-2.0." and "LGPL 2.1 or later for the library. The tool is
+  under GPL-2.0." answer `GPL-2.0-or-later`. A rule was built for 0.11.2 and
+  taken out before the release (commit 49cc74a, PR #422): where it refused the
+  tool's phrase, the name tier answered the tool ("Python 3.8 or later. License:
+  GPL-2.0" gave `Python-2.0`, 82 of 732 made-up inputs), and it lost right
+  answers ("free software, version" and "2 or later (GPL-2.0)" over two comment
+  lines). To try next: refuse the whole value in `looseid.disambiguate_whole`
+  (no answer, so no name tier), read the marks `grantsubject` skips, and test
+  through `detect()` on a full list. None of 200 real files with both a phrase
+  and a bare ID moved, so it is not urgent.
 - jQuery's header ("Dual licensed under the MIT or GPL Version 2 licenses.")
   gives none; it gave `GPL-2.0-only`, half the choice, until 0.11.1. In the
   way: a bare address (`http://jquery.org/license`) after it counts as terms,

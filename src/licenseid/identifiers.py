@@ -41,7 +41,6 @@ from licenseid.exprtokens import (
     token_end,
     token_kind,
 )
-from licenseid.grantsubject import FAMILIES, grants, grants_licence
 from licenseid.listlookup import ListLookup, lookup_case_insensitive
 from licenseid.plusoperator import (
     LICENSE_REF_PREFIX,
@@ -354,11 +353,8 @@ def disambiguate_deprecated_id(text: str) -> str | None:
     # several words before or after the ID.
     start = max(0, m.start() - 150)
     end = min(len(text), m.end() + 150)
-    others = _others_grants(dep_id, text[start : m.start()])
     window = text[start:end]
-    grant = next(
-        (g for g in OR_LATER_PHRASE.finditer(window) if g.end() not in others), None
-    )
+    grant = OR_LATER_PHRASE.search(window)
     if grant:  # a phrase after another version is another licence's
         phrase = (start + grant.start(), start + grant.end())
         other = phrase[0] >= m.end() and another_version(dep_id, text, phrase[0])
@@ -376,28 +372,6 @@ def disambiguate_deprecated_id(text: str) -> str | None:
 
     # ID found but no disambiguating phrase — caller applies fallback.
     return None
-
-
-def _others_grants(dep_id: str, before: str) -> set[int]:
-    """Where the "or later" grants of *before*, the text before *dep_id*, end
-    that are a tool's or another version's: "Requires Python 3.8 or later.
-    Licensed under GPL-2.0". One with no subject is not told from the licence's.
-    One of another GNU licence is left to ``looseid.disambiguate_whole``, which
-    refuses a value that lists two. One of the ID's own version is the licence's
-    after a plain word and "version" ("free software, version 2 or later
-    (GPL-2.0)"), not after a name ("GTK version 2", "glibc 2 or later")."""
-    return {
-        g.end
-        for g in grants(before)
-        if g.family not in FAMILIES
-        and not grants_licence(g, dep_id)
-        and not (
-            grants_licence(g._replace(family=None), dep_id)
-            and re.search(
-                rf"\b{g.family}\b.*\b(?i:version)\s+\Z", before[: g.start], re.DOTALL
-            )
-        )
-    }
 
 
 def bare_deprecated(text: str) -> tuple[str, re.Match[str]] | None:

@@ -17,18 +17,19 @@ expressions, and how it finds the licence of a text.
 - `Apache-2+` → `Apache-2.0+` (abbreviated base canonicalised, `+` retained).
 - Bare deprecated IDs (e.g. `GPL-2.0`): `detect()` keeps a declared one as
   written, as `resolve()` does ([Resolve a declared
-  value](cli.md#resolve-a-declared-value)), with `VARIANT_STATED=false`; a
-  text or a List name without its grant (`GNU General Public License
-  v2.0`) answers `-only` first, then `-or-later`, with `WARNING: input:
-  variant not stated: GPL-2.0; using GPL-2.0-only`, unless the input
-  grants later versions of that licence (then `-or-later` first, stated). A
-  grant is the licence's it names: `GPL-2.0 or later` is, `Requires Python
-  3.8 or later` grants nothing. `-only` is the
-  licensee's careful reading: it understates a licensor's "or later" grant.
-  `VARIANT_STATED` says whether the input stated the variant, and
-  `--variant` changes the choice
-  ([Detect](cli.md#detect-a-licence-or-resolve-a-declared-value)); a name
-  with a "+" (`v2.0+`), or without its version too, is no answer.
+  value](cli.md#resolve-a-declared-value)), with `VARIANT_STATED=false`; a text
+  or a List name without its grant (`GNU General Public License v2.0`) answers
+  `-only` first, then `-or-later`, with `WARNING: input: variant not stated:
+  GPL-2.0; using GPL-2.0-only`, unless the input grants later versions of that
+  licence (then `-or-later` first, stated). A grant is the licence's it names:
+  `GPL-2.0 or later` is, `Requires Python 3.8 or later` grants nothing. Beside a
+  bare ID in a short text that is not told apart: `Requires Python 3.8 or later.
+  Licensed under GPL-2.0.` answers `GPL-2.0-or-later`. `-only` is the licensee's
+  careful reading: it understates a licensor's "or later" grant.
+  `VARIANT_STATED` says whether the input stated the variant, and `--variant`
+  changes the choice
+  ([Detect](cli.md#detect-a-licence-or-resolve-a-declared-value)); a name with a
+  "+" (`v2.0+`), or without its version too, is no answer.
 
 ## Declared values
 

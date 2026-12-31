@@ -30,9 +30,6 @@ and this project adheres to
 - Half of a choice in a source file's header is no answer where code follows:
   "dual licensed under the Apache License, Version 2.0, and the BSD License."
   above code gave `Apache-2.0`
-- The "or later" of a tool or of another version is not a licence's:
-  "Requires Python 3.8 or later. Licensed under GPL-2.0." no longer answers
-  `GPL-2.0-or-later`
 
 ## [0.11.1] - 2026-12-29
 
