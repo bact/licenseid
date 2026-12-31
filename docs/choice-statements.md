@@ -1,6 +1,6 @@
 ---
 Created: 2026-12-24
-Last-Modified: 2026-12-29
+Last-Modified: 2026-12-31
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
 SPDX-License-Identifier: Apache-2.0
@@ -81,9 +81,9 @@ work too.
 The title is the first line of words, with only badges, images and tags before
 it. One that is no heading counts right below the heading of the licence only. A
 heading of the licence inside a section ("## jQuery", "### License") speaks of
-that section, and a heading of an unknown level hides every one after it. A
-third-party word or a grant before the statement, a past and a condition hold
-here too: no choice is read.
+that section (but "This library" is still read as the work), and a heading of an
+unknown level hides every one after it. A third-party word or a grant before the
+statement, a past and a condition hold here too: no choice is read.
 
 After the choice, a word of a licence, an SPDX ID or the short name of a family
 may be of another entry, and gives no choice. The list a choice leads in ("under
@@ -98,16 +98,18 @@ there alone, as if the code after it were not there: `/* ... */`,
 more), `--`, `;` or `%`. Blocks with no blank line between them are one comment,
 and so are all such lines up to the code. Before it may stand what no reader
 needs (a `#!` or `# coding:` line, `<?php`, a doctype, `"use strict"`, the guard
-of a C header file, a comment for a linter or an editor), but no other comment:
-it may say whose the next one is. A comment of more than 10,000 characters is not
-read this way.
+of a C header file, a comment for ESLint, JSHint, JSLint, Flow, TypeScript, Vim
+or Emacs), but no other comment: it may say whose the next one is. A comment of
+more than 10,000 characters is not read this way.
 
 This holds only where the rest of the input says nothing of a licence or of
-terms, as a bundle of several files does: no word of a licence, no SPDX ID as the
-list writes it (`Zlib`, not the `zlib` of code), no family of licences ("CC BY",
-"OFL"), no words such as "All rights reserved", "Permission to use", "public
-domain", "same terms" or "may not be copied", and no sentence that ends the
-choice.
+terms, as a bundle of several files does: no word of a licence, no SPDX ID as
+the list writes it (`Zlib`, not the `zlib` of code; `snprintf`, `curl`, "DOC"
+and "JSON" count as code), no family of licences ("CC BY", "OFL"), no words such
+as "All rights reserved", "Permission to use", "public domain", "same terms" or
+"may not be copied", and no sentence that ends the choice. The lists of words
+are not complete: with "For research use only" or "EUPL" in the code, the choice
+is still answered.
 
 ## The sentences round the statement
 
@@ -118,17 +120,19 @@ src/vendor/libfoo:") or a line of no sentence past the start of the input
 ("libbar 1.2.3", also over its copyright line or a paragraph of copyright lines;
 not a heading of the licence such as "## License" or "Legal", a copyright or
 author line, a web address with no path or an e-mail address under another line,
-or the first line of the input, its title), a sentence that points at a notice
-after it anywhere in its paragraph ("Its notice follows.", "The notice below
-covers src/foo."), and every sentence after it in its paragraph up to one that
-states a choice itself are part of it ("Commercial users should use ISC.",
-"Documentation: CC-BY-4.0.", "You may also use any later version of the GPL."),
-and gives no answer, except one that only repeats the choice ("You may use this
-code under the terms of either license."), a pointer in one shape to files or
-web addresses ("See COPYING for details.", "See LICENSE-MIT and
-LICENSE-APACHE.", "See the LICENSE file in the root of this repository for
-complete details.") or copyright lines, each whole on its line (a mark, years and
-a holder of at most six words, each capitalised with no digit and no word of a
+or the first line of the input, its title, with an empty line after it), a
+sentence that points at a notice after it anywhere in its paragraph ("Its notice
+follows.", "The notice below covers src/foo."), and every sentence after it in
+its paragraph up to one that states a choice itself are part of it ("Commercial
+users should use ISC.", "Documentation: CC-BY-4.0.", "You may also use any later
+version of the GPL."), and gives no answer, except one that only repeats the
+choice ("You may use this code under the terms of either license."), a pointer
+in one shape to files or web addresses ("See COPYING for details.", "See
+LICENSE-MIT and LICENSE-APACHE.", "See the LICENSE file in the root of this
+repository for complete details."; a file whose path holds "exception", "third",
+"commercial", "vendor", "enterprise" or "additional" is of other terms, and
+gives no answer) or copyright lines, each whole on its line (a mark, years and a
+holder of at most six words, each capitalised with no digit and no word of a
 licence, an initial, a domain or a joining word such as "and"; an initial of the
 holder's name, "J. Smith", ends no sentence); a paragraph longer than 400
 characters after the statement gives none; "comply with both" or "both licenses"
@@ -170,27 +174,27 @@ is the other half, and with none held it is half a choice.
 ## The shapes of an offer
 
 The offer is read by fixed shapes only: a phrase and the names after it, joined
-by "or", "and", "/" or a comma ("dual-licensed under the ISC and MIT licenses",
-"Dual licensed under WTFPL and MIT:"); a bare phrase, then a sentence in the
-present that names them ("You may choose to be licensed under the terms of ...,
-or ..."); "either of the following licenses" before the two texts and nothing
-else; "a dual BSD/GPLv2 license"; an "Alternatively" with the licence of the
-sentence before; Xen's "; or, when distributed separately from the Linux kernel
-..., subject to the following license:"; Rust's "Licensed under either of" list,
-each item ending at the file that holds its text, or that file or a web address
-("(LICENSE-MIT or ...)"). A few fixed asides are no part of a name ("as
-published by the Free Software Foundation", also misspelt "as public by", "as
-shown at" a web address, "available from the file COPYING in the main directory
-of this source tree", a web address in brackets), and a clause that says which
-versions is part of its name ("; either version 2 of the License, or (at your
-option) any later version"); the GNU form is read from the names alone. Any
-other sentence of the statement, or any other clause after the names ("...,
-except the parser", "; you must comply with both", ", unless ..."), a word in
-another script than Latin, or a "+", ">=" or "≥" by a version in words ("the GPL
-v2+", "GPL (>= 2)"), is one not read: no answer. So is a list that goes on past
-a blank line (it ends in a comma, or has no end mark and the next paragraph
-starts in lower case, with a bracket or with a joining word such as "Except",
-"For" or "With").
+by "or", "and", "/" with no space round it, or a comma ("dual-licensed under the
+ISC and MIT licenses", "Dual licensed under WTFPL and MIT:"); a bare phrase,
+then a sentence in the present that names them ("You may choose to be licensed
+under the terms of ..., or ..."); "either of the following licenses" before the
+two texts and nothing else; "a dual BSD/GPLv2 license"; an "Alternatively" with
+the licence of the sentence before; Xen's "; or, when distributed separately
+from the Linux kernel ..., subject to the following license:"; Rust's "Licensed
+under either of" list, each item ending at the file that holds its text, or that
+file or a web address ("(LICENSE-MIT or ...)"). A few fixed asides are no part
+of a name ("as published by the Free Software Foundation", also misspelt "as
+public by", "as shown at" a web address, "available from the file COPYING in the
+main directory of this source tree", a web address in brackets), and a clause
+that says which versions is part of its name ("; either version 2 of the
+License, or (at your option) any later version"); the GNU form is read from the
+names alone. Any other sentence of the statement, or any other clause after the
+names ("..., except the parser", "; you must comply with both", ", unless ..."),
+a word in another script than Latin, or a "+", ">=" or "≥" by a version in words
+("the GPL v2+", "GPL (>= 2)"), is one not read: no answer. So is a list that
+goes on past a blank line (it ends in a comma, or has no end mark and the next
+paragraph starts in lower case, with a bracket or with a joining word such as
+"Except", "For" or "With").
 
 ## A README's links and lists
 

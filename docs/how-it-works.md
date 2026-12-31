@@ -1,6 +1,6 @@
 ---
 Created: 2026-11-09
-Last-Modified: 2026-12-29
+Last-Modified: 2026-12-31
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
 SPDX-License-Identifier: Apache-2.0
@@ -329,25 +329,23 @@ ranges, is in [detect-record.md](detect-record.md#score).
 
 ### First text
 
-When the top result is a text match, not exact, of an
-input of 40 words or more, the search of whole texts is read for every
-output (the `is-*`
-commands and the terse `detect` too). Where it finds the texts of two
-licences or more (licences of one text count as one), the results stand
-only when the first text found is the answer's; otherwise there is no
-answer (`REASON=several texts`), unless the input states a choice of them
-([a stated choice](choice-statements.md)). In a file of several texts the longest
-tends to rank first, though a licence file gives, by habit, the
-project's own text first and the bundled ones after it. Where it finds
-one text only, of another licence than the answer's, there is no answer
-either, unless that text explains less of the input than another
-candidate does (a part of the answer's own text that holds it): an
-Apache-2.0 notice before the whole BSD-3-Clause text grants both, and
-`Apache-2.0` alone would be half of it. This rule only takes an answer
-away, never gives one, and only on texts found; with two or more found,
-the first decides. It has no coverage
-gate: a short text before a long one (MIT, then the GPL-3.0) gives the
-long one a coverage of about 1.03 before the cap.
+When the top result is a text match, not exact, of an input of 40 words or more,
+the search of whole texts is read for every output (the `is-*` commands and the
+terse `detect` too). Where it finds the texts of two licences or more (licences
+of one text count as one), the results stand only when the first text found is
+the answer's; otherwise there is no answer (`REASON=several texts`), unless the
+input states a choice of them ([a stated choice](choice-statements.md)). In a
+file of several texts the longest tends to rank first, though a licence file
+gives, by habit, the project's own text first and the bundled ones after it.
+Where it finds one text only, of another licence than the answer's, there is no
+answer either, unless that text explains less of the input than another
+candidate does (a part of the answer's own text that holds it): an Apache-2.0
+notice before the whole BSD-3-Clause text grants both, and `Apache-2.0` alone
+would be half of it (where the BSD text ranks first, it is the answer). This
+rule only takes an answer away, never gives one, and only on texts found; with
+two or more found, the first decides. It has no coverage gate: a short text
+before a long one (MIT, then the GPL-3.0) gives the long one a coverage of about
+1.03 before the cap.
 
 A fragment that the texts of two licences or more hold word for word (a
 BSD disclaimer, the MIT warranty paragraph) fits each of them as well: when

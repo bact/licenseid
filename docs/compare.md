@@ -1,6 +1,6 @@
 ---
 Created: 2026-12-29
-Last-Modified: 2026-12-30
+Last-Modified: 2026-12-31
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
 SPDX-License-Identifier: Apache-2.0
@@ -112,10 +112,11 @@ or replaceable.
   at the first empty line, or the first line that ends in a full stop, colon,
   semicolon, `*/`, `-->`, `"""` or `'''`. All before that is in the run, a new
   term too: "Foo Ltd. Not for commercial use." on one line, or "Foo Ltd" with
-  "Not for commercial use." on the next. The run is still `accepted` and `open`:
-  never pass an `open` run unread. The words behind it are `added`, place
-  `after`. With no such end within 50 words, and in HTML, the name can be part
-  of an `added` run.
+  "Not for commercial use." on the next. A name that ends in the licence's own
+  last word ("the Foo contributors") ends there: what follows is `added`. The
+  run is still `accepted` and `open`: never pass an `open` run unread. The words
+  behind it are `added`, place `after`. With no such end within 50 words, and in
+  HTML, the name can be part of an `added` run.
 - A `copyright` run can hold a restriction on the same line ("Copyright 2024
   Example. Commercial use is prohibited."). Read its words.
 - A run `before` or `after` can belong to the first or last sentence of the

@@ -1,6 +1,6 @@
 ---
 Created: 2026-08-19
-Last-Modified: 2026-12-30
+Last-Modified: 2026-12-31
 SPDX-FileContributor: Arthit Suriyawongkul
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
@@ -184,7 +184,7 @@ again on 2026-12-24:
 - An ID with its grant in short prose escapes every filter ("licensed under
   AGPL-1.0 or later" with `only_common`, "GPL-2.0 or later" with that ID
   excluded), though `resolve()` refuses the sentence; "licensed under AGPL-1.0"
-  is dropped (review of PR #420).
+  has no answer, with or without a filter (review of PR #420).
 
 `exclude` with a `hint` of the near text answers it: the caller's own choice,
 left.
@@ -267,12 +267,18 @@ Open:
     one of 21,432 real texts writes it (PolyForm or commercial). Not worth
     a phrase.
 - A header with its code after it answers as the header alone does
-  (`choicecode`; until then any code gave none, which the earlier samples, of
-  headers only, did not show). On 2,575 real files and headers with a phrase
-  of a choice, 32 moved from none to the right pair (dulwich 30, structlog 2),
-  none to a wrong one or half of one. Two guards are lists of words, not
-  complete: the terms of a file bundled after the header
-  (`choicecode._RE_TERMS`), and the comments allowed before it.
+  (`choicecode`, PR #418; until then any code gave none, which the earlier
+  samples, of headers only, did not show). On 2,575 real files and headers with
+  a phrase of a choice, 32 moved from none to the right pair (dulwich 30,
+  structlog 2), none to a wrong one or half of one. Two guards are lists of
+  words, not complete: the terms of a file bundled after the header
+  (`choicecode._RE_TERMS`), and the comments allowed before it. The same PR lets
+  more pointers follow a choice ("See the LICENSE file.") and gives none where
+  one points to other terms ("See LICENSE-COMMERCIAL.").
+- An "or later" of another GNU licence spelt as no ID is still taken for the
+  bare ID's: "LGPL 2.1 or later for the library. The tool is under GPL-2.0."
+  answers `GPL-2.0-or-later`. That of a tool or of another version is not,
+  since 0.11.2 (`identifiers._others_grants`).
 - jQuery's header ("Dual licensed under the MIT or GPL Version 2 licenses.")
   gives none; it gave `GPL-2.0-only`, half the choice, until 0.11.1. In the
   way: a bare address (`http://jquery.org/license`) after it counts as terms,

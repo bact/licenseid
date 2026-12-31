@@ -51,6 +51,7 @@ def _answer(detector: LicenseDetector, text: str) -> str:
         (f"#ifndef FOO_H\n#define FOO_H\n{HEADER}", "int walk(int path);\n"),
         (f"/* eslint-env browser */\n{HEADER}", JS),
         (HEADER, "import zlib\nloop = zlib.compress\n"),  # words of code, no IDs
+        (HEADER, "#include <curl/curl.h>\nint n = snprintf(b, 4, s);\n"),
         (f"# {CHOICE} See\n# the LICENSE file in the root of this repository.\n", PY),
         (f"{HEADER}\n/** Joins the parts of a path. */\n", JS),
     ],

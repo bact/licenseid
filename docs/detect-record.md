@@ -1,6 +1,6 @@
 ---
 Created: 2026-12-24
-Last-Modified: 2026-12-29
+Last-Modified: 2026-12-31
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
 SPDX-License-Identifier: Apache-2.0
@@ -307,12 +307,12 @@ named as `detect` names a text whose variant is not stated under
 `--variant`: `-or-later` under `or-later`, else `-only`; a group of
 licences with the same text and neither form shows its shortest ID.
 
-The API options `exclude` and `hint` leave the search and the texts it
-finds as they are, but they change the answer: its own name follows it, its
-group wins a tie between two groups of equal fit (so, rarely, another
-answer gives another tie), and they can make the top result not a text
-match, so that `TEXTS` is empty. `only_spdx` and `only_common` do not touch
-it.
+The API options `exclude` and `hint` leave the search and the texts it finds as
+they are, but they change the answer: its own name follows it, its group wins a
+tie between two groups of equal fit (so, rarely, another answer gives another
+tie), and they can make the top result not a text match, so that `TEXTS` is
+empty. `only_common` can change the name of a text that several IDs share (the
+GFDL texts).
 
 ## More records
 

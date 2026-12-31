@@ -169,7 +169,8 @@ _STOP: Final = frozenset(
         "gnu",
     ]
 )
-_FAMILIES: Final = frozenset({"gpl", "lgpl", "agpl", "gfdl", "fdl"})
+#: The families of the GNU licences, as :attr:`Grant.family` names them.
+FAMILIES: Final = frozenset({"gpl", "lgpl", "agpl", "gfdl", "fdl"})
 # The last words of a GNU licence's name, where a name is cut short ("gnu public
 # v2.0 or later"): they stand for the name that ends in "License".
 _FRAGMENTS: Final = frozenset(
@@ -353,7 +354,7 @@ def _owner(tokens: list[_Token], j: int) -> tuple[str | None, bool]:
         if not _is_word(tokens, before):
             return None, True
         return _name_before(tokens, before), True
-    if len(word) > 1 and word.endswith("v") and word[:-1] in _FAMILIES:
+    if len(word) > 1 and word.endswith("v") and word[:-1] in FAMILIES:
         return _family_word(word[:-1], tokens, j), True  # GPLv2
     return _name_before(tokens, j), True
 
@@ -412,7 +413,7 @@ def _subject(tokens: list[_Token], end: int) -> Grant | None:
     word = tokens[i][1].lower() if _is_word(tokens, i) else ""
     if word in _LICENCE_WORDS:
         family, before = _licence_name(tokens, i)
-    elif word in _FAMILIES:
+    elif word in FAMILIES:
         family, before = _family_word(word, tokens, i), i - 1
     else:
         return None

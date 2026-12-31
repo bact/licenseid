@@ -344,6 +344,16 @@ def test_outer_brackets_never_reach_the_answer(
         # space) must not block matching the disambiguating phrase later on.
         ("Licensed under GPL-2.0. This version only, not later.", "GPL-2.0-only"),
         ("Licensed under GPL-2.0, or any later version.", "GPL-2.0-or-later"),
+        # the grant of a tool or of another version before the ID is not its own
+        ("Requires Python 3.8 or later. Licensed under GPL-2.0.", None),
+        ("Needs version 3 or later. Licensed under GPL-2.0.", None),
+        # its "or" may join a licence to the ID, so what follows is not read
+        ("Requires Python 3.8 or later. Under GPL-2.0 only.", None),
+        ("Requires Python 3.8 or later. GPL-2.0 or later.", None),
+        ("GNU GPL version 2 or later (GPL-2.0)", "GPL-2.0-or-later"),
+        ("any later version of GPL-2.0", "GPL-2.0-or-later"),
+        # one of another GNU licence: looseid.disambiguate_whole decides
+        ("GPL-2.0 or later, see GFDL-1.3", "GFDL-1.3-or-later"),
         # no disambiguating phrase — returns None
         ("GPL-2.0", None),
         # already-canonical suffixed IDs must not be re-matched as the bare

@@ -1,6 +1,6 @@
 ---
 Created: 2026-12-24
-Last-Modified: 2026-12-30
+Last-Modified: 2026-12-31
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
 SPDX-License-Identifier: Apache-2.0
@@ -62,8 +62,9 @@ a near name is not the name the input holds. `exclude=["GPL-2.0-only"]` on
 `GPL-1.0-only`), and from 10 words on (`v2.0` counts as two) the word search
 reads the rest. A text under 10 words with nothing left answers `[]` and warns
 `too few words for text`; a longer one gives `[]` with no warning, so an empty
-answer under a filter does not say that the text names no licence. A short text
-never uses `hint`: the lookup of names and IDs adds no candidates.
+answer under a filter does not say that the text names no licence. A text under
+10 words never uses `hint`, nor does one under 30 words that a name answers: the
+lookup of names and IDs adds no candidates.
 
 ## Deprecated IDs in `exclude` and `hint`
 

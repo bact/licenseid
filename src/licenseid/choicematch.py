@@ -158,6 +158,8 @@ def _licence_named(db: "LicenseDatabase", name: str) -> str:
 # IDs that are words of any README ("doc", "JSON"): their licences are told
 # by the word "license" beside them.
 _EVERYDAY: Final = frozenset({"doc", "json"})
+# IDs that are names in ordinary code: a function of C, a library and its header.
+_OF_CODE: Final = frozenset({"snprintf", "curl"})
 
 # The family of an ID, by its short name: "EPL" of ``EPL-2.0``, "CC0".
 _RE_FAMILY: Final = re.compile(r"^(?:[A-Z]{2,}L|CC0)(?=-)", re.ASCII)
@@ -208,13 +210,14 @@ def short_choice(
 
 def _spelt(db: "LicenseDatabase") -> Callable[[str], bool]:
     """Whether a word is an ID of the List as the List writes it, for the words
-    of code, where "zlib" and "loop" are no licences (``Zlib``, ``LOOP``)."""
+    of code, where "zlib" and "loop" are no licences (``Zlib``, ``LOOP``), nor is a
+    call of "snprintf"."""
     known: set[str] = set()
 
     def spelt(word: str) -> bool:
         if not known:
             known.update(row["license_id"] for row in db.get_all_names_and_ids())
-        return word in known and fold_case(word) not in _EVERYDAY
+        return word in known and fold_case(word) not in _EVERYDAY | _OF_CODE
 
     return spelt
 

@@ -13,6 +13,9 @@ and this project adheres to
 
 ### Changed
 
+- **Behaviour change:** `detect` gives no answer for a choice of licences
+  followed by a pointer to a file of other terms ("See LICENSE-COMMERCIAL for
+  details."), not the choice ([#418])
 - **Behaviour change:** `only_common=True` (and `only_spdx`) also drops a
   licence that a short text names: "licensed under the JSON License" gives no
   answer (migrate: leave the option out) ([#420])
@@ -22,8 +25,11 @@ and this project adheres to
 
 ### Fixed
 
-- A source file whose header states a choice of licences answers the choice
-  with its code after it, not only the header alone ([#418])
+- A choice of licences in a source file's header is answered with its code
+  after it, and with more pointers after it ("See the LICENSE file.") ([#418])
+- The "or later" of a tool or of another version is not a licence's:
+  "Requires Python 3.8 or later. Licensed under GPL-2.0." no longer answers
+  `GPL-2.0-or-later`
 
 ## [0.11.1] - 2026-12-29
 
