@@ -1,6 +1,6 @@
 ---
 Created: 2026-11-09
-Last-Modified: 2026-12-29
+Last-Modified: 2026-12-31
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
 SPDX-License-Identifier: Apache-2.0
@@ -69,7 +69,8 @@ Advanced update options:
 ## Detect a licence, or resolve a declared value
 
 Two commands answer two questions (as `detect()` and `resolve()` do in the
-[Python API](python-api.md)):
+[Python API](python-api.md)); [Which one to use](which-to-use.md) helps to
+choose:
 
 ```bash
 # Which licence is in this file? The SPDX expression, e.g. Apache-2.0.

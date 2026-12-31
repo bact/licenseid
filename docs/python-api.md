@@ -1,6 +1,6 @@
 ---
 Created: 2026-11-03
-Last-Modified: 2026-12-29
+Last-Modified: 2026-12-31
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
 SPDX-License-Identifier: Apache-2.0
@@ -13,7 +13,8 @@ predicates, `resolve()`, licence families, the results, errors and warnings.
 The options of `detect()` have [a page of their own](detect-options.md).
 Every public name is imported from `licenseid` itself.
 The [README](../README.md) gives the overview; [resolve.md](resolve.md)
-describes every field of `resolve()`'s result.
+describes every field of `resolve()`'s result, and
+[Which one to use](which-to-use.md) helps to choose a function.
 
 ## Detect a licence
 

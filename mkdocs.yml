@@ -24,6 +24,7 @@ nav:
   - Home: index.md
   - Getting started:
       - Installation: installation.md
+      - Which one to use: which-to-use.md
       - Command line: cli.md
       - Output: output.md
       - The record of detect: detect-record.md
