@@ -36,6 +36,10 @@ This file is the one place for what licenseid tells Pitloom back.
 | Notes on 0.10.4, 3: dulwich's "dual-licensed" header | 91 | PR #398, 0.10.6; note of 2026-12-24 (0.10.6) |
 | Altered licence texts: every difference from the List text | none | `compare()`, PR #404, 0.11.0; note of 2026-12-29 |
 | `compare()`: a name at the very end of a licence (7 of 6,352 files) | none | PR #421, 0.11.2; note of 2026-12-30 |
+| Name an added clause (Commons Clause); a changed copy beside a whole one | 99 | open; note of 2026-12-31 |
+| "available under the MIT license or the ISC license" gives none | 91 | open; note of 2026-12-31 |
+| A changed HPND text accepted as unchanged | none | closed: `compare()` shows the word (`added`, place `optional`), and Pitloom ignored it; its message of 2026-12-31 |
+| Two whole texts with no title or copyright line between them: `TEXTS` empty | 78 | open |
 
 Open on our side: `relation()` (item 79, waits for Pitloom to ask with the
 packages that need it), the leftovers of the
@@ -44,6 +48,31 @@ contract findings (items 84 and 85). Roadmap items are in
 `working-docs/implementation/tech-debt-resolved*.md`.
 
 ## Notes
+
+### 2026-12-31: added clauses, a second copy, a choice not read
+
+Sent 2026-12-31.
+
+```text
+Thank you. I ran your points 1 to 3 on 0.11.1 and on the release branch of
+0.11.2: both behave the same, and 0.11.2 changes none of them.
+
+1. Commons Clause: agreed, now roadmap item 99: a small list of named clauses,
+   reported beside the match, and no list of restricting phrases, as you
+   advise. The field and its place are not decided. In our run MIT with the
+   clause scores 1.0, not 0.834, so do not read the score as a sign of it.
+   Until then compare() is the way to see it.
+2. A changed copy beside a whole copy: compare() works as you describe. A mark
+   for a second place is noted in item 99, at low priority.
+3. "available under the MIT license or the ISC license": not intended, a
+   wording we do not read yet. It gives no answer, never half of the choice.
+   We count real uses before we add it (item 91).
+4. HPND: we have not received the text. Please send it with the licence ID
+   and what you get from compare() (status and runs), and the version.
+
+0.11.2 is not released yet. We tell you when it is on PyPI, for your rerun
+of the 6,352 files and the 457 wheels.
+```
 
 ### 2026-12-30: `compare()` and a name at the end of a licence
 
