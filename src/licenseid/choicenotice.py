@@ -60,16 +60,19 @@ __all__ = [
 # class from the first character, so no run is tried twice.
 _GAP: Final = r"[\s*#/]+"
 
-# A word of a list of names: no end of a sentence, no "any later version",
-# and no mark in front, so that no text matches two ways.
+# A word of a list of names: no end of a sentence, no "any later version", no
+# word of another clause ("MIT, see LICENSE or ..."), and no mark in front, so
+# that no text matches two ways.
 _WORD: Final = (
-    r"(?!(?:any|later|newer|above|similar|compatible)\b)[^\s*#/](?:\S*[^\s.;!?])?"
+    r"(?!\W?(?:any|later|newer|above|similar|compatible|see|so|can|like|on|no)\b)"
+    r"[^\s*#/](?:\S*[^\s.;!?])?"
 )
 _NEXT: Final = r"\s[\s*#/]*"
 # The word that tells a name of a licence from any other name.
 _FAMILY: Final = (
     r"[(\"'`]*(?-i:MIT|ISC|BSD|0BSD|Apache|[AL]?GPL|MPL|Mozilla|GNU|EPL|Eclipse"
-    r"|CC0|Zlib|zlib|Boost|BSL|Unlicense|UNLICENSE|WTFPL|Artistic)(?![A-Za-z])"
+    r"|CC0|Zlib|zlib|Boost|BSL|Unlicense|UNLICENSE|WTFPL|Artistic)"
+    r"(?:(?=v\d)|(?![A-Za-z]))"
 )
 
 # Each phrasing that offers a choice of licences, as found in real files

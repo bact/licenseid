@@ -303,8 +303,8 @@ Open:
     the choice there where its text follows.
   - "available under one of the following licenses:" before the MIT and ISC
     texts gives `MIT` at 1.0: no phrase of a choice reads "one of". Measured:
-    one of 21,432 real texts writes it (PolyForm or commercial). Not worth
-    a phrase.
+    one of 21,432 real texts writes it (PolyForm or commercial). Not worth a
+    phrase.
   - "This software is available under the MIT license or the ISC license." is
     read (`CHOICE_PHRASES`, "under a or b"; asked by Pitloom), with "either A
     or B" and the notice of itertools and its kin ("Dual-licensed to be
@@ -315,8 +315,10 @@ Open:
     files and headers of a Linux system. Left: 4 READMEs still give half
     (`maplit`, `odds`): a word before the choice is an ID of the List
     ("Intel"), see the measured rule below; "See the license files in this
-    directory for details." after it is not read as a pointer. "Your choice of
-    A or B" (3 of 10,692 READMEs of PyPI and npm) is not read.
+    directory for details." after it is not read as a pointer. An address in
+    brackets or of a host with no "/" after it is still dropped whatever it is
+    ("MIT (`https://commonsclause.com/`) or ISC"). "Your choice
+    of A or B" (3 of 10,692 READMEs of PyPI and npm) is not read.
 - A header with its code after it answers as the header alone does
   (`choicecode`, PR #418; until then any code gave none, which the earlier
   samples, of headers only, did not show). On 2,575 real files and headers with
@@ -368,21 +370,23 @@ Open:
   at your option", with "Dual-licensed to be compatible with the Rust
   project" one half still answers); or a GNU name has no version
   ("the MIT and GPL licenses").
-- Beside a named subject ("JSZip is dual-licensed ...") or none ("Dual
-  licensed under ..."), any sentence after the statement leaves the
-  answer of `main`, half a choice included (`MIT` for a README that goes on
-  after "Licensed under either of [MIT](LICENSE-MIT) or ...").
-  Measured 2026-12-31 on 12,884 READMEs of crates, PyPI and npm, 565 with a
-  statement read: 350 answer as the package declares. Without the rule
-  (`choicenotice.of_one_entry`) 125 more would; 5 would answer what the README
-  says and the package does not declare. To build: a statement with no
-  subject ("Licensed under either of ...") right below the page's own licence
-  heading speaks of the work, as "This library" does there
+- Beside a named subject ("JSZip is dual-licensed ...") or none ("Dual licensed
+  under ..."), any sentence after the statement leaves the answer of `main`,
+  half a choice included (`MIT` for a README that goes on after "Licensed under
+  either of [MIT](LICENSE-MIT) or ..."). Measured 2026-12-31 on 12,884 READMEs
+  of crates, PyPI and npm, 565 with a statement read: 350 answer as the package
+  declares. Without the rule (`choicenotice.of_one_entry`) 125 more would; 5
+  would answer what the README says and the package does not declare. To build:
+  a statement with no subject ("Licensed under either of ...") right below the
+  page's own licence heading speaks of the work, as "This library" does there
   (`choicework.is_the_works_page`). Tried: 69 more right, 3 as the README says
-  and not as declared. Of ten made-up pages with more to them, seven give
-  none, as they should, and two the choice of the work, as they should. To
-  settle there, the tenth: "This applies to the examples only." after the
-  choice is not seen (nor after "This library is licensed ..." today).
+  and not as declared. Of ten made-up pages with more to them, seven give none,
+  as they should, and two the choice of the work, as they should. To settle
+  there first, as a paragraph of its own after "This software is available under
+  A or B." is not weighed today: "The files in vendor/ are GPL-3.0.", "The
+  server is proprietary.", "You must accept both."; and the tenth: "This applies
+  to the examples only." after the choice is not seen (nor after "This library
+  is licensed ..." today).
 - Before a named subject or none, a word that is an ID of the List leaves
   the answer of `main` too, also where it is no licence there ("JSON",
   "Ruby", "curl"): 1 of the 21,432 texts.

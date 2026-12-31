@@ -71,10 +71,10 @@ _RE_RESTATES: Final = re.compile(
     # Rust's notice: "This file may not be copied, modified, or distributed
     # except according to those terms."
     r"|this (?:file|software|program|project|package|library|code) may not be"
-    r" copied, modified,? or distributed except according to (?:those|these)"
+    r" copied, modified,? or distributed except according to those"
     r" terms\.?"
     r"|you may not use this (?:file|software|program|project|package|library)"
-    r" except in compliance with (?:those|these) terms\.?",
+    r" except in compliance with those terms\.?",
     _FLAGS,
 )
 
@@ -122,10 +122,18 @@ _RE_ASIDES: Final = re.compile(
     _FLAGS,
 )
 
-# A web address after a name, in no brackets ("Version 2.0
-# <https://...>"): read once the brackets of a file are
+# The address of the licence's own page after its name, in no brackets
+# ("Version 2.0 <https://...>"): any other may say more than the name (the
+# version of "GPL", MIT-0, a condition), and what is left of a longer one
+# stays on the name. Read once the brackets of a file are
 # (:data:`_RE_FILE_ASIDE`), as they may hold one.
-_RE_ADDRESS: Final = re.compile(r":? <?https?://[^\s()<>]*[^\s()<>.,]>?", _FLAGS)
+_RE_ADDRESS: Final = re.compile(
+    r"(\bApache[- ](?:Licen[cs]e,? )?(?:v(?:ersion)? ?)?2\.0(?: licen[cs]e)?):? "
+    r"<?https?://(?:www\.)?apache\.org/licenses/LICENSE-2\.0(?:\.txt|\.html)?>?"
+    r"|(\bMIT(?: licen[cs]e)?):? <?https?://(?:www\.)?opensource\.org/licenses?/"
+    r"(?:MIT|mit-license\.php)/?>?",
+    _FLAGS,
+)
 
 # What may open a list: the verb of a sentence that offers ("You may choose
 # to be licensed", "At your choice you may use it", "you can redistribute
@@ -209,7 +217,7 @@ def names(tail: str) -> list[str] | None:
     ("Apache License, Version 2.0")."""
     tail = _RE_EITHER_LATER.sub(r" version \1 or any later version", tail)
     tail = _RE_FILE_ASIDE.sub(",", _RE_ASIDES.sub("", tail))
-    tail = _RE_ADDRESS.sub("", tail)
+    tail = _RE_ADDRESS.sub(r"\1\2", tail)
     tail = _RE_CLOSE.sub("", _RE_LEAD.sub("", tail, count=1), count=1)
     tail = tail.strip(" ,")
     depths = _depths(tail)
@@ -267,11 +275,20 @@ def _list(sentence: str, match: "re.Match[str]") -> list[str] | None:
     return [] if alone else names(sentence[match.end() :])
 
 
+def _plain_choice(sentence: str, match: "re.Match[str]") -> list[str] | None:
+    """The names of "licensed under A or B"; None with an "and": both may be
+    required ("under the MIT license and the BSD-3-Clause or new BSD license"),
+    which only a "dual" says they are not."""
+    tail = sentence[match.end() :]
+    return None if re.search(r"\band\b", tail, _FLAGS) else names(tail)
+
+
 # The reader of each phrase row's tail; :func:`_list` for the others.
 _TAILS: Final = {
     "or when separate": _xen,
     "alternatively": _alternative,
     "dual pair": _pair,
+    "under a or b": _plain_choice,
 }
 
 
@@ -283,13 +300,17 @@ def _tail(name: str, sentence: str, match: "re.Match[str]") -> list[str] | None:
 
 
 def _phrase(sentence: str) -> tuple[str, "re.Match[str]"] | None:
-    """The first phrase row *sentence* holds, with its match."""
+    """The first phrase row *sentence* holds, with its match; "under a or b"
+    only where it holds no other ("available under a choice of two licenses:
+    A or B")."""
     found = [
-        (m.start(), n, m) for n, r in _RE_ROWS.items() if (m := r.search(sentence))
+        (n == "under a or b", m.start(), n, m)
+        for n, r in _RE_ROWS.items()
+        if (m := r.search(sentence))
     ]
     if not found:
         return None
-    _, name, match = min(found, key=lambda item: item[0])
+    _, _, name, match = min(found, key=lambda item: item[:2])
     return name, match
 
 

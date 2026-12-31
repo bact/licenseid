@@ -23,6 +23,7 @@ from licenseid.detector import LicenseDetector
 IDS = ("Apache-2.0", "BSD-3-Clause", "GPL-2.0-only", "ISC", "MIT")
 PAIR = "Apache-2.0 OR MIT"
 APACHE = "the Apache License, Version 2.0"
+BOTH = f"the MIT license and {APACHE}"
 AT = "http://www.apache.org/licenses/LICENSE-2.0"
 MIT_AT = "http://opensource.org/licenses/MIT"
 #: The notice of itertools and its kin, two paragraphs.
@@ -131,9 +132,23 @@ def test_an_address_in_the_brackets_of_a_file_stays_with_it(
     assert _answer(detector, f"# Foo\n\n## License\n\n{text}\nMore words.\n") == PAIR
 
 
-def test_a_sentence_of_two_phrases_is_one_statement() -> None:
-    text = "This software is licensed under either of the MIT license or ISC."
-    assert len(choice_statements(text)) == 1
+@pytest.mark.parametrize(
+    "text",
+    [
+        "This software is licensed under either of MIT or ISC.",
+        "This software is dual licensed, licensed under the MIT or ISC licence.",
+    ],
+)
+def test_a_sentence_of_two_phrases_is_one_statement(text: str) -> None:
+    assert choice_statements(text) == [text]
+
+
+@pytest.mark.parametrize(
+    "verb", ["licensed", "available", "released", "distributed", "provided", "offered"]
+)
+def test_each_verb_of_a_plain_choice(verb: str) -> None:
+    text = f"This software is {verb} under the MIT license or the ISC license."
+    assert choice_statements(text) == [text]
 
 
 @pytest.mark.parametrize(
@@ -142,7 +157,10 @@ def test_a_sentence_of_two_phrases_is_one_statement() -> None:
         # Versions of one licence, or no second one.
         "Licensed under the GPL version 2 or any later version.",
         "Licensed under the GNU GPL version 2 or (at your option) any later version.",
+        "Licensed under the GPL version 2 or any later version of the GPL.",
+        "Licensed under the GPL v2 or later GNU versions.",
         "Licensed under the MIT license or similar terms.",
+        "Licensed under the MIT license or the MITRE terms.",
         "Licensed under the MIT license, without warranties, express or implied.",
         "Licensed under the MIT license. Use it or the ISC license.",
         # Not the work, or not now.
@@ -182,14 +200,108 @@ def test_a_name_of_several_licences_gives_no_half(detector: LicenseDetector) -> 
 
 
 @pytest.mark.parametrize(
-    ("tail", "expected"),
+    "text",
     [
-        (f" MIT {MIT_AT} or ISC <{AT}>.", ["MIT", "ISC"]),
-        (f" MIT: {MIT_AT}, or ISC", ["MIT", "ISC"]),
+        "Licensed under the MIT license and the BSD-3-Clause or new BSD license.",
+        "Licensed under the MIT or MIT license and the ISC license.",
+        "Licensed under the Apache License, Version 2.0 and the MIT license or MIT.",
     ],
 )
-def test_an_address_is_no_part_of_a_name(tail: str, expected: list[str]) -> None:
-    assert names(tail) == expected
+def test_an_and_may_require_both(detector: LicenseDetector, text: str) -> None:
+    """The "or" joins two names of one licence."""
+    assert _answer(detector, text) == ""
+
+
+@pytest.mark.parametrize(
+    "rest",
+    [
+        ", so that Apache or BSD code fits.",
+        ", see LICENSE or the MIT website.",
+        " and can be used in proprietary or GPL software.",
+        ", a permissive license like the BSD or ISC licenses.",
+        " on BSD or GNU systems.",
+        " - no GPL or AGPL code is used.",
+    ],
+)
+def test_an_or_of_another_clause_states_no_choice(rest: str) -> None:
+    """So the one licence named stays the answer."""
+    text = "This software is available under the MIT license"
+    assert choice_statements(f"{text}{rest}") == []
+    assert choice_statements(f"{text} or the ISC license.")
+
+
+@pytest.mark.parametrize(
+    "terms",
+    [
+        "You may not use this software except in compliance with {} terms.",
+        (
+            "This file may not be copied, modified or distributed except according "
+            "to {} terms."
+        ),
+    ],
+    ids=["use", "copy"],
+)
+def test_these_terms_may_be_the_next_ones(
+    detector: LicenseDetector, terms: str
+) -> None:
+    text = f"This software is dual-licensed under {BOTH}. {terms}\n\n1. Study only."
+    assert _answer(detector, text.format("those")) == PAIR
+    assert _answer(detector, text.format("these")) == ""
+
+
+@pytest.mark.parametrize(
+    ("text", "expected"),
+    [
+        ("Licensed under MIT or GPLv2.", "GPL-2.0-only OR MIT"),
+        ("Licensed under the GPLv2 or MIT license.", "GPL-2.0-only OR MIT"),
+        # Its version stands in the address alone.
+        (
+            "Dual licensed under GPL https://gnu.org/licenses/gpl-2.0.html and MIT.",
+            "GPL-2.0-only OR MIT",
+        ),
+        (
+            "This software is available under a choice of two licenses: MIT or ISC.",
+            "ISC OR MIT",
+        ),
+    ],
+    ids=["glued", "glued-first", "gnu-address", "older-phrase"],
+)
+@pytest.mark.usefixtures("given")
+def test_a_choice_with_a_gnu_name_or_an_older_phrase(
+    detector: LicenseDetector, text: str, expected: str
+) -> None:
+    assert _answer(detector, text) == expected
+
+
+@pytest.mark.parametrize(
+    "name",
+    [
+        "Apache License, Version 2.0",
+        "Apache License 2.0",
+        "Apache-2.0",
+        "Apache 2.0 license",
+    ],
+)
+@pytest.mark.parametrize("written", ["{n} {a}", "{n}: {a}", "{n} <{a}>"])
+def test_the_page_of_a_licence_is_no_part_of_it(name: str, written: str) -> None:
+    first = written.format(n=name, a=AT)
+    second = written.format(n="the MIT license", a=MIT_AT)
+    assert names(f" {first}, or {second}") == names(f" {name}, or the MIT license")
+
+
+@pytest.mark.parametrize(
+    "address",
+    [
+        "https://spdx.org/licenses/MIT-0.html",
+        "https://opensource.org/licenses/MIT-0",
+        "https://opensource.org/licenses/ISC",
+        AT,
+        f"{MIT_AT}?and=more",
+    ],
+)
+def test_the_page_of_another_licence_stays(address: str) -> None:
+    assert names(f" MIT {address} or Zlib") != ["MIT", "Zlib"]
+    assert names(f" Apache-2.0 {AT}?x or Zlib") != ["Apache-2.0", "Zlib"]
 
 
 @pytest.mark.parametrize(
