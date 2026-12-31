@@ -81,11 +81,14 @@ _RE_TERMS: Final = re.compile(
     r"|\byou (?:may|can) (?:freely )?(?:use|copy|modify|distribut)"
     r"|\bnot (?:be (?:copied|sold|distributed)|covered|free to)\b"
     r"|\b(?:non-?commercial|commercial use\w*)\b|\bpersonal use\b|\binternal use\b"
-    r"|\bnotice must\b|\bno longer appl"
+    r"|\bnotice must\b|\bno longer appl|\b(?:free|share)ware\b|\bclosed[ -]source\b"
+    r"|\btrade secrets?\b|\b(?:do|may) not distribute\b"
+    r"|\bfor (?:evaluation|research) (?:only|use|purposes)\b"
     # Licences and their families, as prose names them.
     r"|\b[al]?gpl\b|\b(?:cc[ -]by|creative commons|cc0[ -]|(?-i:OFL)\b"
-    r"|open font licen|epl\b|cddl\b|apache ?2|boost (?:software|1)|artistic licen"
-    r"|wtfpl\b)",
+    r"|open font licen|epl(?:v?\d|\b)|cddl\b|apache ?2|asl ?2"
+    r"|mpl ?v?\d|bsd-?[234]\b|ms-pl\b|sspl\b|eupl\b|cecill|boost (?:software|1)"
+    r"|artistic licen|wtfpl\b)",
     re.IGNORECASE | re.ASCII,
 )
 

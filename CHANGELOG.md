@@ -27,6 +27,9 @@ and this project adheres to
 
 - A choice of licences in a source file's header is answered with its code
   after it, and with more pointers after it ("See the LICENSE file.") ([#418])
+- Half of a choice in a source file's header is no answer, whatever code
+  follows: "dual licensed under the Apache License, Version 2.0, and the BSD
+  License." above code gave `Apache-2.0`
 - The "or later" of a tool or of another version is not a licence's:
   "Requires Python 3.8 or later. Licensed under GPL-2.0." no longer answers
   `GPL-2.0-or-later`

@@ -108,8 +108,12 @@ the list writes it (`Zlib`, not the `zlib` of code; `snprintf`, `curl`, "DOC"
 and "JSON" count as code), no family of licences ("CC BY", "OFL"), no words such
 as "All rights reserved", "Permission to use", "public domain", "same terms" or
 "may not be copied", and no sentence that ends the choice. The lists of words
-are not complete: with "For research use only" or "EUPL" in the code, the choice
-is still answered.
+are not complete: with terms in another language than English ("Tous droits
+réservés") after the code, the choice is still answered.
+
+A header whose choice is in doubt (a licence that no list knows, "the BSD
+License") gives no answer, whatever comes after it: one licence of it would be
+half a choice.
 
 ## The sentences round the statement
 

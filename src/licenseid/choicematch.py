@@ -227,8 +227,8 @@ def _stated(
 ) -> Choice | None:
     """The choice *text* states, its links and Rust's list read as prose
     (``choicelinks.plain_choice``), or read in the comment a source file opens
-    with (:func:`_in_a_header`). Those readings only add an answer: where they
-    give none, the text as written decides, never a tier's half answer."""
+    with (:func:`_in_a_header`). The first only adds an answer: where it gives
+    none, the text as written decides. A header may take one away too."""
     plain = plain_choice(text)
     if plain != text:
         choice = choice_of(plain, names, variant)
@@ -244,16 +244,18 @@ def _stated(
 def _in_a_header(
     db: "LicenseDatabase", text: str, names: Held, variant: "Variant"
 ) -> Choice | None:
-    """The choice stated in the comment *text* opens with, or None: only where
-    the rest of *text* says nothing of a licence or of terms, as a bundle of
-    files does, or a sentence that ends the choice."""
+    """The choice stated in the comment *text* opens with, only where the rest of
+    *text* says nothing of a licence or of terms, as a bundle of files does, or a
+    sentence that ends the choice. ``Choice("")`` for one in doubt, whatever
+    comes after it: to the readers of prose code is the next entry of a list, and
+    a tier would answer half of the choice. None where it states none."""
     found = header_of(text)
     if found is None:
         return None
     header, end = found
     choice = choice_of(header, names, variant)
     if choice is None or not choice.expression:
-        return None
+        return choice
     # Read only now: few files state a choice, and any of them may be long.
     rest = words_after(text, end)
     if states_terms(rest) or both_apply(rest) or tells_of_a_licence(rest, _spelt(db)):
@@ -299,13 +301,14 @@ def choice_result(
     ``only_common`` takes a party out), None where it states none or the
     tiers' answer stands. *flags* gives the SPDX, OSI and FSF flags of the
     expression."""
-    kept: list[str] = []
+    # What the search of whole texts found, run once for the readings of the text.
+    found: list[list[str] | None] = []
     variant = ctx.request.get("variant", DEFAULT)
 
     def texts_held() -> list[str] | None:
-        found = held(variant)
-        kept.extend(found or [])
-        return found
+        if not found:
+            found.append(held(variant))
+        return found[0]
 
     choice = _stated(db, ctx.target_text, _held(db, texts_held), variant)
     if choice is None:
@@ -322,8 +325,8 @@ def choice_result(
     match["exact"] = False
     match["score"] = choice.score
     match["evidence"] = choice.evidence
-    if kept:
-        match["texts"] = kept
+    if found and found[0]:
+        match["texts"] = list(found[0])
     if choice.guessed:
         warn_guess(grant_stem(choice.guessed), choice.guessed)
     return [match]
