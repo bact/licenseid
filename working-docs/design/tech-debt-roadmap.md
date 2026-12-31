@@ -234,6 +234,12 @@ texts wrapped again at 17 characters answer their own ID (0.86 to 0.98);
 Done when: each is fixed or decided not to be, with its number measured again.
 
 Impact 2, Risk 2, Effort 4.
+- Two whole texts can go unseen where nothing but the second text's own
+  copyright line stands between them: HPND-export-US (its normalised text), then
+  ISC without its title, gives `HPND-export-US` at 0.77 and `TEXTS` empty. With
+  the ISC title or one more copyright line before it, `TEXTS` lists both and the
+  first scores 1.0 (Pitloom, 2026-12-31; the same on 0.11.1 and 0.11.2). Under
+  the bar of the command, so no wrong answer there. Not yet seen in a real file.
 
 ## 91. Leftovers of item 88: a choice of licences in prose — Priority 12
 

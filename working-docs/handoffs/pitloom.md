@@ -38,7 +38,8 @@ This file is the one place for what licenseid tells Pitloom back.
 | `compare()`: a name at the very end of a licence (7 of 6,352 files) | none | PR #421, 0.11.2; note of 2026-12-30 |
 | Name an added clause (Commons Clause); a changed copy beside a whole one | 99 | open; note of 2026-12-31 |
 | "available under the MIT license or the ISC license" gives none | 91 | open; note of 2026-12-31 |
-| A changed HPND text accepted as unchanged | none | waits for the exact text from Pitloom |
+| A changed HPND text accepted as unchanged | none | closed: `compare()` shows the word (`added`, place `optional`), and Pitloom ignored it; its message of 2026-12-31 |
+| Two whole texts with no title or copyright line between them: `TEXTS` empty | 78 | open |
 
 Open on our side: `relation()` (item 79, waits for Pitloom to ask with the
 packages that need it), the leftovers of the
