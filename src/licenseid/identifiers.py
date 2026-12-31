@@ -383,11 +383,18 @@ def _others_grants(dep_id: str, before: str) -> set[int]:
     that are a tool's or another version's: "Requires Python 3.8 or later.
     Licensed under GPL-2.0". One with no subject is not told from the licence's.
     One of another GNU licence is left to ``looseid.disambiguate_whole``, which
-    refuses a value that lists two."""
+    refuses a value that lists two. One of the ID's own version is another's only
+    after a name ("Python 2 or later"), not after a plain word ("free software,
+    version 2 or later (GPL-2.0)")."""
     return {
         g.end
         for g in grants(before)
-        if g.family not in FAMILIES and not grants_licence(g, dep_id)
+        if g.family not in FAMILIES
+        and not grants_licence(g, dep_id)
+        and not (
+            grants_licence(g._replace(family=None), dep_id)
+            and re.search(rf"\b{g.family}\b", before[: g.start])
+        )
     }
 
 

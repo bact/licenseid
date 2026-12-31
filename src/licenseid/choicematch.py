@@ -13,7 +13,7 @@ from collections.abc import Callable
 from typing import TYPE_CHECKING, Final
 
 from licenseid.choiceanswer import Choice, Held, choice_of, shares_words
-from licenseid.choicecode import header_of, states_terms, words_after
+from licenseid.choicecode import first_line_of, header_of, states_terms, words_after
 from licenseid.choicelines import (
     FOREWORD_REACH,
     MARKS,
@@ -251,7 +251,9 @@ def _in_a_header(
     a tier would answer half of the choice. None where it states none."""
     found = header_of(text)
     if found is None:
-        return None
+        line = first_line_of(text)
+        choice = choice_of(line, names, variant) if line else None
+        return None if choice is None or choice.expression else choice
     header, end = found
     choice = choice_of(header, names, variant)
     if choice is None or not choice.expression:

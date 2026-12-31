@@ -299,13 +299,24 @@ POINTER = " See the LICENSE file in the root of this repository for complete det
     ],
 )
 @pytest.mark.parametrize("after", ["", "# The license is read by walk().\n"])
+@pytest.mark.parametrize("lines", [1, 2])
 def test_half_a_choice_in_a_header_is_no_answer(
-    detector: LicenseDetector, names: str, pointer: str, after: str
+    detector: LicenseDetector, names: str, pointer: str, after: str, lines: int
 ) -> None:
     """The code after it is no next entry of a list, so no tier answers the half
     it knows ("Apache-2.0"); no word of a licence in the code brings it back."""
     header = f"# This file is dual licensed under {names}\n#{pointer}\n\n"
+    if lines == 1:
+        header = header.replace("\n#", "", 1)
     assert _answer(detector, header + PY + after) == ""
+
+
+@pytest.mark.parametrize("opening", ["", "# Foo, dual-licensed\n\n", "# License\n\n"])
+def test_a_heading_takes_no_answer_away(
+    detector: LicenseDetector, opening: str
+) -> None:
+    text = detector.db.get_search_text("MIT")
+    assert _answer(detector, opening + text) == "MIT"
 
 
 @pytest.mark.parametrize(

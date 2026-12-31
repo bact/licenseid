@@ -113,7 +113,8 @@ réservés") after the code, the choice is still answered.
 
 A header whose choice is in doubt (a licence that no list knows, "the BSD
 License") gives no answer, whatever comes after it: one licence of it would be
-half a choice.
+half a choice. A single "#" line is a heading in Markdown: a choice in it is
+never answered from it alone, but one in doubt gives no answer.
 
 ## The sentences round the statement
 

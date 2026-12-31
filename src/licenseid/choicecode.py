@@ -15,7 +15,7 @@ from typing import Final
 
 from licenseid.choicelines import MARKS
 
-__all__ = ["HEADER_REACH", "header_of", "states_terms", "words_after"]
+__all__ = ["HEADER_REACH", "first_line_of", "header_of", "states_terms", "words_after"]
 
 #: How long a header is read: no real one with a choice comes near it.
 HEADER_REACH: Final = 10_000
@@ -57,6 +57,9 @@ _RE_COMMENT: Final = re.compile(
     r"|(?:%[^\n]*(?:\n\s*|\Z))+)",
     re.DOTALL,
 )
+
+# One line of "#", no longer than a header may be.
+_RE_HASH_LINE: Final = re.compile(rf"[ \t]*#+[ \t][^\n]{{1,{HEADER_REACH}}}(?=\n|\Z)")
 
 # The marks of a comment that the readers of prose (``choicelines.MARKS``) do
 # not know, or take for the end of a sentence ("/*!"): those that open a line,
@@ -107,6 +110,14 @@ def header_of(text: str) -> tuple[str, int] | None:
     if comment is None or comment.end() > start + HEADER_REACH:
         return None
     return _RE_OTHER_MARKS.sub("#", comment[0]), comment.end()
+
+
+def first_line_of(text: str) -> str | None:
+    """The "#" line *text* opens with, or None. In a script it is a header, in
+    Markdown a heading, so that a choice read in it alone is no answer."""
+    before = _RE_BEFORE.match(text)
+    line = _RE_HASH_LINE.match(text, before.end() if before else 0)
+    return line[0] if line else None
 
 
 def words_after(text: str, at: int) -> str:

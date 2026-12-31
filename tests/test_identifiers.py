@@ -353,6 +353,11 @@ def test_outer_brackets_never_reach_the_answer(
         ("x " * 200 + "Requires Python 3.8 or later. Under GPL-2.0.", None),
         ("GNU GPL version 2 or later (GPL-2.0)", "GPL-2.0-or-later"),
         ("Version 2 or later. Licensed under GPL-2.0", "GPL-2.0-or-later"),
+        # its own version is another's only after a name
+        ("Requires Python 2 or later. Licensed under GPL-2.0.", None),
+        ("Free software, version 2 or later (GPL-2.0)", "GPL-2.0-or-later"),
+        ("You may use version 2 or later. License: GPL-2.0", "GPL-2.0-or-later"),
+        ("You may use version 3 or later. License: GPL-2.0", None),
         ("any later version of GPL-2.0", "GPL-2.0-or-later"),
         # one of another GNU licence: looseid.disambiguate_whole decides
         ("GPL-2.0 or later, see GFDL-1.3", "GFDL-1.3-or-later"),
