@@ -274,7 +274,9 @@ Open:
   words, not complete: the terms of a file bundled after the header
   (`choicecode._RE_TERMS`), and the comments allowed before it. The same PR lets
   more pointers follow a choice ("See the LICENSE file.") and gives none where
-  one points to other terms ("See LICENSE-COMMERCIAL.").
+  one points to other terms ("See LICENSE-COMMERCIAL."). A header in doubt gives
+  none whatever follows it: of 263 files of `cryptography` and `packaging`, 62
+  got unrelated guesses with the wider pointers alone.
 - An "or later" of another GNU licence spelt as no ID is still taken for the
   bare ID's: "LGPL 2.1 or later for the library. The tool is under GPL-2.0."
   answers `GPL-2.0-or-later`. That of a tool or of another version is not,
