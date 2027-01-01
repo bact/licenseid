@@ -16,7 +16,8 @@ pattern; ``fill_pattern`` reads a pattern on normalised words.
 A region is found by rendering the template with a sentinel word on each side
 of every var, normalising it as the stored text was, and aligning its tokens
 to the stored ones. A var whose words do not all match one run of the stored
-text is no region (fail closed: its words are compared as any other), and an
+text is no region (fail closed: its words are compared as any other), but for
+a copyright notice or holder between two matched tokens (``_between``), and an
 empty one (an ``original`` normalisation drops) is a point between two
 matched tokens or none. The template of the List is read the one way
 ``licenseid.coretext`` reads it (``coretext.pieces``).
@@ -107,28 +108,28 @@ class _Marked(NamedTuple):
     var as a range of them with its pattern."""
 
     words: list[str]
-    spans: list[tuple[int, int, str]]
+    spans: list[tuple[int, int, Piece]]
 
 
-def _unmarked(tokens: Sequence[str], patterns: Sequence[str]) -> _Marked | None:
+def _unmarked(tokens: Sequence[str], variables: Sequence[Piece]) -> _Marked | None:
     """*tokens* without OPEN and CLOSE, each var as a token range, or None
     when the sentinels do not pair up with the vars."""
     words: list[str] = []
-    spans: list[tuple[int, int, str]] = []
+    spans: list[tuple[int, int, Piece]] = []
     start: int | None = None
     for token in tokens:
         if token == OPEN:
-            if start is not None or len(spans) == len(patterns):
+            if start is not None or len(spans) == len(variables):
                 return None
             start = len(words)
         elif token == CLOSE:
             if start is None:
                 return None
-            spans.append((start, len(words), patterns[len(spans)]))
+            spans.append((start, len(words), variables[len(spans)]))
             start = None
         else:
             words.append(token)
-    if start is not None or len(spans) != len(patterns):
+    if start is not None or len(spans) != len(variables):
         return None
     return _Marked(words, spans)
 
@@ -174,6 +175,24 @@ def _region(
     return first, last + 1
 
 
+def _between(
+    matched: Sequence[int], start: int, end: int, pattern: str, stored: Sequence[str]
+) -> tuple[int, int] | None:
+    """The stored tokens in the place of rendered tokens *start* to *end*, a
+    copyright notice or holder whose ``original`` is not the one of the text
+    (that of PSF-2.0 lists the years to 2006, its text those to 2019): all
+    between the tokens beside it, when both are matched and the *pattern*
+    takes what is there. None for an empty place on either side."""
+    if start == 0 or start == end or end == len(matched):
+        return None
+    first, stop = matched[start - 1] + 1, matched[end]
+    if first == 0 or stop <= first:
+        return None
+    return (
+        (first, stop) if fill_matches(pattern, " ".join(stored[first:stop])) else None
+    )
+
+
 def var_regions(
     template: str, stored: Sequence[str], keep_optional: bool
 ) -> tuple[VarRegion, ...]:
@@ -184,22 +203,24 @@ def var_regions(
     rendered = marked_text(template, keep_optional)
     if rendered is None:
         return ()
-    patterns = [
-        piece.pattern
+    variables = [
+        piece
         for piece in pieces(template) or ()
         if piece.kind == "var" and (keep_optional or not piece.depth)
     ]
-    marked = _unmarked(split_words(normalize_text(rendered)), patterns)
+    marked = _unmarked(split_words(normalize_text(rendered)), variables)
     if marked is None:
         return ()
     matched = token_matches(marked.words, stored)
     if matched is None:
         return ()
     regions = []
-    for start, end, pattern in marked.spans:
+    for start, end, var in marked.spans:
         found = _region(matched, start, end, len(stored))
+        if found is None and var.name.startswith("copyright"):
+            found = _between(matched, start, end, var.pattern, stored)
         if found is not None:
-            regions.append(VarRegion(found[0], found[1], pattern))
+            regions.append(VarRegion(found[0], found[1], var.pattern))
     return tuple(regions)
 
 

@@ -388,14 +388,17 @@ OUT.write_text(text, encoding="utf-8")
 ### 21. `template-texts`
 
 - **Data Source:** `templates/<id>.template.txt` is `template/<id>.template.txt`
-  of the SPDX License List release 3.29.0, copied unchanged, for 23 licences
+  of the SPDX License List release 3.29.0, copied unchanged, for 25 licences
   (`BSD-2-Clause`, `BSD-2-Clause-Views` (`tests/test_compare_at_end.py`),
   `BSD-3-Clause` and four of its twins, `BSD-4-Clause`,
+  `BSD-Attribution-HPND-disclaimer` and `PSF-2.0`
+  (`tests/test_compare_names.py`),
   `Cornell-Lossless-JPEG`, `LPPL-1.1`, `LPPL-1.2`, `MIT`, `MIT-CMU`, `NBPL-1.0`,
   `NCSA`, `OLDAP-1.1`, `OLDAP-2.2`, `OLDAP-2.2.1`, `OLDAP-2.2.2`, `OLDAP-2.7`,
-  `OLDAP-2.8`, `PostgreSQL`, `X11`, `X11-distribute-modifications-variant`);
-  `texts/LPPL-1.1.txt` is the `licenseText` of `LPPL-1.1` in that release,
-  which has no long-text fixture (`texts/Pixar.txt`: section 22);
+  `OLDAP-2.8`, `PostgreSQL`, `X11`,
+  `X11-distribute-modifications-variant`); `texts/LPPL-1.1.txt` and
+  `texts/PSF-2.0.txt` are the `licenseText` of these in that release,
+  which have no long-text fixture (`texts/Pixar.txt`: section 22);
   `patterns.json` lists the 142 distinct `match` patterns of the vars of
   every template of that release.
   `cases.json` is made up: recipes, as in `several-texts` (section 20), where

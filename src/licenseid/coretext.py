@@ -27,6 +27,7 @@ counter, never a regular expression over the whole text: the time is linear
 whatever the input, and a ``<<`` that begins no mark costs one step.
 """
 
+import re
 from typing import Final, Literal, NamedTuple
 
 _BEGIN: Final = "<<beginOptional>>"
@@ -41,22 +42,25 @@ _ORIGINAL: Final = 'original="'
 # is a pattern that may hold a quote.
 _ORIGINAL_END: Final = '";match="'
 
+_NAME: Final = re.compile(r'name="([^";]*)"')
+
 # What the scanner found at a ``<<``: the kind, where the next scan starts,
-# the text the mark stands for and, for a var, its ``match`` pattern.
+# the text the mark stands for and, for a var, its ``match`` pattern and name.
 _Kind = Literal["begin", "end", "var", "text", "bad"]
-_Token = tuple[_Kind, int, str, str]
+_Token = tuple[_Kind, int, str, str, str]
 
 
 class Piece(NamedTuple):
     """A piece of a template (``pieces``): text between marks (*kind*
     ``plain``) or a mark, the *text* it stands for (a var's ``original``, a
     ``<`` that is text), the optional *depth* after it (0: outside every
-    optional part) and a var's ``match`` *pattern*."""
+    optional part) and a var's ``match`` *pattern* and *name*."""
 
     kind: Literal["plain", "begin", "end", "var", "text"]
     text: str
     depth: int
     pattern: str = ""
+    name: str = ""
 
 
 def core_text(template: str) -> str | None:
@@ -118,14 +122,14 @@ def pieces(template: str) -> list[Piece] | None:
     pos = 0
     while (mark := template.find("<<", pos)) >= 0:
         found.append(Piece("plain", template[pos:mark], depth))
-        kind, pos, text, pattern = _token(template, mark)
+        kind, pos, text, pattern, name = _token(template, mark)
         if kind == "bad" or (kind == "end" and depth == 0):
             return None
         if kind == "begin":
             depth += 1
         elif kind == "end":
             depth -= 1
-        found.append(Piece(kind, text, depth, pattern))
+        found.append(Piece(kind, text, depth, pattern, name))
     found.append(Piece("plain", template[pos:], depth))
     return None if depth else found
 
@@ -133,19 +137,21 @@ def pieces(template: str) -> list[Piece] | None:
 def _token(template: str, mark: int) -> _Token:
     """What *template* has at *mark*, where a ``<<`` is."""
     if template.startswith(_BEGIN, mark):
-        return "begin", mark + len(_BEGIN), "", ""
+        return "begin", mark + len(_BEGIN), "", "", ""
     if template.startswith(_END, mark):
-        return "end", mark + len(_END), "", ""
+        return "end", mark + len(_END), "", "", ""
     if template.startswith(_VAR, mark):
         end = template.find(_VAR_END, mark)
         body = template[mark + len(_VAR) : end] if end >= 0 else ""
         original = _original(body) if end >= 0 else None
         if original is None:
-            return "bad", mark, "", ""
-        return "var", end + len(_VAR_END), original, _match(body)
+            return "bad", mark, "", "", ""
+        name = _NAME.match(body)
+        called = name[1] if name else ""
+        return "var", end + len(_VAR_END), original, _match(body), called
     # Not a mark: the first ``<`` is text, and a mark may start at the next
     # character.
-    return "text", mark + 1, "<", ""
+    return "text", mark + 1, "<", "", ""
 
 
 def _original(body: str) -> str | None:

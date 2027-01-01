@@ -108,6 +108,9 @@ or replaceable.
   list.
 - A `filled` run that is `open` can hold more than a name: "Example Ltd, not for
   commercial use" is one run. Read its words.
+- A `filled` run with no file words (`None`) means that the licence's words
+  there were taken out, such as the notice in clause 2 of PSF-2.0. It can still
+  be `accepted`.
 - Where the licence ends in a name (`BSD-2-Clause-Views`), the `filled` run ends
   at the first empty line, or the first line that ends in a full stop, colon,
   semicolon, `*/`, `-->`, `"""` or `'''`. All before that is in the run, a new

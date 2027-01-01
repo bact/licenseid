@@ -1,6 +1,6 @@
 ---
 Created: 2026-12-29
-Last-Modified: 2026-12-30
+Last-Modified: 2027-01-01
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
 SPDX-License-Identifier: Apache-2.0
@@ -64,6 +64,26 @@ was `missing` and `added`, with the words behind the licence in the same run
 Only the gaps after the last matched word are read, each once: a pattern run
 over every gap of the file was quadratic on a run of full stops (40 s for
 80,000).
+
+PSF-2.0 showed two faults, both found by Pitloom (matplotlib and mplfinance put
+their own name in it):
+
+- The template's notice in clause 2 lists the years to 2006, the List text those
+  to 2019. Such words are still a part to replace where the words beside it
+  match, its name starts with `copyright` and its pattern takes the List's words
+  (`templatevars._between`, build 14). Eleven licences gained parts, none lost
+  one (HPND-sell-variant, MIT-Modern-Variant, Parity). Of 6,307 licence files
+  no answer of `detect()` changed; one more text was named, rightly.
+- "made to Python", the mark `4.` and "PSF is" are side by side. The paragraph
+  after the mark is of the last of them, not of the terms
+  (`textruns._runs_on`), so the three are one `filled` run. So it is in
+  BSD-4-Clause (clause 4), and where the empty line stands between two parts that
+  each take their words (BSD-Attribution-HPND-disclaimer). With one paragraph
+  more the run is cut there and the rest is `added`. A sentence put inside
+  clause 4, before the name, is in the `filled` run: it is `open`, to be read.
+
+A notice or name taken out of a part whose pattern is `.*` is a `filled` run with
+no file words, accepted: the template allows it.
 
 `copyright` says that a run stands in a copyright notice, as a bounded pattern
 reads it. Only a `filled` run, or an added run `before` or `after` the terms,

@@ -11,6 +11,12 @@ and this project adheres to
 
 ## [Unreleased]
 
+### Changed
+
+- **Breaking change:** the database keeps more replaceable parts of licence
+  texts (build 14): run `licenseid update` after the upgrade, else `detect`,
+  `resolve` and `is-*` refuse it (`build v13 outdated`) ([#431])
+
 ### Fixed
 
 - A licence named with the Commons Clause ("MIT License with Commons Clause")
@@ -20,6 +26,9 @@ and this project adheres to
   or none ([#428])
 - A tag deep in a long file of bundled licences (the `LICENSE` of matplotlib or
   Node.js) no longer answers for the whole file: it gets no answer ([#429])
+- `compare()` gives another holder's name in the PSF-2.0 notice and in its
+  clause 4 as `filled`, not as `missing`, `replaced` or `added`, and so in
+  clause 4 of BSD-4-Clause ([#431])
 
 ## [0.11.2] - 2026-12-31
 
@@ -183,6 +192,7 @@ and this project adheres to
 [#427]: https://github.com/bact/licenseid/pull/427
 [#428]: https://github.com/bact/licenseid/pull/428
 [#429]: https://github.com/bact/licenseid/pull/429
+[#431]: https://github.com/bact/licenseid/pull/431
 
 ## [0.10.4] - 2026-12-23
 

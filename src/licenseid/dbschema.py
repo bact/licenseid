@@ -60,7 +60,9 @@ NORMALIZATION_VERSION = "2"
 # that has one, in List order.
 # Version 13: ``text_codes`` holds the optional parts of each text
 # (``optionalparts``), so ``compare()`` tells a missing title from a term.
-BUILD_VERSION = "13"
+# Version 14: a copyright notice or holder whose ``original`` is not the one of
+# the text is a variable part too (``templatevars._between``).
+BUILD_VERSION = "14"
 
 # The flags of a licence: BOOLEAN columns, which SQLite stores as integers.
 LICENSE_FLAGS = (
