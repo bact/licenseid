@@ -43,6 +43,7 @@ This file is the one place for what licenseid tells Pitloom back.
 | From us: the SBOM's file name takes the project name as written (`LicenseID-`), the wheel the normalised one | none | suggested 2027-01-01, low priority |
 | From us: `extract_wheel_sbom.py --require-magika` skipped a file with no content type | none | fixed in Pitloom 0.26.1, which our release now pins |
 | A changed HPND text accepted as unchanged | none | closed: `compare()` shows the word (`added`, place `optional`), and Pitloom ignored it; its message of 2026-12-31 |
+| AFL-2.1 in simplejson 4.3.0 `LICENSE.txt` read as AFL-2.0 | none | PR #440, unreleased (after 0.11.3); note of 2027-01-01 |
 | Two whole texts with no title or copyright line between them: `TEXTS` empty | 78 | open |
 
 Open on our side: `relation()` (item 79, waits for Pitloom to ask with the
@@ -52,6 +53,24 @@ contract findings (items 84 and 85). Roadmap items are in
 `working-docs/implementation/tech-debt-resolved*.md`.
 
 ## Notes
+
+### 2027-01-01: AFL-2.1 in simplejson
+
+Sent 2027-01-01. Tell Pitloom the version when it is released.
+
+```text
+Your simplejson 4.3.0 report is fixed in LicenseID (PR #440), in the
+release after 0.11.3. simplejson leaves out AFL-2.1's closing essay, an
+optional part; a copy was compared with all the optional parts or none.
+
+- The AFL part of LICENSE.txt alone: AFL-2.1, was AFL-2.0.
+- The whole file: no single answer (two licences); texts() gives MIT and
+  AFL-2.1.
+- CC-BY-NC-ND-4.0 and CC-BY-NC-SA-4.0 without the closing notice answer
+  as themselves, no longer CC-BY-ND-4.0 and CC-BY-SA-4.0.
+
+No API change; no `licenseid update` is needed.
+```
 
 ### 2027-01-01: 0.11.3 is on PyPI
 
