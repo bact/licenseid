@@ -20,6 +20,11 @@ more changed: 16 from none and 7 from half of a choice, each to the choice of
 two licences that the README states. 22 are crates, one is an npm package. No
 answer was lost.
 
+Pitloom's run on 9,447 other texts found what this sample did not: five files
+whose first line gives the other names of one licence ("New or Revised or
+3-Clause BSD", as IPython's) lost their answer, as the "or" read as a choice.
+Names of one family with one version at most are no choice since.
+
 ## A template that does not fit its own text
 
 - A List template has an `original` for each part that may vary. In PSF-2.0 the

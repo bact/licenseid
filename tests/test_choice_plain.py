@@ -13,9 +13,10 @@ import time
 
 import pytest
 from conftest import GivenWarnings
-from template_texts import template_texts_db
+from template_texts import long_text, template_texts_db
 from timing import slack
 
+from licenseid.choicealias import names_one_licence
 from licenseid.choicenotice import choice_statements
 from licenseid.choiceoffer import names
 from licenseid.detector import LicenseDetector
@@ -372,3 +373,61 @@ def test_a_clause_added_to_both(
     """Commons Clause, wherever named, takes rights away from both."""
     text = "This software is available under the MIT license or the ISC license."
     assert _answer(detector, f"{text}\n\n{after}") == expected
+
+
+NAMES_OF_ONE = {
+    "This project is licensed under the terms of the Modified BSD License (also"
+    " known as New or Revised or 3-Clause BSD), as follows:": "BSD-3-Clause",
+    'Released under the BSD 3-Clause ("New" or "Revised" BSD) License.': "BSD-3-Clause",
+    "Licensed under the New BSD or Modified BSD license:": "BSD-3-Clause",
+    'Available under the 3-clause BSD license (the "New BSD" or "Modified BSD"'
+    " license).": "BSD-3-Clause",
+    "Licensed under the MIT license (also called Expat or X11 MIT).": "MIT",
+    "Licensed under the Apache License, Version 2.0 (Apache-2.0 or ALv2 or Apache"
+    " 2).": "Apache-2.0",
+}
+
+
+@pytest.mark.parametrize("line", NAMES_OF_ONE)
+def test_names_of_one_licence_above_its_text_are_no_choice(
+    detector: LicenseDetector, line: str
+) -> None:
+    """The candidate of 0.11.3 gave no answer for the whole file."""
+    expected = NAMES_OF_ONE[line]
+    assert choice_statements(line) == []
+    assert _answer(detector, f"{line}\n\n{long_text(expected)}") == expected
+
+
+@pytest.mark.parametrize(
+    ("words", "one"),
+    [
+        (" the New BSD or Modified BSD license", True),
+        (" the BSD license or the BSD 3-Clause license", True),
+        (" the Simplified BSD License (also known as FreeBSD or 2-Clause BSD)", True),
+        (" the three-clause BSD or the New BSD", True),
+        (" the MPL 2.0 or the Mozilla Public License, version 2", True),
+        (" the GNU Lesser or Library GPL version 2.1", True),
+        (' the GNU "Library" or "Lesser" GPL', True),
+        (" GPLv2 or GPL-2.0", True),
+        (" the Apache License (http://example.org/1 or Apache 2.0)", True),
+        # Two licences.
+        (" the BSD 2-Clause or the BSD 3-Clause license", False),
+        (" the New BSD or Simplified BSD license", False),
+        (" the original BSD or the revised BSD", False),
+        (" the MIT or MIT-0 license", False),
+        (" GPLv2 or GPLv3", False),
+        (" MPL 1.1 or MPL 2.0", False),
+        (" the GNU Lesser GPL or the GNU GPL version 3", False),
+        (" the LGPL or the GPL", False),
+        (" the MIT license or the BSD license", False),
+        (" BSD or 0BSD", False),
+        (" terms of its own", False),
+    ],
+)
+def test_names_one_licence(words: str, one: bool) -> None:
+    assert names_one_licence(words) is one
+
+
+def test_a_licence_of_the_next_sentence_makes_no_choice() -> None:
+    text = "Licensed under the New BSD or Modified BSD license. Or take the MIT."
+    assert choice_statements(text) == []

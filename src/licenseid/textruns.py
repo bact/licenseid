@@ -413,6 +413,20 @@ def _true_spans(flags: Sequence[bool]) -> Iterator[Span]:
         at += size
 
 
+def _goes_on(tail: Sequence[Place]) -> int:
+    """How many words of *tail*, the places behind the last fixed word of a
+    licence, are of its terms still: a name that ends the text, or all up to
+    the last that may be left out, if a name stands among them within a few
+    words (the disclaimer of HPND: "and that the name of" a holder "not be
+    used ..."). A name farther on is of an appendix, as that of Apache-2.0."""
+    if "variable" not in tail:
+        return 0
+    if "optional" not in tail:
+        return len(tail)
+    end = len(tail) - list(reversed(tail)).index("optional")
+    return end if tail.index("variable") < min(end, FRAGMENT_WORDS) else 0
+
+
 class _Places:
     """Where the words of a licence stand."""
 
@@ -430,6 +444,7 @@ class _Places:
         fixed = [at for at, place in enumerate(self.of) if place == inside]
         self.first = fixed[0] if fixed else 0
         self.last = fixed[-1] if fixed else count - 1
+        self.last += _goes_on(self.of[self.last + 1 :])
         self.inside = inside
         self.joined = pair.joined
         self.left_out = _left_out(self.of, matches)
