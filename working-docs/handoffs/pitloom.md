@@ -58,7 +58,8 @@ Sent 2027-01-01, in short; the details went with the release candidates.
 
 ```text
 licenseid 0.11.3 is on PyPI (tag v0.11.3). The package code is the one you
-cleared at 685e086. A database of 0.11.2 is refused until `licenseid update`.
+cleared at 685e086. detect, compare() and is-* refuse a database of 0.11.2
+until `licenseid update`; resolve warns.
 
 What changed for you
 1. "licensed under A or B" answers both; two names of one licence ("New or

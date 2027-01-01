@@ -55,8 +55,9 @@ database file, then run `licenseid update` with the older one.
 
 ## Verify a release
 
-This step is optional. It shows that a file came from the release workflow of
-`bact/licenseid` on GitHub and has not changed since.
+This step is optional. It shows that a GitHub workflow of `bact/licenseid`
+signed the file and that the file has not changed since. It does not check
+which workflow or tag signed it, or that the code is safe.
 
 For a file from PyPI, use
 [`pypi-attestations`](https://pypi.org/project/pypi-attestations/):
@@ -69,8 +70,10 @@ pipx run pypi-attestations verify pypi \
 
 Each [GitHub release](https://github.com/bact/licenseid/releases) holds the
 wheel, the source archive and a software bill of materials (SBOM,
-`*.spdx3.json`), which lists what the wheel holds. The file with
-`.sigstore.json` after the same name is its signature, not another SBOM.
+`*.spdx3.json`), which lists the files of the wheel and the packages it
+depends on. For each of the three, the file of the same name plus
+`.sigstore.json` is its signature, not another SBOM. It was made with
+[Sigstore](https://www.sigstore.dev/), so there is no public key to fetch.
 Download a file and its signature into one directory, and use
 [`sigstore`](https://pypi.org/project/sigstore/):
 
