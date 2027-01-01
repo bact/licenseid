@@ -25,9 +25,9 @@ from licenseid.textgrams import split_words
 
 #: Words per n-gram of a part looked up in the input.
 N_GRAM: Final = 5
-#: A shorter part stays: it is a title, and another title in its place names
-#: another licence (NBPL-1.0 has the terms of OLDAP-1.1). The titles of the
-#: List have at most 16 words, its notices 19 or more.
+#: A shorter part stays. It is most often a title, and another title in its
+#: place names another licence (NBPL-1.0 has the terms of OLDAP-1.1). Parts of
+#: the List that are a title alone have 8 to 22 words, nearly all under 17.
 MIN_PART_WORDS: Final = 20
 #: The input holds a part when it holds this share of its n-grams.
 HELD_SHARE: Final = 0.5
@@ -75,11 +75,12 @@ def without_parts(coded: CodedText, parts: list[Span]) -> CodedText | None:
         ]
     return CodedText(
         row_id=coded.row_id,
-        is_core=True,
+        is_core=False,
         text=text,
         codes="".join(coded.codes[start:end] for start, end in kept),
         critical=critical_counts(split_words(text)),
         regions=tuple(regions),
+        is_fitted=True,
     )
 
 

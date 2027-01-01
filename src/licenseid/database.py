@@ -449,8 +449,8 @@ class LicenseDatabase(DatabaseHandle):
                 self._tables.clear()
 
     def find_fingerprint_hits(self, norm_input: str) -> FingerprintHits:
-        """Map each licence ID to the best idf_norm of the fingerprint n-grams it
-        shares with *norm_input* (see ``fingerprintstore.fingerprint_hits``)."""
+        """The fingerprint n-grams of the List that *norm_input* holds (see
+        ``fingerprintstore.fingerprint_hits``)."""
         self._tables._check_stamp()  # pylint: disable=protected-access
         return fingerprint_hits(self._connections, norm_input)
 

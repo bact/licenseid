@@ -434,7 +434,8 @@ def _kept(
     heap: list[_Item], search: _Search
 ) -> list[tuple[int, int, str | None, float]]:
     """``(start, end, row ID, fit)`` of the hits kept, greedy by key, one
-    per copy; a doubted hit claims its span and names nothing (no row ID)."""
+    per copy; a doubted hit claims its span and names nothing (no row ID),
+    but for a text cut to the input (``fittedtext``), which claims none."""
     kept: list[tuple[int, int, str | None, float]] = []
     while heap:
         item = heapq.heappop(heap)
@@ -443,8 +444,10 @@ def _kept(
             if scored is not None:
                 heapq.heappush(heap, scored)
         elif not search.taken.overlaps(item.start, item.end):
-            search.taken.add(item.start, item.end)
             row = None if doubted(search, item) else item.row_id
+            if row is None and item.coded.is_fitted:
+                continue  # its whole text or core may still be named
+            search.taken.add(item.start, item.end)
             kept.append((item.start, item.end, row, _similarity(item.fit)))
     return kept
 

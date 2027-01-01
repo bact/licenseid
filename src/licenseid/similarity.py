@@ -515,6 +515,7 @@ def boost_by_fingerprint(
     ranked: list[InternalMatch],
     hits: FingerprintHits,
     candidates: Iterable[CandidateMatch],
+    own_ngrams: Callable[[str], Iterable[str]],
 ) -> None:
     """Add to each of *ranked* that shares at least one discriminative n-gram
     with the query (*hits*) a bonus proportional to the n-gram's uniqueness
@@ -522,19 +523,38 @@ def boost_by_fingerprint(
     variants (MIT vs MIT-0, GPL-2.0 vs GPL-3.0) without distorting the
     overall similarity ranking.
 
-    A licence keeps few n-grams, and they may all be in an optional part that
-    the input leaves out: those of AFL-2.1 are in the essay at its end. So a
-    licence compared without such parts (its window is not its text in
-    *candidates*) also gets the bonus of a rival's n-gram that it holds."""
-    texts = {c["license_id"]: c.get("search_text") or "" for c in candidates}
+    A licence keeps few n-grams (*own_ngrams*, by ID), and they may all be in
+    an optional part that the input leaves out: those of AFL-2.1 are in the
+    essay at its end, so AFL-2.0 alone got the bonus of words both hold. The
+    closest licence (each of a tie), when compared without such parts, gets the
+    bonus of a rival's n-gram that it holds, unless the text compared has one
+    of its own: the input lacks that one, which speaks against the licence."""
+    closest = max((r["similarity"] for r in ranked), default=0.0)
     for r in ranked:
         bonus = hits.licenses.get(r["license_id"], 0.0)
-        window = r["best_window"]
-        shorter = window != texts.get(r["license_id"], window)
-        if shorter and r["coverage"] >= CORE_MIN_SHARE:
-            held = (
-                idf for ng, idf in hits.ngrams.items() if f" {ng} " in f" {window} "
-            )
-            bonus = max((bonus, *held))
+        if not bonus and r["similarity"] >= closest:  # twins alike
+            bonus = _borrowed_bonus(r, hits, candidates, own_ngrams)
         if bonus > 0.0:
             r["score"] += FP_BOOST * bonus
+
+
+def _borrowed_bonus(
+    match: InternalMatch,
+    hits: FingerprintHits,
+    candidates: Iterable[CandidateMatch],
+    own_ngrams: Callable[[str], Iterable[str]],
+) -> float:
+    """The idf_norm of the best n-gram of *hits* in the text *match* was
+    compared with, when that is a text without optional parts that has none
+    of the licence's own n-grams; else 0."""
+    license_id, window = match["license_id"], f" {match['best_window']} "
+    whole = next((c for c in candidates if c["license_id"] == license_id), None)
+    if (
+        whole is None
+        or match["coverage"] < CORE_MIN_SHARE  # a fragment's window
+        or whole.get("search_text") == match["best_window"]
+        or any(f" {ngram} " in window for ngram in own_ngrams(license_id))
+    ):
+        return 0.0
+    held = [idf for ngram, idf in hits.ngrams.items() if f" {ngram} " in window]
+    return max(held, default=0.0)

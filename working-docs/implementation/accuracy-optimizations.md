@@ -443,14 +443,22 @@ Against the core the two scored 0.9911 and 0.996.
   text less the parts of 20 words or more the input lacks: 3 are left, none a
   wrong licence at 0.8. `TEXTS` names 35 more. Of 19,390 real files one answer
   moves (dbus-python: AFL-2.0, wrong, to none: several texts).
-- **A title is never left out.** A shorter part (the List's titles have at most
-  16 words) stays: with a title left out as well, OLDAP-1.1 was found in
-  NBPL-1.0, which has its terms under another title.
+- **A short part is never left out.** Most parts under 20 words are titles: with
+  the title left out as well, OLDAP-1.1 was found in NBPL-1.0, which has its
+  terms under another title. Known limit: a made-up copy of OLDAP-1.2 without
+  its note, under the title of OLDAP-2.5, answers OLDAP-1.1.
+- **A cut text and the search of whole texts.** It doubts only another cut text
+  (ECL-2.0 cut to the input doubted a shortened Apache-2.0). Where it is
+  doubted itself it claims no place, so the whole text or the core may still be
+  named (ZPL-2.0).
 - **The fingerprint bonus.** All fingerprints of AFL-2.1 are in the essay a
-  copy leaves out, so AFL-2.0 alone got the bonus for words both hold. A
-  licence compared without optional parts gets the bonus of a rival's n-gram
-  it holds. Giving it to every candidate was rejected: a one-line piece of MIT
-  then answered JSON (5 real answers moved, none for the better).
+  copy leaves out, so AFL-2.0 alone got the bonus for words both hold. The
+  closest licence, when compared without optional parts, gets the bonus of a
+  rival's n-gram it holds, if the text compared has no fingerprint of its own.
+  Rejected: the bonus for every candidate (a one-line piece of MIT answered
+  JSON), and for every one compared without parts (a cut OSL-3.0 answered
+  TGPPL-1.0, which holds its words; HPND-sell-variant with another holder
+  answered its `-critical-systems` variant).
 - **The cut rejected.** A cut that kept a core only when it had nine tenths of
   the words or fewer was measured and rejected: it kept 77 cores where 440 have
   fewer words (78 of 442 with the word boundary rule) than the whole text. A

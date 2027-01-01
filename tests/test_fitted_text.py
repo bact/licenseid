@@ -7,8 +7,9 @@
 (``licenseid.fittedtext``): simplejson 4.3.0 has AFL-2.1 with its opening and
 without its closing essay, and read as AFL-2.0."""
 
+from dataclasses import replace
 from types import MappingProxyType
-from typing import cast
+from typing import Any, cast
 from unittest import mock
 
 import pytest
@@ -16,12 +17,13 @@ from db_asserts import safe_home  # noqa: F401  # pylint: disable=unused-import
 from list_entries import lic_entry
 from packaged_list import database_of
 
-from licenseid import fittedtext, similarity
-from licenseid.dbreads import list_texts, snapshot
+from licenseid import fittedtext, similarity, textdoubt, wholetexts
+from licenseid.dbreads import list_texts, own_fingerprints, snapshot
 from licenseid.detector import LicenseDetector
 from licenseid.fingerprint import FingerprintHits
 from licenseid.spdxdata import SpdxData, to_bundle
 from licenseid.textcorpus import CodedText, VarRegion, critical_counts
+from licenseid.textlocate import Fit
 from licenseid.types import CandidateMatch, InternalMatch
 from licenseid.wordregion import WordRegions
 
@@ -130,6 +132,48 @@ def test_the_text_of_another_build_is_left_alone(detector: LicenseDetector) -> N
     assert regions.fitted("no-such-id", "another text") is None
 
 
+def test_a_cut_text_that_is_doubted_leaves_its_place(
+    detector: LicenseDetector, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The core of ZPL-2.0 is named where the text cut to the input is not."""
+    text = " ".join(PARTS["BIG-1.0"][:2])
+    asked: list[bool] = []
+
+    def doubted(_search: object, hit: Any) -> bool:
+        asked.append(hit.coded.is_fitted)
+        return bool(hit.coded.is_fitted)
+
+    monkeypatch.setattr(wholetexts, "doubted", doubted)
+    assert detector.texts(text) == ["BIG-1.0"]
+    assert asked == [True, False]
+
+
+@pytest.mark.parametrize(
+    ("hit_cut", "other_cut", "doubt"),
+    [(False, False, True), (False, True, False), (True, True, True)],
+)
+def test_a_cut_text_doubts_only_another(
+    hit_cut: bool, other_cut: bool, doubt: bool
+) -> None:
+    """ECL-2.0 cut to the input doubted a shortened copy of Apache-2.0."""
+    hit, other = (
+        mock.Mock(row_id=name, start=0, end=50, fit=Fit(key, 9, 500))
+        for name, key in (("A", 400), ("B", 410))
+    )
+    for item, cut in ((hit, hit_cut), (other, other_cut)):
+        item.coded = replace(_coded(), text="x" * 600, is_fitted=cut)
+    search = mock.Mock(items=[other], starts=[0], widest=50)
+    search.span.return_value, search.fit.return_value = (0, 50), other.fit
+    assert textdoubt.doubted(search, hit) is doubt
+
+
+def test_the_fingerprints_of_a_licence_are_its_own(detector: LicenseDetector) -> None:
+    read = own_fingerprints(detector.db)
+    kept = read("TINY-1.0")
+    assert kept and all(ngram in " ".join(PARTS["TINY-1.0"]) for ngram in kept)
+    assert not read("NONE-1.0")
+
+
 # -- Unit rows ------------------------------------------------------------
 
 #: 20 tokens of an optional part, ten terms, 20 of another part, two terms.
@@ -197,32 +241,55 @@ def test_a_text_without_parts_keeps_its_variable_parts_in_place() -> None:
     assert fittedtext.without_parts(coded, [(0, 52)]) is None
 
 
-def _match(window: str, coverage: float) -> InternalMatch:
-    fields = {"license_id": "X-1.0", "best_window": window, "score": 0.9}
-    return cast(InternalMatch, {**fields, "coverage": coverage})
+def _match(window: str, coverage: float = 1.0, name: str = "X-1.0") -> InternalMatch:
+    fields = {"license_id": name, "best_window": window, "score": 0.9}
+    return cast(InternalMatch, {**fields, "coverage": coverage, "similarity": 0.9})
+
+
+WHOLE = "the terms of x essay"
+
+
+def _boosted(
+    matches: list[InternalMatch], hits: dict[str, float], own: list[str]
+) -> list[float]:
+    """The scores after the bonus; "terms of x" is a fingerprint of Y-1.0."""
+    similarity.boost_by_fingerprint(
+        matches,
+        FingerprintHits({"Y-1.0": 0.8, **hits}, {"of x": 0.4, "terms of x": 0.8}),
+        [
+            CandidateMatch(license_id=match["license_id"], search_text=WHOLE)
+            for match in matches
+        ],
+        lambda _license_id: own,
+    )
+    return [round(match["score"], 4) for match in matches]
 
 
 @pytest.mark.parametrize(
-    ("window", "coverage", "own", "score"),
+    ("window", "coverage", "hits", "own", "score"),
     [
-        ("the terms of x", 1.0, {}, 0.94),
-        ("the terms of x", 1.0, {"X-1.0": 0.4}, 0.94),
-        ("the terms of x", 1.0, {"X-1.0": 1.0}, 0.95),
+        ("the terms of x", 1.0, {}, ["x essay"], 0.94),
+        # It has a bonus of its own; its own words are in the text compared.
+        ("the terms of x", 1.0, {"X-1.0": 0.2}, ["x essay"], 0.91),
+        ("the terms of x", 1.0, {}, ["x essay", "the terms"], 0.9),
         # Whole words only; a fragment; the whole text.
-        ("the terms of xy", 1.0, {}, 0.9),
-        ("the terms of x", 0.79, {}, 0.9),
-        ("the terms of x essay", 1.0, {}, 0.9),
+        ("the terms of xy", 1.0, {}, ["x essay"], 0.9),
+        ("the terms of x", 0.79, {}, ["x essay"], 0.9),
+        ("the terms of x", 0.8, {}, ["x essay"], 0.94),
+        (WHOLE, 1.0, {}, [], 0.9),
     ],
 )
 def test_a_rivals_fingerprint_that_a_shorter_text_holds(
-    window: str, coverage: float, own: dict[str, float], score: float
+    window: str, coverage: float, hits: dict[str, float], own: list[str], score: float
 ) -> None:
     """AFL-2.0 got a bonus for words AFL-2.1 has too: all the fingerprints of
-    AFL-2.1 are in the essay that the input leaves out."""
-    match = _match(window, coverage)
-    similarity.boost_by_fingerprint(
-        [match],
-        FingerprintHits({"Y-1.0": 0.8, **own}, {"terms of x": 0.8}),
-        [CandidateMatch(license_id="X-1.0", search_text="the terms of x essay")],
-    )
-    assert match["score"] == pytest.approx(score)
+    AFL-2.1 are in the essay that the input leaves out. TGPPL-1.0 has the
+    words of OSL-3.0, but words of its own as well that a cut OSL-3.0 lacks."""
+    assert _boosted([_match(window, coverage)], hits, own) == [score]
+
+
+def test_only_the_closest_borrows_a_bonus_and_twins_alike() -> None:
+    """HPND-sell-variant-critical-systems passed a closer HPND-sell-variant."""
+    near, twin, far = (_match("the terms of x", name=name) for name in "ABC")
+    far["similarity"] = 0.89
+    assert _boosted([far, near, twin], {}, []) == [0.9, 0.94, 0.94]

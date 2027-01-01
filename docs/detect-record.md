@@ -113,10 +113,10 @@ licences of one text keep their order under that floor.
 
 `SIMILARITY` is 0 to 1: how alike the input and the text it was compared
 with are, by RapidFuzz. That text is the whole licence text, or, when
-closer, the text without its optional parts (such as an appendix): all of
-them (the core), or those the input leaves out. For a fragment (a `COVERAGE`
-under 0.8) it is the best-aligned part of the text; a very long fragment is
-compared with the whole text.
+closer, the text without its optional parts (such as an appendix): all
+of them (the core), or the longer ones the input leaves out. For a
+fragment (a `COVERAGE` under 0.8) it is the best-aligned part of the
+text; a very long fragment is compared with the whole text.
 
 A `not`, `except`, `unless` or `irrevocable` that only one side holds costs
 a text 5% when its similarity is above 0.9 and below 1. A name's
