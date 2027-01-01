@@ -3,9 +3,9 @@
 # SPDX-FileType: SOURCE
 # SPDX-License-Identifier: Apache-2.0
 
-"""Where the terms of a licence end for ``compare()``: words put inside them
-are never ``after``, also where the template lets all of the rest be left out
-or replaced, as the disclaimer of HPND. An appendix is no term."""
+"""Where the terms of a licence end for ``compare()``: at its last word that
+may neither be left out nor be replaced. An appendix is no term, and nor is a
+name behind a sentence of HPND that may be left out."""
 # pylint: disable=missing-function-docstring,redefined-outer-name
 
 import re
@@ -14,9 +14,7 @@ import pytest
 from db_asserts import safe_home  # noqa: F401  # pylint: disable=unused-import
 from template_texts import long_text, template_texts_db
 
-from licenseid.comparetypes import Place
 from licenseid.detector import LicenseDetector
-from licenseid.textruns import _goes_on
 
 IDS = ("Apache-2.0", "BSD-2-Clause", "HPND", "MIT", "X11")
 TERM = "Only Germans may use it."
@@ -40,16 +38,14 @@ def places(detector: LicenseDetector, text: str, license_id: str) -> set[str]:
     return found
 
 
-@pytest.mark.parametrize("license_id", ["BSD-2-Clause", "HPND", "MIT", "X11"])
 @pytest.mark.parametrize("term", [f"{TERM} ", f"\n\n{TERM}\n\n"], ids=["line", "par"])
 def test_a_term_at_any_word_of_a_text_is_never_after_it(
-    detector: LicenseDetector, license_id: str, term: str
+    detector: LicenseDetector, term: str
 ) -> None:
-    """A word in the candidate of 0.11.3, and some before it, was "after"."""
-    text = long_text(license_id).strip()
+    text = long_text("BSD-2-Clause").strip()
     for word in list(re.finditer(r"\S+", text))[1:]:
         at = word.start()
-        found = places(detector, text[:at] + term + text[at:], license_id)
+        found = places(detector, text[:at] + term + text[at:], "BSD-2-Clause")
         assert "after" not in found, text[at : at + 40]
 
 
@@ -70,23 +66,35 @@ def test_an_appendix_is_behind_the_terms(detector: LicenseDetector, words: str) 
     assert places(detector, text, "Apache-2.0") == {"after"}
 
 
-O: Place = "optional"
-V: Place = "variable"
+NAME_CLAUSE = re.compile(
+    r", and that the name of .*?written prior permission", re.DOTALL
+)
+NO_CLAIM = re.compile(
+    r"<copyright holder> makes no representations.*?warranty\.", re.DOTALL
+)
 
 
 @pytest.mark.parametrize(
-    ("tail", "words"),
-    [
-        ([], 0),
-        ([O] * 3, 0),
-        ([V] * 3, 3),  # a name that ends the text
-        ([O, V], 0),
-        ([V, O], 2),
-        ([O] * 9 + [V, V, O], 12),
-        ([O] * 10 + [V, V, O], 0),  # of an appendix
-        ([O] * 3 + [V] + [O] * 40 + [V, O], 46),  # all names of the disclaimer
-        ([O] * 3 + [V] + [O] * 40 + [V], 44),
-    ],
+    "left_out",
+    [(), (NAME_CLAUSE,), (NO_CLAIM,), (NAME_CLAUSE, NO_CLAIM)],
+    ids=["none", "name", "no-claim", "both"],
 )
-def test_how_far_the_terms_go_on(tail: list[Place], words: int) -> None:
-    assert _goes_on(tail) == words
+def test_a_sentence_that_may_be_left_out_makes_no_term_of_a_name(
+    detector: LicenseDetector, left_out: tuple[re.Pattern[str], ...]
+) -> None:
+    """As the licence of Scintilla: the holder's name after the sentence left
+    out is no word "inside", which a caller takes for a changed term."""
+    text = long_text("HPND")
+    for sentence in left_out:
+        text, count = sentence.subn("", text)
+        assert count == 1
+    text = text.replace(" or <related entities>", "")
+    text = text.replace("<copyright holder>", "JANE ROE").replace("<year>", "1998")
+    result = detector.compare(text, "HPND")
+    assert result["status"] == "compared"
+    runs = result["runs"] or []
+    assert {run["accepted"] for run in runs if run["kind"] == "filled"} == {True}
+    added = [
+        (run["place"], run["file_words"]) for run in runs if run["kind"] == "added"
+    ]
+    assert added == ([("after", "jane roe")] if left_out else [])

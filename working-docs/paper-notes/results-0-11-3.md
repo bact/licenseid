@@ -57,6 +57,9 @@ readers took its place and answered another part, so the file gives no answer
 - Green tests, and no answer moved of 19,390 real files, did not show three
   regressions of the release candidate. Pitloom, a user of the library, found
   them by running its own texts and changed texts on it (PR #432).
+- The fix of one of them passed two reviews, yet lost the licence of Scintilla,
+  an HPND text without a sentence that may be left out. Pitloom found that too,
+  and the fix was taken back. The reviews had changed whole texts only.
 - Two reviews of PR #431 each found a fault that the author's tests passed: a
   restriction in a paragraph of its own was taken for a name in BSD-4-Clause, and
   after the fix in MIT-CMU. A sweep over every List text found the second.
