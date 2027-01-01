@@ -9,11 +9,10 @@ SPDX-License-Identifier: Apache-2.0
 
 # A named clause beside a licence text
 
-Status: point 3 is built in a simpler form (2027-01-01): a name of the clause
-anywhere is enough (`addedclause`), not its whole text. Real files decided it
-(item 99 of [`tech-debt-roadmap.md`](tech-debt-roadmap.md)): 7 of the 46 files
-answered wrongly do not hold the clause's text. Points 1, 2 and 4 (the field
-`CLAUSES` and the key of `compare()`) are not built. Asked for by Pitloom.
+Status: built (2027-01-01). Point 3 is simpler than first planned: a name of the
+clause anywhere is enough (`addedclause`), not its whole text. Real files
+decided it (item 99 of [`tech-debt-roadmap.md`](tech-debt-roadmap.md)): 7 of the
+46 files answered wrongly do not hold the clause's text. Asked for by Pitloom.
 
 ## Problem
 
@@ -47,8 +46,9 @@ So a short name is safe, and a whole text is the licence alone at 1.0.
 ## Which clauses, from what source
 
 Commons Clause 1.0 only. Its text comes from its own site
-(<https://commonsclause.com/>), kept in the package with a checksum: no download
-and no new database build. A
+(<https://commonsclause.com/>), kept in `addedclause`: no download and no new
+database build. Its first sentence is left out, as some files name their company
+there. 40 of 42 real files that give the text hold the rest word for word. A
 second clause joins only with real files that hold it, and never as a list of
 restricting phrases ("may not", "not for"). In 457 wheels, 21 of 598 licence
 files hold such a phrase round a whole text, and none restricts the package's

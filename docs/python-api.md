@@ -119,7 +119,7 @@ results[0]["exact"]  # True
 Each result is a `licenseid.Detection` with the same keys, `expression`,
 `method` (a `licenseid.Method`), `exact`, `score`, `similarity`, `coverage`,
 `is_spdx`, `is_osi_approved`, `is_fsf_libre`, `lists`, `variant_stated`,
-`same_text`, `exceptions` and `texts`, as in the CLI's JSON
+`same_text`, `clauses`, `exceptions` and `texts`, as in the CLI's JSON
 ([output.md](output.md#json)), which adds `reason`; `similarity` and
 `coverage` are `None` where nothing was measured. `same_text` is a list of
 `str`, sorted, and `None` when there is none, for any other `method` than
@@ -129,9 +129,13 @@ match, the input has under 40 words and no exact answer, or is too large to
 search; `is_*()` does not search). `exceptions` is a list of `str`, in the
 order the input gives them, the same whatever the answer (`None` when none was
 found, for a `license_id`, an input under 40 words, or one too large to
-search). What each key holds is in [the record of `detect`](detect-record.md),
+search). `clauses` is a list of `str`, or `None`: the clauses added to a licence
+that the input holds. Most such inputs have no answer, so no result to hold it:
+the `clause` of a run of [`compare()`](compare.md) names it then. What each key
+holds is in [the record of `detect`](detect-record.md),
 under its name in upper case: [`COVERAGE`](detect-record.md#coverage),
 [`SAME_TEXT`](detect-record.md#same_text),
+[`CLAUSES`](detect-record.md#clauses),
 [`EXCEPTIONS`](detect-record.md#exceptions) and
 [`TEXTS`](detect-record.md#texts). `lists` names the list the answer rests on,
 in the shape of `resolve()`'s `lists` (a `licenseid.ListInfo`): the database's
@@ -155,6 +159,7 @@ SPDX License List, its `version`, `source` `"database"`. For
         "lists": [...],  # one ListInfo: the database's SPDX License List
         "variant_stated": None,  # True, False, or None: no variant to judge
         "same_text": None,  # other List IDs of the same text, or None
+        "clauses": None,  # clauses added to a licence, or None
         "exceptions": None,  # exceptions whose whole text the input holds
         "texts": None,  # List IDs whose whole text the input holds, or None
     }

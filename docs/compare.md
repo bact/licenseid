@@ -78,6 +78,7 @@ Each entry of `runs` has these keys:
 | `copyright` | whether the words are in a copyright notice; `True` only for `filled`, `before` and `after`, never in HTML |
 | `accepted` | for `filled`: whether the template allows these words; else `None` |
 | `open` | for `filled`: whether the template allows any words there; else `None` |
+| `clause` | for `added`: `Commons-Clause-1.0` where the run holds the whole text of that clause ([`CLAUSES`](detect-record.md#clauses)); else `None` |
 
 | `place` | Meaning |
 | - | - |

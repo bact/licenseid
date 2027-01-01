@@ -22,32 +22,25 @@ from licenseid.addedclause import names_added_clause
 from licenseid.cli import cli
 from licenseid.detector import LicenseDetector
 from licenseid.normalize import normalize_text
+from licenseid.result import text_line
 
-CLAUSE = """"Commons Clause" License Condition v1.0
-
-The Software is provided to you by the Licensor under the License, as defined
-below, subject to the following condition.
-
-Without limiting other conditions in the License, the grant of rights under the
-License will not include, and the License does not grant to you, the right to
-Sell the Software.
-"""
+FIXTURES = Path(__file__).parent / "fixtures"
+# The clause as real files give it (its text: <https://commonsclause.com/>).
+CLAUSE = (FIXTURES / "commons-clause.txt").read_text(encoding="utf-8")
 NOTICE = """Copyright 2026 A. Person
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
-You may obtain a copy of the License at
+You may obtain a copy at http://www.apache.org/licenses/LICENSE-2.0
 
-    http://www.apache.org/licenses/LICENSE-2.0
-
-Unless required by applicable law or agreed to in writing, software
-distributed under the License is distributed on an "AS IS" BASIS,
-WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+Unless required by applicable law or agreed to in writing, software distributed
+under the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR
+CONDITIONS OF ANY KIND, either express or implied.
 """
 
 
 def _full_text(license_id: str) -> str:
-    folder = Path(__file__).parent / "fixtures" / "license-text-short"
+    folder = FIXTURES / "license-text-short"
     record = json.loads((folder / f"{license_id}.json").read_text(encoding="utf-8"))
     return str(record["license_text"])
 
@@ -183,6 +176,74 @@ def test_a_declared_licence_keeps_its_own_reason(db_path: str) -> None:
 )
 def test_what_names_the_clause(text: str, named: bool) -> None:
     assert names_added_clause(text) is named
+
+
+def _fields(db_path: str, text: str) -> dict[str, object]:
+    args = ["--db", db_path, "detect", "--json", "--text", text]
+    fields: dict[str, object] = json.loads(CliRunner().invoke(cli, args).stdout)
+    return fields
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        CLAUSE,
+        CLAUSE.replace("the Licensor", "Example Ltd"),  # as real files do
+        "// " + CLAUSE.replace("\n", "\n// "),
+        f"{CLAUSE}\n{CLAUSE}",  # named once
+    ],
+)
+def test_the_whole_clause_is_named(db_path: str, text: str) -> None:
+    record = _fields(db_path, f"{MIT}\n{text}")
+    assert (record["clauses"], record["texts"]) == (["Commons-Clause-1.0"], ["MIT"])
+    (found, *_) = LicenseDetector(db_path).detect(
+        f"SPDX-License-Identifier: MIT\n\n{text}"
+    )
+    assert (found["expression"], found["clauses"]) == ("MIT", ["Commons-Clause-1.0"])
+    line = text_line(found)
+    assert "\tREASON=\tCLAUSES=Commons-Clause-1.0\tEXCEPTIONS=\t" in line
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "MIT License with Commons Clause",
+        CLAUSE.replace("for a fee", "for no fee"),  # a changed term
+        CLAUSE[: CLAUSE.index("Any")],  # the last sentence left out
+        MIT,
+    ],
+)
+def test_what_is_not_the_whole_clause_is_not_named(db_path: str, text: str) -> None:
+    assert _fields(db_path, text)["clauses"] is None
+
+
+def test_the_record_of_no_answer_holds_the_clause(db_path: str) -> None:
+    args = ["--db", db_path, "detect", "-v", "--text", CLAUSE]
+    done = CliRunner().invoke(cli, args)
+    assert "\tREASON=added clause\tCLAUSES=Commons-Clause-1.0\tEXC" in done.stdout
+
+
+def test_a_filtered_answer_keeps_the_clause(db_path: str) -> None:
+    text = f"SPDX-License-Identifier: GPL-2.0\n\n{CLAUSE}"
+    args = ["--db", db_path, "detect", "--exact", "--json", "--text", text]
+    record = json.loads(CliRunner().invoke(cli, [*args, "--variant=only"]).stdout)
+    assert (record["reason"], record["clauses"]) == (
+        "not exact",
+        ["Commons-Clause-1.0"],
+    )
+
+
+@pytest.mark.parametrize("shape", ["{clause}\n{text}", "{text}\n{clause}"])
+def test_compare_names_the_clause_of_an_added_run(db_path: str, shape: str) -> None:
+    detector = LicenseDetector(db_path)
+    text = shape.format(clause=CLAUSE, text=MIT)
+    runs = detector.compare(text, "MIT")["runs"]
+    assert runs is not None
+    assert [r["kind"] for r in runs if r["clause"]] == ["added"]
+    assert {r["clause"] for r in runs} <= {None, "Commons-Clause-1.0"}
+    assert any(r["clause"] == "Commons-Clause-1.0" for r in runs)
+    plain = detector.compare(f"{MIT}\nNot for sale.", "MIT")["runs"]
+    assert plain and all(r["clause"] is None for r in plain)
 
 
 _MARKS = (

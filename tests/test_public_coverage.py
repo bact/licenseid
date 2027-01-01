@@ -65,7 +65,7 @@ def test_the_raw_match_keeps_its_coverage() -> None:
 def test_both_outputs_print_the_capped_value() -> None:
     result = public_result(_raw(2.1059), [])
     assert "\tCOVERAGE=1.0000\t" in text_line(result)
-    assert detect_json(result).startswith('{"coverage":1,"exact":false,')
+    assert detect_json(result).startswith('{"clauses":null,"coverage":1,"exact":false,')
 
 
 def test_a_file_of_two_texts_has_a_public_coverage_of_1() -> None:

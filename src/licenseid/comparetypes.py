@@ -30,7 +30,9 @@ class TextRun(TypedDict):
     word. ``copyright``: a copyright notice, as a bounded pattern reads it.
     For a filled run, ``accepted`` says whether the template's pattern takes
     the words and ``open`` whether it takes any words at all, so that a
-    restriction may stand there; None for other runs."""
+    restriction may stand there; None for other runs. ``clause``: for an added
+    run, the known clause whose whole text it holds (``Commons-Clause-1.0``);
+    else None."""
 
     kind: Kind
     place: Place
@@ -42,6 +44,7 @@ class TextRun(TypedDict):
     copyright: bool
     accepted: bool | None
     open: bool | None
+    clause: str | None
 
 
 class TextComparison(TypedDict):

@@ -79,7 +79,8 @@ def test_variant_matrix(
         # An exact text holds its own text, short as it is; a value, none.
         texts = "MIT" if "\tMETHOD=text\t" in first else ""
         assert first.endswith(
-            f"VARIANT_STATED=\tSAME_TEXT=\tREASON=\tEXCEPTIONS=\tTEXTS={texts}"
+            "VARIANT_STATED=\tSAME_TEXT=\tREASON=\t"
+            f"CLAUSES=\tEXCEPTIONS=\tTEXTS={texts}"
         )
 
 
@@ -130,7 +131,7 @@ def test_variant_matrix_gpl_family(
     first = result.stdout.splitlines()[0]
     assert first.startswith(f"EXPRESSION={expression}\t")
     assert first.endswith(
-        f"VARIANT_STATED={stated}\tSAME_TEXT=\tREASON=\tEXCEPTIONS=\tTEXTS="
+        f"VARIANT_STATED={stated}\tSAME_TEXT=\tREASON=\tCLAUSES=\tEXCEPTIONS=\tTEXTS="
     )
     warned = [x for x in result.stderr.splitlines() if "days old" not in x]
     assert bool(warned) is said, warned

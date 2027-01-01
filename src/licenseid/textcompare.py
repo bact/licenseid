@@ -26,6 +26,7 @@ from typing import Final
 from rapidfuzz.distance import Indel
 
 from licenseid import textlocate
+from licenseid.addedclause import held_clause
 from licenseid.comparetypes import Status, TextComparison, TextRun
 from licenseid.database import LicenseDatabase
 from licenseid.dbreads import list_texts, snapshot, text_parts
@@ -352,4 +353,5 @@ class _Shown:
             and all(self._notice(word) is not None for word in range(*run.file)),
             accepted=run.accepted,
             open=run.open,
+            clause=held_clause(" ".join(words)) if run.kind == "added" else None,
         )

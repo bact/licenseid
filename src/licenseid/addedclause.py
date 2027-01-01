@@ -12,12 +12,19 @@ name is enough, whatever is said of it: a licence file may give the title ("MIT
 + Commons Clause") over its own wording, and "without the Commons Clause"
 also stands in "not to be used without the Commons Clause". Of 19,533 ordinary
 files none names it. Not a list of restricting phrases ("may not", "not for"):
-they stand in many files whose licence has nothing added. Standard library
-only.
+they stand in many files whose licence has nothing added.
+
+``CLAUSES`` of a ``detect()`` result, and ``clause`` of a run of ``compare()``,
+name a clause only where its whole text is held (:func:`held_clause`).
 """
 
+import functools
 import re
+from collections.abc import Sequence
 from typing import Final
+
+from licenseid.normalize import normalize_text
+from licenseid.types import InternalMatch, RawMatch
 
 # What may stand between two words of a name: white space, a line break with its
 # comment mark, emphasis, quote marks, a dash, an HTML tag ("<b>Commons</b>
@@ -42,3 +49,59 @@ def names_added_clause(text: str) -> bool:
     """Whether *text*, as written, names the Commons Clause, anywhere; not a
     Creative Commons clause."""
     return any(name[1] is None for name in _ADDED_CLAUSE.finditer(text))
+
+
+#: The name of the clause, our own: SPDX has none, so it is never part of an
+#: expression.
+COMMONS_CLAUSE: Final = "Commons-Clause-1.0"
+# Its text (<https://commonsclause.com/>) but the first sentence, where some
+# files name their company for "the Licensor". 40 of the 42 real files that give
+# the text hold these very words; the others have words of their own in them.
+_COMMONS_CLAUSE_TEXT: Final = """
+Without limiting other conditions in the License, the grant of rights under the
+License will not include, and the License does not grant to you, the right to
+Sell the Software.
+
+For purposes of the foregoing, "Sell" means practicing any or all of the rights
+granted to you under the License to provide to third parties, for a fee or other
+consideration (including without limitation fees for hosting or consulting/
+support services related to the Software), a product or service whose value
+derives, entirely or substantially, from the functionality of the Software. Any
+license notice or attribution required by the License must also include this
+Commons Clause License Condition notice.
+"""
+
+
+@functools.cache
+def _clause_words() -> str:
+    return _spaced(normalize_text(_COMMONS_CLAUSE_TEXT))
+
+
+def _spaced(norm_text: str) -> str:
+    return f" {' '.join(norm_text.split())} "
+
+
+def held_clause(norm_text: str) -> str | None:
+    """The clause whose whole text *norm_text* (normalised) holds, unchanged."""
+    return COMMONS_CLAUSE if _clause_words() in _spaced(norm_text) else None
+
+
+def held_clauses(text: str) -> list[str] | None:
+    """The clauses whose whole text *text*, as written, holds: ``CLAUSES`` of
+    its record, None for none. Its text names the clause, so an input that does
+    not is never normalised here."""
+    if not names_added_clause(text):
+        return None
+    clause = held_clause(normalize_text(text))
+    return None if clause is None else [clause]
+
+
+def with_clauses(
+    text: str, results: Sequence[RawMatch | InternalMatch]
+) -> Sequence[RawMatch | InternalMatch]:
+    """*results*, each given the clauses the input *text* holds whole: a fact
+    about the input, as ``exceptiontexts.with_exceptions`` gives."""
+    if results and (held := held_clauses(text)):
+        for match in results:
+            match["clauses"] = held
+    return results
