@@ -57,6 +57,24 @@ ENDED = [
     "This project is licensed under the ISC license.",
     "This project is licensed under the GPL-3.0-only.",
     "This project is licensed under the GNU General Public License version 3.",
+    # A licence the List does not hold, or not by this name.
+    "As of version 2.0, foo is licensed under the Business Source License 1.1.",
+    "As of version 2.0, foo is licensed under the Server Side Public License.",
+    "As of version 2.0, foo is licensed under a commercial license.",
+    "This project is now licensed under the Elastic License 2.0.",
+    "This project is licensed under a proprietary software license.",
+    # Relicensed, with a time or "since" in between.
+    "We have since relicensed to GPL-3.0-only.",
+    "Foo has since been relicensed under the GPL-3.0-only.",
+    "In 2020 the project was relicensed under the GPL-3.0-only.",
+    "In March 2020, we relicensed to the GPL-3.0-only.",
+    "We no longer offer the MIT license.",
+    # A licence of the choice for each part.
+    "- MIT for the library\n- Apache-2.0 for the server",
+    "* MIT license for the client code\n* Apache License 2.0 for everything else",
+    "- The library is under MIT\n- The server is licensed under Apache-2.0",
+    "- `lib/`: MIT\n- `server/`: Apache-2.0",
+    "The library is MIT and the server is Apache-2.0.",
 ]
 STANDS = [
     # Of a part, or of the versions before.
@@ -102,6 +120,22 @@ STANDS = [
     "This project is licensed under the terms of either license.",
     "This project is licensed under Apache-2.0 or MIT.",
     "This project is licensed under the terms in LICENSE.",
+    "As of version 2.0, foo is licensed under the same License.",
+    "As of version 2.0, foo is licensed under the terms of the LICENSE file.",
+    "As of version 2.0, foo is licensed under the Apache Software License.",
+    "In 2020 the project was relicensed under MIT and Apache-2.0.",
+    "We have since relicensed the docs under the ISC License.",
+    "Contributions are licensed under the Business Source License.",
+    # Lists of the choice itself, and one part alone.
+    "- MIT\n- Apache-2.0",
+    "- MIT for details\n- Apache-2.0 for more information",
+    "- MIT: see LICENSE-MIT for details\n- Apache-2.0: see LICENSE-APACHE",
+    "- LICENSE-MIT: MIT\n- LICENSE-APACHE: Apache-2.0",
+    "- The parser is MIT\n- The lexer is MIT",
+    "- MIT: https://spdx.org/licenses/MIT\n"
+    + "- Apache-2.0: https://spdx.org/licenses/Apache-2.0",
+    "Files of others:\n\n- `lib/a/`: MIT\n- `lib/b/`: Apache-2.0",
+    "The default is MIT.",
     # Of neither.
     "Python 2 is no longer supported.",
     "- Python 2 is no longer supported\n- license: changed the badge",
@@ -207,6 +241,8 @@ def test_a_sentence_before_the_choice(before: str, expected: bool) -> None:
         ("MIT and the Boost Software License 1.0", "BSD-3-Clause", True),
         ("MIT and EPL-2.0", "the Eclipse Public License 2.0", False),
         ("MIT and MPL-2.0", "the Mozilla Public License 2.0", False),
+        ("MIT and the Elastic License", "the Elastic License 2.0", False),
+        ("MIT and the Elastic License", "the Business Source License", True),
     ],
 )
 def test_one_licence_by_two_names(offer: str, said: str, expected: bool) -> None:

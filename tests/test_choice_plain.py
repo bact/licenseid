@@ -470,3 +470,18 @@ def test_a_choice_of_a_gnu_licence_in_full_gives_both(
     )
     text = f"{line}\n\n{long_text('MIT')}"
     assert _answer(detector, text) == "GPL-2.0-only OR MIT"
+
+
+@pytest.mark.parametrize(
+    ("used", "whole"),
+    [
+        ("library", True),
+        ("crate", True),
+        ("SDK", True),
+        ("logo", False),
+        ("API", False),
+    ],
+)
+def test_you_may_use_this_names_the_work(used: str, whole: bool) -> None:
+    text = f"Foo reads files.\n\nYou may use this {used} under either of MIT or ISC.\n"
+    assert bool(choice_statements(text)) is whole

@@ -28,6 +28,9 @@ and this project adheres to
 
 ### Fixed
 
+- A stated choice of licences gives no answer where the work has moved to a
+  licence that the List does not hold ("the Business Source License"), or where
+  each licence is for a part ("MIT for the library")
 - `compare()` no longer calls a sentence put into the disclaimer of HPND or
   HPND-sell-variant, or into the last lines of X11, bzip2-1.0.6 and
   TU-Berlin-2.0, `after` the licence: its place is `optional` ([#438])

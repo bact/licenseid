@@ -130,6 +130,12 @@ _RE_PHRASES: Final = tuple(
     re.compile(pattern, re.IGNORECASE | re.ASCII) for pattern in CHOICE_PHRASES.values()
 )
 
+_WORK_NOUN: Final = (
+    r"(?:software|program|file|library|code|package|project|work|product|module"
+    r"|source|crate|tool|utility|plugin|application|app|framework|sdk|repository"
+    r"|script|header|extension|driver|font|gem|component)"
+)
+
 # The work as a noun: "This software", "The program", "This -- and only
 # this -- header file"; the words between say which whole, never which
 # part ("The example code", "The bundled jQuery library" are parts).
@@ -150,7 +156,8 @@ _PRODUCT: Final = r"(?-i:[A-Za-z][a-z.+-]*[A-Z0-9][\w.+-]*)"
 # is"). "It" is none: it may be a part named in the sentence before ("This
 # product includes libfoo. It is ...").
 _SUBJECT: Final = (
-    rf"(?:{_THE_WORK}|you (?:may|can) use (?:it|this \w+)|{_PRODUCT}(?! are\b))"
+    rf"(?:{_THE_WORK}|you (?:may|can) use (?:it|this {_WORK_NOUN})"
+    rf"|{_PRODUCT}(?! are\b))"
 )
 
 # The words a sentence may hold between its subject and a phrase ("is
