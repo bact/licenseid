@@ -1,6 +1,6 @@
 ---
 Created: 2026-11-27
-Last-Modified: 2026-12-29
+Last-Modified: 2027-01-01
 SPDX-FileContributor: Arthit Suriyawongkul
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
@@ -19,7 +19,7 @@ in 0.10.0 (PR #249). Tier 1 reads the postings through
 
 Changed since: the texts are read from `license_texts` (build 10,
 [plain-text-table.md](plain-text-table.md)), which keeps the row order of the
-FTS5 table `license_index` that sections 1, 2 and 6 name; the build is now 13,
+FTS5 table `license_index` that sections 1, 2 and 6 name; the build is now 14,
 so "a file of build 7" in section 3 stands for any older build.
 
 Measurements: built 2026-11-27; Apple M-series, Python 3.10, SPDX License
