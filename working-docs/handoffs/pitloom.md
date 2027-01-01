@@ -40,6 +40,7 @@ This file is the one place for what licenseid tells Pitloom back.
 | "available under the MIT license or the ISC license" gives none | 91 | PR #428, 0.11.3 |
 | `compare()`: other names in PSF-2.0, clauses 2 and 4 (matplotlib, mplfinance) | none | PR #431, 0.11.3 |
 | Candidate of 0.11.3: names of one licence ("New or Revised BSD") lost the answer; a turned-round clause 4 of BSD-4-Clause hidden; words in HPND's disclaimer `after` | 100 | the first two fixed before the release, PR #432, 0.11.3; HPND open |
+| From us: the SBOM's file name takes the project name as written (`LicenseID-`), the wheel the normalised one | none | suggested 2027-01-01, low priority |
 | A changed HPND text accepted as unchanged | none | closed: `compare()` shows the word (`added`, place `optional`), and Pitloom ignored it; its message of 2026-12-31 |
 | Two whole texts with no title or copyright line between them: `TEXTS` empty | 78 | open |
 
@@ -50,6 +51,30 @@ contract findings (items 84 and 85). Roadmap items are in
 `working-docs/implementation/tech-debt-resolved*.md`.
 
 ## Notes
+
+### 2027-01-01: 0.11.3 is on PyPI
+
+Sent 2027-01-01, in short; the details went with the release candidates.
+
+```text
+licenseid 0.11.3 is on PyPI (tag v0.11.3). The package code is the one you
+cleared at 685e086. detect, compare() and is-* refuse a database of 0.11.2
+until `licenseid update`; resolve warns.
+
+What changed for you
+1. "licensed under A or B" answers both; two names of one licence ("New or
+   Revised BSD") are no choice.
+2. A licence only named with the Commons Clause gives no answer.
+3. compare(): other names in PSF-2.0 and BSD-4-Clause are names, and a
+   turned-round clause 4 is `added`.
+
+Still open with us: words put into the disclaimer of HPND can be `after`
+(item 100), a sentence before the words of clause 4 (item 100), both
+licences for two GNU names with versions in full (item 91).
+
+A suggestion, low priority: name the SBOM's file by the normalised project
+name, as the wheel is, and keep the name as written inside it.
+```
 
 ### 2026-12-31: 0.11.2 is on PyPI
 
