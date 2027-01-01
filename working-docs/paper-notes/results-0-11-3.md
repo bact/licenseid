@@ -9,7 +9,7 @@ SPDX-License-Identifier: Apache-2.0
 
 # Results: release 0.11.3
 
-Release 0.11.3 (prepared 2027-01-01, PRs #427, #428, #429 and #431) against
+Release 0.11.3 (2027-01-01, PRs #427, #428, #429 and #431) against
 0.11.2, on SPDX License List 3.29.0.
 
 ## Real texts
