@@ -15,7 +15,7 @@ files none names it. Not a list of restricting phrases ("may not", "not for"):
 they stand in many files whose licence has nothing added.
 
 ``CLAUSES`` of a ``detect()`` result, and ``clause`` of a run of ``compare()``,
-name a clause only where its whole text is held (:func:`held_clause`).
+name a clause only where its whole text is held (:func:`clause_spans`).
 """
 
 import functools
@@ -31,7 +31,7 @@ from licenseid.types import InternalMatch, RawMatch
 # Clause"); no mark that ends a phrase ("the commons. Clause 3"). Any text fits
 # these branches in one way at most, and each use is bounded: else a run of "//"
 # lines takes exponential time. So only the branch added to them reads a "/".
-_MARK: Final = r"<[^<>]{0,60}>|&nbsp;|[\r\n][ \t]{0,8};|[^\w.,:;!?<&(/]"
+_MARK: Final = r"<[^<>]{0,60}>|&(?:nbsp|#\d{1,4});|[\r\n][ \t]{0,8};|[^\w.,:;!?<&(/]"
 _GAP: Final = rf"(?:{_MARK}|[_/]){{0,40}}"
 # "Common Clause" and "Common's Clause", as some write it. "In common, clause 3"
 # is plain English, "common_clause" and "common/clause.h" code, so a "/" stands
@@ -74,26 +74,32 @@ Commons Clause License Condition notice.
 
 @functools.cache
 def _clause_words() -> str:
-    return _spaced(normalize_text(_COMMONS_CLAUSE_TEXT))
+    return _spaced(normalize_text(_COMMONS_CLAUSE_TEXT).split())
 
 
-def _spaced(norm_text: str) -> str:
-    return f" {' '.join(norm_text.split())} "
+def _spaced(words: Sequence[str]) -> str:
+    return f" {' '.join(words)} "
 
 
-def held_clause(norm_text: str) -> str | None:
-    """The clause whose whole text *norm_text* (normalised) holds, unchanged."""
-    return COMMONS_CLAUSE if _clause_words() in _spaced(norm_text) else None
+def clause_spans(words: Sequence[str]) -> list[tuple[int, int]]:
+    """Where the normalised *words* hold the whole text of the clause,
+    unchanged: the range of words of each copy."""
+    clause, text = _clause_words(), _spaced(words)
+    spans, at, word = [], 0, 0
+    while (found := text.find(clause, at)) >= 0:
+        word += text.count(" ", at, found)
+        spans.append((word, word + clause.count(" ") - 1))
+        at, word = found + 1, word + 1
+    return spans
 
 
 def held_clauses(text: str) -> list[str] | None:
     """The clauses whose whole text *text*, as written, holds: ``CLAUSES`` of
-    its record, None for none. Its text names the clause, so an input that does
-    not is never normalised here."""
+    its record, None for none. Its text names the clause: one that
+    :func:`names_added_clause` does not find is not looked for."""
     if not names_added_clause(text):
         return None
-    clause = held_clause(normalize_text(text))
-    return None if clause is None else [clause]
+    return [COMMONS_CLAUSE] if clause_spans(normalize_text(text).split()) else None
 
 
 def with_clauses(

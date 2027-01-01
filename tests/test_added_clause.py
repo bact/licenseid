@@ -18,7 +18,7 @@ from click.testing import CliRunner
 from matcher_db import GPL2_ROWS, Lic, seeded_db
 from timing import slack
 
-from licenseid.addedclause import names_added_clause
+from licenseid.addedclause import clause_spans, names_added_clause
 from licenseid.cli import cli
 from licenseid.detector import LicenseDetector
 from licenseid.normalize import normalize_text
@@ -141,6 +141,7 @@ def test_a_declared_licence_keeps_its_own_reason(db_path: str) -> None:
         ('"Commons" Clause', True),
         ("<b>Commons</b> Clause", True),
         ("Commons&nbsp;Clause", True),
+        ("Commons&#160;Clause", True),
         ("Commons\u00a0Clause", True),
         ("Commons\u2013Clause", True),
         ("LicenseRef_Apache_Commons_Clause", True),
@@ -233,17 +234,57 @@ def test_a_filtered_answer_keeps_the_clause(db_path: str) -> None:
     )
 
 
-@pytest.mark.parametrize("shape", ["{clause}\n{text}", "{text}\n{clause}"])
-def test_compare_names_the_clause_of_an_added_run(db_path: str, shape: str) -> None:
+_CORE = CLAUSE[CLAUSE.index("Without") : CLAUSE.index("Software: example")]
+_COPYRIGHT = "Copyright (c) 2024 Jane Doe"
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        f"{CLAUSE}\n{MIT}",
+        f"{MIT}\n{CLAUSE}",
+        f"{MIT}\n{CLAUSE}\n{CLAUSE}",
+        f"{_CORE}\n{_COPYRIGHT}\n\n{MIT[MIT.index('Permission') :]}",
+        f"{_COPYRIGHT}. {_CORE}\n{MIT}",
+        MIT.replace("THE SOFTWARE IS", f"{_CORE}\nTHE SOFTWARE IS"),
+    ],
+    ids=["above", "below", "twice", "copyright", "one-line", "within"],
+)
+def test_compare_names_the_clause_of_each_run(db_path: str, text: str) -> None:
+    """Every word of the clause that is in a run is in one that names it."""
+    compared = LicenseDetector(db_path).compare(text, "MIT")
+    assert compared["status"] == "compared" and compared["runs"]
+    assert any(run["clause"] == "Commons-Clause-1.0" for run in compared["runs"])
+    for run in compared["runs"]:
+        words = run["file_words"] or ""
+        of_clause = any(w in words for w in ("foregoing sell means", "also include"))
+        assert bool(run["clause"]) >= of_clause, run
+
+
+def test_compare_names_no_clause_where_none_is_held(db_path: str) -> None:
     detector = LicenseDetector(db_path)
-    text = shape.format(clause=CLAUSE, text=MIT)
-    runs = detector.compare(text, "MIT")["runs"]
+    for text in (f"{MIT}\nNot for sale.", f"{MIT}\n{_CORE.replace('a fee', 'fee')}"):
+        runs = detector.compare(text, "MIT")["runs"]
+        assert runs and all(run["clause"] is None for run in runs)
+
+
+def test_a_run_that_only_touches_the_clause_has_no_name(db_path: str) -> None:
+    text = f"{MIT}\n{_COPYRIGHT}\n{_CORE}\n{_COPYRIGHT}\n"
+    runs = LicenseDetector(db_path).compare(text, "MIT")["runs"]
     assert runs is not None
-    assert [r["kind"] for r in runs if r["clause"]] == ["added"]
-    assert {r["clause"] for r in runs} <= {None, "Commons-Clause-1.0"}
-    assert any(r["clause"] == "Commons-Clause-1.0" for r in runs)
-    plain = detector.compare(f"{MIT}\nNot for sale.", "MIT")["runs"]
-    assert plain and all(r["clause"] is None for r in plain)
+    after = [(run["copyright"], run["clause"]) for run in runs[-3:]]
+    assert after == [(True, None), (False, "Commons-Clause-1.0"), (True, None)]
+
+
+def test_where_the_clause_stands() -> None:
+    words = normalize_text(_CORE).split()
+    size = len(words)
+    assert clause_spans(["x", "y", *words, "z", *words]) == [
+        (2, 2 + size),
+        (3 + size, 3 + 2 * size),
+    ]
+    assert not clause_spans([*words[:-1], "notices"])
+    assert not clause_spans([])
 
 
 _MARKS = (

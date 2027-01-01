@@ -221,7 +221,7 @@ def test_detect_json_on_a_latin1_stream_is_unchanged() -> None:
     finally:
         keep.close()
     assert result.exit_code == 0
-    assert result.stdout_bytes.startswith(b'{"coverage":null,"exact":true,')
+    assert result.stdout_bytes.startswith(b'{"clauses":null,"coverage":null,')
 
 
 # --- the real entry point, with PYTHONIOENCODING ---

@@ -38,8 +38,11 @@ So a short name is safe, and a whole text is the licence alone at 1.0.
 3. **No answer where the input names the clause** (built): exit 1,
    `REASON=added clause`, with `TEXTS=MIT` where the MIT text is held. A caller
    that wants `MIT` reads it from `TEXTS`.
-4. **`compare()`: a key `clause` in each run**, the name when an `added` run
-   holds the whole clause, else `None`. No verdict, and no other key changes.
+4. **`compare()`: a key `clause` in each run**, the name where words of the run
+   belong to the clause and the file holds the whole of it, else `None`. Not only
+   in an `added` run that holds all of it: a copyright line after the clause
+   splits it, and its end is then a `filled` run that is `accepted`. No verdict,
+   and no other key changes.
 5. **Short forms**: no answer, and no `CLAUSES`, as a name is not the text. A
    declared value (`resolve()`, a tag, a field) is not touched.
 

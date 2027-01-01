@@ -26,7 +26,7 @@ from typing import Final
 from rapidfuzz.distance import Indel
 
 from licenseid import textlocate
-from licenseid.addedclause import held_clause
+from licenseid.addedclause import COMMONS_CLAUSE, clause_spans
 from licenseid.comparetypes import Status, TextComparison, TextRun
 from licenseid.database import LicenseDatabase
 from licenseid.dbreads import list_texts, snapshot, text_parts
@@ -289,6 +289,7 @@ class _Shown:
             else []
         )
         self.notice_starts = [start for start, _ in self.notices]
+        self.clauses = clause_spans(pair.file)
 
     def chars(self, words: Span) -> tuple[int | None, int | None]:
         """Where file *words* start and end in the text; for none, the point
@@ -317,6 +318,12 @@ class _Shown:
         start, end = spans[word]
         at = bisect_left(self.notice_starts, end) - 1
         return at if at >= 0 and start < self.notices[at][1] else None
+
+    def _clause(self, words: Span) -> str | None:
+        """The clause that any of the file *words* belong to."""
+        start, end = words
+        held = any(start < high and low < end for low, high in self.clauses)
+        return COMMONS_CLAUSE if held and start < end else None
 
     def parts(self, run: Run) -> list[Run]:
         """*run*, words around the licence cut where a copyright notice
@@ -353,5 +360,5 @@ class _Shown:
             and all(self._notice(word) is not None for word in range(*run.file)),
             accepted=run.accepted,
             open=run.open,
-            clause=held_clause(" ".join(words)) if run.kind == "added" else None,
+            clause=self._clause(run.file),
         )
