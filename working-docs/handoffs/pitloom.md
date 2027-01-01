@@ -1,6 +1,6 @@
 ---
 Created: 2026-12-06
-Last-Modified: 2026-12-31
+Last-Modified: 2027-01-01
 SPDX-FileContributor: Arthit Suriyawongkul
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
@@ -36,8 +36,9 @@ This file is the one place for what licenseid tells Pitloom back.
 | Notes on 0.10.4, 3: dulwich's "dual-licensed" header | 91 | PR #398, 0.10.6; note of 2026-12-24 (0.10.6) |
 | Altered licence texts: every difference from the List text | none | `compare()`, PR #404, 0.11.0; note of 2026-12-29 |
 | `compare()`: a name at the very end of a licence (7 of 6,352 files) | none | PR #421, 0.11.2; note of 2026-12-30 |
-| Name an added clause (Commons Clause); a changed copy beside a whole one | 99 | open; note of 2026-12-31 |
-| "available under the MIT license or the ISC license" gives none | 91 | open; note of 2026-12-31 |
+| Name an added clause (Commons Clause); a changed copy beside a whole one | 99 | plan agreed, PR #430; a name with the clause gives none, PR #427, 0.11.3 |
+| "available under the MIT license or the ISC license" gives none | 91 | PR #428, 0.11.3 |
+| `compare()`: other names in PSF-2.0, clauses 2 and 4 (matplotlib, mplfinance) | none | PR #431, 0.11.3 |
 | A changed HPND text accepted as unchanged | none | closed: `compare()` shows the word (`added`, place `optional`), and Pitloom ignored it; its message of 2026-12-31 |
 | Two whole texts with no title or copyright line between them: `TEXTS` empty | 78 | open |
 
