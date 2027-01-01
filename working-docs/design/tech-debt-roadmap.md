@@ -247,16 +247,17 @@ texts wrapped again at 17 characters answer their own ID (0.86 to 0.98);
 - On 12 many-text files distorted by 5 %, no text is found whole: 17 to 18
   right and 8 to 9 wrong at a lower threshold, about as 0.9.4.
 - Decided, not fixed: two whole texts go unseen where only the second one's
-  copyright line stands between them (HPND-export-US, HPND-SMC or NTP, then ISC
-  or 0BSD with no title; Pitloom, 2026-12-31). Both are found (0.98 to 1.0),
-  then the optional parts of `HPND`, with no bound on their fills
-  (`textdoubt._doubts`), stretch over the two and doubt both: no answer, not
-  a wrong one. A rule was built and taken out: no doubt where two sure texts
-  explain the span better. It gave the right two texts in each such pair, but
-  with their words changed it named a text not there in 85 of 6,299 inputs
-  (`NTP` for a changed HPND-export-US; none before), and it moved none of
-  16,236 real texts (licence files and headers of a Linux system, package
-  READMEs), nor Debian's copyright file of Kerberos (17 texts found).
+  copyright line, or nothing, stands between them (HPND-export-US then ISC or
+  0BSD with no title, HPND-SMC or NTP then 0BSD; Pitloom, 2026-12-31). Both are
+  found (0.98 to 1.0), then the optional parts of `HPND`, with no bound on their
+  fills (`textdoubt._doubts`), stretch over the two and doubt both: no answer,
+  not a wrong one. A rule was built and taken out: no doubt where two sure texts
+  explain the span better. It gave the right two texts in each of the four pairs
+  with a copyright line (not with nothing between them), but with their words
+  changed it named a text not there in 85 of 6,299 inputs (`NTP` for a changed
+  HPND-export-US; none before), and it moved none of 16,236 real texts (licence
+  files and headers of a Linux system, package READMEs), nor Debian's copyright
+  file of Kerberos (17 texts found).
 
 Done when: each is fixed or decided not to be, with its number measured again.
 
@@ -313,21 +314,22 @@ Open:
     the choice there where its text follows.
   - "available under one of the following licenses:" before the MIT and ISC
     texts gives `MIT` at 1.0: no phrase of a choice reads "one of". Measured:
-    one of 21,432 real texts writes it (PolyForm or commercial). Not worth
-    a phrase.
-  - "This software is available under the MIT license or the ISC license."
-    gives none, "licensed under" too; with "dual licensed" both give
-    `ISC OR MIT` (asked by Pitloom, 2026-12-31). A gap, never half an answer.
-    Measured 2026-12-31, worth a phrase for Rust's packages: 26 of 2,200
-    READMEs of crates write it, each of a package that declares a choice; 15
-    give none and 11 half of the choice (`Apache-2.0` for `itertools`,
-    `either`, `ndarray`: "Dual-licensed to be compatible with the Rust
-    project.", then "Licensed under the Apache License, Version 2.0 (address)
-    or the MIT license (address), at your option."). 7 more write "under
-    either A or B", all none. Not elsewhere: of 10,692 READMEs of PyPI and
-    npm, 5 write "under A or B", 3 "your choice of A or B", 4 "either A or B",
-    and none gained an answer with each read as "dual-licensed under". A part
-    may write it too (`aws-lc-rs`).
+    one of 21,432 real texts writes it (PolyForm or commercial). Not worth a
+    phrase.
+  - "This software is available under the MIT license or the ISC license." is
+    read (`CHOICE_PHRASES`, "under a or b"; asked by Pitloom), with "either A or
+    B" and the notice of itertools and its kin ("Dual-licensed to be compatible
+    with the Rust project.", then "Licensed under A (address) or B"). Of 2,200
+    READMEs of crates, 21 answers became the declared pair, 7 of them half of it
+    before, and none was lost; 2 more, one of them on npm, are as the README
+    says and not as declared. No answer moved on 6,318 licence files and headers
+    of a Linux system. Left: 4 READMEs still give half (`maplit`, `odds`): a
+    word before the choice is an ID of the List ("Intel"), see the measured rule
+    below; "See the license files in this directory for details." after it is
+    not read as a pointer. An address in brackets is dropped whatever it is
+    ("MIT (`https://commonsclause.com/`) or ISC"), and after "dual licensed" one
+    of a bare host too. "Your choice of A or B" (3 of 10,692 READMEs of PyPI and
+    npm) is not read.
 - A header with its code after it answers as the header alone does
   (`choicecode`, PR #418; until then any code gave none, which the earlier
   samples, of headers only, did not show). On 2,575 real files and headers with
@@ -379,20 +381,23 @@ Open:
   at your option", with "Dual-licensed to be compatible with the Rust
   project" one half still answers); or a GNU name has no version
   ("the MIT and GPL licenses").
-- Beside a named subject ("JSZip is dual-licensed ...") or none ("Dual
-  licensed under ..."), any sentence after the statement leaves the
-  answer of `main`, half a choice included (`MIT` for a README that goes on
-  after "Licensed under either of [MIT](LICENSE-MIT) or ...").
-  Measured 2026-12-31 on 12,884 READMEs of crates, PyPI and npm, 565 with a
-  statement read: 350 answer as the package declares. Without the rule
-  (`choicenotice.of_one_entry`) 125 more would; 5 would answer what the README
-  says and the package does not declare. To build: a statement with no
-  subject ("Licensed under either of ...") right below the page's own licence
-  heading speaks of the work, as "This library" does there
+- Beside a named subject ("JSZip is dual-licensed ...") or none ("Dual licensed
+  under ..."), any sentence after the statement leaves the answer of `main`,
+  half a choice included (`MIT` for a README that goes on after "Licensed under
+  either of [MIT](LICENSE-MIT) or ..."). Measured 2026-12-31 on 12,884 READMEs
+  of crates, PyPI and npm, 565 with a statement read: 350 answer as the package
+  declares. Without the rule (`choicenotice.of_one_entry`) 125 more would; 5
+  would answer what the README says and the package does not declare. To build:
+  a statement with no subject ("Licensed under either of ...") right below the
+  page's own licence heading speaks of the work, as "This library" does there
   (`choicework.is_the_works_page`). Tried: 69 more right, 3 as the README says
-  and not as declared, and none for seven made-up pages of other works. To
-  settle there: "This applies to the examples only." after the choice is not
-  seen (nor after "This library is licensed ..." today).
+  and not as declared. Of ten made-up pages with more to them, seven give none,
+  as they should, and two the choice of the work, as they should. To settle
+  there first, as a paragraph of its own after "This software is available under
+  A or B." is not weighed today: "The files in vendor/ are GPL-3.0.", "The
+  server is proprietary.", "You must accept both."; and the tenth: "This applies
+  to the examples only." after the choice is not seen (nor after "This library
+  is licensed ..." today).
 - Before a named subject or none, a word that is an ID of the List leaves
   the answer of `main` too, also where it is no licence there ("JSON",
   "Ruby", "curl"): 1 of the 21,432 texts.

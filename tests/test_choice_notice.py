@@ -35,6 +35,7 @@ PHRASE_ROWS = {
     "or when separate": "This program is free software; you can use it under "
     "X; or, when distributed separately from the Linux kernel, under Y.",
     "may also be": "This header file may also be distributed under the terms of X.",
+    "under a or b": "This software is available under the MIT or ISC licence.",
 }
 
 

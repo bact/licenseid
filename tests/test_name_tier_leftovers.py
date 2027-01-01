@@ -99,8 +99,12 @@ DECIDED = [
     ("GNU General Public License version 2.0, requires Ruby 3.0", None),
     ("MIT, The Unlicense", None),  # "MIT" is an upper-case ID, written whole
     (  # the name of the other licence lacks the hit's "v" only: two licences
-        "Licensed under the GNU Affero General Public License v3.0 or the MIT License",
+        "Uses the GNU Affero General Public License v3.0 or the MIT License",
         None,
+    ),
+    (  # a choice in plain words (item 91); none up to 0.11.2
+        "Licensed under the GNU Affero General Public License v3.0 or the MIT License",
+        Top("AGPL-3.0-only OR MIT", "text", False),
     ),
     ("zlib/libpng License", None),
     # A name hit under 1.0 for 10 words falls through to Tier 1, where a

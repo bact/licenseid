@@ -15,6 +15,9 @@ and this project adheres to
 
 - A licence named with the Commons Clause ("MIT License with Commons Clause")
   gives no answer, not the licence without the clause ([#427])
+- A choice in plain words ("licensed under the Apache License, Version 2.0 or
+  the MIT license") answers both licences; many Rust packages got one of them
+  or none ([#428])
 
 ## [0.11.2] - 2026-12-31
 
@@ -176,6 +179,7 @@ and this project adheres to
 [#420]: https://github.com/bact/licenseid/pull/420
 [#421]: https://github.com/bact/licenseid/pull/421
 [#427]: https://github.com/bact/licenseid/pull/427
+[#428]: https://github.com/bact/licenseid/pull/428
 
 ## [0.10.4] - 2026-12-23
 
