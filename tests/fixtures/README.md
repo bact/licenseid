@@ -11,7 +11,7 @@ accuracy, precision, and recall of the `licenseid` pipeline.
 
 Types 1 to 5 are the input types of real-world license matching queries. The
 script `scripts/generate_fixtures.py` generates them, with the official SPDX
-License List as its data source. Types 6 to 23
+License List as its data source. Types 6 to 24
 are snapshots, pinned answers, corpora and recipes of the resolver and the
 harness.
 
@@ -462,6 +462,13 @@ OUT.write_text(text, encoding="utf-8")
 `generation-plan.md` is the plan `scripts/generate_fixtures.py` followed for
 types 1, 2, 3 and 5, and `mixed-content-analysis.md` the analysis behind
 type 5.
+
+### 24. `commons-clause.txt`
+
+- **Data Source:** <https://commonsclause.com/>, with its three last lines
+  filled in.
+- **Description:** The Commons Clause 1.0, for the tests of `CLAUSES`
+  (`tests/test_added_clause.py`). Clause text of its author.
 
 ## Generating Fixtures
 

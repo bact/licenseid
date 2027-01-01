@@ -379,6 +379,7 @@ RESULT_KEYS = frozenset(
         "coverage",
         "variant_stated",
         "same_text",
+        "clauses",
         "exceptions",
         "texts",
         "is_spdx",
@@ -426,6 +427,7 @@ def public_match(  # pylint: disable=too-many-arguments
         coverage=coverage,
         variant_stated=variant_stated,
         same_text=same_text,
+        clauses=None,
         exceptions=exceptions,
         texts=texts,
         is_spdx=True,
@@ -444,7 +446,7 @@ def invoke_match(db: str, *args: str, color: bool = False) -> Result:
 # empty but REASON, here "no match" (nothing was a candidate).
 NO_DETECTION = (
     "EXPRESSION=\tMETHOD=\tEXACT=\tSCORE=\tSIMILARITY=\tCOVERAGE=\t"
-    "VARIANT_STATED=\tSAME_TEXT=\tREASON=no match\tEXCEPTIONS=\tTEXTS=\n"
+    "VARIANT_STATED=\tSAME_TEXT=\tREASON=no match\tCLAUSES=\tEXCEPTIONS=\tTEXTS=\n"
 )
 
 # The flag each is-* command prints after EXPRESSION.

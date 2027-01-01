@@ -78,6 +78,7 @@ Each entry of `runs` has these keys:
 | `copyright` | whether the words are in a copyright notice; `True` only for `filled`, `before` and `after`, never in HTML |
 | `accepted` | for `filled`: whether the template allows these words; else `None` |
 | `open` | for `filled`: whether the template allows any words there; else `None` |
+| `clause` | `Commons-Clause-1.0` where words of the run belong to that clause and the text holds the whole of it ([`CLAUSES`](detect-record.md#clauses)); else `None` |
 
 | `place` | Meaning |
 | - | - |
@@ -104,6 +105,9 @@ or replaceable.
   left out, such as `[yyyy] [name of copyright owner]` in the appendix of
   Apache-2.0.
 - Any other run in an `optional` part can be a changed term. Read its words.
+- A run with a `clause` is no harmless addition, `accepted` or not: the clause
+  restricts the licence. It can go over two runs or more, such as where a
+  copyright line follows it.
 - A `filled` run that is not `accepted` is a wording the template does not
   list.
 - A `filled` run that is `open` can hold more than a name: "Example Ltd, not for

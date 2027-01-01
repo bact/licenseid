@@ -45,8 +45,9 @@ def record(db_path: str, *args: str) -> tuple[int, dict[str, str]]:
 
 def test_the_reason_comes_before_exceptions_and_texts(db: str) -> None:
     result = CliRunner().invoke(cli, ["--db", db, "detect", "-v", "--id", "MIT"])
-    assert result.stdout.rstrip("\n").split("\t")[-3:] == [
+    assert result.stdout.rstrip("\n").split("\t")[-4:] == [
         "REASON=",
+        "CLAUSES=",
         "EXCEPTIONS=",
         "TEXTS=",
     ]

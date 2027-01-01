@@ -36,7 +36,7 @@ This file is the one place for what licenseid tells Pitloom back.
 | Notes on 0.10.4, 3: dulwich's "dual-licensed" header | 91 | PR #398, 0.10.6; note of 2026-12-24 (0.10.6) |
 | Altered licence texts: every difference from the List text | none | `compare()`, PR #404, 0.11.0; note of 2026-12-29 |
 | `compare()`: a name at the very end of a licence (7 of 6,352 files) | none | PR #421, 0.11.2; note of 2026-12-30 |
-| Name an added clause (Commons Clause); a changed copy beside a whole one | 99 | an input that names the clause gives no answer (`REASON=added clause`), unreleased; the field `CLAUSES` and the second copy open |
+| Name an added clause (Commons Clause); a changed copy beside a whole one | 99 | an input that names the clause gives no answer (`REASON=added clause`), `detect` names its whole text in `CLAUSES`, `compare()` in `clause`, unreleased; the second copy open |
 | "available under the MIT license or the ISC license" gives none | 91 | PR #428, 0.11.3 |
 | `compare()`: other names in PSF-2.0, clauses 2 and 4 (matplotlib, mplfinance) | none | PR #431, 0.11.3 |
 | Candidate of 0.11.3: names of one licence ("New or Revised BSD") lost the answer; a turned-round clause 4 of BSD-4-Clause hidden; words in HPND's disclaimer `after` | 100 | the first two fixed before the release, PR #432, 0.11.3; HPND open |

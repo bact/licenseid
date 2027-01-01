@@ -85,17 +85,19 @@ Unix philosophy: consistent, predictable, parseable; works with `awk`, `wc`,
   `--id-only` is gone (`terse-cli-output.md`).
 - The record: one record per line. The first key names its kind (`EXPRESSION`
   the answer, first; `STEP`, `REASON`, `OPERAND`, `LIST`, `STATUS`). No answer
-  still prints the record, every field empty but `REASON`, `EXCEPTIONS` and
-  `TEXTS`. `detect`'s last fields: `SAME_TEXT` (after `VARIANT_STATED`; the
-  other List IDs of a text answer's normalised text), `REASON` (CLI only: empty
-  on an answer, else `below threshold`, `not exact`, `several texts`, `several
-  licenses fit`, `exception text`, `added clause` or `no match`), `EXCEPTIONS`
+  still prints the record, every field empty but `REASON`, `CLAUSES`,
+  `EXCEPTIONS` and `TEXTS`. `detect`'s last fields: `SAME_TEXT` (after
+  `VARIANT_STATED`; the other List IDs of a text answer's normalised text),
+  `REASON` (CLI only: empty on an answer, else `below threshold`, `not exact`,
+  `several texts`, `several licenses fit`, `exception text`, `added clause` or
+  `no match`), `CLAUSES` (the added clauses whose whole text the input holds,
+  `addedclause`; a name of our own, never part of an expression), `EXCEPTIONS`
   (the exceptions whose whole text the input holds, `exceptiontexts`; never
   joined by `WITH`), `TEXTS` last, in file order (a field, not a kind).
 - Fields: `KEY=VALUE`, upper-case key, no spaces round `=`, one tab between
   fields (`result.fields_line`); a key ends at the first `=`. From the first
   stable release, fields are only appended at the end: never removed, renamed or
-  reordered. Until then one may be inserted (`EXCEPTIONS`, before `TEXTS`).
+  reordered. Until then one may be inserted (`CLAUSES`, before `EXCEPTIONS`).
 - Escaping (`result.text_field`, read back by `result.read_text_field`): tab,
   CR, LF, backslash as `\t`, `\r`, `\n`, `\\`; a character the stream cannot
   encode as `\xHH`, `\uHHHH`, `\UHHHHHHHH` (`output.echo`).

@@ -81,7 +81,9 @@ class Detection(TypedDict):
     text is), whatever the answer: the same list on every result of one
     call, None for a declared ``license_id``, an input of fewer than 40
     tokens, and when no exception text is found or the input is too long to
-    search. No answer joins an exception it lists.
+    search. No answer joins an exception it lists. ``clauses`` lists the
+    known clauses added to a licence whose whole text the input holds, the
+    same way: ``Commons-Clause-1.0``, a name of our own, else None.
     """
 
     expression: str
@@ -96,6 +98,7 @@ class Detection(TypedDict):
     lists: list[ListInfo]
     variant_stated: bool | None
     same_text: list[str] | None
+    clauses: list[str] | None
     exceptions: list[str] | None
     texts: list[str] | None
 
@@ -137,6 +140,9 @@ class RawMatch(TypedDict, total=False):
     # The exceptions the input holds whole (``exceptiontexts``), the same
     # list on each result of a call; absent when none was found.
     exceptions: list[str]
+    # The clauses added to a licence that the input holds whole
+    # (``addedclause``), the same way; absent when none was found.
+    clauses: list[str]
 
 
 class LicenseFlags(TypedDict):
@@ -192,6 +198,7 @@ class InternalMatch(TypedDict, total=False):
     evidence: Evidence
     texts: list[str]
     exceptions: list[str]
+    clauses: list[str]
     # What a marker's confidence floor added to the score above its additive
     # boost (``licenseid.similarity.floor_lift``); absent when none.
     floor_lift: float

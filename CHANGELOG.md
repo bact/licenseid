@@ -11,6 +11,12 @@ and this project adheres to
 
 ## [Unreleased]
 
+### Added
+
+- `detect` names a clause added to a licence whose whole text the input holds
+  (`CLAUSES=Commons-Clause-1.0`, JSON and API `clauses`), and `compare()` names
+  it in each run with words of it (`clause`) ([#437])
+
 ### Changed
 
 - A question mark right after a licence (`SPDX-License-Identifier: MIT?`,
@@ -208,6 +214,7 @@ and this project adheres to
 [#431]: https://github.com/bact/licenseid/pull/431
 [#434]: https://github.com/bact/licenseid/pull/434
 [#436]: https://github.com/bact/licenseid/pull/436
+[#437]: https://github.com/bact/licenseid/pull/437
 
 ## [0.10.4] - 2026-12-23
 

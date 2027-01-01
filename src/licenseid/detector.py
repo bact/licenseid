@@ -13,7 +13,7 @@ from functools import partial
 
 from typing_extensions import Unpack
 
-from licenseid.addedclause import names_added_clause
+from licenseid.addedclause import names_added_clause, with_clauses
 from licenseid.answercache import AnswerCache, TextMatch
 from licenseid.candidates import as_matches
 from licenseid.choicematch import (
@@ -445,7 +445,7 @@ class LicenseDetector:
         else:
             context = match_context(target_text, file_path, options)
             found = self._match_text(context, whole)
-        return with_exceptions(self.db, target_text, found)
+        return with_exceptions(self.db, target_text, with_clauses(target_text, found))
 
     def _as_resolve_reads(self, value: str) -> list[RawMatch]:
         """*value* as resolve() reads it, or nothing if it refuses it."""

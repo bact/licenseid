@@ -28,6 +28,7 @@ The fields of a record, in their order (in JSON each key is in lower case):
 | `VARIANT_STATED` | Whether the input says `-only` or `-or-later`. |
 | `SAME_TEXT` | The other List IDs that have the answer's text. |
 | `REASON` | Why there is no answer. |
+| `CLAUSES` | The clauses added to a licence whose whole text the input holds. |
 | `EXCEPTIONS` | The licence exceptions whose whole text the input holds. |
 | `TEXTS` | The licences whose whole text the input holds. |
 
@@ -184,8 +185,8 @@ compound answer. The `is-*` commands have no such field.
 ## `REASON`
 
 `REASON` (JSON `reason`) is empty (JSON `null`) on an answer. On the record
-of no answer it is never empty, and `EXCEPTIONS` and `TEXTS` are the only
-other fields that may hold a value. Its values:
+of no answer it is never empty, and `CLAUSES`, `EXCEPTIONS` and `TEXTS` are
+the only other fields that may hold a value. Its values:
 
 - `below threshold`: a candidate was found, but none scored `--threshold`.
 - `not exact`: `--exact` removed every result; the threshold is read first.
@@ -206,8 +207,8 @@ other fields that may hold a value. Its values:
   leave out. It is read before `several texts`, which it may hide.
 - `added clause`: no result at all, and the input names the [Commons
   Clause](https://commonsclause.com/), which takes away the right to sell. No
-  licence it holds stands alone. `TEXTS` has the licence texts found. It is
-  read first of these.
+  licence it holds stands alone. `TEXTS` has the licence texts found, and
+  `CLAUSES` the clause if its whole text is there. It is read first of these.
 - `no match`: nothing was a candidate. No List text shares enough runs of three
   words with the input, and no heading, title or hint named a licence; or the
   input names one only to [deny it](how-it-works.md#a-licence-the-text-denies),
@@ -228,6 +229,24 @@ the nearest candidate run `licenseid detect --threshold 0 --top 1 -v` (only
 The API `detect()` returns an empty list and has no such field. The key is
 a field of a `detect` line, never its kind: a line starting with `REASON=`
 is a refusal of `resolve`.
+
+## `CLAUSES`
+
+`CLAUSES` (JSON `clauses`, a list of strings) lists the known clauses added to
+a licence whose whole text the input holds. There is one: `Commons-Clause-1.0`,
+the [Commons Clause](https://commonsclause.com/), which takes away the right to
+sell. The name is LicenseID's own, as SPDX has none: do not write it in an SPDX
+expression.
+
+Every word of its text must be there, from "Without limiting other conditions"
+to its end; the sentence before, which may name the licensor, and a heading may
+differ. A name alone ("MIT with Commons Clause"), a part or a changed wording
+leaves it empty. So `CLAUSES` says more than `REASON=added clause`, which any
+name of the clause gives.
+
+It is a fact about the input. Most often it stands on a record of no answer; an
+answer has it where a tag or a field declares a licence beside the clause. That
+licence is printed as declared: it does not cover the clause.
 
 ## `EXCEPTIONS`
 
@@ -329,7 +348,7 @@ A record of no answer, then two licences that share one text:
 
 ```text
 $ licenseid detect -v --text "lorem ipsum dolor sit amet consectetur elit"
-EXPRESSION=	METHOD=	EXACT=	SCORE=	SIMILARITY=	COVERAGE=	VARIANT_STATED=	SAME_TEXT=	REASON=no match	EXCEPTIONS=	TEXTS=
+EXPRESSION=	METHOD=	EXACT=	SCORE=	SIMILARITY=	COVERAGE=	VARIANT_STATED=	SAME_TEXT=	REASON=no match	CLAUSES=	EXCEPTIONS=	TEXTS=
 ```
 
 <!-- markdownlint-enable MD013 -->
@@ -340,8 +359,8 @@ EXPRESSION=	METHOD=	EXACT=	SCORE=	SIMILARITY=	COVERAGE=	VARIANT_STATED=	SAME_TEX
 
 ```text
 $ licenseid detect -v --top 2 LICENSE
-EXPRESSION=MPL-2.0	METHOD=text	EXACT=true	SCORE=1.0000	SIMILARITY=1.0000	COVERAGE=1.0000	VARIANT_STATED=	SAME_TEXT=MPL-2.0-no-copyleft-exception	REASON=	EXCEPTIONS=	TEXTS=MPL-2.0
-EXPRESSION=MPL-2.0-no-copyleft-exception	METHOD=text	EXACT=true	SCORE=1.0000	SIMILARITY=1.0000	COVERAGE=1.0000	VARIANT_STATED=	SAME_TEXT=MPL-2.0	REASON=	EXCEPTIONS=	TEXTS=MPL-2.0
+EXPRESSION=MPL-2.0	METHOD=text	EXACT=true	SCORE=1.0000	SIMILARITY=1.0000	COVERAGE=1.0000	VARIANT_STATED=	SAME_TEXT=MPL-2.0-no-copyleft-exception	REASON=	CLAUSES=	EXCEPTIONS=	TEXTS=MPL-2.0
+EXPRESSION=MPL-2.0-no-copyleft-exception	METHOD=text	EXACT=true	SCORE=1.0000	SIMILARITY=1.0000	COVERAGE=1.0000	VARIANT_STATED=	SAME_TEXT=MPL-2.0	REASON=	CLAUSES=	EXCEPTIONS=	TEXTS=MPL-2.0
 ```
 
 <!-- markdownlint-enable MD013 -->
@@ -356,6 +375,8 @@ EXPRESSION=MPL-2.0-no-copyleft-exception	METHOD=text	EXACT=true	SCORE=1.0000	SIM
   longer (the value is capped at 1). A long input need not hold the text.
 - Which whole texts does the file hold? `TEXTS`.
 - Which licence exceptions does it hold? `EXCEPTIONS`.
+- Does it hold a clause that restricts the licence? `CLAUSES`, and
+  `REASON=added clause` where the clause is only named.
 
 A caller that declares one licence for a file can use this rule. In Python,
 first drop a result with a `score` under 0.85, as the command does. Declare
