@@ -21,17 +21,20 @@ from typing import Final
 
 # What may stand between two words of a name: white space, a line break with its
 # comment mark, emphasis, quote marks, a dash, an HTML tag ("<b>Commons</b>
-# Clause"); no mark that ends a phrase ("the commons. Clause 3"). Bounded, as
-# each use of it is: linear on any input.
-_MARK: Final = r"<[^<>]{0,60}>|&nbsp;|[\r\n][ \t]{0,8}(?:;|//)|[^\w.,:;!?<&(/]"
+# Clause"); no mark that ends a phrase ("the commons. Clause 3"). Any text fits
+# these branches in one way at most, and each use is bounded: else a run of "//"
+# lines takes exponential time. So only the branch added to them reads a "/".
+_MARK: Final = r"<[^<>]{0,60}>|&nbsp;|[\r\n][ \t]{0,8};|[^\w.,:;!?<&(/]"
 _GAP: Final = rf"(?:{_MARK}|[_/]){{0,40}}"
-# The second form is "Common Clause" and "Common's Clause", as some write it.
-# "In common, clause 3" is plain English, "common_clause" and "common/clause.h"
-# code. It may end in "s", a version or "License" ("Common ClauseV1").
+# "Common Clause" and "Common's Clause", as some write it. "In common, clause 3"
+# is plain English, "common_clause" and "common/clause.h" code, so a "/" stands
+# only in a comment mark. It may end in "s", a version or "License".
+_COMMON: Final = (
+    rf"(?<!\bin\s)common(?:['\u2019 ]?s)?(?:{_MARK}|[\r\n][ \t]{{0,8}}//){{0,40}}"
+    r"clause(?![a-km-rt-uw-z])"
+)
 _ADDED_CLAUSE: Final = re.compile(
-    rf"(?<![a-z])(creative{_GAP})?(?:commons{_GAP}clause"
-    rf"|(?<!\bin\s)common(?:['\u2019 ]?s)?(?:{_MARK}){{0,40}}clause(?![a-km-rt-uw-z]))",
-    re.IGNORECASE,
+    rf"(?<![a-z])(creative{_GAP})?(?:commons{_GAP}clause|{_COMMON})", re.IGNORECASE
 )
 
 

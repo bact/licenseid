@@ -185,14 +185,28 @@ def test_what_names_the_clause(text: str, named: bool) -> None:
     assert names_added_clause(text) is named
 
 
-def test_the_reader_is_linear() -> None:
+_MARKS = (
+    " ",
+    "\n",
+    "\n//",
+    "\n  //",
+    "\n;",
+    "\r\n",
+    "/",
+    "_",
+    "<b>",
+    "&nbsp;",
+    "\n #",
+    "-",
+)
+
+
+@pytest.mark.parametrize("mark", _MARKS)
+@pytest.mark.parametrize("words", ["commons", "common", "creative commons", "common's"])
+def test_the_reader_is_linear(words: str, mark: str) -> None:
+    """No run of marks is read in two ways: that doubles the time with each."""
+    gap = mark * 40
+    text = gap.join([*words.split(), "x "]) * 200
     started = time.monotonic()
-    for unit in (
-        "commons ",
-        "creative commons ",
-        "commons" + "\n " * 20,
-        "<b>_",
-        "common" + " " * 12,
-    ):
-        assert not names_added_clause(unit * 100_000)
-    assert time.monotonic() - started < slack(3)
+    assert not names_added_clause(text)
+    assert time.monotonic() - started < slack(2)
