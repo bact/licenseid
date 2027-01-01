@@ -48,9 +48,11 @@ from licenseid.looseid import drops_words, mark_guessed, read_inexactly
 from licenseid.manifest import extension, license_value_groups
 from licenseid.mentions import in_sentences, on_first_line, under_headings
 from licenseid.mplheaders import MplNotice, mpl_notice
+from licenseid.questions import questioned
 from licenseid.resolveslash import slash_expression
 from licenseid.resolveurl import urls_as_ids
 from licenseid.ruleread import (
+    asks,
     decided_if,
     declared_values,
     hidden_cut,
@@ -391,10 +393,12 @@ class MarkerDetector:
                 # Refused whole (no guess), but said: no match is not silence.
                 warn("input", "invalid", one_line(value))
             found = hidden_cut(value, self.resolve_license_value(value, 1.0))
-            candidates.extend(found_by("tag", found))
+            if found and not asks(self.db, value):  # "MIT?"
+                candidates.extend(found_by("tag", found))
 
         # 2. License metadata field (e.g. in package.json / pyproject.toml)
-        matches = self._RE_LICENSE_FIELD.finditer(text) if read_fields else ()
+        fields = self._RE_LICENSE_FIELD.finditer(text) if read_fields else ()
+        matches = (field for field in fields if not questioned(text, field.end()))
         kept: set[str] = set()
         for value in first_distinct(matches, FIELD_VALUES_READ):
             val = normalize_identifier(value, self.db)

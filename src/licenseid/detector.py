@@ -63,7 +63,7 @@ from licenseid.retrieval import (
     name_filter,
     text_candidates,
 )
-from licenseid.ruleread import as_declared, declared_values, detect_read
+from licenseid.ruleread import as_declared, asks_about, declared_values, detect_read
 from licenseid.shorttext import (
     EXACT_MATCH_SCORE,
     SHORT_TEXT_WORDS,
@@ -257,7 +257,8 @@ class LicenseDetector:
         if refuses_text_match(reason, ctx.target_text):
             return no_text_answer(self.db, ctx.target_text, ctx.word_count)
         found, refused = match_name_tier(self.db, ctx.norm_input, ctx.target_text)
-        if refused:  # a rule doubted a name hit that would have answered
+        # A rule or a question mark doubts a name hit that would have answered.
+        if refused or asks_about(self.db, ctx.target_text, found):
             return refusal_answer(ctx.word_count)
         # A confident ID or name hit scores above 1; an expression has no flags.
         return self._with_flags(found) if found and found[0]["score"] > 1.0 else None

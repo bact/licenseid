@@ -9,6 +9,14 @@ The format is based on
 and this project adheres to
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Changed
+
+- A question mark right after a licence (`SPDX-License-Identifier: MIT?`,
+  `License: MIT (?)`) gives no answer, as in `resolve`: its author is not sure
+  ([#434])
+
 ## [0.11.3] - 2027-01-01
 
 ### Changed
@@ -195,6 +203,7 @@ and this project adheres to
 [#428]: https://github.com/bact/licenseid/pull/428
 [#429]: https://github.com/bact/licenseid/pull/429
 [#431]: https://github.com/bact/licenseid/pull/431
+[#434]: https://github.com/bact/licenseid/pull/434
 
 ## [0.10.4] - 2026-12-23
 

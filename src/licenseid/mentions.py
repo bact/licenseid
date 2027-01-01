@@ -16,6 +16,7 @@ from collections.abc import Iterator
 
 from licenseid.database import LicenseDatabase
 from licenseid.denied import denied
+from licenseid.questions import questioned
 from licenseid.types import LicenseDetails
 
 # "Apache License, Version 2.0" → "Apache License 2.0". A run of white
@@ -111,15 +112,17 @@ def _before(lines: list[str], at: int) -> str:
 
 
 def _grants(text: str) -> Iterator[re.Match[str]]:
-    """Each mention of a licence in *text* that it does not deny. One it
-    denies may run on into the next sentence, which is read again."""
+    """Each mention of a licence in *text* that it does not deny, nor ask
+    about in brackets (``MIT (?)``). One it denies may run on into the next
+    sentence, which is read again."""
     at = 0
     while found := _RE_LICENSE_MENTION.search(text, at):
         if denied(text, found.start()):
             at = found.start() + 1
             continue
-        yield found
         at = found.end()
+        if not questioned(text, at):
+            yield found
 
 
 def _mentioned_name(text: str) -> str | None:

@@ -170,6 +170,7 @@ public name and loads it at first use.
 - `choicealias`: whether an "or" joins two names of one licence ("New or Revised
   BSD"), which is no choice.
 - `plusoperator`: the one reader of the "+" operator.
+- `questions`: the one reader of a question mark about a licence (`MIT?`).
 - `quotes`: quote marks around a whole value, `「」` too.
 - `versionkey`: one key for each way of writing an ID; a bare major the
   List has another minor of names no row (`ambiguous_ids`).
