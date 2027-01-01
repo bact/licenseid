@@ -197,7 +197,8 @@ other fields that may hold a value. Its values:
   was held back, because none of the texts found was a candidate or because
   the text stands beside another licence's notice, a choice of licences, or a
   GNU grant whose words after its version no reader reads ("version 3 or
-  greater"), so `TEXTS` may name one text only.
+  greater"), so `TEXTS` may name one text only. A long file with a licence text
+  and the tags of bundled parts gives it too.
 - `exception text`: no result at all, and the first licence text found in
   the input has the whole text of an exception right beside it, before or
   after, with at most 10 words between them, such as a heading. The file
@@ -206,7 +207,9 @@ other fields that may hold a value. Its values:
 - `no match`: nothing was a candidate. No List text shares enough runs of three
   words with the input, and no heading, title or hint named a licence; or the
   input names one only to [deny it](how-it-works.md#a-licence-the-text-denies),
-  or offers a [choice](choice-statements.md) with a name LicenseID cannot read.
+  or offers a [choice](choice-statements.md) with a name LicenseID cannot read,
+  or names it with the Commons Clause; or it is a long file whose
+  [tags](how-it-works.md#spdx-expressions) are of bundled parts.
   A `WARNING` on standard error may say why, such as `too few words for text`.
 - `several licenses fit`: the input is a fragment, such as a warranty
   paragraph, that the texts of two licences or more hold equally well, and

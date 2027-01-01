@@ -20,8 +20,9 @@ and this project adheres to
 
 ### Fixed
 
-- A licence named with the Commons Clause ("MIT License with Commons Clause")
-  gives no answer, not the licence without the clause ([#427])
+- A licence only named with the Commons Clause ("MIT License with Commons
+  Clause") gives no answer. A tag, a field or a licence text beside the clause
+  still answers the licence without it ([#427])
 - A choice in plain words ("licensed under the Apache License, Version 2.0 or
   the MIT license") answers both licences; many Rust packages got one of them
   or none ([#428])
