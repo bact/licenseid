@@ -300,6 +300,11 @@ Open:
   held ("version 2 of the GPL"), no version ("the MIT and GPL licenses", 70
   of the 124 "dual licensed" statements with an acronym) and a name the List
   has no word for ("Boost", "a commercial license").
+- Two names of one licence under a plain "licensed under A or B"
+  (`choicealias`, 0.11.3) are no choice. Left, each as 0.11.2 answers: "newer"
+  does not count as "later", and a few odd choices give one half ("the BSD
+  license of Ruby", "Artistic License or the Artistic License 2.0"). No answer
+  where 0.11.2 had one: "the Unlicense (public domain or Unlicense)".
 - The choice reader takes no part from a licence whose text the input
   does not hold whole (Linux's tipc and CAN headers), a third licence or
   two GNU licences.

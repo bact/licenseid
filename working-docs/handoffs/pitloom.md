@@ -39,6 +39,7 @@ This file is the one place for what licenseid tells Pitloom back.
 | Name an added clause (Commons Clause); a changed copy beside a whole one | 99 | plan agreed, PR #430; a name with the clause gives none, PR #427, 0.11.3 |
 | "available under the MIT license or the ISC license" gives none | 91 | PR #428, 0.11.3 |
 | `compare()`: other names in PSF-2.0, clauses 2 and 4 (matplotlib, mplfinance) | none | PR #431, 0.11.3 |
+| Candidate of 0.11.3: names of one licence ("New or Revised BSD") lost the answer; words in HPND's disclaimer `after`; a turned-round clause 4 of BSD-4-Clause hidden | none | fixed before the release, PR #432, 0.11.3 |
 | A changed HPND text accepted as unchanged | none | closed: `compare()` shows the word (`added`, place `optional`), and Pitloom ignored it; its message of 2026-12-31 |
 | Two whole texts with no title or copyright line between them: `TEXTS` empty | 78 | open |
 
