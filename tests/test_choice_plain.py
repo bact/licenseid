@@ -433,6 +433,7 @@ def test_names_of_one_licence_above_its_text_are_no_choice(
         "MIT license (LICENSE-MIT or http://example.org/licenses/MIT)",
         "MIT license (LICENSE-MIT or http://example.org/licenses/MIT), by Foo Inc",
         "New BSD or Modified BSD license, by Foo 4 Inc",
+        "MIT or Expat MIT license (LICENSE file or http://example.org/1), by Foo",
         "3-Clause BSD License (commonly referred to as New BSD or Modified BSD)",
         "GPLv3 or the GNU GPL as published by the Free Software Foundation",
         "GPLv3 or GNU GPL v3.0, 29 June 2007",
