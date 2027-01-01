@@ -41,6 +41,7 @@ from typing import Final, cast
 from rapidfuzz import fuzz
 from rapidfuzz.distance import ScoreAlignment
 
+from licenseid.fittedtext import fitted_text, grams_of
 from licenseid.textcorpus import RunChars, Span, TextCorpus
 from licenseid.textgrams import split_words
 
@@ -109,6 +110,8 @@ class WordRegions:
         self._coded: tuple[TextCorpus, str, Counter[str]] | None = None
         # By the name of a same-text group: its twins share one region.
         self._found: dict[str, Span | None] = {}
+        self._grams: set[str] | None = None
+        self._fitted: dict[str, tuple[str, int] | None] = {}
 
     def _input(self) -> tuple[TextCorpus, str, Counter[str]]:
         """The corpus, the input's codes in it and their counts."""
@@ -130,3 +133,21 @@ class WordRegions:
         if name not in self._found:
             self._found[name] = located(codes, entry.text.codes, text, counts)
         return self._found[name]
+
+    def fitted(self, license_id: str, text: str) -> tuple[str, int] | None:
+        """*text*, the text of the candidate *license_id*, without the
+        optional parts the input leaves out (``licenseid.fittedtext``), and
+        its words; None where that is the whole text or its core."""
+        corpus, codes, _ = self._input()
+        entry = corpus.entry(license_id)
+        if entry is None or not entry.text.optional or entry.text.text != text:
+            return None
+        name = entry.text.row_id
+        if name not in self._fitted:
+            if self._grams is None:
+                self._grams = grams_of(codes)
+            fitted = fitted_text(entry.text, self._grams)
+            self._fitted[name] = (
+                None if fitted is None else (fitted.text, len(fitted.text.split()))
+            )
+        return self._fitted[name]

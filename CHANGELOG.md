@@ -39,6 +39,9 @@ and this project adheres to
   read as "This library ..." and "You may use it ..." are; a long line of many
   such sentences no longer takes time by the square of its length
   ([#439])
+- A copy of a licence that leaves out some of its optional parts, not all, is
+  read as that licence: CC-BY-NC-ND-4.0 without its closing notice answered
+  `CC-BY-ND-4.0`, and AFL-2.1 in simplejson `AFL-2.0`; `TEXTS` names it too ([#440])
 
 ## [0.11.3] - 2027-01-01
 
@@ -231,6 +234,7 @@ and this project adheres to
 [#437]: https://github.com/bact/licenseid/pull/437
 [#438]: https://github.com/bact/licenseid/pull/438
 [#439]: https://github.com/bact/licenseid/pull/439
+[#440]: https://github.com/bact/licenseid/pull/440
 
 ## [0.10.4] - 2026-12-23
 

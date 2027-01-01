@@ -12,7 +12,7 @@ stay internal.
 
 import contextlib
 import sqlite3
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from typing import TYPE_CHECKING, cast
 
 from licenseid.dbcache import ListTexts, flag
@@ -116,6 +116,18 @@ def list_texts(db: "LicenseDatabase") -> ListTexts:
     search of the texts an input holds whole and for Tier 2 (see
     ``dbcache.ListTexts``)."""
     return db._tables.texts()  # pylint: disable=protected-access
+
+
+def own_fingerprints(db: "LicenseDatabase") -> Callable[[str], list[str]]:
+    """A lookup of the fingerprint n-grams kept of a licence, by its ID: none
+    for one without a text."""
+    sql = "SELECT ngram FROM license_fingerprints WHERE license_id = ?"
+
+    def read(license_id: str) -> list[str]:
+        with db._connection() as conn:  # pylint: disable=protected-access
+            return [str(ngram) for (ngram,) in conn.execute(sql, (license_id,))]
+
+    return read
 
 
 def in_reading(db: "LicenseDatabase") -> bool:

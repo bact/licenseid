@@ -16,7 +16,11 @@ from licenseid.console import status
 from licenseid.dbconnection import Connections
 from licenseid.dbschema import placeholders
 from licenseid.dbverdict import empty_refusal
-from licenseid.fingerprint import compute_idf_fingerprints, extract_ngrams
+from licenseid.fingerprint import (
+    FingerprintHits,
+    compute_idf_fingerprints,
+    extract_ngrams,
+)
 
 #: A ``license_fingerprints`` row: licence ID, n-gram, idf_norm.
 FingerprintRow = tuple[str, str, float]
@@ -49,13 +53,13 @@ def write_fingerprints(conn: sqlite3.Connection, rows: list[FingerprintRow]) -> 
     )
 
 
-def fingerprint_hits(connections: Connections, norm_input: str) -> dict[str, float]:
-    """Return a map of ``license_id → max_idf_norm`` for fingerprint matches.
+def fingerprint_hits(connections: Connections, norm_input: str) -> FingerprintHits:
+    """The fingerprints of the List that *norm_input* holds.
 
     The ``idf_norm`` value is in ``[0, 1]``: 1.0 means the matching n-gram
     appears in exactly one license in the corpus (maximally discriminative).
 
-    Returns an empty dict when the table is empty, the input is too short to
+    Empty when the table is empty, the input is too short to
     form any n-grams, or no n-grams match. A ready database always has the
     table (``dbschema.has_shape``), so a failed query is a failed database
     and raises.
@@ -63,19 +67,19 @@ def fingerprint_hits(connections: Connections, norm_input: str) -> dict[str, flo
     # Distinct n-grams, a chunk at a time: a text of 33,000 words would pass
     # more parameters than one SQL statement may hold.
     query_ngrams = list(dict.fromkeys(extract_ngrams(norm_input)))
-    hits: dict[str, float] = {}
+    hits = FingerprintHits({}, {})
     for start in range(0, len(query_ngrams), _CHUNK):
         chunk = query_ngrams[start : start + _CHUNK]
         sql = (
-            f"SELECT license_id, MAX(idf_norm) AS max_idf"
-            f" FROM license_fingerprints"
+            f"SELECT license_id, ngram, idf_norm FROM license_fingerprints"
             f" WHERE ngram IN ({placeholders(chunk)})"
-            f" GROUP BY license_id"
         )
         with connections.connection() as conn:
-            for license_id, best in conn.execute(sql, chunk).fetchall():
-                if isinstance(best, (str, bytes)):
+            for license_id, ngram, idf in conn.execute(sql, chunk).fetchall():
+                if isinstance(idf, (str, bytes)):
                     # No build writes one: a file edited by hand (dbcache.flag).
                     raise empty_refusal(connections.label)[1]
-                hits[license_id] = max(best, hits.get(license_id, 0.0))
+                known = hits.licenses.get(license_id, 0.0)
+                hits.licenses[license_id] = max(idf, known)
+                hits.ngrams[ngram] = idf
     return hits

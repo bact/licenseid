@@ -12,6 +12,7 @@ No SQLite dependency, so it can be unit-tested directly: the SQL side is
 import heapq
 import math
 from collections import Counter
+from typing import NamedTuple
 
 # Discriminative n-gram fingerprint settings.
 # Each license keeps its top FINGERPRINT_TOP_N highest-IDF word n-grams
@@ -21,6 +22,14 @@ from collections import Counter
 # without a full RapidFuzz string comparison.
 FINGERPRINT_N: int = 5  # word n-gram size
 FINGERPRINT_TOP_N: int = 20  # fingerprints stored per license
+
+
+class FingerprintHits(NamedTuple):
+    """The fingerprints an input holds: the highest idf_norm of each licence
+    that keeps one of them (*licenses*) and that of each n-gram (*ngrams*)."""
+
+    licenses: dict[str, float]
+    ngrams: dict[str, float]
 
 
 def extract_ngrams(search_text: str, n: int = FINGERPRINT_N) -> list[str]:

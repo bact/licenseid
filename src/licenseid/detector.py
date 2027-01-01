@@ -25,7 +25,7 @@ from licenseid.comparetypes import TextComparison
 from licenseid.database import judged_database
 from licenseid.datadir import get_default_db_path
 from licenseid.dbcheck import check_database_ready, reject_blank_path, require_path
-from licenseid.dbreads import snapshot, text_parts
+from licenseid.dbreads import own_fingerprints, snapshot, text_parts
 from licenseid.detectrequest import PathInput, check_request, target_text_of
 from licenseid.errors import invalid_id_error
 from licenseid.exceptiontexts import with_exceptions
@@ -658,9 +658,8 @@ class LicenseDetector:
         marker_boosts: dict[str, float] | None = None,
         is_pure: bool = True,
     ) -> list[InternalMatch]:
-        """Rank candidates using dynamic sliding window and
-        marker-boosted scoring; *texts* is the whole-text search of the
-        normalised input (``TextCandidates.norm_input``)."""
+        """Rank candidates by similarity and the boosts of their markers;
+        *texts* is the whole-text search of the normalised input."""
         norm_input = texts.norm_input
         enable_popularity = data.get("enable_popularity", self.enable_popularity)
         parts = text_parts(self.db)
@@ -676,6 +675,7 @@ class LicenseDetector:
             enable_popularity,
         )
         ranked = doubt_floors(ranked, texts, self.db)
-        boost_by_fingerprint(ranked, self.db.find_fingerprint_hits(norm_input))
+        hits = self.db.find_fingerprint_hits(norm_input)
+        boost_by_fingerprint(ranked, hits, candidates, own_fingerprints(self.db))
         ranked.sort(key=ranking_key())
         return ranked

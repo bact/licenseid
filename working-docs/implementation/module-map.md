@@ -120,6 +120,7 @@ public name and loads it at first use.
 - `gramstore`: the word 3-gram postings: stored, checked, or built in
   memory.
 - `htmltags`: which `<...>` are HTML tags, for `compare()`.
+- `fittedtext`: a List text without the optional parts one input lacks.
 - `normalize`: text normalisation by the SPDX matching guidelines.
 - `optionalparts`: where the optional parts of a template sit in its text.
 - `regionalign`: a fragment's characters aligned on its region, walls at

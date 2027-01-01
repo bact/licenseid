@@ -43,6 +43,7 @@ from licenseid.dbverdict import (
     rebuild_refusal,
 )
 from licenseid.errors import DatabaseNotReadyError, LicenseIdError, typed
+from licenseid.fingerprint import FingerprintHits
 from licenseid.fingerprintstore import (
     fingerprint_hits,
     fingerprint_rows,
@@ -447,9 +448,9 @@ class LicenseDatabase(DatabaseHandle):
             finally:
                 self._tables.clear()
 
-    def find_fingerprint_hits(self, norm_input: str) -> dict[str, float]:
-        """Map each licence ID to the best idf_norm of the fingerprint n-grams it
-        shares with *norm_input* (see ``fingerprintstore.fingerprint_hits``)."""
+    def find_fingerprint_hits(self, norm_input: str) -> FingerprintHits:
+        """The fingerprint n-grams of the List that *norm_input* holds (see
+        ``fingerprintstore.fingerprint_hits``)."""
         self._tables._check_stamp()  # pylint: disable=protected-access
         return fingerprint_hits(self._connections, norm_input)
 
