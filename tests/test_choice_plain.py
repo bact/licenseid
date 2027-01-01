@@ -522,7 +522,7 @@ FAR = "See COPYING for details.\n" * 18
             " where a file says otherwise:\n\n- MIT\n- ISC\n"
         ),
         (
-            "Build notes are kept here.\n\nThe library is released under the MIT license."
+            "Build notes are here.\n\nThe library is released under the MIT license."
             " Alternatively, this software may be distributed under the terms of the"
             " ISC license."
         ),
