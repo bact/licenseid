@@ -75,6 +75,7 @@ NO_ANSWER_REASONS = (
     "several licenses fit",
     "several texts",
     "exception text",
+    "added clause",
 )
 #: What ``detect`` prints for no answer (exit 1): one record, every field
 #: empty but REASON, EXCEPTIONS and TEXTS (the exception texts and the

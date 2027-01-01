@@ -96,28 +96,30 @@ time ([`evidence-and-decision.md`](evidence-and-decision.md)).
 
 From Pitloom (2026-12-31). The whole MIT text with the Commons Clause ("the
 License does not grant to you, the right to Sell the Software") above or below
-it answers `MIT` (1.0 in our run on 0.11.1, 0.834 in Pitloom's), though the file
-is not under MIT alone. `compare()` shows the clause as one `added` run, but a
-caller must know the clause to see what it means.
+it answered `MIT`, though the file is not under MIT alone.
 
-Done: a licence only named with the clause ("MIT License with Commons Clause")
-gives no answer (`namerules.names_an_added_clause`). None of 20,516 real files
-(READMEs, files of a Linux system) names the clause. Still the licence alone at
-1.0: "Apache License 2.0 with additional restrictions", "MIT License
-(non-commercial use only)". Left: a text or header matched beside the clause
-(the Apache-2.0 header above it answers 0.919), a title alone that the text
-tier answers ("GNU GENERAL PUBLIC LICENSE Version 3, 29 June 2007, Commons
-Clause", 0.902), a tag ("SPDX-License-Identifier: MIT (Commons Clause)", or with
-the clause in the next line), and a JSON `license` whose type names the clause
-and whose URL is that of MIT.
+Done: an input that names the clause gets no answer from its free text
+(`REASON=added clause`, `addedclause`). Real files: 93 packages of npm and PyPI
+name it, in 148 distinct files. 46 of these were answered from their text, each
+as if the clause were not there, and none is now. 39 of the 46 hold the
+clause's text; the rest only name it or add a restriction in their own words
+(animate-ui: an altered MIT text), so a rule on the text would have missed them.
 
-Agreed plan: [`added-clauses.md`](added-clauses.md). Next: collect real files
-with the clause.
+Left: the field `CLAUSES` and the key `clause` of `compare()`
+([`added-clauses.md`](added-clauses.md)); a tag or a field that declares the
+licence beside the clause ("SPDX-License-Identifier: MIT (Commons Clause)")
+stands. Still the licence alone at 1.0: "Apache License 2.0 with additional
+restrictions", "MIT License (non-commercial use only)".
 
 Not a list of restricting phrases ("may not", "not for"): of 598 licence files
 in 457 wheels, 21 hold one round a whole text and none restricts the package's
-own licence (Pitloom's count). Commons Clause stands in none of the 598, so the
-gain there is nil: look for it in npm packages and source-available projects.
+own licence (Pitloom's count). Commons Clause stands in none of the 598.
+
+Found with it: a manifest whose `license` value cannot be read is matched as
+text, so another line may answer. A `pyproject.toml` with the licence "Apache
+2.0 with Commons Clause" and a list of allowed licences for `liccheck` answered
+`GPL-2.0-or-later` (0.874). The clause now stops this one; any other value that
+cannot be read has the same fault.
 
 A wish of Pitloom's noted with it (2026-12-31), on which it does not depend:
 `compare()` takes any words where a licence ends in a name for the name, "not

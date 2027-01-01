@@ -19,6 +19,8 @@ public name and loads it at first use.
 
 ## Detection: the call and its tiers
 
+- `addedclause`: the one reader of a named Commons Clause, which leaves the
+  free text of an input no answer.
 - `answercache`: the answers a detector keeps for texts met again (opt-in,
   `keep_answers=N`).
 - `detector`: the pipeline (`LicenseDetector`): a whole input `resolve()`

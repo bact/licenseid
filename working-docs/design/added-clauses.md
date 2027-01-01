@@ -9,14 +9,16 @@ SPDX-License-Identifier: Apache-2.0
 
 # A named clause beside a licence text
 
-Status: agreed on 2027-01-01, not built. Real files with the clause are
-collected first. Roadmap item 99
-([`tech-debt-roadmap.md`](tech-debt-roadmap.md)). Asked for by Pitloom.
+Status: point 3 is built in a simpler form (2027-01-01): a name of the clause
+anywhere is enough (`addedclause`), not its whole text. Real files decided it
+(item 99 of [`tech-debt-roadmap.md`](tech-debt-roadmap.md)): 7 of the 46 files
+answered wrongly do not hold the clause's text. Points 1, 2 and 4 (the field
+`CLAUSES` and the key of `compare()`) are not built. Asked for by Pitloom.
 
 ## Problem
 
 The Commons Clause takes away the right to sell the software. A file with it is
-not under its licence alone. Today (0.11.2, List 3.29.0):
+not under its licence alone. In 0.11.3 (List 3.29.0):
 
 | Input | `detect()` | `compare()` |
 | --- | --- | --- |
@@ -34,14 +36,13 @@ So a short name is safe, and a whole text is the licence alone at 1.0.
    none. It stands before `EXCEPTIONS` and is read as `EXCEPTIONS` is.
 2. **Its values are names of our own**: `Commons-Clause-1.0`. SPDX has no ID for
    it, so the name is never part of an expression or joined by `WITH`.
-3. **No answer where a clause stands beside the one licence text or header**:
-   exit 1, `REASON=added clause`, with `TEXTS=MIT` and
-   `CLAUSES=Commons-Clause-1.0`. This is the rule for an exception text right
-   beside a licence today. A caller that wants `MIT` reads it from `TEXTS`.
+3. **No answer where the input names the clause** (built): exit 1,
+   `REASON=added clause`, with `TEXTS=MIT` where the MIT text is held. A caller
+   that wants `MIT` reads it from `TEXTS`.
 4. **`compare()`: a key `clause` in each run**, the name when an `added` run
    holds the whole clause, else `None`. No verdict, and no other key changes.
-5. **Short forms stay as they are**: no answer, and no `CLAUSES`, as a name is
-   not the text. A declared value (`resolve()`, a tag, a field) is not touched.
+5. **Short forms**: no answer, and no `CLAUSES`, as a name is not the text. A
+   declared value (`resolve()`, a tag, a field) is not touched.
 
 ## Which clauses, from what source
 
@@ -60,18 +61,10 @@ own licence.
 - Nothing else. None of 20,516 real files names the clause, so the gain on
   ordinary packages is nil: it is for source-available projects.
 
-## Before it is built
-
-- Collect real files with the clause (npm, source-available projects). Count
-  the ones found, and the false ones in the 20,516.
-- A file that quotes the clause in a list of other works' licences must be no
-  worse than today.
-- Time and start-up cost: the text is looked for only when the input has the
-  words "Commons Clause".
-
 ## Decided
 
-1. No answer where the clause stands beside a licence text (point 3). `MIT` with
+1. No answer where the clause is named (point 3). `MIT` with
    exit 0 is wrong for a caller that does not know the field.
 2. The field is `CLAUSES`.
-3. Collect real files first, then build.
+3. A name of the clause is enough. The cost: a file that says it dropped the
+   clause has no answer. None of 19,533 ordinary files names it.
