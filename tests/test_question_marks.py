@@ -10,14 +10,16 @@ with no such meaning after a tag (``MIT...``) does not take its answer."""
 # pylint: disable=missing-function-docstring
 
 import json
+import time
 
 import pytest
 from db_asserts import safe_home  # noqa: F401  # pylint: disable=unused-import
+from timing import slack
 
 from licenseid import LicenseDatabase, resolve
 from licenseid.detector import LicenseDetector
 from licenseid.questions import has_question, questioned
-from licenseid.resolvereason import asks
+from licenseid.ruleread import asks
 
 PROSE = (
     "A tool that reads files and prints them. It has many options for use, and"
@@ -138,6 +140,55 @@ def test_questioned_reads_right_after_the_licence(after: str, asked: bool) -> No
     assert questioned("x MIT" + after, 5) is asked
 
 
-def test_a_sentence_of_ten_words_does_not_ask() -> None:
-    assert asks("a b c d e f g h MIT?")
-    assert not asks("a b c d e f g h i MIT?")
+@pytest.mark.parametrize(
+    ("text", "asked"),
+    [
+        ("a b c d e f g h MIT?", True),
+        ("a b c d e f g h i MIT?", False),  # ten words are a text
+        ("Is it GPL-2.0 or later?", True),
+        ("License\n=======\n\nMIT License (?)", True),
+        ("MIT License. Any questions?", False),
+        ("? MIT", False),
+    ],
+)
+def test_a_short_value_asks_about_a_licence(
+    bundle_db: LicenseDatabase, text: str, asked: bool
+) -> None:
+    assert asks(bundle_db, text) is asked
+
+
+@pytest.mark.filterwarnings("ignore::licenseid.LicenseIdWarning")
+@pytest.mark.parametrize(
+    "text",
+    [
+        "License? MIT",
+        "What license? MIT License",
+        "MIT License. Questions?",
+        "License: MIT # why not BSD?",
+        "MIT License\nCopyright ? 2020 Foo",
+        "MIT License\nCopyright (c) 20?? Foo",
+        "License: MIT\nWhat?",
+        "MIT License (https://x.org/?)",
+    ],
+)
+def test_a_question_about_something_else_keeps_the_answer(
+    bundle_db: LicenseDatabase, text: str
+) -> None:
+    """No real text of 19,533 asks about its licence; some ask beside it."""
+    found = LicenseDetector(bundle_db.location).detect(text=text)
+    assert [match["expression"] for match in found[:1]] == ["MIT"]
+
+
+def test_an_npm_type_with_a_question_mark_hides_its_url(
+    bundle_db: LicenseDatabase,
+) -> None:
+    licence = {"type": "MIT?", "url": "https://opensource.org/licenses/MIT"}
+    text = json.dumps({"name": "x", "license": licence})
+    assert LicenseDetector(bundle_db.location).detect(text=text) == []
+
+
+def test_a_long_run_of_marks_is_read_once() -> None:
+    start = time.monotonic()
+    assert not has_question("MIT" + "?" * 200_000 + ">")
+    assert not questioned("MIT" + " (" * 200_000, 3)
+    assert time.monotonic() - start < slack(1.0)

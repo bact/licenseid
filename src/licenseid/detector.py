@@ -63,7 +63,7 @@ from licenseid.retrieval import (
     name_filter,
     text_candidates,
 )
-from licenseid.ruleread import as_declared, declared_values, detect_read
+from licenseid.ruleread import as_declared, asks, declared_values, detect_read
 from licenseid.shorttext import (
     EXACT_MATCH_SCORE,
     SHORT_TEXT_WORDS,
@@ -254,7 +254,8 @@ class LicenseDetector:
             match = read_from([read_id_match(disambiguated)], ctx.target_text)[0]
             set_flags(match, self.markers.license_flags(disambiguated))
             return [match]
-        if refuses_text_match(reason, ctx.target_text):
+        text = ctx.target_text
+        if refuses_text_match(reason, text) or asks(self.db, text):
             return no_text_answer(self.db, ctx.target_text, ctx.word_count)
         found, refused = match_name_tier(self.db, ctx.norm_input, ctx.target_text)
         if refused:  # a rule doubted a name hit that would have answered

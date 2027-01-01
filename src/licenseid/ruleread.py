@@ -12,7 +12,8 @@ import unicodedata
 from licenseid.exprtokens import LINE_BREAKS
 from licenseid.hiddenchars import cuts_hidden
 from licenseid.listlookup import ListLookup, NamesInUse
-from licenseid.resolvefirst import is_exact, was_cut
+from licenseid.questions import before_questions
+from licenseid.resolvefirst import MIN_TEXT_WORDS, is_exact, was_cut
 from licenseid.resolver import as_read, line_break, resolve_with
 from licenseid.resolvereason import CHARACTER_CONDITIONS
 from licenseid.resolvertypes import Resolution
@@ -27,6 +28,20 @@ def detect_read(db: ListLookup, value: str) -> Resolution:
     read on the list without those names
     (:class:`licenseid.listlookup.NamesInUse`)."""
     return resolve_with(NamesInUse(db), value)
+
+
+def asks(db: ListLookup, text: str) -> bool:
+    """Whether *text*, a value and no sentence, puts a question mark on a
+    licence (``MIT (?)``, ``Is it GPL-2.0 or later?``): its author is not
+    sure, and ``resolve()`` refuses it, so no other reader answers. A question
+    about something else (``MIT License. Any questions?``) does not count."""
+    if len(text.split()) >= MIN_TEXT_WORDS:
+        return False
+    for words in before_questions(text):
+        ends = (" ".join(words[at:]) for at in range(len(words)))
+        if any(detect_read(db, end)["expression"] for end in ends):
+            return True
+    return False
 
 
 def as_declared(db: ListLookup, value: str, found: list[RawMatch]) -> list[RawMatch]:

@@ -13,8 +13,8 @@ and this project adheres to
 
 ### Changed
 
-- A licence with a question mark (`SPDX-License-Identifier: MIT?`, `License: MIT
-  (?)`) gives no answer anywhere, as in `resolve`: its author is not sure
+- A question mark right after a licence (`SPDX-License-Identifier: MIT?`,
+  `License: MIT (?)`) gives no answer, as in `resolve`: its author is not sure
 
 ## [0.11.3] - 2027-01-01
 

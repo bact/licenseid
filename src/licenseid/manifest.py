@@ -17,6 +17,8 @@ import os
 import re
 from collections.abc import Iterator
 
+from licenseid.questions import has_question
+
 # PEP 621 table form, in any table: license = {text = "MIT"}, the text a basic
 # string (group 1, escapes undone by _toml_unescape) or a literal one (group
 # 2). The key ignores case in ASCII only: "lİcense" (U+0130) is no "license".
@@ -98,6 +100,8 @@ def json_license_values(data: dict[str, object]) -> list[str]:
         # The type first; the URL only if the type is absent or names nothing.
         named = [val.get("type"), val.get("url")]
         values = [v for v in named if isinstance(v, str) and v]
+        if values and has_question(values[0]):
+            return values[:1]  # {"type": "MIT?"}: its page is no surer
         if values:
             return values
         val = None
