@@ -73,7 +73,7 @@ ENDED = [
     "- MIT for the library\n- Apache-2.0 for the server",
     "* MIT license for the client code\n* Apache License 2.0 for everything else",
     "- The library is under MIT\n- The server is licensed under Apache-2.0",
-    "- `lib/`: MIT\n- `server/`: Apache-2.0",
+    "- Library: MIT\n- Server: Apache-2.0",
     "The library is MIT and the server is Apache-2.0.",
 ]
 STANDS = [
@@ -121,6 +121,8 @@ STANDS = [
     "This project is licensed under Apache-2.0 or MIT.",
     "This project is licensed under the terms in LICENSE.",
     "As of version 2.0, foo is licensed under the same License.",
+    "The project is now released under the Expat License.",
+    "This project is licensed under the same License as Rust itself.",
     "As of version 2.0, foo is licensed under the terms of the LICENSE file.",
     "As of version 2.0, foo is licensed under the Apache Software License.",
     "In 2020 the project was relicensed under MIT and Apache-2.0.",
@@ -131,11 +133,21 @@ STANDS = [
     "- MIT for details\n- Apache-2.0 for more information",
     "- MIT: see LICENSE-MIT for details\n- Apache-2.0: see LICENSE-APACHE",
     "- LICENSE-MIT: MIT\n- LICENSE-APACHE: Apache-2.0",
-    "- The parser is MIT\n- The lexer is MIT",
+    "- The library is MIT\n- The tests are MIT",
+    "- The library is under MIT or Apache-2.0",
+    "The library is MIT and the examples are ISC.",
     "- MIT: https://spdx.org/licenses/MIT\n"
     + "- Apache-2.0: https://spdx.org/licenses/Apache-2.0",
-    "Files of others:\n\n- `lib/a/`: MIT\n- `lib/b/`: Apache-2.0",
+    "Files of others:\n\n- The library: MIT\n- The server: Apache-2.0",
     "The default is MIT.",
+    # Why there are two, and what each is called.
+    "- MIT for simplicity\n- Apache-2.0 for patent protection",
+    "Choose MIT for small projects and Apache-2.0 for large ones.",
+    "- MIT for downstream users\n- Apache-2.0 for contributors",
+    "- Option 1: MIT\n- Option 2: Apache-2.0",
+    "One is MIT, the other is Apache-2.0.",
+    "- Permissive: MIT\n- Patent grant: Apache-2.0",
+    "Dependencies:\n- libfoo is licensed under MIT\n- libbar is under Apache-2.0",
     # Of neither.
     "Python 2 is no longer supported.",
     "- Python 2 is no longer supported\n- license: changed the badge",

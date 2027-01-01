@@ -38,11 +38,13 @@ SENTENCE_END: Final = re.compile(r"[.!?](?=\s)|\n[ \t\r*#/]*\n")
 #: How far a sentence is read back from a phrase, and on after it.
 REACH: Final = 400
 
-#: The work in "You may use this ...": never "this logo", a part.
+#: The work in "You may use this ...": any word but one of a part or of what
+#: is no work of code ("this logo").
 WORK_NOUN: Final = (
-    r"(?:software|program|file|library|code|package|project|work|product|module"
-    r"|source|crate|tool|utility|plugin|application|app|framework|sdk|repository"
-    r"|script|header|extension|driver|font|gem|component)"
+    r"(?!(?:art|article|artwork|asset|brand|class|dataset|document|documentation"
+    r"|example|font|function|guide|icon|image|logo|macro|manual|mark|method|name"
+    r"|paper|part|photo|picture|post|sample|section|snippet|text|trademark"
+    r"|tutorial|video)s?\b)\w+"
 )
 
 #: Comment marks and white space, read as one space in a subject.

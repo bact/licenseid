@@ -477,9 +477,9 @@ def test_a_choice_of_a_gnu_licence_in_full_gives_both(
     [
         ("library", True),
         ("crate", True),
-        ("SDK", True),
+        ("repo", True),
         ("logo", False),
-        ("API", False),
+        ("theme", True),
     ],
 )
 def test_you_may_use_this_names_the_work(used: str, whole: bool) -> None:

@@ -151,29 +151,31 @@ _SAME: Final = {"boost": "bsl", "eclipse": "epl", "mozilla": "mpl"}
 # Where the licence a grant names ends: more words are of something else
 # ("under these terms, not the GPL").
 _RE_CUT: Final = re.compile(r"[;,(]|\b(?:from|not|except|instead|because|as)\b", _FLAGS)
-# A licence by a name that is no ID nor family ("the Business Source License
-# 1.1"), and one that is no licence of the List for sure.
-_RE_UNLISTED: Final = re.compile(
-    r"\b([A-Z][\w.-]*)"
-    r"(?:\s+[A-Z][\w.-]*){0,5}?\s+Licen[cs]e\b",
-    re.ASCII,
-)
+# A licence that is not open, by the name prose gives it. A name not known here
+# ends nothing: "the Expat License" is MIT.
 _RE_NOT_OPEN: Final = re.compile(
-    rf"\b(?:commercial|proprietary)\s+(?:\w+\s+)?{_LICENCE}\b", _FLAGS
-)
-# One licence for a part: "MIT for the library", "the server is under MIT",
-# "`lib/`: MIT"; not "MIT for details", nor "LICENSE-MIT: the MIT license".
-_RE_LICENCE_FOR: Final = re.compile(
-    r"(?P<licence>.{2,50}?)\s+for\s+(?!(?:more|further|details?|info\w*|"
-    rf"the\s+(?:full|complete|text|terms|{_LICENCE}|details?))\b)\w.*",
+    r"\b(?P<name>business\s+source|server\s+side\s+public|elastic|functional\s+source"
+    r"|sustainable\s+use|polyform|confluent|fair\s+source|commercial|proprietary"
+    rf"|source[\s-]available)\s+(?:[\w-]+\s+){{0,2}}?{_LICENCE}\b",
     _FLAGS,
 )
+# A part of a work, by its noun: "the server", "everything else".
+_PART: Final = (
+    r"(?:(?:the|all|our|its)\s+)?(?:\w+\s+)?(?:back-?end|binar(?:y|ies)|bindings?"
+    r"|cli|clients?|code|compiler|core|daemon|docs|documentation|engine|examples?"
+    r"|front-?end|headers?|kernel|library|plugins?|runtime|sdk|servers?|tests?|tools?"
+    r"|(?:everything|anything)\s+else|rest)"
+)
+# One licence for a part: "MIT for the library", "the server is under MIT",
+# "Server: MIT". Not a reason ("MIT for simplicity") nor an option's name.
+_RE_LICENCE_FOR: Final = re.compile(
+    rf"(?P<licence>.{{2,50}}?)\s+for\s+(?:{_PART})\.?", _FLAGS
+)
 _RE_PART_IS: Final = re.compile(
-    r"(?P<part>.{2,50}?)(?::|\s+(?:is|are)(?:\s+licen[cs]ed)?(?:\s+under)?)"
+    rf"(?:{_PART})(?::|\s+(?:is|are)(?:\s+licen[cs]ed)?(?:\s+under)?)"
     r"\s+(?P<licence>\w.{1,50})",
     _FLAGS,
 )
-_RE_NO_PART: Final = re.compile(rf"{_LICENCE}|copying", _FLAGS)
 _RE_AND: Final = re.compile(r",?\s+(?:and|but|while)\s+|[;,]\s+", _FLAGS)
 # A name that is a licence's for sure: "available under Ruby 3" names none.
 _RE_SURE: Final = re.compile(rf"{_LICENCE}|gpl|\w-\d", _FLAGS)
@@ -262,10 +264,8 @@ def _another(
     named = names(licence)
     if named:
         return named.isdisjoint(offer)
-    unlisted = _RE_UNLISTED.search(licence)
-    return _RE_NOT_OPEN.search(licence) is not None or (
-        unlisted is not None and _named(unlisted[1], _any).isdisjoint(offer)
-    )
+    closed = _RE_NOT_OPEN.search(licence)
+    return closed is not None and _named(closed["name"], _any).isdisjoint(offer)
 
 
 def _of_parts(after: str, offer: set[str], names: Callable[[str], set[str]]) -> bool:
@@ -275,11 +275,8 @@ def _of_parts(after: str, offer: set[str], names: Callable[[str], set[str]]) -> 
     for _, sentence in _pairs(after.lstrip()[:_PARTS].split("\n\n", maxsplit=1)[0]):
         for clause in _RE_AND.split(sentence):
             found = _RE_LICENCE_FOR.fullmatch(clause) or _RE_PART_IS.fullmatch(clause)
-            if found is None:
-                continue
-            part = found.groupdict().get("part") or ""
-            named = names(found["licence"])
-            if len(named) == 1 and not names(part) and not _RE_NO_PART.search(part):
+            named = names(found["licence"]) if found else set()
+            if len(named) == 1:
                 parts |= named & offer
     return len(parts) > 1
 
