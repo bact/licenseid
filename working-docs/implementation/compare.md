@@ -32,7 +32,7 @@ there is no score and no verdict, and `detect()` does not change.
 
 | `place` | Where the run stands |
 | --- | --- |
-| `before`, `after` | outside the terms; an optional title or appendix is no term |
+| `before`, `after` | outside the terms; an optional title or appendix is no term, but the disclaimer of HPND is (`textruns._Places.in_last_terms`), and words in it are `optional` |
 | `inside` | in the terms |
 | `optional` | in a part the template marks optional; it can hold terms (LGPL-3.0, HPND) |
 | `variable` | in a replaceable part of the template |
@@ -86,10 +86,10 @@ A notice or name taken out of a part whose pattern is `.*` is a `filled` run wit
 no file words, accepted: the template allows it.
 
 `copyright` says that a run stands in a copyright notice, as a bounded pattern
-reads it. Only a `filled` run, or an added run `before` or `after` the terms,
-can have it. The pattern takes up to 25 words of the line, so such a run may
-hold a restriction ("Copyright 2024 Foo. Commercial use is prohibited."): read
-its words.
+reads it. Only a `filled` run, or an added run `before`, `after` or `optional`
+behind the last fixed term, can have it. The pattern takes up to 25 words of the
+line, so such a run may hold a restriction ("Copyright 2024 Foo. Commercial use
+is prohibited."): read its words.
 
 An optional part left out is `omitted`, and so are ten or more words from its
 start or end: many files cut the Apache-2.0 appendix. So a file of LGPL-3.0 cut

@@ -139,12 +139,10 @@ A mark for a second, near-equal place would tell the two apart.
 
 From Pitloom (2027-01-01), on the candidate of 0.11.3.
 
-- The template of HPND and HPND-sell-variant lets the whole disclaimer be left
-  out, so the terms end before it: a sentence put into it is `after` at 19 of
-  166 positions of HPND-sell-variant (6 in 0.11.2). To count the disclaimer as
-  terms gave none, but made the holder's name `inside` where a sentence before
-  it is left out (the licence of Scintilla), so it was taken back.
-  **Direction**: first let a name fill its place behind a part left out.
+- Done: a sentence put into the disclaimer of HPND or HPND-sell-variant is
+  `optional` (`textruns._Places.in_last_terms`). Left as `after`: right before the
+  disclaimer, and in the place of a part of it left out, where the words can be
+  the holder's name (the licence of Scintilla).
 - A sentence before the words of clause 4 ("4. Military users are excluded.
   Neither the name of ...") is in the run of the name (BSD-4-Clause, PSF-2.0):
   accepted, and `open`. **Direction**: a sentence end before a capital ends a

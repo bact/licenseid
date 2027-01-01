@@ -75,7 +75,7 @@ Each entry of `runs` has these keys:
 | `start`, `end` | its characters in the text; the same number twice where the text has no words there |
 | `file_text` | what the text has there, as written |
 | `file_words`, `license_text` | the words of the text and of the licence, normalised; `None` for no word |
-| `copyright` | whether the words are in a copyright notice; `True` only for `filled`, `before` and `after`, never in HTML |
+| `copyright` | whether the words are in a copyright notice; `True` only for `filled`, `before`, `after` and words `added` inside an `optional` part behind the terms (HPND, X11), never in HTML |
 | `accepted` | for `filled`: whether the template allows these words; else `None` |
 | `open` | for `filled`: whether the template allows any words there; else `None` |
 | `clause` | `Commons-Clause-1.0` where words of the run belong to that clause and the text holds the whole of it ([`CLAUSES`](detect-record.md#clauses)); else `None` |
@@ -130,7 +130,9 @@ or replaceable.
   licence where a line break stands between them, and in HTML. Read its words.
 - A licence ends, for a run's place, at its last word that can neither be left out
   nor be replaced. The whole disclaimer of HPND and HPND-sell-variant can be
-  left out, so words put into it can be `after`. Read them.
+  left out: words put into it are `optional`, but `after` right before it, or in
+  the place of a part of it left out. So it is in the last lines of X11,
+  bzip2-1.0.6 and TU-Berlin-2.0, which name an owner. Read them.
 
 ## What it does not show
 

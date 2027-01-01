@@ -26,6 +26,12 @@ and this project adheres to
   Commons Clause gives no answer (`REASON=added clause`), not the licence
   alone; read the licence of an unchanged text from `TEXTS` ([#436])
 
+### Fixed
+
+- `compare()` no longer calls a sentence put into the disclaimer of HPND or
+  HPND-sell-variant, or into the last lines of X11, bzip2-1.0.6 and
+  TU-Berlin-2.0, `after` the licence: its place is `optional` ([#438])
+
 ## [0.11.3] - 2027-01-01
 
 ### Changed
@@ -215,6 +221,7 @@ and this project adheres to
 [#434]: https://github.com/bact/licenseid/pull/434
 [#436]: https://github.com/bact/licenseid/pull/436
 [#437]: https://github.com/bact/licenseid/pull/437
+[#438]: https://github.com/bact/licenseid/pull/438
 
 ## [0.10.4] - 2026-12-23
 

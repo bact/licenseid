@@ -66,6 +66,58 @@ def test_an_appendix_is_behind_the_terms(detector: LicenseDetector, words: str) 
     assert places(detector, text, "Apache-2.0") == {"after"}
 
 
+@pytest.mark.parametrize("term", [f"{TERM} ", f"\n\n{TERM}\n\n"], ids=["line", "par"])
+def test_a_term_in_a_disclaimer_that_may_be_left_out(
+    detector: LicenseDetector, term: str
+) -> None:
+    """HPND: words at any place of the disclaimer, the names in it too."""
+    text = long_text("HPND").strip()
+    words = list(re.finditer(r"\S+", text))
+    first = text.index("and that the name")
+    for word in [word for word in words if word.start() > first][:-3]:
+        at = word.start()
+        found = places(detector, text[:at] + term + text[at:], "HPND")
+        assert found <= {"optional", "variable"}, text[at : at + 40]
+
+
+def test_a_term_right_before_that_disclaimer_is_after_the_terms(
+    detector: LicenseDetector,
+) -> None:
+    head, mark, rest = long_text("HPND").partition("and that the name")
+    assert mark
+    text = f"{head}\n\n{TERM}\n\n{mark}{rest}"
+    assert places(detector, text, "HPND") == {"after"}
+
+
+def test_a_notice_in_that_disclaimer_is_told_from_a_term(
+    detector: LicenseDetector,
+) -> None:
+    notice = "Copyright (c) 2024 Jane Doe"
+    head, mark, rest = long_text("HPND").partition("IN NO EVENT")
+    assert mark
+    text = f"{head}\n\n{notice}\n{TERM}\n\n{mark}{rest}"
+    runs = detector.compare(text, "HPND")["runs"] or []
+    assert [
+        (run["place"], run["file_text"], run["copyright"])
+        for run in runs
+        if run["kind"] == "added"
+    ] == [("optional", notice, True), ("optional", TERM.rstrip("."), False)]
+
+
+def test_words_that_match_an_optional_part_by_chance_are_no_notice(
+    detector: LicenseDetector,
+) -> None:
+    """A second X11 text on one line: its first words match the last lines of
+    the first text, and its notice, as it is read, runs on into its terms."""
+    text = " ".join(long_text("X11").split())
+    first = text[: text.index("X Window System is a trademark")]
+    terms = text[text.index("Permission is hereby") :].replace("to deal", "to play")
+    text = f"{first} Copyright (c) 1998 Arnaud Le Hors {terms[:400]}"
+    runs = detector.compare(text, "X11")["runs"] or []
+    optional = [run for run in runs if run["place"] == "optional"]
+    assert optional and not any(run["copyright"] for run in optional)
+
+
 NAME_CLAUSE = re.compile(
     r", and that the name of .*?written prior permission", re.DOTALL
 )
