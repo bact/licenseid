@@ -260,18 +260,24 @@ def _name_only(pair: Pair, fill: Span) -> Span:
 def _runs_on(pair: Pair, chain: Sequence[VarRegion], fill: Span) -> bool:
     """Whether the last paragraph of *fill* is of a part of *chain*, not of the
     terms: it is the only one, and a part with words follows a list mark ("made
-    to Python", "4.", "PSF is" of PSF-2.0), or the parts take the words with it
-    and not without it. A paragraph more is an added term."""
+    to Python", "4.", "PSF is" of PSF-2.0), or the first parts take the words
+    before it and the others those after it, which no cut leaves whole. A
+    paragraph more is an added term."""
     low, high = fill
     breaks = [at for at in pair.paragraphs if low < at < high]
     if len(breaks) != 1:
         return False
     if _goes_past_a_mark(chain):
         return True
-    own = pair.licence[chain[0].start : max(part.end for part in chain)]
-    return (
-        _taken(chain, own, pair.file[low:high])[0]
-        and not _taken(chain, own, pair.file[low : breaks[0]])[0]
+    cut = breaks[0]
+
+    def takes(parts: Sequence[VarRegion], words: Span) -> bool:
+        own = pair.licence[parts[0].start : max(part.end for part in parts)]
+        return _taken(parts, own, pair.file[slice(*words)])[0]
+
+    return not takes(chain, (low, cut)) and any(
+        takes(chain[:at], (low, cut)) and takes(chain[at:], (cut, high))
+        for at in range(1, len(chain))
     )
 
 

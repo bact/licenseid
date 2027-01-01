@@ -18,12 +18,13 @@ from licenseid.coretext import pieces
 from licenseid.detector import LicenseDetector
 from licenseid.templatevars import var_regions
 from licenseid.textcorpus import VarRegion
-from licenseid.textruns import _goes_past_a_mark
+from licenseid.textruns import Pair, _goes_past_a_mark, _runs_on
 
 PSF = "PSF-2.0"
 CMU = "BSD-Attribution-HPND-disclaimer"
 BSD = "BSD-4-Clause"
-IDS = (BSD, CMU, PSF)
+MIT_CMU = "MIT-CMU"
+IDS = (BSD, CMU, MIT_CMU, PSF)
 
 
 @pytest.fixture(scope="module")
@@ -106,7 +107,9 @@ def changed(text: str, *edits: tuple[str, str]) -> str:
 
 RENAMED = ("by the organization", "by the Foo Project")
 ACKNOWLEDGED = ("Computing Services", "Foo Services")
-TERM = "Foo Project.\n\nYou may not sell this work."
+SALE = "You may not sell this work."
+TERM = f"Foo Project.\n\n{SALE}"
+DISCLAIMER = "THE COPYRIGHT HOLDER DISCLAIM"
 
 
 @pytest.mark.parametrize(
@@ -117,6 +120,7 @@ TERM = "Foo Project.\n\nYou may not sell this work."
         (CMU, [ACKNOWLEDGED], True, None),
         # The same with a term added or changed: not taken as a name.
         (BSD, [RENAMED, ("Foo Project.", TERM)], False, "neither the name of"),
+        (MIT_CMU, [(DISCLAIMER, f"{SALE}\n\nFOO LTD DISCLAIMS")], False, "foo ltd"),
         (CMU, [("DISCLAIMS ALL", "GIVES ALL")], False, "carnegie mellon university"),
     ],
 )
@@ -203,3 +207,30 @@ def test_a_part_after_a_list_mark(
 ) -> None:
     """Only there is a paragraph before the terms of a part."""
     assert _goes_past_a_mark([VarRegion(*part) for part in chain]) is expected
+
+
+@pytest.mark.parametrize(
+    ("patterns", "words", "expected"),
+    [
+        (("by foo.*", "bar makes"), "by foo ltd | bar makes", True),
+        # The words before the break are all that the parts ask for.
+        (("by foo", "(bar makes)?"), "by foo | bar makes", False),
+        # The first part does not take the words before the break.
+        (("by foo", "bar makes"), "by you | bar makes", False),
+        # Nor does the other take those after it.
+        ((".*", "makes"), "not for sale | bar makes", False),
+        # Two breaks, or none.
+        (("by foo.*", "bar makes"), "by foo | ltd | bar makes", False),
+        (("by foo.*", "bar makes"), "by foo ltd bar makes", False),
+    ],
+)
+def test_an_empty_line_between_two_parts(
+    patterns: tuple[str, str], words: str, expected: bool
+) -> None:
+    """Each part takes its side of it, and the first is not all there is."""
+    parts = [part.split() for part in words.split("|")]
+    file = [word for part in parts for word in part]
+    breaks = [sum(map(len, parts[:at])) for at in range(1, len(parts))]
+    chain = [VarRegion(0, 2, patterns[0]), VarRegion(2, 4, patterns[1])]
+    pair = Pair(["by", "foo", "bar", "makes"], file, None, chain, paragraphs=breaks)
+    assert _runs_on(pair, chain, (0, len(file))) is expected

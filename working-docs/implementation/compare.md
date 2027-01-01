@@ -77,9 +77,10 @@ their own name in it):
 - "made to Python", the mark `4.` and "PSF is" are side by side. The paragraph
   after the mark is of the last of them, not of the terms
   (`textruns._runs_on`), so the three are one `filled` run. So it is in
-  BSD-4-Clause (clause 4), and where parts side by side take the words only with
-  the paragraph (BSD-Attribution-HPND-disclaimer). One paragraph more between
-  them is an added term, and is `added` as before.
+  BSD-4-Clause (clause 4), and where the empty line stands between two parts that
+  each take their words (BSD-Attribution-HPND-disclaimer). With one paragraph
+  more the run is cut there and the rest is `added`. A sentence put inside
+  clause 4, before the name, is in the `filled` run: it is `open`, to be read.
 
 A notice or name taken out of a part whose pattern is `.*` is a `filled` run with
 no file words, accepted: the template allows it.
