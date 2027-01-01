@@ -29,7 +29,7 @@ and this project adheres to
 ### Fixed
 
 - `compare()` no longer calls a sentence put into the disclaimer of HPND or
-  HPND-sell-variant `after` the licence: its place is `optional`
+  HPND-sell-variant `after` the licence: its place is `optional` ([#438])
 
 ## [0.11.3] - 2027-01-01
 
@@ -220,6 +220,7 @@ and this project adheres to
 [#434]: https://github.com/bact/licenseid/pull/434
 [#436]: https://github.com/bact/licenseid/pull/436
 [#437]: https://github.com/bact/licenseid/pull/437
+[#438]: https://github.com/bact/licenseid/pull/438
 
 ## [0.10.4] - 2026-12-23
 
