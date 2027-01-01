@@ -276,6 +276,12 @@ def joined(text: str, placed: PlacedText, word: int) -> bool:
 # ---- the runs as the caller sees them --------------------------------------
 
 
+def _is_around(run: Run) -> bool:
+    """Whether *run* stands before or behind the fixed terms, where words can
+    be a copyright notice."""
+    return run.place in ("before", "after") or run.behind
+
+
 class _Shown:
     """Runs of words as runs of the *text* the caller gave."""
 
@@ -328,7 +334,7 @@ class _Shown:
     def parts(self, run: Run) -> list[Run]:
         """*run*, words around the licence cut where a copyright notice
         starts or ends."""
-        if run.kind != "added" or run.place not in ("before", "after"):
+        if run.kind != "added" or not _is_around(run):
             return [run]
         low, high = run.file
         cuts = [low]
@@ -355,7 +361,7 @@ class _Shown:
             # Never among the terms, nor where words of the licence are
             # missing: a term that speaks of copyright is no notice.
             copyright=bool(words)
-            and (run.kind == "filled" or run.place in ("before", "after"))
+            and (run.kind == "filled" or _is_around(run))
             and (run.kind == "filled" or not licence)
             and all(self._notice(word) is not None for word in range(*run.file)),
             accepted=run.accepted,

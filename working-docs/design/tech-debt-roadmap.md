@@ -140,7 +140,7 @@ A mark for a second, near-equal place would tell the two apart.
 From Pitloom (2027-01-01), on the candidate of 0.11.3.
 
 - Done: a sentence put into the disclaimer of HPND or HPND-sell-variant is
-  `optional` (`textruns._in_last_terms`). Left as `after`: right before the
+  `optional` (`textruns._Places.in_last_terms`). Left as `after`: right before the
   disclaimer, and in the place of a part of it left out, where the words can be
   the holder's name (the licence of Scintilla).
 - A sentence before the words of clause 4 ("4. Military users are excluded.

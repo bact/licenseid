@@ -58,7 +58,8 @@ TITLE_WORDS: Final = 8
 
 class Run(NamedTuple):
     """One difference, in words: *license* words of the List text and the
-    *file* words in their place, either of them empty."""
+    *file* words in their place, either of them empty. *behind*: added words
+    in an optional part that stand behind the fixed terms, as those ``after``."""
 
     kind: Kind
     place: Place
@@ -66,6 +67,7 @@ class Run(NamedTuple):
     file: Span
     accepted: bool | None = None
     open: bool | None = None
+    behind: bool = False
 
 
 @dataclass(frozen=True)
@@ -458,13 +460,10 @@ class _Places:
             # The last words may be replaceable: "in the software" of MIT.
             between = set(self.of[self.last + 1 : start])
             joins = between <= {"variable"} and self.joined(file[0])
-            if joins:
-                return self.inside
-            # In the place of a part left out it can be a name that is not.
-            return "optional" if self._in_last_terms(end) else "after"
+            return self.inside if joins else "after"
         return self.inside
 
-    def _in_last_terms(self, at: int) -> bool:
+    def in_last_terms(self, at: int) -> bool:
         """Whether words added before the licence word *at* stand in terms that
         may be left out (the disclaimer of HPND) and that the file keeps: matched
         words of them on both sides, with only replaceable ones between."""
@@ -535,7 +534,10 @@ def _gap(places: _Places, licence: Span, file: Span) -> list[Run]:
     if not changed:
         end = licence[1]
         # Never "replaced": in the place of a part left out may be a new term.
-        return [*missing, Run("added", places.added(licence, file), (end, end), file)]
+        run = Run("added", places.added(licence, file), (end, end), file)
+        if run.place == "after" and places.in_last_terms(end):
+            run = run._replace(place="optional", behind=True)
+        return [*missing, run]
     # Parts left out at the ends of the gap are by themselves.
     first = 1 if missing[0].kind == "omitted" else 0
     last = len(missing) - (1 if missing[-1].kind == "omitted" else 0)
