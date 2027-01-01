@@ -38,8 +38,8 @@ NC_TERMS, ND_TERMS = TERMS.format(_words("trade", 9)), TERMS.format("")
 #: most of all its essay, TINY-1.0 has under 40 words without it.
 PARTS = {
     "NC-1.0": (OPENING, NC_TERMS, ESSAY),
-    "BIG-1.0": (_words("begin", 10), _words("big", 60), _words("annex", 180)),
-    "TINY-1.0": (_words("start", 10), _words("tiny", 25), _words("note", 30)),
+    "BIG-1.0": (_words("begin", 20), _words("big", 60), _words("annex", 200)),
+    "TINY-1.0": (_words("start", 20), _words("tiny", 15), _words("note", 30)),
 }
 
 
@@ -97,7 +97,7 @@ def test_a_missing_term_is_no_part_left_out(detector: LicenseDetector) -> None:
 
 
 def test_a_text_most_of_which_is_optional_is_found(detector: LicenseDetector) -> None:
-    """28 % of BIG-1.0's words are enough; 35 words of TINY-1.0 are not."""
+    """29 % of BIG-1.0's words are enough; 35 words of TINY-1.0 are not."""
     big, tiny = (" ".join(PARTS[name][:2]) for name in ("BIG-1.0", "TINY-1.0"))
     assert detector.texts(big) == ["BIG-1.0"]
     assert detector.texts(f"{tiny} {_words('other', 20)}") is None
@@ -132,8 +132,11 @@ def test_the_text_of_another_build_is_left_alone(detector: LicenseDetector) -> N
 
 # -- Unit rows ------------------------------------------------------------
 
-#: Ten tokens of an optional part, ten terms, ten of another part, two terms.
-CODES = "abcdefghij" + "0123456789" + "klmnopqrst" + "xy"
+#: 20 tokens of an optional part, ten terms, 20 of another part, two terms.
+FIRST, MIDDLE = "abcdefghijklmnopqrst", "0123456789"
+SECOND, LAST = "ABCDEFGHIJKLMNOPQRST", "xy"
+CODES = FIRST + MIDDLE + SECOND + LAST
+ENDS = ((0, 20), (30, 50))
 
 
 def _coded(
@@ -148,18 +151,17 @@ def _coded(
 @pytest.mark.parametrize(
     ("optional", "held", "absent"),
     [
-        (((0, 10), (20, 30)), "abcdefghij0123456789", [(20, 30)]),
-        (((0, 10), (20, 30)), "0123456789klmnopqrst", [(0, 10)]),
-        (((0, 10), (20, 30)), CODES, []),
+        (ENDS, FIRST + MIDDLE, [(30, 50)]),
+        (ENDS, MIDDLE + SECOND, [(0, 20)]),
+        (ENDS, CODES, []),
         # Every part is absent: the text is the core.
-        (((0, 10), (20, 30)), "0123456789", []),
-        # Three of the six n-grams are half of them: held.
-        (((0, 10), (20, 30)), "abcdefghijklmnopq", []),
-        (((0, 10), (20, 30)), "abcdefghijklmnop", [(20, 30)]),
-        # A part of eight words is left out, one of seven stays.
-        (((0, 10), (20, 28)), "abcdefghij", [(20, 28)]),
-        (((0, 10), (20, 27)), "abcdefghij", []),
-        ((), "abcdefghij", []),
+        (ENDS, MIDDLE, []),
+        # Eight of the 16 n-grams are half of them: held.
+        (ENDS, FIRST + SECOND[:12], []),
+        (ENDS, FIRST + SECOND[:11], [(30, 50)]),
+        # A part of 20 words is left out, one of 19 (a title) stays.
+        (((0, 20), (30, 49)), FIRST, []),
+        ((), FIRST, []),
     ],
 )
 def test_the_parts_an_input_lacks(
@@ -180,19 +182,19 @@ def test_a_text_without_parts_keeps_its_variable_parts_in_place() -> None:
     """One that a cut touches is dropped."""
     regions = (
         VarRegion(2, 4, "in a part"),
-        VarRegion(12, 15, "a term"),
-        VarRegion(18, 22, "across"),
-        VarRegion(30, 31, "last"),
+        VarRegion(22, 25, "a term"),
+        VarRegion(28, 32, "across"),
+        VarRegion(50, 51, "last"),
     )
-    coded = _coded((0, 10), (20, 30), regions=regions)
-    cut = fittedtext.without_parts(coded, [(0, 10), (20, 30)])
+    coded = _coded(*ENDS, regions=regions)
+    cut = fittedtext.without_parts(coded, list(ENDS))
     assert cut is not None
-    assert (cut.text, cut.codes) == ("0 1 2 3 4 5 6 7 8 9 x y", "0123456789xy")
+    assert (cut.text, cut.codes) == ("0 1 2 3 4 5 6 7 8 9 x y", MIDDLE + LAST)
     assert cut.regions == (VarRegion(2, 5, "a term"), VarRegion(10, 11, "last"))
-    middle = fittedtext.without_parts(coded, [(20, 30)])
-    assert middle is not None and middle.codes == "abcdefghij0123456789xy"
-    assert middle.regions[-1] == VarRegion(20, 21, "last")
-    assert fittedtext.without_parts(coded, [(0, 32)]) is None
+    middle = fittedtext.without_parts(coded, [(30, 50)])
+    assert middle is not None and middle.codes == FIRST + MIDDLE + LAST
+    assert middle.regions[-1] == VarRegion(30, 31, "last")
+    assert fittedtext.without_parts(coded, [(0, 52)]) is None
 
 
 def _match(window: str, coverage: float) -> InternalMatch:

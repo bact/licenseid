@@ -323,8 +323,8 @@ An input of about a licence's core length is compared with its core as
 well: the text without its optional parts (an appendix, or the GPL-3.0
 text quoted in the LGPL-3.0), which the SPDX matching guidelines allow
 for optional text. A copy that keeps one optional part and leaves out
-another is compared with the text without the missing parts. The highest
-similarity counts, and coverage is
+another is compared with the text without the missing parts (a title
+stays). The highest similarity counts, and coverage is
 counted over the words of the text that won;
 `EXACT` is still a whole-text match.
 

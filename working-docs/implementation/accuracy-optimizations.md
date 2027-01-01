@@ -439,10 +439,13 @@ Against the core the two scored 0.9911 and 0.996.
   another: it fits neither the whole text nor the core. Of 593 such copies of
   List texts (each part of 8 words or more left out alone, or kept alone), 13
   had a wrong first answer: CC-BY-NC-ND-4.0 without its closing notice read as
-  CC-BY-ND-4.0, AFL-2.1 (simplejson) as AFL-2.0. `fittedtext` compares with
-  the text less the parts the input lacks: 3 are left, none a wrong licence at
-  0.8. `TEXTS` names 35 more. Of 19,390 real files one answer moves
-  (dbus-python: AFL-2.0, wrong, to none: several texts).
+  CC-BY-ND-4.0, AFL-2.1 (simplejson) as AFL-2.0. `fittedtext` compares with the
+  text less the parts of 20 words or more the input lacks: 3 are left, none a
+  wrong licence at 0.8. `TEXTS` names 35 more. Of 19,390 real files one answer
+  moves (dbus-python: AFL-2.0, wrong, to none: several texts).
+- **A title is never left out.** A shorter part (the List's titles have at most
+  16 words) stays: with a title left out as well, OLDAP-1.1 was found in
+  NBPL-1.0, which has its terms under another title.
 - **The fingerprint bonus.** All fingerprints of AFL-2.1 are in the essay a
   copy leaves out, so AFL-2.0 alone got the bonus for words both hold. A
   licence compared without optional parts gets the bonus of a rival's n-gram

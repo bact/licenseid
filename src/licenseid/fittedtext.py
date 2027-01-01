@@ -25,8 +25,10 @@ from licenseid.textgrams import split_words
 
 #: Words per n-gram of a part looked up in the input.
 N_GRAM: Final = 5
-#: A shorter part (a title's "the", a comma) stays: it moves no score.
-MIN_PART_WORDS: Final = 8
+#: A shorter part stays: it is a title, and another title in its place names
+#: another licence (NBPL-1.0 has the terms of OLDAP-1.1). The titles of the
+#: List have at most 16 words, its notices 19 or more.
+MIN_PART_WORDS: Final = 20
 #: The input holds a part when it holds this share of its n-grams.
 HELD_SHARE: Final = 0.5
 
