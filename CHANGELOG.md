@@ -31,6 +31,9 @@ and this project adheres to
 - A stated choice of licences gives no answer where the work has moved to a
   licence that the List does not hold ("the Business Source License"), or where
   each licence is for a part ("MIT for the library")
+- "This crate is dual licensed under ..." and "You can use it under ..." are
+  read as "This library ..." and "You may use it ..." are; a long line of many
+  such sentences no longer takes time by the square of its length
 - `compare()` no longer calls a sentence put into the disclaimer of HPND or
   HPND-sell-variant, or into the last lines of X11, bzip2-1.0.6 and
   TU-Berlin-2.0, `after` the licence: its place is `optional` ([#438])
