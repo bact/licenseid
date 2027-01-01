@@ -128,6 +128,7 @@ NoAnswerReason: TypeAlias = Literal[
     "several texts",
     "several licenses fit",
     "exception text",
+    "added clause",
 ]
 NO_ANSWER_REASONS: Final[tuple[NoAnswerReason, ...]] = get_args(NoAnswerReason)
 

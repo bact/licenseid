@@ -216,18 +216,21 @@ A fast path for inputs under 30 words (names, IDs, brief expressions):
   something else: a tie of two licences, a cut version, an exception, a
   fragment of a longer name, another ID or another licence's name written
   whole (its grant aside), a dash glued to a word end, the LGPL's or
-  AGPL's name for the GPL's, a GNU licence joined to it by "or" or "and"
-  in its sentence ("LGPL version 2.1 or the Mozilla Public License"), or
-  the Commons Clause named anywhere, whatever is said of it. Of
+  AGPL's name for the GPL's, or a GNU licence joined to it by "or" or "and"
+  in its sentence ("LGPL version 2.1 or the Mozilla Public License"). Of
   tied names the one written
   whole (its words in order) beats one put together from scattered words,
   and the most specific of nested names wins. A dropped name that scored
   above 1 gives no text answer from 10 words on; under 10 words the input
   still gets the `too few words for text` warning.
 
-A tag, a manifest field, a licence text or a notice still answers where the
-Commons Clause stands beside it, and no field reports the clause: read the
-file, or see its words with [`compare()`](compare.md).
+An input that names the [Commons Clause](https://commonsclause.com/) gets no
+answer from its text, a name or a notice: the clause takes away the right to
+sell, so the licence does not stand alone. The name is enough, whatever is said
+of it ("without the Commons Clause" too), and the record says
+[`REASON=added clause`](detect-record.md#reason). A licence that a tag or a
+manifest field declares is answered as declared. To see the clause's words, use
+[`compare()`](compare.md).
 
 ### Candidates by shared word grams
 

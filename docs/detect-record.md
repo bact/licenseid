@@ -204,11 +204,15 @@ other fields that may hold a value. Its values:
   after, with at most 10 words between them, such as a heading. The file
   grants that licence with the exception, which a text match alone would
   leave out. It is read before `several texts`, which it may hide.
+- `added clause`: no result at all, and the input names the [Commons
+  Clause](https://commonsclause.com/), which takes away the right to sell. No
+  licence it holds stands alone. `TEXTS` has the licence texts found. It is
+  read first of these.
 - `no match`: nothing was a candidate. No List text shares enough runs of three
   words with the input, and no heading, title or hint named a licence; or the
   input names one only to [deny it](how-it-works.md#a-licence-the-text-denies),
   or offers a [choice](choice-statements.md) with a name LicenseID cannot read,
-  or names it with the Commons Clause; or it is a long file whose
+  or it is a long file whose
   [tags](how-it-works.md#spdx-expressions) are of bundled parts.
   A `WARNING` on standard error may say why, such as `too few words for text`.
 - `several licenses fit`: the input is a fragment, such as a warranty
@@ -218,8 +222,8 @@ other fields that may hold a value. Its values:
 
 It names no licence, as an ID in a record of no answer invites a guess; to see
 the nearest candidate run `licenseid detect --threshold 0 --top 1 -v` (only
-`below threshold` and `not exact` have one; under `several texts` and
-`exception text` read `TEXTS`).
+`below threshold` and `not exact` have one; under `several texts`,
+`exception text` and `added clause` read `TEXTS`).
 
 The API `detect()` returns an empty list and has no such field. The key is
 a field of a `detect` line, never its kind: a line starting with `REASON=`

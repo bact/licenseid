@@ -4,7 +4,7 @@
 # SPDX-License-Identifier: Apache-2.0
 
 """A licence named with a clause that takes rights away from it, Commons
-Clause (``licenseid.namerules.names_an_added_clause``, roadmap item 99): no
+Clause (``licenseid.addedclause``, roadmap item 99; texts: ``test_added_clause``): no
 answer, as the licence alone is not what the input states."""
 # pylint: disable=missing-function-docstring,redefined-outer-name
 

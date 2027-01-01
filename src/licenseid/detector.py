@@ -13,6 +13,7 @@ from functools import partial
 
 from typing_extensions import Unpack
 
+from licenseid.addedclause import names_added_clause
 from licenseid.answercache import AnswerCache, TextMatch
 from licenseid.candidates import as_matches
 from licenseid.choicematch import (
@@ -547,10 +548,10 @@ class LicenseDetector:
         self, ctx: MatchContext, whole: Resolution, target_text: str
     ) -> "list[RawMatch | InternalMatch] | None":
         """The answer of an input that no name or text match may judge, or
-        None: a "+" that is no operator, and a short choice of licences."""
-        if is_qualified_plus(ctx.target_text) or is_plus_refusal(whole["reason"]):
-            # "GPL-2.0-only+", "MIT +": no license, nor a near one, whatever
-            # the length once normalised; say why
+        None: a "+" that is no operator, the Commons Clause, a short choice."""
+        barred = is_plus_refusal(whole["reason"]) or names_added_clause(target_text)
+        if barred or is_qualified_plus(ctx.target_text):
+            # "GPL-2.0-only+", "MIT +": no license, nor a near one; say why
             too_short(whole, ctx.norm_input, whole=ctx.target_text == target_text)
             return []
         # A choice of two licences by name is no text and no one name.

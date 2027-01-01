@@ -16,6 +16,8 @@ and this project adheres to
 - A question mark right after a licence (`SPDX-License-Identifier: MIT?`,
   `License: MIT (?)`) gives no answer, as in `resolve`: its author is not sure
   ([#434])
+- A text, notice or name in an input that names the Commons Clause gives no
+  answer (`REASON=added clause`), not the licence alone
 
 ## [0.11.3] - 2027-01-01
 
