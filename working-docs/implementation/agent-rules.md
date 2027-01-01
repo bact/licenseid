@@ -119,12 +119,12 @@ be: [spdx-expression-reading.md](spdx-expression-reading.md).
 - A question mark right after a licence (`MIT?`, `MIT (?)`, `GPL-2.0 or later
   ?`) says that the author is not sure: no answer, as `resolve()` refuses it
   (`questions`, the one reader: a field and a sentence in a text;
-  `ruleread.asks`: a tag, a manifest's field, a value under 30 words). A GNU or MPL notice does not ask.
-  None of 19,533 real texts has the mark, and many have a question beside a
-  licence, so the rule stays small. Only this mark has a meaning: `MIT...` or
-  `MIT -->` in a tag stays `MIT`. `?>` and the query of a web address ask
-  nothing, nor does `MIT ? 2020 Foo` (a (c) in another encoding), nor a question
-  with "why", "what", "which" or "how".
+  `ruleread.asks`: a tag, a manifest's field, a value under 30 words). A GNU or
+  MPL notice does not ask. None of 19,533 real texts has the mark, and many have
+  a question beside a licence, so the rule stays small. Only this mark has a
+  meaning: `MIT...` or `MIT -->` in a tag stays `MIT`. `?>` and the query of a
+  web address ask nothing, nor does `MIT ? 2020 Foo` (a (c) in another
+  encoding), nor a question with "why", "what", "which" or "how".
 
 ### "Or later" grant
 
