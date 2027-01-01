@@ -107,9 +107,9 @@ clause's text; the rest only name it or add a restriction in their own words
 
 Also done: the field `CLAUSES` and the key `clause` of `compare()`
 ([`added-clauses.md`](added-clauses.md)). A caller of the API `detect()` sees no
-`clauses` where there is no answer, so no result to hold them, and `compare()` locates no
-licence in 15 of the 40 real files that hold the clause. A function beside
-`texts()` and `exceptions()` would give them, if asked for.
+`clauses` where there is no answer, so no result to hold them, and `compare()`
+locates no licence in 15 of the 40 real files that hold the clause. A function
+beside `texts()` and `exceptions()` would give them, if asked for.
 
 Left: a tag or a field that declares the licence beside the clause
 ("SPDX-License-Identifier: MIT (Commons Clause)") stands. Still the licence
