@@ -10,6 +10,7 @@ read for this version, and the version of licenseid the same everywhere
 preparation has reread and raised what this file lists."""
 # pylint: disable=missing-function-docstring
 
+import datetime
 import json
 import os
 import re
@@ -150,6 +151,14 @@ def test_the_version_is_the_same_everywhere() -> None:
     released, date = _changelog_release()
     assert released == version, f"CHANGELOG.md first release {released}, {version}"
     assert meta["dateModified"] == date, f"codemeta.json dateModified is not {date}"
+    day = datetime.date.fromisoformat(date)
+    for cited in (
+        f"Suriyawongkul, A. ({day.year})",
+        f"LicenseID_-_A_{day.year},",
+        f"month = {day:%b},".lower(),
+        f"year = {{{day.year}}}",
+    ):
+        assert cited in readme, f"README.md Citation has no {cited!r}"
 
 
 def _own_versions(page: Path) -> list[str]:

@@ -9,7 +9,7 @@ SPDX-License-Identifier: Apache-2.0
 
 # Results: release 0.11.3
 
-Release 0.11.3 (prepared 2027-01-01, PRs #427, #428, #429 and #431) against
+Release 0.11.3 (2027-01-01, PRs #427, #428, #429 and #431) against
 0.11.2, on SPDX License List 3.29.0.
 
 ## Real texts
@@ -19,6 +19,15 @@ packages, licence files of a Linux system), 23 answers of `detect()` at 0.85 or
 more changed: 16 from none and 7 from half of a choice, each to the choice of
 two licences that the README states. 22 are crates, one is an npm package. No
 answer was lost.
+
+Pitloom's run on 9,447 other texts found what this sample did not: five files
+whose first line gives the other names of one licence ("New or Revised or
+3-Clause BSD", as IPython's) lost their answer, as the "or" read as a choice.
+Names of one family with one version at most are no choice since. The first
+rule for that read "MPL 2.0 or the GNU General Public License" as one licence;
+a review found it. The rule built knows the words of each name and takes any
+other word for a choice: of 1,000 made-up choices 942 answer as before, and 58,
+of 14 odd wordings, as 0.11.2 did.
 
 ## A template that does not fit its own text
 
@@ -45,6 +54,12 @@ readers took its place and answered another part, so the file gives no answer
 - The samples are of packages at hand, not a random draw. The Commons Clause
   stands in none of 20,516 real files, so that rule (PR #427) is tested on
   made-up inputs only.
+- Green tests, and no answer moved of 19,390 real files, did not show three
+  regressions of the release candidate. Pitloom, a user of the library, found
+  them by running its own texts and changed texts on it (PR #432).
+- The fix of one of them passed two reviews, yet lost the licence of Scintilla,
+  an HPND text without a sentence that may be left out. Pitloom found that too,
+  and the fix was taken back. The reviews had changed whole texts only.
 - Two reviews of PR #431 each found a fault that the author's tests passed: a
   restriction in a paragraph of its own was taken for a name in BSD-4-Clause, and
   after the fix in MIT-CMU. A sweep over every List text found the second.

@@ -24,8 +24,8 @@ A release with many merged changes is reviewed as a whole first:
    into `[Unreleased]`: the tag does not exist yet.
 2. Preparation PR: bump `__version__` in `src/licenseid/__init__.py`;
    `version`, `dateModified` and `datePublished` in `codemeta.json`; the
-   section heading and date in `CHANGELOG.md`; the version in the Citation
-   block and the BibTeX of `README.md` (they are not generated).
+   section heading and date in `CHANGELOG.md`; the version, year and month in
+   the Citation block and the BibTeX of `README.md` (they are not generated).
    `CITATION.cff` follows from `codemeta.json` by workflow. A dev version is
    written in PEP 440 normal form (`0.9.0.dev0`), as METADATA keeps the
    version as written (`0.9.0-dev.0` would show there). The same PR bumps

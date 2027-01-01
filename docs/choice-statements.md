@@ -40,6 +40,12 @@ pointer to a file or the closing words of the Apache and GNU notices, the choice
 may be of one entry: the answer is none where the input holds the text of a
 licence the statement names, else the text tiers'.
 
+Under a plain "licensed under A or B", two names of one licence are no choice:
+"the Modified BSD License (also known as New or Revised BSD)" above a text reads
+as the text does. They must be of one family with one version at most. Any word
+up to the last name, or after an "or" behind it, that is not of those names nor
+a plain word ("also known as") leaves a choice.
+
 ## The statement speaks of the whole work
 
 The statement must speak of the whole work: the words before its phrase are the

@@ -167,6 +167,8 @@ public name and loads it at first use.
 - `idnormalize`: a tag's ID or expression in canonical form.
 - `looseid`: an ID written loosely ("Apache2", "GPLv3");
   `disambiguate_whole`.
+- `choicealias`: whether an "or" joins two names of one licence ("New or Revised
+  BSD"), which is no choice.
 - `plusoperator`: the one reader of the "+" operator.
 - `questions`: the one reader of a question mark about a licence (`MIT?`).
 - `quotes`: quote marks around a whole value, `「」` too.

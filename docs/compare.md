@@ -1,6 +1,6 @@
 ---
 Created: 2026-12-29
-Last-Modified: 2026-12-31
+Last-Modified: 2027-01-01
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
 SPDX-License-Identifier: Apache-2.0
@@ -124,6 +124,9 @@ or replaceable.
   Example. Commercial use is prohibited."). Read its words.
 - A run `before` or `after` can belong to the first or last sentence of the
   licence where a line break stands between them, and in HTML. Read its words.
+- A licence ends, for a run's place, at its last word that can neither be left out
+  nor be replaced. The whole disclaimer of HPND and HPND-sell-variant can be
+  left out, so words put into it can be `after`. Read them.
 
 ## What it does not show
 
