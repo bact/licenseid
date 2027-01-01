@@ -122,10 +122,12 @@ be: [spdx-expression-reading.md](spdx-expression-reading.md).
   `ruleread.asks` for a tag and a manifest's field, `ruleread.asks_about` for
   the name hit of a value under 30 words: only a question about the licence
   answered counts ("MIT License. Need zlib?" stays `MIT`). A GNU or MPL notice
-  does not ask. None of 19,533 real texts has the mark, and many have a question
-  beside a licence, so the rule stays small. Only this mark has a meaning:
-  `MIT...` or `MIT -->` in a tag stays `MIT`. `?>` and the query of a web
-  address ask nothing, nor does `MIT ? 2020 Foo` (a (c) in another encoding).
+  does not ask. Nor does a name hit with brackets or quote marks inside the name
+  (`BSD 3-Clause "New" or "Revised" License?`): it keeps its own licence. None
+  of 19,533 real texts has the mark, and many have a question beside a licence,
+  so the rule stays small. Only this mark has a meaning: `MIT...` or `MIT -->`
+  in a tag stays `MIT`. `?>` and the query of a web address ask nothing, nor
+  does `MIT ? 2020 Foo` (a (c) in another encoding).
 
 ### "Or later" grant
 
