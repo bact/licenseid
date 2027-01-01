@@ -15,7 +15,7 @@ and this project adheres to
 
 - A choice in plain words ("licensed under the Apache License, Version 2.0 or
   the MIT license") answers both licences; many Rust packages got one of them
-  or none
+  or none ([#428])
 
 ## [0.11.2] - 2026-12-31
 
@@ -176,6 +176,7 @@ and this project adheres to
 [#418]: https://github.com/bact/licenseid/pull/418
 [#420]: https://github.com/bact/licenseid/pull/420
 [#421]: https://github.com/bact/licenseid/pull/421
+[#428]: https://github.com/bact/licenseid/pull/428
 
 ## [0.10.4] - 2026-12-23
 
