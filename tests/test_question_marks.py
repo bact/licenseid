@@ -1,0 +1,143 @@
+# SPDX-FileContributor: Arthit Suriyawongkul
+# SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
+# SPDX-FileType: SOURCE
+# SPDX-License-Identifier: Apache-2.0
+
+"""A question mark after a licence says that its author is not sure
+(``MIT?``): no channel answers, as ``resolve()`` gives no expression. A mark
+with no such meaning after a tag (``MIT...``) does not take its answer."""
+
+# pylint: disable=missing-function-docstring
+
+import json
+
+import pytest
+from db_asserts import safe_home  # noqa: F401  # pylint: disable=unused-import
+
+from licenseid import LicenseDatabase, resolve
+from licenseid.detector import LicenseDetector
+from licenseid.questions import has_question, questioned
+from licenseid.resolvereason import asks
+
+PROSE = (
+    "A tool that reads files and prints them. It has many options for use, and"
+    " it can be run from the shell on any system that you may have at hand.\n"
+)
+CHANNELS = {
+    "whole": "{}",
+    "tag": "// SPDX-License-Identifier: {}\n",
+    "comment": "/* SPDX-License-Identifier: {} */\n",
+    "tag in text": "SPDX-License-Identifier: {}\n\n" + PROSE,
+    "json": '{{"name": "x", "license": {}}}',
+    "toml": '[project]\nname = "x"\nlicense = "{}"\n',
+    "field": "License: {}\n",
+    "field in text": "License: {}\n\n" + PROSE,
+    "heading": "# Foo\n\n" + PROSE + "\n## License\n\n{}\n",
+    "sentence": PROSE + "\nLicensed under the {}\n",
+}
+VALUES = [
+    "MIT",
+    "(MIT)",
+    "MIT License",
+    "GPL-2.0",
+    "GPL-2.0+",
+    "GPL-2.0 or later",
+    "(GPL-2.0 or later)",
+    "GPL-2.0 only",
+    "MIT OR ISC",
+    "GPL-2.0-only WITH Classpath-exception-2.0",
+    "LicenseRef-foo",
+]
+MARKS = ["?", " ?", " (?)", "(?)", " [?]", "\uff1f", "??", "?!", " !?"]
+
+
+def _answer(db: LicenseDatabase, channel: str, value: str) -> str | None:
+    shown = json.dumps(value) if channel == "json" else value
+    text = CHANNELS[channel].format(shown)
+    found = LicenseDetector(db.location).detect(text=text)
+    return found[0]["expression"] if found and found[0]["score"] >= 0.85 else None
+
+
+# A short input that no reader answers says why: "too few words for text".
+@pytest.mark.filterwarnings("ignore::licenseid.LicenseIdWarning")
+@pytest.mark.parametrize("channel", CHANNELS)
+@pytest.mark.parametrize("value", VALUES)
+def test_a_questioned_licence_is_no_answer(
+    bundle_db: LicenseDatabase, channel: str, value: str
+) -> None:
+    for mark in MARKS:
+        assert resolve(value + mark, db=bundle_db)["expression"] is None
+        assert _answer(bundle_db, channel, value + mark) is None, mark
+
+
+@pytest.mark.parametrize("channel", ["tag", "comment", "tag in text"])
+@pytest.mark.parametrize(
+    "end",
+    ["", "...", "*", " -", " !", " -->", " ?>", "?>", " ??>", " # why not BSD?"],
+)
+def test_another_mark_keeps_the_answer_of_a_tag(
+    bundle_db: LicenseDatabase, channel: str, end: str
+) -> None:
+    assert _answer(bundle_db, channel, "MIT" + end) == "MIT"
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "<?php\n// License: MIT\n",
+        "<? // License: MIT\n",
+        "<?xml version='1.0'?>\n<!-- License: MIT -->\n",
+        "License: MIT\nhttps://example.org/?id=1\n",
+    ],
+)
+def test_a_question_mark_of_code_asks_nothing(
+    bundle_db: LicenseDatabase, text: str
+) -> None:
+    found = LicenseDetector(bundle_db.location).detect(text=text)
+    assert [match["expression"] for match in found[:1]] == ["MIT"]
+
+
+def test_a_second_tag_still_answers(bundle_db: LicenseDatabase) -> None:
+    text = "SPDX-License-Identifier: MIT?\nSPDX-License-Identifier: ISC\n"
+    found = LicenseDetector(bundle_db.location).detect(text=text)
+    assert [match["expression"] for match in found] == ["ISC"]
+
+
+@pytest.mark.parametrize(
+    ("text", "asked"),
+    [
+        ("MIT?", True),
+        ("MIT (?)", True),
+        ("MIT\uff1f", True),
+        ("MIT ?!", True),
+        ("MIT", False),
+        ("MIT ?>", False),
+        ("MIT ??>", False),
+        ("<?php MIT", False),
+        ("MIT /?id=1", False),
+    ],
+)
+def test_has_question(text: str, asked: bool) -> None:
+    assert has_question(text) is asked
+
+
+@pytest.mark.parametrize(
+    ("after", "asked"),
+    [
+        ("?", True),
+        (' ") ?', True),
+        (" only?", True),
+        (" License (?)", True),
+        ("?>", False),
+        (" onlys?", False),
+        (", why?", False),
+        ("\n?", False),
+    ],
+)
+def test_questioned_reads_right_after_the_licence(after: str, asked: bool) -> None:
+    assert questioned("x MIT" + after, 5) is asked
+
+
+def test_a_sentence_of_ten_words_does_not_ask() -> None:
+    assert asks("a b c d e f g h MIT?")
+    assert not asks("a b c d e f g h i MIT?")

@@ -280,6 +280,8 @@ before changing a reader or a test of one. The one reader of each thing:
   starts. Add a phrasing to `classify.OR_LATER_PHRASE` and to `PHRASES` in
   `tests/ordering_helpers.py` (`test_match_ordering` and `test_resolver_shapes`
   hold every reader to it).
+- A question mark about a licence (`MIT?`): `questions`; no reader answers, as
+  `resolve()` refuses it. No other mark after a tag's licence does this.
 - "+": `plusoperator.PLUS_OPERATOR` (`strip_plus_operator`,
   `replace_plus_operator`, `plus_after_qualifier`; standard library only): right
   after an ID, never after a space, a "+", an exception or a `LicenseRef-*`.

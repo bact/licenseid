@@ -23,6 +23,7 @@ from licenseid.exprtokens import RE_OPERATOR, WHITE_SPACE
 from licenseid.listlookup import ListLookup, ids_named
 from licenseid.looseid import WITH_OPERATOR
 from licenseid.namehits import refusal_answer
+from licenseid.questions import has_question
 from licenseid.quotes import encloses_nothing
 from licenseid.resolvefirst import MIN_TEXT_WORDS
 
@@ -83,7 +84,8 @@ def refuses_text_match(reason: str | None, text: str) -> bool:
     """Whether a text match must not answer *text*, a short value that
     ``resolve()`` refused for *reason*: a "+" that is no operator (the
     refusal of its family, or a "+" run ending a word that no reader took:
-    ``「MIT++」``, ``<GPL-2.0+>``), or a mark or word dropped. ``normalize_text``
+    ``「MIT++」``, ``<GPL-2.0+>``), a question (``MIT (?)``), or a mark or word
+    dropped. ``normalize_text``
     drops all of these."""
     condition = None if reason is None else reason.partition(":")[0]
     return (
@@ -92,7 +94,15 @@ def refuses_text_match(reason: str | None, text: str) -> bool:
         # From 10 words on a sentence is text, not a value: its name is matched
         # (``This library is licensed under the MIT++ license, see ...``).
         or (len(text.split()) < MIN_TEXT_WORDS and ends_a_word_with_plus(text))
+        or asks(text)
     )
+
+
+def asks(text: str) -> bool:
+    """Whether *text*, a value and no sentence, holds a question mark: its
+    author is not sure (``MIT (?)``, ``GPL-2.0 only?``), so ``resolve()``
+    refuses it and no other reader answers."""
+    return has_question(text) and len(text.split()) < MIN_TEXT_WORDS
 
 
 def wrapped_name(db: ListLookup, text: str) -> tuple[str, str] | None:

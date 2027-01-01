@@ -341,8 +341,9 @@ field; the channel decides only where the value starts and ends. [How
 - A tag with a licence right after a mark gives no answer (`MIT/Apache-2.0`,
   `MIT, ISC`); a `license` field reads the `/` of IDs, as `resolve()` does,
   and a tag never does. In a tag, prose such as `MIT, see LICENSE` keeps
-  `MIT`, and so does a mark at the end (`MIT?`, `MIT...`, `MIT -`), which a
-  `license` field refuses.
+  `MIT`, and so does a mark at the end (`MIT...`, `MIT -`), which a
+  `license` field refuses. A question mark (`MIT?`, `MIT (?)`) says that the
+  author is not sure: a tag, a field and a sentence give no answer, as here.
 - A tag and a field still read U+001C to U+001F between two words as white
   space, and a tag's value ends at a CR or LF only.
 - `license_id` declares one licence, judged as `--id` is, and follows these

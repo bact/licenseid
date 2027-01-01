@@ -1,6 +1,6 @@
 ---
 Created: 2026-12-02
-Last-Modified: 2026-12-29
+Last-Modified: 2027-01-01
 SPDX-FileContributor: Arthit Suriyawongkul
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
@@ -168,6 +168,7 @@ public name and loads it at first use.
 - `looseid`: an ID written loosely ("Apache2", "GPLv3");
   `disambiguate_whole`.
 - `plusoperator`: the one reader of the "+" operator.
+- `questions`: the one reader of a question mark about a licence (`MIT?`).
 - `quotes`: quote marks around a whole value, `「」` too.
 - `versionkey`: one key for each way of writing an ID; a bare major the
   List has another minor of names no row (`ambiguous_ids`).

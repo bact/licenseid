@@ -116,6 +116,12 @@ be: [spdx-expression-reading.md](spdx-expression-reading.md).
   own. A dash or `_` run touching its end, then the end of the value, white
   space, `.`, `,` or `+`, cuts it: no expression
   (`dropguard.cut_by_joiners`).
+- A question mark right after a licence (`MIT?`, `MIT (?)`, `GPL-2.0 or later
+  ?`) says that the author is not sure: no reader answers, as `resolve()`
+  refuses it (`questions`, the one reader: a tag, a field, a name, a sentence, a
+  value under 10 words). Only this mark has a meaning: `MIT...` or `MIT -->` in
+  a tag stays `MIT`. `?>`, `<?` and the query of a web address ask nothing, nor
+  does a question later in the line (`MIT # why not BSD?`).
 
 ### "Or later" grant
 
