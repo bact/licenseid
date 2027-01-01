@@ -395,9 +395,9 @@ Open:
   as they should, and two the choice of the work, as they should. To settle
   there first, as a paragraph of its own after "This software is available under
   A or B." is not weighed today: "The files in vendor/ are GPL-3.0.", "The
-  server is proprietary.", "You must accept both.", "Commons Clause applies.";
-  and the tenth: "This applies to the examples only." after the choice is not
-  seen (nor after "This library is licensed ..." today).
+  server is proprietary.", "You must accept both."; and the tenth: "This applies
+  to the examples only." after the choice is not seen (nor after "This library
+  is licensed ..." today).
 - Before a named subject or none, a word that is an ID of the List leaves
   the answer of `main` too, also where it is no licence there ("JSON",
   "Ruby", "curl"): 1 of the 21,432 texts.

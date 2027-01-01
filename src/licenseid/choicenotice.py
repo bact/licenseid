@@ -287,16 +287,21 @@ def _statement_end(text: str, end: int) -> int:
 
 
 # Words anywhere in an input that make two licences apply at once, never a
-# choice ("You must comply with both licenses."): no List text holds them.
+# choice ("You must comply with both licenses."), or that name the Commons
+# Clause, which takes away rights that each of them grants (as
+# ``namerules.names_an_added_clause`` reads it in normalised words): no List
+# text holds them.
 _RE_BOTH: Final = re.compile(
     r"\b(?:comply with both|both licen[cs]es|both of (?:these|the|them)"
-    r" licen[cs]es|both apply|both of them apply)\b",
+    r" licen[cs]es|both apply|both of them apply)\b"
+    r"|\b(?<!creative )common(?:['\u2019]?s)?[\s_-]{0,3}clause",
     re.IGNORECASE | re.ASCII,
 )
 
 
 def both_apply(text: str) -> bool:
-    """Whether *text* says that two licences apply at once
+    """Whether *text* says that two licences, or a licence and the Commons
+    Clause, apply at once
     (:data:`_RE_BOTH`)."""
     return _RE_BOTH.search(MARKS.sub(" ", text)) is not None
 

@@ -1,6 +1,6 @@
 ---
 Created: 2026-12-24
-Last-Modified: 2026-12-31
+Last-Modified: 2027-01-01
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
 SPDX-License-Identifier: Apache-2.0
@@ -141,8 +141,8 @@ gives no answer) or copyright lines, each whole on its line (a mark, years and a
 holder of at most six words, each capitalised with no digit and no word of a
 licence, an initial, a domain or a joining word such as "and"; an initial of the
 holder's name, "J. Smith", ends no sentence); a paragraph longer than 400
-characters after the statement gives none; "comply with both" or "both licenses"
-anywhere in the input gives none.
+characters after the statement gives none; "comply with both", "both licenses"
+or the Commons Clause anywhere in the input gives none.
 
 An input with two or more `License:` lines (a Debian copyright file), or with
 more than eight statements, states no choice.

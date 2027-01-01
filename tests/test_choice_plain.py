@@ -353,3 +353,22 @@ def test_the_phrase_costs_no_more_than_its_length(piece: str) -> None:
     started = time.monotonic()
     choice_statements(text)
     assert time.monotonic() - started < slack(3.0)
+
+
+@pytest.mark.parametrize(
+    ("after", "expected"),
+    [
+        ("Commons Clause applies.", ""),
+        ("The Commons-Clause applies.", ""),
+        ("The Common\u2019s\nClause applies.", ""),
+        ("See https://commonsclause.com/.", ""),
+        ("The images have a Creative Commons clause.", "ISC OR MIT"),
+        ("It is common. Clauses are kept.", "ISC OR MIT"),
+    ],
+)
+def test_a_clause_added_to_both(
+    detector: LicenseDetector, after: str, expected: str
+) -> None:
+    """Commons Clause, wherever named, takes rights away from both."""
+    text = "This software is available under the MIT license or the ISC license."
+    assert _answer(detector, f"{text}\n\n{after}") == expected
