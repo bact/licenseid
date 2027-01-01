@@ -41,6 +41,7 @@ This file is the one place for what licenseid tells Pitloom back.
 | `compare()`: other names in PSF-2.0, clauses 2 and 4 (matplotlib, mplfinance) | none | PR #431, 0.11.3 |
 | Candidate of 0.11.3: names of one licence ("New or Revised BSD") lost the answer; a turned-round clause 4 of BSD-4-Clause hidden; words in HPND's disclaimer `after` | 100 | the first two fixed before the release, PR #432, 0.11.3; HPND open |
 | From us: the SBOM's file name takes the project name as written (`LicenseID-`), the wheel the normalised one | none | suggested 2027-01-01, low priority |
+| From us: `extract_wheel_sbom.py --require-magika` skipped a file with no content type | none | fixed in Pitloom 0.26.1, which our release now pins |
 | A changed HPND text accepted as unchanged | none | closed: `compare()` shows the word (`added`, place `optional`), and Pitloom ignored it; its message of 2026-12-31 |
 | Two whole texts with no title or copyright line between them: `TEXTS` empty | 78 | open |
 
