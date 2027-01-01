@@ -19,7 +19,7 @@ and this project adheres to
   the MIT license") answers both licences; many Rust packages got one of them
   or none ([#428])
 - A tag deep in a long file of bundled licences (the `LICENSE` of matplotlib or
-  Node.js) no longer answers for the whole file: it gets no answer
+  Node.js) no longer answers for the whole file: it gets no answer ([#429])
 
 ## [0.11.2] - 2026-12-31
 
@@ -182,6 +182,7 @@ and this project adheres to
 [#421]: https://github.com/bact/licenseid/pull/421
 [#427]: https://github.com/bact/licenseid/pull/427
 [#428]: https://github.com/bact/licenseid/pull/428
+[#429]: https://github.com/bact/licenseid/pull/429
 
 ## [0.10.4] - 2026-12-23
 
