@@ -69,6 +69,14 @@ _CARRIES_GRANT: Final = ("-or-later", "+")
 #: A family reader's grant of the GPL, for asking whether an ID is its own.
 _GPL: Final = Grant(0, 0, None, "gpl")
 
+#: A named clause that takes rights away from the licence it is added to, in
+#: normalised words: Commons Clause (<https://commonsclause.com/>), also
+#: "Common Clause", "Common's Clause" and "Commons_Clause_1.0"; no clause of
+#: a Creative Commons licence.
+_ADDED_CLAUSE: Final = re.compile(
+    r"\b(?<!creative )common(?:s| s)?(?: |_)?clause(?![a-rt-uw-z])"
+)
+
 
 def core(name: Iterable[str]) -> frozenset[str]:
     """The words of *name* that say which licence it is."""
@@ -282,6 +290,15 @@ def names_an_exception(
         ):
             return True
     return False
+
+
+def names_an_added_clause(words: list[str]) -> bool:
+    """Whether the input names a clause added to the licence that takes away
+    rights it grants (``MIT License with Commons Clause``): with it, the
+    licence is not the one named. Anywhere in the input, as no licence of
+    the List has that name, and whatever is said of it: "without the Commons
+    Clause" also stands in "not to be used without the Commons Clause"."""
+    return _ADDED_CLAUSE.search(" ".join(words)) is not None
 
 
 def _says_exception(after: list[str]) -> bool:

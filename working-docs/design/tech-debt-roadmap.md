@@ -1,6 +1,6 @@
 ---
 Created: 2026-08-19
-Last-Modified: 2026-12-31
+Last-Modified: 2027-01-01
 SPDX-FileContributor: Arthit Suriyawongkul
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
@@ -99,6 +99,17 @@ License does not grant to you, the right to Sell the Software") above or below
 it answers `MIT` (1.0 in our run on 0.11.1, 0.834 in Pitloom's), though the file
 is not under MIT alone. `compare()` shows the clause as one `added` run, but a
 caller must know the clause to see what it means.
+
+Done: a licence only named with the clause ("MIT License with Commons Clause")
+gives no answer (`namerules.names_an_added_clause`). None of 20,516 real files
+(READMEs, files of a Linux system) names the clause. Still the licence alone at
+1.0: "Apache License 2.0 with additional restrictions", "MIT License
+(non-commercial use only)". Left: a text or header matched beside the clause
+(the Apache-2.0 header above it answers 0.919), a title alone that the text
+tier answers ("GNU GENERAL PUBLIC LICENSE Version 3, 29 June 2007, Commons
+Clause", 0.902), a tag ("SPDX-License-Identifier: MIT (Commons Clause)", or with
+the clause in the next line), and a JSON `license` whose type names the clause
+and whose URL is that of MIT.
 
 Proposal: a small list of named clauses, Commons Clause first, reported beside
 the match: a fact, as `EXCEPTIONS` is, not a new answer. To settle first: the
@@ -384,9 +395,9 @@ Open:
   as they should, and two the choice of the work, as they should. To settle
   there first, as a paragraph of its own after "This software is available under
   A or B." is not weighed today: "The files in vendor/ are GPL-3.0.", "The
-  server is proprietary.", "You must accept both."; and the tenth: "This applies
-  to the examples only." after the choice is not seen (nor after "This library
-  is licensed ..." today).
+  server is proprietary.", "You must accept both.", "Commons Clause applies.";
+  and the tenth: "This applies to the examples only." after the choice is not
+  seen (nor after "This library is licensed ..." today).
 - Before a named subject or none, a word that is an ID of the List leaves
   the answer of `main` too, also where it is no licence there ("JSON",
   "Ruby", "curl"): 1 of the 21,432 texts.
