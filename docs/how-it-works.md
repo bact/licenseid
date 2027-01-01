@@ -225,6 +225,10 @@ A fast path for inputs under 30 words (names, IDs, brief expressions):
   above 1 gives no text answer from 10 words on; under 10 words the input
   still gets the `too few words for text` warning.
 
+A tag, a manifest field, a licence text or a notice still answers where the
+Commons Clause stands beside it, and no field reports the clause: read the
+file, or see its words with [`compare()`](compare.md).
+
 ### Candidates by shared word grams
 
 Comment

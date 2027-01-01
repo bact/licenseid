@@ -1,6 +1,6 @@
 ---
 Created: 2026-11-24
-Last-Modified: 2026-12-31
+Last-Modified: 2027-01-01
 SPDX-FileContributor: Arthit Suriyawongkul
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
@@ -481,6 +481,9 @@ text is `detect()`'s own. Left, each an exception written as data in
   item 83): a field `bzip2-1.0.5 License` answers exact, though a
   `prose_form` step reads it into a kept deprecated ID (a field is judged by
   its leading expression).
+- **A mark at the end of a tag**: `MIT?`, `MIT...` and `MIT -` in a tag are
+  `MIT`, exact, where a field and `resolve()` refuse them. To settle: whether
+  such an answer is exact (found in the docs review of 0.11.3).
 - **U+001C to U+001F in a tag or a field** read as spaces (`MIT\x1cOR ISC`
   is `ISC OR MIT`, exact; a field `(MIT\x1f)` too, where `--id` gives none
   since 2026-12-23), where `resolve()` refuses a control character:

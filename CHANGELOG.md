@@ -9,18 +9,20 @@ The format is based on
 and this project adheres to
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [0.11.3] - 2027-01-01
 
 ### Changed
 
 - **Breaking change:** the database keeps more replaceable parts of licence
   texts (build 14): run `licenseid update` after the upgrade, else `detect`,
-  `resolve` and `is-*` refuse it (`build v13 outdated`) ([#431])
+  `compare()` and `is-*` refuse it (`build v13 outdated`), and `resolve` warns
+  and reads the list in the package ([#431])
 
 ### Fixed
 
-- A licence named with the Commons Clause ("MIT License with Commons Clause")
-  gives no answer, not the licence without the clause ([#427])
+- A licence only named with the Commons Clause ("MIT License with Commons
+  Clause") gives no answer. A tag, a field or a licence text beside the clause
+  still answers the licence without it ([#427])
 - A choice in plain words ("licensed under the Apache License, Version 2.0 or
   the MIT license") answers both licences; many Rust packages got one of them
   or none ([#428])
@@ -1627,6 +1629,7 @@ materials (SBOM) embedded in the wheel.
 
 [#3]: https://github.com/bact/licenseid/pull/3
 
+[0.11.3]: https://github.com/bact/licenseid/compare/v0.11.2...v0.11.3
 [0.11.2]: https://github.com/bact/licenseid/compare/v0.11.1...v0.11.2
 [0.11.1]: https://github.com/bact/licenseid/compare/v0.11.0...v0.11.1
 [0.11.0]: https://github.com/bact/licenseid/compare/v0.10.6...v0.11.0

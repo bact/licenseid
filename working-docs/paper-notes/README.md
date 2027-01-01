@@ -1,6 +1,6 @@
 ---
 Created: 2026-10-05
-Last-Modified: 2026-12-29
+Last-Modified: 2027-01-01
 SPDX-FileContributor: Arthit Suriyawongkul
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
@@ -18,16 +18,16 @@ timestamp) so that it can be checked before it is cited.
 Covers 2026-04-27 (first commit) to 2026-11-18 (0.9.0 prepared; its release PR
 is #228 and it holds PRs #201 to #227), then releases 0.10.0, 0.10.1, 0.10.2
 (2026-12-10), 0.10.3 (2026-12-20), 0.10.4 (2026-12-23), 0.10.5 and 0.10.6
-(2026-12-24), 0.11.0 (2026-12-29), and two comparisons with other tools
-(the Hayaku scanner, ScanCode's rules; 2026-12-20 and 2026-12-21). Coverage is
-uneven: the older files stop at 2026-10-07 (v0.4.3), `ai-sessions-0-5-0.md` at
-2026-10-22 (v0.5.0), the 0.7.0 work (PRs #106 to #139, v0.6.0 PRs #96 to #101)
-at 2026-11-03, the start of 0.8 (PRs #160 to #164) at 2026-11-06, and the
-0.9.0 gates and session (`results-0-9.md`, `ai-sessions-0-9.md`) cover
-2026-11-17 and 2026-11-18. The sessions between 2026-11-06 and 2026-11-16
-(0.8.0 to 0.8.4, PRs #165 to #200) have no session file; their findings are in
-`results-and-findings.md` 3.8 and 3.9 and in the PR records of
-`working-docs/implementation/`.
+(2026-12-24), 0.11.0 (2026-12-29), 0.11.3 (2027-01-01), and two comparisons with
+other tools (the Hayaku scanner, ScanCode's rules; 2026-12-20 and 2026-12-21).
+Coverage is uneven: the older files stop at 2026-10-07 (v0.4.3),
+`ai-sessions-0-5-0.md` at 2026-10-22 (v0.5.0), the 0.7.0 work (PRs #106 to #139,
+v0.6.0 PRs #96 to #101) at 2026-11-03, the start of 0.8 (PRs #160 to #164) at
+2026-11-06, and the 0.9.0 gates and session (`results-0-9.md`,
+`ai-sessions-0-9.md`) cover 2026-11-17 and 2026-11-18. The sessions between
+2026-11-06 and 2026-11-16 (0.8.0 to 0.8.4, PRs #165 to #200) have no session
+file; their findings are in `results-and-findings.md` 3.8 and 3.9 and in the PR
+records of `working-docs/implementation/`.
 
 ## Files
 
@@ -57,6 +57,7 @@ at 2026-11-03, the start of 0.8 (PRs #160 to #164) at 2026-11-06, and the
 | [results-0-10-4.md](results-0-10-4.md) | Release 0.10.4 (2026-12-23): a choice of licences in prose beside its texts, the kernel's dual BSD/GPL text, "version 3 or greater"; sets and numbers; negative results (shapes counted and left); gates |
 | [results-0-10-5-6.md](results-0-10-5-6.md) | Releases 0.10.5 and 0.10.6 (2026-12-24): no answer where two licences fit, RapidFuzz 4, kept answers, 20,000 real files; choices that are only named or written as links; a word inside a word; a denied licence, and what a sample of real texts cannot show; limits; threats |
 | [results-0-11-0.md](results-0-11-0.md) | Release 0.11.0 (2026-12-29): every difference between a text and one licence's List text; what an optional part of a template can hide; sets, numbers, limits, threats |
+| [results-0-11-3.md](results-0-11-3.md) | Release 0.11.3 (2027-01-01) against 0.11.2 on 19,390 real texts; a template whose words are not those of its own text; a tag deep in a file; limits |
 | [ai-sessions-0-10-5-6.md](ai-sessions-0-10-5-6.md) | Human–AI work, 0.10.5 and 0.10.6 (23 to 24 December): merges delegated under conditions, one report become a class of defects, three review rounds of one rule, a check that hid its own failure, mistakes |
 | [results-0-10-2-3.md](results-0-10-2-3.md) | Releases 0.10.2 and 0.10.3 (untagged on 2026-12-20): GNU and MPL notices, exception texts, families, a grant sentence, no half of a choice, the file name in the CLI; sets and numbers; negative results (the "-only" score reverted before 0.10.2, the tie nudge kept, a fix dropped); gates; threats |
 | [ai-sessions-0-10-2-3.md](ai-sessions-0-10-2-3.md) | Human–AI work, 0.10.2 and 0.10.3 (3 to 20 December): review yield per PR, super-linear regexes found only by review, a blocker found by a downstream-style docs reviewer, reviewers' claims checked, measurement before refusal, maintainer decisions, mistakes |

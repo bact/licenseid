@@ -1,6 +1,6 @@
 ---
 Created: 2026-08-19
-Last-Modified: 2026-12-31
+Last-Modified: 2027-01-01
 SPDX-FileContributor: Arthit Suriyawongkul
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
@@ -70,10 +70,12 @@ keeps in a line and sends a reader here for are in
   [texts-ranking-evidence-plan.md](texts-ranking-evidence-plan.md),
   [speed-0-10-plan.md](speed-0-10-plan.md).
 
-## Current state (as of 2026-12-31)
+## Current state (as of 2027-01-01)
 
-- **0.11.2** (release prepared 2026-12-31): PRs #418, #420 and #421; no new
-  database build. 0.11.1 (2026-12-29): PRs #409 to #413.
+- **0.11.3** (release prepared 2027-01-01): PRs #427, #428, #429 and #431;
+  database build 14 (more replaceable parts: [compare.md](compare.md)).
+- **0.11.2** (2026-12-31): PRs #418, #420 and #421; no new database build.
+- **0.11.1** (2026-12-29): PRs #409 to #413.
 - **0.11.0** (release prepared 2026-12-29): `LicenseDetector.compare()` and
   database build 13, PR #404: [compare.md](compare.md).
 - Later releases: 0.9.3, 0.9.4, 0.10.0 (the new engine, PR #249: the 0.10.0

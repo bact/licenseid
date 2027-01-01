@@ -1,6 +1,6 @@
 ---
 Created: 2026-12-24
-Last-Modified: 2026-12-29
+Last-Modified: 2027-01-01
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
 SPDX-License-Identifier: Apache-2.0
@@ -37,12 +37,12 @@ each table, row by row.
   writes a version but not "only" or "or later" (`... v3 (GPLv3)`) is the bare
   ID, `assumed_only`; a name that names no single licence (`BSD License`, `W3C
   License`) or only by usage (`Apache Software License`) stays `unresolved`; a
-  name with no version is `unresolved` too, even where the List holds one
-  version (`Common Public License`), except `Universal Permissive License
-  (UPL)`, which is `UPL-1.0`. The table matches case and spacing exactly,
-  except that a name it reads as no licence is refused however it is written. A
-  path in its real form (`License :: OSI Approved :: MIT License`) is read as
-  its name is read alone, with a `trove_path` step.
+  name that leaves out the version of its licence is `unresolved` too, even
+  where the List holds only one (`Common Public License`), except `Universal
+  Permissive License (UPL)`, which is `UPL-1.0`. The table matches case and
+  spacing exactly, except that a name it reads as no licence is refused
+  however it is written. A path in its real form (`License :: OSI Approved ::
+  MIT License`) is read as its name is read alone, with a `trove_path` step.
 - The title a licence's own text gives itself is read as that licence,
   from a table (category `text_title`, a `text_title` step): `CC0 1.0
   Universal` is `CC0-1.0`, `Mulan PSL v2` is `MulanPSL-2.0`, and the title
@@ -78,8 +78,9 @@ What it reads:
   `.html` or `.json`) and `spdx:MIT`; the pages of NuGet
   (`licenses.nuget.org/MIT`), choosealicense.com and ScanCode LicenseDB,
   which end in an ID (the `detail` of the step is `list page`, or `id in
-  path`). On the List's own page only, an ID and a `+` is read as the ID
-  with the `+` is (`spdx:MIT+` is `MIT+`); a `+` the ID cannot take
+  path`). On the List's own page, an ID and a `+` is read as the ID with
+  the `+` is (`spdx:MIT+` is `MIT+`); NuGet reads one as an expression
+  (below), and the other pages read none. A `+` the ID cannot take
   (`GPL-2.0-only+`) names nothing;
 - on `licenses.nuget.org`, a path that is a licence expression,
   URL-encoded (NuGet's `licenseUrl` of an expression: `(MIT)`,
