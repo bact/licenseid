@@ -19,7 +19,7 @@ and this project adheres to
   the MIT license") answers both licences; many Rust packages got one of them
   or none ([#428])
 - A tag deep in a long file of bundled licences (the `LICENSE` of matplotlib or
-  Node.js) no longer answers for the whole file
+  Node.js) no longer answers for the whole file: it gets no answer
 
 ## [0.11.2] - 2026-12-31
 

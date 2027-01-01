@@ -64,11 +64,11 @@ from licenseid.warning import warn
 
 #: Where the first SPDX-License-Identifier tag of an input of more than
 #: TAG_LONG_WORDS words comes after more than TAG_OPENING_WORDS, its tags are
-#: of bundled parts. Of 170 long files of a Linux system, each source file had
-#: its own tag in its first 95 words; the licence files of Node, Rust,
-#: Chromium and matplotlib (9,182 words, the shortest) have the first tag of a
-#: part after 224 or more. The GPL's text, 5,644 words, with a tag of its own
-#: at its end is not long.
+#: of bundled parts. Of 101 files of over 5,000 words with a tag on a Linux
+#: system, 92 have it in their first 186 words (a README's; source code: 95),
+#: and the licence files of Node, perl, Chromium and Rust, and one bundle of
+#: scripts, after 224 or more. The shortest such file seen is matplotlib's
+#: (9,182 words); the GPL's text (5,644) with a tag after it is not long.
 TAG_OPENING_WORDS: Final = 200
 TAG_LONG_WORDS: Final = 7500
 
@@ -343,7 +343,7 @@ class MarkerDetector:
         """
         return [text[tag.end() : end] for tag, end in self._spdx_tags(text)]
 
-    def _tags_of_parts(self, text: str) -> bool:
+    def tags_of_parts(self, text: str) -> bool:
         """Whether the SPDX-License-Identifier tags of *text* are of its
         parts, not of the whole: it is long and its first tag is past its
         opening, as in a file of the licences of bundled works."""
@@ -385,7 +385,7 @@ class MarkerDetector:
 
         # 1. SPDX-License-Identifier
         # A bundle can repeat one tag thousands of times; one lookup does.
-        tags = [] if self._tags_of_parts(text) else self._spdx_tag_values(text)
+        tags = [] if self.tags_of_parts(text) else self._spdx_tag_values(text)
         for value in dict.fromkeys(tags):
             if cut_by_non_ascii(value):
                 # Refused whole (no guess), but said: no match is not silence.

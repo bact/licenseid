@@ -8,16 +8,24 @@
 whole file from it."""
 # pylint: disable=missing-function-docstring
 
+import json
+from pathlib import Path
+
 import pytest
 from template_texts import template_texts_db
 
 from licenseid.detector import LicenseDetector
 
+SHORT_TEXTS = Path(__file__).parent / "fixtures" / "license-text-short"
 TAG = "SPDX-License-Identifier: {}\n"
 MIT = TAG.format("MIT")
 ISC = TAG.format("ISC")
 IDS = ("GPL-3.0-or-later", "ISC", "MIT")
 GPL = TAG.format("GPL-3.0-or-later")
+
+ISC_TEXT = json.loads((SHORT_TEXTS / "ISC.json").read_text(encoding="utf-8"))[
+    "license_text"
+]
 
 
 @pytest.fixture(name="detector", scope="module")
@@ -51,12 +59,35 @@ def _answer(detector: LicenseDetector, text: str) -> tuple[str | None, str] | No
         # A tag in the opening is of the whole: all tags are read.
         (MIT + _filler(8000), ("MIT", "tag")),
         (MIT + _filler(8000) + MIT, ("MIT", "tag")),
-        # The GPL's text (5,644 words), its own tag after it.
+        # As long as the GPL's text (5,644 words), its own tag after it.
         (_filler(5644) + GPL, ("GPL-3.0-or-later", "tag")),
+        # Nothing else answers: it may be of a part as well.
+        (_filler(8000) + GPL + "\nThe parser is under the MIT License.\n", None),
+        (_filler(8000) + "\nLicense: MIT\n\n" + GPL, None),
+        (_filler(300) + GPL + _filler(8000) + ISC_TEXT, None),
     ],
-    ids=["opening", "past", "short", "end", "several", "first", "both", "gpl"],
+    ids=[
+        "opening",
+        "past",
+        "short",
+        "end",
+        "several",
+        "first",
+        "both",
+        "gpl",
+        "prose",
+        "field",
+        "text",
+    ],
 )
 def test_where_the_first_tag_stands(
     detector: LicenseDetector, text: str, expected: tuple[str, str] | None
 ) -> None:
     assert _answer(detector, text) == expected
+
+
+def test_a_manifest_field_still_answers(detector: LicenseDetector) -> None:
+    """The field of a ``package.json`` is of the whole package."""
+    note = _filler(8000).replace("\n", " ") + GPL.strip()
+    text = json.dumps({"name": "a", "license": "ISC", "note": note})
+    assert _answer(detector, text) == ("ISC", "field")

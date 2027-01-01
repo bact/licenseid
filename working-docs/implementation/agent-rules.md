@@ -104,8 +104,10 @@ be: [spdx-expression-reading.md](spdx-expression-reading.md).
 ### Tag value
 
 - The tags of an input of more than `markers.TAG_LONG_WORDS` (7,500) words, the
-  first after more than `TAG_OPENING_WORDS` (200), are of bundled parts: not
-  read (`_tags_of_parts`). Text with no spaces is never long.
+  first after more than `TAG_OPENING_WORDS` (200), are of bundled parts: the
+  file has no answer, by any tier, but for a manifest's field
+  (`tags_of_parts`): with the tags only unread, a sentence or a notice of
+  another part answered. Text with no spaces is never long.
 - A tag value is the rest of its line up to the next tag (`[ \t]`, never
   `\s`). `identifiers.leading_expression` decides where the expression ends:
   only AND, OR, WITH join parts, only white space between them; a token none

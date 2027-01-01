@@ -89,7 +89,7 @@ Expressions are parsed with [`py-spdx-license`][py-spdx-license].
   grant (`MIT (or later) AND Apache-2.0`) reads as `resolve()` does.
 - In an input of more than 7,500 words whose first tag comes after more than 200
   words, the tags are of bundled parts (the licence file of matplotlib or
-  Node.js) and give no answer for the whole.
+  Node.js): the file gets no answer, unless a manifest's field gives one.
 - Package manifests are read for their `license` field, however small:
   `package.json` (with npm's old `license` object and `licenses` array),
   `pyproject.toml` (`license = "..."` or `license = {text = "..."}`, and
