@@ -185,12 +185,12 @@ class LicenseDetector:
 
         What it declares for certain (score 1.0: an SPDX-License-Identifier
         tag, a manifest's licence field) is the final answer, the third
-        element. The other markers (name fields, headings, the first line)
-        join the candidate pool and lift their licence in the ranking. A
-        short input (SHORT_TEXT_WORDS) is read only for what it declares and
-        for a GNU notice it is alone (item 47): Tier 0 handles the rest, and
-        a small package.json or a header line would otherwise be matched by
-        name, and wrongly."""
+        element; a long file whose tags are of bundled parts has none. The
+        other markers (name fields, headings, the first line) join the pool and
+        lift their licence in the ranking. A short input (SHORT_TEXT_WORDS) is
+        read only for what it declares and for a GNU notice it is alone (item
+        47): Tier 0 handles the rest, and a small package.json or a header line
+        would otherwise be matched by name, and wrongly."""
         if ctx.word_count >= SHORT_TEXT_WORDS:
             marker_candidates = self.markers.detect(
                 ctx.target_text, file_path=ctx.file_path, manifest=ctx.manifest
@@ -200,6 +200,9 @@ class LicenseDetector:
         spdx_exact = [c for c in marker_candidates if c.get("score", 0) == 1.0]
         if spdx_exact:
             return marker_candidates, {}, as_matches(spdx_exact)
+        if self.markers.tags_of_parts(ctx.target_text):
+            # No answer: a name or a notice in it may be of a part as well.
+            return marker_candidates, {}, []
 
         # The confidence of each licence a marker names, for the ranking.
         marker_boosts = {

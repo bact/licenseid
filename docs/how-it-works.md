@@ -87,6 +87,9 @@ Expressions are parsed with [`py-spdx-license`][py-spdx-license].
   after a grant (`GPL-2.0 or later, ISC`) or an "only" after an operand of a
   list (`MIT OR GPL-2.0 only`); a tag that goes on with an operator after a
   grant (`MIT (or later) AND Apache-2.0`) reads as `resolve()` does.
+- In an input of more than 7,500 words whose first tag comes after more than 200
+  words, the tags are of bundled parts (the licence file of matplotlib or
+  Node.js): the file gets no answer, unless a manifest's field gives one.
 - Package manifests are read for their `license` field, however small:
   `package.json` (with npm's old `license` object and `licenses` array),
   `pyproject.toml` (`license = "..."` or `license = {text = "..."}`, and
