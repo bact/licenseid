@@ -527,8 +527,9 @@ def boost_by_fingerprint(
     an optional part that the input leaves out: those of AFL-2.1 are in the
     essay at its end, so AFL-2.0 alone got the bonus of words both hold. The
     closest licence (each of a tie), when compared without such parts, gets the
-    bonus of a rival's n-gram that it holds, unless the text compared has one
-    of its own: the input lacks that one, which speaks against the licence."""
+    bonus of its rivals' n-grams when it holds all that the input has, unless
+    the text compared has one of its own: an n-gram that only one of the two
+    has speaks against the licence."""
     closest = max((r["similarity"] for r in ranked), default=0.0)
     for r in ranked:
         bonus = hits.licenses.get(r["license_id"], 0.0)
@@ -544,9 +545,9 @@ def _borrowed_bonus(
     candidates: Iterable[CandidateMatch],
     own_ngrams: Callable[[str], Iterable[str]],
 ) -> float:
-    """The idf_norm of the best n-gram of *hits* in the text *match* was
-    compared with, when that is a text without optional parts that has none
-    of the licence's own n-grams; else 0."""
+    """The idf_norm of the best n-gram of *hits*, when the text *match* was
+    compared with holds them all and is one without optional parts that has
+    none of the licence's own n-grams; else 0."""
     license_id, window = match["license_id"], f" {match['best_window']} "
     whole = next((c for c in candidates if c["license_id"] == license_id), None)
     if (
@@ -556,5 +557,6 @@ def _borrowed_bonus(
         or any(f" {ngram} " in window for ngram in own_ngrams(license_id))
     ):
         return 0.0
-    held = [idf for ngram, idf in hits.ngrams.items() if f" {ngram} " in window]
-    return max(held, default=0.0)
+    if not all(f" {ngram} " in window for ngram in hits.ngrams):
+        return 0.0
+    return max(hits.ngrams.values(), default=0.0)

@@ -453,12 +453,14 @@ Against the core the two scored 0.9911 and 0.996.
   named (ZPL-2.0).
 - **The fingerprint bonus.** All fingerprints of AFL-2.1 are in the essay a
   copy leaves out, so AFL-2.0 alone got the bonus for words both hold. The
-  closest licence, when compared without optional parts, gets the bonus of a
-  rival's n-gram it holds, if the text compared has no fingerprint of its own.
+  closest licence, when compared without optional parts, gets the bonus of its
+  rivals' n-grams if it holds all that the input has and the text compared has
+  no fingerprint of its own.
   Rejected: the bonus for every candidate (a one-line piece of MIT answered
   JSON), and for every one compared without parts (a cut OSL-3.0 answered
   TGPPL-1.0, which holds its words; HPND-sell-variant with another holder
-  answered its `-critical-systems` variant).
+  answered its `-critical-systems` variant), and for one that lacks some of the
+  n-grams of the input (OSL-2.1 without its head answered AFL-2.1).
 - **The cut rejected.** A cut that kept a core only when it had nine tenths of
   the words or fewer was measured and rejected: it kept 77 cores where 440 have
   fewer words (78 of 442 with the word boundary rule) than the whole text. A

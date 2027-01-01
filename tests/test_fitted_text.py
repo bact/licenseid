@@ -275,6 +275,8 @@ def _boosted(
         ("the terms of x", 1.0, {}, ["x essay", "the terms"], 0.9),
         # Whole words only; a fragment; the whole text.
         ("the terms of xy", 1.0, {}, ["x essay"], 0.9),
+        # It lacks one of the two: a cut OSL-2.1 has clauses AFL-2.1 has not.
+        ("terms and of x", 1.0, {}, ["x essay"], 0.9),
         ("the terms of x", 0.79, {}, ["x essay"], 0.9),
         ("the terms of x", 0.8, {}, ["x essay"], 0.94),
         (WHOLE, 1.0, {}, [], 0.9),
