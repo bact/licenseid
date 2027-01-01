@@ -9,7 +9,8 @@ SPDX-License-Identifier: Apache-2.0
 
 # A named clause beside a licence text
 
-Status: proposal, not built, not approved. Roadmap item 99
+Status: agreed on 2027-01-01, not built. Real files with the clause are
+collected first. Roadmap item 99
 ([`tech-debt-roadmap.md`](tech-debt-roadmap.md)). Asked for by Pitloom.
 
 ## Problem
@@ -68,10 +69,9 @@ own licence.
 - Time and start-up cost: the text is looked for only when the input has the
   words "Commons Clause".
 
-## To decide
+## Decided
 
-1. No answer (point 3), or the licence as today with `CLAUSES` beside it?
-   Recommended: no answer. `MIT` with exit 0 is wrong for a caller that does not
-   know the field.
-2. The name `CLAUSES`, or `ADDED_CLAUSES`? Recommended: `CLAUSES`.
-3. Build it now, or after real files are found? Recommended: collect first.
+1. No answer where the clause stands beside a licence text (point 3). `MIT` with
+   exit 0 is wrong for a caller that does not know the field.
+2. The field is `CLAUSES`.
+3. Collect real files first, then build.
