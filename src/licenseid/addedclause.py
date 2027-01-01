@@ -19,17 +19,22 @@ only.
 import re
 from typing import Final
 
-# In any case, in raw or normalised words, over a line break and its comment
-# mark too: "Commons-Clause", "**Commons Clause**", "CommonsClauseV1", "Common's
-# Clause", "commonsclause.com". Not a Creative Commons clause, nor "in common.
-# Clause 3". The gap is bounded: linear on any input.
+# What may stand between two words of a name: white space, a line break with its
+# comment mark, emphasis, quote marks, a dash, an HTML tag ("<b>Commons</b>
+# Clause"); no mark that ends a phrase ("for the commons. Clause 3"). Each
+# character fits one branch and the gap is bounded: linear on any input.
+_GAP: Final = r"(?:<[^<>]{0,20}>|&nbsp;|[\r\n][ \t]{0,8};|[^\w.,:;!?<&]|_){0,40}"
+# The second form is "Common Clause" and "Common's Clause", as some write it.
+# "A common clause", "in common" and "common clauses" are plain English, and
+# "common_clause" or "common/clause.h" is code.
 _ADDED_CLAUSE: Final = re.compile(
-    r"(?<![a-z])(?<!creative\s)common(?:['\u2019 ]?s)?[\s_*#/>|-]{0,12}"
-    r"clause(?![a-rt-uw-z])",
-    re.IGNORECASE | re.ASCII,
+    rf"(?<![a-z])(?:(creative{_GAP})?commons{_GAP}clause"
+    r"|(?<!\ba\s)(?<!\bin\s)common(?:['\u2019]s)?[\s*#-]{1,12}clause(?![a-z]))",
+    re.IGNORECASE,
 )
 
 
 def names_added_clause(text: str) -> bool:
-    """Whether *text* names the Commons Clause, anywhere."""
-    return _ADDED_CLAUSE.search(text) is not None
+    """Whether *text*, as written, names the Commons Clause, anywhere; not a
+    Creative Commons clause."""
+    return any(name[1] is None for name in _ADDED_CLAUSE.finditer(text))

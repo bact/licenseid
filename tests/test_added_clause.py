@@ -121,6 +121,14 @@ def test_the_record_says_added_clause(db_path: str) -> None:
     assert (done.exit_code, "REASON=added clause" in done.stdout) == (1, True)
 
 
+@pytest.mark.parametrize("name", ["Commons\u00a0Clause", "CommonsClauseLicense"])
+def test_a_choice_beside_the_clause_is_no_answer(db_path: str, name: str) -> None:
+    choice = "This project is dual licensed under MIT or Apache-2.0."
+    detector = LicenseDetector(db_path)
+    assert detector.detect(choice)
+    assert detector.detect(f"{choice}\n\nSee {name}.") == []
+
+
 def test_a_declared_licence_keeps_its_own_reason(db_path: str) -> None:
     text = f"SPDX-License-Identifier: GPL-2.0\n\n{CLAUSE}"
     args = ["--db", db_path, "detect", "--exact", "--json", "--text", text]
@@ -132,18 +140,36 @@ def test_a_declared_licence_keeps_its_own_reason(db_path: str) -> None:
     ("text", "named"),
     [
         ("the\n * Commons\n * Clause", True),
+        ("Commons\n *" + " " * 13 + "Clause", True),
+        ("Commons\r\n; Clause", True),
         ("**Commons** **Clause**", True),
+        ('"Commons" Clause', True),
+        ("<b>Commons</b> Clause", True),
+        ("Commons&nbsp;Clause", True),
+        ("Commons\u00a0Clause", True),
+        ("Commons\u2013Clause", True),
         ("LicenseRef_Apache_Commons_Clause", True),
-        ("COMMON\u2019S CLAUSE", True),
         ("https://commonsclause.com/", True),
-        ("CommonsClauseV1", True),
+        ("CommonsClauseLicense.txt", True),
+        ("COMMON\u2019S CLAUSE", True),
+        ("Common Clause", True),
+        ("The Common\u2019s\n * Clause", True),
+        ("mit license (common clause)", True),
+        ("mit, common-clause", True),
+        ("Creative Commons, and the Commons Clause", True),
         ("a Creative Commons clause", False),
-        ("Creative\nCommons clause", False),
+        ("Creative-Commons  clause", False),
+        ("Creative\n * Commons clause", False),
         ("shares in common. Clause 3 applies", False),
-        ("an uncommon clause", False),
-        ("Commons" + "\n" * 13 + "Clause", False),
-        ("the common clausewitz", False),
-        ("Apache Commons. See clause 4", False),
+        ("for the commons. Clause 3 applies", False),
+        ("an uncommons clause", False),
+        ("an UnCommon Clause", False),
+        ("a common clause in contracts", False),
+        ("terms in common\nclause 3", False),
+        ("The Common Clauses", False),
+        ('#include "common/clause.h"', False),
+        ("class CommonClause", False),
+        ("Commons" + "\n" * 41 + "Clause", False),
     ],
 )
 def test_what_names_the_clause(text: str, named: bool) -> None:
@@ -152,6 +178,12 @@ def test_what_names_the_clause(text: str, named: bool) -> None:
 
 def test_the_reader_is_linear() -> None:
     started = time.monotonic()
-    for unit in ("commons ", "common" + "* " * 20, " ", "commons" + " " * 12):
+    for unit in (
+        "commons ",
+        "creative commons ",
+        "commons" + "\n " * 20,
+        "<b>_",
+        "common" + " " * 12,
+    ):
         assert not names_added_clause(unit * 100_000)
     assert time.monotonic() - started < slack(3)
