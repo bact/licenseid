@@ -168,21 +168,21 @@ Apache-2.0
 
 If you use this software, please cite it as follows:
 
-> Suriyawongkul, A. (2026). LicenseID - A portable SPDX licence identification
+> Suriyawongkul, A. (2027). LicenseID - A portable SPDX licence identification
 > tool (Version 0.11.3) [Computer software].
 > <https://doi.org/10.5281/zenodo.19881009>
 
 BibTeX:
 
 ```bibtex
-@software{Suriyawongkul_LicenseID_-_A_2026,
+@software{Suriyawongkul_LicenseID_-_A_2027,
     author = {Suriyawongkul, Arthit},
     doi = {10.5281/zenodo.19881009},
     license = {Apache-2.0},
-    month = dec,
+    month = jan,
     title = {{LicenseID - A portable SPDX licence identification tool}},
     url = {https://github.com/bact/licenseid.git},
     version = {0.11.3},
-    year = {2026}
+    year = {2027}
 }
 ```

@@ -322,6 +322,9 @@ Open:
   license of Ruby", "Artistic License or the Artistic License 2.0"). No answer
   where 0.11.2 had one: "the Unlicense (public domain or Unlicense)". A wish of
   Pitloom's: both licences for two GNU names with versions in full (none now).
+  Read as one licence, as in 0.11.2: "GPLv2 or GPL version 2 or newer" ("newer"
+  is no "later" for `choicealias`), "Boost Software License or BSL 1.1" (the
+  Business Source License), "MIT license or the MIT license variant".
 - The choice reader takes no part from a licence whose text the input
   does not hold whole (Linux's tipc and CAN headers), a third licence or
   two GNU licences.
