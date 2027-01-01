@@ -31,6 +31,14 @@ and this project adheres to
 - `compare()` no longer calls a sentence put into the disclaimer of HPND or
   HPND-sell-variant, or into the last lines of X11, bzip2-1.0.6 and
   TU-Berlin-2.0, `after` the licence: its place is `optional` ([#438])
+- A stated choice of licences gives no answer where the work has moved to a
+  licence that is not open ("the Business Source License"), where each licence is
+  for a part ("MIT for the library"), or in "You may use this logo under ..."
+  ([#439])
+- "This crate is dual licensed under ..." and "You can use it under ..." are
+  read as "This library ..." and "You may use it ..." are; a long line of many
+  such sentences no longer takes time by the square of its length
+  ([#439])
 
 ## [0.11.3] - 2027-01-01
 
@@ -222,6 +230,7 @@ and this project adheres to
 [#436]: https://github.com/bact/licenseid/pull/436
 [#437]: https://github.com/bact/licenseid/pull/437
 [#438]: https://github.com/bact/licenseid/pull/438
+[#439]: https://github.com/bact/licenseid/pull/439
 
 ## [0.10.4] - 2026-12-23
 

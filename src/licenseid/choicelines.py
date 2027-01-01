@@ -18,6 +18,7 @@ __all__ = [
     "MARKS",
     "REACH",
     "SENTENCE_END",
+    "WORK_NOUN",
     "copyright_line",
     "foreword",
     "harmless",
@@ -36,6 +37,15 @@ SENTENCE_END: Final = re.compile(r"[.!?](?=\s)|\n[ \t\r*#/]*\n")
 
 #: How far a sentence is read back from a phrase, and on after it.
 REACH: Final = 400
+
+#: The work in "You may use this ...": any word but one of a part or of what
+#: is no work of code ("this logo").
+WORK_NOUN: Final = (
+    r"(?!(?:art|article|artwork|asset|brand|class|dataset|document|documentation"
+    r"|example|font|function|guide|icon|image|logo|macro|manual|mark|method|name"
+    r"|paper|part|photo|picture|post|sample|section|snippet|text|trademark"
+    r"|tutorial|video)s?\b)\w+"
+)
 
 #: Comment marks and white space, read as one space in a subject.
 MARKS: Final = re.compile(r"[\s*#/]+")
@@ -478,8 +488,11 @@ def licence_heading(text: str, start: int) -> int | None:
     before *start* in *text* ("## License"), nothing but blank lines, its
     underline and copyright lines between, within :data:`REACH`; else None."""
     end = start
+    first = max(0, start - 2 * REACH)  # no heading is on a longer line
     while end > max(0, start - REACH):
-        at = text.rfind("\n", 0, end - 1) + 1
+        at = text.rfind("\n", first, end - 1) + 1
+        if not at and first:
+            return None
         words = _words(text[at:end])
         if words and copyright_line(words):
             pass

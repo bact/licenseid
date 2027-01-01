@@ -123,8 +123,13 @@ own licence (Pitloom's count). Commons Clause stands in none of the 598.
 Found with it: a manifest whose `license` value cannot be read is matched as
 text, so another line may answer. A `pyproject.toml` with the licence "Apache
 2.0 with Commons Clause" and a list of allowed licences for `liccheck` answered
-`GPL-2.0-or-later` (0.874). The clause now stops this one; any other value that
-cannot be read has the same fault.
+`GPL-2.0-or-later` (0.874). The clause now stops this one. Any other value that
+cannot be read has the same fault, and so has `license = {file = "LICENSE"}` or
+no `license` at all: the list alone answers. Of 1,147 real manifests, 3 answer by
+a text: dinglehopper (Apache-2.0) wrongly, `LGPL-2.0-or-later` by such a list;
+snowflake-cli rightly by its header comment, and chardet by its classifier.
+**Direction**: leave the lists of allowed licences (`[tool.liccheck]`) out of the
+text that is matched. To ask for a whole licence text would lose the other two.
 
 A wish of Pitloom's noted with it (2026-12-31), on which it does not depend:
 `compare()` takes any words where a licence ends in a name for the name, "not
@@ -557,6 +562,11 @@ Open:
   (GPLv2), or, if you prefer, version 3": Tiers 1 and 2 answer).
 - "with a commercial license available on request" after an AGPL notice:
   the `-only` or `-or-later` half answers.
+- Read past the statement only by the sentences `choiceended` knows, so these
+  leave the choice as it is (review of 2027-01-01): "Commercial users must buy a
+  licence.", "Versions 2.0 and later are proprietary.", "Versions before 2.0
+  only." above it, a footnote ("* except the fonts"), a later "You may also use
+  any later version of the GPL", and an example ("## Example", a code block).
 
 Impact 2, Risk 2, Effort 3.
 

@@ -470,3 +470,76 @@ def test_a_choice_of_a_gnu_licence_in_full_gives_both(
     )
     text = f"{line}\n\n{long_text('MIT')}"
     assert _answer(detector, text) == "GPL-2.0-only OR MIT"
+
+
+@pytest.mark.parametrize(
+    ("used", "whole"),
+    [
+        ("library", True),
+        ("crate", True),
+        ("repo", True),
+        ("logo", False),
+        ("theme", True),
+    ],
+)
+def test_you_may_use_this_names_the_work(used: str, whole: bool) -> None:
+    text = f"Foo reads files.\n\nYou may use this {used} under either of MIT or ISC.\n"
+    assert bool(choice_statements(text)) is whole
+
+
+@pytest.mark.parametrize(
+    "said",
+    [
+        "This crate is dual licensed under the MIT license or the ISC license.",
+        "This repository is dual licensed under the MIT license or the ISC license.",
+        (
+            "This software is dual licensed. You can use it under the MIT license or"
+            " the ISC license."
+        ),
+        (
+            "This library is dual licensed. You may use this library under the MIT"
+            " license or the ISC license."
+        ),
+    ],
+    ids=["crate", "repository", "can", "this library"],
+)
+def test_one_work_by_many_nouns(detector: LicenseDetector, said: str) -> None:
+    assert detector.detect(text=said)[0]["expression"] == "ISC OR MIT"
+
+
+PLAIN = "This software is licensed under the MIT license or the ISC license"
+FAR = "See COPYING for details.\n" * 18
+
+
+@pytest.mark.parametrize(
+    "said",
+    [
+        "This software is under a dual MIT/ISC license for noncommercial use only.",
+        f"{PLAIN} https://example.com.",
+        f"{PLAIN}. The parser is under the MIT license.",
+        (
+            "This software is available under either of the following licenses except"
+            " where a file says otherwise:\n\n- MIT\n- ISC\n"
+        ),
+        (
+            "Build notes are here.\n\nThe library is released under the MIT license."
+            " Alternatively, this software may be distributed under the terms of the"
+            " ISC license."
+        ),
+        # Past the words that are read for an exception.
+        f"{PLAIN}.\n{FAR}Except the parser.",
+        "This software is dual licensed under 1) MIT or 2) ISC.",
+    ],
+    ids=["use", "page", "part", "except", "library", "far", "marks"],
+)
+def test_a_choice_with_more_to_say_is_not_read(
+    detector: LicenseDetector, said: str
+) -> None:
+    assert not [x for x in detector.detect(text=said) if x["score"] >= 0.8]
+
+
+def test_many_choices_on_one_line_are_read_in_linear_time() -> None:
+    text = "The library is dual licensed. " * 3_500
+    start = time.monotonic()
+    choice_statements(text)
+    assert time.monotonic() - start < slack(1.5)

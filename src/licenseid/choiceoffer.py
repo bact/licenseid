@@ -42,7 +42,7 @@ brackets).
 import re
 from typing import Final
 
-from licenseid.choicelines import SENTENCE_END
+from licenseid.choicelines import SENTENCE_END, WORK_NOUN
 from licenseid.choicenotice import CHOICE_PHRASES, grants_the_work
 
 __all__ = ["NOT_READ", "UNREAD", "offer_of"]
@@ -146,7 +146,7 @@ _RE_ARTICLE: Final = re.compile(r" (?:a |the )?", _FLAGS)
 # it and/or modify it"), then "under the terms of".
 _RE_LEAD: Final = re.compile(
     r"[,:]? ?(?:(?:at your (?:choice|option),? )?you (?:may|can)"
-    r" (?:choose to be licensed|use (?:it|this software)|redistribute it"
+    rf" (?:choose to be licensed|use (?:it|this {WORK_NOUN})|redistribute it"
     r"(?: and/or modify it)?) )?(?:licen[cs]ed )?(?:(?:to you )?under |subject to )?"
     r"(?:the (?:terms|conditions) of )?(?:either (?:of )?)?",
     _FLAGS,
@@ -192,8 +192,8 @@ _RE_ALTERNATIVE_SUBJECT: Final = re.compile(
 # A sentence that offers after a phrase alone ("You may choose to be
 # licensed under ...", "At your choice you may use it under ...").
 _RE_GOES_ON: Final = re.compile(
-    r"(?:at your (?:choice|option),? )?(?:you may (?:choose to be licensed|"
-    r"use (?:it|this software))|licen[cs]ed) under\b",
+    r"(?:at your (?:choice|option),? )?(?:you (?:may|can) "
+    rf"(?:choose to be licensed|use (?:it|this {WORK_NOUN}))|licen[cs]ed) under\b",
     _FLAGS,
 )
 

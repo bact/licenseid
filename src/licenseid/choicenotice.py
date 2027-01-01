@@ -35,6 +35,7 @@ from licenseid.choicelines import (
     MARKS,
     REACH,
     SENTENCE_END,
+    WORK_NOUN,
     harmless,
     opening,
     previous_start,
@@ -137,6 +138,8 @@ _THE_WORK: Final = (
     r"(?:(?:this|the)(?: (?:--|and|only|this|entire|whole|complete|header|"
     r"source|accompanying|computer)){0,6} (?:software|program|file|library|"
     r"code|package|project|work|product|module|source)"
+    r"|this (?:app|application|crate|extension|framework|gem|plugin|repo"
+    r"|repository|sdk|tool|toolkit|utility)"
     r"|the contents of this file)"
 )
 
@@ -150,7 +153,8 @@ _PRODUCT: Final = r"(?-i:[A-Za-z][a-z.+-]*[A-Z0-9][\w.+-]*)"
 # is"). "It" is none: it may be a part named in the sentence before ("This
 # product includes libfoo. It is ...").
 _SUBJECT: Final = (
-    rf"(?:{_THE_WORK}|you (?:may|can) use (?:it|this \w+)|{_PRODUCT}(?! are\b))"
+    rf"(?:{_THE_WORK}|you (?:may|can) use (?:it|this {WORK_NOUN})"
+    rf"|{_PRODUCT}(?! are\b))"
 )
 
 # The words a sentence may hold between its subject and a phrase ("is
@@ -379,7 +383,7 @@ def _with_terms_after(text: str, end: int, how: tuple[_Accept, _Context]) -> int
     after it in its paragraph up to one that states a choice of the work:
     no answer reads past them (``choiceoffer``). A pointer ("See COPYING
     for details.") or a copyright line at the end is left out; a paragraph
-    that goes on past :data:`REACH` is joined whole."""
+    that goes on past :data:`REACH` is joined that far."""
     stop = min(len(text), end + REACH)
     last = end
     at = end
