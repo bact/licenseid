@@ -1,6 +1,6 @@
 ---
 Created: 2026-11-09
-Last-Modified: 2026-12-31
+Last-Modified: 2027-01-01
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
 SPDX-License-Identifier: Apache-2.0
@@ -214,7 +214,8 @@ A fast path for inputs under 30 words (names, IDs, brief expressions):
   fragment of a longer name, another ID or another licence's name written
   whole (its grant aside), a dash glued to a word end, the LGPL's or
   AGPL's name for the GPL's, a GNU licence joined to it by "or" or "and"
-  in its sentence ("LGPL version 2.1 or the Mozilla Public License"). Of
+  in its sentence ("LGPL version 2.1 or the Mozilla Public License"), or
+  the Commons Clause named anywhere, whatever is said of it. Of
   tied names the one written
   whole (its words in order) beats one put together from scattered words,
   and the most specific of nested names wins. A dropped name that scored

@@ -9,6 +9,13 @@ The format is based on
 and this project adheres to
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Fixed
+
+- A licence named with the Commons Clause ("MIT License with Commons Clause")
+  gives no answer, not the licence without the clause ([#427])
+
 ## [0.11.2] - 2026-12-31
 
 ### Changed
@@ -168,6 +175,7 @@ and this project adheres to
 [#418]: https://github.com/bact/licenseid/pull/418
 [#420]: https://github.com/bact/licenseid/pull/420
 [#421]: https://github.com/bact/licenseid/pull/421
+[#427]: https://github.com/bact/licenseid/pull/427
 
 ## [0.10.4] - 2026-12-23
 
