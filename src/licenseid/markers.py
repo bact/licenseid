@@ -20,6 +20,7 @@ from licenseid.candidates import (
     found_by,
 )
 from licenseid.database import LicenseDatabase
+from licenseid.dropguard import without_name_tail
 from licenseid.errors import one_line
 from licenseid.exprflags import (
     declared_flags,
@@ -38,6 +39,7 @@ from licenseid.grantchain import chain_read
 from licenseid.hiddenchars import space_out_hidden, strip_hidden
 from licenseid.identifiers import (
     cut_by_non_ascii,
+    leading_expression,
     names_only_listed,
     qualify_trailing_grant,
 )
@@ -46,10 +48,11 @@ from licenseid.looseid import drops_words, mark_guessed, read_inexactly
 from licenseid.manifest import extension, license_value_groups
 from licenseid.mentions import in_sentences, on_first_line, under_headings
 from licenseid.mplheaders import MplNotice, mpl_notice
-from licenseid.questions import questioned, undoubted_expression, undoubted_name
+from licenseid.questions import questioned
 from licenseid.resolveslash import slash_expression
 from licenseid.resolveurl import urls_as_ids
 from licenseid.ruleread import (
+    asks,
     decided_if,
     declared_values,
     hidden_cut,
@@ -110,7 +113,7 @@ class MarkerDetector:
 
     # SPDX-License-Identifier tag. Its value is the rest of the line ("[ \t]",
     # never "\s", so a tag cannot reach across a line break), up to the next
-    # tag on it (_spdx_tag_values); questions.undoubted_expression decides
+    # tag on it (_spdx_tag_values); identifiers.leading_expression decides
     # where the expression in it ends.
     # Every keyword here ignores case in ASCII only: re.ASCII where the
     # pattern has no \s or \w, "(?a:" around the word where it has (white
@@ -244,7 +247,7 @@ class MarkerDetector:
         # whole line would let disambiguate_deprecated_id read an ID out of
         # the prose. The name lookup still sees the whole value ("BSD 3-Clause"
         # is a name, not an expression).
-        leading = undoubted_expression(val)  # "" for "MIT?"
+        leading = leading_expression(val)
         granted = qualify_trailing_grant(leading, val)
         expression = qualify_trailing_only(granted, val)
         # Words the reading would drop: refused in a field, which holds
@@ -253,7 +256,7 @@ class MarkerDetector:
         lic_id = normalize_identifier(expression, self.db)
         # The name comes first: the expression can be a prefix of the value,
         # and "MIT No Attribution" is MIT-0, not MIT.
-        name = undoubted_name(val)
+        name = without_name_tail(val)
         named = self.db.get_license_by_name(name)
         guessed = False
         if named and not named["is_deprecated"]:  # a field cut is inexact
@@ -386,6 +389,8 @@ class MarkerDetector:
         # A bundle can repeat one tag thousands of times; one lookup does.
         tags = [] if self.tags_of_parts(text) else self._spdx_tag_values(text)
         for value in dict.fromkeys(tags):
+            if asks(self.db, value):
+                continue  # "MIT?"
             if cut_by_non_ascii(value):
                 # Refused whole (no guess), but said: no match is not silence.
                 warn("input", "invalid", one_line(value))

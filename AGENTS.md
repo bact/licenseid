@@ -282,7 +282,7 @@ before changing a reader or a test of one. The one reader of each thing:
   hold every reader to it).
 - A question mark right after a licence (`MIT?`): `questions`, for a tag, a
   field, a sentence and a short value (`ruleread.asks`), as `resolve()` refuses
-  it. A question about something else ("License? MIT") never takes an answer.
+  it. A question beside it ("License? MIT", "why not BSD?") takes no answer.
 - "+": `plusoperator.PLUS_OPERATOR` (`strip_plus_operator`,
   `replace_plus_operator`, `plus_after_qualifier`; standard library only): right
   after an ID, never after a space, a "+", an exception or a `LicenseRef-*`.

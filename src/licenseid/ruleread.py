@@ -8,6 +8,8 @@
 the ``EXACT`` of a tag or a field (roadmap item 52)."""
 
 import unicodedata
+from collections.abc import Iterator
+from itertools import takewhile
 
 from licenseid.exprtokens import LINE_BREAKS
 from licenseid.hiddenchars import cuts_hidden
@@ -35,9 +37,8 @@ def asks(db: ListLookup, text: str) -> bool:
     licence (``MIT (?)``, ``Is it GPL-2.0 or later?``): its author is not
     sure, and ``resolve()`` refuses it, so no other reader answers. A question
     about something else (``MIT License. Any questions?``) does not count."""
-    if len(text.split()) >= MIN_TEXT_WORDS:
-        return False
     for words in before_questions(text):
+        words = words[-MIN_TEXT_WORDS:]
         ends = (" ".join(words[at:]) for at in range(len(words)))
         if any(detect_read(db, end)["expression"] for end in ends):
             return True
@@ -87,8 +88,14 @@ def declared_values(db: ListLookup, groups: list[list[str]]) -> list[str]:
     none at all if one of them is of two lines (:func:`broken_field`), so a
     manifest with a broken licence field gives no field answer, not even
     from another field (a ``[tool.poetry]`` licence beside ``[project]``'s)."""
-    values = [value for group in groups for value in group]
+    values = [value for group in groups for value in unasked(db, group)]
     return [] if any(broken_field(db, value) for value in values) else values
+
+
+def unasked(db: ListLookup, values: list[str]) -> Iterator[str]:
+    """The *values* of one manifest up to one that puts a question mark on its
+    licence: in ``{"type": "MIT?", "url": ...}`` the page is no surer."""
+    return takewhile(lambda value: not asks(db, value), values)
 
 
 def rule_read(db: ListLookup, value: str) -> bool:

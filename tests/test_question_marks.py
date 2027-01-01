@@ -18,7 +18,7 @@ from timing import slack
 
 from licenseid import LicenseDatabase, resolve
 from licenseid.detector import LicenseDetector
-from licenseid.questions import has_question, questioned
+from licenseid.questions import before_questions, questioned
 from licenseid.ruleread import asks
 
 PROSE = (
@@ -34,6 +34,7 @@ CHANNELS = {
     "toml": '[project]\nname = "x"\nlicense = "{}"\n',
     "field": "License: {}\n",
     "field in text": "License: {}\n\n" + PROSE,
+    "short text": "License: {}\n\nA tool that reads files and prints them, and more.\n",
     "heading": "# Foo\n\n" + PROSE + "\n## License\n\n{}\n",
     "sentence": PROSE + "\nLicensed under the {}\n",
 }
@@ -41,6 +42,7 @@ VALUES = [
     "MIT",
     "(MIT)",
     "MIT License",
+    "MIT No Attribution",
     "GPL-2.0",
     "GPL-2.0+",
     "GPL-2.0 or later",
@@ -119,8 +121,8 @@ def test_a_second_tag_still_answers(bundle_db: LicenseDatabase) -> None:
         ("MIT /?id=1", False),
     ],
 )
-def test_has_question(text: str, asked: bool) -> None:
-    assert has_question(text) is asked
+def test_which_marks_ask(text: str, asked: bool) -> None:
+    assert any(before_questions(text)) is asked
 
 
 @pytest.mark.parametrize(
@@ -129,7 +131,11 @@ def test_has_question(text: str, asked: bool) -> None:
         ("?", True),
         (' ") ?', True),
         (" only?", True),
+        (" only license?", True),
         (" License (?)", True),
+        (" (MIT)?", True),
+        (" ? */", True),
+        (" ? 2020", False),
         ("?>", False),
         (" onlys?", False),
         (", why?", False),
@@ -144,8 +150,13 @@ def test_questioned_reads_right_after_the_licence(after: str, asked: bool) -> No
     ("text", "asked"),
     [
         ("a b c d e f g h MIT?", True),
-        ("a b c d e f g h i MIT?", False),  # ten words are a text
+        ("a b c d e f g h i j k MIT?", True),
+        ("(MIT) (?)", True),
+        ("MIT License. Why not GPL-3.0?", False),
+        ("MIT License\n?", False),
         ("Is it GPL-2.0 or later?", True),
+        ("GNU General Public License v2.0 or later?", True),
+        ("MIT? OR ISC", True),
         ("License\n=======\n\nMIT License (?)", True),
         ("MIT License. Any questions?", False),
         ("? MIT", False),
@@ -166,6 +177,11 @@ def test_a_short_value_asks_about_a_licence(
         "MIT License. Questions?",
         "License: MIT # why not BSD?",
         "MIT License\nCopyright ? 2020 Foo",
+        "MIT License\n? 2020 Foo",
+        "MIT License ? 2020 Foo",
+        "License: MIT ? see LICENSE file",
+        "SPDX-License-Identifier: MIT ? 2020 Foo",
+        "MIT License. Why not GPL-3.0?",
         "MIT License\nCopyright (c) 20?? Foo",
         "License: MIT\nWhat?",
         "MIT License (https://x.org/?)",
@@ -179,16 +195,21 @@ def test_a_question_about_something_else_keeps_the_answer(
     assert [match["expression"] for match in found[:1]] == ["MIT"]
 
 
+@pytest.mark.parametrize(
+    ("kind", "answers"), [("MIT?", []), ("The MIT License. Questions?", ["MIT"])]
+)
 def test_an_npm_type_with_a_question_mark_hides_its_url(
-    bundle_db: LicenseDatabase,
+    bundle_db: LicenseDatabase, kind: str, answers: list[str]
 ) -> None:
-    licence = {"type": "MIT?", "url": "https://opensource.org/licenses/MIT"}
+    licence = {"type": kind, "url": "https://opensource.org/licenses/MIT"}
     text = json.dumps({"name": "x", "license": licence})
-    assert LicenseDetector(bundle_db.location).detect(text=text) == []
+    found = LicenseDetector(bundle_db.location).detect(text=text)
+    assert [match["expression"] for match in found[:1]] == answers
 
 
-def test_a_long_run_of_marks_is_read_once() -> None:
+def test_a_long_run_of_marks_is_read_once(bundle_db: LicenseDatabase) -> None:
     start = time.monotonic()
-    assert not has_question("MIT" + "?" * 200_000 + ">")
+    assert not asks(bundle_db, "a b c d e f g h " + "?." * 20_000)
+    assert not any(before_questions("MIT" + "?" * 200_000 + ">"))
     assert not questioned("MIT" + " (" * 200_000, 3)
     assert time.monotonic() - start < slack(1.0)

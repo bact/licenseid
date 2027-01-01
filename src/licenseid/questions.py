@@ -15,17 +15,17 @@ nothing of the kind and keeps its answer.
 
 import re
 from collections.abc import Iterator
+from itertools import islice
 from typing import Final
 
-from licenseid.classify import grant_spans
-from licenseid.dropguard import without_name_tail
-from licenseid.identifiers import leading_expression, qualify_trailing_grant
-
-#: A question mark that asks: not the "?>" that closes an XML or PHP tag, nor
+#: Question marks that ask: not the "?>" that closes an XML or PHP tag, nor
 #: the query of a web address ("/?id=1").
-_ASKING: Final = r"[?\uff1f]+(?![\w>?\uff1f])"
-# Nor "<?" of code. A run starts at its first mark, so that it is read once.
-_RE_QUESTION: Final = re.compile(rf"(?<![<?\uff1f]){_ASKING}", re.ASCII)
+_MARKS: Final = r"[?\uff1f]+(?![\w>?\uff1f])"
+# After a space it asks only where no word follows on the line: in "MIT
+# License ? 2020 Foo" it is a (c) or a dash in another encoding.
+_ASKING: Final = rf"(?:(?<!\s){_MARKS}|{_MARKS}(?![^\w\r\n]*\w))"
+# A run is read at its first mark only.
+_RE_QUESTION: Final = re.compile(rf"(?<![?\uff1f]){_ASKING}")
 # What may stand between a licence and the question mark about it: the words
 # that end its name ("only license", "(MIT)"), then quote marks, brackets,
 # white space on the line, "!" and "*".
@@ -34,20 +34,22 @@ _RE_ASKED: Final = re.compile(
     r"(?:(?![\r\n])[\s()\[\]{}\"'`!*\u200b\u2018-\u201d])*" + _ASKING,
     re.IGNORECASE,
 )
-
-
-def has_question(text: str) -> bool:
-    """Whether *text* holds a question mark that asks (``MIT?``, no ``?>``)."""
-    return _RE_QUESTION.search(text) is not None
+# A question with one of these is about something else ("why not GPL-3.0?").
+_ELSE: Final = frozenset({"how", "what", "which", "why"})
+_ROUND: Final = "()[]{}\"'`!*"
+#: The marks of a short value looked at: a real one has one or two.
+MARKS_READ: Final = 4
 
 
 def before_questions(text: str) -> Iterator[list[str]]:
-    """The words on the line of *text* before each question mark that asks,
-    without the marks round them (``(MIT) (?)``: ``MIT``)."""
-    for mark in _RE_QUESTION.finditer(text):
-        line = text[: mark.start()].splitlines()[-1:]
-        bare = (word.strip("()[]{}\"'`!*") for word in "".join(line).split())
-        yield [word for word in bare if word]
+    """The words on the line of *text* before each of its first question
+    marks that ask, without the marks round them (``(MIT) (?)``: ``MIT``);
+    not those of a question about something else (``_ELSE``)."""
+    for mark in islice(_RE_QUESTION.finditer(text), MARKS_READ):
+        line = re.split(r"[\r\n]", text[: mark.start()])[-1]
+        words = [bare for word in line.split() if (bare := word.strip(_ROUND))]
+        if _ELSE.isdisjoint(word.lower() for word in words):
+            yield words
 
 
 def questioned(text: str, end: int) -> bool:
@@ -56,21 +58,3 @@ def questioned(text: str, end: int) -> bool:
     so it declares nothing, as ``resolve()`` reads it; a later question
     (``MIT # why not BSD?``) is about something else."""
     return _RE_ASKED.match(text, end) is not None
-
-
-def undoubted_expression(value: str) -> str:
-    """:func:`leading_expression` of *value*, a tag's or a field's; ``""``
-    where a question mark doubts it (``MIT?``, ``GPL-2.0 or later ?``), which
-    ``resolve()`` refuses, so it declares nothing."""
-    leading = leading_expression(value)
-    asked = questioned(value, len(leading))
-    if not asked and qualify_trailing_grant(leading, value) != leading:
-        ends = grant_spans(value)[1][:1]  # past the grant that ended it
-        asked = any(questioned(value, end) for end in ends)
-    return "" if asked else leading
-
-
-def undoubted_name(value: str) -> str:
-    """*value* as a name to look up (``without_name_tail``); ``""`` with a
-    question mark (``MIT License?``), which the lookup would drop."""
-    return "" if has_question(value) else without_name_tail(value)
