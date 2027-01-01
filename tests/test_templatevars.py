@@ -16,6 +16,7 @@ from template_texts import PATTERNS, long_text, template
 from timing import slack
 
 from licenseid import templatevars
+from licenseid.coretext import Piece
 from licenseid.normalize import normalize_text
 from licenseid.templatevars import (
     CLOSE,
@@ -30,6 +31,7 @@ from licenseid.templatevars import (
 from licenseid.textcorpus import VarRegion
 from licenseid.textgrams import split_words
 
+VAR = Piece("var", "a b", 0, ".+")
 LIST_PATTERNS: list[str] = json.loads(PATTERNS.read_text(encoding="utf-8"))
 BEGIN, END = "<<beginOptional>>", "<<endOptional>>"
 
@@ -271,15 +273,15 @@ def test_sentinels_that_do_not_pair_with_the_vars_give_none(
     """Normalisation keeps the sentinels, so this never happens on a List
     template; the reading still refuses rather than guess."""
     # pylint: disable-next=protected-access
-    assert templatevars._unmarked(tokens, [".+"]) is None
+    assert templatevars._unmarked(tokens, [VAR]) is None
 
 
 def test_sentinels_that_pair_give_the_var_and_the_words() -> None:
     # pylint: disable-next=protected-access
-    found = templatevars._unmarked(["x", OPEN, "a", "b", CLOSE, "y"], [".+"])
+    found = templatevars._unmarked(["x", OPEN, "a", "b", CLOSE, "y"], [VAR])
     assert found is not None
     assert found.words == ["x", "a", "b", "y"]
-    assert found.spans == [(1, 3, ".+")]
+    assert found.spans == [(1, 3, VAR)]
 
 
 @pytest.mark.parametrize(("count", "codes"), [(55040, True), (55041, False)])

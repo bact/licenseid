@@ -1,6 +1,6 @@
 ---
 Created: 2026-10-29
-Last-Modified: 2026-12-29
+Last-Modified: 2027-01-01
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
 SPDX-License-Identifier: Apache-2.0
@@ -362,9 +362,9 @@ memory; with a database that is there but unusable, the shipped list after
 one warning,
 `database: <condition>: <detail>; using packaged data v<version>`. A database an
 older LicenseID built is unusable, whatever List it holds (`database: build v7
-outdated: current v13; using packaged data v3.29.0`), as an empty one is, until
+outdated: current v14; using packaged data v3.29.0`), as an empty one is, until
 `licenseid update` builds it again. So is one a newer LicenseID built in a shape
-this version cannot read (`database: build v14 newer: current v13; using
+this version cannot read (`database: build v15 newer: current v14; using
 packaged data v3.29.0`). `source="database"` reads only the database (and raises
 for one that cannot answer, as `auto` would call it unusable) and
 `source="packaged"` only the shipped list. The answer is the same from either,
@@ -380,8 +380,8 @@ one tick.
 
 A warning is a `licenseid.LicenseIdWarning` given through Python's
 `warnings`, never a line written to standard error: the fallback above, a
-database built by a newer LicenseID (`database: build v14 newer: current
-v13`) and an unusable shipped list (`spdx-bundle.json.gz: invalid: ...`).
+database built by a newer LicenseID (`database: build v15 newer: current
+v14`) and an unusable shipped list (`spdx-bundle.json.gz: invalid: ...`).
 Each is given once per process, not once per value, unless the caller's
 warnings filter asks for every one ([the Python
 API](python-api.md#warnings)); `licenseid resolve` prints each as a

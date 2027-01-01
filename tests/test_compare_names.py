@@ -1,0 +1,150 @@
+# SPDX-FileContributor: Arthit Suriyawongkul
+# SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
+# SPDX-FileType: SOURCE
+# SPDX-License-Identifier: Apache-2.0
+
+"""``compare()`` of PSF-2.0 with the names of another work in it, as in the
+licence of matplotlib: each is a ``filled`` run, and a changed term is not."""
+# pylint: disable=redefined-outer-name
+
+import pytest
+from db_asserts import safe_home  # noqa: F401  # pylint: disable=unused-import
+from template_texts import long_text, template_texts_db
+
+from licenseid.comparetypes import TextRun
+from licenseid.coretext import pieces
+from licenseid.detector import LicenseDetector
+from licenseid.templatevars import var_regions
+from licenseid.textcorpus import VarRegion
+from licenseid.textruns import _goes_past_a_mark
+
+PSF = "PSF-2.0"
+
+
+@pytest.fixture(scope="module")
+def detector(tmp_path_factory: pytest.TempPathFactory) -> LicenseDetector:
+    """A detector on the real text and template of PSF-2.0."""
+    folder = tmp_path_factory.mktemp("compare_names")
+    return LicenseDetector(template_texts_db(folder, (PSF,)))
+
+
+def renamed() -> str:
+    """The text of PSF-2.0 as the Foo Project would write it."""
+    text = long_text(PSF)
+    start = text.index("Copyright (c) 2001")
+    end = text.index("All Rights Reserved", start)
+    text = text[:start] + "Copyright (c) 2012- Foo Project; " + text[end:]
+    for old, new in (("Python", "Foo"), ("PYTHON", "FOO"), ("PSF", "FP")):
+        text = text.replace(old, new)
+    return text
+
+
+def inside(detector: LicenseDetector, text: str) -> list[TextRun]:
+    """The runs of *text* but those before and after the licence."""
+    result = detector.compare(text, PSF)
+    assert result["status"] == "compared"
+    return [r for r in result["runs"] or [] if r["place"] not in ("before", "after")]
+
+
+def test_the_names_of_another_work_are_filled(detector: LicenseDetector) -> None:
+    """The notice of clause 2, whose years are not the template's, and the
+    two names round the mark of clause 4, each word still readable."""
+    runs = [run for run in inside(detector, renamed()) if run["kind"] != "omitted"]
+    assert {(run["kind"], run["accepted"]) for run in runs} == {("filled", True)}
+    words = [run["file_words"] for run in runs]
+    assert "i e copyright c 2012 foo project all rights reserved" in words
+    assert "foo fp is" in words
+    shown = next(run for run in runs if run["file_words"] == "foo fp is")
+    assert (shown["file_text"] or "").split() == ["Foo.", "4.", "FP", "is"]
+    assert shown["open"] is True
+
+
+@pytest.mark.parametrize(
+    ("old", "new", "run"),
+    [
+        ("royalty-free", "paid", ("replaced", "paid")),
+        ("are retained in", "are not retained in", None),
+        ("making Foo", "not making Foo", None),
+    ],
+)
+def test_a_changed_term_is_still_seen(
+    detector: LicenseDetector, old: str, new: str, run: tuple[str, str] | None
+) -> None:
+    """A term beside an open part may be in its run: its words are there."""
+    text = renamed()
+    assert text.count(old) == 1
+    runs = inside(detector, text.replace(old, new))
+    if run is not None:
+        assert run in [(r["kind"], r["file_words"]) for r in runs]
+    added = set(new.split()) - set(old.split())
+    assert all(any(w in (r["file_words"] or "").split() for r in runs) for w in added)
+
+
+def _template(name: str, match: str, around: str = "kept in {} by all") -> str:
+    var = f'<<var;name="{name}";original="2001 2002 Foo";match="{match}">>'
+    return around.format(var)
+
+
+EMPTY = 'kept in <<var;name="copyright";original="";match=".*">> by all'
+
+
+@pytest.mark.parametrize(
+    ("template", "stored", "expected"),
+    [
+        # Other words than the template's, between two words that match.
+        (_template("copyright", ".*"), "kept in 2001 2009 foo by all", [(2, 5)]),
+        (_template("copyrightHolder4", ".*"), "kept in bar by all", [(2, 3)]),
+        # No holder or notice; a pattern that refuses them; nothing there.
+        (_template("software", ".*"), "kept in 2001 2009 foo by all", []),
+        (_template("copyright", "[0-9 ]+Foo"), "kept in bar by all", []),
+        (_template("copyright", ".*"), "kept in by all", []),
+        # Words where the template has none.
+        (EMPTY, "kept in bar by all", []),
+        # A word beside it that does not match, before or after.
+        (_template("copyright", ".*"), "kept on bar by all", []),
+        (_template("copyright", ".*"), "kept in bar for all", []),
+        # At the start or the end of the text no word ends it.
+        (_template("copyright", ".*", "{} by all"), "bar by all", []),
+        (_template("copyright", ".*", "kept in {}"), "kept in bar", []),
+    ],
+)
+def test_a_notice_whose_words_differ_is_a_part(
+    template: str, stored: str, expected: list[tuple[int, int]]
+) -> None:
+    """All between the two words beside it, or no part at all."""
+    found = var_regions(template, stored.split(), True)
+    assert [(region.start, region.end) for region in found] == expected
+
+
+@pytest.mark.parametrize(
+    ("template", "name"),
+    [
+        (_template("copyright", ".*"), "copyright"),
+        ('<<var;original="a";match=".">>', ""),
+    ],
+)
+def test_a_piece_holds_the_name_of_its_var(template: str, name: str) -> None:
+    """An empty one for a var with no name."""
+    found = pieces(template)
+    assert found is not None
+    assert [piece.name for piece in found if piece.kind == "var"] == [name]
+
+
+MARK = ".{0,20}"
+
+
+@pytest.mark.parametrize(
+    ("chain", "expected"),
+    [
+        ([(5, 6, ".*"), (6, 6, MARK), (6, 8, ".*")], True),
+        ([(5, 5, MARK), (5, 7, ".*")], False),  # the mark before a name
+        ([(5, 6, ".*"), (6, 6, MARK)], False),  # the mark of the terms
+        ([(5, 6, ".*"), (6, 6, MARK), (6, 6, MARK)], False),
+        ([(5, 6, ".*"), (6, 8, ".*")], False),
+    ],
+)
+def test_a_part_after_a_list_mark(
+    chain: list[tuple[int, int, str]], expected: bool
+) -> None:
+    """Only there is a paragraph before the terms of a part."""
+    assert _goes_past_a_mark([VarRegion(*part) for part in chain]) is expected

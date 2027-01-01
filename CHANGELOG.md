@@ -11,6 +11,12 @@ and this project adheres to
 
 ## [Unreleased]
 
+### Changed
+
+- **Breaking change:** the database keeps more replaceable parts of licence
+  texts (build 14): run `licenseid update` after the upgrade, else `detect`,
+  `resolve` and `is-*` refuse it (`build v13 outdated`)
+
 ### Fixed
 
 - A licence named with the Commons Clause ("MIT License with Commons Clause")
@@ -18,6 +24,8 @@ and this project adheres to
 - A choice in plain words ("licensed under the Apache License, Version 2.0 or
   the MIT license") answers both licences; many Rust packages got one of them
   or none ([#428])
+- `compare()` gives another holder's name in the PSF-2.0 notice and in its
+  clause 4 as `filled`, not as `missing`, `replaced` or `added`
 
 ## [0.11.2] - 2026-12-31
 

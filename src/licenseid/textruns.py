@@ -257,6 +257,17 @@ def _name_only(pair: Pair, fill: Span) -> Span:
     return low, max((at for at in pair.paragraphs if low < at < high), default=high)
 
 
+def _goes_past_a_mark(chain: Sequence[VarRegion]) -> bool:
+    """Whether *chain* has a part with words after a list mark that is not
+    its first: "made to Python", "4.", "PSF is" of PSF-2.0. The paragraph after
+    the mark is of that part, not of the terms."""
+    marks = [at for at, part in enumerate(chain) if part.pattern == _MARK_PATTERN]
+    return any(
+        0 < at and any(part.end > part.start for part in chain[at + 1 :])
+        for at in marks
+    )
+
+
 def _fill(pair: Pair, matches: _Matches, start: int, end: int) -> Span | None:
     """The file words in the place of the licence words *start* to *end*. No
     matched word ends those of the last part of a text, as the name in "of the
@@ -281,7 +292,7 @@ def _fills(pair: Pair, matches: _Matches) -> tuple[list[Run], list[tuple[Span, S
         if fill is None or (start == end and fill[0] == fill[1]):
             continue
         words = pair.file[slice(*fill)]
-        if words != pair.licence[start:end]:
+        if words != pair.licence[start:end] and not _goes_past_a_mark(chain):
             fill = _name_only(pair, fill)
             words = pair.file[slice(*fill)]
         if words != pair.licence[start:end]:
