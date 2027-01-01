@@ -347,15 +347,16 @@ def _accepted(
     start = sentence_start(text, match.start())
     words = text[start : match.start()]
     plain = MARKS.sub(" ", words).strip()
-    if (
-        negated(text, match.start())
-        or (row not in _AFTER_A_GRANT and context.grant_end <= start)
-        or (row == "under a or b" and _of_one_licence(text, match.end()))
+    if negated(text, match.start()) or (
+        row not in _AFTER_A_GRANT and context.grant_end <= start
     ):
         return False
-    return (
+    accepted = (
         accept(words, row in _CLAUSE_ROWS) and not _a_part_named(start, plain, context)
     ) or (context.party_at >= start and _titled(text, start, plain, context.page))
+    return accepted and not (
+        row == "under a or b" and _of_one_licence(text, match.end())
+    )
 
 
 def _of_one_licence(text: str, at: int) -> bool:

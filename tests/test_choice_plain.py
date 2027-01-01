@@ -399,35 +399,113 @@ def test_names_of_one_licence_above_its_text_are_no_choice(
 
 
 @pytest.mark.parametrize(
-    ("words", "one"),
+    "words",
     [
-        (" the New BSD or Modified BSD license", True),
-        (" the BSD license or the BSD 3-Clause license", True),
-        (" the Simplified BSD License (also known as FreeBSD or 2-Clause BSD)", True),
-        (" the three-clause BSD or the New BSD", True),
-        (" the MPL 2.0 or the Mozilla Public License, version 2", True),
-        (" the GNU Lesser or Library GPL version 2.1", True),
-        (' the GNU "Library" or "Lesser" GPL', True),
-        (" GPLv2 or GPL-2.0", True),
-        (" the Apache License (http://example.org/1 or Apache 2.0)", True),
-        # Two licences.
-        (" the BSD 2-Clause or the BSD 3-Clause license", False),
-        (" the New BSD or Simplified BSD license", False),
-        (" the original BSD or the revised BSD", False),
-        (" the MIT or MIT-0 license", False),
-        (" GPLv2 or GPLv3", False),
-        (" MPL 1.1 or MPL 2.0", False),
-        (" the GNU Lesser GPL or the GNU GPL version 3", False),
-        (" the LGPL or the GPL", False),
-        (" the MIT license or the BSD license", False),
-        (" BSD or 0BSD", False),
-        (" terms of its own", False),
+        "New BSD or Modified BSD license",
+        "BSD license or the BSD 3-Clause license",
+        "Simplified BSD License (also known as FreeBSD or 2-Clause BSD)",
+        "three-clause BSD or the New BSD",
+        "BSD License 2.0 or BSD-3-Clause",
+        "Berkeley Software Distribution (BSD) 3-Clause or BSD New",
+        "BSD 1-Clause or one-clause BSD license",
+        "New BSD or Modified BSD license (c) 2012 Foo Inc.",
+        "[New BSD](docs/LICENSE2.md) or [BSD-3-Clause](https://example.org/2)",
+        "0BSD or BSD Zero Clause License",
+        "0BSD license (BSD Zero Clause or 0-clause BSD)",
+        'MIT License or "Expat" MIT license, 2020',
+        "MIT license [1] (also MIT/X11 or Expat MIT)",
+        "MPL 2.0 or the Mozilla Public License, version 2",
+        "Mozilla Public License 1.1 (MPL-1.1 or MPL 1.1, GPL-incompatible)",
+        "GNU Lesser or Library GPL version 2.1",
+        'GNU "Library" or "Lesser" GPL',
+        "GNU LGPL 2.1 or LGPLv2.1",
+        "GNU Lesser General Public License v2.1 (LGPL-2.1 or Lesser GPL)",
+        "GNU Affero General Public License v3 (AGPLv3 or Affero GPL)",
+        "GPLv2 or GPL-2.0",
+        "GPLv2 or GNU GPL 2, June 1991",
+        "GNU General Public License (GPL or GNU GPL), version 2",
+        "Apache License, Version 2.0, January 2004 (Apache-2.0 or ALv2 or Apache)",
+        "Apache License (http://example.org/1 or Apache 2.0)",
+        "Boost Software License 1.0 or BSL-1.0",
+        "zlib or zlib/libpng license",
+        "zlib or Zlib license of Foo Inc",
+        "zlib or Zlib, by Foo Inc",
+        "ISC license, functionally equivalent to the MIT or 2-clause BSD license",
+        "ISC license, similar to the MIT or BSD",
     ],
 )
-def test_names_one_licence(words: str, one: bool) -> None:
-    assert names_one_licence(words) is one
+def test_two_names_of_one_licence(words: str) -> None:
+    """Years, addresses and what the licence is like are no name."""
+    assert names_one_licence(f" the {words}")
+
+
+@pytest.mark.parametrize(
+    "words",
+    [
+        "BSD 2-Clause or the BSD 3-Clause license",
+        "New BSD or Simplified BSD license",
+        "original BSD or the revised BSD",
+        "BSD license (3-clause) or BSD (four clause)",
+        "BSD-2-Clause or BSD-2-Clause-Patent",
+        "BSD 3-Clause license or the BSD 3-Clause Clear license",
+        "BSD 3-Clause or the BSD Zero Clause License",
+        "Modified BSD or BSD with advertising clause",
+        "Modified BSD or BSD License with advertising",
+        "MIT or MIT-0 license",
+        "MIT license or the MIT No Attribution license",
+        "GPLv2 or GPLv3",
+        "GPL version 2 or the GPL, version 3",
+        "GPL-2.0-only or GPL-2.0-or-later",
+        "GPLv2 or GPLv2 with Classpath exception",
+        "MPL 1.1 or MPL 2.0",
+        "Eclipse Public License 1.0 or the Eclipse Distribution License 1.0",
+        "Artistic License 1.0 or the Clarified Artistic License",
+        "GNU Lesser GPL or the GNU GPL version 3",
+        "GPLv3 or the GNU Affero GPL v3",
+        "LGPL version 3 or the GNU General Public License version 3",
+        "AGPL version 3 or the GNU General Public License version 3",
+        "GPL version 2 or the GNU Free Documentation License",
+        "LGPL or the GPL",
+        "MIT license or the BSD license",
+        "MIT license or the GNU license",
+        "Apache License 2.0 or the Apache License 1.1",
+        "MIT license (similar to the Expat) or Apache 2.0",
+        "MPL 2.0 or the GNU General Public License, version 2.0",
+        "MIT license or the GNU General Public License",
+        "Artistic License or the GNU General Public License",
+        "BSD or 0BSD",
+        "terms of its own",
+    ],
+)
+def test_two_licences_are_a_choice(words: str) -> None:
+    """Each was read as one licence, or might be: half of the choice."""
+    assert names_one_licence(f" the {words}") is False
+
+
+def test_a_sentence_that_says_dual_is_a_choice_by_any_names() -> None:
+    text = "Dual licensed under the New BSD or Modified BSD license."
+    assert choice_statements(text) == [text]
 
 
 def test_a_licence_of_the_next_sentence_makes_no_choice() -> None:
     text = "Licensed under the New BSD or Modified BSD license. Or take the MIT."
     assert choice_statements(text) == []
+
+
+@pytest.mark.parametrize(
+    ("name", "held", "expected"),
+    [
+        ("MIT license", "MIT", "GPL-2.0-only OR MIT"),
+        ("Apache License 2.0", "Apache-2.0", "Apache-2.0 OR GPL-2.0-only"),
+    ],
+)
+@pytest.mark.usefixtures("given")  # the form of "version 2" is a guess
+def test_a_choice_of_a_gnu_licence_in_full_gives_both(
+    detector: LicenseDetector, name: str, held: str, expected: str
+) -> None:
+    """The first form of the rule did not know "GNU": half of the choice."""
+    line = (
+        f"This software is available under the {name} or the GNU General Public"
+        " License version 2."
+    )
+    assert _answer(detector, f"{line}\n\n{long_text(held)}") == expected

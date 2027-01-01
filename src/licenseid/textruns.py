@@ -419,12 +419,9 @@ def _goes_on(tail: Sequence[Place]) -> int:
     the last that may be left out, if a name stands among them within a few
     words (the disclaimer of HPND: "and that the name of" a holder "not be
     used ..."). A name farther on is of an appendix, as that of Apache-2.0."""
-    if "variable" not in tail:
-        return 0
-    if "optional" not in tail:
-        return len(tail)
-    end = len(tail) - list(reversed(tail)).index("optional")
-    return end if tail.index("variable") < min(end, FRAGMENT_WORDS) else 0
+    ends = (at for at, place in enumerate(tail, 1) if place == "optional")
+    end = max(ends, default=len(tail))
+    return end if "variable" in tail[: min(end, FRAGMENT_WORDS)] else 0
 
 
 class _Places:
