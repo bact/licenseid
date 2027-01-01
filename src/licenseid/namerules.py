@@ -70,19 +70,12 @@ _CARRIES_GRANT: Final = ("-or-later", "+")
 _GPL: Final = Grant(0, 0, None, "gpl")
 
 #: A named clause that takes rights away from the licence it is added to, in
-#: normalised words: Commons Clause (<https://commonsclause.com/>).
-_ADDED_CLAUSE: Final = re.compile(r"\bcommons[ _]?clauses?\b")
-#: What says, right before or after its name, that it is not added.
-_NOT_ADDED_BEFORE: Final = re.compile(
-    r"\b(?:no|without|(?:not|never|(?:don|doesn|isn) t)(?: (?:use|include|add|"
-    r"apply|have|contain|under|with|subject to))?)(?: (?:a|any|the))?\Z"
+#: normalised words: Commons Clause (<https://commonsclause.com/>), also
+#: "Common Clause", "Common's Clause" and "Commons_Clause_1.0"; no clause of
+#: a Creative Commons licence.
+_ADDED_CLAUSE: Final = re.compile(
+    r"\b(?<!creative )common(?:s| s)?(?: |_)?clause(?![a-rt-uw-z])"
 )
-_NOT_ADDED_AFTER: Final = re.compile(
-    r" (?:(?:does not|doesn t) apply|no longer applies)\b"
-    r"(?! (?:to|for|in|on|if|unless|until|before|after)\b)"
-)
-#: The most characters of the words :data:`_NOT_ADDED_BEFORE` reads.
-_BEFORE_CLAUSE: Final = 40
 
 
 def core(name: Iterable[str]) -> frozenset[str]:
@@ -303,17 +296,9 @@ def names_an_added_clause(words: list[str]) -> bool:
     """Whether the input names a clause added to the licence that takes away
     rights it grants (``MIT License with Commons Clause``): with it, the
     licence is not the one named. Anywhere in the input, as no licence of
-    the List has that name; not where the words beside it say it is not
-    added (``without the Commons Clause``)."""
-    said = " ".join(words)
-    for found in _ADDED_CLAUSE.finditer(said):
-        before = said[max(0, found.start() - _BEFORE_CLAUSE) : found.start()].rstrip()
-        if not (
-            _NOT_ADDED_BEFORE.search(before)
-            or _NOT_ADDED_AFTER.match(said, found.end())
-        ):
-            return True
-    return False
+    the List has that name, and whatever is said of it: "without the Commons
+    Clause" also stands in "not to be used without the Commons Clause"."""
+    return _ADDED_CLAUSE.search(" ".join(words)) is not None
 
 
 def _says_exception(after: list[str]) -> bool:

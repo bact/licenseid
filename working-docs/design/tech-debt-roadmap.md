@@ -105,8 +105,11 @@ gives no answer (`namerules.names_an_added_clause`). None of 20,516 real files
 (READMEs, files of a Linux system) names the clause. Still the licence alone at
 1.0: "Apache License 2.0 with additional restrictions", "MIT License
 (non-commercial use only)". Left: a text or header matched beside the clause
-(the Apache-2.0 header above it answers 0.919), and a tag with it in the next
-line.
+(the Apache-2.0 header above it answers 0.919), a title alone that the text
+tier answers ("GNU GENERAL PUBLIC LICENSE Version 3, 29 June 2007, Commons
+Clause", 0.902), a tag ("SPDX-License-Identifier: MIT (Commons Clause)", or with
+the clause in the next line), and a JSON `license` whose type names the clause
+and whose URL is that of MIT.
 
 Proposal: a small list of named clauses, Commons Clause first, reported beside
 the match: a fact, as `EXCEPTIONS` is, not a new answer. To settle first: the

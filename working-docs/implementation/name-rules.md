@@ -28,7 +28,8 @@ the name tier here. The history, with examples, is item 47 in
 
 ## What drops a hit (`namerules`)
 
-Only the words that touch the name count, never the whole input.
+Only the words that touch the name count, never the whole input (but for
+**Added clause**).
 
 - **Cut version**: a version that is not the name's own. A grant
   (`grantsubject`) on an `-or-later` or `+` ID exempts one number; a whole
@@ -39,9 +40,11 @@ Only the words that touch the name count, never the whole input.
   exception of the List of two words or more, or "exception" within five
   words. One word such as `GCC` is no exception.
 - **Added clause**: Commons Clause, which takes away the right to sell, named
-  anywhere in the input (no licence of the List has that name), unless the
-  words beside it say it is not added ("without the Commons Clause"). In a
-  text that is matched as a text it drops nothing (roadmap item 99).
+  anywhere in the input (no licence of the List has that name), whatever is
+  said of it. Tried and dropped: a reader of "no", "without" and "does not
+  apply", which took "Commercial use: No / Commons Clause: Yes" and "not valid
+  without the Commons Clause" for denials; no real file needs it. In a text
+  that is matched as a text it drops nothing (roadmap item 99).
 - **Fragment**: the name is a fragment of a longer name.
 - **Another ID**: another ID written whole, joined to the name by a comma,
   slash, "and" or "or"; an acronym only so.

@@ -44,16 +44,16 @@ def _detected(db: LicenseDatabase, text: str) -> list[str | None]:
     [
         "Exc Name with the Commons Clause",
         "Exc Name with Commons-Clause",
-        "Exc Name + CommonsClause",
+        "Exc Name + CommonsClauseV1",
+        "Exc Name + Commons_Clause_1.0",
+        "Exc Name with Common Clause",
+        "Exc Name with the Common's Clause",
         "Commons Clause + Exc Name",
         "Exc Name (https://commonsclause.com/)",
-        "Exc Name.\n\n# The Commons\n# Clause applies.",
-        # One mention denies it, the other does not.
-        "Exc Name without Commons Clause, or Exc Name with Commons Clause",
-        # A denial of something else.
-        "Exc Name. You may not sell it: the Commons Clause",
-        "Exc Name. Do not remove the Commons Clause",
-        "Exc Name with the Commons Clause, which does not apply to tests",
+        "Exc Name.\n\n# The Commons\n# Clauses apply.",
+        # A "no" or "not" beside it may be of something else, or of a limit.
+        "Exc Name. Commercial use: No\nCommons Clause: Yes",
+        "Exc Name, not valid without the Commons Clause",
         "Exc Name. The Commons Clause does not apply to tests",
     ],
 )
@@ -66,17 +66,12 @@ def test_a_clause_added_to_the_licence(db: LicenseDatabase, text: str) -> None:
 @pytest.mark.parametrize(
     "text",
     [
-        "Exc Name without the Commons Clause",
-        "Exc Name, no Commons Clause",
-        "Exc Name, not the Commons Clause",
-        "Exc Name. It does not use the Commons Clause",
-        "Exc Name. It doesn't include any Commons Clause",
-        "Exc Name, never subject to the Commons Clause",
-        "Exc Name. The Commons Clause does not apply",
-        "Exc Name. The Commons Clause no longer applies",
+        "Exc Name. See the Creative Commons clauses",
         "Exc Name of the commons. This clause applies",
+        "Exc Name. The common clausewitz is a font",
+        "Exc Name. An uncommon clause",
     ],
 )
-def test_a_clause_not_added_to_the_licence(db: LicenseDatabase, text: str) -> None:
+def test_another_clause_or_commons(db: LicenseDatabase, text: str) -> None:
     assert hits(db, text) == ["Exc-1.0"]
     assert _detected(db, text) == ["Exc-1.0"]

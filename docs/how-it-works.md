@@ -215,7 +215,7 @@ A fast path for inputs under 30 words (names, IDs, brief expressions):
   whole (its grant aside), a dash glued to a word end, the LGPL's or
   AGPL's name for the GPL's, a GNU licence joined to it by "or" or "and"
   in its sentence ("LGPL version 2.1 or the Mozilla Public License"), or
-  the Commons Clause named anywhere, unless the words beside it deny it. Of
+  the Commons Clause named anywhere, whatever is said of it. Of
   tied names the one written
   whole (its words in order) beats one put together from scattered words,
   and the most specific of nested names wins. A dropped name that scored
