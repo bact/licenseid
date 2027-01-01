@@ -111,10 +111,8 @@ Clause", 0.902), a tag ("SPDX-License-Identifier: MIT (Commons Clause)", or with
 the clause in the next line), and a JSON `license` whose type names the clause
 and whose URL is that of MIT.
 
-Proposal: a small list of named clauses, Commons Clause first, reported beside
-the match: a fact, as `EXCEPTIONS` is, not a new answer. To settle first: the
-name of the field, and whether it is in `detect()`, `compare()` or both. Measure
-the false hits on the real files.
+Agreed plan: [`added-clauses.md`](added-clauses.md). Next: collect real files
+with the clause.
 
 Not a list of restricting phrases ("may not", "not for"): of 598 licence files
 in 457 wheels, 21 hold one round a whole text and none restricts the package's
