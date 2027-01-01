@@ -76,7 +76,13 @@ their own name in it):
   no answer of `detect()` changed; one more text was named, rightly.
 - "made to Python", the mark `4.` and "PSF is" are side by side. The paragraph
   after the mark is of the last of them, not of the terms
-  (`textruns._goes_past_a_mark`), so the three are one `filled` run.
+  (`textruns._runs_on`), so the three are one `filled` run. So it is in
+  BSD-4-Clause (clause 4), and where parts side by side take the words only with
+  the paragraph (BSD-Attribution-HPND-disclaimer). One paragraph more between
+  them is an added term, and is `added` as before.
+
+A notice or name taken out of a part whose pattern is `.*` is a `filled` run with
+no file words, accepted: the template allows it.
 
 `copyright` says that a run stands in a copyright notice, as a bounded pattern
 reads it. Only a `filled` run, or an added run `before` or `after` the terms,

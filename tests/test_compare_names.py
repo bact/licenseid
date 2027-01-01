@@ -3,9 +3,11 @@
 # SPDX-FileType: SOURCE
 # SPDX-License-Identifier: Apache-2.0
 
-"""``compare()`` of PSF-2.0 with the names of another work in it, as in the
-licence of matplotlib: each is a ``filled`` run, and a changed term is not."""
+"""``compare()`` with the names of another work in the text, as PSF-2.0 in
+the licence of matplotlib: each is a ``filled`` run, a changed term is not."""
 # pylint: disable=redefined-outer-name
+
+import re
 
 import pytest
 from db_asserts import safe_home  # noqa: F401  # pylint: disable=unused-import
@@ -19,13 +21,16 @@ from licenseid.textcorpus import VarRegion
 from licenseid.textruns import _goes_past_a_mark
 
 PSF = "PSF-2.0"
+CMU = "BSD-Attribution-HPND-disclaimer"
+BSD = "BSD-4-Clause"
+IDS = (BSD, CMU, PSF)
 
 
 @pytest.fixture(scope="module")
 def detector(tmp_path_factory: pytest.TempPathFactory) -> LicenseDetector:
-    """A detector on the real text and template of PSF-2.0."""
+    """A detector on the real texts and templates of IDS."""
     folder = tmp_path_factory.mktemp("compare_names")
-    return LicenseDetector(template_texts_db(folder, (PSF,)))
+    return LicenseDetector(template_texts_db(folder, IDS))
 
 
 def renamed() -> str:
@@ -39,9 +44,11 @@ def renamed() -> str:
     return text
 
 
-def inside(detector: LicenseDetector, text: str) -> list[TextRun]:
+def inside(
+    detector: LicenseDetector, text: str, license_id: str = PSF
+) -> list[TextRun]:
     """The runs of *text* but those before and after the licence."""
-    result = detector.compare(text, PSF)
+    result = detector.compare(text, license_id)
     assert result["status"] == "compared"
     return [r for r in result["runs"] or [] if r["place"] not in ("before", "after")]
 
@@ -78,6 +85,54 @@ def test_a_changed_term_is_still_seen(
         assert run in [(r["kind"], r["file_words"]) for r in runs]
     added = set(new.split()) - set(old.split())
     assert all(any(w in (r["file_words"] or "").split() for r in runs) for w in added)
+
+
+def test_a_notice_taken_out_is_filled_by_nothing(detector: LicenseDetector) -> None:
+    """The template allows it (``.*``): the run has no file words."""
+    text = long_text(PSF)
+    start, end = text.index('i.e., "Copyright'), text.index("are retained in")
+    (run,) = inside(detector, text[:start] + text[end:])
+    assert (run["kind"], run["file_words"], run["accepted"]) == ("filled", None, True)
+    assert (run["license_text"] or "").startswith("i e copyright c 2001")
+
+
+def changed(text: str, *edits: tuple[str, str]) -> str:
+    """*text* with each old words (any white space) replaced by the new."""
+    for old, new in edits:
+        text, count = re.subn(r"\s+".join(map(re.escape, old.split())), new, text)
+        assert count
+    return text
+
+
+RENAMED = ("by the organization", "by the Foo Project")
+ACKNOWLEDGED = ("Computing Services", "Foo Services")
+TERM = "Foo Project.\n\nYou may not sell this work."
+
+
+@pytest.mark.parametrize(
+    ("license_id", "edits", "accepted", "added"),
+    [
+        # A part after the mark "4.", and one after an empty line.
+        (BSD, [RENAMED], True, None),
+        (CMU, [ACKNOWLEDGED], True, None),
+        # The same with a term added or changed: not taken as a name.
+        (BSD, [RENAMED, ("Foo Project.", TERM)], False, "neither the name of"),
+        (CMU, [("DISCLAIMS ALL", "GIVES ALL")], False, "carnegie mellon university"),
+    ],
+)
+def test_the_last_paragraph_of_a_part(
+    detector: LicenseDetector,
+    license_id: str,
+    edits: list[tuple[str, str]],
+    accepted: bool,
+    added: str | None,
+) -> None:
+    """Of the part where that takes it, else an added run."""
+    runs = inside(detector, changed(long_text(license_id), *edits), license_id)
+    assert (runs[0]["kind"], runs[0]["accepted"]) == ("filled", accepted)
+    words = [run["file_words"] or "" for run in runs[1:]]
+    assert len(words) == (added is not None)
+    assert all(run.startswith(added or "") for run in words)
 
 
 def _template(name: str, match: str, around: str = "kept in {} by all") -> str:

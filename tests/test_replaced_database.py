@@ -27,7 +27,7 @@ from licenseid.database import LicenseDatabase
 from licenseid.detector import LicenseDetector
 from licenseid.errors import DatabaseNotReadyError
 
-OUTDATED_7 = f"database: build v7 outdated: current v13{UPDATE_ACTION}"
+OUTDATED_7 = f"database: build v7 outdated: current v14{UPDATE_ACTION}"
 TEXT = UNNAMED_TEXT
 
 CALLS: dict[str, Callable[[LicenseDetector], object]] = {

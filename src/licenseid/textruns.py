@@ -257,10 +257,27 @@ def _name_only(pair: Pair, fill: Span) -> Span:
     return low, max((at for at in pair.paragraphs if low < at < high), default=high)
 
 
+def _runs_on(pair: Pair, chain: Sequence[VarRegion], fill: Span) -> bool:
+    """Whether the last paragraph of *fill* is of a part of *chain*, not of the
+    terms: it is the only one, and a part with words follows a list mark ("made
+    to Python", "4.", "PSF is" of PSF-2.0), or the parts take the words with it
+    and not without it. A paragraph more is an added term."""
+    low, high = fill
+    breaks = [at for at in pair.paragraphs if low < at < high]
+    if len(breaks) != 1:
+        return False
+    if _goes_past_a_mark(chain):
+        return True
+    own = pair.licence[chain[0].start : max(part.end for part in chain)]
+    return (
+        _taken(chain, own, pair.file[low:high])[0]
+        and not _taken(chain, own, pair.file[low : breaks[0]])[0]
+    )
+
+
 def _goes_past_a_mark(chain: Sequence[VarRegion]) -> bool:
     """Whether *chain* has a part with words after a list mark that is not
-    its first: "made to Python", "4.", "PSF is" of PSF-2.0. The paragraph after
-    the mark is of that part, not of the terms."""
+    its first."""
     marks = [at for at, part in enumerate(chain) if part.pattern == _MARK_PATTERN]
     return any(
         0 < at and any(part.end > part.start for part in chain[at + 1 :])
@@ -292,7 +309,7 @@ def _fills(pair: Pair, matches: _Matches) -> tuple[list[Run], list[tuple[Span, S
         if fill is None or (start == end and fill[0] == fill[1]):
             continue
         words = pair.file[slice(*fill)]
-        if words != pair.licence[start:end] and not _goes_past_a_mark(chain):
+        if words != pair.licence[start:end] and not _runs_on(pair, chain, fill):
             fill = _name_only(pair, fill)
             words = pair.file[slice(*fill)]
         if words != pair.licence[start:end]:
