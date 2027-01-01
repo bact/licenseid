@@ -26,6 +26,11 @@ and this project adheres to
   Commons Clause gives no answer (`REASON=added clause`), not the licence
   alone; read the licence of an unchanged text from `TEXTS` ([#436])
 
+### Fixed
+
+- `compare()` no longer calls a sentence put into the disclaimer of HPND or
+  HPND-sell-variant `after` the licence: its place is `optional`
+
 ## [0.11.3] - 2027-01-01
 
 ### Changed

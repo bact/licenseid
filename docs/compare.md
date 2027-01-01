@@ -130,7 +130,8 @@ or replaceable.
   licence where a line break stands between them, and in HTML. Read its words.
 - A licence ends, for a run's place, at its last word that can neither be left out
   nor be replaced. The whole disclaimer of HPND and HPND-sell-variant can be
-  left out, so words put into it can be `after`. Read them.
+  left out: words put into it are `optional`, but `after` right before it, or in
+  the place of a part of it left out. Read them.
 
 ## What it does not show
 

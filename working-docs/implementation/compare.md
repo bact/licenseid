@@ -32,7 +32,7 @@ there is no score and no verdict, and `detect()` does not change.
 
 | `place` | Where the run stands |
 | --- | --- |
-| `before`, `after` | outside the terms; an optional title or appendix is no term |
+| `before`, `after` | outside the terms; an optional title or appendix is no term, but the disclaimer of HPND is (`textruns._in_last_terms`), and words in it are `optional` |
 | `inside` | in the terms |
 | `optional` | in a part the template marks optional; it can hold terms (LGPL-3.0, HPND) |
 | `variable` | in a replaceable part of the template |

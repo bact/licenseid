@@ -434,6 +434,12 @@ class _Places:
         self.inside = inside
         self.joined = pair.joined
         self.left_out = _left_out(self.of, matches)
+        self.kept = [at is not None for at in matches.of]
+        # What follows the last fixed word is more of the terms where a name
+        # is near (HPND: "and that the name of" a holder "not be used"). In the
+        # appendix of Apache-2.0 a name stands farther on.
+        tail = self.of[self.last + 1 :]
+        self.ends_in_terms = "variable" in tail[:FRAGMENT_WORDS]
 
     def added(self, licence: Span, file: Span) -> Place:
         """The place of the words *file* that stand where the words *licence*
@@ -452,8 +458,26 @@ class _Places:
             # The last words may be replaceable: "in the software" of MIT.
             between = set(self.of[self.last + 1 : start])
             joins = between <= {"variable"} and self.joined(file[0])
-            return self.inside if joins else "after"
+            if joins:
+                return self.inside
+            # In the place of a part left out it can be a name that is not.
+            return "optional" if self._in_last_terms(end) else "after"
         return self.inside
+
+    def _in_last_terms(self, at: int) -> bool:
+        """Whether words added before the licence word *at* stand in terms that
+        may be left out (the disclaimer of HPND) and that the file keeps: matched
+        words of them on both sides, with only replaceable ones between."""
+        if not self.ends_in_terms:
+            return False
+        before, after = at - 1, at
+        while self.of[before] == "variable":
+            before -= 1
+        while after < len(self.of) and self.of[after] == "variable":
+            after += 1
+        return after < len(self.of) and all(
+            self.of[word] == "optional" and self.kept[word] for word in (before, after)
+        )
 
     def missing(self, licence: Span, file: int) -> list[Run]:
         """A run for each stretch of the words *licence* of one place, missing
