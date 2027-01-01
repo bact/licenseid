@@ -15,7 +15,8 @@ and this project adheres to
 
 - **Breaking change:** the database keeps more replaceable parts of licence
   texts (build 14): run `licenseid update` after the upgrade, else `detect`,
-  `resolve` and `is-*` refuse it (`build v13 outdated`) ([#431])
+  `compare()` and `is-*` refuse it (`build v13 outdated`), and `resolve` warns
+  and reads the list in the package ([#431])
 
 ### Fixed
 
