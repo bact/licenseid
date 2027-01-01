@@ -210,6 +210,29 @@ def test_a_part_after_a_list_mark(
 
 
 @pytest.mark.parametrize(
+    "words",
+    [
+        "The names of the copyright holder and its contributors",
+        "the name of the copyright holder nor the names of its contributors",
+        "Foo Labs and its contributors",
+        "its contributors",
+    ],
+)
+def test_a_ban_turned_round_after_a_list_mark_is_added(
+    detector: LicenseDetector, words: str
+) -> None:
+    """Clause 4 of BSD-4-Clause, "Neither ... may be used to endorse": its
+    opening is a part after a mark, as the name that ends clause 3."""
+    ban = "Neither the name of the copyright holder nor the names of its contributors"
+    text = long_text(BSD)
+    assert ban in text
+    runs = inside(detector, text.replace(ban, words), BSD)
+    added = [run["file_text"] for run in runs if run["kind"] == "added"]
+    assert added == [f"{words} may"]
+    assert all("\n\n" not in (r["file_text"] or "") for r in runs if not r["accepted"])
+
+
+@pytest.mark.parametrize(
     ("patterns", "words", "expected"),
     [
         (("by foo.*", "bar makes"), "by foo ltd | bar makes", True),
