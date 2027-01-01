@@ -19,7 +19,7 @@ from timing import slack
 from licenseid import LicenseDatabase, resolve
 from licenseid.detector import LicenseDetector
 from licenseid.questions import before_questions, questioned
-from licenseid.ruleread import asks
+from licenseid.ruleread import asks, doubted
 
 PROSE = (
     "A tool that reads files and prints them. It has many options for use, and"
@@ -147,25 +147,37 @@ def test_questioned_reads_right_after_the_licence(after: str, asked: bool) -> No
 
 
 @pytest.mark.parametrize(
-    ("text", "asked"),
+    ("value", "asked"),
     [
-        ("a b c d e f g h MIT?", True),
-        ("a b c d e f g h i j k MIT?", True),
         ("(MIT) (?)", True),
-        ("MIT License. Why not GPL-3.0?", False),
-        ("MIT License\n?", False),
-        ("Is it GPL-2.0 or later?", True),
-        ("GNU General Public License v2.0 or later?", True),
         ("MIT? OR ISC", True),
-        ("License\n=======\n\nMIT License (?)", True),
-        ("MIT License. Any questions?", False),
+        ("GNU General Public License v2.0 or later?", True),
+        ("MIT # need zlib?", False),
         ("? MIT", False),
+        ("https://opensource.org/licenses/MIT?", False),
     ],
 )
-def test_a_short_value_asks_about_a_licence(
-    bundle_db: LicenseDatabase, text: str, asked: bool
+def test_a_tag_asks_about_its_own_licence(
+    bundle_db: LicenseDatabase, value: str, asked: bool
 ) -> None:
-    assert asks(bundle_db, text) is asked
+    assert asks(bundle_db, value) is asked
+
+
+@pytest.mark.parametrize(
+    ("text", "about"),
+    [
+        ("Is it GPL-2.0 or later?", {"GPL-2.0"}),
+        ("a b GNU General Public License v2.0 or later?", {"GPL-2.0"}),
+        ("License\n=======\n\nMIT License (?)", {"MIT"}),
+        ("MIT License. Any questions?", set()),
+        ("MIT License\n?", set()),
+        ("MIT or zlib?", {"MIT", "Zlib"}),
+    ],
+)
+def test_a_short_value_doubts_what_its_question_names(
+    bundle_db: LicenseDatabase, text: str, about: set[str]
+) -> None:
+    assert doubted(bundle_db, text) == about
 
 
 @pytest.mark.filterwarnings("ignore::licenseid.LicenseIdWarning")
@@ -182,6 +194,10 @@ def test_a_short_value_asks_about_a_licence(
         "License: MIT ? see LICENSE file",
         "SPDX-License-Identifier: MIT ? 2020 Foo",
         "MIT License. Why not GPL-3.0?",
+        "MIT License. Need zlib?",
+        "A small tool that reads files. Released under the MIT License. Need zlib?",
+        "// SPDX-License-Identifier: MIT - Need zlib?",
+        '{"license": "https://opensource.org/licenses/MIT?"}',
         "MIT License\nCopyright (c) 20?? Foo",
         "License: MIT\nWhat?",
         "MIT License (https://x.org/?)",
@@ -209,7 +225,8 @@ def test_an_npm_type_with_a_question_mark_hides_its_url(
 
 def test_a_long_run_of_marks_is_read_once(bundle_db: LicenseDatabase) -> None:
     start = time.monotonic()
-    assert not asks(bundle_db, "a b c d e f g h " + "?." * 20_000)
+    assert not doubted(bundle_db, "a b c d e f g h " + "?." * 20_000)
+    assert asks(bundle_db, "MIT" + " ?" * 50_000 + " x")
     assert not any(before_questions("MIT" + "?" * 200_000 + ">"))
     assert not questioned("MIT" + " (" * 200_000, 3)
     assert time.monotonic() - start < slack(1.0)

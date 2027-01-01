@@ -7,19 +7,24 @@
 (:func:`detect_read`), and whether it read it by a rewrite rule, for
 the ``EXACT`` of a tag or a field (roadmap item 52)."""
 
+import re
 import unicodedata
 from collections.abc import Iterator
 from itertools import takewhile
+from typing import Final
 
 from licenseid.exprtokens import LINE_BREAKS
 from licenseid.hiddenchars import cuts_hidden
 from licenseid.listlookup import ListLookup, NamesInUse
+from licenseid.plusoperator import grant_stem
 from licenseid.questions import before_questions
 from licenseid.resolvefirst import MIN_TEXT_WORDS, is_exact, was_cut
 from licenseid.resolver import as_read, line_break, resolve_with
 from licenseid.resolvereason import CHARACTER_CONDITIONS
 from licenseid.resolvertypes import Resolution
 from licenseid.types import CandidateMatch, RawMatch
+
+_RE_ID: Final = re.compile(r"[\w.+-]+")
 
 
 def detect_read(db: ListLookup, value: str) -> Resolution:
@@ -32,17 +37,37 @@ def detect_read(db: ListLookup, value: str) -> Resolution:
     return resolve_with(NamesInUse(db), value)
 
 
-def asks(db: ListLookup, text: str) -> bool:
-    """Whether *text*, a value and no sentence, puts a question mark on a
-    licence (``MIT (?)``, ``Is it GPL-2.0 or later?``): its author is not
-    sure, and ``resolve()`` refuses it, so no other reader answers. A question
-    about something else (``MIT License. Any questions?``) does not count."""
+def asks(db: ListLookup, value: str) -> bool:
+    """Whether *value*, a tag's or a manifest field's, is a licence with a
+    question mark (``MIT (?)``, ``GPL-2.0 or later?``): its author is not
+    sure, and ``resolve()`` refuses it. Not a web address, which ``resolve()``
+    reads with its "?", nor a question behind the licence (``MIT # need
+    zlib?``)."""
+    words = next(before_questions(value), None)
+    if words is None or detect_read(db, " ".join(words))["expression"] is None:
+        return False
+    return detect_read(db, value)["expression"] is None
+
+
+def doubted(db: ListLookup, text: str) -> set[str]:
+    """The licences, each without its grant, that a question mark of *text*, a
+    short value, is about (``Is it MIT?``). One of them is no answer; another
+    licence is (``MIT License. Need zlib?``)."""
+    found: set[str] = set()
     for words in before_questions(text):
-        words = words[-MIN_TEXT_WORDS:]
-        ends = (" ".join(words[at:]) for at in range(len(words)))
-        if any(detect_read(db, end)["expression"] for end in ends):
-            return True
-    return False
+        last = words[-MIN_TEXT_WORDS:]
+        for at in range(len(last)):
+            read = detect_read(db, " ".join(last[at:]))["expression"] or ""
+            found.update(map(grant_stem, _RE_ID.findall(read)))
+    return found - {"AND", "OR", "WITH"}
+
+
+def not_doubted(db: ListLookup, text: str, found: list[RawMatch]) -> list[RawMatch]:
+    """*found*, the name hits of *text*, but none where a question mark is
+    about the first of them."""
+    if found and grant_stem(found[0]["license_id"]) in doubted(db, text):
+        return []
+    return found
 
 
 def as_declared(db: ListLookup, value: str, found: list[RawMatch]) -> list[RawMatch]:

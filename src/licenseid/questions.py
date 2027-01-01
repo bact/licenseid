@@ -23,7 +23,7 @@ from typing import Final
 _MARKS: Final = r"[?\uff1f]+(?![\w>?\uff1f])"
 # After a space it asks only where no word follows on the line: in "MIT
 # License ? 2020 Foo" it is a (c) or a dash in another encoding.
-_ASKING: Final = rf"(?:(?<!\s){_MARKS}|{_MARKS}(?![^\w\r\n]*\w))"
+_ASKING: Final = rf"(?:(?<!\s){_MARKS}|{_MARKS}(?![^\w\r\n?\uff1f]*\w))"
 # A run is read at its first mark only.
 _RE_QUESTION: Final = re.compile(rf"(?<![?\uff1f]){_ASKING}")
 # What may stand between a licence and the question mark about it: the words
@@ -34,8 +34,6 @@ _RE_ASKED: Final = re.compile(
     r"(?:(?![\r\n])[\s()\[\]{}\"'`!*\u200b\u2018-\u201d])*" + _ASKING,
     re.IGNORECASE,
 )
-# A question with one of these is about something else ("why not GPL-3.0?").
-_ELSE: Final = frozenset({"how", "what", "which", "why"})
 _ROUND: Final = "()[]{}\"'`!*"
 #: The marks of a short value looked at: a real one has one or two.
 MARKS_READ: Final = 4
@@ -43,13 +41,10 @@ MARKS_READ: Final = 4
 
 def before_questions(text: str) -> Iterator[list[str]]:
     """The words on the line of *text* before each of its first question
-    marks that ask, without the marks round them (``(MIT) (?)``: ``MIT``);
-    not those of a question about something else (``_ELSE``)."""
+    marks that ask, without the marks round them (``(MIT) (?)``: ``MIT``)."""
     for mark in islice(_RE_QUESTION.finditer(text), MARKS_READ):
         line = re.split(r"[\r\n]", text[: mark.start()])[-1]
-        words = [bare for word in line.split() if (bare := word.strip(_ROUND))]
-        if _ELSE.isdisjoint(word.lower() for word in words):
-            yield words
+        yield [bare for word in line.split() if (bare := word.strip(_ROUND))]
 
 
 def questioned(text: str, end: int) -> bool:

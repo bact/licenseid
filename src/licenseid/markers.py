@@ -389,13 +389,12 @@ class MarkerDetector:
         # A bundle can repeat one tag thousands of times; one lookup does.
         tags = [] if self.tags_of_parts(text) else self._spdx_tag_values(text)
         for value in dict.fromkeys(tags):
-            if asks(self.db, value):
-                continue  # "MIT?"
             if cut_by_non_ascii(value):
                 # Refused whole (no guess), but said: no match is not silence.
                 warn("input", "invalid", one_line(value))
             found = hidden_cut(value, self.resolve_license_value(value, 1.0))
-            candidates.extend(found_by("tag", found))
+            if found and not asks(self.db, value):  # "MIT?"
+                candidates.extend(found_by("tag", found))
 
         # 2. License metadata field (e.g. in package.json / pyproject.toml)
         fields = self._RE_LICENSE_FIELD.finditer(text) if read_fields else ()
