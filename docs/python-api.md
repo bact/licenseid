@@ -131,7 +131,8 @@ order the input gives them, the same whatever the answer (`None` when none was
 found, for a `license_id`, an input under 40 words, or one too large to
 search). `clauses` is a list of `str`, or `None`: the clauses added to a licence
 that the input holds. Most such inputs have no answer, so no result to hold it:
-the `clause` of a run of [`compare()`](compare.md) names it then. What each key
+the command `detect -v` prints it then, and `clause` in the runs of
+[`compare()`](compare.md) names it where the licence is located. What each key
 holds is in [the record of `detect`](detect-record.md),
 under its name in upper case: [`COVERAGE`](detect-record.md#coverage),
 [`SAME_TEXT`](detect-record.md#same_text),
