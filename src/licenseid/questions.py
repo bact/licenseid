@@ -6,9 +6,10 @@
 """The one reader of a question mark about a licence (``MIT?``, ``MIT (?)``).
 
 It says that the author is not sure, so ``resolve()`` refuses the value, and
-the readers of a tag, a field, a sentence and a short value ask here. Only a
-mark right after the licence counts: of 19,533 real texts none has one, and
-some ask about something else ("What license? MIT"). A GNU or MPL notice does
+the readers of a field and a sentence ask here; ``licenseid.ruleread`` asks
+for a tag, a manifest's field and a short value. Only a mark right after the
+licence counts: of 19,533 real texts none has one, and some ask about
+something else ("What license? MIT"). A GNU or MPL notice does
 not ask. Another mark after a tag's licence (``MIT...``, ``MIT -->``) says
 nothing of the kind and keeps its answer.
 """

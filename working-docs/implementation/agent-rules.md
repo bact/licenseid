@@ -119,7 +119,7 @@ be: [spdx-expression-reading.md](spdx-expression-reading.md).
 - A question mark right after a licence (`MIT?`, `MIT (?)`, `GPL-2.0 or later
   ?`) says that the author is not sure: no answer, as `resolve()` refuses it.
   `questions.questioned` is asked for a field and a sentence in a text,
-  `ruleread.asks` for a tag and a manifest's field, `ruleread.not_doubted` for
+  `ruleread.asks` for a tag and a manifest's field, `ruleread.asks_about` for
   the name hit of a value under 30 words: only a question about the licence
   answered counts ("MIT License. Need zlib?" stays `MIT`). A GNU or MPL notice
   does not ask. None of 19,533 real texts has the mark, and many have a question

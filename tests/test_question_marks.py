@@ -180,6 +180,21 @@ def test_a_short_value_doubts_what_its_question_names(
     assert doubted(bundle_db, text) == about
 
 
+@pytest.mark.parametrize(
+    "name",
+    [
+        "Creative Commons Attribution Non Commercial Share Alike 3.0 Unported",
+        "Creative Commons Attribution Share Alike 2.0 Generic",
+    ],
+)
+def test_a_doubted_name_gives_no_guess_at_another_licence(
+    bundle_db: LicenseDatabase, name: str
+) -> None:
+    detector = LicenseDetector(bundle_db.location)
+    assert detector.detect(f"Is it {name}!")
+    assert detector.detect(f"Is it {name}?") == []
+
+
 @pytest.mark.filterwarnings("ignore::licenseid.LicenseIdWarning")
 @pytest.mark.parametrize(
     "text",

@@ -282,7 +282,7 @@ before changing a reader or a test of one. The one reader of each thing:
   hold every reader to it).
 - A question mark right after a licence (`MIT?`): no answer, as `resolve()`
   refuses it (`questions`; `ruleread.asks` for a tag or a manifest's field,
-  `not_doubted` for a name hit). It must be about the licence answered: "MIT
+  `asks_about` for a name hit). It must be about the licence answered: "MIT
   License. Need zlib?" stays `MIT`.
 - "+": `plusoperator.PLUS_OPERATOR` (`strip_plus_operator`,
   `replace_plus_operator`, `plus_after_qualifier`; standard library only): right
