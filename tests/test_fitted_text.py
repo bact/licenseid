@@ -168,6 +168,7 @@ def test_a_cut_text_doubts_only_another(
 
 
 def test_the_fingerprints_of_a_licence_are_its_own(detector: LicenseDetector) -> None:
+    """Of a licence in the database; none of one that is not."""
     read = own_fingerprints(detector.db)
     kept = read("TINY-1.0")
     assert kept and all(ngram in " ".join(PARTS["TINY-1.0"]) for ngram in kept)
