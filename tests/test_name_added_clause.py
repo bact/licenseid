@@ -49,6 +49,9 @@ def _detected(db: LicenseDatabase, text: str) -> list[str | None]:
         "Exc Name with Common Clause",
         "Exc Name with the Common's Clause",
         "Commons Clause + Exc Name",
+        "Exc Name (Commons: Clause)",
+        "Exc Name with Common_Clause",
+        "Exc Name with Common/Clause",
         "Exc Name (https://commonsclause.com/)",
         "Exc Name.\n\n# The Commons\n# Clauses apply.",
         # A "no" or "not" beside it may be of something else, or of a limit.

@@ -21,15 +21,16 @@ from typing import Final
 
 # What may stand between two words of a name: white space, a line break with its
 # comment mark, emphasis, quote marks, a dash, an HTML tag ("<b>Commons</b>
-# Clause"); no mark that ends a phrase ("for the commons. Clause 3"). Each
-# character fits one branch and the gap is bounded: linear on any input.
-_GAP: Final = r"(?:<[^<>]{0,20}>|&nbsp;|[\r\n][ \t]{0,8};|[^\w.,:;!?<&]|_){0,40}"
+# Clause"); no mark that ends a phrase ("the commons. Clause 3"). Bounded, as
+# each use of it is: linear on any input.
+_MARK: Final = r"<[^<>]{0,60}>|&nbsp;|[\r\n][ \t]{0,8}(?:;|//)|[^\w.,:;!?<&(/]"
+_GAP: Final = rf"(?:{_MARK}|[_/]){{0,40}}"
 # The second form is "Common Clause" and "Common's Clause", as some write it.
-# "A common clause", "in common" and "common clauses" are plain English, and
-# "common_clause" or "common/clause.h" is code.
+# "In common, clause 3" is plain English, "common_clause" and "common/clause.h"
+# code. It may end in "s", a version or "License" ("Common ClauseV1").
 _ADDED_CLAUSE: Final = re.compile(
-    rf"(?<![a-z])(?:(creative{_GAP})?commons{_GAP}clause"
-    r"|(?<!\ba\s)(?<!\bin\s)common(?:['\u2019]s)?[\s*#-]{1,12}clause(?![a-z]))",
+    rf"(?<![a-z])(creative{_GAP})?(?:commons{_GAP}clause"
+    rf"|(?<!\bin\s)common(?:['\u2019 ]?s)?(?:{_MARK}){{0,40}}clause(?![a-km-rt-uw-z]))",
     re.IGNORECASE,
 )
 
