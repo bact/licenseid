@@ -187,7 +187,7 @@ comma and `/` are not separators here (`not an SPDX operator: ,`; a `/` between
 IDs is read first, as [IDs joined by a slash](#ids-joined-by-a-slash) says). A
 part is not split again, so a `;` in brackets inside a part is not read as a
 list. `steps` holds only what was done to the whole before the split (`trim`,
-`unquote`, `brackets`).
+`separator` for an end mark after quotes, `unquote`, `brackets`).
 
 ### Quote marks
 
@@ -341,13 +341,15 @@ field; the channel decides only where the value starts and ends. [How
 - A tag with a licence right after a mark gives no answer (`MIT/Apache-2.0`,
   `MIT, ISC`); a `license` field reads the `/` of IDs, as `resolve()` does,
   and a tag never does. In a tag, prose such as `MIT, see LICENSE` keeps
-  `MIT`.
+  `MIT`, and so does a mark at the end (`MIT?`, `MIT...`, `MIT -`), which a
+  `license` field refuses.
 - A tag and a field still read U+001C to U+001F between two words as white
   space, and a tag's value ends at a CR or LF only.
 - `license_id` declares one licence, judged as `--id` is, and follows these
   rules too: a line break or U+001C to U+001F before its `WITH` gives no
   answer, and U+001C to U+001F at its end make it inexact; a zero-width
-  character at its end is still refused, as it is no ID's shape.
+  character at its end is still refused, as it is no ID's shape. It takes
+  brackets (`(MIT)`), but no quote mark and no end mark (`"MIT"`, `MIT.`).
 - `detect()` reads an input, a file's text, whose lines are its layout:
   there a line break still reads as a space, but not in a manifest's
   `license` field, which is one declared value, refused as here.
