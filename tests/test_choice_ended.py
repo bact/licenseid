@@ -134,12 +134,15 @@ STANDS = [
     "- MIT: see LICENSE-MIT for details\n- Apache-2.0: see LICENSE-APACHE",
     "- LICENSE-MIT: MIT\n- LICENSE-APACHE: Apache-2.0",
     "- The library is MIT\n- The tests are MIT",
-    "- The library is under MIT or Apache-2.0",
+    "- The library is under MIT or Apache-2.0\n- The docs are under MIT",
     "The library is MIT and the examples are ISC.",
     "- MIT: https://spdx.org/licenses/MIT\n"
     + "- Apache-2.0: https://spdx.org/licenses/Apache-2.0",
     "Files of others:\n\n- The library: MIT\n- The server: Apache-2.0",
     "The default is MIT.",
+    "- MIT for the code\n- Apache-2.0 for the code",
+    "This project is licensed under terms that need no commercial license.",
+    "Foo is now released under open terms rather than a proprietary license.",
     # Why there are two, and what each is called.
     "- MIT for simplicity\n- Apache-2.0 for patent protection",
     "Choose MIT for small projects and Apache-2.0 for large ones.",

@@ -159,6 +159,8 @@ _RE_NOT_OPEN: Final = re.compile(
     rf"|source[\s-]available)\s+(?:[\w-]+\s+){{0,2}}?{_LICENCE}\b",
     _FLAGS,
 )
+# What is granted without one: "under terms that need no commercial license".
+_RE_NONE: Final = re.compile(r"\b(?:no|without|rather|that|which)\b", _FLAGS)
 # A part of a work, by its noun: "the server", "everything else".
 _PART: Final = (
     r"(?:(?:the|all|our|its)\s+)?(?:\w+\s+)?(?:back-?end|binar(?:y|ies)|bindings?"
@@ -169,10 +171,10 @@ _PART: Final = (
 # One licence for a part: "MIT for the library", "the server is under MIT",
 # "Server: MIT". Not a reason ("MIT for simplicity") nor an option's name.
 _RE_LICENCE_FOR: Final = re.compile(
-    rf"(?P<licence>.{{2,50}}?)\s+for\s+(?:{_PART})\.?", _FLAGS
+    rf"(?P<licence>.{{2,50}}?)\s+for\s+(?P<part>{_PART})\.?", _FLAGS
 )
 _RE_PART_IS: Final = re.compile(
-    rf"(?:{_PART})(?::|\s+(?:is|are)(?:\s+licen[cs]ed)?(?:\s+under)?)"
+    rf"(?P<part>{_PART})(?::|\s+(?:is|are)(?:\s+licen[cs]ed)?(?:\s+under)?)"
     r"\s+(?P<licence>\w.{1,50})",
     _FLAGS,
 )
@@ -264,21 +266,23 @@ def _another(
     named = names(licence)
     if named:
         return named.isdisjoint(offer)
-    closed = _RE_NOT_OPEN.search(licence)
+    closed = _RE_NOT_OPEN.search(_RE_NONE.split(licence, maxsplit=1)[0])
     return closed is not None and _named(closed["name"], _any).isdisjoint(offer)
 
 
 def _of_parts(after: str, offer: set[str], names: Callable[[str], set[str]]) -> bool:
     """Whether the first paragraph *after* a choice gives two licences of its
     *offer* each to a part of the work, so that it is no choice."""
-    parts: set[str] = set()
+    parts: dict[str, set[str]] = {}
     for _, sentence in _pairs(after.lstrip()[:_PARTS].split("\n\n", maxsplit=1)[0]):
         for clause in _RE_AND.split(sentence):
             found = _RE_LICENCE_FOR.fullmatch(clause) or _RE_PART_IS.fullmatch(clause)
             named = names(found["licence"]) if found else set()
-            if len(named) == 1:
-                parts |= named & offer
-    return len(parts) > 1
+            if found and len(named) == 1:
+                for licence in named & offer:
+                    parts.setdefault(licence, set()).add(found["part"].lower())
+    # Two licences for the same part are a choice still.
+    return len({frozenset(of) for of in parts.values()}) > 1
 
 
 def _any(_: str) -> bool:
