@@ -528,7 +528,7 @@ def test_a_huge_input_does_not_exceed_the_sql_variable_limit(
     path = make_ready_file_db(tmp_path / "big.db")
     db = LicenseDatabase(str(path), create=False)
     words = " ".join(f"w{i}x" for i in range(40_000))
-    assert isinstance(db.find_fingerprint_hits(words), dict)
+    assert not db.find_fingerprint_hits(words).ngrams
 
 
 @posix_only  # chmod

@@ -26,6 +26,7 @@ from licenseid.dbcache import TableCache
 from licenseid.dbreads import list_texts
 from licenseid.detector import LicenseDetector
 from licenseid.detectrequest import target_text_of
+from licenseid.fingerprint import FingerprintHits
 
 BODY = UNNAMED_TEXT
 
@@ -70,7 +71,7 @@ def _during_fingerprints(
     real = LicenseDatabase.find_fingerprint_hits
     calls: list[int] = []
 
-    def hits(self: LicenseDatabase, norm_input: str) -> dict[str, float]:
+    def hits(self: LicenseDatabase, norm_input: str) -> FingerprintHits:
         calls.append(1)
         act(len(calls))
         return real(self, norm_input)

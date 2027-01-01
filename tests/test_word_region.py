@@ -237,7 +237,7 @@ def test_the_input_is_coded_once_and_only_when_asked() -> None:
 CANDIDATE: CandidateMatch = {"license_id": "T-1.0", "search_text": TEXT}
 
 
-class Fixed:  # pylint: disable=too-few-public-methods
+class Fixed:
     """Regions that give one span for every candidate."""
 
     def __init__(self, span: tuple[int, int] | None) -> None:
@@ -246,6 +246,9 @@ class Fixed:  # pylint: disable=too-few-public-methods
     def region(self, license_id: str, text: str) -> tuple[int, int] | None:
         del license_id, text
         return self.span
+
+    def fitted(self, license_id: str, text: str) -> None:
+        """No part is left out."""
 
 
 def aligned_lengths(

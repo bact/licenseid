@@ -658,9 +658,8 @@ class LicenseDetector:
         marker_boosts: dict[str, float] | None = None,
         is_pure: bool = True,
     ) -> list[InternalMatch]:
-        """Rank candidates using dynamic sliding window and
-        marker-boosted scoring; *texts* is the whole-text search of the
-        normalised input (``TextCandidates.norm_input``)."""
+        """Rank candidates by similarity and the boosts of their markers;
+        *texts* is the whole-text search of the normalised input."""
         norm_input = texts.norm_input
         enable_popularity = data.get("enable_popularity", self.enable_popularity)
         parts = text_parts(self.db)
@@ -676,6 +675,7 @@ class LicenseDetector:
             enable_popularity,
         )
         ranked = doubt_floors(ranked, texts, self.db)
-        boost_by_fingerprint(ranked, self.db.find_fingerprint_hits(norm_input))
+        hits = self.db.find_fingerprint_hits(norm_input)
+        boost_by_fingerprint(ranked, hits, candidates)
         ranked.sort(key=ranking_key())
         return ranked

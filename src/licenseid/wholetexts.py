@@ -42,6 +42,7 @@ from dataclasses import dataclass
 from typing import Final, NamedTuple
 
 from licenseid import textlocate
+from licenseid.fittedtext import fitted_text
 from licenseid.textcorpus import (
     CodedText,
     CorpusEntry,
@@ -187,7 +188,8 @@ def _fits(coded: CodedText, source: _Input) -> bool:
 def _entry_windows(
     entry: CorpusEntry, source: _Input, budget: Budget
 ) -> list[tuple[CodedText, Window]]:
-    """The windows of *entry*'s text and core that pass the sample check."""
+    """The windows of *entry*'s text, of its core and of its text without the
+    optional parts the input lacks (``fittedtext``) that pass the sample check."""
     text, core = entry.text, entry.core
     if len(text.codes) < MIN_WORDS or (core is None and not _fits(text, source)):
         return []
@@ -196,6 +198,12 @@ def _entry_windows(
     share = sample_share(text.codes, source.index)
     if share >= MIN_VOTE_SHARE and _fits(text, source):
         found += [(text, w) for w in windows(text.codes, source.index, n_input, budget)]
+    # Less than the text, as the core is: half the share lets it be tried.
+    tried = share >= CORE_SAMPLE_FACTOR * MIN_VOTE_SHARE
+    fitted = fitted_text(text, source.index) if tried else None
+    if fitted is not None and len(fitted.codes) >= MIN_WORDS:
+        places = windows(fitted.codes, source.index, n_input, budget)
+        found += [(fitted, w) for w in places]
     if core is None:
         return found
     core_share = CORE_SAMPLE_FACTOR * MIN_VOTE_SHARE * len(core.text) / len(text.text)

@@ -1,6 +1,6 @@
 ---
 Created: 2026-05-07
-Last-Modified: 2026-12-24
+Last-Modified: 2027-01-01
 SPDX-FileContributor: Arthit Suriyawongkul
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
@@ -435,6 +435,19 @@ Against the core the two scored 0.9911 and 0.996.
   (`CORE_MIN_SHARE`), by sorted words. The higher similarity counts, and
   coverage is counted over the text that won. `EXACT` stays a whole-text
   match, so a copy without the optional parts is never exact.
+- **Some parts, not all.** A copy may keep one optional part and leave out
+  another: it fits neither the whole text nor the core. Of 593 such copies of
+  List texts (each part of 8 words or more left out alone, or kept alone), 13
+  had a wrong first answer: CC-BY-NC-ND-4.0 without its closing notice read as
+  CC-BY-ND-4.0, AFL-2.1 (simplejson) as AFL-2.0. `fittedtext` compares with
+  the text less the parts the input lacks: 3 are left, none a wrong licence at
+  0.8. `TEXTS` names 35 more. Of 19,390 real files one answer moves
+  (dbus-python: AFL-2.0, wrong, to none: several texts).
+- **The fingerprint bonus.** All fingerprints of AFL-2.1 are in the essay a
+  copy leaves out, so AFL-2.0 alone got the bonus for words both hold. A
+  licence compared without optional parts gets the bonus of a rival's n-gram
+  it holds. Giving it to every candidate was rejected: a one-line piece of MIT
+  then answered JSON (5 real answers moved, none for the better).
 - **The cut rejected.** A cut that kept a core only when it had nine tenths of
   the words or fewer was measured and rejected: it kept 77 cores where 440 have
   fewer words (78 of 442 with the word boundary rule) than the whole text. A

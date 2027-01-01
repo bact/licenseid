@@ -22,6 +22,7 @@ from licenseid import detector as detector_module
 from licenseid import similarity
 from licenseid.classify import has_or_later_language
 from licenseid.detector import LicenseDetector
+from licenseid.fingerprint import FingerprintHits
 from licenseid.identifiers import disambiguate_deprecated_id
 from licenseid.ranking import DEP_PENALTY, apply_version_suffix_tiebreaker
 from licenseid.retrieval import text_candidates
@@ -50,7 +51,11 @@ def rank(
         "calculate_final_score",
         lambda match, *_args: scores[match["license_id"]],
     )
-    monkeypatch.setattr(ordering_matcher.db, "find_fingerprint_hits", lambda _text: {})
+    monkeypatch.setattr(
+        ordering_matcher.db,
+        "find_fingerprint_hits",
+        lambda _text: FingerprintHits({}, {}),
+    )
     candidates = [
         CandidateMatch(
             license_id=lid,

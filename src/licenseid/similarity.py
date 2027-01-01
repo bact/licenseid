@@ -12,7 +12,7 @@ LicenseDetector.
 """
 
 import math
-from collections.abc import Callable
+from collections.abc import Callable, Iterable, Iterator
 from collections.abc import Set as AbstractSet
 from typing import Final, NamedTuple, Protocol
 from unicodedata import east_asian_width
@@ -20,6 +20,7 @@ from unicodedata import east_asian_width
 from rapidfuzz import fuzz
 
 from licenseid import regionalign
+from licenseid.fingerprint import FingerprintHits
 from licenseid.textgrams import CRITICAL_TOKENS, whole_tokens
 from licenseid.types import CandidateMatch, InternalMatch, TextParts
 
@@ -91,6 +92,10 @@ class Regions(Protocol):
     def region(self, license_id: str, text: str) -> tuple[int, int] | None:
         """The slice of *text* (the text of *license_id*) to align the input
         with, or None for the whole text."""
+
+    def fitted(self, license_id: str, text: str) -> tuple[str, int] | None:
+        """*text* (the text of *license_id*) without the optional parts the
+        input leaves out, and its words, or None: the whole text or the core."""
 
 
 class Query(NamedTuple):
@@ -273,6 +278,34 @@ def core_similarity(
     return fuzz.token_sort_ratio(norm_input, core, score_cutoff=floor * 100.0) / 100.0
 
 
+def _shorter_texts(
+    query: Query, cand: CandidateMatch, search_text: str, c_len: int
+) -> Iterator[tuple[str, int]]:
+    """What a copy of *cand*'s text (*search_text*, *c_len* words) without
+    some optional parts may be, with its words: the core, and the text less
+    the parts that the input lacks (``licenseid.fittedtext``)."""
+    core, core_words = cand.get("core_text"), cand.get("core_word_count") or 0
+    if core and core_words:
+        yield core, core_words
+    # Shorter than every such text (the core), or longer than the whole one,
+    # an input is a fragment or more than the licence: none is made.
+    least, most = core_words * CORE_MIN_SHARE, c_len / CORE_MIN_SHARE
+    if query.regions is not None and least <= query.words <= most:
+        fitted = query.regions.fitted(cand["license_id"], search_text)
+        if fitted is not None:
+            yield fitted
+
+
+def _shorter_similarity(query: Query, text: str, words: int, floor: float) -> float:
+    """:func:`core_similarity` of the input to *text* (*words* words)."""
+    similarity = _scored_once(
+        query,
+        ("core", text, words, floor),
+        lambda: (core_similarity(query.text, query.words, text, words, floor), ""),
+    )[0]
+    return _safeguarded(similarity, query.tokens, text)
+
+
 def calculate_base_similarity(
     query: Query, cand: CandidateMatch
 ) -> tuple[float, float, str]:
@@ -280,12 +313,12 @@ def calculate_base_similarity(
     input's words over the words of the text compared) and the text it was
     compared with (an aligned window of a fragment).
 
-    The whole text first; then, when *cand* has a core (``core_text``), the
-    core, whose similarity counts if it is higher: then the coverage is
-    counted over the core's words and the core is the window. A copy that
-    leaves out the optional parts (an appendix) thus has a similarity no
-    lower than another licence that has none; a bonus can still rank that one
-    first (AFL-2.1's core answers AFL-2.0)."""
+    The whole text first; then the text without its optional parts (the core,
+    ``core_text``), and without those the input lacks, whose similarity
+    counts if it is higher: then the coverage is counted over its words and
+    it is the window. A copy that leaves out optional parts (an appendix)
+    thus has a similarity no lower than another licence that has none; a
+    bonus can still rank that one first."""
     norm_input, q_len, q_tokens = query.text, query.words, query.tokens
     search_text = cand.get("search_text") or ""
     c_len = cand.get("word_count") or 0
@@ -309,23 +342,12 @@ def calculate_base_similarity(
         )
     similarity = _safeguarded(similarity, q_tokens, search_text)
 
-    core, core_words = cand.get("core_text"), cand.get("core_word_count") or 0
-    if core and core_words and similarity < 1.0:
-        floor = similarity
-        from_core = _safeguarded(
-            _scored_once(
-                query,
-                ("core", core, core_words, floor),
-                lambda: (
-                    core_similarity(norm_input, q_len, core, core_words, floor),
-                    "",
-                ),
-            )[0],
-            q_tokens,
-            core,
-        )
-        if from_core > similarity:
-            similarity, best_window, c_len = from_core, core, core_words
+    texts = _shorter_texts(query, cand, search_text, c_len)
+    while similarity < 1.0 and (found := next(texts, None)) is not None:
+        shorter, words = found
+        closer = _shorter_similarity(query, shorter, words, similarity)
+        if closer > similarity:
+            similarity, best_window, c_len = closer, shorter, words
 
     coverage = (q_len / c_len) if c_len > 0 else 0.0
     return similarity, coverage, best_window
@@ -490,14 +512,29 @@ def score_candidates(
 
 
 def boost_by_fingerprint(
-    ranked: list[InternalMatch], fp_hits: dict[str, float]
+    ranked: list[InternalMatch],
+    hits: FingerprintHits,
+    candidates: Iterable[CandidateMatch],
 ) -> None:
     """Add to each of *ranked* that shares at least one discriminative n-gram
-    with the query (*fp_hits*: licence ID to idf_norm) a bonus proportional to
-    the n-gram's uniqueness in the corpus, at most FP_BOOST. This breaks ties
-    between high-similarity variants (MIT vs MIT-0, GPL-2.0 vs GPL-3.0)
-    without distorting the overall similarity ranking."""
+    with the query (*hits*) a bonus proportional to the n-gram's uniqueness
+    in the corpus, at most FP_BOOST. This breaks ties between high-similarity
+    variants (MIT vs MIT-0, GPL-2.0 vs GPL-3.0) without distorting the
+    overall similarity ranking.
+
+    A licence keeps few n-grams, and they may all be in an optional part that
+    the input leaves out: those of AFL-2.1 are in the essay at its end. So a
+    licence compared without such parts (its window is not its text in
+    *candidates*) also gets the bonus of a rival's n-gram that it holds."""
+    texts = {c["license_id"]: c.get("search_text") or "" for c in candidates}
     for r in ranked:
-        idf_norm = fp_hits.get(r["license_id"], 0.0)
-        if idf_norm > 0.0:
-            r["score"] += FP_BOOST * idf_norm
+        bonus = hits.licenses.get(r["license_id"], 0.0)
+        window = r["best_window"]
+        shorter = window != texts.get(r["license_id"], window)
+        if shorter and r["coverage"] >= CORE_MIN_SHARE:
+            held = (
+                idf for ng, idf in hits.ngrams.items() if f" {ng} " in f" {window} "
+            )
+            bonus = max((bonus, *held))
+        if bonus > 0.0:
+            r["score"] += FP_BOOST * bonus

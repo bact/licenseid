@@ -28,6 +28,9 @@ and this project adheres to
 
 ### Fixed
 
+- A copy of a licence that leaves out some of its optional parts, not all, is
+  read as that licence: CC-BY-NC-ND-4.0 without its closing notice answered
+  `CC-BY-ND-4.0`, and AFL-2.1 in simplejson `AFL-2.0`; `TEXTS` names it too
 - `compare()` no longer calls a sentence put into the disclaimer of HPND or
   HPND-sell-variant, or into the last lines of X11, bzip2-1.0.6 and
   TU-Berlin-2.0, `after` the licence: its place is `optional` ([#438])
