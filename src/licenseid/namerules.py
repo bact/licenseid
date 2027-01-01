@@ -69,6 +69,21 @@ _CARRIES_GRANT: Final = ("-or-later", "+")
 #: A family reader's grant of the GPL, for asking whether an ID is its own.
 _GPL: Final = Grant(0, 0, None, "gpl")
 
+#: A named clause that takes rights away from the licence it is added to, in
+#: normalised words: Commons Clause (<https://commonsclause.com/>).
+_ADDED_CLAUSE: Final = re.compile(r"\bcommons[ _]?clauses?\b")
+#: What says, right before or after its name, that it is not added.
+_NOT_ADDED_BEFORE: Final = re.compile(
+    r"\b(?:no|without|(?:not|never|(?:don|doesn|isn) t)(?: (?:use|include|add|"
+    r"apply|have|contain|under|with|subject to))?)(?: (?:a|any|the))?\Z"
+)
+_NOT_ADDED_AFTER: Final = re.compile(
+    r" (?:(?:does not|doesn t) apply|no longer applies)\b"
+    r"(?! (?:to|for|in|on|if|unless|until|before|after)\b)"
+)
+#: The most characters of the words :data:`_NOT_ADDED_BEFORE` reads.
+_BEFORE_CLAUSE: Final = 40
+
 
 def core(name: Iterable[str]) -> frozenset[str]:
     """The words of *name* that say which licence it is."""
@@ -279,6 +294,23 @@ def names_an_exception(
         if told and any(
             len(core_words) > 1 and set(told[: len(core_words)]) == core_words
             for core_words in map(_distinctive, exception_words())
+        ):
+            return True
+    return False
+
+
+def names_an_added_clause(words: list[str]) -> bool:
+    """Whether the input names a clause added to the licence that takes away
+    rights it grants (``MIT License with Commons Clause``): with it, the
+    licence is not the one named. Anywhere in the input, as no licence of
+    the List has that name; not where the words beside it say it is not
+    added (``without the Commons Clause``)."""
+    said = " ".join(words)
+    for found in _ADDED_CLAUSE.finditer(said):
+        before = said[max(0, found.start() - _BEFORE_CLAUSE) : found.start()].rstrip()
+        if not (
+            _NOT_ADDED_BEFORE.search(before)
+            or _NOT_ADDED_AFTER.match(said, found.end())
         ):
             return True
     return False

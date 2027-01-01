@@ -9,6 +9,13 @@ The format is based on
 and this project adheres to
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Fixed
+
+- A licence named with the Commons Clause ("MIT License with Commons Clause")
+  gives no answer, not the licence without the clause
+
 ## [0.11.2] - 2026-12-31
 
 ### Changed

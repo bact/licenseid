@@ -1,6 +1,6 @@
 ---
 Created: 2026-12-03
-Last-Modified: 2026-12-24
+Last-Modified: 2027-01-01
 SPDX-FileContributor: Arthit Suriyawongkul
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
@@ -38,6 +38,10 @@ Only the words that touch the name count, never the whole input.
 - **Exception**: `with` within three words after the name, then an
   exception of the List of two words or more, or "exception" within five
   words. One word such as `GCC` is no exception.
+- **Added clause**: Commons Clause, which takes away the right to sell, named
+  anywhere in the input (no licence of the List has that name), unless the
+  words beside it say it is not added ("without the Commons Clause"). In a
+  text that is matched as a text it drops nothing (roadmap item 99).
 - **Fragment**: the name is a fragment of a longer name.
 - **Another ID**: another ID written whole, joined to the name by a comma,
   slash, "and" or "or"; an acronym only so.

@@ -45,6 +45,7 @@ from licenseid.namerules import (
     cut_version,
     fragment_of_longer,
     glued_dash,
+    names_an_added_clause,
     names_an_exception,
     names_another_id,
     names_other_gnu_licence,
@@ -146,6 +147,7 @@ def _doubted(
             frozenset(given.words), held, map(frozenset, given.names.values())
         )
         or names_an_exception(given.words, held, exception_words)
+        or names_an_added_clause(given.words)
         or names_another_id(given.raw, given.rows, hit["license_id"], held)
         or names_other_gnu_licence(given.words, hit["license_id"])
         or joins_a_gnu_licence(given.raw, hit["license_id"], held)
