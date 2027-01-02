@@ -54,9 +54,9 @@ contract findings (items 84 and 85). Roadmap items are in
 
 ## Notes
 
-### 2027-01-02: 0.11.4
+### 2027-01-02: 0.11.4 is on PyPI
 
-Not sent. Send when 0.11.4 is on PyPI.
+Sent 2027-01-02.
 
 ```text
 licenseid 0.11.4 is on PyPI (tag v0.11.4). A database of 0.11.3 needs no
@@ -78,7 +78,7 @@ What changed for you
 
 ### 2027-01-01: AFL-2.1 in simplejson
 
-Sent 2027-01-01. Tell Pitloom the version when it is released.
+Sent 2027-01-01. Released in 0.11.4.
 
 ```text
 Your simplejson 4.3.0 report is fixed in LicenseID (PR #440), in the
