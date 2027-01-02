@@ -1,6 +1,6 @@
 ---
 Created: 2026-12-02
-Last-Modified: 2027-01-01
+Last-Modified: 2027-01-02
 SPDX-FileContributor: Arthit Suriyawongkul
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
@@ -29,6 +29,7 @@ public name and loads it at first use.
   (Tier 1), scoring (Tier 2).
 - `detectrequest`: the checks of a call that need no database (its options,
   its one input).
+- `heldclauses`: `licenseid.clauses()`, which needs no database.
 - `keptdetector`: `licenseid.detect()`, `texts()` and `exceptions()`: one
   detector per default database.
 - `matchcontext`: the state of one call, from the input and its file name.

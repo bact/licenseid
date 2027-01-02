@@ -16,6 +16,8 @@ and this project adheres to
 - `detect` names a clause added to a licence whose whole text the input holds
   (`CLAUSES=Commons-Clause-1.0`, JSON and API `clauses`), and `compare()` names
   it in each run with words of it (`clause`) ([#437])
+- `licenseid.clauses()` lists those clauses, with an answer or without, and
+  needs no database
 
 ### Changed
 

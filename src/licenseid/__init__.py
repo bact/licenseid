@@ -22,6 +22,7 @@ if typing.TYPE_CHECKING:  # the names below load at use: see __getattr__
         InvalidInputError,
         LicenseIdError,
     )
+    from licenseid.heldclauses import clauses
     from licenseid.keptdetector import detect, exceptions, texts
     from licenseid.resolver import resolve
     from licenseid.resolvertypes import (
@@ -65,6 +66,7 @@ _HOME = {
     "ToolInfo": "resolvertypes",
     "Trust": "resolvertypes",
     "Variant": "types",
+    "clauses": "heldclauses",
     "detect": "keptdetector",
     "exceptions": "keptdetector",
     "family_of": "trovefamilies",
@@ -123,6 +125,7 @@ __all__ = [
     "ToolInfo",
     "Trust",
     "Variant",
+    "clauses",
     "detect",
     "exceptions",
     "family_of",

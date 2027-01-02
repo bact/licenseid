@@ -1,6 +1,6 @@
 ---
 Created: 2026-12-24
-Last-Modified: 2027-01-01
+Last-Modified: 2027-01-02
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
 SPDX-License-Identifier: Apache-2.0
@@ -246,7 +246,10 @@ name of the clause gives.
 
 It is a fact about the input. Most often it stands on a record of no answer; an
 answer has it where a tag or a field declares a licence beside the clause. That
-licence is printed as declared: it does not cover the clause.
+licence is printed as declared: it does not cover the clause. In Python,
+[`licenseid.clauses()`][clauses-function] gives it with an answer or without.
+
+[clauses-function]: python-api.md#the-texts-exceptions-and-clauses-an-input-holds
 
 ## `EXCEPTIONS`
 
