@@ -72,7 +72,7 @@ keeps in a line and sends a reader here for are in
 
 ## Current state (as of 2027-01-02)
 
-- **0.11.4** (release prepared 2027-01-02): PRs #434 to #443; no new database
+- **0.11.4** (released 2027-01-02): PRs #434 to #443; no new database
   build.
 - **0.11.3** (released 2027-01-01): PRs #427, #428, #429 and #431;
   database build 14 (more replaceable parts: [compare.md](compare.md)).
