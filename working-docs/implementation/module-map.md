@@ -1,6 +1,6 @@
 ---
 Created: 2026-12-02
-Last-Modified: 2027-01-01
+Last-Modified: 2027-01-02
 SPDX-FileContributor: Arthit Suriyawongkul
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
@@ -33,6 +33,8 @@ public name and loads it at first use.
   detector per default database.
 - `matchcontext`: the state of one call, from the input and its file name.
 - `onebuild`: one build of the database for one call.
+- `policysections`: a manifest without the sections of its licence checkers,
+  which list accepted licences, not its own.
 - `ranking`: the sort key and the `-only`/`-or-later` tie-breaker.
 - `resolvefirst`: an input `resolve()` reads whole; the cut of a short
   refused one (`too_short`); `is_exact`.

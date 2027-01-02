@@ -42,6 +42,10 @@ and this project adheres to
 - A copy of a licence that leaves out some of its optional parts, not all, is
   read as that licence: CC-BY-NC-ND-4.0 without its closing notice answered
   `CC-BY-ND-4.0`, and AFL-2.1 in simplejson `AFL-2.0`; `TEXTS` names it too ([#440])
+- The licences that a project accepts from its dependencies (`[tool.liccheck]`,
+  `[tool.licensecheck]` or `[tool.pip-licenses]` in `pyproject.toml`,
+  `liccheck.ini`) are no longer read as its own: dinglehopper answered
+  `LGPL-2.0-or-later`
 
 ## [0.11.3] - 2027-01-01
 

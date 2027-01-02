@@ -16,6 +16,7 @@ from licenseid.gplheaders import header_grants
 from licenseid.grantsubject import grants, onlys
 from licenseid.manifest import extension, license_value_groups
 from licenseid.normalize import normalize_text
+from licenseid.policysections import without_policy_sections
 from licenseid.shorttext import SHORT_TEXT_WORDS
 from licenseid.types import DetectOptions
 
@@ -55,9 +56,13 @@ def match_context(
 ) -> MatchContext:
     """Classify the content, by its file name too (a ``LICENSE`` file is a
     licence text, an extension names a manifest), and build the immutable
-    per-call state the tiers share."""
-    norm_input = normalize_text(target_text)
+    per-call state the tiers share. The licences a manifest accepts from its
+    dependencies are no text to match (``policysections``)."""
     suffix, licence_file = name_says(file_path)
+    manifest = license_value_groups(target_text, suffix)
+    if manifest:
+        target_text = without_policy_sections(target_text)
+    norm_input = normalize_text(target_text)
     return MatchContext(
         target_text=target_text,
         file_path=file_path,
@@ -65,7 +70,7 @@ def match_context(
         is_pure=_is_pure(licence_file, target_text),
         norm_input=norm_input,
         word_count=len(norm_input.split()),
-        manifest=license_value_groups(target_text, suffix),
+        manifest=manifest,
     )
 
 

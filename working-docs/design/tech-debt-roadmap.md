@@ -1,6 +1,6 @@
 ---
 Created: 2026-08-19
-Last-Modified: 2027-01-01
+Last-Modified: 2027-01-02
 SPDX-FileContributor: Arthit Suriyawongkul
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
@@ -120,16 +120,12 @@ Not a list of restricting phrases ("may not", "not for"): of 598 licence files
 in 457 wheels, 21 hold one round a whole text and none restricts the package's
 own licence (Pitloom's count). Commons Clause stands in none of the 598.
 
-Found with it: a manifest whose `license` value cannot be read is matched as
-text, so another line may answer. A `pyproject.toml` with the licence "Apache
-2.0 with Commons Clause" and a list of allowed licences for `liccheck` answered
-`GPL-2.0-or-later` (0.874). The clause now stops this one. Any other value that
-cannot be read has the same fault, and so has `license = {file = "LICENSE"}` or
-no `license` at all: the list alone answers. Of 1,147 real manifests, 3 answer by
-a text: dinglehopper (Apache-2.0) wrongly, `LGPL-2.0-or-later` by such a list;
-snowflake-cli rightly by its header comment, and chardet by its classifier.
-**Direction**: leave the lists of allowed licences (`[tool.liccheck]`) out of the
-text that is matched. To ask for a whole licence text would lose the other two.
+Found with it, done: a manifest whose field gives no answer is matched as text,
+so another line may answer. Of 1,147 real manifests, 3 answered by a text:
+dinglehopper (Apache-2.0) wrongly, `LGPL-2.0-or-later` by its list of accepted
+licences; snowflake-cli rightly by its header comment, and chardet by its
+classifier. The sections of licence checkers are now left out of that text
+(`policysections`). To ask for a whole licence text would lose the other two.
 
 A wish of Pitloom's noted with it (2026-12-31), on which it does not depend:
 `compare()` takes any words where a licence ends in a name for the name, "not

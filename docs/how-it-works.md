@@ -1,6 +1,6 @@
 ---
 Created: 2026-11-09
-Last-Modified: 2027-01-01
+Last-Modified: 2027-01-02
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
 SPDX-License-Identifier: Apache-2.0
@@ -101,6 +101,10 @@ Expressions are parsed with [`py-spdx-license`][py-spdx-license].
   such a field gives no field answer at all; breaks at its ends are left off
   and a licence text's title over several lines is read. A licence text in
   the field is still matched as text.
+- A manifest whose field gives no answer is matched as text, all of it but the
+  sections of a licence checker: `[tool.liccheck]`, `[tool.licensecheck]` and
+  `[tool.pip-licenses]` (with or without `tool.`), and `[licenses]`. They list
+  the licences a project accepts from its dependencies, not its own.
 - In other text, a `License:` line is read too: each distinct value once,
   the first 256 of them, and the first 48 licences that resolve.
 
