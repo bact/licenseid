@@ -1,6 +1,6 @@
 ---
 Created: 2026-08-19
-Last-Modified: 2027-01-01
+Last-Modified: 2027-01-02
 SPDX-FileContributor: Arthit Suriyawongkul
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
@@ -70,8 +70,10 @@ keeps in a line and sends a reader here for are in
   [texts-ranking-evidence-plan.md](texts-ranking-evidence-plan.md),
   [speed-0-10-plan.md](speed-0-10-plan.md).
 
-## Current state (as of 2027-01-01)
+## Current state (as of 2027-01-02)
 
+- **0.11.4** (release prepared 2027-01-02): PRs #434 to #443; no new database
+  build.
 - **0.11.3** (released 2027-01-01): PRs #427, #428, #429 and #431;
   database build 14 (more replaceable parts: [compare.md](compare.md)).
 - **0.11.2** (2026-12-31): PRs #418, #420 and #421; no new database build.
