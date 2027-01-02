@@ -24,8 +24,8 @@ database they read. Only the families, `clauses()` and, installed from PyPI,
 `resolve` work without it.
 
 In Python, `detect`, `resolve`, `texts`, `exceptions`, `clauses`, `in_family`
-and `family_of` are functions of `licenseid`. `compare()` and `is_osi()`, `is_fsf()`, `is_spdx()` are methods of
-`LicenseDetector`.
+and `family_of` are functions of `licenseid`. `compare()` and `is_osi()`,
+`is_fsf()`, `is_spdx()` are methods of `LicenseDetector`.
 
 ## `detect` or `resolve`
 
