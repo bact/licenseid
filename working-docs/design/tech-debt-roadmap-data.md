@@ -1,6 +1,6 @@
 ---
 Created: 2026-11-28
-Last-Modified: 2026-12-29
+Last-Modified: 2027-01-02
 SPDX-FileContributor: Arthit Suriyawongkul
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
@@ -123,7 +123,10 @@ and Python 3.10 to 3.14, so the version tells the dependency. PR #407
 
 - `magika` 1 needs `onnxruntime`, which has no wheel for Python 3.15; 2.0
   does not need it. Only a release candidate of 2.0 is out.
+- Pitloom 0.26.1 asks for `licenseid<0.12` and sets no upper limit on
+  `magika`. Asked on 2027-01-02 to test 2.0.0rc0 and to allow 0.12
+  ([`pitloom.md`](../handoffs/pitloom.md)).
 - **Fix**: when `magika` 2.0 is final, require it on every Python, check
-  that a Pitloom release works with it and raise the release pins, then
-  merge PR #407 after a full CI run.
+  that a Pitloom release works with it and allows 0.12, raise the release
+  pins, then merge PR #407 after a full CI run.
 - Impact 3, Risk 2, Effort 2.

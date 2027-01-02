@@ -44,6 +44,7 @@ This file is the one place for what licenseid tells Pitloom back.
 | From us: `extract_wheel_sbom.py --require-magika` skipped a file with no content type | none | fixed in Pitloom 0.26.1, which our release now pins |
 | A changed HPND text accepted as unchanged | none | closed: `compare()` shows the word (`added`, place `optional`), and Pitloom ignored it; its message of 2026-12-31 |
 | AFL-2.1 in simplejson 4.3.0 `LICENSE.txt` read as AFL-2.0 | none | PR #440, 0.11.4; note of 2027-01-01 |
+| From us: test `magika` 2.0.0rc0, and allow `licenseid` 0.12 | 97 | asked 2027-01-02 |
 | Two whole texts with no title or copyright line between them: `TEXTS` empty | 78 | open |
 
 Open on our side: `relation()` (item 79, waits for Pitloom to ask with the
@@ -53,6 +54,29 @@ contract findings (items 84 and 85). Roadmap items are in
 `working-docs/implementation/tech-debt-resolved*.md`.
 
 ## Notes
+
+### 2027-01-02: `magika` 2 and Python 3.15
+
+Sent 2027-01-02.
+
+```text
+A request from licenseid on magika 2 and Python 3.15, not urgent.
+
+licenseid 0.12.0 will support Python 3.15 and build with magika 2. magika 1
+needs onnxruntime, which has no 3.15 wheel; magika 2.0.0rc0 (2026-11-19) does
+not need it. We wait for the final 2.0.
+
+1. Could you test Pitloom with magika 2.0.0rc0: the content types it gives,
+   and the magika version you write in the SBOM?
+2. Pitloom 0.26.1 asks for magika>=1.0.3 with no upper limit, so a build that
+   does not pin it gets 2.0 on the day it is final. If 2.0 does not fit, a
+   limit (<2) in a release before then would protect those builds.
+3. Pitloom 0.26.1 asks for licenseid<0.12. Our build runs Pitloom, so we need
+   a Pitloom release that allows 0.12 before we release it. We plan no API
+   change in 0.12.0 so far, and can give you a candidate to test.
+
+Please tell us what you find, and if you plan a date.
+```
 
 ### 2027-01-02: 0.11.4 is on PyPI
 
