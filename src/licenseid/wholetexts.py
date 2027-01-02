@@ -6,7 +6,8 @@
 """The List texts an input holds whole (the ``TEXTS`` field).
 
 ``found_texts`` scans every text of a ``licenseid.textcorpus.TextCorpus`` (and
-its core) against a normalised input with ``licenseid.textlocate``, then
+its core, and the text without the optional parts the input lacks,
+``licenseid.fittedtext``) against a normalised input with ``licenseid.textlocate``, then
 keeps the hits that do not overlap, best first:
 
 * key ``2 x matched - len(text)`` in characters (found less missing): the

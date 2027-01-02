@@ -277,7 +277,9 @@ of an input are looked up; past that, `TEXTS` is empty.
 Before the scoring, the input is searched
 for the whole texts among the candidates above (one set an
 input: a text the input holds whole shares every run of its words with
-it), without a database query per text. Words
+it), without a database query per text. A text is also looked for without
+its optional parts: all of them, or only the longer ones that the input
+lacks. Words
 become one code each; a text is first sampled by its word 5-grams, and
 one that the input holds has most of them. The word 5-grams of such a
 text vote for an offset, and neighbouring offsets with enough votes make a

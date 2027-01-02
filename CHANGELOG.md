@@ -21,8 +21,9 @@ and this project adheres to
 
 ### Changed
 
-- A question mark right after a licence (`SPDX-License-Identifier: MIT?`,
-  `License: MIT (?)`) gives no answer, as in `resolve`: its author is not sure
+- **Breaking change:** a question mark right after a licence
+  (`SPDX-License-Identifier: MIT?`, `License: MIT (?)`) gives no answer, as in
+  `resolve`: its author is not sure. Take the mark off where it means nothing
   ([#434])
 - **Breaking change:** a text, notice or name in an input that names the
   Commons Clause gives no answer (`REASON=added clause`), not the licence

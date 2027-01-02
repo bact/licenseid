@@ -112,6 +112,8 @@ def test_what_the_project_declares_stands(
         ("ignore_licenses='A' # b", "ignore_licenses # b"),
         ("fail-on: \r\n B\r\n\r\n\tC\r\nD", "fail-on\r\nD"),
         ("  fail-on: A\n    B\n  license: C\n", "  fail-on\n  license: C\n"),
+        ("fail-on: A\n  B\n\n  C\n", "fail-on\n\n  C\n"),
+        ("fail-on: A\r\n  B\n \n  C\n", "fail-on\n \n  C\n"),
         ("\tfail-on:\n\t# b\n", "\tfail-on\n\t# b\n"),
         ("x: {fail-on: A}\n  b: C", "x: {fail-on\n  b: C"),
         ('"fail_licenses":null,"b":1', 'fail_licenses,"b":1'),

@@ -228,6 +228,7 @@ allow_indirect_imports = true
 name = "Pure readers open no database, network or CLI"
 type = "forbidden"
 source_modules = [
+    "licenseid.acceptedlicenses",
     "licenseid.addedclause",
     "licenseid.choiceanswer",
     "licenseid.choicecode",

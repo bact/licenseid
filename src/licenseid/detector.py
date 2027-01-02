@@ -64,10 +64,11 @@ from licenseid.retrieval import (
     name_filter,
     text_candidates,
 )
-from licenseid.ruleread import as_declared, asks_about, declared_values, detect_read
+from licenseid.ruleread import as_declared, declared_values, detect_read
 from licenseid.shorttext import (
     EXACT_MATCH_SCORE,
     SHORT_TEXT_WORDS,
+    asks_about,
     match_name_tier,
     match_version_key,
     read_id_match,
@@ -567,13 +568,12 @@ class LicenseDetector:
         file_path: PathInput | None = None,
         variant: Variant = DEFAULT,
     ) -> list[str] | None:
-        """The List IDs whose whole text (or core) the input holds, one per
-        text, in the order the input gives them: ``TEXTS`` of a record of no
-        answer. A group of licences with one text is named as ``detect()``
-        names a text whose variant is not stated under *variant*. None when no
-        text is found, the input has under 40 tokens, or it is too large to
-        search. Give one of *text* and *file_path*; raises what
-        :meth:`detect` raises for them."""
+        """The List IDs whose text, whole or without optional parts, the input
+        holds, one per text, in its order: ``TEXTS`` of a record of no answer. A
+        group of licences with one text is named as ``detect()`` names a text whose
+        variant is not stated under *variant*. None when no text is found, the
+        input has under 40 tokens, or it is too large to search. Give one of *text*
+        and *file_path*; raises what :meth:`detect` raises for them."""
         file_path = check_request(text, None, file_path, {"variant": variant})
         target_text = target_text_of(text, file_path)
         with snapshot(self.db):

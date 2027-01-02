@@ -18,8 +18,9 @@ from timing import slack
 
 from licenseid import LicenseDatabase, resolve
 from licenseid.detector import LicenseDetector
-from licenseid.questions import before_questions, questioned
+from licenseid.questions import before_questions, questioned, without_questions
 from licenseid.ruleread import asks, doubted
+from licenseid.shorttext import asks_about, match_name_tier
 
 PROSE = (
     "A tool that reads files and prints them. It has many options for use, and"
@@ -180,6 +181,46 @@ def test_a_short_value_doubts_what_its_question_names(
     assert doubted(bundle_db, text) == about
 
 
+def test_another_licence_stated_leaves_the_doubt(bundle_db: LicenseDatabase) -> None:
+    text = "MIT License? It is under the ISC License."
+    (mit, *_) = match_name_tier(bundle_db, "mit license").found
+    (isc, *_) = match_name_tier(bundle_db, "isc license").found
+    assert asks_about(bundle_db, text, [mit])
+    assert not asks_about(bundle_db, text, [isc])
+    assert asks_about(bundle_db, "MIT License? MTI License.", [mit])  # near, no name
+    assert not asks_about(bundle_db, text, [])
+
+
+@pytest.mark.parametrize(
+    ("text", "left"),
+    [
+        ("Is it MIT? Yes. MIT.", "Yes.\nMIT."),
+        ("**MIT?** ISC\nMIT (?) 2020", "ISC\n2020"),
+        ("A ?> b!\r\nMIT (?)", "A ?> b!"),
+        ("MIT?", ""),
+    ],
+)
+def test_the_sentences_that_ask_nothing(text: str, left: str) -> None:
+    assert without_questions(text) == left
+
+
+@pytest.mark.filterwarnings("ignore::licenseid.LicenseIdWarning")
+@pytest.mark.parametrize(
+    "text",
+    [
+        "MIT License? See https://example.org/MIT for more.",
+        "The MIT License? The BSD license?",
+        "Is it the MIT License? It is not the MIT License.",
+        "Licence : MIT ?\nAuthor: Mit Shah",
+    ],
+)
+def test_a_doubted_licence_that_no_sentence_states(
+    bundle_db: LicenseDatabase, text: str
+) -> None:
+    found = LicenseDetector(bundle_db.location).detect(text=text)
+    assert [match["expression"] for match in found[:1]] == []
+
+
 @pytest.mark.parametrize(
     "name",
     [
@@ -216,6 +257,11 @@ def test_a_doubted_name_gives_no_guess_at_another_licence(
         "MIT License\nCopyright (c) 20?? Foo",
         "License: MIT\nWhat?",
         "MIT License (https://x.org/?)",
+        # Its own licence too, where another sentence states it.
+        "## Why MIT?\n\nBecause it is short. Licensed under the MIT License.",
+        "It is licensed under the MIT License. Why MIT? It is simple.",
+        "**Is it MIT?** Yes, it is licensed under the MIT License.",
+        "License: MIT\n\nWhy MIT? It is simple.",
     ],
 )
 def test_a_question_about_something_else_keeps_the_answer(
@@ -244,4 +290,5 @@ def test_a_long_run_of_marks_is_read_once(bundle_db: LicenseDatabase) -> None:
     assert asks(bundle_db, "MIT" + " ?" * 50_000 + " x")
     assert not any(before_questions("MIT" + "?" * 200_000 + ">"))
     assert not questioned("MIT" + " (" * 200_000, 3)
+    assert not without_questions("?)" * 100_000 + "?" * 100_000)
     assert time.monotonic() - start < slack(1.0)

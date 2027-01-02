@@ -54,6 +54,28 @@ contract findings (items 84 and 85). Roadmap items are in
 
 ## Notes
 
+### 2027-01-02: 0.11.4
+
+Not sent. Send when 0.11.4 is on PyPI.
+
+```text
+licenseid 0.11.4 is on PyPI (tag v0.11.4). A database of 0.11.3 needs no
+`licenseid update`.
+
+What changed for you
+1. simplejson's LICENSE.txt: its AFL part is AFL-2.1, and texts() gives MIT
+   and AFL-2.1 for the whole file.
+2. Free text that names the Commons Clause gets no answer (REASON=added
+   clause); a tag or a field that declares a licence still answers. detect has a
+   new key, clauses, for a clause held whole, compare() a key clause in each
+   run, and licenseid.clauses() lists them, with no database.
+3. compare(): words put into the disclaimer of HPND and HPND-sell-variant
+   are `optional`, no longer `after`.
+4. "MIT?" gives no answer: its author is not sure.
+5. A manifest's lists of accepted licences (liccheck, licensecheck,
+   pip-licenses) are not read as its own licence.
+```
+
 ### 2027-01-01: AFL-2.1 in simplejson
 
 Sent 2027-01-01. Tell Pitloom the version when it is released.

@@ -247,9 +247,9 @@ keeps in a line and sends a reader here for are in
   licence ID reads each table's IDs once (`dbcache.py`), dropped when a
   rebuild changes `last_update_datetime`; see items 29 and 37 in
   [tech-debt-resolved.md](tech-debt-resolved.md).
-- **Public result** (PR #68, 2026-10-02): every match has the same fourteen
+- **Public result** (PR #68, 2026-10-02): every match has the same fifteen
   keys (`lists` since 0.7.0, `variant_stated` since 0.9.0, then `same_text`,
-  `texts` and `exceptions`), built once by
+  `texts` and `exceptions`, and `clauses` since 0.11.4), built once by
   `result.public_result` at the exit of `detect()`; the score is capped to 0-1
   and `exact` tells results at 1 apart. Ranking reads the raw records. `--json`
   prints RFC 8785 JSON Lines; see item 22 in [tech-debt-resolved.md](tech-debt-resolved.md).

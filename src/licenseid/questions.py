@@ -35,6 +35,8 @@ _RE_ASKED: Final = re.compile(
     r"(?:(?![\r\n])[\s()\[\]{}\"'`!*\u200b\u2018-\u201d])*" + _ASKING,
     re.IGNORECASE,
 )
+# The end of a sentence, with the marks that close it ("**Is it MIT?** Yes").
+_RE_SENTENCE_END: Final = re.compile(r"([.!?\uff1f][*_\"')\]]*)\s+")
 _ROUND: Final = "()[]{}\"'`!*"
 #: The marks of a short value looked at: a real one has one or two.
 MARKS_READ: Final = 4
@@ -46,6 +48,12 @@ def before_questions(text: str) -> Iterator[list[str]]:
     for mark in islice(_RE_QUESTION.finditer(text), MARKS_READ):
         line = re.split(r"[\r\n]", text[: mark.start()])[-1]
         yield [bare for word in line.split() if (bare := word.strip(_ROUND))]
+
+
+def without_questions(text: str) -> str:
+    """The sentences and lines of *text* with no question mark that asks."""
+    lines = _RE_SENTENCE_END.sub(r"\1\n", text).splitlines()
+    return "\n".join(line for line in lines if not _RE_QUESTION.search(line))
 
 
 def questioned(text: str, end: int) -> bool:

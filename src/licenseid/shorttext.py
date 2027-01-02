@@ -16,9 +16,12 @@ from licenseid.exprflags import judged_id
 from licenseid.looseid import loose_id, mark_guessed, resolved_id
 from licenseid.namehits import NameHits, settle
 from licenseid.nameindex import NameIndex
+from licenseid.normalize import normalize_text
 from licenseid.plusoperator import grant_stem, strip_plus_operator
+from licenseid.questions import without_questions
 from licenseid.ranking import DEP_PENALTY
 from licenseid.resolvereason import ends_a_word_with_plus
+from licenseid.ruleread import doubted
 from licenseid.types import LicenseNameId, RawMatch
 from licenseid.variants import decided, read_from
 from licenseid.versionkey import version_key
@@ -102,6 +105,21 @@ def match_name_tier(
     ):
         return NameHits([], False)  # both grants tie, the input has no grant
     return settle(ranked, all_metadata, words, raw, lambda: exception_words(db))
+
+
+def asks_about(db: LicenseDatabase, text: str, found: list[RawMatch]) -> bool:
+    """Whether a question mark of *text* is about the first of *found*, its
+    name hits, and no other sentence names that licence (``Licensed under the
+    MIT License. Why MIT?`` does). No text match may answer then: it would be a
+    guess at another licence."""
+    if not found or (stem := grant_stem(found[0]["license_id"])) not in doubted(
+        db, text
+    ):
+        return False
+    stated = without_questions(text)
+    hits = match_name_tier(db, normalize_text(stated), stated).found
+    named = [grant_stem(hit["license_id"]) for hit in hits[:1] if hit["score"] > 1.0]
+    return stem not in named
 
 
 def _ranked_names(
