@@ -169,7 +169,7 @@ Apache-2.0
 If you use this software, please cite it as follows:
 
 > Suriyawongkul, A. (2027). LicenseID - A portable SPDX licence identification
-> tool (Version 0.11.4) [Computer software].
+> tool (Version 0.12.0rc1) [Computer software].
 > <https://doi.org/10.5281/zenodo.19881009>
 
 BibTeX:
@@ -182,7 +182,7 @@ BibTeX:
     month = jan,
     title = {{LicenseID - A portable SPDX licence identification tool}},
     url = {https://github.com/bact/licenseid.git},
-    version = {0.11.4},
+    version = {0.12.0rc1},
     year = {2027}
 }
 ```

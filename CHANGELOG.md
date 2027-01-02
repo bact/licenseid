@@ -9,6 +9,17 @@ The format is based on
 and this project adheres to
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.12.0rc1] - 2027-01-02
+
+### Added
+
+- Python 3.15 support; 3.10 to 3.14 stay supported ([#407])
+
+### Changed
+
+- Building from source uses `magika` 2 and no longer needs `onnxruntime`
+  ([#407])
+
 ## [0.11.4] - 2027-01-02
 
 ### Added
@@ -223,6 +234,7 @@ and this project adheres to
 [#401]: https://github.com/bact/licenseid/pull/401
 [#403]: https://github.com/bact/licenseid/pull/403
 [#404]: https://github.com/bact/licenseid/pull/404
+[#407]: https://github.com/bact/licenseid/pull/407
 [#409]: https://github.com/bact/licenseid/pull/409
 [#410]: https://github.com/bact/licenseid/pull/410
 [#411]: https://github.com/bact/licenseid/pull/411

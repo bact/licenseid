@@ -1,6 +1,6 @@
 ---
 Created: 2026-11-09
-Last-Modified: 2027-01-01
+Last-Modified: 2027-01-02
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
 SPDX-License-Identifier: Apache-2.0
@@ -8,8 +8,8 @@ SPDX-License-Identifier: Apache-2.0
 
 # Installation
 
-LicenseID needs Python 3.10 or later. Install it as a command line tool
-with `pipx`:
+LicenseID needs Python 3.10 or later (tested up to 3.15). Install
+it as a command line tool with `pipx`:
 
 ```bash
 pipx install licenseid

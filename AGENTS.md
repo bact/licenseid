@@ -639,7 +639,7 @@ twice (`src/ tests/`, then the rest). Max line length 88.
   editable); no `.venv`. If it lags `pyproject.toml`, build a scratch one:
   `UV_PROJECT_ENVIRONMENT=<scratch> uv sync --python 3.10 --all-groups`. Always
   set `UV_PROJECT_ENVIRONMENT` for `uv run`/`uv sync` (else uv makes `.venv`).
-  Stdlib-sensitive changes: also `uv run --python 3.14 --group test pytest ...`.
+  Stdlib-sensitive changes: also `uv run --python 3.15 --group test pytest ...`.
   Simulate an older Python with a module flag, never by deleting stdlib
   attributes.
 - In a git worktree the editable install imports the main checkout: set
@@ -649,8 +649,8 @@ twice (`src/ tests/`, then the rest). Max line length 88.
   `licenseid.__file__` when a result looks old.
 - Never run the CLI or `tools.cli_matrix` cells with `HOME` unset: Python then
   resolves the real cache.
-- CI tests Python 3.10 and 3.14 (Ubuntu) and 3.11 (Windows); builds on 3.10-3.14
-  (Ubuntu). CI's 3.10 runs under `coverage`, several times slower.
+- CI tests Python 3.10, 3.14 and 3.15 (Ubuntu) and 3.11 (Windows); builds on
+  3.10-3.15 (Ubuntu). CI's 3.10 runs under `coverage`, several times slower.
 - Windows on a pull request runs only `pytest -m platform`: the files in
   `tests/platform_files.py`. Every test runs on a push to `main` and on a PR
   labelled `test-all-os`. Linux runs everything. Decide on purpose whether a new
