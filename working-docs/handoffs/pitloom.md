@@ -1,6 +1,6 @@
 ---
 Created: 2026-12-06
-Last-Modified: 2027-01-01
+Last-Modified: 2027-01-02
 SPDX-FileContributor: Arthit Suriyawongkul
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
@@ -36,14 +36,14 @@ This file is the one place for what licenseid tells Pitloom back.
 | Notes on 0.10.4, 3: dulwich's "dual-licensed" header | 91 | PR #398, 0.10.6; note of 2026-12-24 (0.10.6) |
 | Altered licence texts: every difference from the List text | none | `compare()`, PR #404, 0.11.0; note of 2026-12-29 |
 | `compare()`: a name at the very end of a licence (7 of 6,352 files) | none | PR #421, 0.11.2; note of 2026-12-30 |
-| Name an added clause (Commons Clause); a changed copy beside a whole one | 99 | an input that names the clause gives no answer (`REASON=added clause`), `detect` names its whole text in `CLAUSES`, `compare()` in `clause`, unreleased; the second copy open |
+| Name an added clause (Commons Clause); a changed copy beside a whole one | 99 | an input that names the clause gives no answer (`REASON=added clause`), `detect` names its whole text in `CLAUSES`, `compare()` in `clause`, and `licenseid.clauses()` lists it, PRs #436, #437 and #442, 0.11.4; the second copy open |
 | "available under the MIT license or the ISC license" gives none | 91 | PR #428, 0.11.3 |
 | `compare()`: other names in PSF-2.0, clauses 2 and 4 (matplotlib, mplfinance) | none | PR #431, 0.11.3 |
-| Candidate of 0.11.3: names of one licence ("New or Revised BSD") lost the answer; a turned-round clause 4 of BSD-4-Clause hidden; words in HPND's disclaimer `after` | 100 | the first two fixed before the release, PR #432, 0.11.3; HPND next release |
+| Candidate of 0.11.3: names of one licence ("New or Revised BSD") lost the answer; a turned-round clause 4 of BSD-4-Clause hidden; words in HPND's disclaimer `after` | 100 | the first two fixed before the release, PR #432, 0.11.3; HPND: PR #438, 0.11.4 |
 | From us: the SBOM's file name takes the project name as written (`LicenseID-`), the wheel the normalised one | none | suggested 2027-01-01, low priority |
 | From us: `extract_wheel_sbom.py --require-magika` skipped a file with no content type | none | fixed in Pitloom 0.26.1, which our release now pins |
 | A changed HPND text accepted as unchanged | none | closed: `compare()` shows the word (`added`, place `optional`), and Pitloom ignored it; its message of 2026-12-31 |
-| AFL-2.1 in simplejson 4.3.0 `LICENSE.txt` read as AFL-2.0 | none | PR #440, unreleased (after 0.11.3); note of 2027-01-01 |
+| AFL-2.1 in simplejson 4.3.0 `LICENSE.txt` read as AFL-2.0 | none | PR #440, 0.11.4; note of 2027-01-01 |
 | Two whole texts with no title or copyright line between them: `TEXTS` empty | 78 | open |
 
 Open on our side: `relation()` (item 79, waits for Pitloom to ask with the
@@ -53,6 +53,28 @@ contract findings (items 84 and 85). Roadmap items are in
 `working-docs/implementation/tech-debt-resolved*.md`.
 
 ## Notes
+
+### 2027-01-02: 0.11.4
+
+Not sent. Send when 0.11.4 is on PyPI.
+
+```text
+licenseid 0.11.4 is on PyPI (tag v0.11.4). A database of 0.11.3 needs no
+`licenseid update`.
+
+What changed for you
+1. simplejson's LICENSE.txt: its AFL part is AFL-2.1, and texts() gives MIT
+   and AFL-2.1 for the whole file.
+2. Free text that names the Commons Clause gets no answer (REASON=added
+   clause); a tag or a field that declares a licence still answers. detect has a
+   new key, clauses, for a clause held whole, compare() a key clause in each
+   run, and licenseid.clauses() lists them, with no database.
+3. compare(): words put into the disclaimer of HPND and HPND-sell-variant
+   are `optional`, no longer `after`.
+4. "MIT?" gives no answer: its author is not sure.
+5. A manifest's lists of accepted licences (liccheck, licensecheck,
+   pip-licenses) are not read as its own licence.
+```
 
 ### 2027-01-01: AFL-2.1 in simplejson
 

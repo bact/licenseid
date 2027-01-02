@@ -62,13 +62,6 @@ def doubted(db: ListLookup, text: str) -> set[str]:
     return found - {"AND", "OR", "WITH"}
 
 
-def asks_about(db: ListLookup, text: str, found: list[RawMatch]) -> bool:
-    """Whether a question mark of *text* is about the first of *found*, its
-    name hits. No text match may answer then: it would be a guess at another
-    licence."""
-    return bool(found) and grant_stem(found[0]["license_id"]) in doubted(db, text)
-
-
 def as_declared(db: ListLookup, value: str, found: list[RawMatch]) -> list[RawMatch]:
     """*found*, the results of *value*, a declared ID (``license_id``,
     ``--id``), held to ``resolve()``'s rules for characters as every declared

@@ -26,12 +26,16 @@ _SETTING: Final = rf"(?<![^\r\n])(?P<indent>[ \t]*){_KEY}|(?<![\w-]){_KEY}"
 _OPTION: Final = r"(?<![\w-])--(?:allow-only|fail-on)"
 # An array of TOML or JSON, which may hold brackets (a comment "# see [1]"); a
 # string (its quote marks may be escaped, in a string of their own); or the rest
-# of the line and the lines after it that are indented more than the name. Each
-# stops at the first character it cannot hold, so a long input cannot make the
-# pattern backtrack.
+# of the line and the lines after it that are indented more than the name, up to
+# a blank line where the name has a value on its own line. Each stops at the
+# first character it cannot hold, so a long input cannot make the pattern
+# backtrack.
 _ARRAY: Final = r"\[(?:[^\[\]]|\[[^\[\]]*\])*\]"
 _STRING: Final = r"\\?\"[^\"\r\n]*\"|'[^'\r\n]*'"
-_LINES: Final = r"[^\r\n]*(?:[\r\n]+(?P=indent)[ \t][^\r\n]*)*"
+_LINES: Final = (
+    r"(?:[^\s][^\r\n]*(?:(?:\r\n?|\n)(?P=indent)[ \t]+[^\s][^\r\n]*)*"
+    r"|(?:[\r\n]+(?P=indent)[ \t][^\r\n]*)*)"
+)
 _LIST: Final = re.compile(
     rf"({_SETTING})[\"']?[ \t]*[=:][ \t]*(?:{_ARRAY}|{_STRING}|null\b|{_LINES})"
     # One argument in quote marks; then a name and a value, in one or in two.

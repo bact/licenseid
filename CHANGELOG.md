@@ -9,7 +9,7 @@ The format is based on
 and this project adheres to
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [0.11.4] - 2027-01-02
 
 ### Added
 
@@ -21,8 +21,9 @@ and this project adheres to
 
 ### Changed
 
-- A question mark right after a licence (`SPDX-License-Identifier: MIT?`,
-  `License: MIT (?)`) gives no answer, as in `resolve`: its author is not sure
+- **Breaking change:** a question mark right after a licence
+  (`SPDX-License-Identifier: MIT?`, `License: MIT (?)`) gives no answer, as in
+  `resolve`: its author is not sure. Take the mark off where it means nothing
   ([#434])
 - **Breaking change:** a text, notice or name in an input that names the
   Commons Clause gives no answer (`REASON=added clause`), not the licence
@@ -1676,6 +1677,7 @@ materials (SBOM) embedded in the wheel.
 
 [#3]: https://github.com/bact/licenseid/pull/3
 
+[0.11.4]: https://github.com/bact/licenseid/compare/v0.11.3...v0.11.4
 [0.11.3]: https://github.com/bact/licenseid/compare/v0.11.2...v0.11.3
 [0.11.2]: https://github.com/bact/licenseid/compare/v0.11.1...v0.11.2
 [0.11.1]: https://github.com/bact/licenseid/compare/v0.11.0...v0.11.1

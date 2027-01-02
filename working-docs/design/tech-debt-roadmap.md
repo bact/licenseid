@@ -126,6 +126,11 @@ licences; snowflake-cli rightly by its header comment, and chardet by its
 classifier. The lists of licence checkers are now left out of that text
 (`acceptedlicenses`). Rejected: to ask for a whole licence text, which loses the
 other two, and to leave out the whole section, which loses a tag beside the list.
+Left, each as before the change: an option with its value on the next line (a
+formatted `noxfile.py`, a shell line ended by `\`), a YAML item
+`- --allow-only=A;B` without quote marks, a comment at column 0 inside the list
+of `liccheck.ini`, and a short list of names in a file of its own, which answers
+by one name. Lost, rare: a tag in a line indented under such a setting.
 
 A wish of Pitloom's noted with it (2026-12-31), on which it does not depend:
 `compare()` takes any words where a licence ends in a name for the name, "not

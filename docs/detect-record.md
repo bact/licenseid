@@ -282,9 +282,9 @@ listed, even as the whole input (`GNOME-examples-exception`,
 ## `TEXTS`
 
 `TEXTS` (JSON `texts`, a list of strings; the last field) lists the List
-IDs whose whole licence text, or its core (the text without its optional
-parts), the input holds, one per text, in the order the input first gives
-each, separated by one space in the record. The same list is on every
+IDs whose whole licence text, or that text without some or all of its
+optional parts, the input holds, one per text, in the order the input first
+gives each, separated by one space in the record. The same list is on every
 `--top` line.
 
 What counts as a whole text:

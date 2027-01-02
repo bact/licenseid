@@ -1,6 +1,6 @@
 ---
 Created: 2026-12-03
-Last-Modified: 2027-01-01
+Last-Modified: 2027-01-02
 SPDX-FileContributor: Arthit Suriyawongkul
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
@@ -119,15 +119,17 @@ be: [spdx-expression-reading.md](spdx-expression-reading.md).
 - A question mark right after a licence (`MIT?`, `MIT (?)`, `GPL-2.0 or later
   ?`) says that the author is not sure: no answer, as `resolve()` refuses it.
   `questions.questioned` is asked for a field and a sentence in a text,
-  `ruleread.asks` for a tag and a manifest's field, `ruleread.asks_about` for
+  `ruleread.asks` for a tag and a manifest's field, `shorttext.asks_about` for
   the name hit of a value under 30 words: only a question about the licence
-  answered counts ("MIT License. Need zlib?" stays `MIT`). A GNU or MPL notice
-  does not ask. Nor does a name hit with brackets or quote marks inside the name
-  (`BSD 3-Clause "New" or "Revised" License?`): it keeps its own licence. None
-  of 19,533 real texts has the mark, and many have a question beside a licence,
-  so the rule stays small. Only this mark has a meaning: `MIT...` or `MIT -->`
-  in a tag stays `MIT`. `?>` and the query of a web address ask nothing, nor
-  does `MIT ? 2020 Foo` (a (c) in another encoding).
+  answered counts ("MIT License. Need zlib?" stays `MIT`), and only where no
+  other sentence states it ("It is under the MIT License. Why MIT?" is `MIT`).
+  A GNU or MPL notice does not ask. A long name with brackets or quote marks
+  inside it may still answer in a sentence or after `License:` (`Is it the BSD
+  3-Clause "New" or "Revised" License?`); as a bare value it does not. None of
+  19,533 real texts has the mark right after a licence, and many have a question
+  beside a licence, so the rule stays small. Only this mark has a meaning:
+  `MIT...` or `MIT -->` in a tag stays `MIT`. `?>` and the query of a web
+  address ask nothing, nor does `MIT ? 2020 Foo` (a (c) in another encoding).
 
 ### "Or later" grant
 
