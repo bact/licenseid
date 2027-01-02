@@ -110,6 +110,15 @@ def test_what_resolve_does_not_load(loaded: Loaded, heavy: str) -> None:
 
 
 @pytest.mark.parametrize(
+    "heavy", ["rapidfuzz", "requests", "licenseid.detector", "licenseid.database"]
+)
+def test_what_clauses_does_not_load(loaded: Loaded, heavy: str) -> None:
+    body = "import licenseid\nlicenseid.clauses('MIT with Commons Clause')\n"
+    modules = loaded(body, ())
+    assert "licenseid.heldclauses" in modules and heavy not in modules
+
+
+@pytest.mark.parametrize(
     "heavy",
     ["rapidfuzz", "requests", "licenseid.detector", "tarfile"],
 )

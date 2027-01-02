@@ -1,6 +1,6 @@
 ---
 Created: 2026-12-31
-Last-Modified: 2026-12-31
+Last-Modified: 2027-01-02
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
 SPDX-License-Identifier: Apache-2.0
@@ -15,16 +15,17 @@ Start from what you have and what you want to know.
 | a file or a text | which licence it is, or states | [`detect`](cli.md#detect-a-licence-or-resolve-a-declared-value) | yes | yes |
 | a value a package declares | what it means as an SPDX expression | [`resolve`](cli.md#resolve-a-declared-value) | yes | yes |
 | a text, and the licence it should be | what was changed in it | [`compare`](compare.md) | no | yes |
+| a file or a text | which whole licence texts, exceptions and added clauses it holds | [`texts()`, `exceptions()`, `clauses()`](python-api.md#the-texts-exceptions-and-clauses-an-input-holds) | yes, [`detect -v`](detect-record.md#which-field-to-read) | yes |
 | any of the inputs of `detect` | whether its licence is OSI-approved, FSF-libre or on the SPDX List | [`is-osi`, `is-fsf`, `is-spdx`](cli.md#licence-predicates) | yes | yes, as [`is_osi()`](python-api.md#detect-a-licence) and so on |
 | a licence, and a vaguer statement (`BSD License`) | whether the licence is of that family | [`in_family()`, `family_of()`](python-api.md#licence-families) | no | yes |
 
 Run `licenseid update` first, once, and again after each upgrade: it builds the
-database they read. Only the families and, installed from PyPI, `resolve` work
-without it.
+database they read. Only the families, `clauses()` and, installed from PyPI,
+`resolve` work without it.
 
-In Python, `detect`, `resolve`, `in_family` and `family_of` are functions of
-`licenseid`. `compare()` and `is_osi()`, `is_fsf()`, `is_spdx()` are methods of
-`LicenseDetector`.
+In Python, `detect`, `resolve`, `texts`, `exceptions`, `clauses`, `in_family`
+and `family_of` are functions of `licenseid`. `compare()` and `is_osi()`,
+`is_fsf()`, `is_spdx()` are methods of `LicenseDetector`.
 
 ## `detect` or `resolve`
 

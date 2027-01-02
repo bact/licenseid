@@ -1,6 +1,6 @@
 ---
 Created: 2027-01-01
-Last-Modified: 2027-01-01
+Last-Modified: 2027-01-02
 SPDX-FileContributor: Arthit Suriyawongkul
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
@@ -43,7 +43,10 @@ So a short name is safe, and a whole text is the licence alone at 1.0.
    in an `added` run that holds all of it: a copyright line after the clause
    splits it, and its end is then a `filled` run that is `accepted`. No verdict,
    and no other key changes.
-5. **Short forms**: no answer, and no `CLAUSES`, as a name is not the text. A
+5. **A function: `licenseid.clauses()`**, as `texts()` and `exceptions()` are:
+   `detect()` has no result to hold the clause where there is no answer. It
+   reads the input alone, so it needs no database.
+6. **Short forms**: no answer, and no `CLAUSES`, as a name is not the text. A
    declared value (`resolve()`, a tag, a field) is not touched.
 
 ## Which clauses, from what source

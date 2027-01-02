@@ -18,6 +18,7 @@ PLATFORM_FILES: Final[frozenset[str]] = frozenset(
         "test_answer_cache.py",  # the stamp of a file, replaced in place
         "test_answer_paths.py",
         "test_older_database.py",
+        "test_added_clause.py",  # a file read, another home directory
         "test_build_bundle.py",
         "test_bundle_source.py",
         "test_clear_cache.py",

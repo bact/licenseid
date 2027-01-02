@@ -1,6 +1,6 @@
 ---
 Created: 2026-11-03
-Last-Modified: 2027-01-01
+Last-Modified: 2027-01-02
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
 SPDX-License-Identifier: Apache-2.0
@@ -131,7 +131,7 @@ order the input gives them, the same whatever the answer (`None` when none was
 found, for a `license_id`, an input under 40 words, or one too large to
 search). `clauses` is a list of `str`, or `None`: the clauses added to a licence
 that the input holds. Most such inputs have no answer, so no result to hold it:
-the command `detect -v` prints it then, and `clause` in the runs of
+`licenseid.clauses()` lists it then, and `clause` in the runs of
 [`compare()`](compare.md) names it where the licence is located. What each key
 holds is in [the record of `detect`](detect-record.md),
 under its name in upper case: [`COVERAGE`](detect-record.md#coverage),
@@ -167,7 +167,7 @@ SPDX License List, its `version`, `source` `"database"`. For
 ]
 ```
 
-### The texts and exceptions an input holds
+### The texts, exceptions and clauses an input holds
 
 `texts()` (`licenseid.texts()`, or `LicenseDetector.texts()`) lists the
 List texts an input holds whole, with no answer to name first, as the
@@ -192,6 +192,17 @@ licenseid.exceptions(file_path="LICENSE.txt")  # ["GCC-exception-3.1"]
 `licenseid.exceptions()` lists the licence exceptions whose whole text an
 input holds, as the record of no answer prints them (`EXCEPTIONS`), or
 `None`. It takes one `text` or `file_path`.
+
+`licenseid.clauses()` lists the clauses added to a licence whose whole text an
+input holds ([`CLAUSES`](detect-record.md#clauses)), or `None`. It takes one
+`text` or `file_path`, and needs no database. A clause that is only named is
+not listed:
+
+```python
+import licenseid
+
+licenseid.clauses(text="MIT License with Commons Clause")  # None
+```
 
 ### Compare a text with one licence
 
