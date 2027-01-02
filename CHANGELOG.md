@@ -17,7 +17,7 @@ and this project adheres to
   (`CLAUSES=Commons-Clause-1.0`, JSON and API `clauses`), and `compare()` names
   it in each run with words of it (`clause`) ([#437])
 - `licenseid.clauses()` lists those clauses, with an answer or without, and
-  needs no database
+  needs no database ([#442])
 
 ### Changed
 
@@ -237,6 +237,7 @@ and this project adheres to
 [#438]: https://github.com/bact/licenseid/pull/438
 [#439]: https://github.com/bact/licenseid/pull/439
 [#440]: https://github.com/bact/licenseid/pull/440
+[#442]: https://github.com/bact/licenseid/pull/442
 
 ## [0.10.4] - 2026-12-23
 
