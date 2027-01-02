@@ -18,10 +18,10 @@ from typing import Final
 # name is enough, in any table, section or format.
 _KEY: Final = (
     r"(?<![\w-])(?:(?:un)?authorized_licenses|(?:only|ignore|fail)_licenses"
-    r"|allow-only|fail-on)(?![\w-])"
+    r"|allow-only|fail-on)"
 )
 # pip-licenses on a command line, in tox.ini or a task.
-_OPTION: Final = r"(?<![\w-])--(?:allow-only|fail-on)(?![\w-])"
+_OPTION: Final = r"(?<![\w-])--(?:allow-only|fail-on)"
 # An array of TOML or JSON; a string (its quote marks may be escaped, in a
 # string of their own); or the rest of the line and the indented lines after it,
 # as INI goes on. Each stops at the first character it cannot hold, so a long

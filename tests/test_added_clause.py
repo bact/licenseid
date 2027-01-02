@@ -18,9 +18,11 @@ from click.testing import CliRunner
 from matcher_db import GPL2_ROWS, Lic, seeded_db
 from timing import slack
 
+import licenseid
 from licenseid.addedclause import clause_spans, names_added_clause
 from licenseid.cli import cli
 from licenseid.detector import LicenseDetector
+from licenseid.errors import InvalidInputError
 from licenseid.normalize import normalize_text
 from licenseid.result import text_line
 
@@ -197,6 +199,7 @@ def _fields(db_path: str, text: str) -> dict[str, object]:
 def test_the_whole_clause_is_named(db_path: str, text: str) -> None:
     record = _fields(db_path, f"{MIT}\n{text}")
     assert (record["clauses"], record["texts"]) == (["Commons-Clause-1.0"], ["MIT"])
+    assert licenseid.clauses(f"{MIT}\n{text}") == ["Commons-Clause-1.0"]
     (found, *_) = LicenseDetector(db_path).detect(
         f"SPDX-License-Identifier: MIT\n\n{text}"
     )
@@ -216,6 +219,31 @@ def test_the_whole_clause_is_named(db_path: str, text: str) -> None:
 )
 def test_what_is_not_the_whole_clause_is_not_named(db_path: str, text: str) -> None:
     assert _fields(db_path, text)["clauses"] is None
+    assert licenseid.clauses(text) is None
+
+
+def test_clauses_reads_a_file_and_needs_no_database(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv("HOME", str(tmp_path))
+    monkeypatch.setenv("USERPROFILE", str(tmp_path))
+    path = tmp_path / "LICENSE"
+    path.write_text(CLAUSE, encoding="utf-16")
+    with pytest.raises(InvalidInputError, match="binary file"):
+        licenseid.clauses(file_path=path)
+    path.write_text(f"{MIT}\n{CLAUSE}", encoding="utf-8-sig")
+    assert licenseid.clauses(file_path=path) == ["Commons-Clause-1.0"]
+    assert [found.name for found in tmp_path.iterdir()] == ["LICENSE"]
+
+
+def test_clauses_takes_one_input() -> None:
+    assert licenseid.clauses("") is None
+    with pytest.raises(InvalidInputError, match="input: missing"):
+        licenseid.clauses()
+    with pytest.raises(InvalidInputError, match="text: with file_path"):
+        licenseid.clauses(MIT, file_path="LICENSE")
+    with pytest.raises(TypeError, match="text must be str"):
+        licenseid.clauses(b"MIT")  # type: ignore[arg-type]
 
 
 def test_the_record_of_no_answer_holds_the_clause(db_path: str) -> None:
