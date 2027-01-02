@@ -19,6 +19,8 @@ public name and loads it at first use.
 
 ## Detection: the call and its tiers
 
+- `acceptedlicenses`: an input without the lists of licences accepted in
+  dependencies (liccheck, licensecheck, pip-licenses).
 - `addedclause`: the one reader of a named Commons Clause, which leaves the
   free text of an input no answer, and of its whole text (`CLAUSES`, and
   `clause` of a run of `compare()`).
