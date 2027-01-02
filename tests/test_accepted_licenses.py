@@ -22,7 +22,10 @@ from licenseid.normalize import normalize_text
 
 LGPL = "GNU Lesser General Public License v2 or later (LGPLv2+)"
 ABOUT = "A tool that reads the files of a folder and prints what it finds there"
-HEAD = f'[project]\nname = "demo"\ndescription = "{ABOUT}"\nlicense = {{file = "LICENSE"}}\n\n'
+HEAD = (
+    f'[project]\nname = "demo"\ndescription = "{ABOUT}"\n'
+    'license = {file = "LICENSE"}\n\n'
+)
 ACCEPTED = (
     "Apache Software License",
     "BSD License",
@@ -104,12 +107,13 @@ def test_what_the_project_declares_stands(
 @pytest.mark.parametrize(
     ("text", "left"),
     [
-        ('only_licenses = ["A", # b\n "C"] # d\ne\n', "only_licenses # d\ne\n"),
+        ('only_licenses = ["A", # b [1]\n "C"] # d\ne\n', "only_licenses # d\ne\n"),
         ('"fail_licenses": ["A"], "b": 1', 'fail_licenses, "b": 1'),
         ("ignore_licenses='A' # b", "ignore_licenses # b"),
-        ("fail-on: A\r\n B\r\n\r\n\tC\r\nD", "fail-on\r\nD"),
+        ("fail-on: \r\n B\r\n\r\n\tC\r\nD", "fail-on\r\nD"),
+        ("  fail-on: A # b\n  license: C\n", "  fail-on\n  license: C\n"),
         ("allow-only =\rA", "allow-only\rA"),
-        ("only_licenses = [A\n B\nC", "only_licenses\nC"),  # never closed
+        ("only_licenses = [A\n B\nC", "only_licenses\n B\nC"),  # never closed
         ('"x --allow-only=\\"A B\\" y"', '"x --allow-only y"'),
         ("x --fail-on A y\n  B", "x --fail-on y\n  B"),
         ("x --fail-on=A;B\n  C", "x --fail-on\n  C"),
@@ -133,10 +137,11 @@ def test_the_lists_left_out(text: str, left: str) -> None:
         "allow-only" + " " * 200_000,
         "allow-only = " * 20_000,
         "only_licenses = [" * 20_000,
+        "only_licenses = [[]" * 20_000,
         "--allow-only '" * 20_000,
         "fail-on:" + "\n " * 100_000 + "x",
     ],
-    ids=["spaces", "keys", "arrays", "strings", "lines"],
+    ids=["spaces", "keys", "arrays", "pairs", "strings", "lines"],
 )
 def test_the_reader_is_linear(text: str) -> None:
     """One long line, and many of each form."""

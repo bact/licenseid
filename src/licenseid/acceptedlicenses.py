@@ -22,14 +22,16 @@ _KEY: Final = (
 )
 # pip-licenses on a command line, in tox.ini or a task.
 _OPTION: Final = r"(?<![\w-])--(?:allow-only|fail-on)"
-# An array of TOML or JSON; a string (its quote marks may be escaped, in a
-# string of their own); or the rest of the line and the indented lines after it,
-# as INI goes on. Each stops at the first character it cannot hold, so a long
-# input cannot make the pattern backtrack.
+# An array of TOML or JSON, which may hold brackets (a comment "# see [1]"); a
+# string (its quote marks may be escaped, in a string of their own); or, as INI
+# and YAML write it, the indented lines after an empty one, else the rest of the
+# line alone (the next may be another setting). Each stops at the first character
+# it cannot hold, so a long input cannot make the pattern backtrack.
+_ARRAY: Final = r"\[(?:[^\[\]]|\[[^\[\]]*\])*\]"
 _STRING: Final = r"\\?\"[^\"\r\n]*\"|'[^'\r\n]*'"
-_LINES: Final = r"[^\r\n]*(?:[\r\n]+[ \t][^\r\n]*)*"
+_LINES: Final = r"(?:[\r\n]+[ \t][^\r\n]*)+|[^\r\n]*"
 _LIST: Final = re.compile(
-    rf"({_KEY})[\"']?[ \t]*[=:][ \t]*(?:\[[^\[\]]*\]|{_STRING}|{_LINES})"
+    rf"({_KEY})[\"']?[ \t]*[=:][ \t]*(?:{_ARRAY}|{_STRING}|{_LINES})"
     rf"|({_OPTION})(?:=|[ \t]+)(?:{_STRING}|[^\s\"']*)"
 )
 
