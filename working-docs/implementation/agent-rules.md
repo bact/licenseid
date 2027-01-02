@@ -464,3 +464,6 @@ The label is made once with `gh label create test-all-os`.
     a test imports must import on Windows (`resource` at use). A PR with
     new test files or database code gets `test-all-os` before its CI is
     called green.
+  - A label put on within seconds of a push may get no full run: the run of the
+    push, which does not know the label, cancels it. Count the tests in the
+    Windows log (about 26,000, not 9,000), and rerun the cancelled run.

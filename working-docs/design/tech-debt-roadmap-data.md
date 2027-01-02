@@ -119,14 +119,16 @@ Impact 2, Risk 3, Effort 4.
 
 Decided 2026-12-29: both go into 0.12.0, and 0.11.x stays with `magika` 1
 and Python 3.10 to 3.14, so the version tells the dependency. PR #407
-(draft) holds the 3.15 work and the checklist.
+(draft) holds the candidate, 0.12.0rc1, and the checklist. Decided 2027-01-02:
+Python 3.15 support, LicenseID 0.12 and Pitloom 0.27 go out together.
 
 - `magika` 1 needs `onnxruntime`, which has no wheel for Python 3.15; 2.0
   does not need it. Only a release candidate of 2.0 is out.
-- Pitloom 0.26.1 asks for `licenseid<0.12` and sets no upper limit on
-  `magika`. Asked on 2027-01-02 to test 2.0.0rc0 and to allow 0.12
+- Pitloom 0.26.1 asks for `licenseid<0.12`. This does not stop our build, which
+  runs Pitloom with LicenseID 0.11.4; it keeps those who install both on
+  0.11.x. Pitloom tests the candidate for 0.27
   ([`pitloom.md`](../handoffs/pitloom.md)).
-- **Fix**: when `magika` 2.0 is final, require it on every Python, check
-  that a Pitloom release works with it and allows 0.12, raise the release
-  pins, then merge PR #407 after a full CI run.
+- **Fix**: when `magika` 2.0 is final and Pitloom has tested the candidate,
+  raise the floor and the release pin of `magika`, set the version, then merge
+  PR #407 after a full CI run.
 - Impact 3, Risk 2, Effort 2.
