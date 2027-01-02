@@ -123,6 +123,8 @@ be: [spdx-expression-reading.md](spdx-expression-reading.md).
   the name hit of a value under 30 words: only a question about the licence
   answered counts ("MIT License. Need zlib?" stays `MIT`), and only where no
   other sentence states it ("It is under the MIT License. Why MIT?" is `MIT`).
+  In one sentence ("under the MIT license (why MIT? it is short)") it is not
+  answered: too rare for a rule.
   A GNU or MPL notice does not ask. A long name with brackets or quote marks
   inside it may still answer in a sentence or after `License:` (`Is it the BSD
   3-Clause "New" or "Revised" License?`); as a bare value it does not. None of

@@ -126,11 +126,14 @@ licences; snowflake-cli rightly by its header comment, and chardet by its
 classifier. The lists of licence checkers are now left out of that text
 (`acceptedlicenses`). Rejected: to ask for a whole licence text, which loses the
 other two, and to leave out the whole section, which loses a tag beside the list.
-Left, each as before the change: an option with its value on the next line (a
+Not worth a rule (measured on 20,516 real texts: no wrong answer from one), each
+as before the change: an option with its value on the next line (a
 formatted `noxfile.py`, a shell line ended by `\`), a YAML item
 `- --allow-only=A;B` without quote marks, a comment at column 0 inside the list
 of `liccheck.ini`, and a short list of names in a file of its own, which answers
-by one name. Lost, rare: a tag in a line indented under such a setting.
+by one name. Lost, rare: a tag in a line indented under such a setting. One real
+text is still wrong: liccheck's README answers `GPL-2.0-or-later` from the
+output it shows ("Unidecode (0.4.21) : GPL").
 
 A wish of Pitloom's noted with it (2026-12-31), on which it does not depend:
 `compare()` takes any words where a licence ends in a name for the name, "not
@@ -333,6 +336,8 @@ Open:
   license of Ruby", "Artistic License or the Artistic License 2.0"). No answer
   where 0.11.2 had one: "the Unlicense (public domain or Unlicense)". A wish of
   Pitloom's: both licences for two GNU names with versions in full (none now).
+  Not worth a rule yet: of 20,516 real texts one Linux file offers such a pair
+  (`GPL-2.0-or-later` or the LGPL), and it gets no answer, not a wrong one.
   Read as one licence, as in 0.11.2: "GPLv2 or GPL version 2 or newer" ("newer"
   is no "later" for `choicealias`), "Boost Software License or BSL 1.1" (the
   Business Source License), "MIT license or the MIT license variant".
