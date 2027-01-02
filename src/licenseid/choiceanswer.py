@@ -48,6 +48,7 @@ from licenseid.choicenames import (
     Named,
     gnu_family,
     gnu_names,
+    gnu_stems,
     is_gnu,
     leftover,
     named_spans,
@@ -134,6 +135,9 @@ class Held(NamedTuple):
     #: Whether a licence's text fills the words before an "Alternatively"
     #: (:func:`choicelines.foreword`): nothing there but that text.
     fills: Callable[[str, str], bool] = lambda words, license_id: True
+    #: Whether the text after "the following licenses:" is the texts of
+    #: those licences and nothing else.
+    follow: Callable[[str, list[str]], bool] = lambda text, licences: False
     #: The one licence, no GNU one, a name states whole ("the Apache License,
     #: Version 2.0"), or empty ("the BSD license", "the MPL").
     read: Callable[[str], str] = lambda name: ""
@@ -145,14 +149,16 @@ class _Offered(NamedTuple):
     """What a statement offers: the texts held, the clauses that offer the
     choice, and the words right before an "Alternatively" and right after
     each statement (:data:`WINDOW`), where a text it leaves unnamed sits;
-    and the words before each "Alternatively" (:func:`choicelines.foreword`),
-    which that text must fill."""
+    the words before each "Alternatively" (:func:`choicelines.foreword`),
+    which that text must fill; and the text after each statement, which
+    the texts of "the following licenses:" must fill."""
 
     texts: list[str]
     clauses: list[str]
     before: list[str]
     after: list[str]
     forewords: list[str]
+    tails: list[str]
     cut: bool  # a statement goes on past the blank line it is cut at
     entry: bool  # it may be of one entry of a list of works
     ended: bool  # another sentence ends the choice
@@ -198,6 +204,8 @@ def _parties(offer: str, held: list[str]) -> dict[str, str]:
         for grant in licence_grants(offer):
             stem = grant_stem(grant.license_id)
             parties[fold_case(stem)] = "GNU:" + stem
+        if len(stems := gnu_stems(offer)) == 1:  # "the MIT or GPL Version 2"
+            parties[fold_case(stems[0])] = "GNU:" + stems[0]
     return parties
 
 
@@ -304,7 +312,7 @@ def _offered(text: str, held: Held) -> _Offered | None:
     clauses = [spaced(clause) for offer in offers for clause in offer]
     if not clauses:
         return None
-    before, after, forewords = [], [], []
+    before, after, forewords, tails = [], [], [], []
     cut = False
     for line, offer in zip(statements, offers):
         at = text.find(line)
@@ -320,6 +328,7 @@ def _offered(text: str, held: Held) -> _Offered | None:
         ]
         end = at + len(line)
         after.append(" ".join(text[end : end + _REACH_WORDS].split()[:WINDOW]))
+        tails.append(text[end:])
         cut = cut or goes_on_below(text, at, end)
     return _Offered(
         texts,
@@ -327,6 +336,7 @@ def _offered(text: str, held: Held) -> _Offered | None:
         before,
         after,
         forewords,
+        tails,
         cut,
         entry=of_one_entry(text, statements, held.listed),
         ended=ended(text, statements, held.listed),
@@ -379,8 +389,7 @@ def choice_of(text: str, held: Held, variant: Variant) -> Choice | None:
     unnamed = [lic for lic in texts if not named_spans(lic, held.name(lic), offer)]
     # A text left unnamed sits where the statement points: right after a
     # pointing, or right before an "Alternatively" (its last sentences).
-    windows = offered.before + offered.after
-    unplaced = [lic for lic in unnamed if not any(held.near(w, lic) for w in windows)]
+    placed = _placed(unnamed, offered, held, _pointed(clauses))
     # Of one entry of a list, maybe: a licence only named is no party.
     named = {} if offered.entry else _named(clauses, texts, held)
     parties = list(
@@ -400,7 +409,7 @@ def choice_of(text: str, held: Held, variant: Variant) -> Choice | None:
         len(gnu) > 1,  # one evidence states one GNU form
         not_read or offered.cut,
         bool(unread) and not unnamed,
-        bool(unplaced),  # a text elsewhere in the input: of a part
+        not placed,  # a text elsewhere in the input: of a part
         _RE_VERSION_MARK.search(offer) is not None,  # "GPL v2+": a form unread
         # More before an "Alternatively" than the text it is an alternative
         # to ("This product includes code from libfoo:"): a part's.
@@ -413,6 +422,18 @@ def choice_of(text: str, held: Held, variant: Variant) -> Choice | None:
         # tiers' answer of one licence (half a choice).
         return Choice("", Evidence())
     return _both(parties, offer, text, variant)
+
+
+def _placed(unnamed: list[str], offered: _Offered, held: Held, pointed: int) -> bool:
+    """Whether each text left *unnamed* sits where a statement points: beside
+    it, or both of *pointed* two ("the following licenses:") after it with
+    nothing else, the second past :data:`WINDOW`."""
+    windows = offered.before + offered.after
+    if all(any(held.near(w, lic) for w in windows) for lic in unnamed):
+        return True
+    return len(unnamed) == pointed == 2 and any(
+        held.follow(tail, unnamed) for tail in offered.tails
+    )
 
 
 def _doubtful(text: str, held: Held) -> Choice | None:

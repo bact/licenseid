@@ -85,17 +85,19 @@ Unix philosophy: consistent, predictable, parseable; works with `awk`, `wc`,
   `--id-only` is gone (`terse-cli-output.md`).
 - The record: one record per line. The first key names its kind (`EXPRESSION`
   the answer, first; `STEP`, `REASON`, `OPERAND`, `LIST`, `STATUS`). No answer
-  still prints the record, every field empty but `REASON`, `EXCEPTIONS` and
-  `TEXTS`. `detect`'s last fields: `SAME_TEXT` (after `VARIANT_STATED`; the
-  other List IDs of a text answer's normalised text), `REASON` (CLI only: empty
-  on an answer, else `below threshold`, `not exact`, `several texts`,
-  `several licenses fit`, `exception text` or `no match`), `EXCEPTIONS` (the
-  exceptions whose whole text the input holds, `exceptiontexts`; never joined by
-  `WITH`), `TEXTS` last, in file order (a field, not a kind).
+  still prints the record, every field empty but `REASON`, `CLAUSES`,
+  `EXCEPTIONS` and `TEXTS`. `detect`'s last fields: `SAME_TEXT` (after
+  `VARIANT_STATED`; the other List IDs of a text answer's normalised text),
+  `REASON` (CLI only: empty on an answer, else `below threshold`, `not exact`,
+  `several texts`, `several licenses fit`, `exception text`, `added clause` or
+  `no match`), `CLAUSES` (the added clauses whose whole text the input holds,
+  `addedclause`; a name of our own, never part of an expression), `EXCEPTIONS`
+  (the exceptions whose whole text the input holds, `exceptiontexts`; never
+  joined by `WITH`), `TEXTS` last, in file order (a field, not a kind).
 - Fields: `KEY=VALUE`, upper-case key, no spaces round `=`, one tab between
   fields (`result.fields_line`); a key ends at the first `=`. From the first
   stable release, fields are only appended at the end: never removed, renamed or
-  reordered. Until then one may be inserted (`EXCEPTIONS`, before `TEXTS`).
+  reordered. Until then one may be inserted (`CLAUSES`, before `EXCEPTIONS`).
 - Escaping (`result.text_field`, read back by `result.read_text_field`): tab,
   CR, LF, backslash as `\t`, `\r`, `\n`, `\\`; a character the stream cannot
   encode as `\xHH`, `\uHHHH`, `\UHHHHHHHH` (`output.echo`).
@@ -248,8 +250,9 @@ Unix philosophy: consistent, predictable, parseable; works with `awk`, `wc`,
   Upgrade their bare deprecated IDs once per call (`idoptions.upgraded_options`,
   warning `deprecated ID`). A filter (`exclude`, `only_common`, `only_spdx`)
   never makes a nearer miss the answer (`gramselect.beyond_bar` for a text,
-  `idoptions.free_text_hits` for a name hit; a tie stays). `only_common` does
-  not filter name hits, and markers are not cut (roadmap item 74).
+  `idoptions.free_text_hits` for a name hit; a tie stays). All three
+  filter a name hit (`retrieval.name_filter`); only `exclude` cuts a marker
+  (roadmap item 74).
 - `variant` (`--variant auto|as-written|only|or-later`, API `variant=`,
   `licenseid.variants`): under `auto` a declared value stays as written; under
   `auto`, `only` and `or-later` a text or name match never answers a deprecated
@@ -279,6 +282,10 @@ before changing a reader or a test of one. The one reader of each thing:
   starts. Add a phrasing to `classify.OR_LATER_PHRASE` and to `PHRASES` in
   `tests/ordering_helpers.py` (`test_match_ordering` and `test_resolver_shapes`
   hold every reader to it).
+- A question mark right after a licence (`MIT?`): no answer, as `resolve()`
+  refuses it (`questions`; `ruleread.asks` for a tag or a manifest's field,
+  `asks_about` for a name hit). It must be about the licence answered: "MIT
+  License. Need zlib?" stays `MIT`.
 - "+": `plusoperator.PLUS_OPERATOR` (`strip_plus_operator`,
   `replace_plus_operator`, `plus_after_qualifier`; standard library only): right
   after an ID, never after a space, a "+", an exception or a `LicenseRef-*`.

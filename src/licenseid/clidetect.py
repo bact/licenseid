@@ -22,6 +22,7 @@ from typing import Any, TypeAlias
 import click
 
 from licenseid import console
+from licenseid.addedclause import held_clauses, names_added_clause
 from licenseid.clicommon import (
     LicenseIdCommand,
     echo_record,
@@ -88,6 +89,8 @@ _Searches: TypeAlias = tuple[
     Callable[[], list[str] | None],
     Callable[[], bool],
     list[str],
+    bool,
+    Callable[[], list[str] | None],
 ]
 
 
@@ -116,12 +119,15 @@ def _input_searches(
     """The searches of a record of no answer of the input *text* (none for
     a declared ID, ""): its List texts, its exception texts, and whether one
     of these lies right beside the first of those; then the *ties* noted
-    when it was matched (``textties.noted``)."""
+    when it was matched (``textties.noted``), and whether it names a clause
+    added to its licence, and the clauses it holds whole."""
     return (
         lambda: detector.texts(text, variant=variant) if text else None,
         lambda: read_exceptions(detector.db, text) if text else None,
         lambda: bool(text) and _exception_beside(detector, text),
         ties,
+        names_added_clause(text),
+        lambda: held_clauses(text),
     )
 
 
@@ -133,30 +139,34 @@ def _echo_no_answer(
     json_output: bool,
 ) -> None:
     """Print what ``detect`` prints for no answer: an empty line, or with
-    ``--verbose`` or ``--json`` the record, whose ``TEXTS`` and
-    ``EXCEPTIONS`` are the first candidate's, else the input's (*searches*,
+    ``--verbose`` or ``--json`` the record, whose ``TEXTS``, ``EXCEPTIONS``
+    and ``CLAUSES`` are the first candidate's, else the input's (*searches*,
     of the List texts and of the exception texts, each made only for a
     record: ``LicenseDetector.texts`` and ``exceptiontexts.read_exceptions``,
     and whether one lies beside the other, made only for a reason; the ties
-    of licences)."""
+    of licences; whether an added clause is named)."""
     if not (verbose or json_output):
         echo("")  # the expression alone: an empty line for none
         return
     if candidates:
         texts, exceptions = candidates[0]["texts"], candidates[0]["exceptions"]
+        clauses = candidates[0]["clauses"]
     else:
         texts, exceptions = searches[0](), searches[1]()
-    reason = _no_answer_reason(
-        candidates,
-        threshold,
-        texts,
-        lambda: bool(exceptions) and searches[2](),
-        bool(searches[3]),
-    )
+        clauses = searches[5]()
+    reason: NoAnswerReason = "added clause"
+    if candidates or not searches[4]:
+        reason = _no_answer_reason(
+            candidates,
+            threshold,
+            texts,
+            lambda: bool(exceptions) and searches[2](),
+            bool(searches[3]),
+        )
     if json_output:
-        echo_json(no_detection_json(reason, texts, exceptions))
+        echo_json(no_detection_json(reason, texts, exceptions, clauses))
     else:
-        echo(no_detection_line(reason, texts, exceptions))
+        echo(no_detection_line(reason, texts, exceptions, clauses))
 
 
 def show_diff(norm_input: str, best_window: str) -> None:

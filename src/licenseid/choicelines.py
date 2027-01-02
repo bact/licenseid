@@ -18,10 +18,14 @@ __all__ = [
     "MARKS",
     "REACH",
     "SENTENCE_END",
+    "WORK_NOUN",
+    "copyright_line",
     "foreword",
     "harmless",
+    "licence_heading",
     "opening",
     "previous_start",
+    "sentence_end",
     "sentence_start",
     "terms_before",
     "without_alternative",
@@ -33,6 +37,15 @@ SENTENCE_END: Final = re.compile(r"[.!?](?=\s)|\n[ \t\r*#/]*\n")
 
 #: How far a sentence is read back from a phrase, and on after it.
 REACH: Final = 400
+
+#: The work in "You may use this ...": any word but one of a part or of what
+#: is no work of code ("this logo").
+WORK_NOUN: Final = (
+    r"(?!(?:art|article|artwork|asset|brand|class|dataset|document|documentation"
+    r"|example|font|function|guide|icon|image|logo|macro|manual|mark|method|name"
+    r"|paper|part|photo|picture|post|sample|section|snippet|text|trademark"
+    r"|tutorial|video)s?\b)\w+"
+)
 
 #: Comment marks and white space, read as one space in a subject.
 MARKS: Final = re.compile(r"[\s*#/]+")
@@ -57,14 +70,21 @@ _RE_FILE_TITLE: Final = re.compile(
 
 # A sentence after a statement that says nothing of its terms: a pointer
 # to where the texts are, in one shape ("See COPYING for details.", "See
-# LICENSE-MIT and LICENSE-APACHE."), or a copyright line of one line.
+# LICENSE-MIT and LICENSE-APACHE.", "See the LICENSE file in the root of this
+# repository for complete details."), or a copyright line of one line.
 _FILE: Final = (
     r"(?:https?://[^\s()<>]+|[\w.-]*/[\w./-]*|[\w-]+\.[\w.-]*\w"
     r"|(?-i:(?:LICENSE|LICENCE|COPYING|COPYRIGHT|NOTICE)[\w.-]*))"
 )
 _RE_POINTER: Final = re.compile(
-    rf"see (?:the files? )?{_FILE}(?:(?:,| and| or) {_FILE})*"
-    r"(?: for (?:more )?details)?\.?",
+    # No file of more terms ("LICENSE-THIRD-PARTY", "exceptions.txt").
+    r"(?!.*[ ](?!https?:)[^ ]*(?:exception|third|commercial|vendor|enterprise"
+    r"|additional))"
+    rf"see (?:the (?:files? )?|accompanying file )?{_FILE}(?:(?:,| and| or) {_FILE})*"
+    r"(?: files?)?(?: in the (?:(?:project )?root|root(?: directory)? of"
+    r" (?:the|this) (?:project|repository|source tree)))?"
+    r"(?: for (?:(?:more|complete|full) )?(?:details|(?:licen[cs](?:e|ing)"
+    r" )?information))?\.?",
     re.IGNORECASE | re.ASCII,
 )
 # A copyright line: years, then its holder (:func:`_holder`), an e-mail
@@ -130,10 +150,6 @@ _RE_BLANK: Final = re.compile(r"\n[ \t\r*#/]*\n")
 _RE_ALTERNATIVE: Final = re.compile(
     r"[\s*#/]*alternatively\b", re.IGNORECASE | re.ASCII
 )
-# A copyright "line" of two lines or more, read without the marks round
-# it: the words after its first line are no part of it.
-_RE_BREAK: Final = re.compile(r"\n.*\S")
-
 # White space, and the comment marks that open a line: never a "/" of a
 # path or URL.
 _RE_LINE_MARKS: Final = re.compile(r"[ \t]*\r?\n[ \t*#/]*|[ \t]+")
@@ -141,10 +157,39 @@ _RE_LINE_MARKS: Final = re.compile(r"[ \t]*\r?\n[ \t*#/]*|[ \t]+")
 
 def sentence_start(text: str, at: int) -> int:
     """Where the sentence that holds *at* starts (at most :data:`REACH`
-    characters back)."""
+    characters back), below the copyright lines right above it."""
     start = max(0, at - REACH)
     ends = list(SENTENCE_END.finditer(text, start, at))
-    return ends[-1].end() if ends else start
+    start = ends[-1].end() if ends else start
+    while (end := text.find("\n", start, at)) != -1:
+        # The whole line: the initial in "Copyright 2020 J. Smith" cut it.
+        reach = max(0, start - REACH)
+        line = text[max(reach, text.rfind("\n", reach, start) + 1) : end]
+        if (words := _words(line)) and not copyright_line(words):
+            break
+        start = end + 1
+    return start
+
+
+# Where a copyright line starts, the comment marks before it aside.
+_RE_COPYRIGHT_MARK: Final = re.compile(r"[ \t*#/]*(?:(?ai:copyright|\(c\))|\u00a9)")
+# An initial and its full stop, after white space.
+_RE_AN_INITIAL: Final = re.compile(r"\s[A-Z]\.")
+
+
+def sentence_end(text: str, at: int, stop: int) -> int:
+    """Where the sentence that starts at *at* ends in *text*, or *stop*. The
+    initial of the holder of a copyright line ends none ("Copyright 2020 J.
+    Smith"); elsewhere a letter may ("written in C. This software is")."""
+    line = read = at
+    for match in SENTENCE_END.finditer(text, at, stop):
+        if not _RE_AN_INITIAL.match(text, max(at, match.start() - 2)):
+            return match.end()
+        line = max(line, text.rfind("\n", read, match.start()) + 1)
+        if not _RE_COPYRIGHT_MARK.match(text, line):
+            return match.end()
+        read = match.start()
+    return stop
 
 
 def previous_start(text: str, start: int) -> int:
@@ -155,7 +200,7 @@ def previous_start(text: str, start: int) -> int:
     return sentence_start(text, max(0, len(head) - 1)) if head else start
 
 
-def _copyright(words: str) -> bool:
+def copyright_line(words: str) -> bool:
     """Whether *words* are a copyright line and nothing more."""
     match = _RE_COPYRIGHT.fullmatch(words)
     if match is None:
@@ -204,11 +249,12 @@ def goes_on_below(text: str, start: int, end: int) -> bool:
 
 def harmless(sentence: str) -> bool:
     """Whether *sentence*, after a statement, says nothing of its terms."""
-    words = _RE_LINE_MARKS.sub(" ", sentence.strip(" \t\r\n*#/"))
+    bare = sentence.strip(" \t\r\n*#/")
+    lines = [words for line in bare.splitlines() if (words := _words(line))]
     return (
-        not words
-        or _RE_POINTER.fullmatch(words) is not None
-        or (_copyright(words) and not _RE_BREAK.search(sentence.strip(" \t\r\n*#/")))
+        not lines
+        or _RE_POINTER.fullmatch(_RE_LINE_MARKS.sub(" ", bare)) is not None
+        or all(map(copyright_line, lines))
     )
 
 
@@ -228,8 +274,7 @@ def terms_before(text: str, start: int) -> int:
         return first
     paragraph = at
     while at < start:
-        after = SENTENCE_END.search(text, at, start)
-        close = after.end() if after else start
+        close = sentence_end(text, at, start)
         if not harmless(text[at:close]):
             return paragraph
         at = close
@@ -435,7 +480,28 @@ def _heading(words: str) -> bool:
     """Whether the words of a line are a heading of the licence or a
     copyright line: never a line that says more ("Copyright 2020 Foo. This
     product bundles jQuery.")."""
-    return _RE_HEADING.fullmatch(words) is not None or _copyright(words)
+    return _RE_HEADING.fullmatch(words) is not None or copyright_line(words)
+
+
+def licence_heading(text: str, start: int) -> int | None:
+    """Where the line of the heading of the licence starts that comes right
+    before *start* in *text* ("## License"), nothing but blank lines, its
+    underline and copyright lines between, within :data:`REACH`; else None."""
+    end = start
+    first = max(0, start - 2 * REACH)  # no heading is on a longer line
+    while end > max(0, start - REACH):
+        at = text.rfind("\n", first, end - 1) + 1
+        if not at and first:
+            return None
+        words = _words(text[at:end])
+        if words and copyright_line(words):
+            pass
+        elif _RE_HEADING.fullmatch(words):
+            return at
+        elif words and not _RE_RULE.fullmatch(words):
+            return None
+        end = at
+    return None
 
 
 def opening(text: str) -> tuple[int, tuple[tuple[int, str], ...]]:

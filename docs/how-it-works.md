@@ -1,6 +1,6 @@
 ---
 Created: 2026-11-09
-Last-Modified: 2026-12-29
+Last-Modified: 2027-01-02
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
 SPDX-License-Identifier: Apache-2.0
@@ -17,18 +17,19 @@ expressions, and how it finds the licence of a text.
 - `Apache-2+` → `Apache-2.0+` (abbreviated base canonicalised, `+` retained).
 - Bare deprecated IDs (e.g. `GPL-2.0`): `detect()` keeps a declared one as
   written, as `resolve()` does ([Resolve a declared
-  value](cli.md#resolve-a-declared-value)), with `VARIANT_STATED=false`; a
-  text or a List name without its grant (`GNU General Public License
-  v2.0`) answers `-only` first, then `-or-later`, with `WARNING: input:
-  variant not stated: GPL-2.0; using GPL-2.0-only`, unless the input
-  grants later versions of that licence (then `-or-later` first, stated). A
-  grant is the licence's it names: `GPL-2.0 or later` is, `Requires Python
-  3.8 or later` grants nothing. `-only` is the
-  licensee's careful reading: it understates a licensor's "or later" grant.
-  `VARIANT_STATED` says whether the input stated the variant, and
-  `--variant` changes the choice
-  ([Detect](cli.md#detect-a-licence-or-resolve-a-declared-value)); a name
-  with a "+" (`v2.0+`), or without its version too, is no answer.
+  value](cli.md#resolve-a-declared-value)), with `VARIANT_STATED=false`; a text
+  or a List name without its grant (`GNU General Public License v2.0`) answers
+  `-only` first, then `-or-later`, with `WARNING: input: variant not stated:
+  GPL-2.0; using GPL-2.0-only`, unless the input grants later versions of that
+  licence (then `-or-later` first, stated). A grant is the licence's it names:
+  `GPL-2.0 or later` is, `Requires Python 3.8 or later` grants nothing. Beside a
+  bare ID in a short text that is not told apart: `Requires Python 3.8 or later.
+  Licensed under GPL-2.0.` answers `GPL-2.0-or-later`. `-only` is the licensee's
+  careful reading: it understates a licensor's "or later" grant.
+  `VARIANT_STATED` says whether the input stated the variant, and `--variant`
+  changes the choice
+  ([Detect](cli.md#detect-a-licence-or-resolve-a-declared-value)); a name with a
+  "+" (`v2.0+`), or without its version too, is no answer.
 
 ## Declared values
 
@@ -86,6 +87,9 @@ Expressions are parsed with [`py-spdx-license`][py-spdx-license].
   after a grant (`GPL-2.0 or later, ISC`) or an "only" after an operand of a
   list (`MIT OR GPL-2.0 only`); a tag that goes on with an operator after a
   grant (`MIT (or later) AND Apache-2.0`) reads as `resolve()` does.
+- In an input of more than 7,500 words whose first tag comes after more than 200
+  words, the tags are of bundled parts (the licence file of matplotlib or
+  Node.js): the file gets no answer, unless a manifest's field gives one.
 - Package manifests are read for their `license` field, however small:
   `package.json` (with npm's old `license` object and `licenses` array),
   `pyproject.toml` (`license = "..."` or `license = {text = "..."}`, and
@@ -97,6 +101,12 @@ Expressions are parsed with [`py-spdx-license`][py-spdx-license].
   such a field gives no field answer at all; breaks at its ends are left off
   and a licence text's title over several lines is read. A licence text in
   the field is still matched as text.
+- A manifest whose field gives no answer is matched as text, all of it but the
+  licences a project accepts or refuses in its dependencies. These are the values
+  of `authorized_licenses` and `unauthorized_licenses` (liccheck);
+  `only_licenses`, `ignore_licenses` and `fail_licenses` (licensecheck); and
+  `allow-only` and `fail-on` (pip-licenses). They are left out of any input, in
+  the usual ways to write them.
 - In other text, a `License:` line is read too: each distinct value once,
   the first 256 of them, and the first 48 licences that resolve.
 
@@ -212,13 +222,21 @@ A fast path for inputs under 30 words (names, IDs, brief expressions):
   something else: a tie of two licences, a cut version, an exception, a
   fragment of a longer name, another ID or another licence's name written
   whole (its grant aside), a dash glued to a word end, the LGPL's or
-  AGPL's name for the GPL's, a GNU licence joined to it by "or" or "and"
+  AGPL's name for the GPL's, or a GNU licence joined to it by "or" or "and"
   in its sentence ("LGPL version 2.1 or the Mozilla Public License"). Of
   tied names the one written
   whole (its words in order) beats one put together from scattered words,
   and the most specific of nested names wins. A dropped name that scored
   above 1 gives no text answer from 10 words on; under 10 words the input
   still gets the `too few words for text` warning.
+
+An input that names the [Commons Clause](https://commonsclause.com/) gets no
+answer from its text, a name or a notice: the clause takes away the right to
+sell, so the licence does not stand alone. The name is enough, whatever is said
+of it ("without the Commons Clause" too), and the record says
+[`REASON=added clause`](detect-record.md#reason). A licence that a tag or a
+manifest field declares is answered as declared. To see the clause's words, use
+[`compare()`](compare.md).
 
 ### Candidates by shared word grams
 
@@ -259,7 +277,9 @@ of an input are looked up; past that, `TEXTS` is empty.
 Before the scoring, the input is searched
 for the whole texts among the candidates above (one set an
 input: a text the input holds whole shares every run of its words with
-it), without a database query per text. Words
+it), without a database query per text. A text is also looked for without
+its optional parts: all of them, or only the longer ones that the input
+lacks. Words
 become one code each; a text is first sampled by its word 5-grams, and
 one that the input holds has most of them. The word 5-grams of such a
 text vote for an offset, and neighbouring offsets with enough votes make a
@@ -310,9 +330,11 @@ words agree too little, or a text has no codes, along the whole text).
 An input of about a licence's core length is compared with its core as
 well: the text without its optional parts (an appendix, or the GPL-3.0
 text quoted in the LGPL-3.0), which the SPDX matching guidelines allow
-for optional text. The higher similarity counts, and coverage is
-counted over the words of the text that won;
-`EXACT` is still a whole-text match.
+for optional text. A copy that keeps one optional part and leaves out
+another is compared with the text without the missing parts (a short
+one, such as a title, stays). The highest similarity counts, and
+coverage is counted over the words of the text that won; `EXACT` is
+still a whole-text match.
 
 The score then adds small terms for
 coverage, for marker confidence (applied only from 0.85) and for a
@@ -329,25 +351,23 @@ ranges, is in [detect-record.md](detect-record.md#score).
 
 ### First text
 
-When the top result is a text match, not exact, of an
-input of 40 words or more, the search of whole texts is read for every
-output (the `is-*`
-commands and the terse `detect` too). Where it finds the texts of two
-licences or more (licences of one text count as one), the results stand
-only when the first text found is the answer's; otherwise there is no
-answer (`REASON=several texts`), unless the input states a choice of them
-([a stated choice](choice-statements.md)). In a file of several texts the longest
-tends to rank first, though a licence file gives, by habit, the
-project's own text first and the bundled ones after it. Where it finds
-one text only, of another licence than the answer's, there is no answer
-either, unless that text explains less of the input than another
-candidate does (a part of the answer's own text that holds it): an
-Apache-2.0 notice before the whole BSD-3-Clause text grants both, and
-`Apache-2.0` alone would be half of it. This rule only takes an answer
-away, never gives one, and only on texts found; with two or more found,
-the first decides. It has no coverage
-gate: a short text before a long one (MIT, then the GPL-3.0) gives the
-long one a coverage of about 1.03 before the cap.
+When the top result is a text match, not exact, of an input of 40 words or more,
+the search of whole texts is read for every output (the `is-*` commands and the
+terse `detect` too). Where it finds the texts of two licences or more (licences
+of one text count as one), the results stand only when the first text found is
+the answer's; otherwise there is no answer (`REASON=several texts`), unless the
+input states a choice of them ([a stated choice](choice-statements.md)). In a
+file of several texts the longest tends to rank first, though a licence file
+gives, by habit, the project's own text first and the bundled ones after it.
+Where it finds one text only, of another licence than the answer's, there is no
+answer either, unless that text explains less of the input than another
+candidate does (a part of the answer's own text that holds it): an Apache-2.0
+notice before the whole BSD-3-Clause text grants both, and `Apache-2.0` alone
+would be half of it (where the BSD text ranks first, it is the answer). This
+rule only takes an answer away, never gives one, and only on texts found; with
+two or more found, the first decides. It has no coverage gate: a short text
+before a long one (MIT, then the GPL-3.0) gives the long one a coverage of about
+1.03 before the cap.
 
 A fragment that the texts of two licences or more hold word for word (a
 BSD disclaimer, the MIT warranty paragraph) fits each of them as well: when

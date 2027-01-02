@@ -26,6 +26,7 @@ from typing import Final
 from rapidfuzz.distance import Indel
 
 from licenseid import textlocate
+from licenseid.addedclause import COMMONS_CLAUSE, clause_spans
 from licenseid.comparetypes import Status, TextComparison, TextRun
 from licenseid.database import LicenseDatabase
 from licenseid.dbreads import list_texts, snapshot, text_parts
@@ -58,6 +59,13 @@ STRAY_GAP: Final = 10
 _RE_END: Final = re.compile(r"[.;:](?=\s)|\n[^\w\n]*\n")
 # With no word on it: "#" and " * " are the empty lines of a comment.
 _RE_EMPTY_LINE: Final = re.compile(r"\n[^\w\n]*\n")
+# The rest of a line with no word on it, once for each line.
+_RE_LINE_END: Final = re.compile(r"(?<![^\w\n])[^\w\n]*\n")
+# What ends a sentence or a comment.
+_RE_END_MARK: Final = re.compile(r"[.;:]|\*/|-->|\"\"\"|'''")
+#: A name at the end of a text whose line ends no sentence within so many words
+#: is not told from the words behind it.
+NAME_WORDS: Final = 50
 
 
 def compare_text(db: LicenseDatabase, text: str, license_id: str) -> TextComparison:
@@ -112,17 +120,25 @@ def _compare(
         sentence_ends(text, placed),
         lambda word: joined(text, placed, word),
         sentence_ends(text, placed, _RE_EMPTY_LINE),
+        lambda word: next_break(text, placed, word),
     )
     shown = _Shown(text, placed, pair)
     blocks = without_fragments(pair, settled(pair, blocks, shown.starts_sentence))
     if not blocks:
         return "not located"
-    result["start"], result["end"] = shown.chars(
-        (blocks[0][1], blocks[-1][1] + blocks[-1][2])
+    runs = find_runs(pair, blocks)
+    # A name in the place of the licence's last words ends it. The last block
+    # can be one of those words in the text behind the licence.
+    end = next(
+        (
+            run.file[1]
+            for run in runs
+            if run.kind == "filled" and run.license[1] == len(pair.licence)
+        ),
+        blocks[-1][1] + blocks[-1][2],
     )
-    result["runs"] = [
-        shown.run(part) for run in find_runs(pair, blocks) for part in shown.parts(run)
-    ]
+    result["start"], result["end"] = shown.chars((blocks[0][1], end))
+    result["runs"] = [shown.run(part) for run in runs for part in shown.parts(run)]
     return "compared"
 
 
@@ -228,6 +244,25 @@ def sentence_ends(
     )
 
 
+def next_break(text: str, placed: PlacedText, word: int) -> int | None:
+    """The first word of *placed* after *word* that comes after an empty line
+    or a line that ends a sentence or a comment, not after a full stop within
+    a line ("J. Random Hacker") or before a comma ("Foo, Inc.,"); the number
+    of words where the text ends first. None past NAME_WORDS words, and in
+    HTML."""
+    spans = placed.spans
+    if spans is None:
+        return None
+    for at in range(word + 1, min(word + NAME_WORDS + 2, len(spans))):
+        gap = text[spans[at - 1][1] : spans[at][0]]
+        gap = gap.replace("\r\n", "\n").replace("\r", "\n")
+        for found in _RE_LINE_END.finditer(gap):
+            tail = found[0]
+            if found.start() or (_RE_END_MARK.search(tail) and "," not in tail):
+                return at
+    return len(spans) if len(spans) <= word + NAME_WORDS + 1 else None
+
+
 def joined(text: str, placed: PlacedText, word: int) -> bool:
     """Whether the *word* of *placed* goes on the line and sentence of the
     word before it. Not known in HTML: no."""
@@ -239,6 +274,12 @@ def joined(text: str, placed: PlacedText, word: int) -> bool:
 
 
 # ---- the runs as the caller sees them --------------------------------------
+
+
+def _is_around(run: Run) -> bool:
+    """Whether *run* stands before or behind the fixed terms, where words can
+    be a copyright notice."""
+    return run.place in ("before", "after") or run.behind
 
 
 class _Shown:
@@ -254,6 +295,7 @@ class _Shown:
             else []
         )
         self.notice_starts = [start for start, _ in self.notices]
+        self.clauses = clause_spans(pair.file)
 
     def chars(self, words: Span) -> tuple[int | None, int | None]:
         """Where file *words* start and end in the text; for none, the point
@@ -283,10 +325,16 @@ class _Shown:
         at = bisect_left(self.notice_starts, end) - 1
         return at if at >= 0 and start < self.notices[at][1] else None
 
+    def _clause(self, words: Span) -> str | None:
+        """The clause that any of the file *words* belong to."""
+        start, end = words
+        held = any(start < high and low < end for low, high in self.clauses)
+        return COMMONS_CLAUSE if held and start < end else None
+
     def parts(self, run: Run) -> list[Run]:
         """*run*, words around the licence cut where a copyright notice
         starts or ends."""
-        if run.kind != "added" or run.place not in ("before", "after"):
+        if run.kind != "added" or not _is_around(run):
             return [run]
         low, high = run.file
         cuts = [low]
@@ -313,9 +361,10 @@ class _Shown:
             # Never among the terms, nor where words of the licence are
             # missing: a term that speaks of copyright is no notice.
             copyright=bool(words)
-            and (run.kind == "filled" or run.place in ("before", "after"))
+            and (run.kind == "filled" or _is_around(run))
             and (run.kind == "filled" or not licence)
             and all(self._notice(word) is not None for word in range(*run.file)),
             accepted=run.accepted,
             open=run.open,
+            clause=self._clause(run.file),
         )

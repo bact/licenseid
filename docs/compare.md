@@ -1,6 +1,6 @@
 ---
 Created: 2026-12-29
-Last-Modified: 2026-12-29
+Last-Modified: 2027-01-01
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
 SPDX-License-Identifier: Apache-2.0
@@ -50,7 +50,7 @@ run `licenseid update` after an upgrade.
 | `license_id` | the ID, as the List writes it |
 | `same_text` | the other IDs with that very text (`GPL-2.0-or-later` for `GPL-2.0-only`) |
 | `status` | whether the two were compared (next table) |
-| `start`, `end` | where the licence stands in the text, in characters |
+| `start`, `end` | where the licence stands in the text, in characters; a name at its end is part of it, so read `runs`, not only the text behind `end` |
 | `runs` | the differences, in order; `[]` for none; `None` unless `status` is `compared` |
 
 | `status` | Meaning |
@@ -75,9 +75,10 @@ Each entry of `runs` has these keys:
 | `start`, `end` | its characters in the text; the same number twice where the text has no words there |
 | `file_text` | what the text has there, as written |
 | `file_words`, `license_text` | the words of the text and of the licence, normalised; `None` for no word |
-| `copyright` | whether the words are in a copyright notice; `True` only for `filled`, `before` and `after`, never in HTML |
+| `copyright` | whether the words are in a copyright notice; `True` only for `filled`, `before`, `after` and words `added` inside an `optional` part behind the terms (HPND, X11), never in HTML |
 | `accepted` | for `filled`: whether the template allows these words; else `None` |
 | `open` | for `filled`: whether the template allows any words there; else `None` |
+| `clause` | `Commons-Clause-1.0` where words of the run belong to that clause and the text holds the whole of it ([`CLAUSES`](detect-record.md#clauses)); else `None` |
 
 | `place` | Meaning |
 | - | - |
@@ -104,14 +105,34 @@ or replaceable.
   left out, such as `[yyyy] [name of copyright owner]` in the appendix of
   Apache-2.0.
 - Any other run in an `optional` part can be a changed term. Read its words.
+- A run with a `clause` is no harmless addition, `accepted` or not: the clause
+  restricts the licence. It can go over two runs or more, such as where a
+  copyright line follows it.
 - A `filled` run that is not `accepted` is a wording the template does not
   list.
 - A `filled` run that is `open` can hold more than a name: "Example Ltd, not for
   commercial use" is one run. Read its words.
+- A `filled` run with no file words (`None`) means that the licence's words
+  there were taken out, such as the notice in clause 2 of PSF-2.0. It can still
+  be `accepted`.
+- Where the licence ends in a name (`BSD-2-Clause-Views`), the `filled` run ends
+  at the first empty line, or the first line that ends in a full stop, colon,
+  semicolon, `*/`, `-->`, `"""` or `'''`. All before that is in the run, a new
+  term too: "Foo Ltd. Not for commercial use." on one line, or "Foo Ltd" with
+  "Not for commercial use." on the next. A name that ends in the licence's own
+  last word ("the Foo contributors") ends there: what follows is `added`. The
+  run is still `accepted` and `open`: never pass an `open` run unread. The words
+  behind it are `added`, place `after`. With no such end within 50 words, and in
+  HTML, the name can be part of an `added` run.
 - A `copyright` run can hold a restriction on the same line ("Copyright 2024
   Example. Commercial use is prohibited."). Read its words.
 - A run `before` or `after` can belong to the first or last sentence of the
   licence where a line break stands between them, and in HTML. Read its words.
+- A licence ends, for a run's place, at its last word that can neither be left out
+  nor be replaced. The whole disclaimer of HPND and HPND-sell-variant can be
+  left out: words put into it are `optional`, but `after` right before it, or in
+  the place of a part of it left out. So it is in the last lines of X11,
+  bzip2-1.0.6 and TU-Berlin-2.0, which name an owner. Read them.
 
 ## What it does not show
 

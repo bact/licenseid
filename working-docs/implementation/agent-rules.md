@@ -1,6 +1,6 @@
 ---
 Created: 2026-12-03
-Last-Modified: 2026-12-29
+Last-Modified: 2027-01-02
 SPDX-FileContributor: Arthit Suriyawongkul
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
@@ -75,7 +75,9 @@ would hide a corrupt download.
 - A filter (`exclude`, `only_common`, `only_spdx`) never makes a nearer
   miss the answer: `gramselect.beyond_bar` cuts a text that a removed one
   beats on both shared grams and score, `idoptions.free_text_hits` a name
-  hit under the best one excluded; a tie stays.
+  hit under the best one dropped; a tie stays. A name hit is held to the
+  rule of a text (`retrieval.name_filter`, `gramselect.passes`), a
+  deprecated ID by the flags of its `-only` twin.
 
 ### `variant`
 
@@ -101,6 +103,11 @@ be: [spdx-expression-reading.md](spdx-expression-reading.md).
 
 ### Tag value
 
+- The tags of an input of more than `markers.TAG_LONG_WORDS` (7,500) words, the
+  first after more than `TAG_OPENING_WORDS` (200), are of bundled parts: the
+  file has no answer, by any tier, but for a manifest's field
+  (`tags_of_parts`): with the tags only unread, a sentence or a notice of
+  another part answered. Text with no spaces is never long.
 - A tag value is the rest of its line up to the next tag (`[ \t]`, never
   `\s`). `identifiers.leading_expression` decides where the expression ends:
   only AND, OR, WITH join parts, only white space between them; a token none
@@ -109,6 +116,22 @@ be: [spdx-expression-reading.md](spdx-expression-reading.md).
   own. A dash or `_` run touching its end, then the end of the value, white
   space, `.`, `,` or `+`, cuts it: no expression
   (`dropguard.cut_by_joiners`).
+- A question mark right after a licence (`MIT?`, `MIT (?)`, `GPL-2.0 or later
+  ?`) says that the author is not sure: no answer, as `resolve()` refuses it.
+  `questions.questioned` is asked for a field and a sentence in a text,
+  `ruleread.asks` for a tag and a manifest's field, `shorttext.asks_about` for
+  the name hit of a value under 30 words: only a question about the licence
+  answered counts ("MIT License. Need zlib?" stays `MIT`), and only where no
+  other sentence states it ("It is under the MIT License. Why MIT?" is `MIT`).
+  In one sentence ("under the MIT license (why MIT? it is short)") it is not
+  answered: too rare for a rule.
+  A GNU or MPL notice does not ask. A long name with brackets or quote marks
+  inside it may still answer in a sentence or after `License:` (`Is it the BSD
+  3-Clause "New" or "Revised" License?`); as a bare value it does not. None of
+  19,533 real texts has the mark right after a licence, and many have a question
+  beside a licence, so the rule stays small. Only this mark has a meaning:
+  `MIT...` or `MIT -->` in a tag stays `MIT`. `?>` and the query of a web
+  address ask nothing, nor does `MIT ? 2020 Foo` (a (c) in another encoding).
 
 ### "Or later" grant
 

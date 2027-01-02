@@ -94,10 +94,19 @@ older build made (`database: build vN outdated`, exit 2). Two versions on one
 machine share the default database: upgrade them together, or give each its
 own file with `--db` ([installation][doc-installation]).
 
-Then ask a question. `detect` finds the licence in a file, an ID or a text;
-`resolve` reads a declared value and, from a wheel, needs no database. Each
-prints the SPDX expression alone, best first (`--top 1` keeps one), or an
-empty line and exit code 1 when there is no answer:
+Then ask a question:
+
+| You have                         | You want to know             | Use                           |
+| -------------------------------- | ---------------------------- | ----------------------------- |
+| a licence file, source or text   | which licence it is          | `detect`                      |
+| a value that a package declares  | what it means in SPDX terms  | `resolve`                     |
+| a text and its expected licence  | which words were changed     | `compare()` (Python only)     |
+| any input of `detect`            | is it OSI, FSF or SPDX?      | `is-osi`, `is-fsf`, `is-spdx` |
+
+More on the choice: [Which one to use][doc-which].
+
+`detect` and `resolve` each print the SPDX expression alone, best first (`--top
+1` keeps one), or an empty line and exit code 1 when there is no answer:
 
 ```bash
 licenseid detect --top 1 LICENSE.txt        # Apache-2.0
@@ -149,6 +158,7 @@ See <https://bact.github.io/licenseid/>.
 
 [doc-compare]: https://github.com/bact/licenseid/blob/main/docs/compare.md
 [doc-installation]: https://github.com/bact/licenseid/blob/main/docs/installation.md
+[doc-which]: https://github.com/bact/licenseid/blob/main/docs/which-to-use.md
 
 ## License
 
@@ -158,21 +168,21 @@ Apache-2.0
 
 If you use this software, please cite it as follows:
 
-> Suriyawongkul, A. (2026). LicenseID - A portable SPDX licence identification
-> tool (Version 0.11.0) [Computer software].
+> Suriyawongkul, A. (2027). LicenseID - A portable SPDX licence identification
+> tool (Version 0.12.0rc1) [Computer software].
 > <https://doi.org/10.5281/zenodo.19881009>
 
 BibTeX:
 
 ```bibtex
-@software{Suriyawongkul_LicenseID_-_A_2026,
+@software{Suriyawongkul_LicenseID_-_A_2027,
     author = {Suriyawongkul, Arthit},
     doi = {10.5281/zenodo.19881009},
     license = {Apache-2.0},
-    month = dec,
+    month = jan,
     title = {{LicenseID - A portable SPDX licence identification tool}},
     url = {https://github.com/bact/licenseid.git},
-    version = {0.11.0},
-    year = {2026}
+    version = {0.12.0rc1},
+    year = {2027}
 }
 ```

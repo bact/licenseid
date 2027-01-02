@@ -1,6 +1,6 @@
 ---
 Created: 2026-12-06
-Last-Modified: 2026-12-29
+Last-Modified: 2027-01-02
 SPDX-FileContributor: Arthit Suriyawongkul
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
@@ -35,6 +35,17 @@ This file is the one place for what licenseid tells Pitloom back.
 | Notes on 0.10.4, 2: python-dateutil 3.0.0 `LICENSE` as a text | 92 | PR #376, 0.10.5; note of 2026-12-24 |
 | Notes on 0.10.4, 3: dulwich's "dual-licensed" header | 91 | PR #398, 0.10.6; note of 2026-12-24 (0.10.6) |
 | Altered licence texts: every difference from the List text | none | `compare()`, PR #404, 0.11.0; note of 2026-12-29 |
+| `compare()`: a name at the very end of a licence (7 of 6,352 files) | none | PR #421, 0.11.2; note of 2026-12-30 |
+| Name an added clause (Commons Clause); a changed copy beside a whole one | 99 | an input that names the clause gives no answer (`REASON=added clause`), `detect` names its whole text in `CLAUSES`, `compare()` in `clause`, and `licenseid.clauses()` lists it, PRs #436, #437 and #442, 0.11.4; the second copy open |
+| "available under the MIT license or the ISC license" gives none | 91 | PR #428, 0.11.3 |
+| `compare()`: other names in PSF-2.0, clauses 2 and 4 (matplotlib, mplfinance) | none | PR #431, 0.11.3 |
+| Candidate of 0.11.3: names of one licence ("New or Revised BSD") lost the answer; a turned-round clause 4 of BSD-4-Clause hidden; words in HPND's disclaimer `after` | 100 | the first two fixed before the release, PR #432, 0.11.3; HPND: PR #438, 0.11.4 |
+| From us: the SBOM's file name takes the project name as written (`LicenseID-`), the wheel the normalised one | none | suggested 2027-01-01, low priority |
+| From us: `extract_wheel_sbom.py --require-magika` skipped a file with no content type | none | fixed in Pitloom 0.26.1, which our release now pins |
+| A changed HPND text accepted as unchanged | none | closed: `compare()` shows the word (`added`, place `optional`), and Pitloom ignored it; its message of 2026-12-31 |
+| AFL-2.1 in simplejson 4.3.0 `LICENSE.txt` read as AFL-2.0 | none | PR #440, 0.11.4; note of 2027-01-01 |
+| From us: test `magika` 2.0.0rc0, and allow `licenseid` 0.12 | 97 | asked 2027-01-02 |
+| Two whole texts with no title or copyright line between them: `TEXTS` empty | 78 | open |
 
 Open on our side: `relation()` (item 79, waits for Pitloom to ask with the
 packages that need it), the leftovers of the
@@ -43,6 +54,191 @@ contract findings (items 84 and 85). Roadmap items are in
 `working-docs/implementation/tech-debt-resolved*.md`.
 
 ## Notes
+
+### 2027-01-02: `magika` 2 and Python 3.15
+
+Sent 2027-01-02.
+
+```text
+A request from licenseid on magika 2 and Python 3.15, not urgent.
+
+licenseid 0.12.0 will support Python 3.15 and build with magika 2. magika 1
+needs onnxruntime, which has no 3.15 wheel; magika 2.0.0rc0 (2026-11-19) does
+not need it. We wait for the final 2.0.
+
+1. Could you test Pitloom with magika 2.0.0rc0: the content types it gives,
+   and the magika version you write in the SBOM?
+2. Pitloom 0.26.1 asks for magika>=1.0.3 with no upper limit, so a build that
+   does not pin it gets 2.0 on the day it is final. If 2.0 does not fit, a
+   limit (<2) in a release before then would protect those builds.
+3. Pitloom 0.26.1 asks for licenseid<0.12. Our build runs Pitloom, so we need
+   a Pitloom release that allows 0.12 before we release it. We plan no API
+   change in 0.12.0 so far, and can give you a candidate to test.
+
+Please tell us what you find, and if you plan a date.
+```
+
+### 2027-01-02: 0.11.4 is on PyPI
+
+Sent 2027-01-02.
+
+```text
+licenseid 0.11.4 is on PyPI (tag v0.11.4). A database of 0.11.3 needs no
+`licenseid update`.
+
+What changed for you
+1. simplejson's LICENSE.txt: its AFL part is AFL-2.1, and texts() gives MIT
+   and AFL-2.1 for the whole file.
+2. Free text that names the Commons Clause gets no answer (REASON=added
+   clause); a tag or a field that declares a licence still answers. detect has a
+   new key, clauses, for a clause held whole, compare() a key clause in each
+   run, and licenseid.clauses() lists them, with no database.
+3. compare(): words put into the disclaimer of HPND and HPND-sell-variant
+   are `optional`, no longer `after`.
+4. "MIT?" gives no answer: its author is not sure.
+5. A manifest's lists of accepted licences (liccheck, licensecheck,
+   pip-licenses) are not read as its own licence.
+```
+
+### 2027-01-01: AFL-2.1 in simplejson
+
+Sent 2027-01-01. Released in 0.11.4.
+
+```text
+Your simplejson 4.3.0 report is fixed in LicenseID (PR #440), in the
+release after 0.11.3. simplejson leaves out AFL-2.1's closing essay, an
+optional part; a copy was compared with all the optional parts or none.
+
+- The AFL part of LICENSE.txt alone: AFL-2.1, was AFL-2.0.
+- The whole file: no single answer (two licences); texts() gives MIT and
+  AFL-2.1.
+- CC-BY-NC-ND-4.0 and CC-BY-NC-SA-4.0 without the closing notice answer
+  as themselves, no longer CC-BY-ND-4.0 and CC-BY-SA-4.0.
+
+No API change; no `licenseid update` is needed.
+```
+
+### 2027-01-01: 0.11.3 is on PyPI
+
+Sent 2027-01-01, in short; the details went with the release candidates.
+
+```text
+licenseid 0.11.3 is on PyPI (tag v0.11.3). The package code is the one you
+cleared at 685e086. detect, compare() and is-* refuse a database of 0.11.2
+until `licenseid update`; resolve warns.
+
+What changed for you
+1. "licensed under A or B" answers both; two names of one licence ("New or
+   Revised BSD") are no choice.
+2. A licence only named with the Commons Clause gives no answer.
+3. compare(): other names in PSF-2.0 and BSD-4-Clause are names, and a
+   turned-round clause 4 is `added`.
+
+Still open with us: words put into the disclaimer of HPND can be `after`
+(item 100), a sentence before the words of clause 4 (item 100), both
+licences for two GNU names with versions in full (item 91).
+
+A suggestion, low priority: name the SBOM's file by the normalised project
+name, as the wheel is, and keep the name as written inside it.
+```
+
+### 2026-12-31: 0.11.2 is on PyPI
+
+Sent 2026-12-31.
+
+```text
+licenseid 0.11.2 is on PyPI (2026-12-31). It fits Pitloom 0.26.0
+(licenseid >=0.11.1,<0.12). Same SPDX list (3.29.0): a 0.11.x database needs
+no `licenseid update`.
+
+What changes for you
+1. compare(): a new name at the very end of a licence (BSD-2-Clause-Views;
+   your 7 of 6,352 files) is one `filled` run, place `variable`, and `end`
+   takes it in. The run is `open`, so read its words before you accept it.
+2. detect(): no answer for a choice of licences that points to a file of
+   other terms, and none for half of a choice in a source header with code
+   after it.
+3. only_common and only_spdx also filter a licence named in a short text.
+
+Still open with us: Commons Clause (item 99), "available under the MIT
+license or the ISC license" (item 91), HPND-export-US directly followed by
+ISC without its title (item 78). HPND is closed on our side.
+
+Please rerun the 6,352 files and the 457 wheels, and tell us what moved
+against 0.11.1.
+
+Two notes on Pitloom 0.26.0, neither blocks us
+a. extract_wheel_sbom.py --require-magika skips a non-empty file with no
+   contentType (Magika failed and the extension is unknown) as a directory.
+b. With content-type.detector = "magika", a file on which identify_bytes
+   raises falls back to its extension with no warning.
+```
+
+### 2026-12-31: added clauses, a second copy, a choice not read
+
+Sent 2026-12-31.
+
+```text
+Thank you. I ran your points 1 to 3 on 0.11.1 and on the release branch of
+0.11.2: both behave the same, and 0.11.2 changes none of them.
+
+1. Commons Clause: agreed, now roadmap item 99: a small list of named clauses,
+   reported beside the match, and no list of restricting phrases, as you
+   advise. The field and its place are not decided. In our run MIT with the
+   clause scores 1.0, not 0.834, so do not read the score as a sign of it.
+   Until then compare() is the way to see it.
+2. A changed copy beside a whole copy: compare() works as you describe. A mark
+   for a second place is noted in item 99, at low priority.
+3. "available under the MIT license or the ISC license": not intended, a
+   wording we do not read yet. It gives no answer, never half of the choice.
+   We count real uses before we add it (item 91).
+4. HPND: we have not received the text. Please send it with the licence ID
+   and what you get from compare() (status and runs), and the version.
+
+0.11.2 is not released yet. We tell you when it is on PyPI, for your rerun
+of the 6,352 files and the 457 wheels.
+```
+
+### 2026-12-30: `compare()` and a name at the end of a licence
+
+Sent 2026-12-31.
+
+```text
+Your report on compare() is fixed on main (PR #421). It is not released yet:
+0.11.1 still has the old result.
+
+A new name at the very end of a licence (BSD-2-Clause-Views; your 7 of 6,352
+files) is now one "filled" run. It was "missing" plus "added", with the words
+behind the licence in the same run. Those words are now "added", place
+"after".
+
+  "... policies, either expressed or implied, of Foo Ltd.\n\nint x;"
+  before: missing (the List's name), added inside "Foo Ltd.\n\nint x"
+  now:    filled "Foo Ltd", added after "int x"
+
+Check these in your rules:
+
+- The "filled" run is accepted and open, and can hold a new term: "Foo Ltd.
+  Not for commercial use." is one run. Never pass an open run unread. If you
+  trust every accepted run, such a term gets past you; until now it was
+  "added".
+- "end" now takes the name in, so the text behind "end" is shorter. Read the
+  runs, not only that text.
+- The run ends at an empty line, or at the first line that ends in a full
+  stop, colon, semicolon or the end of a comment. With none within 50 words,
+  and in HTML, the old result can still come.
+
+It touches the 15 List texts that end in a replaceable part, MIT among them:
+its last word, changed, is now "filled" with accepted False or True as the
+template says.
+
+Not changed: words that follow the List's own ending on the same line, with
+no full stop, are still "added", place "inside". That is on purpose, as they
+go on with the last sentence.
+
+Full rules: docs/compare.md. Another run on your files would be welcome once
+it is released.
+```
 
 ### 2026-12-29: release 0.11.0
 

@@ -1,6 +1,6 @@
 ---
 Created: 2026-08-19
-Last-Modified: 2026-12-29
+Last-Modified: 2027-01-02
 SPDX-FileContributor: Arthit Suriyawongkul
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
@@ -70,8 +70,14 @@ keeps in a line and sends a reader here for are in
   [texts-ranking-evidence-plan.md](texts-ranking-evidence-plan.md),
   [speed-0-10-plan.md](speed-0-10-plan.md).
 
-## Current state (as of 2026-12-29)
+## Current state (as of 2027-01-02)
 
+- **0.11.4** (released 2027-01-02): PRs #434 to #443; no new database
+  build.
+- **0.11.3** (released 2027-01-01): PRs #427, #428, #429 and #431;
+  database build 14 (more replaceable parts: [compare.md](compare.md)).
+- **0.11.2** (2026-12-31): PRs #418, #420 and #421; no new database build.
+- **0.11.1** (2026-12-29): PRs #409 to #413.
 - **0.11.0** (release prepared 2026-12-29): `LicenseDetector.compare()` and
   database build 13, PR #404: [compare.md](compare.md).
 - Later releases: 0.9.3, 0.9.4, 0.10.0 (the new engine, PR #249: the 0.10.0
@@ -241,9 +247,9 @@ keeps in a line and sends a reader here for are in
   licence ID reads each table's IDs once (`dbcache.py`), dropped when a
   rebuild changes `last_update_datetime`; see items 29 and 37 in
   [tech-debt-resolved.md](tech-debt-resolved.md).
-- **Public result** (PR #68, 2026-10-02): every match has the same fourteen
+- **Public result** (PR #68, 2026-10-02): every match has the same fifteen
   keys (`lists` since 0.7.0, `variant_stated` since 0.9.0, then `same_text`,
-  `texts` and `exceptions`), built once by
+  `texts` and `exceptions`, and `clauses` since 0.11.4), built once by
   `result.public_result` at the exit of `detect()`; the score is capped to 0-1
   and `exact` tells results at 1 apart. Ranking reads the raw records. `--json`
   prints RFC 8785 JSON Lines; see item 22 in [tech-debt-resolved.md](tech-debt-resolved.md).

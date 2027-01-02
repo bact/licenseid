@@ -77,6 +77,7 @@ def public_result(
         variant_stated=stated_of(raw["license_id"], evidence),
         same_text=_same_text(raw["license_id"], raw["method"], twins),
         # Each result its own lists, as it has its own ``lists``.
+        clauses=list(added) if (added := raw.get("clauses")) else None,
         exceptions=list(held) if (held := raw.get("exceptions")) else None,
         texts=list(texts) if (texts := raw.get("texts")) else None,
     )
@@ -128,6 +129,7 @@ NoAnswerReason: TypeAlias = Literal[
     "several texts",
     "several licenses fit",
     "exception text",
+    "added clause",
 ]
 NO_ANSWER_REASONS: Final[tuple[NoAnswerReason, ...]] = get_args(NoAnswerReason)
 
@@ -156,6 +158,7 @@ def text_line(result: Detection) -> str:
         VARIANT_STATED=result["variant_stated"],
         SAME_TEXT=" ".join(same) if (same := result["same_text"]) else None,
         REASON=None,
+        CLAUSES=" ".join(added) if (added := result["clauses"]) else None,
         EXCEPTIONS=" ".join(found) if (found := result["exceptions"]) else None,
         TEXTS=" ".join(held) if (held := result["texts"]) else None,
     )
@@ -165,12 +168,13 @@ def no_detection_line(
     reason: NoAnswerReason,
     texts: Sequence[str] | None = None,
     exceptions: Sequence[str] | None = None,
+    clauses: Sequence[str] | None = None,
 ) -> str:
     """The line ``detect`` prints when nothing matches (exit 1): every field
     of :func:`text_line` empty but ``REASON``, one of
-    :data:`NO_ANSWER_REASONS`, ``EXCEPTIONS`` and ``TEXTS``, the exception
-    texts and the List texts the input holds (empty for none), so a reader
-    finds the same keys."""
+    :data:`NO_ANSWER_REASONS`, ``CLAUSES``, ``EXCEPTIONS`` and ``TEXTS``, the
+    added clauses, the exception texts and the List texts the input holds
+    (empty for none), so a reader finds the same keys."""
     return fields_line(
         EXPRESSION=None,
         METHOD=None,
@@ -181,6 +185,7 @@ def no_detection_line(
         VARIANT_STATED=None,
         SAME_TEXT=None,
         REASON=reason,
+        CLAUSES=" ".join(clauses) if clauses else None,
         EXCEPTIONS=" ".join(exceptions) if exceptions else None,
         TEXTS=" ".join(texts) if texts else None,
     )
@@ -190,15 +195,18 @@ def no_detection_json(
     reason: NoAnswerReason,
     texts: Sequence[str] | None = None,
     exceptions: Sequence[str] | None = None,
+    clauses: Sequence[str] | None = None,
 ) -> str:
     """The object ``detect --json`` prints when nothing matches: every key of
     a :class:`licenseid.types.Detection`, each ``null``, ``lists`` too (no
-    answer rests on a list), but ``exceptions`` and ``texts`` (the exception
-    texts and the List texts the input holds, ``null`` for none), and a
+    answer rests on a list), but ``clauses``, ``exceptions`` and ``texts`` (the
+    added clauses, the exception texts and the List texts the input holds,
+    ``null`` for none), and a
     ``reason``, one of :data:`NO_ANSWER_REASONS`."""
     return json_line(
         {
             **dict.fromkeys(Detection.__annotations__),
+            "clauses": list(clauses) if clauses else None,
             "exceptions": list(exceptions) if exceptions else None,
             "texts": list(texts) if texts else None,
             "reason": reason,

@@ -17,6 +17,7 @@ from choice_helpers import DUAL, held_of
 from timing import slack
 
 from licenseid.choiceanswer import choice_of, shares_words
+from licenseid.choicelines import sentence_end
 from licenseid.choicenotice import choice_statements, doubtful_statements
 
 RUST = (
@@ -46,6 +47,10 @@ RUST = (
         # A copyright line holds only its own line.
         "\nCopyright (c) 2020 Alice Smith\nThe GUI in gui/ is under the GPL.",
         "\nCopyright (c) 2020 Alice Smith\nSee COPYING.",
+        "\nCopyright (c) 2020 J. Smith\nThe GUI in gui/ is under the GPL.",
+        " Copyright (c) 2020 J. Smith The GUI in gui/ is under the GPL.",
+        # A letter ends a sentence but in a copyright line.
+        " The GUI is written in C. Commercial users must pay.",
         # A statement that is no choice of the work is terms of this one.
         " LibYAML is dual licensed as well. Commercial users must pay.",
         " This software is not dual licensed for the GUI.",
@@ -70,6 +75,11 @@ def test_a_next_sentence_of_terms_is_part_of_the_statement(after: str) -> None:
         " See https://example.org/license for details.",
         " Copyright 2020 The Authors.",
         "\nCopyright (c) 2020 Alice Smith",
+        "\nCopyright (c) 2020 J. Smith",
+        "\n\u00a9 2020 J. Smith",
+        "\nCopyright (c) 2020 Alice Smith\nCopyright (c) 2021 J. Smith",
+        "\n * (c) 2020 J. R. Smith <js@example.org>",
+        "\nCopyright (c) 2020 J. Smith and A. Jones. All rights reserved.",
         "\n * Copyright (c) 2020 Alice Smith.\n * See COPYING.",
         "\n\nThe bundled readline is licensed under the GPL.",
         "\n *\n * Each file is subject to both licenses.",
@@ -482,3 +492,51 @@ def test_a_window_shares_whole_words_only() -> None:
     # Each of its 3-grams in the text, but glued to other words.
     assert not shares_words(window, " ".join(f"z{a} {b} {c}z" for a, b, c in grams))
     assert not shares_words("a b c d e f g h i", window)  # too few 3-grams
+
+
+def test_a_letter_ends_a_sentence_before_the_statement() -> None:
+    # Two sentences of one paragraph: the subject is the second's.
+    text = f"This tool is written in C.\n{DUAL}"
+    assert choice_statements(text) == [text]
+
+
+@pytest.mark.parametrize(
+    "above",
+    [
+        "Copyright (c) 2020 J. Smith\n",
+        "Copyright (c) 2020 Alice Smith\n",
+        "// Copyright (c) 2020 J. R. Smith\n// (c) 2021 Foo Inc.\n// ",
+        "/*\n * Copyright (c) 2020 Alice Smith\n * (c) 2021 Foo Inc.\n * ",
+    ],
+)
+def test_a_copyright_line_right_above_is_no_part_of_a_statement(above: str) -> None:
+    (statement,) = choice_statements(above + DUAL)
+    assert "Smith" not in statement
+
+
+@pytest.mark.parametrize(
+    "above",
+    ["Copyright 2020 J. Smith for the parser\n", "Written by J. Smith\n"],
+)
+def test_another_line_above_makes_it_none_of_the_whole(above: str) -> None:
+    assert not choice_statements(above + DUAL)
+
+
+@pytest.mark.parametrize(
+    ("text", "sentence"),
+    [
+        ("It is written in C. This is", "It is written in C."),
+        ("Copyright 2020 J. Smith. This is", "Copyright 2020 J. Smith."),
+        ("Copyright 2020 Foo\nin C. This is", "Copyright 2020 Foo\nin C."),
+    ],
+)
+def test_an_initial_ends_no_copyright_line(text: str, sentence: str) -> None:
+    assert text[: sentence_end(text, 0, len(text))] == sentence
+
+
+@pytest.mark.parametrize("words", ["A. ", "(c) x. "], ids=["initials", "marks"])
+def test_a_long_copyright_line_takes_linear_time(words: str) -> None:
+    text = f"{DUAL}\n\nCopyright " + words * 40_000
+    start = time.perf_counter()
+    choice_statements(text)
+    assert time.perf_counter() - start < slack(1)

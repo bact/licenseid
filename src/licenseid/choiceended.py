@@ -8,7 +8,7 @@ project is dual-licensed under the MIT License and the Apache License. ...
 As of version 2.0, foo is licensed under the GPL-3.0-only." Such a choice is
 of an older version, so it is no answer.
 
-Three kinds of sentence end it:
+Four kinds of sentence end it:
 
 - one that denies the choice, or a licence it offers ("is no longer
   dual-licensed", "This no longer applies", "is no longer under the MIT
@@ -16,7 +16,9 @@ Three kinds of sentence end it:
 - one that grants the work a licence the choice does not offer from a version
   or a date on, or now ("As of version 2.0, foo is licensed under the
   GPL-3.0-only", "was relicensed under the ISC License");
-- one after the choice that grants "this project" such a licence.
+- one after the choice that grants "this project" such a licence;
+- those right after it that give each licence to a part of the work ("MIT for
+  the library", "Apache-2.0 for the server").
 
 The subject and the licence are both asked: a part's grant ("The bundled font
 is now under the OFL"), an end of another licence ("no longer under the GPL")
@@ -62,13 +64,20 @@ _GRANT: Final = (
 )
 _LICENCE: Final = r"licen[cs]e"
 _LINK: Final = r"(?:\s+(?:is|are|was|has\s+been|will\s+be))?(?:\s+only)?"
+# "In March 2020, the project was later relicensed", "we have since relicensed".
+_IN_YEAR: Final = r"(?:in|on|since)\s+(?:[\w,]+\s+){0,3}?\d{4},?\s+"
+_SINCE: Final = (
+    r"(?:\s+(?:is|are|was|were|has|have|had|will))?"
+    r"(?:\s+(?:since|now|later|then|been|be)){0,2}"
+)
 
 # A grant from then on. What follows it names the licence.
 _RE_FROM_THEN: Final = re.compile(
     rf"(?:{_FROM},?\s+(?:{_WORK}{_LINK}\s+)?{_GRANT}"
     rf"|{_VERSIONS}{_LINK}\s+{_GRANT}"
     rf"|(?:{_WORK}\s+(?:is|are)\s+)?now\s+(?:only\s+)?{_GRANT}"
-    rf"|(?:{_WORK}{_LINK}\s+)?relicen[cs]ed\s+(?:from\s+(?:\S+\s+){{1,4}}?)?"
+    rf"|(?:{_IN_YEAR})?(?:{_WORK}{_SINCE}\s+)?relicen[cs]ed\s+"
+    r"(?:from\s+(?:\S+\s+){1,4}?)?"
     r"(?:under|to|as)\b"
     rf"|(?:we\s+)?(?:have\s+)?changed\s+(?:the|our|its)\s+{_LICENCE}\s+"
     r"(?:from\s+(?:\S+\s+){1,4}?)?to\b)",
@@ -99,7 +108,7 @@ _RE_LICENCE_DENIED: Final = re.compile(
     rf"(?:{_WORK}\s+(?:is\s+)?)?no\s+longer\s+(?:(?:licen[cs]ed|released"
     r"|distributed|available)\s+under\b(?P<under>"
     r"(?:(?!\s(?:only|alone|just|but)\b).){0,80})"
-    rf"|uses?\s+(?P<used>.{{0,60}}?)\s+{_LICENCE}[.!]?)"
+    rf"|(?:uses?|offers?)\s+(?P<used>.{{0,60}}?)\s+{_LICENCE}[.!]?)"
     rf"|the\s+(?P<subject>\w.{{0,60}}?)\s+{_LICENCE}\s+(?:is\s+)?no\s+longer"
     r"\s+(?:applies|valid|offered|available)\b.{0,40}",
     _FLAGS,
@@ -142,6 +151,34 @@ _SAME: Final = {"boost": "bsl", "eclipse": "epl", "mozilla": "mpl"}
 # Where the licence a grant names ends: more words are of something else
 # ("under these terms, not the GPL").
 _RE_CUT: Final = re.compile(r"[;,(]|\b(?:from|not|except|instead|because|as)\b", _FLAGS)
+# A licence that is not open, by the name prose gives it. A name not known here
+# ends nothing: "the Expat License" is MIT.
+_RE_NOT_OPEN: Final = re.compile(
+    r"\b(?P<name>business\s+source|server\s+side\s+public|elastic|functional\s+source"
+    r"|sustainable\s+use|polyform|confluent|fair\s+source|commercial|proprietary"
+    rf"|source[\s-]available)\s+(?:[\w-]+\s+){{0,2}}?{_LICENCE}\b",
+    _FLAGS,
+)
+# What is granted without one: "under terms that need no commercial license".
+_RE_NONE: Final = re.compile(r"\b(?:no|without|rather|that|which)\b", _FLAGS)
+# A part of a work, by its noun: "the server", "everything else".
+_PART: Final = (
+    r"(?:(?:the|all|our|its)\s+)?(?:\w+\s+)?(?:back-?end|binar(?:y|ies)|bindings?"
+    r"|cli|clients?|code|compiler|core|daemon|docs|documentation|engine|examples?"
+    r"|front-?end|headers?|kernel|library|plugins?|runtime|sdk|servers?|tests?|tools?"
+    r"|(?:everything|anything)\s+else|rest)"
+)
+# One licence for a part: "MIT for the library", "the server is under MIT",
+# "Server: MIT". Not a reason ("MIT for simplicity") nor an option's name.
+_RE_LICENCE_FOR: Final = re.compile(
+    rf"(?P<licence>.{{2,50}}?)\s+for\s+(?P<part>{_PART})\.?", _FLAGS
+)
+_RE_PART_IS: Final = re.compile(
+    rf"(?P<part>{_PART})(?::|\s+(?:is|are)(?:\s+licen[cs]ed)?(?:\s+under)?)"
+    r"\s+(?P<licence>\w.{1,50})",
+    _FLAGS,
+)
+_RE_AND: Final = re.compile(r",?\s+(?:and|but|while)\s+|[;,]\s+", _FLAGS)
 # A name that is a licence's for sure: "available under Ruby 3" names none.
 _RE_SURE: Final = re.compile(rf"{_LICENCE}|gpl|\w-\d", _FLAGS)
 
@@ -149,12 +186,14 @@ _RE_SURE: Final = re.compile(rf"{_LICENCE}|gpl|\w-\d", _FLAGS)
 #: grant its licence is read, in characters.
 HEADING: Final = 60
 _REACH: Final = 80
+#: How much after a choice is read for the parts it is of, in characters.
+_PARTS: Final = 1000
 
 
 def ended(text: str, statements: list[str], listed: Callable[[str], bool]) -> bool:
     """Whether a sentence of *text* outside the *statements* of its choice
     ends the choice. *listed* tells whether a word is an ID of the List."""
-    offer = _named(" ".join(statements), lambda word: True)
+    offer = _named(" ".join(statements), _any)
 
     def names(words: str) -> set[str]:
         return _named(words, listed)
@@ -169,6 +208,8 @@ def ended(text: str, statements: list[str], listed: Callable[[str], bool]) -> bo
                 sentence, over, offer, names
             ):
                 return True
+    if _of_parts(after, offer, names):
+        return True
     # Only after it: a "may also be" is beside the grant before.
     return any(
         (grant := _RE_ANY_GRANT.search(sentence)) is not None
@@ -223,7 +264,29 @@ def _another(
     if "licens" not in grant[0].lower() and not _RE_SURE.search(licence):
         return False
     named = names(licence)
-    return bool(named) and named.isdisjoint(offer)
+    if named:
+        return named.isdisjoint(offer)
+    closed = _RE_NOT_OPEN.search(_RE_NONE.split(licence, maxsplit=1)[0])
+    return closed is not None and _named(closed["name"], _any).isdisjoint(offer)
+
+
+def _of_parts(after: str, offer: set[str], names: Callable[[str], set[str]]) -> bool:
+    """Whether the first paragraph *after* a choice gives two licences of its
+    *offer* each to a part of the work, so that it is no choice."""
+    parts: dict[str, set[str]] = {}
+    for _, sentence in _pairs(after.lstrip()[:_PARTS].split("\n\n", maxsplit=1)[0]):
+        for clause in _RE_AND.split(sentence):
+            found = _RE_LICENCE_FOR.fullmatch(clause) or _RE_PART_IS.fullmatch(clause)
+            named = names(found["licence"]) if found else set()
+            if found and len(named) == 1:
+                for licence in named & offer:
+                    parts.setdefault(licence, set()).add(found["part"].lower())
+    # Two licences for the same part are a choice still.
+    return len({frozenset(of) for of in parts.values()}) > 1
+
+
+def _any(_: str) -> bool:
+    return True
 
 
 def _named(words: str, listed: Callable[[str], bool]) -> set[str]:

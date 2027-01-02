@@ -22,6 +22,7 @@ follow the phrase in its sentence.
   your option" (Rust's list: an item ends at the file that holds its text,
   "(LICENSE-MIT or http://...)"), "EITHER of the following licenses." (it
   points at two texts);
+- "licensed under A or B", "available under either A or B";
 - "a dual A/B license";
 - "Alternatively, [provided that this notice is retained in full,] this
   software may be distributed under the terms of A", beside the licence the
@@ -41,7 +42,7 @@ brackets).
 import re
 from typing import Final
 
-from licenseid.choicelines import SENTENCE_END
+from licenseid.choicelines import SENTENCE_END, WORK_NOUN
 from licenseid.choicenotice import CHOICE_PHRASES, grants_the_work
 
 __all__ = ["NOT_READ", "UNREAD", "offer_of"]
@@ -66,7 +67,14 @@ _RE_RESTATES: Final = re.compile(
     r"you (?:can|may) (?:(?:redistribute it(?: and/or modify it)?|use (?:it|this"
     r" (?:software|code|program|file|library|project))) under(?: the terms of)?"
     r"|choose|select) either(?: licen[cs]e| of (?:these|the|them)"
-    r"(?: two)?(?: licen[cs]es)?)(?:,? at your (?:option|choice))?\.?",
+    r"(?: two)?(?: licen[cs]es)?)(?:,? at your (?:option|choice))?\.?"
+    # Rust's notice: "This file may not be copied, modified, or distributed
+    # except according to those terms."
+    r"|this (?:file|software|program|project|package|library|code) may not be"
+    r" copied, modified,? or distributed except according to those"
+    r" terms\.?"
+    r"|you may not use this (?:file|software|program|project|package|library)"
+    r" except in compliance with those terms\.?",
     _FLAGS,
 )
 
@@ -114,14 +122,33 @@ _RE_ASIDES: Final = re.compile(
     _FLAGS,
 )
 
+# The address of the licence's own page after its name, in no brackets
+# ("Version 2.0 <https://...>"): any other may say more than the name (the
+# version of "GPL", MIT-0, a condition), and what is left of a longer one
+# stays on the name. Read once the brackets of a file are
+# (:data:`_RE_FILE_ASIDE`), as they may hold one.
+_RE_ADDRESS: Final = re.compile(
+    r"(\bApache[- ](?:Licen[cs]e,? )?(?:v(?:ersion)? ?)?2\.0(?: licen[cs]e)?):? "
+    r"<?https?://(?:www\.)?apache\.org/licenses/LICENSE-2\.0(?:\.txt|\.html)?>?"
+    r"|(\bMIT(?: licen[cs]e)?):? <?https?://(?:www\.)?opensource\.org/licenses?/"
+    r"(?:MIT|mit-license\.php)/?>?",
+    _FLAGS,
+)
+
+# An address left after those.
+_RE_OTHER_PAGE: Final = re.compile(r"https?://|\bwww\.", _FLAGS)
+
+# What may stand between "available under" and the phrase that offers.
+_RE_ARTICLE: Final = re.compile(r" (?:a |the )?", _FLAGS)
+
 # What may open a list: the verb of a sentence that offers ("You may choose
 # to be licensed", "At your choice you may use it", "you can redistribute
 # it and/or modify it"), then "under the terms of".
 _RE_LEAD: Final = re.compile(
     r"[,:]? ?(?:(?:at your (?:choice|option),? )?you (?:may|can)"
-    r" (?:choose to be licensed|use (?:it|this software)|redistribute it"
+    rf" (?:choose to be licensed|use (?:it|this {WORK_NOUN})|redistribute it"
     r"(?: and/or modify it)?) )?(?:licen[cs]ed )?(?:(?:to you )?under |subject to )?"
-    r"(?:the (?:terms|conditions) of )?",
+    r"(?:the (?:terms|conditions) of )?(?:either (?:of )?)?",
     _FLAGS,
 )
 
@@ -165,8 +192,8 @@ _RE_ALTERNATIVE_SUBJECT: Final = re.compile(
 # A sentence that offers after a phrase alone ("You may choose to be
 # licensed under ...", "At your choice you may use it under ...").
 _RE_GOES_ON: Final = re.compile(
-    r"(?:at your (?:choice|option),? )?(?:you may (?:choose to be licensed|"
-    r"use (?:it|this software))|licen[cs]ed) under\b",
+    r"(?:at your (?:choice|option),? )?(?:you (?:may|can) "
+    rf"(?:choose to be licensed|use (?:it|this {WORK_NOUN}))|licen[cs]ed) under\b",
     _FLAGS,
 )
 
@@ -190,12 +217,18 @@ def _depths(text: str) -> list[int]:
     return depths
 
 
+def _without_asides(tail: str) -> str:
+    """*tail* without the words that are no part of a name."""
+    tail = _RE_EITHER_LATER.sub(r" version \1 or any later version", tail)
+    tail = _RE_FILE_ASIDE.sub(",", _RE_ASIDES.sub("", tail))
+    return _RE_ADDRESS.sub(r"\1\2", tail)
+
+
 def names(tail: str) -> list[str] | None:
     """The names the list *tail* offers, or None where it is no list: each
     name without its asides, a version alone joined to the name before it
     ("Apache License, Version 2.0")."""
-    tail = _RE_EITHER_LATER.sub(r" version \1 or any later version", tail)
-    tail = _RE_FILE_ASIDE.sub(",", _RE_ASIDES.sub("", tail))
+    tail = _without_asides(tail)
     tail = _RE_CLOSE.sub("", _RE_LEAD.sub("", tail, count=1), count=1)
     tail = tail.strip(" ,")
     depths = _depths(tail)
@@ -253,11 +286,22 @@ def _list(sentence: str, match: "re.Match[str]") -> list[str] | None:
     return [] if alone else names(sentence[match.end() :])
 
 
+def _plain_choice(sentence: str, match: "re.Match[str]") -> list[str] | None:
+    """The names of "licensed under A or B", two and no more: beside a third
+    the "or" may join two names of one licence ("the MIT license and the
+    BSD-3-Clause or new BSD license"), and both be required, which only a
+    "dual" says they are not. None with an address that may add a condition."""
+    tail = _without_asides(sentence[match.end() :])
+    found = None if _RE_OTHER_PAGE.search(tail) else names(tail)
+    return found if found and len(found) == 2 else None
+
+
 # The reader of each phrase row's tail; :func:`_list` for the others.
 _TAILS: Final = {
     "or when separate": _xen,
     "alternatively": _alternative,
     "dual pair": _pair,
+    "under a or b": _plain_choice,
 }
 
 
@@ -269,14 +313,19 @@ def _tail(name: str, sentence: str, match: "re.Match[str]") -> list[str] | None:
 
 
 def _phrase(sentence: str) -> tuple[str, "re.Match[str]"] | None:
-    """The first phrase row *sentence* holds, with its match."""
-    found = [
-        (m.start(), n, m) for n, r in _RE_ROWS.items() if (m := r.search(sentence))
-    ]
+    """The first phrase row *sentence* holds, with its match; for "under a or
+    b" the row that starts right after its "under", if any ("available under a
+    choice of two licenses: A or B")."""
+    found = {n: m for n, r in _RE_ROWS.items() if (m := r.search(sentence))}
     if not found:
         return None
-    _, name, match = min(found, key=lambda item: item[0])
-    return name, match
+    name = min(found, key=lambda row: found[row].start())
+    if name == "under a or b":
+        after = found[name].end()
+        for other, match in found.items():
+            if other != name and _RE_ARTICLE.fullmatch(sentence, after, match.start()):
+                return other, match
+    return name, found[name]
 
 
 def _sentences(statement: str) -> list[str]:

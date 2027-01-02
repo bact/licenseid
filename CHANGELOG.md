@@ -9,11 +9,119 @@ The format is based on
 and this project adheres to
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [0.12.0rc1] - 2027-01-02
 
 ### Added
 
 - Python 3.15 support; 3.10 to 3.14 stay supported ([#407])
+
+### Changed
+
+- Building from source uses `magika` 2 and no longer needs `onnxruntime`
+  ([#407])
+
+## [0.11.4] - 2027-01-02
+
+### Added
+
+- `detect` names a clause added to a licence whose whole text the input holds
+  (`CLAUSES=Commons-Clause-1.0`, JSON and API `clauses`), and `compare()` names
+  it in each run with words of it (`clause`) ([#437])
+- `licenseid.clauses()` lists those clauses, with an answer or without, and
+  needs no database ([#442])
+
+### Changed
+
+- **Breaking change:** a question mark right after a licence
+  (`SPDX-License-Identifier: MIT?`, `License: MIT (?)`) gives no answer, as in
+  `resolve`: its author is not sure. Take the mark off where it means nothing
+  ([#434])
+- **Breaking change:** a text, notice or name in an input that names the
+  Commons Clause gives no answer (`REASON=added clause`), not the licence
+  alone; read the licence of an unchanged text from `TEXTS` ([#436])
+
+### Fixed
+
+- `compare()` no longer calls a sentence put into the disclaimer of HPND or
+  HPND-sell-variant, or into the last lines of X11, bzip2-1.0.6 and
+  TU-Berlin-2.0, `after` the licence: its place is `optional` ([#438])
+- A stated choice of licences gives no answer where the work has moved to a
+  licence that is not open ("the Business Source License"), where each licence is
+  for a part ("MIT for the library"), or in "You may use this logo under ..."
+  ([#439])
+- "This crate is dual licensed under ..." and "You can use it under ..." are
+  read as "This library ..." and "You may use it ..." are; a long line of many
+  such sentences no longer takes time by the square of its length
+  ([#439])
+- A copy of a licence that leaves out some of its optional parts, not all, is
+  read as that licence: CC-BY-NC-ND-4.0 without its closing notice answered
+  `CC-BY-ND-4.0`, and AFL-2.1 in simplejson `AFL-2.0`; `TEXTS` names it too ([#440])
+- The licences that a project accepts in its dependencies, as it lists them for
+  liccheck, licensecheck or pip-licenses, are no longer read as its own:
+  dinglehopper answered `LGPL-2.0-or-later` ([#443])
+
+## [0.11.3] - 2027-01-01
+
+### Changed
+
+- **Breaking change:** the database keeps more replaceable parts of licence
+  texts (build 14): run `licenseid update` after the upgrade, else `detect`,
+  `compare()` and `is-*` refuse it (`build v13 outdated`), and `resolve` warns
+  and reads the list in the package ([#431])
+
+### Fixed
+
+- A licence only named with the Commons Clause ("MIT License with Commons
+  Clause") gives no answer. A tag, a field or a licence text beside the clause
+  still answers the licence without it ([#427])
+- A choice in plain words ("licensed under the Apache License, Version 2.0 or
+  the MIT license") answers both licences; many Rust packages got one of them
+  or none ([#428])
+- A tag deep in a long file of bundled licences (the `LICENSE` of matplotlib or
+  Node.js) no longer answers for the whole file: it gets no answer ([#429])
+- `compare()` gives another holder's name in the PSF-2.0 notice and in its
+  clause 4 as `filled`, not as `missing`, `replaced` or `added`, and so in
+  clause 4 of BSD-4-Clause ([#431])
+
+## [0.11.2] - 2026-12-31
+
+### Changed
+
+- **Behaviour change:** `detect` gives no answer for a choice of licences
+  followed by a pointer to a file of other terms ("See LICENSE-COMMERCIAL for
+  details."), not the choice ([#418])
+- **Behaviour change:** `only_common=True` (and `only_spdx`) also drops a
+  licence that a short text names: "licensed under the JSON License" gives no
+  answer (migrate: leave the option out) ([#420])
+- **Behaviour change:** `compare()` gives a new name at the very end of a licence
+  as one `filled` run (was `missing` and `added`), and `end` takes it in; it can
+  hold a new term, so read each `open` run ([#421])
+
+### Fixed
+
+- A choice of licences in a source file's header is answered with its code
+  after it, and with more pointers after it ("See the LICENSE file.") ([#418])
+- Half of a choice in a source file's header is no answer where code follows:
+  "dual licensed under the Apache License, Version 2.0, and the BSD License."
+  above code gave `Apache-2.0`
+
+## [0.11.1] - 2026-12-29
+
+### Fixed
+
+- An `update` that finds no newer list ends the warning
+  `database: N days old` ([#409])
+- A README that names its work in its choice ("## License", "Foo is
+  dual-licensed under ...") answers the choice, not one licence of it
+  ([#410])
+- "Either of the following licenses:" before two texts answers the choice
+  where nothing else follows (the MIT and ISC texts gave none) ([#411])
+- A copyright line right before or after a choice of licences is no part of
+  it: jQuery's header no longer answers `GPL-2.0-only`, half its choice
+  ([#412])
+- A choice that names a GNU licence by its acronym and version ("the MIT or
+  GPL Version 2 licenses", JSZip's "or the GPLv3 license") answers both
+  ([#413])
 
 ## [0.11.0] - 2026-12-29
 
@@ -127,6 +235,26 @@ and this project adheres to
 [#403]: https://github.com/bact/licenseid/pull/403
 [#404]: https://github.com/bact/licenseid/pull/404
 [#407]: https://github.com/bact/licenseid/pull/407
+[#409]: https://github.com/bact/licenseid/pull/409
+[#410]: https://github.com/bact/licenseid/pull/410
+[#411]: https://github.com/bact/licenseid/pull/411
+[#412]: https://github.com/bact/licenseid/pull/412
+[#413]: https://github.com/bact/licenseid/pull/413
+[#418]: https://github.com/bact/licenseid/pull/418
+[#420]: https://github.com/bact/licenseid/pull/420
+[#421]: https://github.com/bact/licenseid/pull/421
+[#427]: https://github.com/bact/licenseid/pull/427
+[#428]: https://github.com/bact/licenseid/pull/428
+[#429]: https://github.com/bact/licenseid/pull/429
+[#431]: https://github.com/bact/licenseid/pull/431
+[#434]: https://github.com/bact/licenseid/pull/434
+[#436]: https://github.com/bact/licenseid/pull/436
+[#437]: https://github.com/bact/licenseid/pull/437
+[#438]: https://github.com/bact/licenseid/pull/438
+[#439]: https://github.com/bact/licenseid/pull/439
+[#440]: https://github.com/bact/licenseid/pull/440
+[#442]: https://github.com/bact/licenseid/pull/442
+[#443]: https://github.com/bact/licenseid/pull/443
 
 ## [0.10.4] - 2026-12-23
 
@@ -1561,6 +1689,10 @@ materials (SBOM) embedded in the wheel.
 
 [#3]: https://github.com/bact/licenseid/pull/3
 
+[0.11.4]: https://github.com/bact/licenseid/compare/v0.11.3...v0.11.4
+[0.11.3]: https://github.com/bact/licenseid/compare/v0.11.2...v0.11.3
+[0.11.2]: https://github.com/bact/licenseid/compare/v0.11.1...v0.11.2
+[0.11.1]: https://github.com/bact/licenseid/compare/v0.11.0...v0.11.1
 [0.11.0]: https://github.com/bact/licenseid/compare/v0.10.6...v0.11.0
 [0.10.6]: https://github.com/bact/licenseid/compare/v0.10.5...v0.10.6
 [0.10.5]: https://github.com/bact/licenseid/compare/v0.10.4...v0.10.5

@@ -1,6 +1,6 @@
 ---
 Created: 2026-11-26
-Last-Modified: 2026-12-29
+Last-Modified: 2027-01-01
 SPDX-FileContributor: Arthit Suriyawongkul
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
@@ -155,7 +155,7 @@ Storage (`textstore`, split from `textcorpus`, which keeps the coding): one row
 of the distinct patterns (`patterns`) and one row per text or core with regions
 (`textvars`, `corevars`: `[start, end, pattern number]`), not the templates
 (5.1 MB). The check covers the regions, `CODING_VERSION` 2 (now 3),
-`BUILD_VERSION` 7 (now 13, in `dbschema`). In 0.9.4 a build-6 database failed
+`BUILD_VERSION` 7 (now 14, in `dbschema`). In 0.9.4 a build-6 database failed
 the check: its corpus was coded in memory without regions, the search of
 before, with `build v6 outdated`; since 0.10.0 an older build is not ready. A
 damaged regions row still gives a corpus coded in memory, without regions, and

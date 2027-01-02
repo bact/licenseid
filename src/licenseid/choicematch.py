@@ -13,9 +13,19 @@ from collections.abc import Callable
 from typing import TYPE_CHECKING, Final
 
 from licenseid.choiceanswer import Choice, Held, choice_of, shares_words
-from licenseid.choicelines import without_alternative
+from licenseid.choicecode import first_line_of, header_of, states_terms, words_after
+from licenseid.choicelines import (
+    FOREWORD_REACH,
+    MARKS,
+    copyright_line,
+    without_alternative,
+)
 from licenseid.choicelinks import plain_choice
 from licenseid.choicenames import is_gnu
+from licenseid.choicenotice import (
+    both_apply,
+    tells_of_a_licence,
+)
 from licenseid.dbreads import list_flags
 from licenseid.exceptiontexts import input_exceptions
 from licenseid.gramselect import passes
@@ -102,6 +112,30 @@ def _fills(words: str, search_text: str) -> bool:
     return True
 
 
+# The number of a heading, and the colon after it ("2. ISC License:").
+_RE_NUMBERED: Final = re.compile(r"^(?:\(?[0-9a-zA-Z][.)]\s*)?(.*?)[:.]?$")
+
+
+def _only_texts(db: "LicenseDatabase", text: str, ids: list[str]) -> bool:
+    """Whether *text* (at most :data:`choicelines.FOREWORD_REACH` characters)
+    is the texts of the licences *ids* and nothing else: each line runs
+    inside one of them, names one of them ("2. ISC License:"), is a
+    copyright line and no more, or holds no word (a rule, a number)."""
+    if len(text) > FOREWORD_REACH:
+        return False
+    texts = [f" {db.get_search_text(lic_id)} " for lic_id in ids]
+    for line in dict.fromkeys(MARKS.sub(" ", raw).strip() for raw in text.splitlines()):
+        if re.search(r"[^\W\d_]", line) is None or copyright_line(line):
+            continue
+        norm = normalize_text(line)
+        if any(f" {norm} " in each for each in texts):
+            continue
+        heading = _RE_NUMBERED.sub(r"\1", line)
+        if _licence_named(db, heading) not in ids:
+            return False
+    return True
+
+
 _RE_ARTICLE: Final = re.compile(r"^the\s+", re.IGNORECASE | re.ASCII)
 _RE_PLURAL: Final = re.compile(r"(?<=\slicen[cs]e)s$", re.IGNORECASE | re.ASCII)
 
@@ -124,6 +158,8 @@ def _licence_named(db: "LicenseDatabase", name: str) -> str:
 # IDs that are words of any README ("doc", "JSON"): their licences are told
 # by the word "license" beside them.
 _EVERYDAY: Final = frozenset({"doc", "json"})
+# IDs that are names in ordinary code: a function of C, a library and its header.
+_OF_CODE: Final = frozenset({"snprintf", "curl"})
 
 # The family of an ID, by its short name: "EPL" of ``EPL-2.0``, "CC0".
 _RE_FAMILY: Final = re.compile(r"^(?:[A-Z]{2,}L|CC0)(?=-)", re.ASCII)
@@ -172,17 +208,86 @@ def short_choice(
     return choice_result(db, flags, ctx, lambda variant: None)
 
 
-def _stated(text: str, names: Held, variant: "Variant") -> Choice | None:
+def _spelt(db: "LicenseDatabase") -> Callable[[str], bool]:
+    """Whether a word is an ID of the List as the List writes it, for the words
+    of code, where "zlib" and "loop" are no licences (``Zlib``, ``LOOP``), nor is a
+    call of "snprintf"."""
+    known: set[str] = set()
+
+    def spelt(word: str) -> bool:
+        if not known:
+            known.update(row["license_id"] for row in db.get_all_names_and_ids())
+        return word in known and fold_case(word) not in _EVERYDAY | _OF_CODE
+
+    return spelt
+
+
+def _stated(
+    db: "LicenseDatabase", text: str, names: Held, variant: "Variant"
+) -> Choice | None:
     """The choice *text* states, its links and Rust's list read as prose
-    (``choicelinks.plain_choice``). That reading only adds an answer: where it
-    gives none, the text as written decides, never a tier's half answer."""
+    (``choicelinks.plain_choice``), or read in the comment a source file opens
+    with (:func:`_in_a_header`). The first only adds an answer: where it gives
+    none, the text as written decides. A header may take one away too."""
     plain = plain_choice(text)
     if plain != text:
         choice = choice_of(plain, names, variant)
         if choice is not None and choice.expression:
             choice.evidence["value"] = text
             return choice
-    return choice_of(text, names, variant)
+    choice = choice_of(text, names, variant)
+    if choice is not None and choice.expression:
+        return choice
+    return _in_a_header(db, text, names, variant) or choice
+
+
+def _in_a_header(
+    db: "LicenseDatabase", text: str, names: Held, variant: "Variant"
+) -> Choice | None:
+    """The choice stated in the comment *text* opens with, only where the rest of
+    *text* says nothing of a licence or of terms, as a bundle of files does, or a
+    sentence that ends the choice. ``Choice("")`` for one in doubt, whatever
+    comes after it: to the readers of prose code is the next entry of a list, and
+    a tier would answer half of the choice. None where it states none."""
+    found = header_of(text)
+    if found is None:
+        line = first_line_of(text)
+        choice = choice_of(line, names, variant) if line else None
+        return None if choice is None or choice.expression else choice
+    header, end = found
+    choice = choice_of(header, names, variant)
+    if choice is None or not choice.expression:
+        return choice
+    # Read only now: few files state a choice, and any of them may be long.
+    rest = words_after(text, end)
+    if states_terms(rest) or both_apply(rest) or tells_of_a_licence(rest, _spelt(db)):
+        return None
+    choice.evidence["value"] = text
+    return choice
+
+
+def _held(db: "LicenseDatabase", ids: Callable[[], list[str] | None]) -> Held:
+    """What a choice asks of the texts *ids* of an input, answered by *db*."""
+
+    def quoted(statement: str, held: list[str]) -> bool:
+        # A statement of a held text ("Alternatively" in the MPL's Exhibit A)
+        norm = normalize_text(statement)
+        return any(norm in db.get_search_text(lic_id) for lic_id in held)
+
+    def near(window: str, lic_id: str) -> bool:
+        # A text the statement leaves unnamed sits right beside it.
+        return shares_words(normalize_text(window), db.get_search_text(lic_id))
+
+    return Held(
+        ids,
+        quoted,
+        lambda lic_id: list_name(db, lic_id),
+        near,
+        lambda words, lic_id: _fills(words, db.get_search_text(lic_id)),
+        lambda text, lic_ids: _only_texts(db, text, lic_ids),
+        lambda name: _licence_named(db, name),
+        _listed(db),
+    )
 
 
 def choice_result(
@@ -198,36 +303,16 @@ def choice_result(
     ``only_common`` takes a party out), None where it states none or the
     tiers' answer stands. *flags* gives the SPDX, OSI and FSF flags of the
     expression."""
-    kept: list[str] = []
+    # What the search of whole texts found, run once for the readings of the text.
+    found: list[list[str] | None] = []
     variant = ctx.request.get("variant", DEFAULT)
 
     def texts_held() -> list[str] | None:
-        found = held(variant)
-        kept.extend(found or [])
-        return found
+        if not found:
+            found.append(held(variant))
+        return found[0]
 
-    def quoted(statement: str, ids: list[str]) -> bool:
-        # A statement of a held text ("Alternatively" in the MPL's Exhibit A)
-        norm = normalize_text(statement)
-        return any(norm in db.get_search_text(lic_id) for lic_id in ids)
-
-    def near(window: str, lic_id: str) -> bool:
-        # A text the statement leaves unnamed sits right beside it.
-        return shares_words(normalize_text(window), db.get_search_text(lic_id))
-
-    def fills(words: str, lic_id: str) -> bool:
-        return _fills(words, db.get_search_text(lic_id))
-
-    names = Held(
-        texts_held,
-        quoted,
-        lambda lic_id: list_name(db, lic_id),
-        near,
-        fills,
-        lambda name: _licence_named(db, name),
-        _listed(db),
-    )
-    choice = _stated(ctx.target_text, names, variant)
+    choice = _stated(db, ctx.target_text, _held(db, texts_held), variant)
     if choice is None:
         return None
     read = choice.expression and detect_read(db, choice.expression)
@@ -242,8 +327,8 @@ def choice_result(
     match["exact"] = False
     match["score"] = choice.score
     match["evidence"] = choice.evidence
-    if kept:
-        match["texts"] = kept
+    if found and found[0]:
+        match["texts"] = list(found[0])
     if choice.guessed:
         warn_guess(grant_stem(choice.guessed), choice.guessed)
     return [match]

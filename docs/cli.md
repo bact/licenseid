@@ -1,6 +1,6 @@
 ---
 Created: 2026-11-09
-Last-Modified: 2026-12-29
+Last-Modified: 2027-01-01
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
 SPDX-License-Identifier: Apache-2.0
@@ -37,7 +37,7 @@ LIST=spdx-license-list	VERSION=3.29.0	STATUS=updated	PATH=/home/me/.local/share/
 `unchanged` when the database already had that release. A database an
 older LicenseID built is built again from nothing, even at the release it
 holds; one a newer LicenseID built is left as it is: `unchanged` at the
-release it holds, else `ERROR: database: build v14 newer: current v13`
+release it holds, else `ERROR: database: build v15 newer: current v14`
 (exit 1). `--force` builds it again.
 
 Advanced update options:
@@ -69,7 +69,8 @@ Advanced update options:
 ## Detect a licence, or resolve a declared value
 
 Two commands answer two questions (as `detect()` and `resolve()` do in the
-[Python API](python-api.md)):
+[Python API](python-api.md)); [Which one to use](which-to-use.md) helps to
+choose:
 
 ```bash
 # Which licence is in this file? The SPDX expression, e.g. Apache-2.0.
@@ -419,7 +420,7 @@ making it suitable for use in scripts and CI/CD pipelines.
 | Exit Code | Meaning | Scenarios |
 | :--- | :--- | :--- |
 | **0** | Success | Confident match found; `resolve`: the value resolved to an expression; predicate is TRUE; database updated or already up-to-date; cache cleared or nothing to clear. |
-| **1** | Logic Failure | No matching licence found (an empty line; with `-v` one record, every field empty but `REASON`, `EXCEPTIONS` and `TEXTS`); `resolve`: no expression (an empty line; `-v` prints the resolution); predicate is FALSE, or cannot be judged (its record still printed); an update or a cache clear that failed (a network error, a data directory that cannot be made, a delete the system refuses). |
+| **1** | Logic Failure | No matching licence found (an empty line; with `-v` one record, every field empty but `REASON`, `CLAUSES`, `EXCEPTIONS` and `TEXTS`); `resolve`: no expression (an empty line; `-v` prints the resolution); predicate is FALSE, or cannot be judged (its record still printed); an update or a cache clear that failed (a network error, a data directory that cannot be made, a delete the system refuses). |
 | **2** | Usage or Setup Error | Missing subcommand (help on standard error); missing input text/file; two inputs; `--json` with `--diff`; invalid parameters; `resolve` given a text, `-`, or a path that resolves to nothing; database not ready (for `resolve`, no list to read); output that cannot be written. |
 | **130** | Interrupted | Ctrl-C (SIGINT); no message once started. |
 | **141** | Reader gone | The reader closed the pipe (`head -1`); no message. |
@@ -432,7 +433,7 @@ and finds no match.
 A database is not ready when it is missing, empty (no licences, or a table
 of this version's database missing), invalid (another program's file),
 unreadable (a symlink loop included), or built by an older LicenseID
-(`database: build v12 outdated: current v13`, or `normalization vN
+(`database: build v13 outdated: current v14`, or `normalization vN
 outdated`). Where `update` can put it right, the line ends in the action
 `run 'licenseid update', or offline 'licenseid update --source packaged'`:
 the second command needs no network. The API raises the same line. `detect`
@@ -448,8 +449,11 @@ without the tables this version knows LicenseID's files by is `invalid`, and
 one without the licence texts is `empty`: there too, use the newer LicenseID.
 
 `detect` and the `is-*` commands warn `database: N days old; run 'licenseid
-update'` when the database was built more than 182 days ago, and still answer.
-An `update` that finds no newer list leaves the warning; `update --force` ends
-it.
+update'` when more than 182 days have passed since `update` built the database
+or found no newer list, and still answer. An `update` with nothing to install
+counts where it looks up the latest list, or reads a lookup of the last 45 days.
+It leaves the warning with `--list spdx-license-list@<version>`, with `--source
+packaged`, where it falls back to older or packaged data, and on a database a
+newer LicenseID built.
 
 `licenseid --version` prints `licenseid <version>`.

@@ -179,6 +179,8 @@ class CodedText:
     #: The token ranges of the template's optional parts, in a text (none in
     #: a core), or None when they are not known.
     optional: tuple[Span, ...] | None = None
+    #: The text without the optional parts one input lacks (``fittedtext``).
+    is_fitted: bool = False
     #: The characters of the text with its variable parts cut out as
     #: ``textmask`` cuts them (the pieces left joined by one space): the
     #: least a copy with every part left empty has to fit (``wholetexts``).

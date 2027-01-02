@@ -18,6 +18,7 @@ PLATFORM_FILES: Final[frozenset[str]] = frozenset(
         "test_answer_cache.py",  # the stamp of a file, replaced in place
         "test_answer_paths.py",
         "test_older_database.py",
+        "test_added_clause.py",  # a file read, another home directory
         "test_build_bundle.py",
         "test_bundle_source.py",
         "test_clear_cache.py",
@@ -122,6 +123,7 @@ PLATFORM_FILES: Final[frozenset[str]] = frozenset(
         "test_texts_per_candidate.py",  # threads, a writer process, file locks
         "test_unread_database.py",  # WAL files, journals, what SQLite opens
         "test_update_characterization.py",
+        "test_update_check_time.py",
         "test_update_fallbacks.py",
         "test_update_matrix.py",
         "test_update_sources.py",

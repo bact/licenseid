@@ -326,28 +326,30 @@ def _hit(license_id: str, score: float, similarity: float | None = 0.9) -> RawMa
     ("hits", "excluded", "kept"),
     [
         ([("A", 1.01), ("B", 0.94)], (), ["A", "B"]),
-        ([("A", 1.01), ("B", 0.94)], ("b",), ["A"]),
-        ([("A", 1.01), ("B", 0.94)], ("a",), []),  # a near name of the one excluded
-        ([("A", 1.01), ("B", 1.01), ("C", 0.94)], ("a",), ["B"]),  # a tie stays
-        ([("A", 0.1 + 0.2), ("B", 0.3)], ("a",), ["B"]),  # up to float rounding
-        ([("A", 0.94), ("B", 1.01), ("C", 0.9)], ("a",), ["B"]),
-        ([("A", 1.01), ("B", 0.94), ("C", 0.9)], ("a", "b"), []),
-        ([("A", 1.01), ("B", 0.94), ("C", 0.9)], ("a", "c"), []),  # the best bars
+        ([("A", 1.01), ("B", 0.94)], ("B",), ["A"]),
+        ([("A", 1.01), ("B", 0.94)], ("A",), []),  # a near name of the one excluded
+        ([("A", 1.01), ("B", 1.01), ("C", 0.94)], ("A",), ["B"]),  # a tie stays
+        ([("A", 0.1 + 0.2), ("B", 0.3)], ("A",), ["B"]),  # up to float rounding
+        ([("A", 0.94), ("B", 1.01), ("C", 0.9)], ("A",), ["B"]),
+        ([("A", 1.01), ("B", 0.94), ("C", 0.9)], ("A", "B"), []),
+        ([("A", 1.01), ("B", 0.94), ("C", 0.9)], ("A", "C"), []),  # the best bars
     ],
     ids=str,
 )
 def test_a_name_hit_under_the_best_one_excluded_is_cut(
     hits: list[tuple[str, float]], excluded: tuple[str, ...], kept: list[str]
 ) -> None:
-    found = free_text_hits([_hit(lid, s) for lid, s in hits], frozenset(excluded))
+    found = free_text_hits([_hit(lid, s) for lid, s in hits], lambda i: i in excluded)
     assert [m["license_id"] for m in found] == kept
 
 
 def test_a_declaration_is_no_bar_and_never_cut() -> None:
     read = _hit("A", 0.5, similarity=None)
-    found = free_text_hits([_hit("B", 1.01), read], {"b"})
+    found = free_text_hits([_hit("B", 1.01), read], lambda i: i == "B")
     assert found == [read]
-    found = free_text_hits([_hit("A", 1.01, similarity=None), _hit("B", 0.94)], {"a"})
+    found = free_text_hits(
+        [_hit("A", 1.01, similarity=None), _hit("B", 0.94)], lambda i: i == "A"
+    )
     assert [m["license_id"] for m in found] == ["A", "B"]
 
 

@@ -13,6 +13,7 @@ from functools import partial
 
 from typing_extensions import Unpack
 
+from licenseid.addedclause import names_added_clause, with_clauses
 from licenseid.answercache import AnswerCache, TextMatch
 from licenseid.candidates import as_matches
 from licenseid.choicematch import (
@@ -24,7 +25,7 @@ from licenseid.comparetypes import TextComparison
 from licenseid.database import judged_database
 from licenseid.datadir import get_default_db_path
 from licenseid.dbcheck import check_database_ready, reject_blank_path, require_path
-from licenseid.dbreads import snapshot, text_parts
+from licenseid.dbreads import own_fingerprints, snapshot, text_parts
 from licenseid.detectrequest import PathInput, check_request, target_text_of
 from licenseid.errors import invalid_id_error
 from licenseid.exceptiontexts import with_exceptions
@@ -33,7 +34,6 @@ from licenseid.firsttext import Stated, settle_texts, with_floor
 from licenseid.gplheaders import declares_a_choice, leaves_no_answer
 from licenseid.identifiers import is_qualified_plus, is_simple_expression
 from licenseid.idoptions import (
-    excluded_ids,
     free_text_hits,
     upgraded_options,
     word_for_word,
@@ -61,12 +61,14 @@ from licenseid.result import public_result
 from licenseid.retrieval import (
     add_free_text,
     get_candidates,
+    name_filter,
     text_candidates,
 )
 from licenseid.ruleread import as_declared, declared_values, detect_read
 from licenseid.shorttext import (
     EXACT_MATCH_SCORE,
     SHORT_TEXT_WORDS,
+    asks_about,
     match_name_tier,
     match_version_key,
     read_id_match,
@@ -185,12 +187,12 @@ class LicenseDetector:
 
         What it declares for certain (score 1.0: an SPDX-License-Identifier
         tag, a manifest's licence field) is the final answer, the third
-        element. The other markers (name fields, headings, the first line)
-        join the candidate pool and lift their licence in the ranking. A
-        short input (SHORT_TEXT_WORDS) is read only for what it declares and
-        for a GNU notice it is alone (item 47): Tier 0 handles the rest, and
-        a small package.json or a header line would otherwise be matched by
-        name, and wrongly."""
+        element; a long file whose tags are of bundled parts has none. The
+        other markers (name fields, headings, the first line) join the pool and
+        lift their licence in the ranking. A short input (SHORT_TEXT_WORDS) is
+        read only for what it declares and for a GNU notice it is alone (item
+        47): Tier 0 handles the rest, and a small package.json or a header line
+        would otherwise be matched by name, and wrongly."""
         if ctx.word_count >= SHORT_TEXT_WORDS:
             marker_candidates = self.markers.detect(
                 ctx.target_text, file_path=ctx.file_path, manifest=ctx.manifest
@@ -200,6 +202,9 @@ class LicenseDetector:
         spdx_exact = [c for c in marker_candidates if c.get("score", 0) == 1.0]
         if spdx_exact:
             return marker_candidates, {}, as_matches(spdx_exact)
+        if self.markers.tags_of_parts(ctx.target_text):
+            # No answer: a name or a notice in it may be of a part as well.
+            return marker_candidates, {}, []
 
         # The confidence of each licence a marker names, for the ranking.
         marker_boosts = {
@@ -254,7 +259,8 @@ class LicenseDetector:
         if refuses_text_match(reason, ctx.target_text):
             return no_text_answer(self.db, ctx.target_text, ctx.word_count)
         found, refused = match_name_tier(self.db, ctx.norm_input, ctx.target_text)
-        if refused:  # a rule doubted a name hit that would have answered
+        # A rule or a question mark doubts a name hit that would have answered.
+        if refused or asks_about(self.db, ctx.target_text, found):
             return refusal_answer(ctx.word_count)
         # A confident ID or name hit scores above 1; an expression has no flags.
         return self._with_flags(found) if found and found[0]["score"] > 1.0 else None
@@ -360,8 +366,8 @@ class LicenseDetector:
         only where licence text is matched, so an input answered whole
         ignores them (except ``variant``, which reads every input):
         exclude, hint, only_spdx and only_common on the candidates of
-        Tier 1, and on the hinted ones (exclude alone also on markers and a
-        short text's name hit),
+        Tier 1, on the hinted ones and on a short text's name hits (exclude
+        alone also on markers),
         enable_popularity on the Tier 2 scores. Raises
         :class:`TypeError` for a text or license_id that is no str, a
         file_path that is neither a str nor an os.PathLike of one, or an
@@ -440,7 +446,7 @@ class LicenseDetector:
         else:
             context = match_context(target_text, file_path, options)
             found = self._match_text(context, whole)
-        return with_exceptions(self.db, target_text, found)
+        return with_exceptions(self.db, target_text, with_clauses(target_text, found))
 
     def _as_resolve_reads(self, value: str) -> list[RawMatch]:
         """*value* as resolve() reads it, or nothing if it refuses it."""
@@ -492,9 +498,9 @@ class LicenseDetector:
         short_text_result = named = self._try_tier0_short_text(
             ctx, whole if ctx.target_text == target_text else None
         )
-        if short_text_result:  # a name hit is free text: exclude drops it
-            excluded = excluded_ids(ctx.request.get("exclude", []))
-            short_text_result = free_text_hits(short_text_result, excluded) or None
+        if short_text_result:  # a name hit is free text: the filters drop it
+            dropped = name_filter(self.db, ctx.request)
+            short_text_result = free_text_hits(short_text_result, dropped) or None
         if short_text_result and declares_a_choice(ctx.target_text):
             short_text_result = []  # one half of a choice: none, as in Tier 2
         if short_text_result is not None:
@@ -520,7 +526,7 @@ class LicenseDetector:
         # Tiebreaker: -only vs -or-later when scores are identical
         ranked = apply_version_suffix_tiebreaker(ranked, ctx.target_text, ctx.is_pure)
         settled = settle_free_text(ranked, ctx.target_text, ctx.is_pure, ctx.request)
-        if named:  # exclude removed the name: a near text is a nearer miss
+        if named:  # a filter removed the name: a near text is a nearer miss
             settled = word_for_word(settled)
         # A text answer of a file of several licence texts stands only when its
         # text comes first (firsttext); its search gives TEXTS (none past the bound).
@@ -543,10 +549,10 @@ class LicenseDetector:
         self, ctx: MatchContext, whole: Resolution, target_text: str
     ) -> "list[RawMatch | InternalMatch] | None":
         """The answer of an input that no name or text match may judge, or
-        None: a "+" that is no operator, and a short choice of licences."""
-        if is_qualified_plus(ctx.target_text) or is_plus_refusal(whole["reason"]):
-            # "GPL-2.0-only+", "MIT +": no license, nor a near one, whatever
-            # the length once normalised; say why
+        None: a "+" that is no operator, the Commons Clause, a short choice."""
+        barred = is_plus_refusal(whole["reason"]) or names_added_clause(target_text)
+        if barred or is_qualified_plus(ctx.target_text):
+            # "GPL-2.0-only+", "MIT +": no license, nor a near one; say why
             too_short(whole, ctx.norm_input, whole=ctx.target_text == target_text)
             return []
         # A choice of two licences by name is no text and no one name.
@@ -562,13 +568,12 @@ class LicenseDetector:
         file_path: PathInput | None = None,
         variant: Variant = DEFAULT,
     ) -> list[str] | None:
-        """The List IDs whose whole text (or core) the input holds, one per
-        text, in the order the input gives them: ``TEXTS`` of a record of no
-        answer. A group of licences with one text is named as ``detect()``
-        names a text whose variant is not stated under *variant*. None when no
-        text is found, the input has under 40 tokens, or it is too large to
-        search. Give one of *text* and *file_path*; raises what
-        :meth:`detect` raises for them."""
+        """The List IDs whose text, whole or without optional parts, the input
+        holds, one per text, in its order: ``TEXTS`` of a record of no answer. A
+        group of licences with one text is named as ``detect()`` names a text whose
+        variant is not stated under *variant*. None when no text is found, the
+        input has under 40 tokens, or it is too large to search. Give one of *text*
+        and *file_path*; raises what :meth:`detect` raises for them."""
         file_path = check_request(text, None, file_path, {"variant": variant})
         target_text = target_text_of(text, file_path)
         with snapshot(self.db):
@@ -653,9 +658,8 @@ class LicenseDetector:
         marker_boosts: dict[str, float] | None = None,
         is_pure: bool = True,
     ) -> list[InternalMatch]:
-        """Rank candidates using dynamic sliding window and
-        marker-boosted scoring; *texts* is the whole-text search of the
-        normalised input (``TextCandidates.norm_input``)."""
+        """Rank candidates by similarity and the boosts of their markers;
+        *texts* is the whole-text search of the normalised input."""
         norm_input = texts.norm_input
         enable_popularity = data.get("enable_popularity", self.enable_popularity)
         parts = text_parts(self.db)
@@ -671,6 +675,7 @@ class LicenseDetector:
             enable_popularity,
         )
         ranked = doubt_floors(ranked, texts, self.db)
-        boost_by_fingerprint(ranked, self.db.find_fingerprint_hits(norm_input))
+        hits = self.db.find_fingerprint_hits(norm_input)
+        boost_by_fingerprint(ranked, hits, candidates, own_fingerprints(self.db))
         ranked.sort(key=ranking_key())
         return ranked

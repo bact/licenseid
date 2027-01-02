@@ -1,6 +1,6 @@
 ---
 Created: 2026-10-05
-Last-Modified: 2026-11-16
+Last-Modified: 2027-01-01
 SPDX-FileContributor: Arthit Suriyawongkul
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
@@ -440,11 +440,11 @@ loop, then ran `spdx3-validate`.
   produced 590 new test functions and 2,514 collected cases, against
   1.6x source growth (Section 2.3).
 
-## 6. Dependencies (now, `pyproject.toml`)
+## 6. Dependencies (0.11.3, `pyproject.toml`)
 
-Runtime: `beautifulsoup4>=4.15.0`, `click>=8.5.0`,
-`py-spdx-license>=0.0.1,<0.1`, `rapidfuzz>=3.14.5`, `requests>=2.33.0`,
-`rfc8785>=0.1.4,<0.2` (#68), `typing_extensions>=4.16.0`. Build:
-`hatchling>=1.32.3`, `pitloom[content-type]>=0.20.0`. Python >=3.10;
+Runtime: `beautifulsoup4>=4.15.0`, `click>=8.5.1`,
+`py-spdx-license>=0.0.1,<0.1`, `rapidfuzz>=4.0.1` (`>=3.14.5` on Python 3.10),
+`requests>=2.33.0`, `rfc8785>=0.1.4,<0.2` (#68), `typing_extensions>=4.16.0`.
+Build: `hatchling>=1.33.0`, `pitloom[content-type]>=0.26.0`. Python >=3.10;
 classifiers 3.10-3.14; CI tests 3.10 and 3.14, builds 3.10-3.14;
 `Development Status :: 4 - Beta`. Licence Apache-2.0.

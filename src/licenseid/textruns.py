@@ -58,7 +58,8 @@ TITLE_WORDS: Final = 8
 
 class Run(NamedTuple):
     """One difference, in words: *license* words of the List text and the
-    *file* words in their place, either of them empty."""
+    *file* words in their place, either of them empty. *behind*: added words
+    in an optional part that stand behind the fixed terms, as those ``after``."""
 
     kind: Kind
     place: Place
@@ -66,6 +67,7 @@ class Run(NamedTuple):
     file: Span
     accepted: bool | None = None
     open: bool | None = None
+    behind: bool = False
 
 
 @dataclass(frozen=True)
@@ -74,7 +76,9 @@ class Pair:
     *optional* (None: not known), the template's replaceable *regions*, and
     the file words with the *ends* of a sentence or paragraph before them.
     *joined* says whether a file word goes on the line and sentence of the
-    word before it, and *paragraphs* are the file words after an empty line."""
+    word before it, *paragraphs* are the file words after an empty line, and
+    *next_break* gives the first file word after one that starts a new
+    sentence or paragraph on a line of its own (None: not known, or far)."""
 
     licence: Sequence[str]
     file: Sequence[str]
@@ -83,6 +87,7 @@ class Pair:
     ends: Collection[int] = ()
     joined: Callable[[int], bool] = lambda _: False
     paragraphs: Collection[int] = ()
+    next_break: Callable[[int], int | None] = lambda _: None
 
 
 def settled(
@@ -188,6 +193,21 @@ class _Matches:
         high = inner[-1] + 1 if after is None else after
         return low, high
 
+    def fill_at_end(self, start: int, stop: int) -> Span | None:
+        """The file words in the place of the licence's last words, from
+        *start* on: up to the file word *stop*, the next after a break. None
+        where :meth:`fill` tells it: the List's words, or its last one, stand
+        there, most of them stand after *stop*, or *stop* leaves no word."""
+        before = self.of[start - 1]
+        if before is None or stop == before + 1 or self.whole(start, len(self.of)):
+            return None
+        later = [at for at in self.of[start:] if at is not None and at >= stop]
+        if 2 * len(later) >= len(self.of) - start or (
+            self.of[-1] is not None and not later
+        ):
+            return None
+        return before + 1, stop
+
 
 def _taken(
     chain: Sequence[VarRegion], own: Sequence[str], words: Sequence[str]
@@ -239,6 +259,54 @@ def _name_only(pair: Pair, fill: Span) -> Span:
     return low, max((at for at in pair.paragraphs if low < at < high), default=high)
 
 
+def _runs_on(pair: Pair, chain: Sequence[VarRegion], fill: Span) -> bool:
+    """Whether the last paragraph of *fill* is of a part of *chain*, not of the
+    terms: it is the only one, and the parts take it all where one with words
+    follows a list mark ("made to Python", "4.", "PSF is" of PSF-2.0), or the
+    first parts take the words before it and the others those after it, which no
+    cut leaves whole. Words that no part takes, and a paragraph more, are an
+    added term."""
+    low, high = fill
+    breaks = [at for at in pair.paragraphs if low < at < high]
+    if len(breaks) != 1:
+        return False
+    cut = breaks[0]
+
+    def takes(parts: Sequence[VarRegion], words: Span) -> bool:
+        own = pair.licence[parts[0].start : max(part.end for part in parts)]
+        return _taken(parts, own, pair.file[slice(*words)])[0]
+
+    if _goes_past_a_mark(chain):
+        return takes(chain, fill)
+    return not takes(chain, (low, cut)) and any(
+        takes(chain[:at], (low, cut)) and takes(chain[at:], (cut, high))
+        for at in range(1, len(chain))
+    )
+
+
+def _goes_past_a_mark(chain: Sequence[VarRegion]) -> bool:
+    """Whether *chain* has a part with words after a list mark that is not
+    its first."""
+    marks = [at for at, part in enumerate(chain) if part.pattern == _MARK_PATTERN]
+    return any(
+        0 < at and any(part.end > part.start for part in chain[at + 1 :])
+        for at in marks
+    )
+
+
+def _fill(pair: Pair, matches: _Matches, start: int, end: int) -> Span | None:
+    """The file words in the place of the licence words *start* to *end*. No
+    matched word ends those of the last part of a text, as the name in "of the
+    copyright holders" at the end of BSD-2-Clause-Views: its line does."""
+    before = matches.of[start - 1] if start else None
+    if end == len(pair.licence) and before is not None:
+        stop = pair.next_break(before)
+        found = None if stop is None else matches.fill_at_end(start, stop)
+        if found is not None:
+            return found
+    return matches.fill(start, end)
+
+
 def _fills(pair: Pair, matches: _Matches) -> tuple[list[Run], list[tuple[Span, Span]]]:
     """The replaceable parts (step 2): a run for each whose words are not
     the List's own, and the licence and file words that each settles."""
@@ -246,11 +314,11 @@ def _fills(pair: Pair, matches: _Matches) -> tuple[list[Run], list[tuple[Span, S
     done: list[tuple[Span, Span]] = []
     for chain in var_chains(pair.regions):
         start, end = chain[0].start, max(region.end for region in chain)
-        fill = matches.fill(start, end)
+        fill = _fill(pair, matches, start, end)
         if fill is None or (start == end and fill[0] == fill[1]):
             continue
         words = pair.file[slice(*fill)]
-        if words != pair.licence[start:end]:
+        if words != pair.licence[start:end] and not _runs_on(pair, chain, fill):
             fill = _name_only(pair, fill)
             words = pair.file[slice(*fill)]
         if words != pair.licence[start:end]:
@@ -368,6 +436,12 @@ class _Places:
         self.inside = inside
         self.joined = pair.joined
         self.left_out = _left_out(self.of, matches)
+        self.kept = [at is not None for at in matches.of]
+        # What follows the last fixed word is more of the terms where a name
+        # is near (HPND: "and that the name of" a holder "not be used"). In the
+        # appendix of Apache-2.0 a name stands farther on.
+        tail = self.of[self.last + 1 :]
+        self.ends_in_terms = "variable" in tail[:FRAGMENT_WORDS]
 
     def added(self, licence: Span, file: Span) -> Place:
         """The place of the words *file* that stand where the words *licence*
@@ -388,6 +462,21 @@ class _Places:
             joins = between <= {"variable"} and self.joined(file[0])
             return self.inside if joins else "after"
         return self.inside
+
+    def in_last_terms(self, at: int) -> bool:
+        """Whether words added before the licence word *at* stand in terms that
+        may be left out (the disclaimer of HPND) and that the file keeps: matched
+        words of them on both sides, with only replaceable ones between."""
+        if not self.ends_in_terms:
+            return False
+        before, after = at - 1, at
+        while self.of[before] == "variable":
+            before -= 1
+        while after < len(self.of) and self.of[after] == "variable":
+            after += 1
+        return after < len(self.of) and all(
+            self.of[word] == "optional" and self.kept[word] for word in (before, after)
+        )
 
     def missing(self, licence: Span, file: int) -> list[Run]:
         """A run for each stretch of the words *licence* of one place, missing
@@ -445,7 +534,10 @@ def _gap(places: _Places, licence: Span, file: Span) -> list[Run]:
     if not changed:
         end = licence[1]
         # Never "replaced": in the place of a part left out may be a new term.
-        return [*missing, Run("added", places.added(licence, file), (end, end), file)]
+        run = Run("added", places.added(licence, file), (end, end), file)
+        if run.place == "after" and places.in_last_terms(end):
+            run = run._replace(place="optional", behind=True)
+        return [*missing, run]
     # Parts left out at the ends of the gap are by themselves.
     first = 1 if missing[0].kind == "omitted" else 0
     last = len(missing) - (1 if missing[-1].kind == "omitted" else 0)

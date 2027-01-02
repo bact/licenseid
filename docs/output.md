@@ -1,6 +1,6 @@
 ---
 Created: 2026-11-09
-Last-Modified: 2026-12-29
+Last-Modified: 2027-01-01
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
 SPDX-License-Identifier: Apache-2.0
@@ -34,7 +34,7 @@ of this text, and this file names neither):
 <!-- markdownlint-disable MD013 -->
 
 ```text
-EXPRESSION=Apache-2.0	METHOD=text	EXACT=true	SCORE=1.0000	SIMILARITY=1.0000	COVERAGE=1.0000	VARIANT_STATED=	SAME_TEXT=	REASON=	EXCEPTIONS=	TEXTS=Apache-2.0
+EXPRESSION=Apache-2.0	METHOD=text	EXACT=true	SCORE=1.0000	SIMILARITY=1.0000	COVERAGE=1.0000	VARIANT_STATED=	SAME_TEXT=	REASON=	CLAUSES=	EXCEPTIONS=	TEXTS=Apache-2.0
 ```
 
 <!-- markdownlint-enable MD013 -->
@@ -71,7 +71,7 @@ JSON Canonicalization Scheme (RFC 8785), so equal results print equal bytes
 <!-- markdownlint-disable MD013 -->
 
 ```json
-{"coverage":1,"exact":true,"exceptions":null,"expression":"Apache-2.0","is_fsf_libre":true,"is_osi_approved":true,"is_spdx":true,"lists":[{"id":"spdx-license-list","id_authority":true,"license":"CC0-1.0","name":"SPDX License List","provides":["deprecation","ids","names","texts"],"source":"database","url":"https://github.com/spdx/license-list-data/releases/tag/v3.29.0","version":"3.29.0"}],"method":"text","reason":null,"same_text":null,"score":1,"similarity":1,"texts":["Apache-2.0"],"variant_stated":null}
+{"clauses":null,"coverage":1,"exact":true,"exceptions":null,"expression":"Apache-2.0","is_fsf_libre":true,"is_osi_approved":true,"is_spdx":true,"lists":[{"id":"spdx-license-list","id_authority":true,"license":"CC0-1.0","name":"SPDX License List","provides":["deprecation","ids","names","texts"],"source":"database","url":"https://github.com/spdx/license-list-data/releases/tag/v3.29.0","version":"3.29.0"}],"method":"text","reason":null,"same_text":null,"score":1,"similarity":1,"texts":["Apache-2.0"],"variant_stated":null}
 ```
 
 <!-- markdownlint-enable MD013 -->
@@ -97,7 +97,7 @@ filled: 2024 Jane Doe -->
 <!-- markdownlint-disable MD013 -->
 
 ```diff
-EXPRESSION=Apache-2.0	METHOD=text	EXACT=false	SCORE=1.0000	SIMILARITY=0.9978	COVERAGE=0.9987	VARIANT_STATED=	SAME_TEXT=	REASON=	EXCEPTIONS=	TEXTS=Apache-2.0
+EXPRESSION=Apache-2.0	METHOD=text	EXACT=false	SCORE=1.0000	SIMILARITY=0.9978	COVERAGE=0.9987	VARIANT_STATED=	SAME_TEXT=	REASON=	CLAUSES=	EXCEPTIONS=	TEXTS=Apache-2.0
 
 WORD DIFF:
 --- DATABASE
@@ -135,14 +135,14 @@ all:
   `STATUS` what `clear-cache` did.
 - The answer is the first line. A command with no answer still prints its
   record: `detect` on exit 1 prints `EXPRESSION=` and the other keys with
-  nothing after the `=`, but `REASON=` with why (`no match`), `EXCEPTIONS`
-  and `TEXTS`;
+  nothing after the `=`, but `REASON=` with why (`no match`), `CLAUSES`,
+  `EXCEPTIONS` and `TEXTS`;
   `resolve` prints `EXPRESSION=`, `CATEGORY=unresolved` and `TRUST=none`,
   then a `REASON` line; an `is-*` command its keys with nothing after the
   `=`.
 - From the first stable release on, fields are only appended to a line,
   never removed, renamed or moved; until then a field may also be inserted
-  (`EXCEPTIONS`, before `TEXTS`). Read a field by its key, not its place.
+  (`CLAUSES`, before `EXCEPTIONS`). Read a field by its key, not its place.
 - `--json` prints the same record as one RFC 8785 JSON object per line,
   with every text key in lower case (`EXPRESSION` is `expression`).
   `null` means nothing: where the text line has an empty value, and in a

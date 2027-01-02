@@ -111,7 +111,9 @@ def doubted(search: Looks[ItemT], hit: ItemT) -> bool:
     hit is under SURE_SIMILARITY, keys at LOOKALIKE_REACH of it or more at
     NEAR_SIMILARITY or more with the same critical words. Look-alikes are
     scored whatever a kept span claims; against a masked hit, one also keys
-    above or ties it with its fills unbounded (``textmask.exempt_runs``)."""
+    above or ties it with its fills unbounded (``textmask.exempt_runs``). A
+    text without the parts the input lacks (``fittedtext``) doubts only
+    another such text."""
     if hit.fit is None:
         return False
     key = hit.fit.key
@@ -125,6 +127,9 @@ def doubted(search: Looks[ItemT], hit: ItemT) -> bool:
     first = bisect_left(search.starts, hit.start - search.widest)
     for other in search.items[first : bisect_left(search.starts, hit.end)]:
         if other.row_id == hit.row_id or len(other.coded.text) < least:
+            continue
+        # Cut to the input's own measure, a text looks like any near copy.
+        if other.coded.is_fitted and not hit.coded.is_fitted:
             continue
         if _doubts(search, other, hit, floor):
             return True

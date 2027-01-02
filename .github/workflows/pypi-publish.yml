@@ -40,6 +40,13 @@ jobs:
           python -m pip install --upgrade build pip
           python -m pip install "pitloom[content-type]" spdx3-validate
 
+      - name: Make the licence database
+        # Without it Pitloom's hook cannot read the licence texts, and the
+        # SBOM says so. The licenseid that Pitloom imports makes it, from the
+        # SPDX list in its own wheel: no download.
+        run: |
+          licenseid update --source packaged
+
       - name: Build sdist and wheel
         env:
           # A release ships the SPDX snapshot, or the build fails. Its list
@@ -125,6 +132,8 @@ jobs:
           set -euo pipefail
           python scripts/check_sbom_license.py --license Apache-2.0 \
             "${WHEEL_PATH}" "${SBOM_PATH}"
+          python scripts/check_sbom_license_text.py --license Apache-2.0 \
+            "${SBOM_PATH}"
 
       - name: Validate SBOM
         env:

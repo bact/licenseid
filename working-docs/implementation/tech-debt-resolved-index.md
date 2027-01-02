@@ -1,6 +1,6 @@
 ---
 Created: 2026-12-24
-Last-Modified: 2026-12-29
+Last-Modified: 2027-01-02
 SPDX-FileContributor: Arthit Suriyawongkul
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
@@ -94,9 +94,10 @@ In a log without headings, search for `tem N`, which finds "item N" and
 | 69 | MPL notice | 0-10 |
 | 70 | Exception texts | 0-10 |
 | 73 | GNU notice without "or later" | 0-10 |
-| 74 (part; item open) | `exclude` and a name hit | 0-10-5, "Parts of open items" |
+| 74 (parts; item open) | `exclude`, `only_common` and a name hit | 0-10-5, "Parts of open items", "Item 74" |
 | 75 (parts; item open) | Database leftovers | 0-10, "Items 57, 75, 78, 85"; 0-10-5, "Item 75" |
 | 76 | Answers of repeated inputs | 0-10-5 |
+| 77 | A text that holds another, closed without a fix | 0-10-5 |
 | 78 (parts; item open) | Engine leftovers | 0-10, "Items 57, 75, 78, 85"; 0-10-3, two "Item 78" |
 | 79 (part; item open), 87 | Licence families | 0-10 |
 | 80 | Pitloom's contract findings | 0-10, two "Item 80" |
@@ -111,6 +112,7 @@ In a log without headings, search for `tem N`, which finds "item N" and
 | 91 (parts; item open) | Notice review leftovers, tie nudge | 0-10-3, "Items 89 and 91", "Item 91" |
 | 92 (part; item open) | 0.10.3 review leftovers | 0-10-5, "Parts of open items" |
 | 95 | Every doc and comment read | 0-10-5 |
+| 96 | `bench_single.py` runs again | 0-10-5 |
 
-Open, in the roadmap: 2, 26, 28, 46, 47, 49, 50, 52, 54, 63, 71, 74, 75, 77,
-78, 79, 84, 85, 91, 92, 93, 94, 96.
+Open, in the roadmap: 2, 26, 28, 46, 47, 49, 50, 52, 54, 63, 71, 74, 75, 78,
+79, 84, 85, 91, 92, 93, 94, 97, 98, 99, 100.

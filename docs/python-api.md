@@ -1,6 +1,6 @@
 ---
 Created: 2026-11-03
-Last-Modified: 2026-12-29
+Last-Modified: 2027-01-02
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
 SPDX-License-Identifier: Apache-2.0
@@ -13,7 +13,8 @@ predicates, `resolve()`, licence families, the results, errors and warnings.
 The options of `detect()` have [a page of their own](detect-options.md).
 Every public name is imported from `licenseid` itself.
 The [README](../README.md) gives the overview; [resolve.md](resolve.md)
-describes every field of `resolve()`'s result.
+describes every field of `resolve()`'s result, and
+[Which one to use](which-to-use.md) helps to choose a function.
 
 ## Detect a licence
 
@@ -118,7 +119,7 @@ results[0]["exact"]  # True
 Each result is a `licenseid.Detection` with the same keys, `expression`,
 `method` (a `licenseid.Method`), `exact`, `score`, `similarity`, `coverage`,
 `is_spdx`, `is_osi_approved`, `is_fsf_libre`, `lists`, `variant_stated`,
-`same_text`, `exceptions` and `texts`, as in the CLI's JSON
+`same_text`, `clauses`, `exceptions` and `texts`, as in the CLI's JSON
 ([output.md](output.md#json)), which adds `reason`; `similarity` and
 `coverage` are `None` where nothing was measured. `same_text` is a list of
 `str`, sorted, and `None` when there is none, for any other `method` than
@@ -128,9 +129,14 @@ match, the input has under 40 words and no exact answer, or is too large to
 search; `is_*()` does not search). `exceptions` is a list of `str`, in the
 order the input gives them, the same whatever the answer (`None` when none was
 found, for a `license_id`, an input under 40 words, or one too large to
-search). What each key holds is in [the record of `detect`](detect-record.md),
+search). `clauses` is a list of `str`, or `None`: the clauses added to a licence
+that the input holds. Most such inputs have no answer, so no result to hold it:
+`licenseid.clauses()` lists it then, and `clause` in the runs of
+[`compare()`](compare.md) names it where the licence is located. What each key
+holds is in [the record of `detect`](detect-record.md),
 under its name in upper case: [`COVERAGE`](detect-record.md#coverage),
 [`SAME_TEXT`](detect-record.md#same_text),
+[`CLAUSES`](detect-record.md#clauses),
 [`EXCEPTIONS`](detect-record.md#exceptions) and
 [`TEXTS`](detect-record.md#texts). `lists` names the list the answer rests on,
 in the shape of `resolve()`'s `lists` (a `licenseid.ListInfo`): the database's
@@ -154,13 +160,14 @@ SPDX License List, its `version`, `source` `"database"`. For
         "lists": [...],  # one ListInfo: the database's SPDX License List
         "variant_stated": None,  # True, False, or None: no variant to judge
         "same_text": None,  # other List IDs of the same text, or None
+        "clauses": None,  # clauses added to a licence, or None
         "exceptions": None,  # exceptions whose whole text the input holds
         "texts": None,  # List IDs whose whole text the input holds, or None
     }
 ]
 ```
 
-### The texts and exceptions an input holds
+### The texts, exceptions and clauses an input holds
 
 `texts()` (`licenseid.texts()`, or `LicenseDetector.texts()`) lists the
 List texts an input holds whole, with no answer to name first, as the
@@ -185,6 +192,17 @@ licenseid.exceptions(file_path="LICENSE.txt")  # ["GCC-exception-3.1"]
 `licenseid.exceptions()` lists the licence exceptions whose whole text an
 input holds, as the record of no answer prints them (`EXCEPTIONS`), or
 `None`. It takes one `text` or `file_path`.
+
+`licenseid.clauses()` lists the clauses added to a licence whose whole text an
+input holds ([`CLAUSES`](detect-record.md#clauses)), or `None`. It takes one
+`text` or `file_path`, and needs no database. A clause that is only named is
+not listed:
+
+```python
+import licenseid
+
+licenseid.clauses(text="MIT License with Commons Clause")  # None
+```
 
 ### Compare a text with one licence
 
@@ -284,7 +302,7 @@ database is missing, empty, invalid (another program's file), unreadable,
 built by an older LicenseID, or built by a newer one in a shape this one
 cannot read, for example before the first `licenseid update` or after an
 upgrade; its `condition` (`not found`, `empty`, `invalid`, `unreadable`,
-`build v12 outdated`, `build v14 newer`) and `detail` say which, apart from
+`build v13 outdated`, `build v15 newer`) and `detail` say which, apart from
 the message, and are `None` when nothing was said. A `file_path` or
 `db_path` takes a `str` or an `os.PathLike[str]`; any other type raises
 `TypeError`.

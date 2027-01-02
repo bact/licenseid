@@ -9,7 +9,7 @@ fields, notices and the names in prose (``mentions``)."""
 import re
 from collections.abc import Iterator
 from functools import partial
-from typing import cast
+from typing import Final, cast
 
 from licenseid.bsdclauses import bsd_clause_id
 from licenseid.candidates import (
@@ -48,9 +48,11 @@ from licenseid.looseid import drops_words, mark_guessed, read_inexactly
 from licenseid.manifest import extension, license_value_groups
 from licenseid.mentions import in_sentences, on_first_line, under_headings
 from licenseid.mplheaders import MplNotice, mpl_notice
+from licenseid.questions import questioned
 from licenseid.resolveslash import slash_expression
 from licenseid.resolveurl import urls_as_ids
 from licenseid.ruleread import (
+    asks,
     decided_if,
     declared_values,
     hidden_cut,
@@ -61,6 +63,21 @@ from licenseid.types import CandidateMatch, LicenseDetails, LicenseFlags
 from licenseid.variants import notice_id as variant_notice_id
 from licenseid.variants import only_by_name, qualify_trailing_only, read_from
 from licenseid.warning import warn
+
+#: Where the first SPDX-License-Identifier tag of an input of more than
+#: TAG_LONG_WORDS words comes after more than TAG_OPENING_WORDS, its tags are
+#: of bundled parts. Of 101 files of over 5,000 words with a tag on a Linux
+#: system, 92 have it in their first 186 words (a README's; source code: 95),
+#: and the licence files of Node, perl, Chromium and Rust, and one bundle of
+#: scripts, after 224 or more. The shortest such file seen is matplotlib's
+#: (9,182 words); the GPL's text (5,644) with a tag after it is not long.
+TAG_OPENING_WORDS: Final = 200
+TAG_LONG_WORDS: Final = 7500
+
+
+def _has_more_words(text: str, count: int) -> bool:
+    """Whether *text* has more than *count* words, read no further."""
+    return len(text.split(None, count)) > count
 
 
 def notice_id(grant: HeaderGrant, text: str) -> str:
@@ -328,6 +345,17 @@ class MarkerDetector:
         """
         return [text[tag.end() : end] for tag, end in self._spdx_tags(text)]
 
+    def tags_of_parts(self, text: str) -> bool:
+        """Whether the SPDX-License-Identifier tags of *text* are of its
+        parts, not of the whole: it is long and its first tag is past its
+        opening, as in a file of the licences of bundled works."""
+        tag = self._RE_SPDX.search(text)
+        return (
+            tag is not None
+            and _has_more_words(text[: tag.start()], TAG_OPENING_WORDS)
+            and _has_more_words(text, TAG_LONG_WORDS)
+        )
+
     def without_spdx_tags(self, text: str) -> str:
         """*text* with each SPDX-License-Identifier tag and its value cut out:
         what is left to match by name once the tags have been read."""
@@ -359,15 +387,18 @@ class MarkerDetector:
 
         # 1. SPDX-License-Identifier
         # A bundle can repeat one tag thousands of times; one lookup does.
-        for value in dict.fromkeys(self._spdx_tag_values(text)):
+        tags = [] if self.tags_of_parts(text) else self._spdx_tag_values(text)
+        for value in dict.fromkeys(tags):
             if cut_by_non_ascii(value):
                 # Refused whole (no guess), but said: no match is not silence.
                 warn("input", "invalid", one_line(value))
             found = hidden_cut(value, self.resolve_license_value(value, 1.0))
-            candidates.extend(found_by("tag", found))
+            if found and not asks(self.db, value):  # "MIT?"
+                candidates.extend(found_by("tag", found))
 
         # 2. License metadata field (e.g. in package.json / pyproject.toml)
-        matches = self._RE_LICENSE_FIELD.finditer(text) if read_fields else ()
+        fields = self._RE_LICENSE_FIELD.finditer(text) if read_fields else ()
+        matches = (field for field in fields if not questioned(text, field.end()))
         kept: set[str] = set()
         for value in first_distinct(matches, FIELD_VALUES_READ):
             val = normalize_identifier(value, self.db)

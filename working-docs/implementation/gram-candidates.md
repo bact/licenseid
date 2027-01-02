@@ -1,6 +1,6 @@
 ---
 Created: 2026-11-27
-Last-Modified: 2026-12-24
+Last-Modified: 2026-12-30
 SPDX-FileContributor: Arthit Suriyawongkul
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
@@ -292,7 +292,8 @@ Not covered, measured by hand on the real List, for a decision:
   holders excluded the wrong answers fall from 319 and 64 to 57 and 61; with
   the best other row excluded, from 25 to 2 (10 more right). Lost: the 7
   sentences naming an `-or-later` licence with it excluded, which answered
-  its `-only` twin by name. `only_common` does not act on name hits at all.
+  its `-only` twin by name. `only_common` acts on name hits too since
+  2026-12-30 (`tech-debt-resolved-0-10-5.md`, "Item 74").
 - A title and prose with the title's licence excluded give no answer at
   0.85 (MIT, BSD-3-Clause, Apache-2.0, MPL-2.0, GPL-2.0-only); the rows left
   score under 0.5. But a licence text that names another licence brings it

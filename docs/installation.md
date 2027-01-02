@@ -1,6 +1,6 @@
 ---
 Created: 2026-11-09
-Last-Modified: 2026-12-29
+Last-Modified: 2027-01-02
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
 SPDX-License-Identifier: Apache-2.0
@@ -52,6 +52,39 @@ its own file with `--db`. To go back to the older version, run `licenseid
 clear-cache` with the newer one (it also deletes the downloaded data, so
 the older version's `licenseid update` needs the network), or delete the
 database file, then run `licenseid update` with the older one.
+
+## Verify a release
+
+This step is optional. It shows that a GitHub workflow of `bact/licenseid`
+signed the file and that the file has not changed since. It does not check
+which workflow or tag signed it, or that the code is safe.
+
+For a file from PyPI, use
+[`pypi-attestations`](https://pypi.org/project/pypi-attestations/):
+
+```bash
+pip download --no-deps licenseid
+pipx run pypi-attestations verify pypi \
+    --repository https://github.com/bact/licenseid licenseid-*.whl
+```
+
+Each [GitHub release](https://github.com/bact/licenseid/releases) holds the
+wheel, the source archive and a software bill of materials (SBOM,
+`*.spdx3.json`), which lists the files of the wheel and the packages it
+depends on. For each of the three, the file of the same name plus
+`.sigstore.json` is its signature, not another SBOM. It was made with
+[Sigstore](https://www.sigstore.dev/), so there is no public key to fetch.
+Download a file and its signature into one directory, and use
+[`sigstore`](https://pypi.org/project/sigstore/):
+
+```bash
+pipx run sigstore verify github --repository bact/licenseid licenseid-*.whl
+pipx run sigstore verify github --repository bact/licenseid *.spdx3.json
+```
+
+Each prints `OK:` and the file name. For a changed file, or one that another
+repository signed, each prints an error and exits 1. Where the shell does not
+expand `*`, write the file name.
 
 ## Non-UTF-8 locales
 

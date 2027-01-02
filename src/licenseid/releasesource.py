@@ -44,7 +44,7 @@ import tarfile
 import zlib
 from dataclasses import dataclass
 from pathlib import Path
-from typing import get_args
+from typing import Final, get_args
 
 from licenseid import spdx_source, spdxdata
 from licenseid.errors import InvalidInputError, LicenseIdError, typed
@@ -93,6 +93,11 @@ def check_request(request: UpdateRequest) -> None:
     version = request.version
     if version is not None and not spdx_source.is_valid_version(version):
         raise InvalidInputError(f"version: invalid: {version!r}")
+
+
+#: The sources of :meth:`ReleaseChain.target` that looked up the latest
+#: version: not one asked for, the packaged one or a stale cache.
+LOOKED_UP: Final = frozenset({"cache", "remote"})
 
 
 class ReleaseChain:

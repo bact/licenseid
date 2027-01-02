@@ -1,6 +1,6 @@
 ---
 Created: 2026-05-07
-Last-Modified: 2026-12-24
+Last-Modified: 2027-01-01
 SPDX-FileContributor: Arthit Suriyawongkul
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
@@ -435,6 +435,32 @@ Against the core the two scored 0.9911 and 0.996.
   (`CORE_MIN_SHARE`), by sorted words. The higher similarity counts, and
   coverage is counted over the text that won. `EXACT` stays a whole-text
   match, so a copy without the optional parts is never exact.
+- **Some parts, not all.** A copy may keep one optional part and leave out
+  another: it fits neither the whole text nor the core. Of 593 such copies of
+  List texts (each part of 8 words or more left out alone, or kept alone), 13
+  had a wrong first answer: CC-BY-NC-ND-4.0 without its closing notice read as
+  CC-BY-ND-4.0, AFL-2.1 (simplejson) as AFL-2.0. `fittedtext` compares with the
+  text less the parts of 20 words or more the input lacks: 3 are left, none a
+  wrong licence at 0.8. `TEXTS` names 35 more. Of 19,390 real files one answer
+  moves (dbus-python: AFL-2.0, wrong, to none: several texts).
+- **A short part is never left out.** Most parts under 20 words are titles: with
+  the title left out as well, OLDAP-1.1 was found in NBPL-1.0, which has its
+  terms under another title. Known limit: a made-up copy of OLDAP-1.2 without
+  its note, under the title of OLDAP-2.5, answers OLDAP-1.1.
+- **A cut text and the search of whole texts.** It doubts only another cut text
+  (ECL-2.0 cut to the input doubted a shortened Apache-2.0). Where it is
+  doubted itself it claims no place, so the whole text or the core may still be
+  named (ZPL-2.0).
+- **The fingerprint bonus.** All fingerprints of AFL-2.1 are in the essay a
+  copy leaves out, so AFL-2.0 alone got the bonus for words both hold. The
+  closest licence, when compared without optional parts, gets the bonus of its
+  rivals' n-grams if it holds all that the input has and the text compared has
+  no fingerprint of its own.
+  Rejected: the bonus for every candidate (a one-line piece of MIT answered
+  JSON), and for every one compared without parts (a cut OSL-3.0 answered
+  TGPPL-1.0, which holds its words; HPND-sell-variant with another holder
+  answered its `-critical-systems` variant), and for one that lacks some of the
+  n-grams of the input (OSL-2.1 without its head answered AFL-2.1).
 - **The cut rejected.** A cut that kept a core only when it had nine tenths of
   the words or fewer was measured and rejected: it kept 77 cores where 440 have
   fewer words (78 of 442 with the word boundary rule) than the whole text. A

@@ -6,7 +6,8 @@
 """The List texts an input holds whole (the ``TEXTS`` field).
 
 ``found_texts`` scans every text of a ``licenseid.textcorpus.TextCorpus`` (and
-its core) against a normalised input with ``licenseid.textlocate``, then
+its core, and the text without the optional parts the input lacks,
+``licenseid.fittedtext``) against a normalised input with ``licenseid.textlocate``, then
 keeps the hits that do not overlap, best first:
 
 * key ``2 x matched - len(text)`` in characters (found less missing): the
@@ -42,6 +43,7 @@ from dataclasses import dataclass
 from typing import Final, NamedTuple
 
 from licenseid import textlocate
+from licenseid.fittedtext import fitted_text
 from licenseid.textcorpus import (
     CodedText,
     CorpusEntry,
@@ -187,7 +189,8 @@ def _fits(coded: CodedText, source: _Input) -> bool:
 def _entry_windows(
     entry: CorpusEntry, source: _Input, budget: Budget
 ) -> list[tuple[CodedText, Window]]:
-    """The windows of *entry*'s text and core that pass the sample check."""
+    """The windows of *entry*'s text, of its core and of its text without the
+    optional parts the input lacks (``fittedtext``) that pass the sample check."""
     text, core = entry.text, entry.core
     if len(text.codes) < MIN_WORDS or (core is None and not _fits(text, source)):
         return []
@@ -196,6 +199,12 @@ def _entry_windows(
     share = sample_share(text.codes, source.index)
     if share >= MIN_VOTE_SHARE and _fits(text, source):
         found += [(text, w) for w in windows(text.codes, source.index, n_input, budget)]
+    # Less than the text, as the core is: half the share lets it be tried.
+    tried = share >= CORE_SAMPLE_FACTOR * MIN_VOTE_SHARE
+    fitted = fitted_text(text, source.index) if tried else None
+    if fitted is not None and len(fitted.codes) >= MIN_WORDS:
+        places = windows(fitted.codes, source.index, n_input, budget)
+        found += [(fitted, w) for w in places]
     if core is None:
         return found
     core_share = CORE_SAMPLE_FACTOR * MIN_VOTE_SHARE * len(core.text) / len(text.text)
@@ -426,7 +435,8 @@ def _kept(
     heap: list[_Item], search: _Search
 ) -> list[tuple[int, int, str | None, float]]:
     """``(start, end, row ID, fit)`` of the hits kept, greedy by key, one
-    per copy; a doubted hit claims its span and names nothing (no row ID)."""
+    per copy; a doubted hit claims its span and names nothing (no row ID),
+    but for a text cut to the input (``fittedtext``), which claims none."""
     kept: list[tuple[int, int, str | None, float]] = []
     while heap:
         item = heapq.heappop(heap)
@@ -435,8 +445,10 @@ def _kept(
             if scored is not None:
                 heapq.heappush(heap, scored)
         elif not search.taken.overlaps(item.start, item.end):
-            search.taken.add(item.start, item.end)
             row = None if doubted(search, item) else item.row_id
+            if row is None and item.coded.is_fitted:
+                continue  # its whole text or core may still be named
+            search.taken.add(item.start, item.end)
             kept.append((item.start, item.end, row, _similarity(item.fit)))
     return kept
 

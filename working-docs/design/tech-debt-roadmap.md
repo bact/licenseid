@@ -1,6 +1,6 @@
 ---
 Created: 2026-08-19
-Last-Modified: 2026-12-29
+Last-Modified: 2027-01-02
 SPDX-FileContributor: Arthit Suriyawongkul
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
@@ -21,10 +21,10 @@ Item numbers are the roadmap's own and never reused: a gap is an item in the
 reading file or the data file below, or a resolved item, kept in the files
 under "Already resolved" at the end. Each open item says where it came from.
 
-**Next** (2026-12-24): what item 91 leaves of READMEs' choices,
-`relation()` (item 79, which needs its rules decided first), and the first
-step of item 93, on which item 71 waits. Item 2 (data file) waits on an
-upstream release, item 94 on a real case.
+**Next** (2026-12-29): `relation()` (item 79, which needs its rules decided
+first), and the first step of item 93, on which item 71 waits. 0.12.0 is item
+97. Items 2 and 97 (data file) wait on upstream releases, item 94 on a real
+case.
 
 The open items on reading a declared value or a name (`resolve()`, the
 name tier, `--variant`, `EXACT`: items 26, 46, 47, 49, 50, 52, 54, 63, 79,
@@ -32,8 +32,8 @@ name tier, `--variant`, `EXACT`: items 26, 46, 47, 49, 50, 52, 54, 63, 79,
 [`tech-debt-roadmap-reading.md`](tech-debt-roadmap-reading.md), split
 2026-11-24 at the size limit.
 
-The open items on the environment and the database (items 2, 75 and 96) are in
-[`tech-debt-roadmap-data.md`](tech-debt-roadmap-data.md), where new items on
+The open items on the environment and the database (items 2, 75 and 97) are
+in [`tech-debt-roadmap-data.md`](tech-debt-roadmap-data.md), where new items on
 the cost of a call and the user docs go too. This file keeps text matching.
 
 ## 28. A short cut of a licence text answers another licence — Priority 10
@@ -65,6 +65,98 @@ known: a file holds a whole text, a notice or a name.
   tie is (`textties`; item 94 is the same question). Count the right answers
   such a margin loses before building it.
 - Impact 2, Risk 3, Effort 4.
+
+## 98. YARA for fixed licence phrases: worth it? — Priority 9
+
+YARA rules match fixed phrases fast, and `magika` 2 uses them beside its
+model. Hayaku scans with YARA-X rules built from ScanCode's: exact rules were
+right on more tagged notices than licenseid 0.10.3, at the same order of
+time ([`evidence-and-decision.md`](evidence-and-decision.md)).
+
+- **Question**: would `yara-x` find headers, notices and declared phrases
+  faster or more exactly than the readers here, as evidence for item 93?
+  It would not replace the fuzzy match of an edited text.
+- **Known limits**: a compiled dependency; a rule set to load (41 MB and
+  about 2.7 s in Hayaku, against 0.19 s for our CLI); word order is not
+  held within a rule as Hayaku builds them.
+- **Measured** (2026-12-29, `yara-x` 1.25.0, Python 3.10): 33 licence phrases,
+  any white space or comment mark between words, in 3,000 real headers,
+  notices and licence files. YARA-X finds exactly what `re` finds, in 0.02 ms a
+  text against 0.52 ms; one `re.sub` that folds the gaps, then `in`, takes
+  0.16 ms and finds the same. Compiling the rules takes 0.02 s.
+- **What it could save**: regular expressions are 6 to 11 % of the profiled
+  time of `detect()` (150 texts from each of the three sets), so 11 % at most.
+  `yara-x` takes 38 MB installed.
+- **So far**: no gain in exactness, and too little in time for a compiled
+  dependency. Ask again if item 93 brings thousands of phrases as data: that is
+  where one pass over all of them counts.
+- Impact 2, Risk 1, Effort 3.
+
+## 99. Name a clause added to a licence text — Priority 12
+
+From Pitloom (2026-12-31). The whole MIT text with the Commons Clause ("the
+License does not grant to you, the right to Sell the Software") above or below
+it answered `MIT`, though the file is not under MIT alone.
+
+Done: an input that names the clause gets no answer from its free text
+(`REASON=added clause`, `addedclause`). Real files: 93 packages of npm and PyPI
+name it, in 148 distinct files. 46 of these were answered from their text, each
+as if the clause were not there, and none is now. 39 of the 46 hold the
+clause's text; the rest only name it or add a restriction in their own words
+(animate-ui: an altered MIT text), so a rule on the text would have missed them.
+
+Also done: the field `CLAUSES` and the key `clause` of `compare()`
+([`added-clauses.md`](added-clauses.md)), and `licenseid.clauses()`. The API
+`detect()` has no result to hold `clauses` where there is no answer, and
+`compare()` locates no licence in 15 of the 40 real files that hold the clause.
+
+Left: a tag or a field that declares the licence beside the clause
+("SPDX-License-Identifier: MIT (Commons Clause)") stands. Still the licence
+alone at 1.0: "Apache License 2.0 with additional
+restrictions", "MIT License (non-commercial use only)".
+
+Not a list of restricting phrases ("may not", "not for"): of 598 licence files
+in 457 wheels, 21 hold one round a whole text and none restricts the package's
+own licence (Pitloom's count). Commons Clause stands in none of the 598.
+
+Found with it, done: a manifest whose field gives no answer is matched as text,
+so another line may answer. Of 1,147 real manifests, 3 answered by a text:
+dinglehopper (Apache-2.0) wrongly, `LGPL-2.0-or-later` by its list of accepted
+licences; snowflake-cli rightly by its header comment, and chardet by its
+classifier. The lists of licence checkers are now left out of that text
+(`acceptedlicenses`). Rejected: to ask for a whole licence text, which loses the
+other two, and to leave out the whole section, which loses a tag beside the list.
+Not worth a rule (measured on 20,516 real texts: no wrong answer from one), each
+as before the change: an option with its value on the next line (a
+formatted `noxfile.py`, a shell line ended by `\`), a YAML item
+`- --allow-only=A;B` without quote marks, a comment at column 0 inside the list
+of `liccheck.ini`, and a short list of names in a file of its own, which answers
+by one name. Lost, rare: a tag in a line indented under such a setting. One real
+text is still wrong: liccheck's README answers `GPL-2.0-or-later` from the
+output it shows ("Unidecode (0.4.21) : GPL").
+
+A wish of Pitloom's noted with it (2026-12-31), on which it does not depend:
+`compare()` takes any words where a licence ends in a name for the name, "not
+for resale" too, in 11 licences (`BSD-2-Clause-Views`, `hdparm`). The run could
+say that its words are no name (a verb, "for", "not"). Pitloom reads them itself.
+
+Low value, noted with it: a changed copy of a licence beside a whole copy of
+it. `compare()` places the whole one, and the changed one is only `added` words.
+A mark for a second, near-equal place would tell the two apart.
+
+## 100. `compare()`: words near a part that may be left out — Priority 12
+
+From Pitloom (2027-01-01), on the candidate of 0.11.3.
+
+- Done: a sentence put into the disclaimer of HPND or HPND-sell-variant is
+  `optional` (`textruns._Places.in_last_terms`). Left as `after`: right before the
+  disclaimer, and in the place of a part of it left out, where the words can be
+  the holder's name (the licence of Scintilla).
+- A sentence before the words of clause 4 ("4. Military users are excluded.
+  Neither the name of ...") is in the run of the name (BSD-4-Clause, PSF-2.0):
+  accepted, and `open`. **Direction**: a sentence end before a capital ends a
+  name, but not "St. Mary Labs" or "J. Smith".
+- Impact 3, Risk 3, Effort 4.
 
 ## 94. A changed Apache-2.0 header answers FSL-1.1-ALv2 — Priority 10
 
@@ -142,78 +234,28 @@ and 52 right with no more wrong.
 
 Impact 4, Risk 3, Effort 4.
 
-## 74. Filters of `detect()`: names under `only_common`, markers — Priority 12
+## 74. Filters of `detect()`: markers, an ID with a grant — Priority 12
 
 Left by the filter rule of 0.10.0 (2026-11-27; `gramselect.beyond_bar`,
 `idoptions.free_text_hits`; `../implementation/gram-candidates.md`, section
 8). The part on `exclude` and a name hit is built (PR #378; see
-[`tech-debt-resolved-0-10-5.md`](../implementation/tech-debt-resolved-0-10-5.md)).
-Both points measured again on 2026-12-24:
+[`tech-debt-resolved-0-10-5.md`](../implementation/tech-debt-resolved-0-10-5.md)),
+and so is the part on `only_common` and a name hit (same file). Left, measured
+again on 2026-12-24:
 
-- `only_common` does not act on name hits: of the 708 sentences "This
-  project is licensed under the ..." with a List name, 706 answer with it on, 518
-  of them a licence that is not common.
 - A marker candidate is not cut with its text: the `GPL-3.0-only` text with
   both GPL-3.0 IDs excluded answers `AGPL-3.0-only` (0.99), because the text
   names it. Cutting every marker whose text was cut removes 7 wrong answers
   and 5 right ones on the whole-text sets, so it needs a better rule.
+- An ID with its grant in short prose escapes every filter ("licensed under
+  AGPL-1.0 or later" with `only_common`, "GPL-2.0 or later" with that ID
+  excluded), though `resolve()` refuses the sentence; "licensed under AGPL-1.0"
+  has no answer, with or without a filter (review of PR #420).
 
 `exclude` with a `hint` of the near text answers it: the caller's own choice,
 left.
 
 Impact 2, Risk 2, Effort 3.
-
-## 77. A text that holds another List text, its own part edited — Priority 15
-
-Found 2026-11-28 by the review of 0.10.0; left to after it (decided the same
-day). Thirteen pairs of List texts hold one another whole: `MPL-1.1` in
-`NPL-1.1`, `Caldera-no-preamble` in `Caldera`, `SSLeay-standalone` in
-`OpenSSL`, `ANTLR-PD` in `ANTLR-PD-fallback`, `SSH-short` in `SSH-OpenSSH`,
-`Linux-man-pages-copyleft-2-para` in four texts, the `GPL-3.0` text in the
-`LGPL-3.0` one. The gram score is the share of the smaller side, so the
-inner text scores 1.0 and the outer one, which shares more grams, can fall
-out of the selection. With every fifth word of the outer text's own part
-replaced, `NPL-1.1` answers `MPL-1.1` (0.96), `Caldera` answers
-`Caldera-no-preamble` (0.86) and `ANTLR-PD-fallback` answers `ANTLR-PD`
-(0.92); 0.9.4 answers them right. Edits a file would have (a fork renamed,
-the amendments edited: 10 inputs) move nothing.
-
-A fix was built and taken out again. Its rules: Tier 2 also scores the one
-text that shares strictly the most grams, and a runner-up whose text holds
-the text found whole is not left out (decision Q1). They brought back 8
-answers. An independent review then found 17 right answers turned wrong and
-7 wrong answers where there was none, at 0.85:
-
-- The inner text with the first words that follow it in an outer text, or
-  without its first five to seven words, answers an outer text at 1.0
-  (`Linux-man-pages-copyleft-2-para` as `Latex2e-translated-notice`,
-  `SSH-short` as `SSH-OpenSSH`): Tier 2 aligns a short input with the best
-  window of a long text, and the inner text, compared whole, gets 0.99.
-- A whole short licence with a fragment of a long one answers the long one
-  (`ISC` with a tenth of `CC-BY-SA-4.0`: 0.91), while `TEXTS` names the
-  short one.
-- The added text costs up to 24 times the call on such inputs (5 ms to
-  0.12 s).
-
-A narrower form was measured on the review's sets only (not the speed gates,
-not the golden): add the text that shares the most grams only where its text
-holds a selected text, and keep a runner-up that holds the text found only
-where it shares strictly more grams than every member of the group and every
-other such runner-up. It gives back all 24 and keeps `NPL-1.1`, `Caldera`
-and `OpenSSL`; `ANTLR-PD-fallback` and a `Sleepycat` fragment stay lost. It
-is two rules for thirteen pairs: weigh that against closing the item.
-
-The inputs, both reviews' scripts, the answers of each tree and the rules as
-built are kept outside the repository (`.claude/speed-0-10/reviews/`). The
-`HPND-sell-variant-MIT-disclaimer-rev` fragment that 0.10.0 answers as
-`HPND-sell-variant` (0.97) is a neighbour, not this: no text there holds
-the other.
-
-Done when: the nested inputs answer the outer text with no answer lost on
-the review's sets, the speed gates and the golden, or the item is closed as
-inputs no file has.
-
-Impact 2, Risk 3, Effort 3.
 
 ## 78. Engine leftovers of the 0.10.0 review — Priority 8
 
@@ -232,6 +274,18 @@ texts wrapped again at 17 characters answer their own ID (0.86 to 0.98);
   through the name tier.
 - On 12 many-text files distorted by 5 %, no text is found whole: 17 to 18
   right and 8 to 9 wrong at a lower threshold, about as 0.9.4.
+- Decided, not fixed: two whole texts go unseen where only the second one's
+  copyright line, or nothing, stands between them (HPND-export-US then ISC or
+  0BSD with no title, HPND-SMC or NTP then 0BSD; Pitloom, 2026-12-31). Both are
+  found (0.98 to 1.0), then the optional parts of `HPND`, with no bound on their
+  fills (`textdoubt._doubts`), stretch over the two and doubt both: no answer,
+  not a wrong one. A rule was built and taken out: no doubt where two sure texts
+  explain the span better. It gave the right two texts in each of the four pairs
+  with a copyright line (not with nothing between them), but with their words
+  changed it named a text not there in 85 of 6,299 inputs (`NTP` for a changed
+  HPND-export-US; none before), and it moved none of 16,236 real texts (licence
+  files and headers of a Linux system, package READMEs), nor Debian's copyright
+  file of Kerberos (17 texts found).
 
 Done when: each is fixed or decided not to be, with its number measured again.
 
@@ -268,24 +322,83 @@ none, never the tiers' answer of one licence; only a statement with no
 text held and no GNU grant leaves the tiers to answer.
 Open:
 
-- The closed list gives none where a GNU licence is named by an acronym or
-  ID ("GPLv2", "dual BSD/GPLv2"), version first ("version 2 of the GNU
-  GPL") or with no version (fuse), and where it names a licence the List
-  has no word for ("Boost", "a commercial license"). Each is half a choice
-  where a half answered before; a GNU acronym reader would win these back.
+- A GNU licence named by its acronym and a version ("the MIT or GPL Version 2
+  licenses", JSZip's "or the GPLv3 license") is a party with no text held
+  (`choicenames.gnu_stems`, 0.11.1): of 1,090 real texts with a choice and
+  such a name 9 moved, 7 to the right pair and 2 from half a choice to
+  none. The closed list still gives none for a version first with no text
+  held ("version 2 of the GPL"), no version ("the MIT and GPL licenses", 70
+  of the 124 "dual licensed" statements with an acronym) and a name the List
+  has no word for ("Boost", "a commercial license").
+- Two names of one licence under a plain "licensed under A or B"
+  (`choicealias`, 0.11.3) are no choice. Left, each as 0.11.2 answers: "newer"
+  does not count as "later", and a few odd choices give one half ("the BSD
+  license of Ruby", "Artistic License or the Artistic License 2.0"). No answer
+  where 0.11.2 had one: "the Unlicense (public domain or Unlicense)". A wish of
+  Pitloom's: both licences for two GNU names with versions in full (none now).
+  Not worth a rule yet: of 20,516 real texts one Linux file offers such a pair
+  (`GPL-2.0-or-later` or the LGPL), and it gets no answer, not a wrong one.
+  Read as one licence, as in 0.11.2: "GPLv2 or GPL version 2 or newer" ("newer"
+  is no "later" for `choicealias`), "Boost Software License or BSL 1.1" (the
+  Business Source License), "MIT license or the MIT license variant".
 - The choice reader takes no part from a licence whose text the input
   does not hold whole (Linux's tipc and CAN headers), a third licence or
   two GNU licences.
-- Found in the docs review of 0.11.0, run on it, not fixed:
-  - `# Foo`, a paragraph, `## License`, then "Foo is dual-licensed under the
-    MIT license and the ISC license." with both texts gives `MIT` at 1.0, half
-    a choice. `choicenotice._a_part_named` says none is meant there, but its
-    caller `_accepted` leaves the tiers to answer.
-  - "either of the following licenses:" before the MIT and ISC texts gives
-    none: `choiceanswer.WINDOW` (40 words) must hold the start of both. The
-    test in `tests/test_choice_offer.py` uses made-up texts and does not see it.
-  - `Copyright (c) 2020 J. Smith` on the line after the statement gives none,
-    `John Smith` the choice: the sentence is cut at the initial.
+- Found in the docs review of 0.11.0, run on it:
+  - A README's plain name past its opening is read by its title
+    (`choicework`). Left: a name that is not the whole title ("Vis.js" in
+    `vis-data`, "MultiSelect" in "jQuery UI MultiSelect Widget"; one word
+    of a title is as often a dependency, "React" in "React Datepicker"),
+    "It is", a page with no title: the tiers still answer one licence of
+    the choice there where its text follows.
+  - "available under one of the following licenses:" before the MIT and ISC
+    texts gives `MIT` at 1.0: no phrase of a choice reads "one of". Measured:
+    one of 21,432 real texts writes it (PolyForm or commercial). Not worth a
+    phrase.
+  - "This software is available under the MIT license or the ISC license." is
+    read (`CHOICE_PHRASES`, "under a or b"; asked by Pitloom), with "either A or
+    B" and the notice of itertools and its kin ("Dual-licensed to be compatible
+    with the Rust project.", then "Licensed under A (address) or B"). Of 2,200
+    READMEs of crates, 21 answers became the declared pair, 7 of them half of it
+    before, and none was lost; 2 more, one of them on npm, are as the README
+    says and not as declared. No answer moved on 6,318 licence files and headers
+    of a Linux system. Left: 4 READMEs still give half (`maplit`, `odds`): a
+    word before the choice is an ID of the List ("Intel"), see the measured rule
+    below; "See the license files in this directory for details." after it is
+    not read as a pointer. An address in brackets is dropped whatever it is
+    ("MIT (`https://commonsclause.com/`) or ISC"), and after "dual licensed" one
+    of a bare host too. "Your choice of A or B" (3 of 10,692 READMEs of PyPI and
+    npm) is not read.
+- A header with its code after it answers as the header alone does
+  (`choicecode`, PR #418; until then any code gave none, which the earlier
+  samples, of headers only, did not show). On 2,575 real files and headers with
+  a phrase of a choice, 32 moved from none to the right pair (dulwich 30,
+  structlog 2), none to a wrong one or half of one. Two guards are lists of
+  words, not complete: the terms of a file bundled after the header
+  (`choicecode._RE_TERMS`), and the comments allowed before it. The same PR lets
+  more pointers follow a choice ("See the LICENSE file.") and gives none where
+  one points to other terms ("See LICENSE-COMMERCIAL."). A header in doubt gives
+  none whatever follows it: of 263 files of `cryptography` and `packaging`, 62
+  got unrelated guesses with the wider pointers alone.
+- An "or later" before a bare GNU ID is taken for the ID's, whoever it belongs
+  to (`identifiers.disambiguate_deprecated_id`): "Requires Python 3.8 or later.
+  Licensed under GPL-2.0." and "LGPL 2.1 or later for the library. The tool is
+  under GPL-2.0." answer `GPL-2.0-or-later`. A rule was built for 0.11.2 and
+  taken out before the release (commit 49cc74a, PR #422): where it refused the
+  tool's phrase, the name tier answered the tool ("Python 3.8 or later. License:
+  GPL-2.0" gave `Python-2.0`, 82 of 732 made-up inputs), and it lost right
+  answers ("free software, version" and "2 or later (GPL-2.0)" over two comment
+  lines). To try next: refuse the whole value in `looseid.disambiguate_whole`
+  (no answer, so no name tier), read the marks `grantsubject` skips, and test
+  through `detect()` on a full list. None of 200 real files with both a phrase
+  and a bare ID moved, so it is not urgent.
+- jQuery's header ("Dual licensed under the MIT or GPL Version 2 licenses.")
+  gives none; it gave `GPL-2.0-only`, half the choice, until 0.11.1. In the
+  way: a bare address (`http://jquery.org/license`) after it counts as terms,
+  and it goes on with "Includes Sizzle.js ... Released under the MIT, BSD, and
+  GPL Licenses". A title or an address in the paragraph of the statement
+  (MultiDatesPicker, JSZipUtils) gives none too. Not worth a rule: 26 of the
+  same 2,575 are blocked so, 16 of them jQuery's with Sizzle, rightly none.
 - A choice of two licences only named is read (0.10.6): a name that
   `resolve()` reads whole as one List licence, no GNU one, is a party
   (`choicematch._licence_named`), in a short input too (`short_choice`,
@@ -305,12 +418,25 @@ Open:
   [UNLICENSE](...)", then "Documentation"); or it is in no phrase row
   ("Licensed under the Apache License, Version 2.0 ... or the MIT license,
   at your option", with "Dual-licensed to be compatible with the Rust
-  project" one half still answers); or a GNU name has no version or is an
-  acronym ("the MIT and GPL licenses").
-- Beside a named subject ("JSZip is dual-licensed ...") or none ("Dual
-  licensed under ..."), any sentence after the statement leaves the
-  answer of `main`, half a choice included (`MIT` for a README that goes on
-  after "Licensed under either of [MIT](LICENSE-MIT) or ...").
+  project" one half still answers); or a GNU name has no version
+  ("the MIT and GPL licenses").
+- Beside a named subject ("JSZip is dual-licensed ...") or none ("Dual licensed
+  under ..."), any sentence after the statement leaves the answer of `main`,
+  half a choice included (`MIT` for a README that goes on after "Licensed under
+  either of [MIT](LICENSE-MIT) or ..."). Measured 2026-12-31 on 12,884 READMEs
+  of crates, PyPI and npm, 565 with a statement read: 350 answer as the package
+  declares. Without the rule (`choicenotice.of_one_entry`) 125 more would; 5
+  would answer what the README says and the package does not declare. To build:
+  a statement with no subject ("Licensed under either of ...") right below the
+  page's own licence heading speaks of the work, as "This library" does there
+  (`choicework.is_the_works_page`). Tried: 69 more right, 3 as the README says
+  and not as declared. Of ten made-up pages with more to them, seven give none,
+  as they should, and two the choice of the work, as they should. To settle
+  there first, as a paragraph of its own after "This software is available under
+  A or B." is not weighed today: "The files in vendor/ are GPL-3.0.", "The
+  server is proprietary.", "You must accept both."; and the tenth: "This applies
+  to the examples only." after the choice is not seen (nor after "This library
+  is licensed ..." today).
 - Before a named subject or none, a word that is an ID of the List leaves
   the answer of `main` too, also where it is no licence there ("JSON",
   "Ruby", "curl"): 1 of the 21,432 texts.
@@ -413,9 +539,6 @@ Open:
   "comes from", "Thanks to") is taken as the work. A statement is cut 400
   characters after its phrase, at a blank line or at "!": an "except"
   past that cut is not read.
-- A GNU licence the offer names by an acronym with a version and no GNU
-  text held ("the MIT license or the GPL version 2", "GPLv2+") gives no
-  GNU party (`licence_grants` reads none), so half a choice: none.
 - A statement after a heading line with no full stop ("Copyright 2020
   Foo" on the line before) is not read: its subject starts with the
   heading. A commercial alternative ("may also be used under a commercial
@@ -445,6 +568,11 @@ Open:
   (GPLv2), or, if you prefer, version 3": Tiers 1 and 2 answer).
 - "with a commercial license available on request" after an AGPL notice:
   the `-only` or `-or-later` half answers.
+- Read past the statement only by the sentences `choiceended` knows, so these
+  leave the choice as it is (review of 2027-01-01): "Commercial users must buy a
+  licence.", "Versions 2.0 and later are proprietary.", "Versions before 2.0
+  only." above it, a footnote ("* except the fonts"), a later "You may also use
+  any later version of the GPL", and an example ("## Example", a code block).
 
 Impact 2, Risk 2, Effort 3.
 

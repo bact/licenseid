@@ -1,6 +1,6 @@
 ---
 Created: 2026-11-08
-Last-Modified: 2026-12-24
+Last-Modified: 2027-01-01
 SPDX-FileContributor: Arthit Suriyawongkul
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
@@ -212,9 +212,9 @@ reads the value, or when it refuses it with a reason.
    5. *Compound refusal*, if the compound reader claimed the value.
    6. *The name*, if a name read.
    7. *Nothing read*: `unresolved`, with the reason of the first refused
-      operand of a compound-shaped value, else `not an SPDX operator: /`
-      for IDs joined by `/ | & , ;` (a `/` is read at step 7.4 when every piece
-      is an exact ID).
+      operand of a compound-shaped value, else `not an SPDX operator:` and
+      the mark, for IDs joined by `/ | & , ;` (a `/` is read at step 7.4 when
+      every piece is an exact ID).
 8. **One more try without an end mark**
    ([`_ended`][resolver-l393]). If no reader read the
    value and none gave a reason, one `. , ; :` at the end comes off (a
@@ -227,10 +227,11 @@ reads the value, or when it refuses it with a reason.
    `ISC OR MIT`, steps `unquote`, `whitespace`, `reorder`.
 10. **Explain a refusal**
     ([`_explain`][resolver-l171]). A refused value or
-    operand with no reason gets one: first a mark at the end inside closing
-    brackets or quotes (`(MIT)-`, `character dropped`), else
-    `resolvereason.no_reading` (`not found: ...`, `special value: NONE`,
-    `exception not found: ...`). The steps of such a refusal are dropped.
+    operand with no reason gets one, and its steps are dropped. First comes a
+    mark at the end, after closing brackets or quotes or inside them (`(MIT)-`,
+    `"(MIT;)".`): `character dropped`, with one `drop` step that was not
+    applied. Else `resolvereason.no_reading` gives it (`not found: ...`,
+    `special value: NONE`, `exception not found: ...`).
 11. **Build the result**
     ([`_resolution`][resolver-l523]). The category is the
     weakest of the steps

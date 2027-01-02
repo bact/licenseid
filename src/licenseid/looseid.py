@@ -41,6 +41,7 @@ from licenseid.idnormalize import normalize_identifier, without_outer_brackets
 from licenseid.listlookup import ListedName, ListLookup, fold_case
 from licenseid.normalize import DASHES
 from licenseid.plusoperator import PLUS_OPERATOR
+from licenseid.questions import questioned
 from licenseid.types import CandidateMatch, Evidence, RawMatch
 from licenseid.variants import ONLY_WORD, decided, warn_guess, warned_licence
 from licenseid.versionkey import (
@@ -237,7 +238,7 @@ def disambiguate_whole(text: str, db: ListLookup) -> str | None:
     base, bare = first
     if grant_follows(base, text[bare.end() :]) is None:
         return ""  # "GPL-2.0: or later", which no phrase reads but the ID
-    if _mark_glued_to_grant(text, bare.start()):
+    if questioned(text, bare.end()) or _mark_glued_to_grant(text, bare.start()):
         return None  # "GPL-2.0 or later?": the author's doubt; resolve() says so
     found = disambiguate_deprecated_id(text)
     if found is None:
@@ -257,7 +258,9 @@ def _mark_glued_to_grant(text: str, start: int) -> bool:
         return False
     words = RE_GRANT_WORDS.match(text, grant.end())
     end = words.end() if words else grant.end()
-    return bool(glued_marks(text, end) or grant_end_marks(text, end))
+    return bool(
+        glued_marks(text, end) or grant_end_marks(text, end) or questioned(text, end)
+    )
 
 
 def _lists_another(text: str, own: set[str], db: ListLookup) -> bool:

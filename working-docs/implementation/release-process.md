@@ -1,6 +1,6 @@
 ---
 Created: 2026-10-22
-Last-Modified: 2026-12-29
+Last-Modified: 2027-01-01
 SPDX-FileContributor: Arthit Suriyawongkul
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
@@ -24,8 +24,8 @@ A release with many merged changes is reviewed as a whole first:
    into `[Unreleased]`: the tag does not exist yet.
 2. Preparation PR: bump `__version__` in `src/licenseid/__init__.py`;
    `version`, `dateModified` and `datePublished` in `codemeta.json`; the
-   section heading and date in `CHANGELOG.md`; the version in the Citation
-   block and the BibTeX of `README.md` (they are not generated).
+   section heading and date in `CHANGELOG.md`; the version, year and month in
+   the Citation block and the BibTeX of `README.md` (they are not generated).
    `CITATION.cff` follows from `codemeta.json` by workflow. A dev version is
    written in PEP 440 normal form (`0.9.0.dev0`), as METADATA keeps the
    version as written (`0.9.0-dev.0` would show there). The same PR bumps
@@ -61,7 +61,10 @@ the dates in `codemeta.json` and `CHANGELOG.md` before tagging.
   that imports, and `build-system.requires` floors Pitloom at that release,
   so a build from the sdist without the pins cannot pick an older Pitloom
   (0.7.0: Pitloom 0.21.2). The wheel's SBOM check runs in its own
-  environment for the same reason (`build.yml`).
+  environment for the same reason (`build.yml`). There the pinned licenseid
+  makes the licence database before the build, as in `pypi-publish.yml`: without
+  it the hook cannot read the licence texts, which both workflows refuse
+  (`scripts/check_sbom_license_text.py`).
 - A new `trove-classifiers` release can fail `tests/test_trovenames.py`
   (a new `License ::` classifier): decide each new entry in
   `src/licenseid/trovenames.py` and `tests/trove_golden.py`.
@@ -79,7 +82,7 @@ the dates in `codemeta.json` and `CHANGELOG.md` before tagging.
   build: `build.yml` also requires the bundle, and failed with a 404 until
   the branch was pushed.
 - `update --source compact` from a clean throwaway `HOME` builds a database
-  (about 18 MB with builds 10 to 13, the texts in a plain table; 24.4 MB
+  (about 18 MB with builds 10 to 14, the texts in a plain table; 24.4 MB
   with the coded texts of build 6; 21.4 MB with the core texts of
   0.9.2; about 17 MB before them, 24.6 MB before XML was dropped).
 - Build the wheel and sdist as the release does, with a local copy of the

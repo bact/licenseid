@@ -86,9 +86,9 @@ golden set holds it to that. It owns what is now spread across modules:
   notice (item 91);
 - the name rules (`namerules`, `namegnu`) and the ranking key.
 
-The decision gives each answer the evidence it rests on. `detect --json`
-can print both; a consumer can ignore the decision and apply its own policy
-to the evidence.
+The decision gives each answer the evidence it rests on. A call of its own
+lists all the evidence ("Step 1, proposed"); a consumer can ignore the decision
+and apply its own policy to that list.
 
 ## What the Hayaku scanner shows
 
@@ -167,8 +167,8 @@ Each step keeps the golden set, the CLI matrix and the accuracy tests as
 they are, unless a step says otherwise.
 
 1. **Evidence types and output.** A record type for evidence; the present
-   readers emit records; `detect --json` gains an `evidence` list. No answer
-   moves.
+   readers emit records, listed by a call of its own. No answer moves. The
+   proposal: "Step 1, proposed" below.
 2. **Notices as data.** A rule store and one exact matcher (token sequence,
    contiguous, `{{ }}` for necessary words, template variables). Seed it
    from what `gplheaders` and `markers` recognise; retire each regular
@@ -182,6 +182,89 @@ they are, unless a step says otherwise.
    coverage stay measures; the answer's confidence comes from the policy.
 5. **A rule budget.** A ratchet on hand-written readers (lines, regular
    expressions), as the complexity ceilings are: a new phrasing is data.
+
+## Step 1, proposed (2026-12-29)
+
+Status: a plan, not urgent; nothing is to be built yet (2026-12-29).
+
+**A call of its own** (decided 2026-12-29), `LicenseDetector.evidence(text)`,
+not a key of `detect()`:
+
+- `detect()` stops at the first certain fact, so it has no full list to
+  print: a tag ends it before any licence text is searched (only exception
+  texts are). A full list on every call would make the quick answers pay for
+  the search of whole texts.
+- Each result of `detect()` repeats what its call found (`texts`,
+  `exceptions`); a list of records should not be repeated for each rank.
+- `texts()` and `compare()` are calls of this kind already: facts, no verdict,
+  `detect()` unchanged. So no answer can move, by construction.
+
+Measured on 4,000 real headers, notices and licence files with 0.11.1: 306 are
+answered by a tag, 8 of them also hold a whole List text, and it agrees with
+the tag each time. 922 have no answer, 70 of them hold a whole List text. So
+the list is worth most where `detect()` gives nothing, not beside a tag.
+
+**A record**, one for each thing found, in the order of the input:
+
+| Key | Holds |
+| --- | --- |
+| `kind` | `tag`, `text`, `exception`, `notice` |
+| `expression` | what the matched words give; an exception's ID for `exception` |
+| `start`, `end` | the characters of the input; `null` where not known (HTML) |
+| `value` | the words as written, for a `tag`; else `null` |
+
+The call also gives `lists`, as `resolve()` does. No score, no confidence.
+
+**What the readers know now**:
+
+- `tag`: its place (`MarkerDetector._spdx_tags`).
+- `text`, `exception`: a span of words (`wholetexts.TextSpan`), which
+  `wordoffsets` turns into characters. The search drops one that overlaps a
+  longer one (`wholetexts`, `held_exceptions`): the text of `LGPL-3.0-only`
+  gives no `GPL-3.0-only`. To keep both, the search must change.
+- `notice`: `HeaderGrant` and `MplNotice` name the licence and hold no place.
+  They must return one; that is most of the work. BSD conditions
+  (`bsdclauses`), names in prose (`mentions`) and loose `License:` lines are
+  notices too, or a kind of their own: to be classed.
+- `field`, `reference`, `near`: left out of the first version. A field's
+  place is lost by the JSON and TOML parsers, no reader takes "see COPYING" as
+  evidence, and whether `near` is evidence is open (below).
+
+**Order of work**, one pull request each: (1) `tag`, `text` and `exception`;
+(2) places for the notice readers, then `notice`; (3) a CLI command, once the
+record has been used.
+
+**What Pitloom says** (its session, 2026-12-29; no commitment): it would use
+the call, but no planned release needs it.
+
+- Notices matter most. It runs `detect()`, `texts()`, then `detect()` again
+  with the held texts excluded, to learn which notice stands beside them. Only a
+  release that gives `notice` records replaces that, so it would wait for one.
+- `exception` records would fill a gap it has: an exception text beside a
+  licence text gives it no message.
+- It decides nothing by place. Character offsets are enough, if the docs say
+  that they count in the string as passed in.
+
+It asks the record for:
+
+- on a `text`, the other IDs of the same text (`same_text`), and on a `text` and
+  a `notice`, whether the variant is stated (`variant_stated`);
+- a rule for a List text inside another (`GPL-3.0` in `LGPL-3.0`): both, or the
+  outer one only;
+- an empty list, never None, when nothing is found.
+
+**To decide**, when it is taken up:
+
+1. Whether to wait with the release until it gives `notice` records
+   (recommended, as Pitloom would wait too): the first two pull requests of
+   "Order of work" are then one release.
+2. Whether a text inside another gives a record of its own from the start.
+   "Step 1 keeps them all" says so, but the search must change for it.
+3. How the call says that the texts were not searched: the input is too short
+   or past a limit, where `texts()` gives None. An empty list alone would say
+   that nothing is there.
+4. Whether each record names the data it rests on (the rule and its revision,
+   above) from the start; `lists` names the List only.
 
 ## Decisions still to take on the rules (from the review of 2026-10-02)
 

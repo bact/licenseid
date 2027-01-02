@@ -44,15 +44,15 @@ class Detection(TypedDict):
     ``version_spelling``), an exact name, or an input equal to the license
     text after normalisation (a filled-in copyright line is a difference); a
     look-alike name or a close text is not. ``similarity`` is 0-1: how alike
-    the input and the text it was compared with are (the whole text, or the
-    license's core when that is closer; for a fragment, its best-aligned
-    part). ``coverage`` is the input's words over the words of that text,
-    capped to 1: below 0.8 the input is a fragment, and an input longer than
-    the license's text reads 1 (``texts`` and ``exact`` say what it holds; the
-    detector's own records keep the value above 1). Both are None where
-    nothing was measured (a tag,
-    a field, an ID, a name ``resolve()`` reads); a name the name tier matches
-    has a similarity but no coverage. ``expression`` is the answer: one licence
+    the input and the text it was compared with are (the whole text, or, when
+    closer, that text without some or all of its optional parts; for a
+    fragment, its best-aligned part). ``coverage`` is the input's
+    words over the words of that text, capped to 1: below 0.8 the input is a
+    fragment, and an input longer than the license's text reads 1 (``texts``
+    and ``exact`` say what it holds; the detector's own records keep the value
+    above 1). Both are None where nothing was measured (a tag, a field, an ID,
+    a name ``resolve()`` reads); a name the name tier matches has a similarity
+    but no coverage. ``expression`` is the answer: one licence
     ID, or an SPDX expression (a tag or a field may declare one), as
     ``resolve()`` names its answer; the detector's own records keep
     ``license_id``. ``lists`` are
@@ -81,7 +81,9 @@ class Detection(TypedDict):
     text is), whatever the answer: the same list on every result of one
     call, None for a declared ``license_id``, an input of fewer than 40
     tokens, and when no exception text is found or the input is too long to
-    search. No answer joins an exception it lists.
+    search. No answer joins an exception it lists. ``clauses`` lists the
+    known clauses added to a licence whose whole text the input holds, the
+    same way: ``Commons-Clause-1.0``, a name of our own, else None.
     """
 
     expression: str
@@ -96,6 +98,7 @@ class Detection(TypedDict):
     lists: list[ListInfo]
     variant_stated: bool | None
     same_text: list[str] | None
+    clauses: list[str] | None
     exceptions: list[str] | None
     texts: list[str] | None
 
@@ -137,6 +140,9 @@ class RawMatch(TypedDict, total=False):
     # The exceptions the input holds whole (``exceptiontexts``), the same
     # list on each result of a call; absent when none was found.
     exceptions: list[str]
+    # The clauses added to a licence that the input holds whole
+    # (``addedclause``), the same way; absent when none was found.
+    clauses: list[str]
 
 
 class LicenseFlags(TypedDict):
@@ -192,6 +198,7 @@ class InternalMatch(TypedDict, total=False):
     evidence: Evidence
     texts: list[str]
     exceptions: list[str]
+    clauses: list[str]
     # What a marker's confidence floor added to the score above its additive
     # boost (``licenseid.similarity.floor_lift``); absent when none.
     floor_lift: float
@@ -206,8 +213,8 @@ class DetectOptions(TypedDict, total=False):
     """The keyword options of LicenseDetector.detect() and
     licenseid.detect(), checked for every input. They act only where
     licence text is matched: exclude, hint, only_spdx and only_common on the
-    candidates of Tier 1 and the hinted ones (exclude alone also on markers,
-    the section names of mixed content and a short text's name hit),
+    candidates of Tier 1, the hinted ones and a short text's name hits
+    (exclude alone also on markers and the section names of mixed content),
     enable_popularity on the Tier 2 scores. ``hint``
     adds its licences as candidates after the rest (see
     ``licenseid.retrieval.hinted_candidates``): the first 50 with their

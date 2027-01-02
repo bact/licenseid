@@ -1,6 +1,6 @@
 ---
 Created: 2026-12-02
-Last-Modified: 2026-12-29
+Last-Modified: 2027-01-02
 SPDX-FileContributor: Arthit Suriyawongkul
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
@@ -19,6 +19,11 @@ public name and loads it at first use.
 
 ## Detection: the call and its tiers
 
+- `acceptedlicenses`: an input without the lists of licences accepted in
+  dependencies (liccheck, licensecheck, pip-licenses).
+- `addedclause`: the one reader of a named Commons Clause, which leaves the
+  free text of an input no answer, and of its whole text (`CLAUSES`, and
+  `clause` of a run of `compare()`).
 - `answercache`: the answers a detector keeps for texts met again (opt-in,
   `keep_answers=N`).
 - `detector`: the pipeline (`LicenseDetector`): a whole input `resolve()`
@@ -26,6 +31,7 @@ public name and loads it at first use.
   (Tier 1), scoring (Tier 2).
 - `detectrequest`: the checks of a call that need no database (its options,
   its one input).
+- `heldclauses`: `licenseid.clauses()`, which needs no database.
 - `keptdetector`: `licenseid.detect()`, `texts()` and `exceptions()`: one
   detector per default database.
 - `matchcontext`: the state of one call, from the input and its file name.
@@ -60,6 +66,8 @@ public name and loads it at first use.
   held whole, each one the offer names, the GNU grants of the offer, a name
   that is one licence whole); two,
   every sentence read and no word left over answer `X OR Y`, else none.
+- `choicecode`: the header of a source file apart from its code, and whether
+  that code states terms of its own.
 - `choiceended`: whether a sentence outside the statement ends the choice
   ("no longer dual-licensed", "As of version 2.0, foo is licensed under").
 - `choicelines`: the sentences, paragraphs and lines around a stated choice,
@@ -76,6 +84,8 @@ public name and loads it at first use.
   statements, one row per phrasing; whose choice it is.
 - `choiceoffer`: the licences a statement offers, read by fixed shapes only
   (`offer_of`).
+- `choicework`: whether a statement's subject is the work a README is about:
+  its title, or "the library" below the heading of the licence.
 - `classify`: what kind of input this is; the prose "or later" phrase
   (`OR_LATER_PHRASE`) and the gap before a grant.
 - `denied`: whether a text denies the licence it names, or names it for the
@@ -113,6 +123,7 @@ public name and loads it at first use.
 - `gramstore`: the word 3-gram postings: stored, checked, or built in
   memory.
 - `htmltags`: which `<...>` are HTML tags, for `compare()`.
+- `fittedtext`: a List text without the optional parts one input lacks.
 - `normalize`: text normalisation by the SPDX matching guidelines.
 - `optionalparts`: where the optional parts of a template sit in its text.
 - `regionalign`: a fragment's characters aligned on its region, walls at
@@ -163,7 +174,10 @@ public name and loads it at first use.
 - `idnormalize`: a tag's ID or expression in canonical form.
 - `looseid`: an ID written loosely ("Apache2", "GPLv3");
   `disambiguate_whole`.
+- `choicealias`: whether an "or" joins two names of one licence ("New or Revised
+  BSD"), which is no choice.
 - `plusoperator`: the one reader of the "+" operator.
+- `questions`: the one reader of a question mark about a licence (`MIT?`).
 - `quotes`: quote marks around a whole value, `「」` too.
 - `versionkey`: one key for each way of writing an ID; a bare major the
   List has another minor of names no row (`ambiguous_ids`).

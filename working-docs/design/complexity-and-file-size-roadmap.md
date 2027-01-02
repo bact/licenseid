@@ -1,6 +1,6 @@
 ---
 Created: 2026-08-19
-Last-Modified: 2026-12-29
+Last-Modified: 2027-01-02
 SPDX-FileContributor: Arthit Suriyawongkul
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
@@ -46,7 +46,7 @@ one lower.
 | Statements | ≤50 | 35 (config) | 35 (`detector._match_text`) |
 | McCabe | ≤10 | 10 (at target) | 10 (`choicematch.choice_result`, `detector._match_text`, `mentions._license_in_lines`, `scripts/generate_fixtures.py::_run_types`, `tests/test_readers_case.py::_folded`) |
 | Cognitive | ≤15 | 18 | 18 (`choicelines`, `gplheaders`, `ranking`, `resolvegrant`, `templatevars`); next 17 (in seven files) |
-| Module lines | soft 400-500 / hard 800 | 681 (config) | 681 (`tests/test_variant.py`, `tests/test_cli_matrix_judge.py`); in `src/`, `detector.py` 676 |
+| Module lines | soft 400-500 / hard 800 | 681 (config) | 681 (`tests/test_variant.py`, `tests/test_cli_matrix_judge.py`); in `src/`, `detector.py` 681 |
 
 Each ceiling is an exact ratchet. Cognitive to 17 needs `choicelines.py`,
 `gplheaders.py`, `ranking.py`, `resolvegrant.py` and `templatevars.py`, on the

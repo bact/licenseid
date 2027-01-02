@@ -8,10 +8,9 @@
 
 The release workflow (``pypi-publish.yml``) and ``build.yml`` run this on
 the release SBOM, both the copy embedded in the wheel and the standalone
-one, so a release never ships an SBOM that lost either licence. The CI
-jobs have no licenseid database: without a licence in the project
-metadata, the concluded licence would fall back to licence-text detection
-and silently disappear.
+one, so a release never ships an SBOM that lost either licence. Whether
+licenseid read the licence text is checked apart
+(``check_sbom_license_text.py``).
 
 Each PATH is an SBOM JSON file or a wheel (``.whl``), whose one embedded
 SBOM is found as ``loom verify-wheel`` finds it
@@ -95,6 +94,19 @@ def _root_package(graph: list[Any]) -> str:
     return str(roots[0])
 
 
+def _text_behind(by_id: dict[str, Any], element: dict[str, Any]) -> dict[str, Any]:
+    """The ``SimpleLicensingText`` a ``LicenseExpression`` of one
+    ``LicenseRef-`` maps to by ``customIdToUri`` (how a relationship reaches
+    a text), else *element*."""
+    expression = element.get("simplelicensing_licenseExpression")
+    for entry in element.get("simplelicensing_customIdToUri") or []:
+        if isinstance(entry, dict) and entry.get("key") == expression:
+            mapped = by_id.get(entry.get("value"))
+            if isinstance(mapped, dict):
+                return mapped
+    return element
+
+
 def _license_texts(graph: list[Any], root: str, relationship_type: str) -> list[str]:
     by_id = {
         e["spdxId"]: e
@@ -120,6 +132,7 @@ def _license_texts(graph: list[Any], root: str, relationship_type: str) -> list[
             texts.append(INDIVIDUAL_BY_REFERENCE[target].spdx_name)
             continue
         element = by_id.get(target, {}) if isinstance(target, str) else {}
+        element = _text_behind(by_id, element)
         text = next((element[k] for k in _LICENSE_TEXT_KEYS if k in element), None)
         if not isinstance(text, str):
             raise SbomLicenseError(

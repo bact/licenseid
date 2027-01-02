@@ -1,6 +1,6 @@
 ---
 Created: 2026-12-24
-Last-Modified: 2026-12-29
+Last-Modified: 2027-01-02
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
 SPDX-License-Identifier: Apache-2.0
@@ -28,6 +28,7 @@ The fields of a record, in their order (in JSON each key is in lower case):
 | `VARIANT_STATED` | Whether the input says `-only` or `-or-later`. |
 | `SAME_TEXT` | The other List IDs that have the answer's text. |
 | `REASON` | Why there is no answer. |
+| `CLAUSES` | The clauses added to a licence whose whole text the input holds. |
 | `EXCEPTIONS` | The licence exceptions whose whole text the input holds. |
 | `TEXTS` | The licences whose whole text the input holds. |
 
@@ -111,11 +112,11 @@ licences of one text keep their order under that floor.
 ## `SIMILARITY`
 
 `SIMILARITY` is 0 to 1: how alike the input and the text it was compared
-with are, by RapidFuzz. That text is the whole licence text, or its core
-(the text without its optional parts, such as an appendix) when the core is
-the closer one. For a fragment (a `COVERAGE` under 0.8) it is the
-best-aligned part of the text; a very long fragment is compared with the
-whole text.
+with are, by RapidFuzz. That text is the whole licence text, or, when
+closer, the text without its optional parts (such as an appendix): all
+of them (the core), or the longer ones the input leaves out. For a
+fragment (a `COVERAGE` under 0.8) it is the best-aligned part of the
+text; a very long fragment is compared with the whole text.
 
 A `not`, `except`, `unless` or `irrevocable` that only one side holds costs
 a text 5% when its similarity is above 0.9 and below 1. A name's
@@ -125,8 +126,8 @@ input.
 ## `COVERAGE`
 
 `COVERAGE` is 0 to 1, capped in the output: the input's words over the
-words of the text it was compared with (the whole text, or the core when
-the core won).
+words of the text it was compared with (the whole text, or the one without
+optional parts when that one won).
 
 - Below 0.8 the input is shorter than the text: a fragment, such as a
   copyright notice, a header or a cut file.
@@ -184,8 +185,8 @@ compound answer. The `is-*` commands have no such field.
 ## `REASON`
 
 `REASON` (JSON `reason`) is empty (JSON `null`) on an answer. On the record
-of no answer it is never empty, and `EXCEPTIONS` and `TEXTS` are the only
-other fields that may hold a value. Its values:
+of no answer it is never empty, and `CLAUSES`, `EXCEPTIONS` and `TEXTS` are
+the only other fields that may hold a value. Its values:
 
 - `below threshold`: a candidate was found, but none scored `--threshold`.
 - `not exact`: `--exact` removed every result; the threshold is read first.
@@ -197,16 +198,23 @@ other fields that may hold a value. Its values:
   was held back, because none of the texts found was a candidate or because
   the text stands beside another licence's notice, a choice of licences, or a
   GNU grant whose words after its version no reader reads ("version 3 or
-  greater"), so `TEXTS` may name one text only.
+  greater"), so `TEXTS` may name one text only. A long file with a licence text
+  and the tags of bundled parts gives it too.
 - `exception text`: no result at all, and the first licence text found in
   the input has the whole text of an exception right beside it, before or
   after, with at most 10 words between them, such as a heading. The file
   grants that licence with the exception, which a text match alone would
   leave out. It is read before `several texts`, which it may hide.
+- `added clause`: no result at all, and the input names the [Commons
+  Clause](https://commonsclause.com/), which takes away the right to sell. No
+  licence it holds stands alone. `TEXTS` has the licence texts found, and
+  `CLAUSES` the clause if its whole text is there. It is read first of these.
 - `no match`: nothing was a candidate. No List text shares enough runs of three
   words with the input, and no heading, title or hint named a licence; or the
   input names one only to [deny it](how-it-works.md#a-licence-the-text-denies),
-  or offers a [choice](choice-statements.md) with a name LicenseID cannot read.
+  or offers a [choice](choice-statements.md) with a name LicenseID cannot read,
+  or it is a long file whose
+  [tags](how-it-works.md#spdx-expressions) are of bundled parts.
   A `WARNING` on standard error may say why, such as `too few words for text`.
 - `several licenses fit`: the input is a fragment, such as a warranty
   paragraph, that the texts of two licences or more hold equally well, and
@@ -215,12 +223,33 @@ other fields that may hold a value. Its values:
 
 It names no licence, as an ID in a record of no answer invites a guess; to see
 the nearest candidate run `licenseid detect --threshold 0 --top 1 -v` (only
-`below threshold` and `not exact` have one; under `several texts` and
-`exception text` read `TEXTS`).
+`below threshold` and `not exact` have one; under `several texts`,
+`exception text` and `added clause` read `TEXTS`).
 
 The API `detect()` returns an empty list and has no such field. The key is
 a field of a `detect` line, never its kind: a line starting with `REASON=`
 is a refusal of `resolve`.
+
+## `CLAUSES`
+
+`CLAUSES` (JSON `clauses`, a list of strings) lists the known clauses added to
+a licence whose whole text the input holds. There is one: `Commons-Clause-1.0`,
+the [Commons Clause](https://commonsclause.com/), which takes away the right to
+sell. The name is LicenseID's own, as SPDX has none: do not write it in an SPDX
+expression.
+
+Every word of its text must be there, from "Without limiting other conditions"
+to its end; the sentence before, which may name the licensor, and a heading may
+differ. A name alone ("MIT with Commons Clause"), a part or a changed wording
+leaves it empty. So `CLAUSES` says more than `REASON=added clause`, which any
+name of the clause gives.
+
+It is a fact about the input. Most often it stands on a record of no answer; an
+answer has it where a tag or a field declares a licence beside the clause. That
+licence is printed as declared: it does not cover the clause. In Python,
+[`licenseid.clauses()`][clauses-function] gives it with an answer or without.
+
+[clauses-function]: python-api.md#the-texts-exceptions-and-clauses-an-input-holds
 
 ## `EXCEPTIONS`
 
@@ -253,9 +282,9 @@ listed, even as the whole input (`GNOME-examples-exception`,
 ## `TEXTS`
 
 `TEXTS` (JSON `texts`, a list of strings; the last field) lists the List
-IDs whose whole licence text, or its core (the text without its optional
-parts), the input holds, one per text, in the order the input first gives
-each, separated by one space in the record. The same list is on every
+IDs whose whole licence text, or that text without some or all of its
+optional parts, the input holds, one per text, in the order the input first
+gives each, separated by one space in the record. The same list is on every
 `--top` line.
 
 What counts as a whole text:
@@ -307,12 +336,12 @@ named as `detect` names a text whose variant is not stated under
 `--variant`: `-or-later` under `or-later`, else `-only`; a group of
 licences with the same text and neither form shows its shortest ID.
 
-The API options `exclude` and `hint` leave the search and the texts it
-finds as they are, but they change the answer: its own name follows it, its
-group wins a tie between two groups of equal fit (so, rarely, another
-answer gives another tie), and they can make the top result not a text
-match, so that `TEXTS` is empty. `only_spdx` and `only_common` do not touch
-it.
+The API options `exclude` and `hint` leave the search and the texts it finds as
+they are, but they change the answer: its own name follows it, its group wins a
+tie between two groups of equal fit (so, rarely, another answer gives another
+tie), and they can make the top result not a text match, so that `TEXTS` is
+empty. `only_common` can change the name of a text that several IDs share (the
+GFDL texts).
 
 ## More records
 
@@ -322,7 +351,7 @@ A record of no answer, then two licences that share one text:
 
 ```text
 $ licenseid detect -v --text "lorem ipsum dolor sit amet consectetur elit"
-EXPRESSION=	METHOD=	EXACT=	SCORE=	SIMILARITY=	COVERAGE=	VARIANT_STATED=	SAME_TEXT=	REASON=no match	EXCEPTIONS=	TEXTS=
+EXPRESSION=	METHOD=	EXACT=	SCORE=	SIMILARITY=	COVERAGE=	VARIANT_STATED=	SAME_TEXT=	REASON=no match	CLAUSES=	EXCEPTIONS=	TEXTS=
 ```
 
 <!-- markdownlint-enable MD013 -->
@@ -333,8 +362,8 @@ EXPRESSION=	METHOD=	EXACT=	SCORE=	SIMILARITY=	COVERAGE=	VARIANT_STATED=	SAME_TEX
 
 ```text
 $ licenseid detect -v --top 2 LICENSE
-EXPRESSION=MPL-2.0	METHOD=text	EXACT=true	SCORE=1.0000	SIMILARITY=1.0000	COVERAGE=1.0000	VARIANT_STATED=	SAME_TEXT=MPL-2.0-no-copyleft-exception	REASON=	EXCEPTIONS=	TEXTS=MPL-2.0
-EXPRESSION=MPL-2.0-no-copyleft-exception	METHOD=text	EXACT=true	SCORE=1.0000	SIMILARITY=1.0000	COVERAGE=1.0000	VARIANT_STATED=	SAME_TEXT=MPL-2.0	REASON=	EXCEPTIONS=	TEXTS=MPL-2.0
+EXPRESSION=MPL-2.0	METHOD=text	EXACT=true	SCORE=1.0000	SIMILARITY=1.0000	COVERAGE=1.0000	VARIANT_STATED=	SAME_TEXT=MPL-2.0-no-copyleft-exception	REASON=	CLAUSES=	EXCEPTIONS=	TEXTS=MPL-2.0
+EXPRESSION=MPL-2.0-no-copyleft-exception	METHOD=text	EXACT=true	SCORE=1.0000	SIMILARITY=1.0000	COVERAGE=1.0000	VARIANT_STATED=	SAME_TEXT=MPL-2.0	REASON=	CLAUSES=	EXCEPTIONS=	TEXTS=MPL-2.0
 ```
 
 <!-- markdownlint-enable MD013 -->
@@ -349,6 +378,8 @@ EXPRESSION=MPL-2.0-no-copyleft-exception	METHOD=text	EXACT=true	SCORE=1.0000	SIM
   longer (the value is capped at 1). A long input need not hold the text.
 - Which whole texts does the file hold? `TEXTS`.
 - Which licence exceptions does it hold? `EXCEPTIONS`.
+- Does it hold a clause that restricts the licence? `CLAUSES`, and
+  `REASON=added clause` where the clause is only named.
 
 A caller that declares one licence for a file can use this rule. In Python,
 first drop a result with a `score` under 0.85, as the command does. Declare

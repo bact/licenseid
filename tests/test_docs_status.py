@@ -10,6 +10,7 @@ read for this version, and the version of licenseid the same everywhere
 preparation has reread and raised what this file lists."""
 # pylint: disable=missing-function-docstring
 
+import datetime
 import json
 import os
 import re
@@ -31,9 +32,9 @@ PINNED = {
 #: read for: ``(page, words of its line): version``. A bump of the version
 #: fails until each is reread (still true: raise its version; else reword).
 TIME_BOUND = {
-    # py-spdx-license 0.0.1 is the only release on PyPI (2026-12-29).
-    ("docs/installation.md", "py-spdx-license/pull/5"): "0.11.0",
-    ("docs/installation.md", "but no release holds it yet"): "0.11.0",
+    # py-spdx-license 0.0.1 is the only release on PyPI (2027-01-02).
+    ("docs/installation.md", "py-spdx-license/pull/5"): "0.12.0rc1",
+    ("docs/installation.md", "but no release holds it yet"): "0.12.0rc1",
 }
 _LINE_NUMBER = re.compile(r"\b\w+\.py:\d+|#L\d+\b")
 _PINNED_LINK = re.compile(r"/blob/[0-9a-f]{40}/[^)\s]*#L\d+")
@@ -150,6 +151,14 @@ def test_the_version_is_the_same_everywhere() -> None:
     released, date = _changelog_release()
     assert released == version, f"CHANGELOG.md first release {released}, {version}"
     assert meta["dateModified"] == date, f"codemeta.json dateModified is not {date}"
+    day = datetime.date.fromisoformat(date)
+    for cited in (
+        f"Suriyawongkul, A. ({day.year})",
+        f"LicenseID_-_A_{day.year},",
+        f"month = {day:%b},".lower(),
+        f"year = {{{day.year}}}",
+    ):
+        assert cited in readme, f"README.md Citation has no {cited!r}"
 
 
 def _own_versions(page: Path) -> list[str]:

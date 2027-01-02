@@ -1,6 +1,6 @@
 ---
 Created: 2026-12-29
-Last-Modified: 2026-12-29
+Last-Modified: 2027-01-01
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
 SPDX-License-Identifier: Apache-2.0
@@ -32,7 +32,7 @@ there is no score and no verdict, and `detect()` does not change.
 
 | `place` | Where the run stands |
 | --- | --- |
-| `before`, `after` | outside the terms; an optional title or appendix is no term |
+| `before`, `after` | outside the terms; an optional title or appendix is no term, but the disclaimer of HPND is (`textruns._Places.in_last_terms`), and words in it are `optional` |
 | `inside` | in the terms |
 | `optional` | in a part the template marks optional; it can hold terms (LGPL-3.0, HPND) |
 | `variable` | in a replaceable part of the template |
@@ -50,11 +50,46 @@ an `added` run:
 - words in the place of a list mark (`1.`), for which the templates take any 20
   characters. Only another mark fills it, and it is never `open`.
 
+A part at the very end of a text (15 texts: the name in BSD-2-Clause-Views, the
+"software" of MIT) has no matched word after it. It ends where a sentence or a
+comment ends with its line, or at an empty line (`textcompare.next_break`): not
+at a full stop within the line ("J. Random Hacker"). Before that rule a new name
+was `missing` and `added`, with the words behind the licence in the same run
+(Pitloom's finding: 7 of 6,352 licence files). As before the rule:
+
+- the List's own words, however they are wrapped;
+- a name with no such end within 50 words (`NAME_WORDS`), and HTML;
+- a name in a paragraph of its own (hdparm), which may be missing.
+
+Only the gaps after the last matched word are read, each once: a pattern run
+over every gap of the file was quadratic on a run of full stops (40 s for
+80,000).
+
+PSF-2.0 showed two faults, both found by Pitloom (matplotlib and mplfinance put
+their own name in it):
+
+- The template's notice in clause 2 lists the years to 2006, the List text those
+  to 2019. Such words are still a part to replace where the words beside it
+  match, its name starts with `copyright` and its pattern takes the List's words
+  (`templatevars._between`, build 14). Eleven licences gained parts, none lost
+  one (HPND-sell-variant, MIT-Modern-Variant, Parity). Of 6,307 licence files
+  no answer of `detect()` changed; one more text was named, rightly.
+- "made to Python", the mark `4.` and "PSF is" are side by side. The paragraph
+  after the mark is of the last of them, not of the terms
+  (`textruns._runs_on`), so the three are one `filled` run. So it is in
+  BSD-4-Clause (clause 4), and where the empty line stands between two parts that
+  each take their words (BSD-Attribution-HPND-disclaimer). With one paragraph
+  more the run is cut there and the rest is `added`. A sentence put inside
+  clause 4, before the name, is in the `filled` run: it is `open`, to be read.
+
+A notice or name taken out of a part whose pattern is `.*` is a `filled` run with
+no file words, accepted: the template allows it.
+
 `copyright` says that a run stands in a copyright notice, as a bounded pattern
-reads it. Only a `filled` run, or an added run `before` or `after` the terms,
-can have it. The pattern takes up to 25 words of the line, so such a run may
-hold a restriction ("Copyright 2024 Foo. Commercial use is prohibited."): read
-its words.
+reads it. Only a `filled` run, or an added run `before`, `after` or `optional`
+behind the last fixed term, can have it. The pattern takes up to 25 words of the
+line, so such a run may hold a restriction ("Copyright 2024 Foo. Commercial use
+is prohibited."): read its words.
 
 An optional part left out is `omitted`, and so are ten or more words from its
 start or end: many files cut the Apache-2.0 appendix. So a file of LGPL-3.0 cut

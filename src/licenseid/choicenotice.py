@@ -30,16 +30,20 @@ import re
 from collections.abc import Callable, Iterator
 from typing import Final, NamedTuple
 
+from licenseid.choicealias import names_one_licence
 from licenseid.choicelines import (
     MARKS,
     REACH,
     SENTENCE_END,
+    WORK_NOUN,
     harmless,
     opening,
     previous_start,
+    sentence_end,
     sentence_start,
     terms_before,
 )
+from licenseid.choicework import Page, is_the_work, is_the_works_page, page_of
 
 __all__ = [
     "CHOICE_PHRASES",
@@ -51,11 +55,29 @@ __all__ = [
     "grants_the_work",
     "negated",
     "of_one_entry",
+    "tells_of_a_licence",
 ]
 
 # A run of white space or comment marks between two words of a phrase; one
 # class from the first character, so no run is tried twice.
 _GAP: Final = r"[\s*#/]+"
+
+# A word of a list of names: no end of a sentence, no "any later version", no
+# word of another clause ("MIT, see LICENSE or ..."), and no mark in front, so
+# that no text matches two ways.
+_WORD: Final = (
+    r"(?!\W?(?:any|later|newer|above|similar|compatible|see|so|can|like|unlike|on"
+    r"|no|not|rather|instead|without|which|but|found)\b)"
+    r"[^\s*#/](?:\S*[^\s.;!?])?"
+)
+# What is between two of them: no blank line.
+_NEXT: Final = r"(?!\n[ \t\r*#/]*\n)\s(?:(?!\n[ \t\r*#/]*\n)[\s*#/])*"
+# The word that tells a name of a licence from any other name.
+_FAMILY: Final = (
+    r"[(\"'`]*(?-i:MIT|ISC|BSD|0BSD|Apache|[AL]?GPL|MPL|Mozilla|GNU|EPL|Eclipse"
+    r"|CC0|Zlib|zlib|Boost|BSL|Unlicense|UNLICENSE|WTFPL|Artistic)"
+    r"(?:(?=v\d[\d.]*(?!\w))|(?![A-Za-z]))"
+)
 
 # Each phrasing that offers a choice of licences, as found in real files
 # (working-docs/paper-notes/results-scancode-rules.md: the kernel's dual
@@ -67,8 +89,12 @@ CHOICE_PHRASES: Final[dict[str, str]] = {
     # "either of two licenses", "either of the following licences"
     "either of": rf"\beither{_GAP}of{_GAP}(?:two|the{_GAP}(?:two|following))"
     rf"{_GAP}licen[cs]es\b",
-    # "dual licensed", "dual-licensed", "dually licensed", "dual licence"
-    "dual licensed": rf"\bdual(?:ly)?(?:-|{_GAP})licen[cs](?:ed|e|ing)\b",
+    # "dual licensed", "dual-licensed", "dually licensed", "dual licence";
+    # "Dual-licensed to be compatible with the Rust project."
+    "dual licensed": rf"\bdual(?:ly)?(?:-|{_GAP})licen[cs](?:ed|e|ing)\b"
+    rf"(?:{_GAP}(?:(?:to{_GAP}be{_GAP}compatible|for{_GAP}compatibility)"
+    rf"{_GAP}with|just{_GAP}like)"
+    rf"{_GAP}the{_GAP}Rust{_GAP}project\b)?",
     # "a dual BSD/GPLv2 license"
     "dual pair": rf"\bdual{_GAP}[A-Za-z][\w.+-]*/[\w.+-]+{_GAP}licen[cs]e\b",
     # "Licensed under either of" a list of names (Rust's "Licensed under
@@ -91,6 +117,14 @@ CHOICE_PHRASES: Final[dict[str, str]] = {
     # "This header file may also be distributed under the terms of"
     "may also be": rf"\bmay{_GAP}also{_GAP}be{_GAP}(?:distributed|used|"
     rf"licen[cs]ed|redistributed){_GAP}under\b",
+    # "available under the MIT license or the ISC license", "Licensed under
+    # either A or B": both sides of the "or" name a licence. Last, as a
+    # sentence of another row may hold it.
+    "under a or b": r"\b(?:licen[cs]ed|available|released|distributed|provided"
+    rf"|offered){_GAP}under\b(?=(?:{_NEXT}{_WORD}){{0,6}}?{_NEXT}{_FAMILY}"
+    r"(?:\S*[^\s.;!?])?"
+    rf"(?:{_NEXT}{_WORD}){{0,10}}?{_NEXT}or(?:{_NEXT}{_WORD}){{0,5}}?"
+    rf"{_NEXT}{_FAMILY})",
 }
 
 _RE_PHRASES: Final = tuple(
@@ -104,6 +138,8 @@ _THE_WORK: Final = (
     r"(?:(?:this|the)(?: (?:--|and|only|this|entire|whole|complete|header|"
     r"source|accompanying|computer)){0,6} (?:software|program|file|library|"
     r"code|package|project|work|product|module|source)"
+    r"|this (?:app|application|crate|extension|framework|gem|plugin|repo"
+    r"|repository|sdk|tool|toolkit|utility)"
     r"|the contents of this file)"
 )
 
@@ -117,7 +153,8 @@ _PRODUCT: Final = r"(?-i:[A-Za-z][a-z.+-]*[A-Z0-9][\w.+-]*)"
 # is"). "It" is none: it may be a part named in the sentence before ("This
 # product includes libfoo. It is ...").
 _SUBJECT: Final = (
-    rf"(?:{_THE_WORK}|you (?:may|can) use (?:it|this \w+)|{_PRODUCT}(?! are\b))"
+    rf"(?:{_THE_WORK}|you (?:may|can) use (?:it|this {WORK_NOUN})"
+    rf"|{_PRODUCT}(?! are\b))"
 )
 
 # The words a sentence may hold between its subject and a phrase ("is
@@ -129,6 +166,8 @@ _LINK: Final = (
     r"released|licen[cs]ed|distributed|used|made|to|you|under|a|an|the|"
     r"free software|(?:terms|conditions) of))*"
 )
+
+_RE_LINK: Final = re.compile(_LINK, re.IGNORECASE | re.ASCII)
 
 # A tense in the words between a subject and its phrase: a past ("used to
 # be dual licensed") or a plan ("is to be"), no statement of now.
@@ -274,6 +313,7 @@ class _Context(NamedTuple):
     party_at: int  # where the first third-party word starts
     opening: int  # where the opening of the input (its headings) ends
     names: tuple[tuple[int, str], ...]  # its one-word headings
+    page: Page  # its title and headings
 
 
 def _context(text: str) -> _Context:
@@ -290,7 +330,9 @@ def _context(text: str) -> _Context:
             break
         at = close
     party = _RE_THIRD_PARTY.search(text)
-    return _Context(grant_end, party.start() if party else beyond, *opening(text))
+    return _Context(
+        grant_end, party.start() if party else beyond, *opening(text), page_of(text)
+    )
 
 
 def _accepted(
@@ -303,11 +345,36 @@ def _accepted(
     accept, context = how
     start = sentence_start(text, match.start())
     words = text[start : match.start()]
-    return not (
-        negated(text, match.start())
-        or not accept(words, row in _CLAUSE_ROWS)
-        or _a_part_named(start, MARKS.sub(" ", words).strip(), context)
-        or (row not in _AFTER_A_GRANT and context.grant_end <= start)
+    plain = MARKS.sub(" ", words).strip()
+    if negated(text, match.start()) or (
+        row not in _AFTER_A_GRANT and context.grant_end <= start
+    ):
+        return False
+    accepted = (
+        accept(words, row in _CLAUSE_ROWS) and not _a_part_named(start, plain, context)
+    ) or (context.party_at >= start and _titled(text, start, plain, context.page))
+    return accepted and not (
+        row == "under a or b" and _of_one_licence(text, match.end())
+    )
+
+
+def _of_one_licence(text: str, at: int) -> bool:
+    """Whether the sentence of *text* from *at* on names one licence, by two
+    names maybe ("the New BSD or Modified BSD license")."""
+    return names_one_licence(
+        text[at : sentence_end(text, at, min(len(text), at + REACH))]
+    )
+
+
+def _titled(text: str, start: int, words: str, page: Page) -> bool:
+    """Whether the subject of *words*, those of the sentence at *start*
+    before a phrase, is the work the page is about (``choicework``), with
+    no other verb and no other time after it."""
+    match = is_the_work(text, start, words, page)
+    return (
+        match is not None
+        and _RE_LINK.fullmatch(match["link"]) is not None
+        and _RE_NOT_NOW.search(words) is None
     )
 
 
@@ -316,13 +383,12 @@ def _with_terms_after(text: str, end: int, how: tuple[_Accept, _Context]) -> int
     after it in its paragraph up to one that states a choice of the work:
     no answer reads past them (``choiceoffer``). A pointer ("See COPYING
     for details.") or a copyright line at the end is left out; a paragraph
-    that goes on past :data:`REACH` is joined whole."""
+    that goes on past :data:`REACH` is joined that far."""
     stop = min(len(text), end + REACH)
     last = end
     at = end
     while at < stop and text[at - 1 : at] != "\n":  # a blank line: no more
-        after = SENTENCE_END.search(text, at, stop)
-        close = after.end() if after else stop
+        close = sentence_end(text, at, stop)
         if _states_a_choice(text, at, close, how):
             break
         if not harmless(text[at:close]):
@@ -352,10 +418,10 @@ _RE_LICENCE_WORD: Final = re.compile(
 )
 
 # The sentences beside a choice that speak of the licences offered, whole:
-# a heading, and the Apache notice's and the GNU notice's closing words, as
-# dulwich's header holds them.
+# a heading, underlined or not, and the Apache notice's and the GNU notice's
+# closing words, as dulwich's header holds them.
 _RE_OF_THE_OFFER: Final = re.compile(
-    r"licen[cs](?:es?|ing)"
+    r"licen[cs](?:es?|ing)(?: [=~^-]{3,})?"
     r"|(?:unless required by applicable law or agreed to in writing, )?software"
     r" distributed under the licen[cs]e is distributed on an \"as is\" basis,"
     r" without warranties or conditions of any kind, either express or implied\."
@@ -372,6 +438,26 @@ _RE_ID: Final = re.compile(r"[A-Za-z0-9]+(?:[.-][A-Za-z0-9]+)*", re.ASCII)
 
 _RE_ADDRESS: Final = re.compile(r"\bhttps?://[^\s<>()]*", re.IGNORECASE | re.ASCII)
 
+# A Creative Commons licence, as a README names the one of its images.
+_RE_COMMONS: Final = re.compile(
+    r"\bCC[ -]BY\b|\bcreative commons\b", re.IGNORECASE | re.ASCII
+)
+# The items of a list, each with the indented lines below it.
+_RE_ITEMS: Final = re.compile(
+    r"\s*(?:^[ \t]*[*+-][ \t][^\n]*\n?(?:[ \t]+[^\n]*\n)*)+", re.MULTILINE
+)
+# The end of a statement whose list comes after it ("under either of:").
+_RE_LEADS_IN: Final = re.compile(r"(?:\bof|:)\s*$")
+# What a README holds after its choice that is no entry of a list: Rust's
+# sentence on contributions, and where a link of Markdown points.
+_RE_NO_ENTRY: Final = re.compile(
+    r"\bunless\s+you\s+explicitly\s+state\s+otherwise,\s+any\s+contribution"
+    r"(?:[^.]|\.[0-9]){1,300}?\bdual[\s-]+licen[cs]ed as"
+    r"\s+above,\s+without\s+any\s+additional\s+terms\s+or\s+conditions\."
+    r"|^[ ]{0,3}\[[^\]\n]+\]:[ \t]*\S+(?:[ \t]+[\"'(][^\n]*)?$",
+    re.IGNORECASE | re.ASCII | re.MULTILINE,
+)
+
 # A statement whose subject is plainly the whole work, a bundled part of
 # another licence or not; "This file" and "This library" may be one of many.
 _RE_WHOLE_WORK: Final = re.compile(
@@ -385,28 +471,60 @@ def of_one_entry(
 ) -> bool:
     """Whether the *statements* of a choice *text* holds may be of one entry
     of a list ("NumPy is dual licensed ... MyApp: GPLv3"): one has a subject
-    other than :data:`_RE_WHOLE_WORK`, and *text* says more than the offer
+    other than :data:`_RE_WHOLE_WORK` that the page's title does not show to
+    be the work (``choicework``), and *text* says more than the offer
     does (:func:`_says_more`): before the first, a word of a licence or an
     ID of the List (*listed*), as prose stands there too; after it, anything,
     as no list of words holds every name of a licence."""
     if all(_RE_WHOLE_WORK.match(MARKS.sub(" ", s).strip()) for s in statements):
         return False
     first = min(text.find(statement) for statement in statements)
+    page = page_of(text)
+    if all(_names_the_page(text, statement, page) for statement in statements):
+        # Other sections come after it: an entry only by a licence of theirs.
+        for statement in statements:
+            text = _without_offer(text, statement)
+        rest = " ".join(_says_more(_RE_NO_ENTRY.sub("\n\n", text[first:])))
+        return _RE_COMMONS.search(rest) is not None or tells_of_a_licence(rest, listed)
     before, after = text[:first], text[first:]
     for statement in statements:
         after = after.replace(statement, "\n\n")
-    told = " ".join(_says_more(before))
-    if _RE_LICENCE_WORD.search(told) or any(map(listed, set(_RE_ID.findall(told)))):
+    if tells_of_a_licence(" ".join(_says_more(before)), listed):
         return True
     return any(_RE_WORD.search(words) is not None for words in _says_more(after))
+
+
+def _without_offer(text: str, statement: str) -> str:
+    """*text* without *statement* and the list it leads in ("under either
+    of", then "* MIT license")."""
+    at = text.find(statement)
+    end = at + len(statement)
+    if _RE_LEADS_IN.search(statement):
+        items = _RE_ITEMS.match(text, end)
+        end = items.end() if items else end
+    return f"{text[:at]}\n\n{text[end:]}"
+
+
+def _names_the_page(text: str, statement: str, page: Page) -> bool:
+    """Whether the subject of *statement* is the work *page* is about."""
+    words = MARKS.sub(" ", statement).strip()
+    return is_the_works_page(text, text.find(statement), words, page)
+
+
+def tells_of_a_licence(words: str, listed: Callable[[str], bool]) -> bool:
+    """Whether *words* hold a word of a licence or an ID of the List."""
+    return _RE_LICENCE_WORD.search(words) is not None or any(
+        map(listed, set(_RE_ID.findall(words)))
+    )
 
 
 def _says_more(text: str) -> Iterator[str]:
     """The words of each sentence of *text* but a pointer
     (:func:`choicelines.harmless`) and those of :data:`_RE_OF_THE_OFFER`."""
     at = 0
-    for end in (*(m.end() for m in SENTENCE_END.finditer(text)), len(text)):
-        sentence, at = text[at:end], end
+    while at < len(text):
+        start, at = at, sentence_end(text, at, len(text))
+        sentence = text[start:at]
         words = MARKS.sub(" ", sentence).strip()
         plain = MARKS.sub(" ", _RE_ADDRESS.sub("", sentence)).strip()
         if not harmless(sentence) and not _RE_OF_THE_OFFER.fullmatch(plain):
@@ -537,15 +655,17 @@ def _statements(text: str, accept: _Accept, terms: bool) -> list[str]:
     if len(_RE_LICENSE_FIELD.findall(text)) > 1:
         return []
     how = (accept, _context(text))
-    found: list[str] = []
+    found: list[tuple[int, int]] = []
     for row, pattern in zip(CHOICE_PHRASES, _RE_PHRASES):
+        others = set(found)  # one sentence may hold the phrases of two rows
         for match in pattern.finditer(text):
             if not _accepted(text, row, match, how):
                 continue
             start = _start_of(text, sentence_start(text, match.start()), row, how[1])
             end = _statement_end(text, match.end())
             end = _with_terms_after(text, end, how) if terms else end
-            found.append(text[start:end])
+            if (start, end) not in others:
+                found.append((start, end))
             if len(found) > MAX_STATEMENTS:
                 return []
-    return found
+    return [text[start:end] for start, end in found]

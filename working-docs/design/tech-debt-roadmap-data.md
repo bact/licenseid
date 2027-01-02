@@ -1,6 +1,6 @@
 ---
 Created: 2026-11-28
-Last-Modified: 2026-12-29
+Last-Modified: 2027-01-02
 SPDX-FileContributor: Arthit Suriyawongkul
 SPDX-FileCopyrightText: 2026-present Arthit Suriyawongkul
 SPDX-FileType: DOCUMENTATION
@@ -85,10 +85,6 @@ What is left of the 0.10.0 review; the rest is in
 None changes an answer of a normal call. Most are about a file that
 changes under a kept detector or a running call:
 
-- `database: 183 days old; run 'licenseid update'` stays after that `update`
-  when there is no newer list: `database._skip` does not store the check
-  (`last_check_datetime` is written only with the rows). `--force` ends it
-  (found 2026-12-29).
 - A readable file of a newer build put in its place is read without the
   `build vN newer` warning that opening it gives.
 - A file put in place with the same `last_update_datetime` is not seen.
@@ -119,16 +115,18 @@ Done when: each is fixed, or decided not to be, with a test.
 
 Impact 2, Risk 3, Effort 4.
 
-## 96. `bench_single.py` no longer runs — Priority 12
+## 97. LicenseID 0.12.0: `magika` 2 and Python 3.15 — Priority 20
 
-Found by the reading of item 95 (2026-12-24). `benchmarks/bench_single_db.py`
-fills an in-memory database without the build stamp and the norm columns, so
-`LicenseDetector` refuses it (`database: build v1 outdated`).
-`bench_compare.py` uses the same modules (not run). `bench_single_matcher.py`,
-which repeats the steps of `detect` to trace the tiers, also takes under 20
-words as a short text, where `shorttext.SHORT_TEXT_WORDS` is 30.
+Decided 2026-12-29: both go into 0.12.0, and 0.11.x stays with `magika` 1
+and Python 3.10 to 3.14, so the version tells the dependency. PR #407
+(draft) holds the 3.15 work and the checklist.
 
-- **Fix**: retire both for `benchmarks/speedgate`, once what only they
-  measure (recall by fixture family, the tier trace) is in `speedgate` or
-  judged not needed; or build the database with `tests/packaged_list.py`.
-- Impact 2, Risk 1, Effort 2.
+- `magika` 1 needs `onnxruntime`, which has no wheel for Python 3.15; 2.0
+  does not need it. Only a release candidate of 2.0 is out.
+- Pitloom 0.26.1 asks for `licenseid<0.12` and sets no upper limit on
+  `magika`. Asked on 2027-01-02 to test 2.0.0rc0 and to allow 0.12
+  ([`pitloom.md`](../handoffs/pitloom.md)).
+- **Fix**: when `magika` 2.0 is final, require it on every Python, check
+  that a Pitloom release works with it and allows 0.12, raise the release
+  pins, then merge PR #407 after a full CI run.
+- Impact 3, Risk 2, Effort 2.

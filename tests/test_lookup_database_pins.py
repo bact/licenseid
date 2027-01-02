@@ -130,4 +130,6 @@ def test_fingerprint_hits_keep_the_best_score_per_license(tmp_path: Path) -> Non
         conn.execute(
             "INSERT INTO license_fingerprints VALUES ('MIT', ?, 0.9)", (second,)
         )
-    assert LicenseDatabase(str(path)).find_fingerprint_hits(text) == {"MIT": 0.9}
+    assert LicenseDatabase(str(path)).find_fingerprint_hits(text).licenses == {
+        "MIT": 0.9
+    }
