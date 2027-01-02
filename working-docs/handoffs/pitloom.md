@@ -44,7 +44,7 @@ This file is the one place for what licenseid tells Pitloom back.
 | From us: `extract_wheel_sbom.py --require-magika` skipped a file with no content type | none | fixed in Pitloom 0.26.1, which our release now pins |
 | A changed HPND text accepted as unchanged | none | closed: `compare()` shows the word (`added`, place `optional`), and Pitloom ignored it; its message of 2026-12-31 |
 | AFL-2.1 in simplejson 4.3.0 `LICENSE.txt` read as AFL-2.0 | none | PR #440, 0.11.4; note of 2027-01-01 |
-| From us: test `magika` 2.0.0rc0, and allow `licenseid` 0.12 | 97 | asked 2027-01-02 |
+| From us: test `magika` 2.0.0rc0, and allow `licenseid` 0.12 | 97 | its 199 tests pass with 2.0.0rc0, and it sets no limit; candidate 0.12.0rc1 sent 2027-01-02, for Pitloom 0.27 |
 | Two whole texts with no title or copyright line between them: `TEXTS` empty | 78 | open |
 
 Open on our side: `relation()` (item 79, waits for Pitloom to ask with the
@@ -54,6 +54,29 @@ contract findings (items 84 and 85). Roadmap items are in
 `working-docs/implementation/tech-debt-resolved*.md`.
 
 ## Notes
+
+### 2027-01-02: the candidate of 0.12.0
+
+Sent 2027-01-02.
+
+```text
+The candidate of licenseid 0.12.0 is ready to test: 0.12.0rc1, on the branch
+python-3-15 (PR #407, a draft; not on PyPI).
+
+  pip install "licenseid @ git+https://github.com/bact/licenseid@python-3-15"
+
+1. Raise your limit first: with licenseid<0.12, pip puts 0.11.4 back.
+2. Answers and the API are those of 0.11.4. New: Python 3.15, and a build with
+   magika 2.0.0rc0. A database of 0.11.4 needs no `licenseid update`.
+3. The maintainer's plan: Python 3.15 support, licenseid 0.12 and Pitloom 0.27
+   go out together. So please test on 3.15 too, and let 0.27 allow 0.12. We
+   release when magika 2.0 is final.
+4. A correction: I wrote that our build needs a Pitloom that allows 0.12. It
+   does not: 0.26.1 builds 0.12.0rc1, with licenseid 0.11.4 in the build. The
+   limit stops only those who install both.
+
+Thank you for the magika 2 tests. Please tell us what you find.
+```
 
 ### 2027-01-02: `magika` 2 and Python 3.15
 
