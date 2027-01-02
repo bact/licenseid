@@ -111,9 +111,16 @@ def test_what_the_project_declares_stands(
         ('"fail_licenses": ["A"], "b": 1', 'fail_licenses, "b": 1'),
         ("ignore_licenses='A' # b", "ignore_licenses # b"),
         ("fail-on: \r\n B\r\n\r\n\tC\r\nD", "fail-on\r\nD"),
-        ("  fail-on: A # b\n  license: C\n", "  fail-on\n  license: C\n"),
+        ("  fail-on: A\n    B\n  license: C\n", "  fail-on\n  license: C\n"),
+        ("\tfail-on:\n\t# b\n", "\tfail-on\n\t# b\n"),
+        ("x: {fail-on: A}\n  b: C", "x: {fail-on\n  b: C"),
+        ('"fail_licenses":null,"b":1', 'fail_licenses,"b":1'),
+        ('["--fail-on=A B;C", "D"]', '["--fail-on", "D"]'),
+        ("x --fail-on=A y", "x --fail-on y"),
+        ("'--fail-on=\"A B\" y'", "'--fail-on y'"),
+        ('["--fail-on", "A B", "D"]', '["--fail-on, "D"]'),
         ("allow-only =\rA", "allow-only\rA"),
-        ("only_licenses = [A\n B\nC", "only_licenses\n B\nC"),  # never closed
+        ("only_licenses = [A\n B\nC", "only_licenses\nC"),  # never closed
         ('"x --allow-only=\\"A B\\" y"', '"x --allow-only y"'),
         ("x --fail-on A y\n  B", "x --fail-on y\n  B"),
         ("x --fail-on=A;B\n  C", "x --fail-on\n  C"),

@@ -105,7 +105,8 @@ Expressions are parsed with [`py-spdx-license`][py-spdx-license].
   licences a project accepts or refuses in its dependencies. These are the values
   of `authorized_licenses` and `unauthorized_licenses` (liccheck);
   `only_licenses`, `ignore_licenses` and `fail_licenses` (licensecheck); and
-  `allow-only` and `fail-on` (pip-licenses). They are left out of any input.
+  `allow-only` and `fail-on` (pip-licenses). They are left out of any input, in
+  the usual ways to write them.
 - In other text, a `License:` line is read too: each distinct value once,
   the first 256 of them, and the first 48 licences that resolve.
 
