@@ -19,6 +19,8 @@ public name and loads it at first use.
 
 ## Detection: the call and its tiers
 
+- `acceptedlicenses`: an input without the lists of licences accepted in
+  dependencies (liccheck, licensecheck, pip-licenses).
 - `addedclause`: the one reader of a named Commons Clause, which leaves the
   free text of an input no answer, and of its whole text (`CLAUSES`, and
   `clause` of a run of `compare()`).
@@ -33,8 +35,6 @@ public name and loads it at first use.
   detector per default database.
 - `matchcontext`: the state of one call, from the input and its file name.
 - `onebuild`: one build of the database for one call.
-- `policysections`: a manifest without the sections of its licence checkers,
-  which list accepted licences, not its own.
 - `ranking`: the sort key and the `-only`/`-or-later` tie-breaker.
 - `resolvefirst`: an input `resolve()` reads whole; the cut of a short
   refused one (`too_short`); `is_exact`.

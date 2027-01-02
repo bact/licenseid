@@ -13,6 +13,7 @@ on:
   pull_request:
     branches: [ main, develop ]
     paths:
+      - "src/licenseid/acceptedlicenses.py"
       - "src/licenseid/addedclause.py"
       - "src/licenseid/bsdclauses.py"
       - "src/licenseid/candidates.py"
@@ -80,7 +81,6 @@ on:
       - "src/licenseid/nugetpath.py"
       - "src/licenseid/otherterms.py"
       - "src/licenseid/plusoperator.py"
-      - "src/licenseid/policysections.py"
       - "src/licenseid/questions.py"
       - "src/licenseid/quotes.py"
       - "src/licenseid/ranking.py"
@@ -135,6 +135,7 @@ on:
   push:
     branches: [ main ]
     paths:
+      - "src/licenseid/acceptedlicenses.py"
       - "src/licenseid/addedclause.py"
       - "src/licenseid/bsdclauses.py"
       - "src/licenseid/candidates.py"
@@ -202,7 +203,6 @@ on:
       - "src/licenseid/nugetpath.py"
       - "src/licenseid/otherterms.py"
       - "src/licenseid/plusoperator.py"
-      - "src/licenseid/policysections.py"
       - "src/licenseid/questions.py"
       - "src/licenseid/quotes.py"
       - "src/licenseid/ranking.py"

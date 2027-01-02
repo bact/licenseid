@@ -124,8 +124,9 @@ Found with it, done: a manifest whose field gives no answer is matched as text,
 so another line may answer. Of 1,147 real manifests, 3 answered by a text:
 dinglehopper (Apache-2.0) wrongly, `LGPL-2.0-or-later` by its list of accepted
 licences; snowflake-cli rightly by its header comment, and chardet by its
-classifier. The sections of licence checkers are now left out of that text
-(`policysections`). To ask for a whole licence text would lose the other two.
+classifier. The lists of licence checkers are now left out of that text
+(`acceptedlicenses`). Rejected: to ask for a whole licence text, which loses the
+other two, and to leave out the whole section, which loses a tag beside the list.
 
 A wish of Pitloom's noted with it (2026-12-31), on which it does not depend:
 `compare()` takes any words where a licence ends in a name for the name, "not

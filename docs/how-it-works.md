@@ -102,9 +102,10 @@ Expressions are parsed with [`py-spdx-license`][py-spdx-license].
   and a licence text's title over several lines is read. A licence text in
   the field is still matched as text.
 - A manifest whose field gives no answer is matched as text, all of it but the
-  sections of a licence checker: `[tool.liccheck]`, `[tool.licensecheck]` and
-  `[tool.pip-licenses]` (with or without `tool.`), and `[licenses]`. They list
-  the licences a project accepts from its dependencies, not its own.
+  licences a project accepts or refuses in its dependencies. These are the values
+  of `authorized_licenses` and `unauthorized_licenses` (liccheck);
+  `only_licenses`, `ignore_licenses` and `fail_licenses` (licensecheck); and
+  `allow-only` and `fail-on` (pip-licenses). They are left out of any input.
 - In other text, a `License:` line is read too: each distinct value once,
   the first 256 of them, and the first 48 licences that resolve.
 
