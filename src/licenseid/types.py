@@ -50,8 +50,9 @@ class Detection(TypedDict):
     words over the words of that text, capped to 1: below 0.8 the input is a
     fragment, and an input longer than the license's text reads 1 (``texts``
     and ``exact`` say what it holds; the detector's own records keep the value
-    above 1). Both are None where nothing was measured (a tag, a field, an ID, a name ``resolve()`` reads); a name the name tier matches
-    has a similarity but no coverage. ``expression`` is the answer: one licence
+    above 1). Both are None where nothing was measured (a tag, a field, an ID,
+    a name ``resolve()`` reads); a name the name tier matches has a similarity
+    but no coverage. ``expression`` is the answer: one licence
     ID, or an SPDX expression (a tag or a field may declare one), as
     ``resolve()`` names its answer; the detector's own records keep
     ``license_id``. ``lists`` are
